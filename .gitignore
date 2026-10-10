@@ -1,0 +1,4 @@
+# drawings and exports saved next to the app are not part of the code
+*.dtool
+/*.pdf
+/*.png

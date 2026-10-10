@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drafting Tool</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Top bar: file actions, undo/redo, view, scale -->
+<header id="topbar">
+  <span class="brand">Drafting Tool</span>
+  <button id="btnNew" title="New drawing">New</button>
+  <button id="btnOpen" title="Open a saved drawing (Ctrl+O)">Open</button>
+  <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
+  <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
+  <span class="sep"></span>
+  <button id="btnImport" title="Use a PDF page or an image as background">Import PDF / image</button>
+  <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
+  <span class="sep"></span>
+  <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+  <span class="sep"></span>
+  <button id="btnFit" title="Show everything (F)">Fit</button>
+  <span id="zoomLabel" class="muted">100%</span>
+  <span class="sep"></span>
+  <button id="btnScale" title="Set the drawing scale or calibrate it from two points">Scale 1:100</button>
+  <select id="unitSel" title="Unit used for all sizes">
+    <option value="mm">mm</option>
+    <option value="cm">cm</option>
+    <option value="m">m</option>
+  </select>
+  <span class="grow"></span>
+  <span id="fileName" class="muted">Untitled</span>
+  <button id="btnHelp" title="Keyboard shortcuts">?</button>
+</header>
+
+<!-- Style bar: always visible, one click changes the selected shapes -->
+<div id="stylebar">
+  <div class="grp" id="gKind"><label>Shape</label><div class="btns" id="kindBtns"></div></div>
+  <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div></div>
+  <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
+    <input type="range" id="fillOpacity" min="0.1" max="1" step="0.05" value="1" title="Fill transparency">
+  </div>
+  <div class="grp"><label>Width</label><div class="btns" id="widthBtns"></div>
+    <input type="text" id="widthIn" class="num" title="Line width in mm on paper"><span class="muted">mm</span>
+  </div>
+  <div class="grp"><label>Style</label><div class="btns" id="dashBtns"></div></div>
+  <div class="grp" id="gEnds"><label>Ends</label><div class="btns" id="endBtns"></div></div>
+  <div class="grp"><label>Text</label>
+    <button id="btnTextColor" title="Text colour"><span id="textColorA">A</span></button>
+    <input type="text" id="fontSizeIn" class="num" title="Text size in pt on paper"><select id="fontSize" title="Common text sizes"></select><span class="muted">pt</span>
+  </div>
+  <div class="grp" id="gGeo"><label>Size</label>
+    <span id="geoWLabel">W</span><input type="text" id="geoW" class="num wide">
+    <button id="btnLock" title="Keep the proportions: changing the width also changes the height"></button>
+    <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
+    <span id="geoUnit" class="muted">m</span>
+    <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
+  </div>
+  <div class="grp">
+    <button id="btnFront" title="Bring to front (PageUp)">Front</button>
+    <button id="btnBack" title="Send to back (PageDown)">Back</button>
+    <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
+  </div>
+</div>
+
+<div id="main">
+  <nav id="toolbar"></nav>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+    <textarea id="textedit" spellcheck="false"></textarea>
+    <div id="toast"></div>
+  </div>
+</div>
+
+<!-- Small colour menu for the text colour -->
+<div id="textPop" class="pop"><div class="sw" id="textSw"></div></div>
+
+<footer id="statusbar">
+  <span id="hint"></span>
+  <span class="grow"></span>
+  <span id="selInfo"></span>
+</footer>
+
+<!-- Scale dialog -->
+<dialog id="dlgScale">
+  <form method="dialog">
+    <h3>Drawing scale</h3>
+    <p>If you know the scale of the plan, type it here.</p>
+    <p class="row">1 : <input type="text" id="scaleN" class="num wide"></p>
+    <p>If you do not know it, measure a known distance on the plan.</p>
+    <p><button type="button" id="btnCalibrate">Calibrate with two points</button></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary" id="scaleOk">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Calibration dialog -->
+<dialog id="dlgCalib">
+  <form method="dialog">
+    <h3>Calibrate scale</h3>
+    <p>How long is the distance you just marked in reality?</p>
+    <p class="row"><input type="text" id="calibLen" class="num wide">
+      <select id="calibUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Export dialog -->
+<dialog id="dlgExport">
+  <form method="dialog">
+    <h3>Export</h3>
+    <p class="row"><label>Format</label>
+      <select id="exFormat"><option value="png">PNG image</option><option value="pdf">PDF</option></select></p>
+    <p class="row"><label>Area</label>
+      <select id="exArea">
+        <option value="all">Whole drawing</option>
+        <option value="page">Background page</option>
+        <option value="selection">Selected shapes</option>
+      </select></p>
+    <p class="row pdfOnly"><label>Paper</label>
+      <select id="exPaper">
+        <option value="area">Same as area (true scale)</option>
+        <option value="A4">A4</option><option value="A3">A3</option><option value="A2">A2</option>
+        <option value="A1">A1</option><option value="A0">A0</option>
+      </select></p>
+    <p class="row pdfOnly" id="exFitRow"><label>Size on paper</label>
+      <select id="exFit"><option value="fit">Fit to page</option><option value="true">True scale</option></select></p>
+    <p class="row"><label>Resolution</label>
+      <input type="text" id="exDpi" class="num wide" value="300"><span class="muted">DPI</span></p>
+    <p class="row pngOnly"><label>or width</label>
+      <input type="text" id="exPx" class="num wide"><span class="muted">pixels</span></p>
+    <p class="row pngOnly"><label></label>
+      <label class="check"><input type="checkbox" id="exTransparent"> Transparent background</label></p>
+    <p id="exInfo" class="muted"></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">Export</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Help dialog -->
+<dialog id="dlgHelp">
+  <form method="dialog">
+    <h3>Keyboard and mouse</h3>
+    <table class="keys">
+      <tr><td>V</td><td>Select</td><td>H or hold Space</td><td>Move the view</td></tr>
+      <tr><td>R</td><td>Rectangle</td><td>Mouse wheel</td><td>Zoom</td></tr>
+      <tr><td>C</td><td>Circle / ellipse</td><td>Middle mouse button</td><td>Move the view</td></tr>
+      <tr><td>L</td><td>Line</td><td>F</td><td>Fit everything</td></tr>
+      <tr><td>A</td><td>Arrow</td><td>Shift while drawing</td><td>Square, circle, 15&deg; steps</td></tr>
+      <tr><td>M</td><td>Measure a distance</td><td>Esc</td><td>Back to Select</td></tr>
+      <tr><td>T</td><td>Text</td><td>Shift + click</td><td>Add to selection</td></tr>
+      <tr><td>Double-click</td><td>Edit text / label</td><td>Arrow keys</td><td>Nudge selection</td></tr>
+      <tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td><td>Delete</td><td>Delete selection</td></tr>
+      <tr><td>Ctrl+C / V / X</td><td>Copy / paste / cut</td><td>Ctrl+D</td><td>Duplicate</td></tr>
+      <tr><td>Ctrl+A</td><td>Select all</td><td>PageUp / PageDown</td><td>To front / to back</td></tr>
+      <tr><td>Ctrl+S / Ctrl+O</td><td>Save / open</td><td>Ctrl+E</td><td>Export</td></tr>
+      <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
+    </table>
+    <div class="actions"><button value="ok" class="primary">Close</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="fileOpen" accept=".dtool,.json" hidden>
+<input type="file" id="fileImport" accept=".pdf,image/*" hidden>
+
+<!-- Libraries (stored locally so the app works without internet) -->
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+
+<!-- App code, loaded in this order -->
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/io.js"></script>
+</body>
+</html>
