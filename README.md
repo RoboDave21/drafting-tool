@@ -54,10 +54,18 @@ From then on all sizes are shown in real millimetres, centimetres or metres (uni
 
 The `?` button at the top right lists all keyboard shortcuts.
 
-## Known limits of this first version
+## Known limits
 
 - PDF export contains the drawing as a picture at the resolution you chose, not as vector lines.
 - After zooming far in or out, a detailed PDF plan can look soft for a moment until it is redrawn. Moving around at the same zoom stays sharp.
 - Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
 - No snapping yet, so dimension points are placed by eye.
 - No grouping, alignment, grid, layers or template library yet. See `PROJECT.md` for the plan.
+
+## Continuing the project
+
+The code is kept in the private GitHub repository https://github.com/RoboDave21/drafting-tool.
+To continue in a new chat or with another AI, give it the repository or this folder and ask it to
+read `PROJECT.md` first. That file contains the decisions, the feature list, the open items, the
+plan and a description of the code. AI tools that read `AGENTS.md` or `CLAUDE.md` are pointed there
+automatically.

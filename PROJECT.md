@@ -1,105 +1,216 @@
-# Drafting Tool: project notes
+# Drafting Tool: handover notes
 
-This file is for whoever continues the work: a later chat, another AI, or a developer.
-`README.md` is the user manual. Read both before changing anything.
+Start here if you continue this project: a new chat, a chat after a summary/compact, another AI, or a
+developer. This file holds everything that is not obvious from the code: who it is for, how the user
+wants to work, what was decided, what exists, what is open, and how the code is built.
+`README.md` is the user manual.
 
-## Who it is for
+---
 
-David Grbic works in the biogas plant business and is not a programmer. He wants to test finished
-versions, not follow implementation steps. He wants a tool for rough, scaled layout sketches on top
-of PDF plans, later also process flow diagrams. He finds PowerPoint cumbersome because colour, line
-thickness and shape changes sit in separate menus, so one-click styling is the core requirement.
+## 1. Resume in five minutes
 
-## Decisions already made
+**What it is.** A browser app for rough, scaled layout sketches of biogas plants on top of PDF plans:
+import a plan, set its scale, draw shapes, lines, text, dimensions and freehand lines in real units,
+save the drawing, export PNG or PDF. Later also process flow diagrams.
+
+**Where it lives.**
+- Local folder: `C:\Users\David Grbic\Coding\Programs\drafting-tool`
+- GitHub (private): https://github.com/RoboDave21/drafting-tool, branch `main`
+
+**How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
+For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
+
+**State at the end of the last session (2026-10-29).** Three rounds of work are done (see History).
+The latest additions are the dimension tool and the freehand tool, both tested by the AI, not yet by
+the user.
+
+**What to do first in a new session.**
+1. Read this file completely, then `README.md`.
+2. Ask the user how the latest version works for him, in particular whether the PDF background now
+   stays sharp and fast enough when moving around a detailed A0 plan (open since round 2).
+3. Continue with "Planned next" (section 5) unless the user asks for something else.
+
+---
+
+## 2. Working with the user
+
+David Grbic works in the biogas plant business. He is **not a programmer**.
+
+- **Process that works:** first agree in plain language on what a change should do (short list of
+  behaviour, ask only the decisions that are really his), then build it, test it yourself in a
+  browser, and hand over a version he can test. Do not explain implementation steps.
+- **Reporting:** say plainly what was tested and what was not. Keep answers short and non-technical.
+- **After every round of changes:** update `README.md` (manual) and this file (features, history,
+  open items), commit, and push to GitHub. He asked for GitHub to be the place to continue from.
+- **UI preferences he stated:**
+  - Styling must be one click. His main complaint about PowerPoint: colours, line width and shape
+    changes hidden in separate menus.
+  - Keep the bars compact. Rarely used options go into a small pop-up (example: the text colour
+    menu behind the `A` button) instead of another full row of buttons.
+  - One own colour instead of a growing list of custom colours (his choice after the list kept growing).
+  - He especially likes **Copy style**. Keep it.
+- **How he uses it:** real biogas plans, often A0 with many lines. He moves around the plan all the
+  time, so speed of panning and zooming matters a lot.
+- He writes in English, sometimes quickly with typos. The interface language is English.
+
+---
+
+## 3. Decisions already made
 
 | Topic | Decision |
 |---|---|
-| Platform | Runs in the browser from `index.html`, opened by double-click. No server, no build step, no installation. |
+| Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step, no installation. |
+| Browser | Edge or Chrome (the native Save/Open dialogs need them). Firefox falls back to downloads. |
 | Language | English user interface. |
 | Libraries | Stored in `lib/` so the tool works offline: pdf.js 3.11.174 (reads PDFs), jsPDF 2.5.1 (writes PDFs). No drawing library; the canvas code is our own. |
-| Code style | Plain JavaScript in classic `<script>` files (no modules, because modules do not load from `file://`). Everything hangs off one global object `DT`. |
-| Collaboration | One editor at a time. Files live in OneDrive/SharePoint synced folders. Live co-editing was postponed because it needs a server. |
-| Export | PNG and PDF, resolution chosen by the user. |
+| Code style | Plain JavaScript in classic `<script>` files, no modules (modules do not load from `file://`). Everything hangs off one global object `DT`. |
+| Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m. |
+| File format | `.dtool` = JSON of the whole drawing including the background PDF/image (base64). |
+| Collaboration | One editor at a time, files in OneDrive/SharePoint synced folders. Live co-editing postponed (needs a server). |
+| Export | PNG and PDF, resolution chosen by the user. PDF contains one raster image (vector export not done). |
+| Measuring tool | Temporary check only, never saved or exported. |
+| Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
+| Privacy | `.dtool` files and exported plans are never committed to Git (customer plans). |
 
-## Status
+---
 
-Version 1, the "smaller first test", was built on 2026-10-10. Tested in a Chromium browser over a local
-web server: drawing, styling, typed sizes, rotation, labels, PDF import, calibration, undo, project
-load, and the export rendering (pixel sizes and PDF creation).
+## 4. Current features
 
-Not yet tested by hand: opening by double-click (`file://`), the native Save/Open dialogs, drag and
-drop of files, multi-page PDFs, Firefox.
+**Tools** (left toolbar, keyboard key in brackets)
+- Select (V), Move view (H or hold Space, or middle mouse button)
+- Rectangle (R), rounded rectangle, circle/ellipse (C or O), triangle, diamond
+- Line (L), arrow (A), freehand line (P)
+- Text (T)
+- Dimension (D), measure (M)
+- Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style)
 
-### Changes after the first user test (2026-10-10)
-The user tested version 1 and reported that everything works well (he did not say which of the
-untested items above he tried). Added on request:
-- Separate text colour (`textColor`) in a small pop-up menu behind the `A` button.
-- Text size as a typed value plus a preset list.
-- Proportion lock per shape (`lockAspect`), applies to typed sizes and to handle dragging.
-- Text blocks can have fill and border.
-- Sharp PDF background at any zoom (see "Background sharpness" below).
-- Colour rows: recent colours removed, one shared own colour instead (stored in the browser under `dt.custom`).
+After drawing a rectangle, ellipse, triangle, diamond, line, arrow or text, the tool switches back to
+Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
+A single click with a shape tool places a shape of a default size. Shift: square/circle, 15° steps.
 
-Second round, same day. The user tested a detailed A0 plan: redrawing after every move took one to
-two seconds and was irritating. Changed:
-- Background sharpness reworked (large pictures with margin, look-ahead drawing, see below).
-- Measuring tool (`M`): temporary distance check, kept in `DT.overlay.measure`, not part of the file.
+**Style bar** (always visible; applies to the selection and becomes the style for the next shape)
+- Shape form switch (rectangle, rounded, circle, triangle, diamond) for selected boxes
+- Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
+- Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
+- Arrowheads for lines (none, end, both)
+- Text colour (pop-up menu behind `A`), text size (typed pt value + preset list)
+- Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
+- Front / Back, Copy style
 
-The speed of the new background drawing was only tested with a synthetic A0 page (40,000 lines).
-It still needs the user's confirmation on his real plan.
+**Shapes**
+- Boxes: move, 8 resize handles (also when rotated), rotate handle, label inside (double-click)
+- Text blocks: multi-line, with optional background (fill) and border (line)
+- Lines/arrows: drag end points
+- Freehand lines: smoothed; closed when ending at the start (then fillable); resize and rotate handles
+- Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
+  length; fill = background behind the text; drag end points or the middle dot
 
-The user especially likes the "Copy style" function. Keep it.
+**Plan and scale**
+- Background: one PDF page (page choice for multi-page PDFs) or one image (placed at 96 DPI)
+- Scale typed as 1:N or calibrated by clicking two points and typing the real distance
+- The scale dialog opens automatically after importing a background
+- Sharp background at any zoom without waiting while panning (see section 9)
 
-### Third round (2026-10-29)
-- Dimension tool (`D`, shape type `dim`): two points, then the position of the dimension line.
-  The text is computed from the scale; own text with `<>` as placeholder for the length.
-- Freehand tool (`P`, shape type `free`): smoothed, simplified point list; closes itself when it
-  ends near its start. Resize and rotate change the points directly (no `rot` value).
-- Panning with Space or the middle mouse button now also works in the middle of a measurement,
-  calibration or dimension.
+**Editing and view**
+- Multi-select (Shift+click, marquee), copy/cut/paste, duplicate, delete, nudge with arrow keys
+  (Shift = 10 px), bring to front/back, select all, undo/redo (200 steps)
+- Mouse wheel zoom at the cursor, Fit (F), zoom display in % of paper size
 
-### In version 1
-- Tools: select, pan, rectangle, rounded rectangle, ellipse, triangle, diamond, line, arrow, text, measure.
-- Style bar: line colour, fill colour, fill transparency, line width, solid/dashed/dotted, arrowheads,
-  text size, change shape form, copy style, bring to front / send to back, recent colours.
-- Size fields: width, height or length, angle, in real units.
-- Background: one PDF page or one image. Scale typed (1:N) or calibrated from two points.
-- Move, resize (8 handles, works on rotated shapes), rotate, multi-select, marquee, copy/paste,
-  duplicate, delete, nudge, undo/redo.
-- Save/open `.dtool`, export PNG/PDF.
+**Files and export**
+- New, Open, Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
+- Warning when closing the tab with unsaved changes
+- Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
+  true scale, or A4–A0 fitted or at true scale); area = whole drawing, background page or selection
 
-### Planned next (agreed with the user)
+**Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
+Delete/Backspace; arrows nudge; PageUp/PageDown front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
+Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Enter finishes text, Shift+Enter new line.
+
+---
+
+## 5. Open items
+
+### Waiting for the user's feedback
+- Is the PDF background now fast and sharp enough on his real, detailed A0 plan? (Round 2 change,
+  only tested with a synthetic page of 40,000 lines.)
+- Dimension and freehand tools (round 3) have not been tested by him yet.
+
+### Never tested by the AI
+Opening by double-click (`file://`), the native Save/Open/Export dialogs, drag and drop of files,
+multi-page PDFs, Firefox. The user has used the app since round 1 without reporting problems, but did
+not say which of these he tried.
+
+### Planned next (agreed with the user, in this order)
 1. Grouping, alignment and distribution.
-2. Grid and snapping (to grid, to shape corners, edges and centres). Snapping matters most for
-   dimension points, which are placed by eye today.
-3. Version 2: template library for the user's machines, layers.
+2. Grid and snapping (to grid, to shape corners, edges and centres). Most useful for dimension
+   points, which are placed by eye today.
+3. Version 2: template library for the user's machines (his own pre-drawn shapes), layers.
 4. Version 3: process flow diagrams with connectors that stay attached to shapes.
 
-### Ideas and known gaps (not yet agreed)
-- Vector PDF export (today the page is one raster image).
+### Ideas (not agreed yet; offer, do not just build)
+- Vector PDF export.
 - Text: bold, alignment.
-- A saved set of own colours per drawing, if one own colour turns out to be too few.
+- A saved set of own colours per drawing, if one own colour is too few.
 - Resize and rotate for several selected shapes at once.
-- Freehand and polygon tools, images as shapes, paste screenshots from the clipboard.
+- Polygon tool, images as shapes, paste screenshots from the clipboard.
 - Background transparency slider; more than one background page.
 - Autosave / crash recovery.
+- Dimension styles (ticks instead of arrows), chain dimensions.
 - Per-handle resize cursors.
+- pdf.js in a real background worker (only if redrawing is still too slow).
 
-## Files
+### Known limitations
+- PDF export is one raster image at the chosen resolution.
+- After a big zoom change a detailed plan looks soft for a moment until it is redrawn.
+- An A0 plan can make the browser tab use around 0.5 GB of memory.
+- No snapping.
+
+---
+
+## 6. History
+
+**Round 1, 2026-10-10: version 1 ("smaller first test", chosen by the user).** Tools, one-click style
+bar, typed sizes, rotation, labels, PDF/image background with scale and calibration, save/open,
+PNG/PDF export, undo. Documentation started.
+
+**Round 1b, same day, after the user's first test** ("everything works amazingly well"):
+- Separate text colour in a small pop-up menu (labels were invisible when line and fill had the same colour)
+- Text size typed or from a list
+- Proportion lock per shape
+- Text blocks with fill and border
+- PDF background redrawn sharply for the visible part when zoomed in
+- Recent-colour list replaced by one own colour
+
+**Round 2, same day.** The user tried a detailed A0 plan: the sharp redraw took 1–2 s after every
+move. Reworked into large kept pictures with margin and look-ahead drawing; whole-page picture made
+larger. Added the measuring tool. Pushed to GitHub for the first time.
+
+**Round 3, 2026-10-29.** Dimension tool and freehand tool. Panning now also works in the middle of a
+measurement, calibration or dimension. Documentation rewritten into this structure.
+
+---
+
+## 7. Files
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar, style bar, toolbar, canvas, dialogs. Loads all scripts in order. |
+| `index.html` | Page layout: top bar, style bar, toolbar, canvas, text editor, dialogs (scale, calibration, export, help), text colour pop-up. Loads all scripts in order. |
 | `css/style.css` | All styling. |
-| `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, unit conversion. |
-| `js/render.js` | Drawing of shapes (`DT.drawShape`, shared by screen and export), selection handles, zoom and fit. |
-| `js/tools.js` | Mouse handling on the canvas, text editing, edit commands (copy, paste, delete, order). |
-| `js/ui.js` | Builds toolbar and style bar, `DT.ui.refresh()`, scale and calibration dialogs, keyboard shortcuts. |
-| `js/io.js` | New/open/save, background import, export dialog and rendering, app start. |
+| `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
+| `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles, overlays, zoom and fit. |
+| `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
+| `js/ui.js` | Builds toolbar and style bar, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
+| `js/io.js` | New/open/save, background import, background sharpness, export dialog and rendering, app start. |
 | `lib/` | Third-party libraries, unchanged. |
-| `.claude/launch.json` | Only for testing with Claude: starts `python -m http.server 8765`. |
+| `README.md` | User manual. |
+| `PROJECT.md` | This file. |
+| `AGENTS.md`, `CLAUDE.md` | Short instructions that AI tools load automatically; they point here. |
+| `.claude/launch.json` | Only for testing with Claude Code: starts `python -m http.server 8765`. |
+| `.gitignore` | Keeps `.dtool` drawings and PDFs/PNGs in the project root out of Git. |
 
-## Data model
+---
+
+## 8. Data model
 
 A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
 
@@ -119,15 +230,17 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
 
 **Coordinates.** One world unit is one millimetre on paper. A PDF page keeps its paper size, so an A3
 plan is 420 x 297 units. Real size = world size x `mmPerUnit`. Line widths are in paper mm, text size
-in points on paper, so the export looks like the screen.
+in points on paper, so the export looks like the screen. Screen pixels = world x `DT.view.zoom` +
+offset (`DT.view.ox`, `DT.view.oy`).
 
-**Shapes.**
+**Shapes.** Colours are `"#rrggbb"` or `"none"`. Ids are `"s1"`, `"s2"`, ...
+
 ```
 box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         x, y,            // centre
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
-        fill, fillOpacity, fontSize, textColor, text,   // colours are "#rrggbb" or "none"
+        fill, fillOpacity, fontSize, textColor, text,
         lockAspect }     // optional, true keeps w:h fixed
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
 text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
@@ -138,57 +251,146 @@ dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
         stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
         fontSize, textColor }
 free: { id, type:"free", pts:[[x,y], ...], closed, stroke, strokeWidth, dash,
-        fill, fillOpacity, lockAspect }  // fill only shows when closed
+        fill, fillOpacity, lockAspect }  // fill only shows when closed; no rot (baked into pts)
 ```
 
-Files saved before `textColor` existed stored the text colour of text blocks in `stroke`.
-`DT.migrate` (core.js) converts them when a file is opened.
+**Compatibility.** Files saved before `textColor` existed stored the text colour of text blocks in
+`stroke`. `DT.migrate` (core.js) converts them when a file is opened. Any future change to the format
+must keep old files opening: add the conversion to `DT.migrate`.
 
-## How the code works
+**Not saved:** selection, tool, view, the rendered background pictures, the measurement, the own
+colour (that one is kept in the browser's `localStorage` under `dt.custom`).
 
-- **State** is in `DT`: `DT.doc`, `DT.sel` (Set of ids), `DT.tool`, `DT.view` (zoom, ox, oy),
-  `DT.style` (style for the next shape), `DT.bgCanvas` (rendered background, not saved).
-- **After every finished change call `DT.commit()`**. It stores an undo snapshot (shapes, scale, unit;
-  not the background), marks the file as changed and redraws. For changes that should not create an
-  undo step (while dragging), call `DT.refresh()`.
+---
+
+## 9. How the code works
+
+### Loading and global state
+Scripts load in this order: pdf.js, pdf.js worker, jsPDF, then `core.js`, `render.js`, `tools.js`,
+`ui.js`, `io.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+starts the app at its end (select tool, first fit).
+
+State on `DT`: `doc` (the drawing), `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy},
+`style` (style for the next shape), `draft` (shape being drawn, not yet in `doc`), `overlay`
+(temporary screen marks: marquee, calib, measure, label), `editingId` (shape whose text is being
+edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
+
+### Rules every change must follow
+- **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale,
+  unit; not the background), marks the file as changed and redraws. While dragging, call
+  `DT.refresh()` instead (redraw and update the bars, no undo step).
 - **Styling** goes through `apply(patch)` in `ui.js`: it updates `DT.style` and calls
-  `DT.applyTo(shape, patch)` for each selected shape. `DT.applyTo` skips values that do not fit the
-  shape type.
-- **Adding a new box form**: add it to `DT.KINDS` (core.js), `DT.localPoly` (core.js, for clicking),
-  `boxPath` (render.js, for drawing), `ICON` and `TOOLS` (ui.js).
-- **Adding a new shape type**: extend `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom` (core.js),
-  `DT.drawShape`, `DT.handles` and `drawSelection` (render.js), `ACCEPTS` (which style values it
-  takes), creation and handle dragging (tools.js), `refresh` and the size fields (ui.js).
-- **Dimensions**: `DT.dimGeom` (core.js) gives the dimension line, `DT.dimLabel` the text position
-  (kept readable, never upside down), `DT.dimText` the text. Creation runs through `dimJob` in tools.js.
-- **Freehand**: points are recorded every 1.5 screen pixels (using coalesced pointer events), then
-  thinned with `simplify()` and drawn as quadratic curves through the midpoints (`drawFree`).
-- **Export** (`io.js`): `exportPlan()` turns the dialog settings into pixel and page sizes,
-  `renderExport()` draws background and shapes into an off-screen canvas. A PDF background is rendered
-  again at the export resolution. Canvas size is capped at 16000 px per side and 120 megapixels.
-- **Background sharpness** (`io.js`). Drawing a detailed PDF costs about the same for a small part
-  as for a large part, so the code draws few, large pictures and keeps them:
-  - `DT.bgCanvas`: the whole page, at most 300 DPI and 40 megapixels (`BASE_PIXELS`).
-  - `DT.bgDetails`: up to 2 sharper pictures (`DETAIL_KEEP`) of at most 48 megapixels each
-    (`DETAIL_PIXELS`). Each covers the visible area plus a margin of up to one screen on every side
-    and is up to 1.25 times finer than the screen needs (`DETAIL_PLANS`).
-  - `ensureDetail()` runs 120 ms after the view changed (`render()` reports this through
-    `DT.onViewChange`). It does nothing if a kept picture covers the view with enough spare margin.
-    If the view gets close to the edge of the picture, the next one is drawn in the background while
-    the old one stays on screen. A running drawing is only cancelled if it no longer covers the view.
-  - `render.js` paints `DT.bgCanvas` and then the detail pictures, sharpest last.
-  - If memory becomes a problem, lower the three constants. If redrawing is still too slow on real
-    plans, the next step would be to load pdf.js in a real background worker.
-- **pdf.js** runs on the main thread ("fake worker") because `lib/pdf.worker.min.js` is loaded as a
+  `DT.applyTo(shape, patch)` for each selected shape. `ACCEPTS` in tools.js lists which style keys
+  each shape type takes; others are skipped.
+- `DT.setTool(t)` clears the selection for drawing tools, so that style clicks set the style of the
+  next shape instead of changing an existing one.
+- `DT.drawShape` is used for the screen and for the export. Never draw shapes another way.
+
+### Important functions
+- **core.js:** `newDoc`, `commit`, `undo`, `redo`, `resetHistory`, `rot`, `toLocal`, `toWorld`,
+  `size`, `frame`, `aabb`, `localPoly`, `hit`, `distSeg`, `measureText`, `textExtent`, `textColorOf`,
+  `dimGeom`, `dimLabel`, `dimText`, `moveFrom`, `scalePts`, `fmt` (world length to text), `parseLen`
+  (typed text to world length, accepts `12,5` and units), `contentBounds`, `migrate`.
+- **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
+  `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`. Private: `setStroke`, `boxPath`,
+  `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`, `drawSelection`, `drawOverlay`.
+- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `copy`, `paste`, `duplicate`,
+  `deleteSel`, `selectAll`, `nudge`, `order`. Private: `makeShape`, `makeDim`, `makeFree`,
+  `simplify`, `pick`, `snapAngle`.
+- **ui.js:** `DT.ui.refresh`, `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.toast`.
+- **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `importFile`, `importBackground`,
+  `exportDialog`, and for tests `exportPlan`, `renderExport`.
+
+### Mouse handling (tools.js)
+`pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
+act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
+`measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`. Multi-click tools keep their own state:
+`calibA` (calibration), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
+
+Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
+`off` (middle of a dimension line), `fsize` and `frot` (freehand, on the straight bounding box).
+
+Clicking: unfilled boxes without a label can only be clicked on their outline (so large outlines do
+not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
+
+### Text editing
+One `<textarea id="textedit">` is placed over the shape. Enter finishes, Shift+Enter makes a new line,
+Esc cancels. An empty text block is deleted. Works for boxes (label), text blocks and dimensions.
+
+### Recipes
+- **New box form:** add it to `DT.KINDS` and `DT.localPoly` (core.js), `boxPath` (render.js),
+  `ICON` and `TOOLS` (ui.js).
+- **New shape type:** `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom` (core.js); `DT.drawShape`,
+  `DT.handles`, `drawSelection` (render.js); `ACCEPTS`, creation in `pointerdown`/`pointerup`, handle
+  dragging (tools.js); size fields and `refresh` (ui.js); data model in this file.
+- **New tool:** icon in `ICON`, entry in `TOOLS`, hint in `HINTS`, key in `TOOL_KEYS` (ui.js), help
+  table in `index.html`, behaviour in tools.js, manual in `README.md`.
+- **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
+  in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
+
+### Background sharpness (io.js)
+Drawing a detailed PDF costs about the same for a small part as for a large part, so the code draws
+few, large pictures and keeps them:
+- `DT.bgCanvas`: the whole page, at most 300 DPI and 40 megapixels (`BASE_PIXELS`).
+- `DT.bgDetails`: up to 2 sharper pictures (`DETAIL_KEEP`) of at most 48 megapixels each
+  (`DETAIL_PIXELS`). Each covers the visible area plus a margin of up to one screen on every side and
+  is up to 1.25 times finer than the screen needs (`DETAIL_PLANS`).
+- `ensureDetail()` runs 120 ms after the view changed (`render()` reports this through
+  `DT.onViewChange`). It does nothing if a kept picture covers the view with enough spare margin. If
+  the view gets close to the edge of the picture, the next one is drawn in the background while the
+  old one stays on screen. A running drawing is only cancelled if it no longer covers the view.
+- The opened PDF page is cached in `getPdfPage()`, so pdf.js parses the file only once.
+- `render.js` paints `DT.bgCanvas`, then the detail pictures, sharpest last.
+- If memory becomes a problem, lower the constants. If redrawing is still too slow on real plans,
+  the next step would be pdf.js in a real background worker.
+- pdf.js runs on the main thread ("fake worker") because `lib/pdf.worker.min.js` is loaded as a
   normal script. This is deliberate: real workers cannot be started from `file://`.
 
-## Testing
+### Export (io.js)
+`exportPlan()` turns the dialog settings into pixel and page sizes, `renderExport()` draws background
+and shapes into an off-screen canvas. A PDF background is rendered again at the export resolution.
+Canvas size is capped at 16000 px per side and 120 megapixels; the dialog says when the resolution
+was reduced. In PDFs, images above 20 megapixels are stored as JPEG, smaller ones as PNG. "Fit to
+page" leaves a 10 mm margin.
 
-Start a local server in the project folder and open `http://localhost:8765`:
+### Files and dialogs
+Save/Open use the browser's File System Access API (`showSaveFilePicker`, `showOpenFilePicker`), with
+a download / file input fallback. The save location is asked before slow work starts, because the
+browser only allows the dialog right after a click.
 
-```bash
-python -m http.server 8765
-```
+### Pitfalls
+- No ES modules, no `fetch` of local files, no Web Workers: all three fail under `file://`.
+- Buttons are blurred after every click, otherwise Space and Enter would press them again.
+- Dialog Cancel buttons are `type="button"`, so Enter in a dialog means OK.
+- The keyboard handler ignores keys while a dialog is open or a text field has focus.
+- Lines on screen are drawn at least 1 pixel wide (`minW`); the export uses exact widths.
+- Text is drawn at a 100 px font and scaled, which keeps very small text sizes exact.
 
-`DT.io.exportPlan()` and `DT.io.renderExport(plan, transparent)` are exposed so the export can be
-checked from the browser console without the save dialog.
+---
+
+## 10. Testing
+
+Serve the folder (`python -m http.server 8765`, or `.claude/launch.json` in Claude Code) and drive the
+page in a browser. Lessons from earlier sessions with Claude's built-in browser pane:
+- The page viewport can be larger than the screenshot frame (for example 1024 px wide page, 800 px
+  frame). Convert coordinates: frame = page x (frame width / `innerWidth`).
+- When the browser pane is hidden, `requestAnimationFrame` stops: pdf.js rendering and redraws then
+  never finish. Bring the pane to the front before testing the background.
+- Synthetic `PointerEvent`s work for drawing tests after stubbing
+  `DT.canvas.setPointerCapture = () => {}`.
+- Test PDFs can be made in the page with `new window.jspdf.jsPDF(...)` and loaded with
+  `DT.io.importFile(new File([doc.output('blob')], 'test.pdf', {type: 'application/pdf'}))`.
+- Native file dialogs cannot be automated; test the export with `DT.io.exportPlan()` and
+  `DT.io.renderExport(plan, transparent)`.
+- Typing while the text editor is not open triggers tool shortcuts.
+- `node --check js/<file>.js` catches syntax errors before opening the browser.
+
+---
+
+## 11. Git and GitHub
+
+- Remote `origin` = https://github.com/RoboDave21/drafting-tool (private), branch `main`.
+- Commit and push after each finished round, with a message that says what changed for the user.
+- `.gitignore` keeps `.dtool` files and PDFs/PNGs in the project root out of Git. Never commit plans.
+- Git warns about LF/CRLF line endings on Windows. This is harmless.
