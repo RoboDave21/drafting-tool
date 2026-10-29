@@ -11,7 +11,7 @@ To share the tool with colleagues, copy the whole `drafting-tool` folder, for ex
 
 ## How to use it
 
-**Draw.** Pick a shape on the left (or press R, C, L, A, T), then drag on the canvas. A single click places a shape of a default size. Hold Shift for a square, a circle, or lines in 15° steps.
+**Draw.** Pick a shape on the left (or press R, C, L, A, P, T), then drag on the canvas. A single click places a shape of a default size. Hold Shift for a square, a circle, or lines in 15° steps.
 
 **Style.** The bar at the top is always there. Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
 - `Shape` turns the selected shape into another form (rectangle, rounded, circle, triangle, diamond).
@@ -34,6 +34,13 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 
 From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
+**Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension.
+- To change a dimension, select it: drag its end points, or drag the dot in the middle of the dimension line to move the line sideways.
+- Double-click a dimension to write your own text. `<>` stands for the measured length, so `Ø <>` shows "Ø 12.5 m". Leave the text empty to show only the length.
+- `Line` sets the colour and width of the lines, the `A` button and the text size set the text, `Fill` puts a background behind the text.
+
+**Freehand line.** Press P (or the wavy line on the left) and draw with the mouse button held down. If you end where you started, the line is closed and can get a fill colour. The tool stays active, so you can draw several lines in a row. Selected freehand lines can be resized and turned with their handles, and the lock keeps their proportions.
+
 **Measure.** Press M (or the ruler on the left), then drag from one point to another, or click the two points. The distance appears on the line; horizontal and vertical distance and the angle are shown at the bottom right. Hold Shift for 15° steps. The measurement is only a check and is not saved or exported. Press Esc to go back to selecting.
 
 **Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view. `Fit` shows everything.
@@ -52,4 +59,5 @@ The `?` button at the top right lists all keyboard shortcuts.
 - PDF export contains the drawing as a picture at the resolution you chose, not as vector lines.
 - After zooming far in or out, a detailed PDF plan can look soft for a moment until it is redrawn. Moving around at the same zoom stays sharp.
 - Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
-- No dimension lines, grouping, alignment, grid, layers or template library yet. See `PROJECT.md` for the plan.
+- No snapping yet, so dimension points are placed by eye.
+- No grouping, alignment, grid, layers or template library yet. See `PROJECT.md` for the plan.

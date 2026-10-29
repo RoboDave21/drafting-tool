@@ -50,6 +50,14 @@ It still needs the user's confirmation on his real plan.
 
 The user especially likes the "Copy style" function. Keep it.
 
+### Third round (2026-10-29)
+- Dimension tool (`D`, shape type `dim`): two points, then the position of the dimension line.
+  The text is computed from the scale; own text with `<>` as placeholder for the length.
+- Freehand tool (`P`, shape type `free`): smoothed, simplified point list; closes itself when it
+  ends near its start. Resize and rotate change the points directly (no `rot` value).
+- Panning with Space or the middle mouse button now also works in the middle of a measurement,
+  calibration or dimension.
+
 ### In version 1
 - Tools: select, pan, rectangle, rounded rectangle, ellipse, triangle, diamond, line, arrow, text, measure.
 - Style bar: line colour, fill colour, fill transparency, line width, solid/dashed/dotted, arrowheads,
@@ -61,12 +69,11 @@ The user especially likes the "Copy style" function. Keep it.
 - Save/open `.dtool`, export PNG/PDF.
 
 ### Planned next (agreed with the user)
-1. Dimension tool: click two points, get a dimension line with the real length that stays in the
-   drawing (the measuring tool of today is temporary only).
-2. Grouping, alignment and distribution.
-3. Grid and snapping (to grid, to shape edges and centres).
-4. Version 2: template library for the user's machines, layers.
-5. Version 3: process flow diagrams with connectors that stay attached to shapes.
+1. Grouping, alignment and distribution.
+2. Grid and snapping (to grid, to shape corners, edges and centres). Snapping matters most for
+   dimension points, which are placed by eye today.
+3. Version 2: template library for the user's machines, layers.
+4. Version 3: process flow diagrams with connectors that stay attached to shapes.
 
 ### Ideas and known gaps (not yet agreed)
 - Vector PDF export (today the page is one raster image).
@@ -125,6 +132,13 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
 text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
         stroke, strokeWidth, dash, fill, fillOpacity }           // border and background
+dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
+        offset,          // sideways distance of the dimension line, signed, along the left normal
+        text,            // "" = length only; otherwise "<>" is replaced by the length
+        stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
+        fontSize, textColor }
+free: { id, type:"free", pts:[[x,y], ...], closed, stroke, strokeWidth, dash,
+        fill, fillOpacity, lockAspect }  // fill only shows when closed
 ```
 
 Files saved before `textColor` existed stored the text colour of text blocks in `stroke`.
@@ -142,8 +156,13 @@ Files saved before `textColor` existed stored the text colour of text blocks in 
   shape type.
 - **Adding a new box form**: add it to `DT.KINDS` (core.js), `DT.localPoly` (core.js, for clicking),
   `boxPath` (render.js, for drawing), `ICON` and `TOOLS` (ui.js).
-- **Adding a new shape type**: extend `DT.aabb`, `DT.hit`, `DT.size` (core.js), `DT.drawShape` and
-  `DT.handles` (render.js), `makeShape` and the move/nudge/copy code (tools.js), `refresh` (ui.js).
+- **Adding a new shape type**: extend `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom` (core.js),
+  `DT.drawShape`, `DT.handles` and `drawSelection` (render.js), `ACCEPTS` (which style values it
+  takes), creation and handle dragging (tools.js), `refresh` and the size fields (ui.js).
+- **Dimensions**: `DT.dimGeom` (core.js) gives the dimension line, `DT.dimLabel` the text position
+  (kept readable, never upside down), `DT.dimText` the text. Creation runs through `dimJob` in tools.js.
+- **Freehand**: points are recorded every 1.5 screen pixels (using coalesced pointer events), then
+  thinned with `simplify()` and drawn as quadratic curves through the midpoints (`drawFree`).
 - **Export** (`io.js`): `exportPlan()` turns the dialog settings into pixel and page sizes,
   `renderExport()` draws background and shapes into an off-screen canvas. A PDF background is rendered
   again at the export resolution. Canvas size is capped at 16000 px per side and 120 megapixels.

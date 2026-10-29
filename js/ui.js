@@ -21,15 +21,17 @@
     line: '<path d="M3 17L17 3"/>',
     arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
     text: '<path d="M4 4h12M10 4v13"/>',
+    free: '<path d="M3 15c2-6 4-8 6-5s3 4 5 0 2-6 3-6"/>',
+    dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
     measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], null,
-    ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], null,
+    ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
-    ['measure', 'Measure a distance (M)', 'm']
+    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm']
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label.',
@@ -37,6 +39,8 @@
     text: 'Click where the text should go.',
     line: 'Drag to draw. Hold Shift for 15° steps.',
     arrow: 'Drag to draw. Hold Shift for 15° steps.',
+    free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
+    dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
     calibrate: 'Click the first end of a distance you know, then the second end.',
     brush: 'Click the shape that should get the copied style.'
@@ -158,17 +162,26 @@
     if (s && v > 0) {
       if (s.type === 'line') setLine(s, v, lineAng(s));
       else if (s.type === 'box') { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
+      else if (s.type === 'free') scaleFree(s, v, null);
     }
     DT.commit();
   };
   $('geoH').onchange = function () {
     const s = single(), v = DT.parseLen(this.value);
     if (s && s.type === 'box' && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
+    else if (s && s.type === 'free' && v > 0) scaleFree(s, null, v);
     DT.commit();
   };
+  // freehand line: scale around its centre to the typed width or height
+  function scaleFree(s, w, h) {
+    const b = DT.aabb(s);
+    let sx = w && b.w ? w / b.w : 1, sy = h && b.h ? h / b.h : 1;
+    if (s.lockAspect) { if (w) sy = sx; else sx = sy; }
+    DT.scalePts(s, s, b.x + b.w / 2, b.y + b.h / 2, sx, sy);
+  }
   // proportion lock: stored on the shape, so each shape remembers it
   $('btnLock').onclick = function () {
-    const boxes = DT.selected().filter(function (x) { return x.type === 'box'; });
+    const boxes = DT.selected().filter(function (x) { return x.type === 'box' || x.type === 'free'; });
     if (!boxes.length) return;
     const on = !boxes[0].lockAspect;
     for (const b of boxes) b.lockAspect = on;
@@ -280,17 +293,22 @@
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA');
     $('gGeo').classList.toggle('off', !one);
-    w.disabled = !one || one.type === 'text';
-    h.disabled = !one || one.type !== 'box';
-    a.disabled = !one;
-    $('geoWLabel').textContent = one && one.type === 'line' ? 'L' : 'W';
-    $('btnLock').disabled = !hasBox;
-    $('btnLock').classList.toggle('active', !!(s && s.type === 'box' && s.lockAspect));
+    const tp = one ? one.type : '';
+    const lockable = sel.some(function (x) { return x.type === 'box' || x.type === 'free'; });
+    w.disabled = !one || tp === 'text' || tp === 'dim';
+    h.disabled = tp !== 'box' && tp !== 'free';
+    a.disabled = !one || tp === 'dim' || tp === 'free';
+    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
+    $('btnLock').disabled = !lockable;
+    $('btnLock').classList.toggle('active', !!(s && (s.type === 'box' || s.type === 'free') && s.lockAspect));
     $('geoUnit').textContent = DT.doc.unit;
     if (!one) { w.value = h.value = a.value = ''; }
-    else if (one.type === 'line') {
+    else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(lineLen(one), false)); h.value = '';
-      setVal(a, parseFloat(lineAng(one).toFixed(1)));
+      if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
+    } else if (tp === 'free') {
+      const z = DT.size(one);
+      setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false)); a.value = '';
     } else {
       const z = DT.size(one);
       setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false));
@@ -309,6 +327,7 @@
     $('hint').textContent = HINTS[DT.tool] || 'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
     let info = '';
     if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
+    else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one));
     else if (one) { const z = DT.size(one); info = DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) info = sel.length + ' shapes selected';
     const me = DT.overlay.measure;
@@ -329,7 +348,7 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', t: 'text', m: 'measure' };
+  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', t: 'text', m: 'measure', p: 'free', d: 'dim' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     const t = e.target, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey;

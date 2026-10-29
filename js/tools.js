@@ -1,7 +1,8 @@
 'use strict';
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
- * resizing, rotating, text editing, calibration, plus the edit commands
+ * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
+ * plus the edit commands
  * (copy, paste, delete, order).
  */
 (function () {
@@ -12,6 +13,7 @@
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
   let measA = null; // first point of a running measurement
+  let dimJob = null; // dimension being placed: stage 1 = second point, stage 2 = position of the line
   let brushStyle = null; // style picked up by "Copy style"
   DT.spaceDown = false;
 
@@ -33,19 +35,27 @@
     return Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10;
   }
   function sizeLabel(s) {
-    if (s.type === 'line') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
+    if (s.type === 'line' || s.type === 'dim') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
     return DT.fmt(s.w, false) + ' × ' + DT.fmt(s.h);
   }
 
   // Apply style values to one shape; values that make no sense for its type are skipped.
+  // For dimensions "fill" is the background behind the text; for freehand lines it only shows
+  // when the line is closed.
+  const ACCEPTS = {
+    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
+    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
+    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
+    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
+    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity']
+  };
   DT.applyTo = function (s, p) {
+    const ok = ACCEPTS[s.type] || [];
     for (const k in p) {
-      const v = p[k];
-      if (k === 'kind') { if (s.type === 'box') s.kind = v; }
-      else if (k === 'stroke') { if (v !== 'none' || s.type !== 'line') s.stroke = v; }
-      else if (k === 'strokeWidth' || k === 'dash') s[k] = v;
-      else if (k === 'fill' || k === 'fillOpacity' || k === 'fontSize' || k === 'textColor') { if (s.type !== 'line') s[k] = v; }
-      else if (k === 'arrowStart' || k === 'arrowEnd') { if (s.type === 'line') s[k] = v; }
+      if (ok.indexOf(k) < 0) continue;
+      // no "no line" for shapes that consist only of their line
+      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || (s.type === 'free' && !s.closed))) continue;
+      s[k] = p[k];
     }
   };
 
@@ -64,10 +74,43 @@
       fill: st.fill, fillOpacity: st.fillOpacity, fontSize: st.fontSize, textColor: st.textColor, text: '' };
   }
 
+  function makeDim(a, b) {
+    const st = DT.style;
+    return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
+      stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
+      fill: 'none', fillOpacity: 1, fontSize: st.fontSize, textColor: st.textColor };
+  }
+  function makeFree(pts) {
+    const st = DT.style;
+    return { type: 'free', pts: pts, closed: false, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
+      strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity };
+  }
+  // Removes recorded points that lie almost on a straight line (Ramer-Douglas-Peucker).
+  function simplify(pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const r = stack.pop(), a = { x: pts[r[0]][0], y: pts[r[0]][1] }, b = { x: pts[r[1]][0], y: pts[r[1]][1] };
+      let md = 0, mi = -1;
+      for (let k = r[0] + 1; k < r[1]; k++) {
+        const dd = DT.distSeg({ x: pts[k][0], y: pts[k][1] }, a, b);
+        if (dd > md) { md = dd; mi = k; }
+      }
+      if (md > tol) { keep[mi] = 1; stack.push([r[0], mi], [mi, r[1]]); }
+    }
+    return pts.filter(function (p, k) { return keep[k]; });
+  }
+  function dimSecondPoint(b) {
+    if (Math.hypot(b.x - dimJob.a.x, b.y - dimJob.a.y) < 1e-6) return;
+    DT.draft.x2 = b.x; DT.draft.y2 = b.y;
+    dimJob.stage = 2;
+  }
+
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     DT.tool = t;
-    calibA = null; measA = null; drag = null;
+    calibA = null; measA = null; dimJob = null; drag = null;
     DT.draft = null;
     DT.overlay = {};
     if (t !== 'select' && t !== 'pan') DT.sel = new Set(); // style clicks now set the style of the next shape
@@ -88,7 +131,7 @@
   function placeEditor() {
     const s = DT.byId(DT.editingId);
     if (!s) return;
-    const p = DT.toScreen(s), lines = ta.value.split('\n');
+    const p = DT.toScreen(s.type === 'dim' ? DT.dimLabel(s) : s), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
     ta.style.fontSize = Math.max(11, DT.fontMm(s) * DT.view.zoom) + 'px';
@@ -136,6 +179,11 @@
         if (h.id === 'rot') drag = { mode: 'rotate', s: s };
         else if (h.id === 'size') drag = { mode: 'resize', s: s, o: DT.clone(s), hx: h.hx, hy: h.hy,
           anchor: DT.toWorld(s, { x: (-h.hx * s.w) / 2, y: (-h.hy * s.h) / 2 }) };
+        else if (h.id === 'fsize') drag = { mode: 'fresize', s: s, o: DT.clone(s), box: DT.aabb(s), hx: h.hx, hy: h.hy };
+        else if (h.id === 'frot') {
+          const b = DT.aabb(s), c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+          drag = { mode: 'frot', s: s, o: DT.clone(s), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x) };
+        } else if (h.id === 'off') drag = { mode: 'offset', s: s };
         else drag = { mode: 'endpoint', s: s, which: h.id };
         return;
       }
@@ -203,6 +251,24 @@
       DT.refresh();
       return;
     }
+    if (t === 'dim') { // first point, second point (click or drag), then click where the line goes
+      if (!dimJob) { dimJob = { stage: 1, a: wp }; DT.draft = makeDim(wp, wp); drag = { mode: 'dimpt', sp: sp }; }
+      else if (dimJob.stage === 1) dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : wp);
+      else {
+        const s = DT.draft;
+        s.id = DT.newId();
+        DT.doc.shapes.push(s);
+        DT.draft = null; dimJob = null;
+        DT.commit();
+      }
+      DT.refresh();
+      return;
+    }
+    if (t === 'free') {
+      drag = { mode: 'free', last: sp, pts: [[wp.x, wp.y]] };
+      DT.draft = makeFree(drag.pts);
+      return;
+    }
     if (t === 'text') { drag = { mode: 'text', a: wp }; return; }
     drag = { mode: 'draw', a: wp, sp: sp, moved: false };
     DT.draft = makeShape(t, wp, wp, false);
@@ -211,6 +277,19 @@
   canvas.addEventListener('pointermove', function (e) {
     const sp = pos(e);
     let wp = DT.fromScreen(sp);
+    if (drag && drag.mode === 'pan') { // panning works in every tool, also halfway through a measurement
+      DT.view.ox = drag.ox + sp.x - drag.sx;
+      DT.view.oy = drag.oy + sp.y - drag.sy;
+      DT.refresh();
+      return;
+    }
+    if (dimJob) {
+      const s = DT.draft;
+      if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : wp; s.x2 = b.x; s.y2 = b.y; }
+      else { const g = DT.dimGeom(s); s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny; }
+      DT.refresh();
+      return;
+    }
     if (calibA) {
       if (e.shiftKey) wp = snapAngle(calibA, wp);
       DT.overlay.calib = { a: calibA, b: wp };
@@ -228,9 +307,17 @@
       return;
     }
     const d = drag, s = d.s;
-    if (d.mode === 'pan') {
-      DT.view.ox = d.ox + sp.x - d.sx;
-      DT.view.oy = d.oy + sp.y - d.sy;
+    if (d.mode === 'free') {
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      for (const ev of evs.length ? evs : [e]) {
+        const q = pos(ev);
+        if (Math.hypot(q.x - d.last.x, q.y - d.last.y) < 1.5) continue;
+        d.last = q;
+        const w = DT.fromScreen(q);
+        d.pts.push([w.x, w.y]);
+      }
+      DT.requestRender();
+      return;
     } else if (d.mode === 'draw') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       DT.draft = makeShape(DT.tool, d.a, wp, e.shiftKey);
@@ -240,11 +327,7 @@
       if (!d.moved) return;
       let dx = wp.x - d.a.x, dy = wp.y - d.a.y;
       if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
-      for (const o of d.origs) {
-        const t = DT.byId(o.id);
-        if (t.type === 'line') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
-        else { t.x = o.x + dx; t.y = o.y + dy; }
-      }
+      for (const o of d.origs) DT.moveFrom(DT.byId(o.id), o, dx, dy);
     } else if (d.mode === 'resize') {
       const o = d.o, v = DT.rot(wp.x - d.anchor.x, wp.y - d.anchor.y, -o.rot);
       let nw = d.hx ? Math.abs(v.x) : o.w, nh = d.hy ? Math.abs(v.y) : o.h;
@@ -271,6 +354,29 @@
       if (e.shiftKey) wp = snapAngle(other, wp);
       if (d.which === 'p1') { s.x1 = wp.x; s.y1 = wp.y; } else { s.x2 = wp.x; s.y2 = wp.y; }
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
+    } else if (d.mode === 'fresize') { // freehand: scale the points away from the opposite side
+      const b = d.box, o = d.o;
+      const ax = d.hx > 0 ? b.x : d.hx < 0 ? b.x + b.w : b.x + b.w / 2;
+      const ay = d.hy > 0 ? b.y : d.hy < 0 ? b.y + b.h : b.y + b.h / 2;
+      let sx = d.hx && b.w ? (wp.x - ax) / (d.hx * b.w) : 1;
+      let sy = d.hy && b.h ? (wp.y - ay) / (d.hy * b.h) : 1;
+      if (e.shiftKey || o.lockAspect) {
+        if (d.hx && d.hy) { const k = Math.max(Math.abs(sx), Math.abs(sy)); sx = (Math.sign(sx) || 1) * k; sy = (Math.sign(sy) || 1) * k; }
+        else if (d.hx) sy = Math.abs(sx);
+        else sx = Math.abs(sy);
+      }
+      DT.scalePts(s, o, ax, ay, sx, sy);
+      const nb = DT.aabb(s);
+      DT.overlay.label = { text: DT.fmt(nb.w, false) + ' × ' + DT.fmt(nb.h), x: sp.x, y: sp.y };
+    } else if (d.mode === 'frot') { // freehand: turn the points around the centre
+      let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
+      a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
+      s.pts = d.o.pts.map(function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
+      a = ((a % 360) + 540) % 360 - 180;
+      DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+    } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
+      const g = DT.dimGeom(s);
+      s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny;
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee.b = wp;
       const x0 = Math.min(d.a.x, wp.x), x1 = Math.max(d.a.x, wp.x), y0 = Math.min(d.a.y, wp.y), y1 = Math.max(d.a.y, wp.y);
@@ -290,6 +396,22 @@
     DT.overlay.label = null;
     if (d.mode === 'pan') {
       canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? 'grab' : 'default';
+    } else if (d.mode === 'dimpt') {
+      if (dimJob && dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
+        dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : wp);
+        DT.refresh();
+      }
+    } else if (d.mode === 'free') { // the freehand tool stays active for the next line
+      DT.draft = null;
+      const pts = simplify(d.pts, 0.4 / DT.view.zoom);
+      if (pts.length >= 2) {
+        const s = makeFree(pts), f = pts[0], l = pts[pts.length - 1], b = DT.aabb(s), z = DT.view.zoom;
+        // ending where it started closes the line, so it can be filled
+        if (pts.length > 3 && Math.hypot(f[0] - l[0], f[1] - l[1]) * z < 12 && Math.max(b.w, b.h) * z > 30) s.closed = true;
+        s.id = DT.newId();
+        DT.doc.shapes.push(s);
+        DT.commit();
+      } else DT.refresh();
     } else if (d.mode === 'measure') {
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
     } else if (d.mode === 'calib') {
@@ -334,7 +456,7 @@
   canvas.addEventListener('dblclick', function (e) {
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
-    if (s && s.type !== 'line') { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
+    if (s && s.type !== 'line' && s.type !== 'free') { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
   });
 
   canvas.addEventListener('wheel', function (e) {
@@ -351,7 +473,7 @@
     for (const o of list) {
       const s = DT.clone(o);
       s.id = DT.newId();
-      if (s.type === 'line') { s.x1 += off; s.y1 += off; s.x2 += off; s.y2 += off; } else { s.x += off; s.y += off; }
+      DT.moveFrom(s, s, off, off);
       DT.doc.shapes.push(s);
       ids.push(s.id);
     }
@@ -374,10 +496,7 @@
   DT.nudge = function (dx, dy) {
     if (!DT.sel.size) return;
     const k = 1 / DT.view.zoom;
-    for (const s of DT.selected()) {
-      if (s.type === 'line') { s.x1 += dx * k; s.y1 += dy * k; s.x2 += dx * k; s.y2 += dy * k; }
-      else { s.x += dx * k; s.y += dy * k; }
-    }
+    for (const s of DT.selected()) DT.moveFrom(s, s, dx * k, dy * k);
     DT.commit();
   };
   DT.order = function (front) {

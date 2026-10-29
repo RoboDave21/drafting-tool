@@ -129,7 +129,43 @@
   };
   DT.size = function (s) {
     if (s.type === 'text') return DT.measureText(s);
+    if (s.type === 'free' || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
     return { w: s.w, h: s.h };
+  };
+
+  // ---------- dimensions ----------
+  // A dimension measures from p1 (x1,y1) to p2 (x2,y2). Its dimension line a-b runs parallel
+  // to p1-p2, moved sideways by "offset" along the normal n.
+  DT.dimGeom = function (s) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, len = Math.hypot(dx, dy);
+    const ux = len ? dx / len : 1, uy = len ? dy / len : 0, nx = -uy, ny = ux, o = s.offset || 0;
+    return { len: len, ux: ux, uy: uy, nx: nx, ny: ny,
+      a: { x: s.x1 + nx * o, y: s.y1 + ny * o }, b: { x: s.x2 + nx * o, y: s.y2 + ny * o } };
+  };
+  // Text of a dimension: the measured length, or the user's own text in which "<>" stands for it.
+  DT.dimText = function (s) {
+    const v = DT.fmt(DT.dimGeom(s).len);
+    return s.text ? s.text.split('<>').join(v) : v;
+  };
+  // Position of the dimension text: centre, angle (kept readable), size. Usable like a shape
+  // with DT.toLocal and DT.frame.
+  DT.dimLabel = function (s) {
+    const g = DT.dimGeom(s), f = DT.fontMm(s);
+    let ang = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
+    if (ang >= 90) ang -= 180; else if (ang < -90) ang += 180;
+    const t = DT.textExtent({ text: DT.dimText(s), fontSize: s.fontSize }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
+    return { x: (g.a.x + g.b.x) / 2 + up.x * d, y: (g.a.y + g.b.y) / 2 + up.y * d, rot: ang, w: t.w + f * 0.4, h: t.h };
+  };
+
+  // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).
+  DT.moveFrom = function (t, o, dx, dy) {
+    if (t.type === 'line' || t.type === 'dim') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
+    else if (t.type === 'free') t.pts = o.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; });
+    else { t.x = o.x + dx; t.y = o.y + dy; }
+  };
+  // Freehand lines are resized by scaling their points around (cx, cy).
+  DT.scalePts = function (s, o, cx, cy, sx, sy) {
+    s.pts = o.pts.map(function (p) { return [cx + (p[0] - cx) * sx, cy + (p[1] - cy) * sy]; });
   };
 
   // outline of a box or text shape in local coordinates
@@ -154,7 +190,13 @@
   };
   // axis-aligned bounding box in world coordinates
   DT.aabb = function (s) {
-    const pts = s.type === 'line' ? [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }] : DT.frame(s);
+    let pts;
+    if (s.type === 'line') pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }];
+    else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
+    else if (s.type === 'dim') {
+      const g = DT.dimGeom(s);
+      pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }, g.a, g.b].concat(DT.frame(DT.dimLabel(s)));
+    } else pts = DT.frame(s);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const p of pts) {
       x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y);
@@ -169,6 +211,7 @@
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
   }
+  DT.distSeg = distSeg;
   function inPoly(p, poly) {
     let inside = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -182,6 +225,17 @@
   DT.hit = function (s, p, tol) {
     const sw = (s.strokeWidth || 0) / 2;
     if (s.type === 'line') return distSeg(p, { x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }) <= tol + sw;
+    if (s.type === 'dim') {
+      const g = DT.dimGeom(s), lab = DT.dimLabel(s), q = DT.toLocal(lab, p);
+      if (Math.abs(q.x) <= lab.w / 2 + tol && Math.abs(q.y) <= lab.h / 2 + tol) return true;
+      return distSeg(p, g.a, g.b) <= tol + sw || distSeg(p, { x: s.x1, y: s.y1 }, g.a) <= tol + sw ||
+        distSeg(p, { x: s.x2, y: s.y2 }, g.b) <= tol + sw;
+    }
+    if (s.type === 'free') {
+      const pts = s.pts.map(function (q) { return { x: q[0], y: q[1] }; });
+      for (let i = 1; i < pts.length; i++) if (distSeg(p, pts[i - 1], pts[i]) <= tol + sw) return true;
+      return !!s.closed && s.fill !== 'none' && inPoly(p, pts);
+    }
     const l = DT.toLocal(s, p), poly = DT.localPoly(s);
     if (s.type === 'text') {
       const z = DT.size(s);
