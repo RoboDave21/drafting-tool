@@ -165,6 +165,30 @@
   });
 
   // ---------- mouse ----------
+  // Mouse pointer over a handle, like in other programs: double arrows along the direction a size
+  // handle pulls (turned with the shape), a round arrow on turning handles, a cross on line ends.
+  const ROTATE_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<g stroke="#fff" stroke-width="4"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g>' +
+    '<g stroke="#111" stroke-width="1.8"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g></svg>') + '") 12 12, crosshair';
+  const RESIZE_CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
+  function resizeCursor(dx, dy) { // dx, dy: direction in which the handle pulls
+    const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 180;
+    return RESIZE_CURSORS[Math.round(a / 45) % 4];
+  }
+  function handleCursor(sp) {
+    const sel = DT.selected();
+    if (!sel.length || DT.editingId) return null;
+    const hs = sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles();
+    const h = hs.find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
+    if (!h) return null;
+    if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot') return ROTATE_CURSOR;
+    if (h.id === 'size') { const d = DT.rot(h.hx, h.hy, sel[0].rot || 0); return resizeCursor(d.x, d.y); }
+    if (h.id === 'fsize' || h.id === 'msize') return resizeCursor(h.hx, h.hy);
+    if (h.id === 'off') { const g = DT.dimGeom(sel[0]); return resizeCursor(g.nx, g.ny); } // dimension line moves sideways
+    return 'crosshair'; // end point of a line or dimension
+  }
+
   function downSelect(e, sp, wp) {
     const sel = DT.selected();
     if (sel.length > 1) { // handles around a group or several shapes
@@ -311,7 +335,7 @@
       return;
     }
     if (!drag) {
-      if (DT.tool === 'select' && !DT.spaceDown) canvas.style.cursor = pick(wp) ? 'move' : 'default';
+      if (DT.tool === 'select' && !DT.spaceDown) canvas.style.cursor = handleCursor(sp) || (pick(wp) ? 'move' : 'default');
       else if (SNAP_TOOLS.has(DT.tool)) { snapPt(e, wp); DT.requestRender(); } // show where the first point would snap
       return;
     }

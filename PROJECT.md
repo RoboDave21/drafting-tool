@@ -77,7 +77,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
 | Privacy | `.dtool` files and exported plans are never committed to Git (customer plans). |
 | Snapping | On by default (toggle remembered in the browser), Alt = place freely. Snaps to own shapes and the page frame. Grid snapping only while the grid is shown. |
-| Groups | One level only: grouping shapes that are already grouped makes one new group. Click selects the group, Ctrl+click one member. |
+| Groups | One level only: grouping shapes that are already grouped makes one new group. Click selects the group, Ctrl+click one member. Align/distribute treat a group as one unit (as in Illustrator, PowerPoint, Figma); members are arranged individually when everything selected belongs to one group (`DT.alignUnits`). The user asked for this on 2026-10-30 but only if common; picking shapes inside a group and aligning them is common, so it was added. |
 | Combine | "Minus front" cuts all front shapes out of the backmost one (independent of click order). Results are a new shape type `path` (polygons; curves are flattened to 0.005 mm on paper). Result takes the style of the backmost shape; labels are lost. |
 
 ---
@@ -106,6 +106,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Arrange: Front / Back, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
+- Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
+  round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
 **Top bar extras:** `Snap` toggle, `Grid` toggle with spacing field (real size, saved in the drawing)
 
@@ -207,7 +209,6 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Polygon tool, images as shapes.
 - More than one background page.
 - Dimension styles (ticks instead of arrows), chain dimensions.
-- Per-handle resize cursors.
 - Nested groups; aligning a single shape to the page; snapping while rotating.
 - Labels on combined shapes; an "outline/offset" command (Clipper can do it).
 - pdf.js in a real background worker (only if redrawing is still too slow).
@@ -257,6 +258,10 @@ unite, minus, exclude". Built: snapping (points, outlines, guide lines, optional
 groups (Ctrl+G), align and distribute (menu), combine (menu: unite, minus front, intersect, exclude,
 divide) with the Clipper library, and resize/rotate of several shapes at once (one of the saved
 tasks). The user postponed the PDF-as-vectors idea.
+
+**Round 5b, same day.** User feedback: "most of the stuff I've tried and it works". Added resize and
+rotate mouse pointers on handles (he could not tell where resizing starts). Align/distribute now
+work on shapes inside a group (see Decisions).
 
 ---
 
@@ -386,7 +391,7 @@ edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHand
   `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`.
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
-- **arrange.js:** `groupOf`, `expandGroups`, `units`, `groupSel`, `ungroupSel`, `align`,
+- **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
   `distribute`, `outlineRings`, `combine`.
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `copy`, `paste`, `duplicate`,
   `deleteSel`, `selectAll`, `nudge`, `order`. Private: `makeShape`, `makeDim`, `makeFree`,

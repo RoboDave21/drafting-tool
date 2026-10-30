@@ -30,12 +30,14 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 - `Snap` in the top bar turns it on and off. Hold **Alt** to place one point freely.
 - `Grid` shows a grid; while it is shown, points also snap to it. Type the spacing in the field next to it (real size, in the unit of the drawing). When you zoom out, only every 5th or 10th line is shown, and snapping uses the lines you see.
 
+**Mouse pointer.** Over a shape the pointer shows a four-way arrow (move). Over a handle it changes: a double arrow in the direction the handle resizes (diagonal at corners, straight at the sides, turned with the shape), a round arrow on the turning handle, a cross on the ends of lines and dimensions.
+
 **Several shapes at once.** With several shapes or a group selected, a frame with handles appears around all of them: drag a handle to resize them together (Shift keeps the proportions), drag the round handle to turn them together. Text keeps its size.
 
 **Arrange.** The `Arrange` group in the style bar:
 - `Front` / `Back`: bring the selection to the front or send it to the back.
 - **Group** (Ctrl+G): the selected shapes move, resize and turn together. A click on any of them selects the whole group. Ctrl + click picks a single shape inside the group, for example to change its colour; double-click still edits its label. **Ungroup**: Ctrl+Shift+G.
-- **Align** (menu): line up the selected shapes at their left edges, centres, right edges, tops, middles or bottoms. **Distribute evenly** makes the gaps between three or more shapes equal. A group counts as one shape.
+- **Align** (menu): line up the selected shapes at their left edges, centres, right edges, tops, middles or bottoms. **Distribute evenly** makes the gaps between three or more shapes equal. A group counts as one shape. To line up the shapes inside a group, pick them with Ctrl + click (Ctrl + Shift + click adds more), or select only the group: when everything selected belongs to one group, its shapes are aligned among themselves and stay grouped.
 - **Combine** (menu) makes one new shape out of overlapping closed shapes (rectangles, circles, other forms, closed freehand shapes, and shapes that were already combined):
   - Unite: merge into one outline.
   - Minus front: cut the shapes in front out of the shape at the back (for example a round opening in a slab).

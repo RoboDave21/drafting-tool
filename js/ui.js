@@ -463,8 +463,9 @@
     const units = DT.units(sel).length, closed = sel.filter(DT.isClosed).length;
     $('btnGroup').disabled = units < 2;
     $('btnUngroup').disabled = !sel.some(function (x) { return x.group; });
-    $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = units < 2; });
-    $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = units < 3; });
+    const aligned = DT.alignUnits(sel).length;
+    $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 2; });
+    $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 3; });
     $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2; });
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());

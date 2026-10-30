@@ -51,11 +51,18 @@
 
   // ---------- align and distribute ----------
   function moveUnit(u, dx, dy) { for (const s of u) DT.moveFrom(s, s, dx, dy); }
+  // What align and distribute move: groups as a whole, like in other programs. When everything
+  // selected belongs to one group (members picked with Ctrl + click, or the whole group), the
+  // shapes inside it are arranged one by one; the group stays a group.
+  DT.alignUnits = function (sel) {
+    const us = DT.units(sel);
+    return us.length === 1 && sel.length > 1 ? sel.map(function (s) { return [s]; }) : us;
+  };
 
   // how: left, center, right (horizontal) or top, middle, bottom (vertical), within the
   // box around all selected shapes
   DT.align = function (how) {
-    const sel = DT.selected(), us = DT.units(sel);
+    const sel = DT.selected(), us = DT.alignUnits(sel);
     if (us.length < 2) return DT.toast('Select at least two shapes or groups to align them.');
     const all = DT.boundsOf(sel);
     for (const u of us) {
@@ -68,7 +75,7 @@
   };
   // Equal gaps between the shapes; the outermost two stay where they are.
   DT.distribute = function (axis) {
-    const us = DT.units(DT.selected());
+    const us = DT.alignUnits(DT.selected());
     if (us.length < 3) return DT.toast('Select at least three shapes or groups to distribute them.');
     const X = axis === 'x', items = us.map(function (u) { return { u: u, b: DT.boundsOf(u) }; });
     const lo = function (b) { return X ? b.x : b.y; }, len = function (b) { return X ? b.w : b.h; };
