@@ -20,14 +20,17 @@ save the drawing, export PNG or PDF. Later also process flow diagrams.
 **How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-10-30).** Six rounds of work are done (see History).
-The latest addition (round 6, "plan A" step 1) is pictures as drawing objects: paste screenshots
-with Ctrl+V, "Real size" for any selection, crop, see-through white, cutting pieces out of the plan.
-Tested by the AI, not yet by the user. Step 2 (template library) waits for his feedback.
+**State at the end of the last session (2026-10-30).** Seven rounds of work are done (see History).
+Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
+size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
+the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
+crash backup. Both tested by the AI, not yet by the user. Step 2 (template library) waits for his
+feedback.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask the user how pictures and "Real size" work for him on real AutoCAD screenshots (round 6).
+2. Ask the user how pictures and "Real size" work for him on real AutoCAD screenshots (round 6), and
+   how the vector PDF, bold/alignment, plan fade and crash backup (round 7) work for him.
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
 ---
@@ -71,7 +74,10 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m. |
 | File format | `.dtool` = JSON of the whole drawing including the background PDF/image (base64). |
 | Collaboration | One editor at a time, files in OneDrive/SharePoint synced folders. Live co-editing postponed (needs a server). |
-| Export | PNG and PDF, resolution chosen by the user. PDF contains one raster image (vector export not done). |
+| Export | PNG and PDF, resolution chosen by the user. PDF (since round 7, user's choice: vector only, no option for the old picture PDF): shapes, lines, dimensions and text as vectors (text in the PDF's Helvetica), the background plan as one picture at the chosen DPI underneath, pictures at their own resolution. Text lines with characters outside Windows Western European become a 600 DPI picture. |
+| Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. |
+| Plan fade | Slider in a pop-up behind `Plan` in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
+| Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
 | Privacy | `.dtool` files and exported plans are never committed to Git (customer plans). |
@@ -105,7 +111,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
-- Text colour (pop-up menu behind `A`), text size (typed pt value + preset list)
+- Text menu behind `A`: bold, align left/centre/right, text colour; text size (typed pt value + preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
 - Arrange: Front / Back, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
@@ -167,6 +173,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Scale typed as 1:N or calibrated by clicking two points and typing the real distance
 - The scale dialog opens automatically after importing a background
 - Sharp background at any zoom without waiting while panning (see section 9)
+- `Plan` pop-up in the top bar: fade the plan (10–100 %), saved and exported
 
 **Editing and view**
 - Multi-select (Shift+click, marquee; both take whole groups), copy/cut/paste (pasted groups get
@@ -177,8 +184,10 @@ A single click with a shape tool places a shape of a default size. Shift: square
 **Files and export**
 - New, Open, Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
 - Warning when closing the tab with unsaved changes
+- Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
-  true scale, or A4–A0 fitted or at true scale); area = whole drawing, background page or selection
+  true scale, or A4–A0 fitted or at true scale); area = whole drawing, background page or selection.
+  PDF: shapes and text as vectors, plan as a picture underneath
 
 **Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
@@ -192,6 +201,9 @@ Enter/Esc end cropping; Esc cancels Real size.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 7 (vector PDF, bold/alignment, plan fade, crash backup) is untested by him. Ask: does the
+  PDF look right in his PDF viewer and printer, is Helvetica fine instead of Arial, is the fade
+  slider where he looks for it, did a restore question ever appear when he did not expect it.
 - Round 6 (pictures, Real size, crop, see-through white, cut out of the plan) is untested by him.
   Ask: does Ctrl+V of a Windows/AutoCAD screenshot work, is "Real size" accurate enough, is the
   white threshold right (`LO`/`HI` in picture.js), are the Picture buttons understandable.
@@ -228,12 +240,12 @@ The user decided on 2026-10-30 to leave the PDF import as it is for now ("tackle
 
 ### Saved tasks (the user asked on 2026-10-30 to keep these for later)
 Not scheduled yet. Offer them when the planned list is done or when they fit the current work.
-- [ ] PDF export with sharp vector lines instead of one picture
-- [ ] Bold text and text alignment
+- [x] PDF export with sharp vector lines instead of one picture (done in round 7)
+- [x] Bold text and text alignment (done in round 7)
 - [x] Resize and rotate several selected shapes at once (done in round 5)
 - [x] Paste screenshots straight into the drawing (clipboard) (done in round 6)
-- [ ] Transparency slider for the background plan
-- [ ] Automatic backup in case the browser crashes
+- [x] Transparency slider for the background plan (done in round 7)
+- [x] Automatic backup in case the browser crashes (done in round 7)
 
 ### Under discussion: PDF plans as vectors (asked by the user on 2026-10-30)
 The user asked whether vector content of a PDF can become vectors (pictures stay pictures), to fix
@@ -259,7 +271,10 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
-- PDF export is one raster image at the chosen resolution.
+- In the PDF export the background plan is one raster picture. Text uses Helvetica (same widths as
+  Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
+- The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
+  works without backup (only a console warning). Two tabs on the same drawing make two backups.
 - After a big zoom change a detailed plan looks soft for a moment until it is redrawn.
 - An A0 plan can make the browser tab use around 0.5 GB of memory.
 - Snapping only knows the drawn shapes and the page frame, not the lines inside the PDF.
@@ -320,13 +335,18 @@ see-through and transparency, cutting pieces out of the background plan, copy/pa
 system clipboard keeping real size across drawing scales. Step 2 (template library) waits for his
 feedback.
 
+**Round 7, same day: saved tasks.** Done in a side session while step 2 waited for the user's
+feedback; each agreed with him in plain language first. Vector PDF export (he chose vector only),
+bold text and alignment in the `A` menu, a fade slider for the plan (also in exports), and a crash
+backup with a restore question on start (one backup).
+
 ---
 
 ## 7. Files
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, export, help), Picture group, pop-ups (text colour, align, combine, freehand smoothing). Loads all scripts in order. |
+| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing). Loads all scripts in order. |
 | `css/style.css` | All styling. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
@@ -334,8 +354,10 @@ feedback.
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
+| `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export. |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, background import, background sharpness, export dialog and rendering, app start. |
+| `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
 | `lib/` | Third-party libraries, unchanged. |
 | `README.md` | User manual. |
 | `PROJECT.md` | This file. |
@@ -357,7 +379,8 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
   background: null | {
     kind: "pdf" | "image", name, page,   // page only for pdf
     data,                  // pdf: base64 of the whole file; image: data URL
-    w, h                   // size in paper mm; top left corner is at world 0,0
+    w, h,                  // size in paper mm; top left corner is at world 0,0
+    opacity                // optional, 0.1..1 = faded plan (DT.bgOpacity()); not part of undo
   },
   shapes: [ ... ],         // drawing order, last is on top
   grid: { show, size },    // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
@@ -385,15 +408,17 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
         fill, fillOpacity, fontSize, textColor, text,
+        bold, align,     // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
         lockAspect }     // optional, true keeps w:h fixed
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
 text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
-        stroke, strokeWidth, dash, fill, fillOpacity }           // border and background
+        stroke, strokeWidth, dash, fill, fillOpacity,            // border and background
+        bold, align }                                            // optional; missing align = left
 dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
         offset,          // sideways distance of the dimension line, signed, along the left normal
         text,            // "" = length only; otherwise "<>" is replaced by the length
         stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
-        fontSize, textColor }
+        fontSize, textColor, bold }
 free: { id, type:"free",
         raw:[[x,y], ...],   // points as drawn (lightly thinned)
         pts:[[x,y], ...],   // smoothed copy that is drawn, clicked and exported
@@ -433,8 +458,9 @@ colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `render.js`,
-`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `ui.js`, `io.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
-starts the app at its end (select tool, first fit).
+`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `pdfvector.js`, `ui.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
+checks for a backup to offer.
 
 State on `DT`: `doc` (the drawing), `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy},
 `style` (style for the next shape), `draft` (shape being drawn, not yet in `doc`), `overlay`
@@ -455,6 +481,7 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 ### Important functions
 - **core.js:** `newDoc`, `commit`, `undo`, `redo`, `resetHistory`, `rot`, `toLocal`, `toWorld`,
   `size`, `frame`, `aabb`, `localPoly`, `hit`, `distSeg`, `measureText`, `textExtent`, `textColorOf`,
+  `fontCss` (canvas font with bold), `alignOf`, `bgOpacity`,
   `dimGeom`, `dimLabel`, `dimText`, `moveFrom`, `scalePts`, `mapPts`, `scaleShape`, `rotateShape`
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
@@ -477,8 +504,11 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
   `setCrop`, `isCropped`, `startCrop`, `resetCrop`. Private: `whiteToAlpha`, `pasteImageFile`, the
   copy/cut/paste listeners.
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
-- **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `importFile`, `importBackground`,
-  `exportDialog`, `cutBackground(rect)`, and for tests `exportPlan`, `renderExport`.
+- **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
+  backup), `importFile`, `importBackground`, `exportDialog`, `cutBackground(rect)`, and for tests
+  `exportPlan`, `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
+- **pdfvector.js:** `DT.pdfCanvas(doc)`.
+- **backup.js:** for tests `DT.backup.tick()`, `offer(recheck)`, `all()`.
 
 ### Mouse handling (tools.js)
 `pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
@@ -576,12 +606,31 @@ few, large pictures and keeps them:
 - pdf.js runs on the main thread ("fake worker") because `lib/pdf.worker.min.js` is loaded as a
   normal script. This is deliberate: real workers cannot be started from `file://`.
 
-### Export (io.js)
+### Export (io.js, pdfvector.js)
 `exportPlan()` turns the dialog settings into pixel and page sizes, `renderExport()` draws background
-and shapes into an off-screen canvas. A PDF background is rendered again at the export resolution.
+and shapes into an off-screen canvas (PNG). A PDF background is rendered again at the export resolution.
+`exportPdf()` puts only the plan as a picture into the page (`renderExport(p, false, true)`), then
+draws all shapes with `DT.drawShape` into `DT.pdfCanvas(doc)`, clipped to the export area.
+`DT.pdfCanvas` keeps its own transform matrix and writes PDF path operators with
+`doc.internal.write` (points converted to PDF points, y upwards). It supports what `drawShape` uses:
+save/restore, translate/rotate/scale, moveTo, lineTo, quadraticCurveTo (as cubic), rect, ellipse
+(full only), arc, arcTo (rounded corners), fill (also `'evenodd'`), stroke, fillRect, setLineDash,
+globalAlpha and rgba colours (through jsPDF `GState`), fillText (jsPDF `text` with Helvetica, size,
+angle, alignment and the canvas 'middle' baseline computed from `TextMetrics`), drawImage (the source
+part copied into a canvas, placed with a `cm` matrix around `addImage` on a 1 mm unit square). A new
+canvas feature used in `drawShape` must be added there too, or it will be missing in PDFs. jsPDF's own
+`context2d` was tried first and rejected: it gets scaled text sizes wrong.
 Canvas size is capped at 16000 px per side and 120 megapixels; the dialog says when the resolution
 was reduced. In PDFs, images above 20 megapixels are stored as JPEG, smaller ones as PNG. "Fit to
 page" leaves a 10 mm margin.
+
+### Crash backup (backup.js)
+Every 3 s: if `DT.dirty`, write the drawing (without background data and images) under the tab's
+random id, `<id>:alive` with the time, `<id>:bg` and `<id>:img:<image id>` only when they change,
+`<id>:file` the file handle (so Ctrl+S after a restore saves to the same file). If not dirty, delete
+the tab's keys. On start, copies whose `alive` is older than 10 s belong to closed tabs; the newest is
+offered (`dlgRestore`). A copy that still looks alive is checked once more after 10 s (quick restart
+after a crash). Restore and Discard delete all copies of closed tabs.
 
 ### Files and dialogs
 Save/Open use the browser's File System Access API (`showSaveFilePicker`, `showOpenFilePicker`), with
@@ -622,6 +671,16 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
   `'copy'` event and read `dt.getData(...)`.
 - `node --check js/<file>.js` catches syntax errors before opening the browser.
+- Vector PDF: get the jsPDF with `DT.io.exportPdf(DT.io.exportPlan())`, render
+  `doc.output('arraybuffer')` back with `pdfjsLib` into a canvas and compare it with
+  `renderExport()` (round 7: about 0.1–0.3 % of pixels differ, all anti-aliasing).
+- A dialog's `close` event (and so `DT.ui.openDialog`) only fires once the page renders. If the
+  pane is in the background, take a screenshot first; otherwise the promise seems to hang.
+- Backup: reload with the Browser `navigate` tool and `force: true` (skips the leave warning); the
+  restore question appears about 10 s later because the old tab still looks alive.
+- If another session already runs the test server on port 8765 in this folder, use that one
+  (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
+  server cannot start).
 
 ---
 

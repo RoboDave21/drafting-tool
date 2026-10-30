@@ -18,7 +18,7 @@ To share the tool with colleagues, copy the whole `drafting-tool` folder, for ex
 - `Ends` adds or removes arrowheads on a selected line.
 - `Copy style` copies the style of the selected shape; then click the shape that should get it.
 - Each colour row ends with one colour of your own. The small picker next to it changes that colour; it is shared by line, fill and text and is remembered.
-- The `A` button opens a small menu for the text colour. It works for labels inside shapes and for text blocks.
+- The `A` button opens a small menu for the text: **B** makes it bold, the three buttons next to it align it left, centred or right, and below them is the text colour. It works for labels inside shapes, text blocks and (bold and colour) dimensions. Text blocks start left-aligned, labels centred.
 - Text size: type any size in pt, or pick a common one from the arrow next to the field.
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 
@@ -65,6 +65,8 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 
 From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
+`Plan` (next to `Import`) has a slider that fades the plan, so your own drawing stands out. It is saved with the drawing and the exports look the same.
+
 **Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension.
 - To change a dimension, select it: drag its end points, or drag the dot in the middle of the dimension line to move the line sideways.
 - Double-click a dimension to write your own text. `<>` stands for the measured length, so `Ø <>` shows "Ø 12.5 m". Leave the text empty to show only the length.
@@ -79,16 +81,18 @@ From then on all sizes are shown in real millimetres, centimetres or metres (uni
 
 **Save.** `Save` writes a `.dtool` file that contains the drawing and the background plan. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
+**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it, updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). After a quick restart it can take about 10 seconds until the question appears. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
+
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want.
-- PDF: choose "Same as area" to keep the true scale of the plan, or a paper size from A4 to A0, fitted to the page or at true scale.
+- PDF: choose "Same as area" to keep the true scale of the plan, or a paper size from A4 to A0, fitted to the page or at true scale. Shapes, lines, dimensions and text are sharp vector lines (they stay sharp at any zoom and the text can be searched); the background plan underneath is a picture at the resolution you set. Pictures keep their own resolution.
 - `Area` decides what is exported: the whole drawing, the background page, or just around the selected shapes.
 
 The `?` button at the top right lists all keyboard shortcuts.
 
 ## Known limits
 
-- PDF export contains the drawing as a picture at the resolution you chose, not as vector lines.
+- In PDF exports the background plan is a picture (at the resolution you chose), not vector lines. Text uses Helvetica, which looks like Arial; a text line with special characters such as ⌀, ≈ or Greek letters becomes a sharp picture instead of text.
 - After zooming far in or out, a detailed PDF plan can look soft for a moment until it is redrawn. Moving around at the same zoom stays sharp.
 - Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
