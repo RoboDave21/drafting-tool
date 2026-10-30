@@ -269,13 +269,17 @@
   async function loadProject(file, handle) {
     const obj = JSON.parse(await file.text());
     if (!obj || obj.app !== 'drafting-tool' || !Array.isArray(obj.shapes)) throw new Error('This is not a Drafting Tool file.');
+    await loadDoc(obj, file.name.replace(/\.(dtool|json)$/i, ''), handle);
+  }
+  // also used to restore a crash backup (backup.js)
+  async function loadDoc(obj, name, handle) {
     DT.doc = Object.assign(DT.newDoc(), obj);
     DT.clearImageCache();
     DT.migrate(DT.doc);
     DT.syncIds();
     DT.sel = new Set();
     DT.fileHandle = handle || null;
-    DT.fileName = file.name.replace(/\.(dtool|json)$/i, '');
+    DT.fileName = name;
     DT.resetHistory();
     DT.setTool('select');
     await loadBackground();
@@ -444,7 +448,7 @@
   }
 
   DT.io = {
-    newDoc: newDoc, open: open, save: save, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
+    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
     importBackground: function () { $('fileImport').click(); },
     exportPlan: exportPlan, renderExport: renderExport // exposed for testing
   };
