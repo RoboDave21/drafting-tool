@@ -120,6 +120,8 @@
     const t = DT.textExtent(s), pad = DT.fontMm(s) * 0.3;
     return { w: t.w + 2 * pad, h: t.h + 2 * pad };
   };
+  // how strongly the background plan shows, 0.1 to 1 (the plan fades towards white)
+  DT.bgOpacity = function () { const bg = DT.doc.background; return bg && bg.opacity != null ? bg.opacity : 1; };
   DT.textColorOf = function (s) { return s.textColor || (s.stroke && s.stroke !== 'none' ? s.stroke : '#111827'); };
 
   // Brings shapes from older files up to date. Before text had its own colour,

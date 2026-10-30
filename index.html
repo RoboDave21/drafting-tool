@@ -17,6 +17,7 @@
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
   <button id="btnImport" title="Use a PDF page or an image as background">Import PDF / image</button>
+  <button id="btnPlan" class="menuBtn" title="Fade the background plan, so your drawing stands out">Plan</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -96,6 +97,13 @@
 
 <!-- Small text menu: bold, alignment, text colour -->
 <div id="textPop" class="pop"><div class="btns" id="textFmtBtns"></div><div class="sw" id="textSw"></div></div>
+
+<!-- How strongly the background plan shows -->
+<div id="planPop" class="pop">
+  <div class="popHead"><span>Show the plan at</span><b id="planVal">100%</b></div>
+  <input type="range" id="planOpacity" min="0.1" max="1" step="0.05" value="1" title="Also used in exports">
+  <div class="popScale"><span>faint</span><span>full</span></div>
+</div>
 
 <!-- Align and distribute menu -->
 <div id="alignPop" class="pop">

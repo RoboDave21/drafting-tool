@@ -402,7 +402,7 @@
       if (bg.kind === 'pdf') { // render the plan again, as sharp as the export needs
         try { img = await renderPdf(bg, p.pxPerUnit * 25.4, 80e6); } catch (e) { console.warn(e); }
       }
-      if (img) { cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); }
+      if (img) { cx.globalAlpha = DT.bgOpacity(); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); cx.globalAlpha = 1; }
     }
     await DT.imagesReady();
     for (const s of DT.doc.shapes) DT.drawShape(cx, s, 0);

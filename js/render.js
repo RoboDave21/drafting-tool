@@ -455,12 +455,14 @@
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, bg.w, bg.h);
       if (DT.bgCanvas) {
+        ctx.globalAlpha = DT.bgOpacity();
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(DT.bgCanvas, 0, 0, bg.w, bg.h);
         // sharper pictures of regions the user zoomed into, see io.js
         if (dpr * v.zoom > DT.bgCanvas.width / bg.w) {
           for (const d of DT.bgDetails || []) if (d.bg === bg) ctx.drawImage(d.canvas, d.x, d.y, d.w, d.h);
         }
+        ctx.globalAlpha = 1;
       }
     }
     if (DT.gridShown()) {

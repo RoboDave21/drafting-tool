@@ -212,6 +212,17 @@
   });
   popup($('btnCombine'), $('combinePop'));
 
+  // ---------- how strongly the background plan shows (saved with the drawing, used in exports) ----------
+  popup($('btnPlan'), $('planPop'));
+  $('planOpacity').oninput = function () {
+    const bg = DT.doc.background;
+    if (!bg) return;
+    bg.opacity = parseFloat(this.value);
+    DT.dirty = true;
+    DT.refresh();
+  };
+  $('planOpacity').onchange = function () { this.blur(); };
+
   // ---------- snapping and grid ----------
   $('btnSnap').innerHTML = svg(ICON.snap, 16) + 'Snap';
   $('btnGrid').innerHTML = svg(ICON.grid, 16) + 'Grid';
@@ -531,6 +542,12 @@
     $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2; });
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
+    const bgOp = DT.doc.background ? DT.bgOpacity() : 1;
+    $('btnPlan').disabled = !DT.doc.background;
+    $('btnPlan').classList.toggle('active', bgOp < 1);
+    if (!DT.doc.background) $('planPop').classList.remove('open');
+    setVal($('planOpacity'), bgOp);
+    $('planVal').textContent = Math.round(bgOp * 100) + '%';
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
     $('gridUnit').textContent = DT.doc.unit;
 
