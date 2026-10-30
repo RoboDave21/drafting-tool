@@ -144,7 +144,60 @@
   };
   $('fillOpacity').oninput = function () { apply({ fillOpacity: parseFloat(this.value) }, false); };
   $('fillOpacity').onchange = function () { apply({ fillOpacity: parseFloat(this.value) }); this.blur(); };
-  $('smoothIn').oninput = function () { apply({ smooth: parseFloat(this.value) }, false); };
+  // ---------- freehand options: a small panel next to the freehand tool ----------
+  // It shows while the freehand tool is active, while a freehand line is selected, and while the
+  // mouse rests on the tool button.
+  const freePop = $('freePop'), freeBtn = document.querySelector('#toolbar [data-tool=free]');
+  let freeHover = false, freeHoverTimer = 0;
+  function freeHoverOn() { clearTimeout(freeHoverTimer); freeHover = true; refreshFreePop(); }
+  function freeHoverOff() { freeHoverTimer = setTimeout(function () { freeHover = false; refreshFreePop(); }, 350); }
+  freeBtn.addEventListener('mouseenter', freeHoverOn);
+  freeBtn.addEventListener('mouseleave', freeHoverOff);
+  freePop.addEventListener('mouseenter', freeHoverOn);
+  freePop.addEventListener('mouseleave', freeHoverOff);
+
+  // example stroke with mouse shake, drawn as it was drawn (grey) and smoothed (dark)
+  const SAMPLE = (function () {
+    const pts = [];
+    let seed = 7;
+    for (let i = 0; i <= 90; i++) {
+      seed = (seed * 16807) % 2147483647;
+      pts.push([5 + i * 1.55, 22 + Math.sin(i / 11) * 11 + (seed / 2147483647 - 0.5) * 5]);
+    }
+    return pts;
+  })();
+  function drawSmoothPreview(strength) {
+    const c = $('smoothPreview'), cx = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    if (c.width !== 150 * dpr) { c.width = 150 * dpr; c.height = 44 * dpr; }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, 150, 44);
+    const line = function (pts, color, w) {
+      cx.beginPath();
+      pts.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); });
+      cx.strokeStyle = color; cx.lineWidth = w; cx.lineJoin = cx.lineCap = 'round'; cx.stroke();
+    };
+    line(SAMPLE, '#d1d5db', 1.2);
+    line(DT.smoothPts(SAMPLE, strength, 1.5, false), '#111827', 1.8);
+  }
+  function refreshFreePop() {
+    const selFree = DT.selected().filter(function (x) { return x.type === 'free'; });
+    const show = DT.tool === 'free' || selFree.length > 0 || freeHover;
+    freePop.classList.toggle('open', show);
+    if (!show) return;
+    const r = freeBtn.getBoundingClientRect();
+    freePop.style.left = r.right + 10 + 'px';
+    freePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - freePop.offsetHeight - 4)) + 'px'; // stay inside the window
+    const v = selFree.length ? selFree[0].smooth || 0 : DT.style.smooth;
+    setVal($('smoothIn'), v);
+    $('smoothVal').textContent = v;
+    drawSmoothPreview(v);
+  }
+  $('smoothIn').oninput = function () {
+    const v = parseFloat(this.value);
+    $('smoothVal').textContent = v;
+    drawSmoothPreview(v);
+    apply({ smooth: v }, false);
+  };
   $('smoothIn').onchange = function () { apply({ smooth: parseFloat(this.value) }); this.blur(); };
   $('fontSize').onchange = function () { if (this.value) apply({ fontSize: parseFloat(this.value) }); this.blur(); };
   $('fontSizeIn').onchange = function () {
@@ -291,8 +344,7 @@
     $('gKind').classList.toggle('off', !hasBox);
     mark($('kindBtns'), s && s.type === 'box' ? s.kind : '');
     $('gEnds').classList.toggle('off', !line);
-    $('gSmooth').classList.toggle('off', DT.tool !== 'free' && !sel.some(function (x) { return x.type === 'free'; }));
-    setVal($('smoothIn'), val('smooth'));
+    refreshFreePop();
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA');

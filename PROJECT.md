@@ -44,8 +44,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - **UI preferences he stated:**
   - Styling must be one click. His main complaint about PowerPoint: colours, line width and shape
     changes hidden in separate menus.
-  - Keep the bars compact. Rarely used options go into a small pop-up (example: the text colour
-    menu behind the `A` button) instead of another full row of buttons.
+  - Keep the bars compact. Rarely used or tool-specific options go into a small pop-up (examples:
+    the text colour menu behind the `A` button, the smoothing panel next to the freehand button)
+    instead of another row in the style bar. Tool options belong next to their tool.
   - One own colour instead of a growing list of custom colours (his choice after the list kept growing).
   - He especially likes **Copy style**. Keep it.
 - **How he uses it:** real biogas plans, often A0 with many lines. He moves around the plan all the
@@ -92,7 +93,6 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
-- Smoothing of freehand lines (slider 0–10, active while drawing freehand or with a freehand line selected)
 - Text colour (pop-up menu behind `A`), text size (typed pt value + preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
 - Front / Back, Copy style
@@ -101,7 +101,9 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Boxes: move, 8 resize handles (also when rotated), rotate handle, label inside (double-click)
 - Text blocks: multi-line, with optional background (fill) and border (line)
 - Lines/arrows: drag end points
-- Freehand lines: adjustable smoothing (`Smooth` slider 0–10, default 5, also changeable afterwards);
+- Freehand lines: adjustable smoothing (0–10, default 5, also changeable afterwards) in a small panel
+  next to the freehand button with a live example line (shows while the tool is active, a freehand
+  line is selected, or the mouse rests on the button);
   closed when ending at the start (then fillable); resize and rotate handles
 - Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
   length; fill = background behind the text; drag end points or the middle dot
@@ -198,7 +200,8 @@ larger. Added the measuring tool. Pushed to GitHub for the first time.
 measurement, calibration or dimension. Documentation rewritten into this structure.
 
 **Round 4, 2026-10-30.** The user found freehand lines drawn with the mouse too shaky. Added
-smoothing with a `Smooth` slider (0–10, default 5). The drawn points are kept, so the smoothing can be
+smoothing (0–10, default 5). At the user's request the slider then moved out of the style bar into
+a small panel next to the freehand button, with an example line that shows the effect live. The drawn points are kept, so the smoothing can be
 changed afterwards. The preview while drawing is smoothed the same way as the result. The user's
 list of smaller ideas was saved as tasks (section 5).
 
@@ -208,7 +211,7 @@ list of smaller ideas was saved as tasks (section 5).
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar, style bar, toolbar, canvas, text editor, dialogs (scale, calibration, export, help), text colour pop-up. Loads all scripts in order. |
+| `index.html` | Page layout: top bar, style bar, toolbar, canvas, text editor, dialogs (scale, calibration, export, help), text colour pop-up, freehand smoothing panel. Loads all scripts in order. |
 | `css/style.css` | All styling. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles, overlays, zoom and fit. |
@@ -319,7 +322,7 @@ edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHand
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `copy`, `paste`, `duplicate`,
   `deleteSel`, `selectAll`, `nudge`, `order`. Private: `makeShape`, `makeDim`, `makeFree`,
   `pick`, `snapAngle`.
-- **ui.js:** `DT.ui.refresh`, `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.toast`.
+- **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `importFile`, `importBackground`,
   `exportDialog`, and for tests `exportPlan`, `renderExport`.
 
