@@ -25,6 +25,8 @@
     free: '<path d="M3 15c2-6 4-8 6-5s3 4 5 0 2-6 3-6"/>',
     dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
     measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>',
+    undo: '<path d="M7.5 4.5l-4 4 4 4"/><path d="M3.5 8.5H12a4.5 4.5 0 0 1 0 9H9"/>',
+    redo: '<path d="M12.5 4.5l4 4-4 4"/><path d="M16.5 8.5H8a4.5 4.5 0 0 0 0 9h3"/>',
     snap: '<path d="M4.5 3.5v6.5a5.5 5.5 0 0 0 11 0V3.5h-3.5v6.5a2 2 0 0 1-4 0V3.5z"/><path d="M4.5 7h3.5M12 7h3.5"/>',
     grid: '<rect x="3" y="3" width="14" height="14"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
     group: '<rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2.2 2"/><rect x="5.5" y="5.5" width="5.5" height="5"/><circle cx="12.3" cy="12.3" r="2.8"/>',
@@ -337,6 +339,8 @@
   $('btnSaveAs').onclick = function () { DT.io.save(true); };
   $('btnImport').onclick = function () { DT.io.importBackground(); };
   $('btnExport').onclick = function () { DT.io.exportDialog(); };
+  $('btnUndo').innerHTML = svg(ICON.undo, 18);
+  $('btnRedo').innerHTML = svg(ICON.redo, 18);
   $('btnUndo').onclick = function () { DT.undo(); };
   $('btnRedo').onclick = function () { DT.redo(); };
   $('btnFit').onclick = function () { DT.fit(); };

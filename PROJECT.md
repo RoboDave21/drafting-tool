@@ -262,6 +262,7 @@ tasks). The user postponed the PDF-as-vectors idea.
 **Round 5b, same day.** User feedback: "most of the stuff I've tried and it works". Added resize and
 rotate mouse pointers on handles (he could not tell where resizing starts). Align/distribute now
 work on shapes inside a group (see Decisions).
+Undo and Redo in the top bar are now icons (curved arrows) instead of words, at the user's request.
 
 ---
 
