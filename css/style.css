@@ -106,6 +106,8 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 }
 .pop.open { display: block; }
 .pop .sw { flex-wrap: wrap; width: 158px; gap: 4px; }
+#textFmtBtns { margin-bottom: 8px; }
+#textFmtBtns button:first-child { margin-right: 8px; font-weight: 700; font-size: 14px; }
 #btnTextColor { padding: 0 7px; }
 #textColorA { display: block; font-weight: 700; line-height: 15px; border-bottom: 4px solid #111827; }
 #fontSizeIn { border-radius: 4px 0 0 4px; }

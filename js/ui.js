@@ -47,6 +47,9 @@
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
     crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
     realsize: '<path d="M2.5 12.5h15M2.5 12.5l2.5-2.5M2.5 12.5l2.5 2.5M17.5 12.5l-2.5-2.5M17.5 12.5l-2.5 2.5M2.5 3v6M17.5 3v6"/>',
+    alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
+    alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
+    alignR: '<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
   const TOOLS = [
@@ -171,8 +174,15 @@
     for (const p of POPS) if (!p[1].contains(e.target) && !p[0].contains(e.target)) p[1].classList.remove('open');
   });
 
-  // text colour: a small menu that opens under the "A" button
+  // text menu under the "A" button: bold, alignment (text blocks and labels), text colour
   const textPop = $('textPop');
+  addBtn($('textFmtBtns'), 'B', 'Bold', 'bold', function () {
+    const s = DT.selected().find(function (x) { return x.text != null; });
+    apply({ bold: !(s ? s.bold : DT.style.bold) });
+  });
+  [['left', 'alignL', 'Align text left'], ['center', 'alignC', 'Centre text'], ['right', 'alignR', 'Align text right']].forEach(function (a) {
+    addBtn($('textFmtBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ align: a[0] }); });
+  });
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
   popup($('btnTextColor'), textPop);
 
@@ -444,6 +454,11 @@
       mark($(pair[0]), c);
       if (pair[1] === 'textColor') $('textColorA').style.borderBottomColor = c;
     }
+    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim'; });
+    $('textFmtBtns').firstChild.classList.toggle('active', !!(txt ? txt.bold : DT.style.bold));
+    $('textFmtBtns').querySelectorAll('button').forEach(function (b, i) {
+      if (i) b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
+    });
     setVal($('fillOpacity'), val('fillOpacity'));
     mark($('widthBtns'), val('strokeWidth'));
     setVal($('widthIn'), val('strokeWidth'));
