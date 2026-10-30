@@ -95,6 +95,7 @@ dialog .row { display: flex; align-items: center; gap: 8px; }
 dialog .row > label:first-child { width: 96px; color: #4b5563; }
 dialog .check { display: flex; align-items: center; gap: 6px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#exInfo { max-width: 380px; }
 table.keys { border-collapse: collapse; }
 table.keys td { padding: 3px 14px 3px 0; }
 table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }

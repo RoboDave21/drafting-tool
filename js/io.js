@@ -380,7 +380,8 @@
     if (!pdf && document.activeElement !== $('exPx')) $('exPx').value = p.W;
     const r = function (v) { return Math.round(v); };
     $('exInfo').textContent = pdf
-      ? 'Page ' + r(p.pw) + ' × ' + r(p.ph) + ' mm, drawing scale on paper 1:' + parseFloat((DT.doc.mmPerUnit / p.f).toFixed(1)) + '.' + p.note
+      ? 'Page ' + r(p.pw) + ' × ' + r(p.ph) + ' mm, drawing scale on paper 1:' + parseFloat((DT.doc.mmPerUnit / p.f).toFixed(1)) + '.' +
+        ' Shapes and text stay sharp at any zoom; the resolution applies to the background plan.' + p.note
       : 'Image size ' + p.W + ' × ' + p.H + ' pixels.' + p.note;
   }
   for (const id of ['exFormat', 'exArea', 'exPaper', 'exFit', 'exDpi']) {
@@ -393,7 +394,8 @@
     updateExportInfo();
   });
 
-  async function renderExport(p, transparent) {
+  // planOnly: only the background plan (for the PDF, where the shapes are added as vectors)
+  async function renderExport(p, transparent, planOnly) {
     const c = document.createElement('canvas');
     c.width = p.W; c.height = p.H;
     const cx = c.getContext('2d');
@@ -408,9 +410,27 @@
       }
       if (img) { cx.globalAlpha = DT.bgOpacity(); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); cx.globalAlpha = 1; }
     }
+    if (planOnly) return c;
     await DT.imagesReady();
     for (const s of DT.doc.shapes) DT.drawShape(cx, s, 0);
     return c;
+  }
+
+  // PDF: the plan as one picture at the chosen resolution, the shapes on top as vector lines and text
+  async function exportPdf(p) {
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [p.pw, p.ph], orientation: p.pw > p.ph ? 'landscape' : 'portrait', compress: true });
+    if (DT.doc.background) {
+      const c = await renderExport(p, false, true);
+      const jpeg = p.W * p.H > 20e6; // very large pages as JPEG, otherwise the file gets huge
+      doc.addImage(c.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.92), jpeg ? 'JPEG' : 'PNG', p.ix, p.iy, p.iw, p.ih, undefined, 'FAST');
+    }
+    await DT.imagesReady();
+    const v = DT.pdfCanvas(doc), a = p.area;
+    v.translate(p.ix, p.iy); v.scale(p.f, p.f); v.translate(-a.x, -a.y);
+    v.beginPath(); v.rect(a.x, a.y, a.w, a.h); v.clip(); // nothing outside the exported area
+    for (const s of DT.doc.shapes) DT.drawShape(v, s, 0);
+    v.endClip();
+    return doc;
   }
 
   async function exportDialog() {
@@ -431,14 +451,11 @@
         : { description: 'PNG image', accept: { 'image/png': ['.png'] } }]);
       DT.toast('Exporting…', 60000);
       await new Promise(function (r) { setTimeout(r, 30); }); // let the message appear
-      const c = await renderExport(p, !pdf && $('exTransparent').checked);
       let blob;
       if (pdf) {
-        const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [p.pw, p.ph], orientation: p.pw > p.ph ? 'landscape' : 'portrait', compress: true });
-        const jpeg = p.W * p.H > 20e6; // very large pages as JPEG, otherwise the file gets huge
-        doc.addImage(c.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.92), jpeg ? 'JPEG' : 'PNG', p.ix, p.iy, p.iw, p.ih, undefined, 'FAST');
-        blob = doc.output('blob');
+        blob = (await exportPdf(p)).output('blob');
       } else {
+        const c = await renderExport(p, $('exTransparent').checked);
         blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
         if (!blob) throw new Error('The image is too large for this browser. Use a lower resolution.');
       }
@@ -450,7 +467,7 @@
   DT.io = {
     newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
     importBackground: function () { $('fileImport').click(); },
-    exportPlan: exportPlan, renderExport: renderExport // exposed for testing
+    exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
 
   // ---------- start ----------
