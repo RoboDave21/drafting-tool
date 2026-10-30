@@ -46,7 +46,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
     changes hidden in separate menus.
   - Keep the bars compact. Rarely used or tool-specific options go into a small pop-up (examples:
     the text colour menu behind the `A` button, the smoothing panel next to the freehand button)
-    instead of another row in the style bar. Tool options belong next to their tool.
+    instead of another row in the style bar. Tool options belong next to their tool and appear on
+    hover only; panels that stay open while drawing distract him.
   - One own colour instead of a growing list of custom colours (his choice after the list kept growing).
   - He especially likes **Copy style**. Keep it.
 - **How he uses it:** real biogas plans, often A0 with many lines. He moves around the plan all the
@@ -102,8 +103,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Text blocks: multi-line, with optional background (fill) and border (line)
 - Lines/arrows: drag end points
 - Freehand lines: adjustable smoothing (0–10, default 5, also changeable afterwards) in a small panel
-  next to the freehand button with a live example line (shows while the tool is active, a freehand
-  line is selected, or the mouse rests on the button);
+  next to the freehand button with a live example line. The panel shows only while the mouse rests
+  on the button or the panel; with a freehand line selected it changes that line;
   closed when ending at the start (then fillable); resize and rotate handles
 - Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
   length; fill = background behind the text; drag end points or the middle dot
@@ -201,7 +202,9 @@ measurement, calibration or dimension. Documentation rewritten into this structu
 
 **Round 4, 2026-10-30.** The user found freehand lines drawn with the mouse too shaky. Added
 smoothing (0–10, default 5). At the user's request the slider then moved out of the style bar into
-a small panel next to the freehand button, with an example line that shows the effect live. The drawn points are kept, so the smoothing can be
+a small panel next to the freehand button, with an example line that shows the effect live. The
+panel first stayed open while the tool was active; the user found that distracting, so it now only
+appears on hover. The drawn points are kept, so the smoothing can be
 changed afterwards. The preview while drawing is smoothed the same way as the result. The user's
 list of smaller ideas was saved as tasks (section 5).
 

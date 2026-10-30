@@ -145,8 +145,8 @@
   $('fillOpacity').oninput = function () { apply({ fillOpacity: parseFloat(this.value) }, false); };
   $('fillOpacity').onchange = function () { apply({ fillOpacity: parseFloat(this.value) }); this.blur(); };
   // ---------- freehand options: a small panel next to the freehand tool ----------
-  // It shows while the freehand tool is active, while a freehand line is selected, and while the
-  // mouse rests on the tool button.
+  // It shows only while the mouse rests on the tool button or on the panel itself (the user found a
+  // panel that stays open distracting). With a freehand line selected it shows and changes that line.
   const freePop = $('freePop'), freeBtn = document.querySelector('#toolbar [data-tool=free]');
   let freeHover = false, freeHoverTimer = 0;
   function freeHoverOn() { clearTimeout(freeHoverTimer); freeHover = true; refreshFreePop(); }
@@ -181,7 +181,7 @@
   }
   function refreshFreePop() {
     const selFree = DT.selected().filter(function (x) { return x.type === 'free'; });
-    const show = DT.tool === 'free' || selFree.length > 0 || freeHover;
+    const show = freeHover;
     freePop.classList.toggle('open', show);
     if (!show) return;
     const r = freeBtn.getBoundingClientRect();
