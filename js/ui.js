@@ -144,6 +144,8 @@
   };
   $('fillOpacity').oninput = function () { apply({ fillOpacity: parseFloat(this.value) }, false); };
   $('fillOpacity').onchange = function () { apply({ fillOpacity: parseFloat(this.value) }); this.blur(); };
+  $('smoothIn').oninput = function () { apply({ smooth: parseFloat(this.value) }, false); };
+  $('smoothIn').onchange = function () { apply({ smooth: parseFloat(this.value) }); this.blur(); };
   $('fontSize').onchange = function () { if (this.value) apply({ fontSize: parseFloat(this.value) }); this.blur(); };
   $('fontSizeIn').onchange = function () {
     const v = DT.parseNum(this.value);
@@ -289,6 +291,8 @@
     $('gKind').classList.toggle('off', !hasBox);
     mark($('kindBtns'), s && s.type === 'box' ? s.kind : '');
     $('gEnds').classList.toggle('off', !line);
+    $('gSmooth').classList.toggle('off', DT.tool !== 'free' && !sel.some(function (x) { return x.type === 'free'; }));
+    setVal($('smoothIn'), val('smooth'));
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA');

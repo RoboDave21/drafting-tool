@@ -47,7 +47,7 @@
     text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
-    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity']
+    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth']
   };
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
@@ -56,6 +56,7 @@
       // no "no line" for shapes that consist only of their line
       if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || (s.type === 'free' && !s.closed))) continue;
       s[k] = p[k];
+      if (k === 'smooth') DT.resmooth(s);
     }
   };
 
@@ -80,26 +81,14 @@
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
       fill: 'none', fillOpacity: 1, fontSize: st.fontSize, textColor: st.textColor };
   }
-  function makeFree(pts) {
+  // raw = points as drawn, sample = their spacing in world units
+  function makeFree(raw, sample, closed) {
     const st = DT.style;
-    return { type: 'free', pts: pts, closed: false, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
+    const s = { type: 'free', raw: raw, sample: sample, smooth: st.smooth, closed: !!closed,
+      stroke: st.stroke === 'none' ? '#111827' : st.stroke,
       strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity };
-  }
-  // Removes recorded points that lie almost on a straight line (Ramer-Douglas-Peucker).
-  function simplify(pts, tol) {
-    if (pts.length < 3) return pts;
-    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
-    keep[0] = keep[pts.length - 1] = 1;
-    while (stack.length) {
-      const r = stack.pop(), a = { x: pts[r[0]][0], y: pts[r[0]][1] }, b = { x: pts[r[1]][0], y: pts[r[1]][1] };
-      let md = 0, mi = -1;
-      for (let k = r[0] + 1; k < r[1]; k++) {
-        const dd = DT.distSeg({ x: pts[k][0], y: pts[k][1] }, a, b);
-        if (dd > md) { md = dd; mi = k; }
-      }
-      if (md > tol) { keep[mi] = 1; stack.push([r[0], mi], [mi, r[1]]); }
-    }
-    return pts.filter(function (p, k) { return keep[k]; });
+    s.pts = DT.smoothPts(raw, s.smooth, sample, s.closed);
+    return s;
   }
   function dimSecondPoint(b) {
     if (Math.hypot(b.x - dimJob.a.x, b.y - dimJob.a.y) < 1e-6) return;
@@ -122,7 +111,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'smooth']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -265,8 +254,8 @@
       return;
     }
     if (t === 'free') {
-      drag = { mode: 'free', last: sp, pts: [[wp.x, wp.y]] };
-      DT.draft = makeFree(drag.pts);
+      drag = { mode: 'free', last: sp, pts: [[wp.x, wp.y]], sample: 1.5 / DT.view.zoom };
+      DT.draft = makeFree(drag.pts, drag.sample, false);
       return;
     }
     if (t === 'text') { drag = { mode: 'text', a: wp }; return; }
@@ -315,6 +304,12 @@
         d.last = q;
         const w = DT.fromScreen(q);
         d.pts.push([w.x, w.y]);
+      }
+      // the preview is smoothed like the result; at most every 30 ms so long lines stay fluent
+      const now = performance.now();
+      if (!d.smoothedAt || now - d.smoothedAt > 30) {
+        DT.draft = makeFree(d.pts, d.sample, false);
+        d.smoothedAt = performance.now();
       }
       DT.requestRender();
       return;
@@ -371,7 +366,7 @@
     } else if (d.mode === 'frot') { // freehand: turn the points around the centre
       let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
-      s.pts = d.o.pts.map(function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
+      DT.mapFree(s, d.o, function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
       a = ((a % 360) + 540) % 360 - 180;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
@@ -403,11 +398,12 @@
       }
     } else if (d.mode === 'free') { // the freehand tool stays active for the next line
       DT.draft = null;
-      const pts = simplify(d.pts, 0.4 / DT.view.zoom);
-      if (pts.length >= 2) {
-        const s = makeFree(pts), f = pts[0], l = pts[pts.length - 1], b = DT.aabb(s), z = DT.view.zoom;
+      const raw = DT.simplify(d.pts, 0.25 / DT.view.zoom);
+      if (raw.length >= 2) {
+        let s = makeFree(raw, d.sample, false);
+        const f = raw[0], l = raw[raw.length - 1], b = DT.aabb(s), z = DT.view.zoom;
         // ending where it started closes the line, so it can be filled
-        if (pts.length > 3 && Math.hypot(f[0] - l[0], f[1] - l[1]) * z < 12 && Math.max(b.w, b.h) * z > 30) s.closed = true;
+        if (raw.length > 3 && Math.hypot(f[0] - l[0], f[1] - l[1]) * z < 12 && Math.max(b.w, b.h) * z > 30) s = makeFree(raw, d.sample, true);
         s.id = DT.newId();
         DT.doc.shapes.push(s);
         DT.commit();

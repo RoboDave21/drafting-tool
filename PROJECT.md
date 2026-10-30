@@ -20,9 +20,8 @@ save the drawing, export PNG or PDF. Later also process flow diagrams.
 **How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-10-29).** Three rounds of work are done (see History).
-The latest additions are the dimension tool and the freehand tool, both tested by the AI, not yet by
-the user.
+**State at the end of the last session (2026-10-30).** Four rounds of work are done (see History).
+The latest addition is smoothing for the freehand tool, tested by the AI, not yet by the user.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -93,6 +92,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
+- Smoothing of freehand lines (slider 0–10, active while drawing freehand or with a freehand line selected)
 - Text colour (pop-up menu behind `A`), text size (typed pt value + preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
 - Front / Back, Copy style
@@ -101,7 +101,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Boxes: move, 8 resize handles (also when rotated), rotate handle, label inside (double-click)
 - Text blocks: multi-line, with optional background (fill) and border (line)
 - Lines/arrows: drag end points
-- Freehand lines: smoothed; closed when ending at the start (then fillable); resize and rotate handles
+- Freehand lines: adjustable smoothing (`Smooth` slider 0–10, default 5, also changeable afterwards);
+  closed when ending at the start (then fillable); resize and rotate handles
 - Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
   length; fill = background behind the text; drag end points or the middle dot
 
@@ -133,7 +134,8 @@ Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Enter finishes text, Shift
 ### Waiting for the user's feedback
 - Is the PDF background now fast and sharp enough on his real, detailed A0 plan? (Round 2 change,
   only tested with a synthetic page of 40,000 lines.)
-- Dimension and freehand tools (round 3) have not been tested by him yet.
+- Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
+  by him yet. Ask whether the default smoothing (5) feels right.
 
 ### Never tested by the AI
 Opening by double-click (`file://`), the native Save/Open/Export dialogs, drag and drop of files,
@@ -141,20 +143,27 @@ multi-page PDFs, Firefox. The user has used the app since round 1 without report
 not say which of these he tried.
 
 ### Planned next (agreed with the user, in this order)
-1. Grouping, alignment and distribution.
-2. Grid and snapping (to grid, to shape corners, edges and centres). Most useful for dimension
+On 2026-10-30 the AI recommended doing snapping before grouping; the user answered "Yes you're
+right" (and then asked for freehand smoothing first). So the order is now:
+1. Grid and snapping (to grid, to shape corners, edges and centres). Most useful for dimension
    points, which are placed by eye today.
+2. Grouping, alignment and distribution.
 3. Version 2: template library for the user's machines (his own pre-drawn shapes), layers.
 4. Version 3: process flow diagrams with connectors that stay attached to shapes.
 
+### Saved tasks (the user asked on 2026-10-30 to keep these for later)
+Not scheduled yet. Offer them when the planned list is done or when they fit the current work.
+- [ ] PDF export with sharp vector lines instead of one picture
+- [ ] Bold text and text alignment
+- [ ] Resize and rotate several selected shapes at once
+- [ ] Paste screenshots straight into the drawing (clipboard)
+- [ ] Transparency slider for the background plan
+- [ ] Automatic backup in case the browser crashes
+
 ### Ideas (not agreed yet; offer, do not just build)
-- Vector PDF export.
-- Text: bold, alignment.
 - A saved set of own colours per drawing, if one own colour is too few.
-- Resize and rotate for several selected shapes at once.
-- Polygon tool, images as shapes, paste screenshots from the clipboard.
-- Background transparency slider; more than one background page.
-- Autosave / crash recovery.
+- Polygon tool, images as shapes.
+- More than one background page.
 - Dimension styles (ticks instead of arrows), chain dimensions.
 - Per-handle resize cursors.
 - pdf.js in a real background worker (only if redrawing is still too slow).
@@ -187,6 +196,11 @@ larger. Added the measuring tool. Pushed to GitHub for the first time.
 
 **Round 3, 2026-10-29.** Dimension tool and freehand tool. Panning now also works in the middle of a
 measurement, calibration or dimension. Documentation rewritten into this structure.
+
+**Round 4, 2026-10-30.** The user found freehand lines drawn with the mouse too shaky. Added
+smoothing with a `Smooth` slider (0–10, default 5). The drawn points are kept, so the smoothing can be
+changed afterwards. The preview while drawing is smoothed the same way as the result. The user's
+list of smaller ideas was saved as tasks (section 5).
 
 ---
 
@@ -250,12 +264,19 @@ dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
         text,            // "" = length only; otherwise "<>" is replaced by the length
         stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
         fontSize, textColor }
-free: { id, type:"free", pts:[[x,y], ...], closed, stroke, strokeWidth, dash,
-        fill, fillOpacity, lockAspect }  // fill only shows when closed; no rot (baked into pts)
+free: { id, type:"free",
+        raw:[[x,y], ...],   // points as drawn (lightly thinned)
+        pts:[[x,y], ...],   // smoothed copy that is drawn, clicked and exported
+        smooth,             // 0..10
+        sample,             // point spacing in world units used for smoothing (1.5 px at drawing zoom)
+        closed, stroke, strokeWidth, dash,
+        fill, fillOpacity, lockAspect }  // fill only shows when closed; no rot (baked into the points)
 ```
 
 **Compatibility.** Files saved before `textColor` existed stored the text colour of text blocks in
-`stroke`. `DT.migrate` (core.js) converts them when a file is opened. Any future change to the format
+`stroke`. Freehand lines saved before smoothing existed have no `raw`; they get `raw = pts` and
+`smooth = 0`, so they look as before. `DT.migrate` (core.js) converts both when a file is opened.
+Any future change to the format
 must keep old files opening: add the conversion to `DT.migrate`.
 
 **Not saved:** selection, tool, view, the rendered background pictures, the measurement, the own
@@ -289,14 +310,15 @@ edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHand
 ### Important functions
 - **core.js:** `newDoc`, `commit`, `undo`, `redo`, `resetHistory`, `rot`, `toLocal`, `toWorld`,
   `size`, `frame`, `aabb`, `localPoly`, `hit`, `distSeg`, `measureText`, `textExtent`, `textColorOf`,
-  `dimGeom`, `dimLabel`, `dimText`, `moveFrom`, `scalePts`, `fmt` (world length to text), `parseLen`
+  `dimGeom`, `dimLabel`, `dimText`, `moveFrom`, `scalePts`, `mapFree`, `smoothPts`, `simplify`,
+  `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `contentBounds`, `migrate`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`. Private: `setStroke`, `boxPath`,
   `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`, `drawSelection`, `drawOverlay`.
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `copy`, `paste`, `duplicate`,
   `deleteSel`, `selectAll`, `nudge`, `order`. Private: `makeShape`, `makeDim`, `makeFree`,
-  `simplify`, `pick`, `snapAngle`.
+  `pick`, `snapAngle`.
 - **ui.js:** `DT.ui.refresh`, `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `importFile`, `importBackground`,
   `exportDialog`, and for tests `exportPlan`, `renderExport`.
@@ -313,6 +335,19 @@ Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lin
 
 Clicking: unfilled boxes without a label can only be clicked on their outline (so large outlines do
 not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
+
+### Dimensions and freehand lines
+- **Dimensions:** `DT.dimGeom` (core.js) gives the dimension line, `DT.dimLabel` the text position
+  (kept readable, never upside down), `DT.dimText` the text. Creation runs through `dimJob` in
+  tools.js: first point, second point, then the offset follows the mouse until the next click.
+- **Freehand:** points are recorded every 1.5 screen pixels (using coalesced pointer events) and kept
+  as `raw`. `DT.smoothPts(raw, smooth, sample, closed)` (core.js) resamples them at equal spacing,
+  applies three box blurs (together close to a gaussian blur with sigma = 1.6 x smooth points; open
+  ends are mirrored so they stay put; closed lines wrap around) and thins the result with
+  `DT.simplify`. The preview recomputes this at most every 30 ms. Every change of the points (move,
+  resize, rotate) goes through `DT.mapFree`, which updates `pts` and `raw` together; `DT.resmooth`
+  recomputes `pts` when the strength changes. Drawn as quadratic curves through the midpoints
+  (`drawFree` in render.js).
 
 ### Text editing
 One `<textarea id="textedit">` is placed over the shape. Enter finishes, Shift+Enter makes a new line,

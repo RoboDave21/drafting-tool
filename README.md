@@ -40,6 +40,7 @@ From then on all sizes are shown in real millimetres, centimetres or metres (uni
 - `Line` sets the colour and width of the lines, the `A` button and the text size set the text, `Fill` puts a background behind the text.
 
 **Freehand line.** Press P (or the wavy line on the left) and draw with the mouse button held down. If you end where you started, the line is closed and can get a fill colour. The tool stays active, so you can draw several lines in a row. Selected freehand lines can be resized and turned with their handles, and the lock keeps their proportions.
+- `Smooth` in the style bar (active while drawing freehand or when a freehand line is selected) removes the shaking of the mouse: 0 keeps the line exactly as drawn, 5 is the default, 10 is very smooth. You can change it afterwards on a selected line until it looks right; the original stroke is kept.
 
 **Measure.** Press M (or the ruler on the left), then drag from one point to another, or click the two points. The distance appears on the line; horizontal and vertical distance and the angle are shown at the bottom right. Hold Shift for 15° steps. The measurement is only a check and is not saved or exported. Press Esc to go back to selecting.
 

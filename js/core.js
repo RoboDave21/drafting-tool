@@ -30,7 +30,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, fontSize: 12, textColor: '#111827' };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, fontSize: 12, textColor: '#111827', smooth: 5 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -124,6 +124,9 @@
         s.stroke = 'none'; s.fill = 'none'; s.fillOpacity = 1; s.strokeWidth = 0.5; s.dash = 'solid';
       } else if (s.type === 'box' && !s.textColor) {
         s.textColor = DT.textColorOf(s);
+      } else if (s.type === 'free' && !s.raw) { // drawn before smoothing existed: keep the look
+        s.raw = s.pts.map(function (p) { return [p[0], p[1]]; });
+        s.sample = 0.5; s.smooth = 0;
       }
     }
   };
@@ -160,12 +163,84 @@
   // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).
   DT.moveFrom = function (t, o, dx, dy) {
     if (t.type === 'line' || t.type === 'dim') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
-    else if (t.type === 'free') t.pts = o.pts.map(function (p) { return [p[0] + dx, p[1] + dy]; });
+    else if (t.type === 'free') DT.mapFree(t, o, function (p) { return [p[0] + dx, p[1] + dy]; });
     else { t.x = o.x + dx; t.y = o.y + dy; }
+  };
+  // Applies fn to every point of a freehand line, the shown (pts) and the drawn ones (raw).
+  DT.mapFree = function (t, o, fn) {
+    t.pts = o.pts.map(fn);
+    if (o.raw) t.raw = o.raw.map(fn);
   };
   // Freehand lines are resized by scaling their points around (cx, cy).
   DT.scalePts = function (s, o, cx, cy, sx, sy) {
-    s.pts = o.pts.map(function (p) { return [cx + (p[0] - cx) * sx, cy + (p[1] - cy) * sy]; });
+    DT.mapFree(s, o, function (p) { return [cx + (p[0] - cx) * sx, cy + (p[1] - cy) * sy]; });
+    if (o.sample) s.sample = o.sample * Math.sqrt(Math.abs(sx * sy)) || o.sample;
+  };
+
+  // ---------- freehand smoothing ----------
+  // A freehand line keeps the points as they were drawn (raw) and shows a smoothed copy (pts).
+  // strength 0..10: width of the smoothing (gaussian sigma = 1.6 x strength points); sample is the point spacing in
+  // world units (1.5 screen pixels at the zoom it was drawn with).
+  DT.smoothPts = function (raw, strength, sample, closed) {
+    if (raw.length < 3 || !(strength > 0) || !(sample > 0)) return raw.map(function (p) { return [p[0], p[1]]; });
+    // 1. points at equal spacing, so the smoothing is the same everywhere along the line
+    const pts = [[raw[0][0], raw[0][1]]];
+    let carry = 0;
+    for (let i = 1; i < raw.length; i++) {
+      const a = raw[i - 1], b = raw[i], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let t = sample - carry;
+      for (; t <= seg; t += sample) pts.push([a[0] + ((b[0] - a[0]) * t) / seg, a[1] + ((b[1] - a[1]) * t) / seg]);
+      carry = seg - (t - sample);
+    }
+    const last = raw[raw.length - 1];
+    if (closed) { if (pts.length > 1) pts.pop(); } // the end meets the start again
+    else pts.push([last[0], last[1]]);
+    const n = pts.length;
+    if (n < 4) return pts;
+    // 2. three box blurs in a row act like a gaussian blur along the line (fast for any strength).
+    //    Open ends are mirrored around the end point, so the ends stay where they were drawn.
+    const sigma = 1.6 * strength;
+    const r = Math.min(Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2), Math.floor((n - 1) / 2));
+    let xs = new Float64Array(n), ys = new Float64Array(n);
+    for (let i = 0; i < n; i++) { xs[i] = pts[i][0]; ys[i] = pts[i][1]; }
+    for (let pass = 0; r >= 1 && pass < 3; pass++) { xs = boxBlur(xs, r, closed); ys = boxBlur(ys, r, closed); }
+    const out = [];
+    for (let i = 0; i < n; i++) out.push([xs[i], ys[i]]);
+    if (closed) out.push([xs[0], ys[0]]);
+    return DT.simplify(out, sample * 0.1);
+  };
+  function boxBlur(v, r, closed) {
+    const n = v.length, out = new Float64Array(n);
+    const at = function (i) {
+      if (i >= 0 && i < n) return v[i];
+      if (closed) return v[((i % n) + n) % n];
+      return i < 0 ? 2 * v[0] - v[-i] : 2 * v[n - 1] - v[2 * (n - 1) - i];
+    };
+    let sum = 0;
+    for (let i = -r; i <= r; i++) sum += at(i);
+    for (let i = 0; i < n; i++) { out[i] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+    return out;
+  }
+  // Removes points that lie almost on a straight line (Ramer-Douglas-Peucker).
+  DT.simplify = function (pts, tol) {
+    if (pts.length < 3) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const r = stack.pop(), a = { x: pts[r[0]][0], y: pts[r[0]][1] }, b = { x: pts[r[1]][0], y: pts[r[1]][1] };
+      let md = 0, mi = -1;
+      for (let k = r[0] + 1; k < r[1]; k++) {
+        const dd = distSeg({ x: pts[k][0], y: pts[k][1] }, a, b);
+        if (dd > md) { md = dd; mi = k; }
+      }
+      if (md > tol) { keep[mi] = 1; stack.push([r[0], mi], [mi, r[1]]); }
+    }
+    return pts.filter(function (p, k) { return keep[k]; });
+  };
+  // Shows a freehand line again with a new smoothing strength.
+  DT.resmooth = function (s) {
+    if (!s.raw) { s.raw = s.pts.map(function (p) { return [p[0], p[1]]; }); s.sample = s.sample || 0.5; }
+    s.pts = DT.smoothPts(s.raw, s.smooth || 0, s.sample, s.closed);
   };
 
   // outline of a box or text shape in local coordinates

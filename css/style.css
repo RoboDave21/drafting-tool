@@ -50,6 +50,7 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 .sw input[type=color] { width: 26px; height: 22px; padding: 0; border: 1px solid #9ca3af; border-radius: 3px; background: #fff; cursor: pointer; }
 .sw input[type=color].active { outline: 2px solid #2563eb; outline-offset: 1px; }
 #fillOpacity { width: 60px; }
+#smoothIn { width: 70px; }
 
 /* ---------- main area ---------- */
 #main { flex: 1; display: flex; min-height: 0; }
