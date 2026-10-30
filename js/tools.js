@@ -2,7 +2,8 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * snapping while doing so, plus the edit commands (copy, paste, delete, order).
+ * "Real size", cropping pictures, cutting pictures out of the plan, snapping while doing so,
+ * plus the edit commands (copy, paste, delete, order).
  */
 (function () {
   const DT = window.DT;
@@ -11,6 +12,7 @@
 
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
+  let realA = null; // first point of "Real size"
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension being placed: stage 1 = second point, stage 2 = position of the line
   let brushStyle = null; // style picked up by "Copy style"
@@ -26,7 +28,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'text', 'dim', 'measure', 'calibrate']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'bgcut']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -53,7 +55,8 @@
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
-    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity']
+    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
+    image: ['opacity', 'whiteKey']
   };
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
@@ -105,11 +108,12 @@
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     DT.tool = t;
-    calibA = null; measA = null; dimJob = null; drag = null;
-    DT.draft = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null;
+    DT.draft = null; DT.cropId = null;
     DT.overlay = {};
-    if (t !== 'select' && t !== 'pan') DT.sel = new Set(); // style clicks now set the style of the next shape
-    canvas.style.cursor = t === 'select' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
+    // style clicks now set the style of the next shape; "Real size" and cropping work on the selection
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'crop') DT.sel = new Set();
+    canvas.style.cursor = t === 'select' || t === 'crop' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
     DT.refresh();
   };
 
@@ -117,7 +121,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'smooth']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -250,6 +254,35 @@
     DT.ui.askCalibration(dist);
   }
 
+  // "Real size": two clicks on a distance of known real length in the selection, then the
+  // selection is scaled around the first point so that this distance gets the typed length.
+  // The drawing scale stays as it is.
+  DT.startRealSize = function () {
+    if (!DT.sel.size) return DT.toast('Select what you want to bring to its real size first.');
+    DT.setTool('realsize');
+    DT.toast('Click both ends of a distance whose real length you know, for example a dimension or a scale bar.', 6000);
+  };
+  function finishReal(b) {
+    const a = realA, dist = Math.hypot(b.x - a.x, b.y - a.y);
+    realA = null; drag = null;
+    if (!(dist > 0)) return;
+    DT.overlay = { real: { a: a, b: b } };
+    DT.requestRender();
+    DT.ui.askRealSize(dist).then(function (len) {
+      if (len > 0) {
+        const k = len / dist;
+        for (const s of DT.selected()) DT.scaleShape(s, DT.clone(s), a.x, a.y, k, k);
+        DT.toast(k >= 1 ? 'Enlarged ' + parseFloat(k.toPrecision(4)) + ' times.' : 'Reduced to ' + parseFloat((k * 100).toPrecision(4)) + ' %.');
+      }
+      DT.setTool('select');
+      DT.commit();
+    });
+  }
+  function insideFull(s, wp) { // on the whole image of a picture, also the cropped-away part
+    const f = DT.fullFrame(s), q = DT.toLocal(s, wp);
+    return q.x >= f.x && q.x <= f.x + f.w && q.y >= f.y && q.y <= f.y + f.h;
+  }
+
   canvas.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -275,6 +308,25 @@
     if (t === 'calibrate') {
       if (!calibA) { calibA = sw; drag = { mode: 'calib', sp: sp }; }
       else { DT.overlay.snap = null; finishCalib(e.shiftKey ? snapAngle(calibA, wp) : sw); }
+      return;
+    }
+    if (t === 'realsize') {
+      if (!realA) { realA = sw; drag = { mode: 'real', sp: sp }; }
+      else { DT.overlay.snap = null; finishReal(e.shiftKey ? snapAngle(realA, wp) : sw); }
+      return;
+    }
+    if (t === 'crop') { // handles crop, dragging on the picture moves the frame over it
+      const s = DT.byId(DT.cropId);
+      const h = s && DT.handles(s).find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
+      if (h) { drag = { mode: 'crop', s: s, o: DT.clone(s), hx: h.hx, hy: h.hy }; return; }
+      if (s && insideFull(s, wp)) { drag = { mode: 'cropmove', s: s, o: DT.clone(s), a: wp }; return; }
+      DT.setTool('select'); // a click elsewhere ends cropping
+      return downSelect(e, sp, wp);
+    }
+    if (t === 'bgcut') {
+      if (!DT.doc.background) return DT.toast('There is no background plan to cut from.');
+      drag = { mode: 'bgcut', a: sw };
+      DT.overlay.cut = { a: sw, b: sw };
       return;
     }
     if (t === 'measure') { // drag from point to point, or click the two points one after the other
@@ -329,6 +381,13 @@
       DT.requestRender();
       return;
     }
+    if (realA) {
+      wp = e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp);
+      DT.overlay.real = { a: realA, b: wp };
+      DT.overlay.label = { text: 'Now ' + DT.fmt(Math.hypot(wp.x - realA.x, wp.y - realA.y)), x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
     if (measA) {
       DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : snapPt(e, wp);
       DT.refresh();
@@ -336,6 +395,10 @@
     }
     if (!drag) {
       if (DT.tool === 'select' && !DT.spaceDown) canvas.style.cursor = handleCursor(sp) || (pick(wp) ? 'move' : 'default');
+      else if (DT.tool === 'crop' && !DT.spaceDown) {
+        const c = DT.byId(DT.cropId);
+        canvas.style.cursor = handleCursor(sp) || (c && insideFull(c, wp) ? 'move' : 'default');
+      }
       else if (SNAP_TOOLS.has(DT.tool)) { snapPt(e, wp); DT.requestRender(); } // show where the first point would snap
       return;
     }
@@ -438,6 +501,23 @@
       for (const o of d.origs) DT.rotateShape(DT.byId(o.id), o, d.c, a);
       a = ((a % 360) + 540) % 360 - 180;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+    } else if (d.mode === 'crop') { // picture: the frame edge follows the mouse, the image stays put
+      wp = snapPt(e, wp, [s.id]);
+      const o = d.o, f = DT.fullFrame(o), q = DT.toLocal(o, wp), c = o.crop.slice(), im = DT.doc.images[o.img];
+      const mx = im ? 2 / im.w : 0.001, my = im ? 2 / im.h : 0.001; // at least 2 pixels stay
+      const fx = Math.max(0, Math.min(1, (q.x - f.x) / f.w)), fy = Math.max(0, Math.min(1, (q.y - f.y) / f.h));
+      if (d.hx < 0) c[0] = Math.min(fx, c[2] - mx); else if (d.hx > 0) c[2] = Math.max(fx, c[0] + mx);
+      if (d.hy < 0) c[1] = Math.min(fy, c[3] - my); else if (d.hy > 0) c[3] = Math.max(fy, c[1] + my);
+      DT.setCrop(s, o, c);
+      DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
+    } else if (d.mode === 'cropmove') { // picture: move the crop frame over the image
+      const o = d.o, f = DT.fullFrame(o), c = o.crop, v = DT.rot(wp.x - d.a.x, wp.y - d.a.y, -(o.rot || 0));
+      const dx = Math.max(-c[0], Math.min(1 - c[2], v.x / f.w)), dy = Math.max(-c[1], Math.min(1 - c[3], v.y / f.h));
+      DT.setCrop(s, o, [c[0] + dx, c[1] + dy, c[2] + dx, c[3] + dy]);
+    } else if (d.mode === 'bgcut') { // frame over the background plan
+      wp = snapPt(e, wp);
+      DT.overlay.cut.b = wp;
+      DT.overlay.label = { text: DT.fmt(Math.abs(wp.x - d.a.x), false) + ' × ' + DT.fmt(Math.abs(wp.y - d.a.y)), x: sp.x, y: sp.y };
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
       const g = DT.dimGeom(s);
       s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny;
@@ -484,6 +564,15 @@
     } else if (d.mode === 'measure') {
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
       else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
+    } else if (d.mode === 'real') {
+      if (realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp));
+      DT.overlay.snap = null;
+    } else if (d.mode === 'bgcut') {
+      const c = DT.overlay.cut;
+      DT.overlay.cut = null;
+      const r = { x: Math.min(c.a.x, c.b.x), y: Math.min(c.a.y, c.b.y), w: Math.abs(c.b.x - c.a.x), h: Math.abs(c.b.y - c.a.y) };
+      if (Math.min(r.w, r.h) * DT.view.zoom < 4) { DT.toast('Drag a frame around the part of the plan you want.'); DT.refresh(); }
+      else DT.io.cutBackground(r);
     } else if (d.mode === 'calib') {
       drag = null;
       if (calibA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
@@ -532,9 +621,11 @@
   });
 
   canvas.addEventListener('dblclick', function (e) {
+    if (DT.tool === 'crop') return DT.setTool('select');
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
-    if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
+    if (s && s.type === 'image') DT.startCrop(s);
+    else if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
   });
 
   canvas.addEventListener('wheel', function (e) {
@@ -545,25 +636,52 @@
   }, { passive: false });
 
   // ---------- edit commands ----------
-  let clipboard = [], pasteN = 0;
-  function addCopies(list, n) {
-    const off = (12 * n) / DT.view.zoom, ids = [], groups = {};
-    for (const o of list) {
+  // clip = { shapes, images (by id), mmPerUnit (scale of the drawing they come from), key }
+  let clipboard = null, pasteN = 0;
+  function addCopies(clip, n) {
+    for (const id in clip.images || {}) if (!DT.doc.images[id]) DT.doc.images[id] = clip.images[id];
+    const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
       const s = DT.clone(o);
       s.id = DT.newId();
       if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group
-      DT.moveFrom(s, s, off, off);
+      return s;
+    });
+    const k = (clip.mmPerUnit || DT.doc.mmPerUnit) / DT.doc.mmPerUnit; // other drawing scale: keep the real size
+    let b = DT.boundsOf(copies);
+    if (Math.abs(k - 1) > 1e-9) {
+      for (const s of copies) DT.scaleShape(s, DT.clone(s), b.x + b.w / 2, b.y + b.h / 2, k, k);
+      b = DT.boundsOf(copies);
+    }
+    let dx = (12 * n) / DT.view.zoom, dy = dx;
+    const v0 = DT.fromScreen({ x: 0, y: 0 }), v1 = DT.fromScreen({ x: canvas.clientWidth, y: canvas.clientHeight });
+    if (b.x > v1.x || b.x + b.w < v0.x || b.y > v1.y || b.y + b.h < v0.y) { // not in view (another drawing): to the middle
+      dx = (v0.x + v1.x) / 2 - (b.x + b.w / 2); dy = (v0.y + v1.y) / 2 - (b.y + b.h / 2);
+    }
+    for (const s of copies) {
+      DT.moveFrom(s, s, dx, dy);
       DT.doc.shapes.push(s);
       ids.push(s.id);
     }
+    DT.setTool('select');
     DT.sel = new Set(ids);
     DT.commit();
   }
-  DT.copy = function () { if (DT.sel.size) { clipboard = DT.selected().map(DT.clone); pasteN = 0; } };
-  DT.paste = function () { if (clipboard.length) addCopies(clipboard, ++pasteN); };
-  DT.duplicate = function () { if (DT.sel.size) addCopies(DT.selected(), 1); };
+  DT.copy = function () {
+    if (!DT.sel.size) return null;
+    const shapes = DT.selected().map(DT.clone);
+    clipboard = { shapes: shapes, images: DT.usedImages(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
+    pasteN = 0;
+    return clipboard;
+  };
+  // clip: shapes from the system clipboard (see picture.js); without it the last copy in this tab
+  DT.paste = function (clip) {
+    if (clip && (!clipboard || clip.key !== clipboard.key)) { clipboard = clip; pasteN = 0; }
+    if (clipboard && clipboard.shapes.length) addCopies(clipboard, ++pasteN);
+  };
+  DT.duplicate = function () { if (DT.sel.size) addCopies({ shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
   DT.deleteSel = function () {
     if (!DT.sel.size) return;
+    if (DT.tool === 'crop') DT.setTool('select');
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
     DT.sel = new Set();
     DT.commit();

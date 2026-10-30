@@ -14,8 +14,9 @@
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
   DT.newDoc = function () {
-    // grid.size is the grid spacing in real millimetres
-    return { app: 'drafting-tool', version: 1, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 } };
+    // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
+    // (see picture.js), each stored once and referenced by the picture shapes
+    return { app: 'drafting-tool', version: 1, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 }, images: {} };
   };
 
   DT.doc = DT.newDoc();
@@ -27,6 +28,7 @@
   DT.tool = 'select';
   DT.bgCanvas = null; // rendered background (canvas or image), not saved
   DT.editingId = null; // shape whose text is being edited
+  DT.cropId = null; // picture being cropped
   DT.draft = null; // shape being drawn
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
@@ -195,7 +197,7 @@
     else {
       const c = f(o.x, o.y), a = ((o.rot || 0) * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
       t.x = c.x; t.y = c.y;
-      if (o.type === 'box') { // stretch along the shape's own sides
+      if (o.type === 'box' || o.type === 'image') { // stretch along the shape's own sides
         t.w = Math.max(0.01, o.w * Math.hypot(co * sx, si * sy));
         t.h = Math.max(0.01, o.h * Math.hypot(si * sx, co * sy));
       }
@@ -360,7 +362,7 @@
       return inside && s.fill !== 'none';
     }
     const l = DT.toLocal(s, p), poly = DT.localPoly(s);
-    if (s.type === 'text') {
+    if (s.type === 'text' || s.type === 'image') { // the whole area can be grabbed
       const z = DT.size(s);
       return Math.abs(l.x) <= z.w / 2 + tol && Math.abs(l.y) <= z.h / 2 + tol;
     }

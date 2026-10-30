@@ -20,16 +20,15 @@ save the drawing, export PNG or PDF. Later also process flow diagrams.
 **How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-10-30).** Five rounds of work are done (see History).
-The latest additions are snapping with a grid, grouping, align/distribute, resizing and turning
-several shapes at once, and combining shapes (unite, minus front, intersect, exclude, divide). All
-tested by the AI, not yet by the user.
+**State at the end of the last session (2026-10-30).** Six rounds of work are done (see History).
+The latest addition (round 6, "plan A" step 1) is pictures as drawing objects: paste screenshots
+with Ctrl+V, "Real size" for any selection, crop, see-through white, cutting pieces out of the plan.
+Tested by the AI, not yet by the user. Step 2 (template library) waits for his feedback.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask the user how the latest version works for him, in particular whether the PDF background now
-   stays sharp and fast enough when moving around a detailed A0 plan (open since round 2).
-3. Continue with "Planned next" (section 5) unless the user asks for something else.
+2. Ask the user how pictures and "Real size" work for him on real AutoCAD screenshots (round 6).
+3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
 ---
 
@@ -79,6 +78,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Snapping | On by default (toggle remembered in the browser), Alt = place freely. Snaps to own shapes and the page frame. Grid snapping only while the grid is shown. |
 | Groups | One level only: grouping shapes that are already grouped makes one new group. Click selects the group, Ctrl+click one member. Align/distribute treat a group as one unit (as in Illustrator, PowerPoint, Figma); members are arranged individually when everything selected belongs to one group (`DT.alignUnits`). The user asked for this on 2026-10-30 but only if common; picking shapes inside a group and aligning them is common, so it was added. |
 | Combine | "Minus front" cuts all front shapes out of the backmost one (independent of click order). Results are a new shape type `path` (polygons; curves are flattened to 0.005 mm on paper). Result takes the style of the backmost shape; labels are lost. |
+| Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with "Real size" (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
+| Pictures | Pasted at the size they had on the screen (1 image pixel = 1 device pixel). Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click. |
+| Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
 
@@ -90,7 +92,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - Line (L), arrow (A), freehand line (P)
 - Text (T)
 - Dimension (D), measure (M)
-- Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style)
+- Cut a piece out of the plan (scissors, no key; disabled without a background)
+- Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style),
+  `realsize` (from the Real size button), `crop` (Crop button or double-click on a picture)
 
 After drawing a rectangle, ellipse, triangle, diamond, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
@@ -106,6 +110,9 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Arrange: Front / Back, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
+- `Real size` button in the Size group (any selection)
+- `Picture` group, only shown while a picture is selected: Crop, Reset crop, White see-through,
+  transparency slider
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
@@ -125,6 +132,26 @@ A single click with a shape tool places a shape of a default size. Shift: square
   rotate handles on the bounding box like freehand lines; no label
 - Several selected shapes or a group: one frame with 8 resize handles and a rotate handle (Shift =
   keep proportions / 15° steps); text keeps its size
+
+**Pictures and real size** (round 6)
+- Ctrl+V with an image on the system clipboard (screenshot) inserts a picture in the middle of the
+  view at screen size. Otherwise Ctrl+V pastes copied shapes (also from another tab).
+- Pictures: move, 8 resize handles (proportions locked by default), rotate, size and angle fields,
+  group, align, front/back, copy/paste, duplicate, delete, undo; the whole area can be grabbed;
+  frame corners, edge middles, centre and edges are snap targets; saved; in PNG/PDF export.
+- Crop mode (Crop button or double-click): handles move the crop edges over the fixed image, a drag
+  on the picture moves the crop frame, the cut-away parts show at 30 %; Enter/Esc/click outside or
+  double-click ends it. Reset crop. Edges snap.
+- White see-through (near-white transparent, light edges partly, with the white taken out of their
+  colour), picture transparency 10–100 %.
+- Real size: works on any selection; two clicks (snapping, Shift 15°, zoom/pan in between, dashed red
+  preview with the current length), dialog with the real length and unit, scales the selection
+  uniformly around the first point; one undo step; Esc cancels and keeps the selection.
+- Cut out of the plan: drag a frame over the background; it becomes a picture at the same place and
+  real size. PDF: drawn again at 600 DPI on paper (at least twice the screen sharpness, at most 12
+  megapixels). Image background: its own pixels, frame aligned to them.
+- Pasting copies from a drawing with another scale keeps their real size; copies that would land
+  outside the view (from another drawing) go to the middle of the view.
 
 **Snapping and grid**
 - Snaps to corners, edge middles, centres, line and dimension end points, open freehand ends, real
@@ -157,13 +184,17 @@ A single click with a shape tool places a shape of a default size. Shift: square
 Delete/Backspace; arrows nudge; PageUp/PageDown front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Alt while drawing/dragging = no snapping; Enter finishes text,
-Shift+Enter new line.
+Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
+Enter/Esc end cropping; Esc cancels Real size.
 
 ---
 
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 6 (pictures, Real size, crop, see-through white, cut out of the plan) is untested by him.
+  Ask: does Ctrl+V of a Windows/AutoCAD screenshot work, is "Real size" accurate enough, is the
+  white threshold right (`LO`/`HI` in picture.js), are the Picture buttons understandable.
 - PDF background on his real, detailed A0 plan: on 2026-10-30 he said it "does open smoothly", but he
   wants to test more before calling it good. Ask again.
 - Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
@@ -174,13 +205,24 @@ Shift+Enter new line.
 
 ### Never tested by the AI
 Opening by double-click (`file://`), the native Save/Open/Export dialogs, drag and drop of files,
-multi-page PDFs, Firefox. The user has used the app since round 1 without reporting problems, but did
+multi-page PDFs, Firefox. A real Ctrl+V / Ctrl+C key press: automated key presses do not trigger the
+browser's clipboard commands, so paste was tested with synthetic paste events and copy with
+`document.execCommand('copy')` after a real click (it fires in Chrome with nothing selected).
+Pasting between two browser tabs (own clipboard format) was only tested within one tab. The user has used the app since round 1 without reporting problems, but did
 not say which of these he tried.
 
 ### Planned next (agreed with the user, in this order)
-Snapping, grid, grouping, alignment and distribution are done (round 5). Next:
-1. Version 2: template library for the user's machines (his own pre-drawn shapes), layers.
-2. Version 3: process flow diagrams with connectors that stay attached to shapes.
+Snapping, grid, grouping, alignment and distribution are done (round 5). Pictures and Real size
+are done (round 6, plan A step 1). Next:
+1. Plan A step 2: template library. First agree with the user in plain language how the panel
+   looks and works (ask whether he wants categories). Baseline: select anything → "Add to library"
+   → name → stored in real mm (paper units x `mmPerUnit`) with a thumbnail; a panel lists templates
+   (thumbnails, names, search), inserts one at real size into any drawing, rename, delete. Storage
+   in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus export/import
+   of the whole library as a file for backup and moving to another PC (his own data, never commit).
+   Reuse the clipboard format (`DT.copy` / `addCopies` in tools.js already rescale by `mmPerUnit`).
+2. Layers.
+3. Version 3: process flow diagrams with connectors that stay attached to shapes.
 
 The user decided on 2026-10-30 to leave the PDF import as it is for now ("tackle it another time").
 
@@ -189,7 +231,7 @@ Not scheduled yet. Offer them when the planned list is done or when they fit the
 - [ ] PDF export with sharp vector lines instead of one picture
 - [ ] Bold text and text alignment
 - [x] Resize and rotate several selected shapes at once (done in round 5)
-- [ ] Paste screenshots straight into the drawing (clipboard)
+- [x] Paste screenshots straight into the drawing (clipboard) (done in round 6)
 - [ ] Transparency slider for the background plan
 - [ ] Automatic backup in case the browser crashes
 
@@ -206,7 +248,10 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 
 ### Ideas (not agreed yet; offer, do not just build)
 - A saved set of own colours per drawing, if one own colour is too few.
-- Polygon tool, images as shapes.
+- Polygon tool.
+- Insert a picture from a file (today a dropped or imported image becomes the background).
+- "Background see-through" that picks the background colour of the screenshot (for dark AutoCAD
+  backgrounds), or a threshold slider for White see-through.
 - More than one background page.
 - Dimension styles (ticks instead of arrows), chain dimensions.
 - Nested groups; aligning a single shape to the page; snapping while rotating.
@@ -221,6 +266,9 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Resizing a rotated box together with others in one direction only keeps it a rectangle (its
   sides are stretched, not sheared), so the result is close but not exact.
 - Combine drops labels; the combined shape has no angle field.
+- Pictures make `.dtool` files larger (PNG data as base64). A cut-out of a detailed A0 plan can be
+  several MB.
+- Copying from AutoCAD itself (its Ctrl+C) gives formats the browser cannot read; screenshots only.
 
 ---
 
@@ -264,19 +312,28 @@ rotate mouse pointers on handles (he could not tell where resizing starts). Alig
 work on shapes inside a group (see Decisions).
 Undo and Redo in the top bar are now icons (curved arrows) instead of words, at the user's request.
 
+**Round 6, 2026-10-30: plan A step 1.** The user wants to paste AutoCAD screenshots and reuse
+objects across drawings at real size. Discussed options; he chose "plan A": one drawing scale,
+every object real size. Built: pictures as drawing objects (Ctrl+V of a screenshot, all normal
+editing, saved and exported), "Real size" for any selection, non-destructive crop, white
+see-through and transparency, cutting pieces out of the background plan, copy/paste through the
+system clipboard keeping real size across drawing scales. Step 2 (template library) waits for his
+feedback.
+
 ---
 
 ## 7. Files
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, export, help), pop-ups (text colour, align, combine, freehand smoothing). Loads all scripts in order. |
+| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, export, help), Picture group, pop-ups (text colour, align, combine, freehand smoothing). Loads all scripts in order. |
 | `css/style.css` | All styling. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
 | `js/snap.js` | Snapping: snap points and outlines of each shape, targets in view, `snapPoint`, `snapMove`, grid spacing. |
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
+| `js/picture.js` | Pictures: image store, loading cache, white see-through, adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, background import, background sharpness, export dialog and rendering, app start. |
 | `lib/` | Third-party libraries, unchanged. |
@@ -303,9 +360,16 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
     w, h                   // size in paper mm; top left corner is at world 0,0
   },
   shapes: [ ... ],         // drawing order, last is on top
-  grid: { show, size }     // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
+  grid: { show, size },    // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
+  images: {                // data of the pictures, each stored once; not part of undo
+    "<image id>": { data,  // data URL (PNG from screenshots and cut-outs)
+                    w, h } // size in pixels
+  }
 }
 ```
+Only images used by a shape are written to the file (`DT.docForSave`). In memory, images are never
+removed while editing, because undo can bring a deleted picture back. Image ids are random
+(`i` + time + random) so they never clash when pasting between drawings.
 
 **Coordinates.** One world unit is one millimetre on paper. A PDF page keeps its paper size, so an A3
 plan is 420 x 297 units. Real size = world size x `mmPerUnit`. Line widths are in paper mm, text size
@@ -340,7 +404,16 @@ free: { id, type:"free",
 path: { id, type:"path",            // result of Combine
         rings:[[[x,y], ...], ...],  // outer outlines and holes, filled even-odd; no rot
         stroke, strokeWidth, dash, fill, fillOpacity, lockAspect }
+image: { id, type:"image", img,     // img = key in doc.images
+        x, y, w, h, rot,            // centre and size of the VISIBLE (cropped) part, like a box
+        crop:[l, t, r, b],          // visible part as fractions of the whole image (0..1)
+        opacity,                    // 0.1..1
+        whiteKey,                   // true = near-white is see-through
+        lockAspect }                // true by default
 ```
+The whole image of a cropped picture is `DT.fullFrame(s)` (in the shape's own coordinates);
+`DT.setCrop(t, o, crop)` changes the crop without moving the image. Width and height may be
+stretched differently (lock off), so the pixel scale can differ in x and y.
 
 **Compatibility.** Files saved before `textColor` existed stored the text colour of text blocks in
 `stroke`. Freehand lines saved before smoothing existed have no `raw`; they get `raw = pts` and
@@ -348,8 +421,8 @@ path: { id, type:"path",            // result of Combine
 Any future change to the format
 must keep old files opening: add the conversion to `DT.migrate`.
 
-Files saved before round 5 have no `grid`; `Object.assign(DT.newDoc(), file)` in io.js fills in the
-default.
+Files saved before round 5 have no `grid`, files before round 6 no `images`;
+`Object.assign(DT.newDoc(), file)` in io.js fills in the defaults.
 
 **Not saved:** selection, tool, view, the rendered background pictures, the measurement, the own
 colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle (`dt.snap`).
@@ -360,13 +433,13 @@ colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `render.js`,
-`snap.js`, `tools.js`, `arrange.js`, `ui.js`, `io.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `ui.js`, `io.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit).
 
 State on `DT`: `doc` (the drawing), `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy},
 `style` (style for the next shape), `draft` (shape being drawn, not yet in `doc`), `overlay`
-(temporary screen marks: marquee, calib, measure, label, snap), `editingId` (shape whose text is being
-edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
+(temporary screen marks: marquee, calib, real, cut, measure, label, snap), `editingId` (shape whose
+text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
 
 ### Rules every change must follow
 - **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale,
@@ -394,18 +467,25 @@ edited), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHand
   `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
   `distribute`, `outlineRings`, `combine`.
-- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `copy`, `paste`, `duplicate`,
-  `deleteSel`, `selectAll`, `nudge`, `order`. Private: `makeShape`, `makeDim`, `makeFree`,
-  `pick`, `snapAngle`, `snapPt` (snaps unless Snap is off or Alt is held), `SNAP_TOOLS`.
-- **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.toast`.
+- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `copy`
+  (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`.
+  Private: `makeShape`, `makeDim`, `makeFree`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is
+  off or Alt is held), `SNAP_TOOLS`, `finishReal`, `insideFull`, `addCopies` (paste: adds missing
+  images, rescales by the clip's `mmPerUnit`, moves into view).
+- **picture.js:** `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
+  draw, null while loading), `imagesReady` (promise, used before export), `addPicture`, `fullFrame`,
+  `setCrop`, `isCropped`, `startCrop`, `resetCrop`. Private: `whiteToAlpha`, `pasteImageFile`, the
+  copy/cut/paste listeners.
+- **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `importFile`, `importBackground`,
-  `exportDialog`, and for tests `exportPlan`, `renderExport`.
+  `exportDialog`, `cutBackground(rect)`, and for tests `exportPlan`, `renderExport`.
 
 ### Mouse handling (tools.js)
 `pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
 act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
-`measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `mresize`, `mrot` (several shapes). Multi-click tools keep their own state:
-`calibA` (calibration), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `mresize`, `mrot` (several shapes), `real`,
+`crop`, `cropmove`, `bgcut`. Multi-click tools keep their own state:
+`calibA` (calibration), `realA` (Real size), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
@@ -447,6 +527,20 @@ for single points (fine for hundreds of shapes; cache them if large drawings get
   operation in integer coordinates (1 = 0.1 µm on paper), the result is one `path` shape (Divide: one
   per piece and island, grouped). The result replaces the inputs at the place of the top input.
 
+### Pictures (picture.js)
+- Drawing: `drawPicture` in render.js draws the cropped source rectangle with `opacity`; while
+  loading, a grey placeholder. In crop mode `drawCropBack` draws the whole image at 30 % first and
+  `drawSelection` adds the outline of the whole image. `DT.handles` gives no rotate handle in crop
+  mode; the 8 size handles then crop (tools.js modes `crop`, `cropmove`).
+- Loaded images are cached by image id (`entry`); the see-through version is made once per image
+  (`whiteToAlpha`: darkest channel within `LO`=12 of white = transparent, ramp up to `HI`=60).
+- `DT.setTool` keeps the selection for `realsize` and `crop` and clears `cropId`.
+- Export: everything is drawn into one canvas with `DT.drawShape`, so crop, rotation and
+  transparency appear in PNG and PDF; `renderExport` awaits `DT.imagesReady()` first.
+- Clipboard: see Decisions. `copy` event → `DT.copy()` and `setData` of the own format; `paste`
+  event → own format first, then an image file item, else the last copy in this tab. Events in
+  input fields, text areas, selects and open dialogs are left to the browser.
+
 ### Text editing
 One `<textarea id="textedit">` is placed over the shape. Enter finishes, Shift+Enter makes a new line,
 Esc cancels. An empty text block is deleted. Works for boxes (label), text blocks and dimensions.
@@ -454,7 +548,7 @@ Esc cancels. An empty text block is deleted. Works for boxes (label), text block
 ### Recipes
 - **New box form:** add it to `DT.KINDS` and `DT.localPoly` (core.js), `boxPath` (render.js),
   `ICON` and `TOOLS` (ui.js).
-- **New shape type:** `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom`, `DT.scaleShape`,
+- **New shape type** (pictures, round 6, are an example of one that behaves like a box)**:** `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom`, `DT.scaleShape`,
   `DT.rotateShape` (core.js); `DT.drawShape`, `DT.handles`, `drawSelection` (render.js);
   `DT.snapGeom` (snap.js); `DT.isClosed` and `DT.outlineRings` if it can be combined (arrange.js);
   `ACCEPTS`, creation in `pointerdown`/`pointerup`, handle dragging (tools.js); size fields and
@@ -522,6 +616,11 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
 - Native file dialogs cannot be automated; test the export with `DT.io.exportPlan()` and
   `DT.io.renderExport(plan, transparent)`.
 - Typing while the text editor is not open triggers tool shortcuts.
+- Automated key presses (Ctrl+C/V) reach `keydown` but do not run the browser's clipboard
+  commands, so no copy/paste events fire. Test paste with
+  `document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true}))`
+  where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
+  `'copy'` event and read `dt.getData(...)`.
 - `node --check js/<file>.js` catches syntax errors before opening the browser.
 
 ---

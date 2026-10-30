@@ -47,6 +47,16 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 
   The result gets the colours and line of the back shape (with Divide every piece keeps its own). Labels inside the original shapes are lost. Lines, dimensions and text in the selection are left as they are. Undo brings the original shapes back.
 
+**Pictures (screenshots).** Take a screenshot (for example Windows + Shift + S, or from AutoCAD) and press **Ctrl+V** in the drawing. The picture appears in the middle of the view, as large as it was on your screen. A picture is a normal object: move it, turn it, resize it with its handles (the proportions stay locked unless you switch off the lock), type its size, group it, align it, copy it, put it to the front or back, delete it. Its corners and edges are snap points. It is saved in the drawing and appears in PNG and PDF exports. When a picture is selected, the `Picture` group appears in the style bar:
+- `Crop` (or double-click the picture): drag the handles to cut away edges. The cut-away part shows faintly and stays in the file, so you can pull an edge back out later. Dragging on the picture moves the crop frame over it. Enter, Esc or a click outside ends cropping. `Reset crop` shows the whole picture again.
+- `White see-through`: the white of the picture becomes transparent, so the plan underneath shows. The slider next to it makes the whole picture more or less transparent.
+
+**Real size.** Brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, click `Real size` (in the `Size` group), click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
+- For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
+- Copying objects into a drawing with another scale keeps their real size.
+
+**Cut a piece out of the plan.** The scissors at the bottom of the toolbar: drag a frame over the background plan. That part becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
+
 **Text.** Press T and click for free text. Double-click a shape to type a label inside it. Enter finishes, Shift+Enter makes a new line.
 
 **Background plan.** `Import PDF / image` (or drag the file into the window). Then set the scale:
@@ -83,6 +93,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
+- Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

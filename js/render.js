@@ -170,10 +170,36 @@
     if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
   }
 
+  // Picture: the cropped part of the image, with its transparency and optionally see-through white.
+  function drawPicture(c, s) {
+    const im = DT.imageSource(s), cr = s.crop || [0, 0, 1, 1];
+    c.globalAlpha = s.opacity == null ? 1 : s.opacity;
+    if (!im) { c.fillStyle = 'rgba(156,163,175,.35)'; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); return; } // still loading
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(im, cr[0] * W, cr[1] * H, (cr[2] - cr[0]) * W, (cr[3] - cr[1]) * H, -s.w / 2, -s.h / 2, s.w, s.h);
+  }
+  // While cropping, the whole image shows faintly, so cut-away parts can be pulled back.
+  function drawCropBack(c, s) {
+    const im = DT.imageSource(s);
+    if (!im) return;
+    const f = DT.fullFrame(s);
+    c.save();
+    c.translate(s.x, s.y);
+    c.rotate(((s.rot || 0) * Math.PI) / 180);
+    c.globalAlpha = 0.3 * (s.opacity == null ? 1 : s.opacity);
+    c.drawImage(im, f.x, f.y, f.w, f.h);
+    c.restore();
+  }
+
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
   DT.drawShape = function (c, s, minW) {
     c.save();
-    if (s.type === 'line') {
+    if (s.type === 'image') {
+      c.translate(s.x, s.y);
+      c.rotate(((s.rot || 0) * Math.PI) / 180);
+      drawPicture(c, s);
+    } else if (s.type === 'line') {
       drawLine(c, s, minW);
     } else if (s.type === 'dim') {
       drawDim(c, s, minW);
@@ -218,12 +244,13 @@
     }
     if (DT.isPointShape(s)) return boxHandles(DT.aabb(s), 'fsize', 'frot'); // on the straight bounding box
     const z = DT.size(s);
-    if (s.type === 'box') {
+    if (s.type === 'box' || s.type === 'image') {
       for (const h of hs) {
         const p = DT.toScreen(DT.toWorld(s, { x: (h[0] * z.w) / 2, y: (h[1] * z.h) / 2 }));
         out.push({ id: 'size', hx: h[0], hy: h[1], x: p.x, y: p.y });
       }
     }
+    if (s.id === DT.cropId) return out; // cropping: the handles move the edges of the crop frame
     const top = DT.toScreen(DT.toWorld(s, { x: 0, y: -z.h / 2 })), d = DT.rot(0, -1, s.rot || 0);
     out.push({ id: 'rot', x: top.x + d.x * 24, y: top.y + d.y * 24, tx: top.x, ty: top.y });
     return out;
@@ -261,6 +288,21 @@
       c.beginPath();
       f.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
       c.closePath(); c.stroke();
+    }
+    const crop = DT.cropId && DT.byId(DT.cropId);
+    if (crop) { // cropping: thin outline of the whole image, solid crop frame
+      const f = DT.fullFrame(crop);
+      const fp = [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(function (q) { return DT.toScreen(DT.toWorld(crop, { x: q[0], y: q[1] })); });
+      c.strokeStyle = 'rgba(37,99,235,.6)';
+      c.beginPath();
+      fp.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.closePath(); c.stroke();
+      c.setLineDash([]);
+      c.strokeStyle = '#2563eb'; c.lineWidth = 2;
+      c.beginPath();
+      DT.frame(crop).map(DT.toScreen).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.closePath(); c.stroke();
+      c.lineWidth = 1;
     }
     c.setLineDash([]);
     if (sel.length > 1) { // one frame around everything selected
@@ -348,6 +390,20 @@
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       for (const p of [a, b]) { c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); }
     }
+    if (o.real) { // "Real size": dashed line between the two points
+      const a = DT.toScreen(o.real.a), b = DT.toScreen(o.real.b);
+      c.strokeStyle = '#dc2626'; c.fillStyle = '#dc2626'; c.lineWidth = 2; c.setLineDash([7, 4]);
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      c.setLineDash([]);
+      for (const p of [a, b]) { c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); }
+    }
+    if (o.cut) { // frame for cutting a piece out of the background plan
+      const a = DT.toScreen(o.cut.a), b = DT.toScreen(o.cut.b);
+      c.fillStyle = 'rgba(234,88,12,.08)'; c.strokeStyle = '#ea580c'; c.lineWidth = 1.5; c.setLineDash([6, 4]);
+      c.fillRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      c.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+      c.setLineDash([]);
+    }
     if (o.measure) { // measuring tool: line with end marks and the distance in the middle
       const a = DT.toScreen(o.measure.a), b = DT.toScreen(o.measure.b);
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (-(b.y - a.y) / len) * 7, ny = ((b.x - a.x) / len) * 7;
@@ -410,7 +466,10 @@
       ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
     const minW = 1 / v.zoom;
-    for (const s of DT.doc.shapes) DT.drawShape(ctx, s, minW);
+    for (const s of DT.doc.shapes) {
+      if (s.id === DT.cropId) drawCropBack(ctx, s);
+      DT.drawShape(ctx, s, minW);
+    }
     if (DT.draft) DT.drawShape(ctx, DT.draft, minW);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

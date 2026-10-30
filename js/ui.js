@@ -43,7 +43,11 @@
     minus: '<path d="M3 3h9v5H8v4H3z" fill="currentColor" fill-opacity=".3"/><path d="M8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/>',
     intersect: '<path d="M3 3h9v9H3zM8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".45"/>',
     exclude: '<path d="M3 3h9v5H8v4H3zM12 8h5v9H8v-5h4z" fill="currentColor" fill-opacity=".3"/>',
-    divide: '<path d="M3 3h9v9H3zM8 8h9v9H8z"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".3"/>'
+    divide: '<path d="M3 3h9v9H3zM8 8h9v9H8z"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".3"/>',
+    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
+    crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
+    realsize: '<path d="M2.5 12.5h15M2.5 12.5l2.5-2.5M2.5 12.5l2.5 2.5M17.5 12.5l-2.5-2.5M17.5 12.5l-2.5 2.5M2.5 3v6M17.5 3v6"/>',
+    white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
@@ -51,7 +55,8 @@
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], null,
     ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
-    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm']
+    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'], null,
+    ['bgcut', 'Cut a piece out of the background plan: drag a frame, the part becomes a picture at real size', '']
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label.',
@@ -63,7 +68,10 @@
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
     calibrate: 'Click the first end of a distance you know, then the second end.',
-    brush: 'Click the shape that should get the copied style.'
+    brush: 'Click the shape that should get the copied style.',
+    realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
+    bgcut: 'Drag a frame over the background plan. That part becomes a picture at real size.'
   };
   const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
@@ -285,7 +293,7 @@
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line') setLine(s, v, lineAng(s));
-      else if (s.type === 'box') { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
+      else if (s.type === 'box' || s.type === 'image') { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
       else if (DT.isPointShape(s)) scaleFree(s, v, null);
     }
     DT.commit();
@@ -293,13 +301,13 @@
   $('geoH').onchange = function () {
     const s = single(), v = DT.parseLen(this.value);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(null, v);
-    if (s && s.type === 'box' && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
+    if (s && (s.type === 'box' || s.type === 'image') && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
     else if (s && DT.isPointShape(s) && v > 0) scaleFree(s, null, v);
     DT.commit();
   };
   // several shapes: scale all of them around their common centre to the typed width or height;
   // the lock keeps the proportions when all lockable shapes in the selection are locked
-  function lockables(sel) { return sel.filter(function (x) { return x.type === 'box' || DT.isPointShape(x); }); }
+  function lockables(sel) { return sel.filter(function (x) { return x.type === 'box' || x.type === 'image' || DT.isPointShape(x); }); }
   function allLocked(sel) { const l = lockables(sel); return l.length > 0 && l.every(function (x) { return x.lockAspect; }); }
   function scaleSel(w, h) {
     const sel = DT.selected(), b = DT.boundsOf(sel);
@@ -327,6 +335,18 @@
     if (s && !isNaN(v)) { if (s.type === 'line') setLine(s, lineLen(s), v); else s.rot = v; }
     DT.commit();
   };
+
+  // ---------- pictures ----------
+  function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
+  $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Real size';
+  $('btnRealSize').onclick = function () { DT.startRealSize(); };
+  $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
+  $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
+  $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
+  $('btnWhite').innerHTML = svg(ICON.white, 16) + 'White see-through';
+  $('btnWhite').onclick = function () { const p = pictures(); apply({ whiteKey: !(p.length && p.every(function (x) { return x.whiteKey; })) }); };
+  $('picOpacity').oninput = function () { apply({ opacity: parseFloat(this.value) }, false); };
+  $('picOpacity').onchange = function () { apply({ opacity: parseFloat(this.value) }); this.blur(); };
 
   $('btnFront').onclick = function () { DT.order(true); };
   $('btnBack').onclick = function () { DT.order(false); };
@@ -388,6 +408,16 @@
       DT.commit();
     });
   }
+  // "Real size": resolves with the typed real length in world units, or null
+  function askRealSize(dist) {
+    $('realNow').textContent = DT.fmt(dist);
+    $('realLen').value = '';
+    $('realUnit').value = DT.doc.unit;
+    return openDialog($('dlgReal')).then(function (r) {
+      const v = DT.parseNum($('realLen').value);
+      return r === 'ok' && v > 0 ? (v * DT.UNITS[$('realUnit').value]) / DT.doc.mmPerUnit : null;
+    });
+  }
 
   let toastTimer = 0;
   DT.toast = function (msg, ms) {
@@ -431,13 +461,26 @@
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     $('gGeo').classList.toggle('off', !sel.length);
-    const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one);
+    const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
-    h.disabled = !many && tp !== 'box' && !pointShape;
+    h.disabled = !many && !boxLike && !pointShape;
     a.disabled = !one || tp === 'dim' || pointShape;
     $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
-    $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (tp === 'box' || pointShape) && one.lockAspect));
+    $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
+    $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
+
+    const pics = sel.filter(function (x) { return x.type === 'image'; });
+    $('gPic').classList.toggle('hide', !pics.length);
+    if (pics.length) {
+      $('btnCrop').disabled = !(one && tp === 'image');
+      $('btnCrop').classList.toggle('active', DT.tool === 'crop');
+      $('btnCropReset').disabled = !(one && tp === 'image' && DT.isCropped(one));
+      $('btnWhite').classList.toggle('active', pics.every(function (x) { return x.whiteKey; }));
+      setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
+    }
+    const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
+    cutBtn.disabled = !DT.doc.background;
     $('geoUnit').textContent = DT.doc.unit;
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
@@ -480,7 +523,7 @@
     let info = '';
     if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one));
-    else if (one) { const z = DT.size(one); info = DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
+    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
       const b = DT.boundsOf(sel);
       info = (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h);
@@ -494,7 +537,7 @@
     $('selInfo').textContent = info;
   }
 
-  DT.ui = { refresh: refresh, askCalibration: askCalibration, scaleDialog: scaleDialog, openDialog: openDialog };
+  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
@@ -516,9 +559,7 @@
     if (ctrl) {
       if (k === 'z') { if (e.shiftKey) DT.redo(); else DT.undo(); }
       else if (k === 'y') DT.redo();
-      else if (k === 'c') DT.copy();
-      else if (k === 'v') DT.paste();
-      else if (k === 'x') { DT.copy(); DT.deleteSel(); }
+      else if (k === 'c' || k === 'v' || k === 'x') used = false; // copy, paste and cut events, see picture.js
       else if (k === 'd') DT.duplicate();
       else if (k === 'a') DT.selectAll();
       else if (k === 's') DT.io.save(e.shiftKey);
@@ -531,7 +572,13 @@
     } else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
-    else if (k === 'Escape') { closePops(); DT.setTool('select'); DT.sel = new Set(); DT.refresh(); }
+    else if (k === 'Escape') { // cancels "Real size" and ends cropping with the selection kept
+      closePops();
+      const keep = DT.tool === 'realsize' || DT.tool === 'crop';
+      DT.setTool('select');
+      if (!keep) DT.sel = new Set();
+      DT.refresh();
+    } else if (k === 'Enter' && DT.tool === 'crop') DT.setTool('select');
     else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
     else if (k === 'PageUp') DT.order(true);
     else if (k === 'PageDown') DT.order(false);

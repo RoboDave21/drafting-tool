@@ -221,10 +221,44 @@
     DT.ui.scaleDialog();
   }
 
+  // A part of the background (r in world units) becomes a picture at the same place and size,
+  // so it has the real size. A PDF is drawn again for it, sharp enough to be enlarged later;
+  // an image background gives its own pixels.
+  const CUT_DPI = 600, CUT_PIXELS = 12e6;
+  async function cutBackground(r) {
+    const bg = DT.doc.background;
+    if (!bg || !DT.bgCanvas) return;
+    let x = Math.max(0, r.x), y = Math.max(0, r.y), w = Math.min(bg.w, r.x + r.w) - x, h = Math.min(bg.h, r.y + r.h) - y;
+    if (!(w > 0 && h > 0)) return DT.toast('Drag the frame over the background plan.');
+    DT.toast('Cutting out…', 60000);
+    await new Promise(function (res) { setTimeout(res, 30); }); // let the message appear
+    try {
+      const c = document.createElement('canvas'), cx = c.getContext('2d');
+      if (bg.kind === 'pdf') {
+        const ppm = Math.min(Math.max(CUT_DPI / 25.4, DT.view.zoom * (window.devicePixelRatio || 1) * 2), Math.sqrt(CUT_PIXELS / (w * h)));
+        c.width = Math.max(1, Math.round(w * ppm)); c.height = Math.max(1, Math.round(h * ppm));
+        w = c.width / ppm; h = c.height / ppm;
+        cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+        const page = await getPdfPage(bg);
+        await page.render({ canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -x * ppm, offsetY: -y * ppm }) }).promise;
+      } else {
+        const img = DT.bgCanvas, k = img.naturalWidth / bg.w; // pixels per world unit
+        const sx = Math.floor(x * k), sy = Math.floor(y * k);
+        c.width = Math.max(1, Math.min(img.naturalWidth, Math.ceil((x + w) * k)) - sx);
+        c.height = Math.max(1, Math.min(img.naturalHeight, Math.ceil((y + h) * k)) - sy);
+        cx.drawImage(img, sx, sy, c.width, c.height, 0, 0, c.width, c.height);
+        x = sx / k; y = sy / k; w = c.width / k; h = c.height / k;
+      }
+      DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: x + w / 2, y: y + h / 2, w: w, h: h }, c);
+      DT.toast('The piece is now a picture at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
+    } catch (e) { fail(e); }
+  }
+
   // ---------- project files ----------
   function newDoc() {
     if (!confirmDiscard()) return;
     DT.doc = DT.newDoc();
+    DT.clearImageCache();
     DT.bgCanvas = null; resetDetails(); DT.fileHandle = null; DT.fileName = 'Untitled';
     DT.sel = new Set();
     DT.resetHistory();
@@ -236,6 +270,7 @@
     const obj = JSON.parse(await file.text());
     if (!obj || obj.app !== 'drafting-tool' || !Array.isArray(obj.shapes)) throw new Error('This is not a Drafting Tool file.');
     DT.doc = Object.assign(DT.newDoc(), obj);
+    DT.clearImageCache();
     DT.migrate(DT.doc);
     DT.syncIds();
     DT.sel = new Set();
@@ -263,7 +298,7 @@
     try {
       const name = DT.fileName + '.dtool';
       let handle = !saveAs && DT.fileHandle ? DT.fileHandle : await getSaveHandle(name, PROJECT_TYPE);
-      await writeOut(handle, new Blob([JSON.stringify(DT.doc)], { type: 'application/json' }), name);
+      await writeOut(handle, new Blob([JSON.stringify(DT.docForSave())],{ type: 'application/json' }), name);
       if (handle) { DT.fileHandle = handle; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
       DT.dirty = false;
       DT.refresh();
@@ -369,6 +404,7 @@
       }
       if (img) { cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); }
     }
+    await DT.imagesReady();
     for (const s of DT.doc.shapes) DT.drawShape(cx, s, 0);
     return c;
   }
@@ -408,7 +444,7 @@
   }
 
   DT.io = {
-    newDoc: newDoc, open: open, save: save, importFile: importFile, exportDialog: exportDialog,
+    newDoc: newDoc, open: open, save: save, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
     importBackground: function () { $('fileImport').click(); },
     exportPlan: exportPlan, renderExport: renderExport // exposed for testing
   };

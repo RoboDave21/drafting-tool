@@ -62,6 +62,13 @@
     <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
     <span id="geoUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
+    <button id="btnRealSize" class="ico" title="Real size: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
+  </div>
+  <div class="grp hide" id="gPic"><label>Picture</label>
+    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture. The cut-away parts are kept and can be pulled back later. Also: double-click the picture."></button>
+    <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
+    <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
+    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture">
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <button id="btnFront" title="Bring to front (PageUp)">Front</button>
@@ -144,6 +151,21 @@
   </form>
 </dialog>
 
+<!-- "Real size" dialog -->
+<dialog id="dlgReal">
+  <form method="dialog">
+    <h3>Real size</h3>
+    <p>These two points are now <b id="realNow"></b> apart. How long is this distance in reality?</p>
+    <p class="row"><input type="text" id="realLen" class="num wide">
+      <select id="realUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></p>
+    <p class="muted">The selection is enlarged or reduced around the first point. The drawing scale stays as it is.</p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Export dialog -->
 <dialog id="dlgExport">
   <form method="dialog">
@@ -199,6 +221,8 @@
       <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
       <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>
       <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
+      <tr><td>Ctrl+V with a screenshot</td><td>Paste it as a picture</td><td>Double-click a picture</td><td>Crop it</td></tr>
+      <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Real size"</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
@@ -219,6 +243,7 @@
 <script src="js/snap.js"></script>
 <script src="js/tools.js"></script>
 <script src="js/arrange.js"></script>
+<script src="js/picture.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/io.js"></script>
 </body>
