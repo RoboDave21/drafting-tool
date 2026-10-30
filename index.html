@@ -31,6 +31,10 @@
     <option value="cm">cm</option>
     <option value="m">m</option>
   </select>
+  <span class="sep"></span>
+  <button id="btnSnap" class="ico" title="Snapping: points jump to corners, ends, centres and edges of other shapes and line up with them. Hold Alt to place freely."></button>
+  <button id="btnGrid" class="ico" title="Show the grid. While it is shown, points also snap to it."></button>
+  <input type="text" id="gridSize" class="num" title="Grid spacing in reality"><span id="gridUnit" class="muted">m</span>
   <span class="grow"></span>
   <span id="fileName" class="muted">Untitled</span>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
@@ -59,9 +63,17 @@
     <span id="geoUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
   </div>
-  <div class="grp">
+  <div class="grp" id="gArrange"><label>Arrange</label>
     <button id="btnFront" title="Bring to front (PageUp)">Front</button>
     <button id="btnBack" title="Send to back (PageDown)">Back</button>
+    <div class="btns">
+      <button id="btnGroup" title="Group: the selected shapes move, resize and turn together (Ctrl+G)"></button>
+      <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
+      <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
+      <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide"></button>
+    </div>
+  </div>
+  <div class="grp">
     <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
   </div>
 </div>
@@ -77,6 +89,17 @@
 
 <!-- Small colour menu for the text colour -->
 <div id="textPop" class="pop"><div class="sw" id="textSw"></div></div>
+
+<!-- Align and distribute menu -->
+<div id="alignPop" class="pop">
+  <div class="popHead"><span>Align</span></div>
+  <div class="btns" id="alignBtns"></div>
+  <div class="popHead"><span>Distribute evenly</span></div>
+  <div class="btns" id="distBtns"></div>
+</div>
+
+<!-- Combine menu -->
+<div id="combinePop" class="pop"><div class="menu" id="combineBtns"></div></div>
 
 <!-- Freehand options: appear next to the freehand tool -->
 <div id="freePop" class="pop side">
@@ -174,6 +197,8 @@
       <tr><td>Ctrl+A</td><td>Select all</td><td>PageUp / PageDown</td><td>To front / to back</td></tr>
       <tr><td>Ctrl+S / Ctrl+O</td><td>Save / open</td><td>Ctrl+E</td><td>Export</td></tr>
       <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
+      <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>
+      <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
@@ -186,11 +211,14 @@
 <script src="lib/pdf.min.js"></script>
 <script src="lib/pdf.worker.min.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/clipper.js"></script>
 
 <!-- App code, loaded in this order -->
 <script src="js/core.js"></script>
 <script src="js/render.js"></script>
+<script src="js/snap.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/arrange.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/io.js"></script>
 </body>

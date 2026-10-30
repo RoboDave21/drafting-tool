@@ -154,6 +154,22 @@
     }
   }
 
+  // Combined shape (result of unite, minus ...): outer rings and holes, filled even-odd.
+  function drawPath(c, s, minW) {
+    c.beginPath();
+    for (const r of s.rings) {
+      r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+      c.closePath();
+    }
+    if (s.fill && s.fill !== 'none') {
+      c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
+      c.fillStyle = s.fill;
+      c.fill('evenodd');
+      c.globalAlpha = 1;
+    }
+    if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
+  }
+
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
   DT.drawShape = function (c, s, minW) {
     c.save();
@@ -163,6 +179,8 @@
       drawDim(c, s, minW);
     } else if (s.type === 'free') {
       drawFree(c, s, minW);
+    } else if (s.type === 'path') {
+      drawPath(c, s, minW);
     } else {
       c.translate(s.x, s.y);
       c.rotate(((s.rot || 0) * Math.PI) / 180);
@@ -198,16 +216,7 @@
       }
       return out;
     }
-    if (s.type === 'free') { // freehand: handles on the straight bounding box
-      const bb = DT.aabb(s);
-      for (const h of hs) {
-        const p = DT.toScreen({ x: bb.x + ((h[0] + 1) / 2) * bb.w, y: bb.y + ((h[1] + 1) / 2) * bb.h });
-        out.push({ id: 'fsize', hx: h[0], hy: h[1], x: p.x, y: p.y });
-      }
-      const t = DT.toScreen({ x: bb.x + bb.w / 2, y: bb.y });
-      out.push({ id: 'frot', x: t.x, y: t.y - 24, tx: t.x, ty: t.y });
-      return out;
-    }
+    if (DT.isPointShape(s)) return boxHandles(DT.aabb(s), 'fsize', 'frot'); // on the straight bounding box
     const z = DT.size(s);
     if (s.type === 'box') {
       for (const h of hs) {
@@ -220,6 +229,23 @@
     return out;
   };
 
+  // handles on a straight box b (world units): 8 for the size, one for turning
+  function boxHandles(b, size, rot) {
+    const out = [];
+    for (const h of [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]) {
+      const p = DT.toScreen({ x: b.x + ((h[0] + 1) / 2) * b.w, y: b.y + ((h[1] + 1) / 2) * b.h });
+      out.push({ id: size, hx: h[0], hy: h[1], x: p.x, y: p.y });
+    }
+    const t = DT.toScreen({ x: b.x + b.w / 2, y: b.y });
+    out.push({ id: rot, x: t.x, y: t.y - 24, tx: t.x, ty: t.y });
+    return out;
+  }
+  // Handles around several selected shapes (a group or a multiple selection).
+  DT.multiHandles = function () {
+    const b = DT.boundsOf(DT.selected());
+    return b ? boxHandles(b, 'msize', 'mrot') : [];
+  };
+
   function drawSelection(c) {
     const sel = DT.selected();
     c.strokeStyle = '#2563eb';
@@ -227,7 +253,7 @@
     for (const s of sel) {
       if (s.type === 'line' || s.type === 'dim') continue;
       let f;
-      if (s.type === 'free') {
+      if (DT.isPointShape(s)) {
         const b = DT.aabb(s);
         f = [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x + b.w, y: b.y + b.h }, { x: b.x, y: b.y + b.h }].map(DT.toScreen);
       } else f = DT.frame(s).map(DT.toScreen);
@@ -237,21 +263,26 @@
       c.closePath(); c.stroke();
     }
     c.setLineDash([]);
-    if (sel.length === 1 && !DT.editingId) {
+    if (sel.length > 1) { // one frame around everything selected
+      const b = DT.boundsOf(sel), a = DT.toScreen(b), z = DT.view.zoom;
+      c.strokeRect(a.x, a.y, b.w * z, b.h * z);
+    }
+    if (sel.length >= 1 && !DT.editingId) {
       c.fillStyle = '#fff';
-      for (const h of DT.handles(sel[0])) {
+      for (const h of sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles()) {
         c.beginPath();
-        if (h.id === 'rot' || h.id === 'frot') {
+        if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot') {
           c.moveTo(h.tx, h.ty); c.lineTo(h.x, h.y); c.stroke();
           c.beginPath(); c.arc(h.x, h.y, 5, 0, Math.PI * 2);
-        } else if (h.id === 'size' || h.id === 'fsize') {
+        } else if (h.id === 'size' || h.id === 'fsize' || h.id === 'msize') {
           c.rect(h.x - 4, h.y - 4, 8, 8);
         } else {
           c.arc(h.x, h.y, 5, 0, Math.PI * 2);
         }
         c.fill(); c.stroke();
       }
-    } else {
+    }
+    if (sel.length > 1) {
       for (const s of sel) {
         if (s.type !== 'line' && s.type !== 'dim') continue;
         for (const h of DT.handles(s)) if (h.id !== 'off') { c.fillStyle = '#2563eb'; c.fillRect(h.x - 3, h.y - 3, 6, 6); }
@@ -259,8 +290,52 @@
     }
   }
 
+  // grid lines in screen pixels; every fifth line a little darker
+  function drawGrid(c, W, H) {
+    if (!DT.gridShown()) return;
+    const st = DT.gridStep(), z = DT.view.zoom, a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: W, y: H });
+    for (const major of [false, true]) {
+      c.strokeStyle = major ? 'rgba(37,99,235,.28)' : 'rgba(37,99,235,.12)';
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let i = Math.ceil(a.x / st); i * st <= b.x; i++) {
+        if ((i % 5 === 0) !== major) continue;
+        const x = Math.round(i * st * z + DT.view.ox) + 0.5;
+        c.moveTo(x, 0); c.lineTo(x, H);
+      }
+      for (let i = Math.ceil(a.y / st); i * st <= b.y; i++) {
+        if ((i % 5 === 0) !== major) continue;
+        const y = Math.round(i * st * z + DT.view.oy) + 0.5;
+        c.moveTo(0, y); c.lineTo(W, y);
+      }
+      c.stroke();
+    }
+  }
+
+  // what a point snapped to: a small mark (square = corner or end, triangle = middle,
+  // circle = centre, cross = on an outline or the grid) and guide lines
+  function drawSnap(c, sn) {
+    c.strokeStyle = '#db2777'; c.lineWidth = 1;
+    c.setLineDash([4, 3]);
+    for (const g of sn.guides || []) {
+      const a = DT.toScreen({ x: g[0], y: g[1] }), b = DT.toScreen({ x: g[2], y: g[3] });
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    }
+    c.setLineDash([]);
+    if (!sn.mark) return;
+    const p = DT.toScreen(sn.mark), k = sn.mark.k;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    if (k === 'corner' || k === 'end') c.rect(p.x - 5, p.y - 5, 10, 10);
+    else if (k === 'mid') { c.moveTo(p.x, p.y - 6); c.lineTo(p.x + 6, p.y + 4); c.lineTo(p.x - 6, p.y + 4); c.closePath(); }
+    else if (k === 'center') c.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    else { c.moveTo(p.x - 5, p.y - 5); c.lineTo(p.x + 5, p.y + 5); c.moveTo(p.x + 5, p.y - 5); c.lineTo(p.x - 5, p.y + 5); }
+    c.stroke();
+  }
+
   function drawOverlay(c) {
     const o = DT.overlay;
+    if (o.snap) drawSnap(c, o.snap);
     if (o.marquee) {
       const a = DT.toScreen(o.marquee.a), b = DT.toScreen(o.marquee.b);
       c.fillStyle = 'rgba(37,99,235,.08)'; c.strokeStyle = '#2563eb'; c.lineWidth = 1; c.setLineDash([]);
@@ -328,6 +403,11 @@
           for (const d of DT.bgDetails || []) if (d.bg === bg) ctx.drawImage(d.canvas, d.x, d.y, d.w, d.h);
         }
       }
+    }
+    if (DT.gridShown()) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawGrid(ctx, W, H);
+      ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
     const minW = 1 / v.zoom;
     for (const s of DT.doc.shapes) DT.drawShape(ctx, s, minW);

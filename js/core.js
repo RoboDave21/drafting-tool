@@ -14,7 +14,8 @@
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
   DT.newDoc = function () {
-    return { app: 'drafting-tool', version: 1, mmPerUnit: 100, unit: 'm', background: null, shapes: [] };
+    // grid.size is the grid spacing in real millimetres
+    return { app: 'drafting-tool', version: 1, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 } };
   };
 
   DT.doc = DT.newDoc();
@@ -130,9 +131,13 @@
       }
     }
   };
+  // Freehand lines and combined shapes store their points directly (no x, y, w, h, rot).
+  DT.isPointShape = function (s) { return s.type === 'free' || s.type === 'path'; };
+  // Shapes with an inside that can be united, cut and so on.
+  DT.isClosed = function (s) { return s.type === 'box' || s.type === 'path' || (s.type === 'free' && !!s.closed); };
   DT.size = function (s) {
     if (s.type === 'text') return DT.measureText(s);
-    if (s.type === 'free' || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
+    if (DT.isPointShape(s) || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
     return { w: s.w, h: s.h };
   };
 
@@ -163,18 +168,51 @@
   // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).
   DT.moveFrom = function (t, o, dx, dy) {
     if (t.type === 'line' || t.type === 'dim') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
-    else if (t.type === 'free') DT.mapFree(t, o, function (p) { return [p[0] + dx, p[1] + dy]; });
+    else if (DT.isPointShape(t)) DT.mapPts(t, o, function (p) { return [p[0] + dx, p[1] + dy]; });
     else { t.x = o.x + dx; t.y = o.y + dy; }
   };
-  // Applies fn to every point of a freehand line, the shown (pts) and the drawn ones (raw).
-  DT.mapFree = function (t, o, fn) {
+  // Applies fn to every point of a freehand line (the shown pts and the drawn raw ones)
+  // or of a combined shape (all its rings).
+  DT.mapPts = function (t, o, fn) {
+    if (o.type === 'path') { t.rings = o.rings.map(function (r) { return r.map(fn); }); return; }
     t.pts = o.pts.map(fn);
     if (o.raw) t.raw = o.raw.map(fn);
   };
-  // Freehand lines are resized by scaling their points around (cx, cy).
+  // Freehand lines and combined shapes are resized by scaling their points around (cx, cy).
   DT.scalePts = function (s, o, cx, cy, sx, sy) {
-    DT.mapFree(s, o, function (p) { return [cx + (p[0] - cx) * sx, cy + (p[1] - cy) * sy]; });
+    DT.mapPts(s, o, function (p) { return [cx + (p[0] - cx) * sx, cy + (p[1] - cy) * sy]; });
     if (o.sample) s.sample = o.sample * Math.sqrt(Math.abs(sx * sy)) || o.sample;
+  };
+  // Several shapes at once (a group or a multiple selection): t is the shape, o its copy from
+  // the start of the change. Scaling around (cx, cy); text keeps its size.
+  DT.scaleShape = function (t, o, cx, cy, sx, sy) {
+    const f = function (x, y) { return { x: cx + (x - cx) * sx, y: cy + (y - cy) * sy }; };
+    if (o.type === 'line' || o.type === 'dim') {
+      const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
+      t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
+      if (o.type === 'dim') { const g = DT.dimGeom(o); t.offset = (o.offset || 0) * Math.hypot(g.nx * sx, g.ny * sy); }
+    } else if (DT.isPointShape(o)) DT.scalePts(t, o, cx, cy, sx, sy);
+    else {
+      const c = f(o.x, o.y), a = ((o.rot || 0) * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+      t.x = c.x; t.y = c.y;
+      if (o.type === 'box') { // stretch along the shape's own sides
+        t.w = Math.max(0.01, o.w * Math.hypot(co * sx, si * sy));
+        t.h = Math.max(0.01, o.h * Math.hypot(si * sx, co * sy));
+      }
+    }
+  };
+  // Turning around the point c by deg degrees.
+  DT.rotateShape = function (t, o, c, deg) {
+    const f = function (x, y) { const r = DT.rot(x - c.x, y - c.y, deg); return { x: c.x + r.x, y: c.y + r.y }; };
+    if (o.type === 'line' || o.type === 'dim') {
+      const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
+      t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
+    } else if (DT.isPointShape(o)) DT.mapPts(t, o, function (p) { const q = f(p[0], p[1]); return [q.x, q.y]; });
+    else {
+      const q = f(o.x, o.y);
+      t.x = q.x; t.y = q.y;
+      t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 10) / 10 - 180;
+    }
   };
 
   // ---------- freehand smoothing ----------
@@ -268,6 +306,7 @@
     let pts;
     if (s.type === 'line') pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }];
     else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
+    else if (s.type === 'path') pts = [].concat.apply([], s.rings).map(function (p) { return { x: p[0], y: p[1] }; });
     else if (s.type === 'dim') {
       const g = DT.dimGeom(s);
       pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }, g.a, g.b].concat(DT.frame(DT.dimLabel(s)));
@@ -311,6 +350,15 @@
       for (let i = 1; i < pts.length; i++) if (distSeg(p, pts[i - 1], pts[i]) <= tol + sw) return true;
       return !!s.closed && s.fill !== 'none' && inPoly(p, pts);
     }
+    if (s.type === 'path') { // combined shape: outer rings and holes
+      let inside = false;
+      for (const r of s.rings) {
+        const pts = r.map(function (q) { return { x: q[0], y: q[1] }; });
+        for (let i = 0; i < pts.length; i++) if (distSeg(p, pts[i], pts[(i + 1) % pts.length]) <= tol + sw) return true;
+        if (inPoly(p, pts)) inside = !inside;
+      }
+      return inside && s.fill !== 'none';
+    }
     const l = DT.toLocal(s, p), poly = DT.localPoly(s);
     if (s.type === 'text') {
       const z = DT.size(s);
@@ -337,6 +385,16 @@
     if (!m) return NaN;
     const v = DT.parseNum(m[1]);
     return (v * DT.UNITS[m[2] || DT.doc.unit]) / DT.doc.mmPerUnit;
+  };
+
+  // bounding box of several shapes together (null if empty)
+  DT.boundsOf = function (shapes) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of shapes) {
+      const b = DT.aabb(s);
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h);
+    }
+    return x0 === Infinity ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
 
   // union of everything that is drawn, in world coordinates (null if empty)

@@ -22,9 +22,28 @@ To share the tool with colleagues, copy the whole `drafting-tool` folder, for ex
 - Text size: type any size in pt, or pick a common one from the arrow next to the field.
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 
-**Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`).
+**Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`). With several shapes or a group selected, `W` and `H` show and change the size of all of them together.
 
 The lock between `W` and `H` keeps the proportions of the selected shape: change one value and the other follows, also when dragging a handle. Use it on a circle to set only the diameter.
+
+**Snap.** While you draw, place points or drag shapes, they jump to nearby corners, ends, midpoints, centres and outlines of other shapes and of the background page. A small pink mark shows what was hit: square = corner or end, triangle = middle, circle = centre, cross = on an outline or the grid. A dashed pink line means the point is in line with a point of another shape. This works for shapes, lines, dimensions, the measuring tool, calibration, dragging ends and handles, and moving shapes.
+- `Snap` in the top bar turns it on and off. Hold **Alt** to place one point freely.
+- `Grid` shows a grid; while it is shown, points also snap to it. Type the spacing in the field next to it (real size, in the unit of the drawing). When you zoom out, only every 5th or 10th line is shown, and snapping uses the lines you see.
+
+**Several shapes at once.** With several shapes or a group selected, a frame with handles appears around all of them: drag a handle to resize them together (Shift keeps the proportions), drag the round handle to turn them together. Text keeps its size.
+
+**Arrange.** The `Arrange` group in the style bar:
+- `Front` / `Back`: bring the selection to the front or send it to the back.
+- **Group** (Ctrl+G): the selected shapes move, resize and turn together. A click on any of them selects the whole group. Ctrl + click picks a single shape inside the group, for example to change its colour; double-click still edits its label. **Ungroup**: Ctrl+Shift+G.
+- **Align** (menu): line up the selected shapes at their left edges, centres, right edges, tops, middles or bottoms. **Distribute evenly** makes the gaps between three or more shapes equal. A group counts as one shape.
+- **Combine** (menu) makes one new shape out of overlapping closed shapes (rectangles, circles, other forms, closed freehand shapes, and shapes that were already combined):
+  - Unite: merge into one outline.
+  - Minus front: cut the shapes in front out of the shape at the back (for example a round opening in a slab).
+  - Intersect: keep only where all shapes overlap.
+  - Exclude: remove where the shapes overlap.
+  - Divide: split everything into separate pieces at every overlap; the pieces are grouped.
+
+  The result gets the colours and line of the back shape (with Divide every piece keeps its own). Labels inside the original shapes are lost. Lines, dimensions and text in the selection are left as they are. Undo brings the original shapes back.
 
 **Text.** Press T and click for free text. Double-click a shape to type a label inside it. Enter finishes, Shift+Enter makes a new line.
 
@@ -60,8 +79,9 @@ The `?` button at the top right lists all keyboard shortcuts.
 - PDF export contains the drawing as a picture at the resolution you chose, not as vector lines.
 - After zooming far in or out, a detailed PDF plan can look soft for a moment until it is redrawn. Moving around at the same zoom stays sharp.
 - Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
-- No snapping yet, so dimension points are placed by eye.
-- No grouping, alignment, grid, layers or template library yet. See `PROJECT.md` for the plan.
+- Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
+- Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
+- No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project
 

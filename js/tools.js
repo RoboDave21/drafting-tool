@@ -2,8 +2,7 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * plus the edit commands
- * (copy, paste, delete, order).
+ * snapping while doing so, plus the edit commands (copy, paste, delete, order).
  */
 (function () {
   const DT = window.DT;
@@ -26,6 +25,12 @@
     for (let i = sh.length - 1; i >= 0; i--) if (DT.hit(sh[i], wp, tol)) return sh[i];
     return null;
   }
+  // tools whose points snap (see snap.js); Alt held = no snapping
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'text', 'dim', 'measure', 'calibrate']);
+  function snapPt(e, wp, exclude) {
+    if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
+    return DT.snapPoint(wp, exclude);
+  }
   function snapAngle(a, b) {
     const r = Math.hypot(b.x - a.x, b.y - a.y), step = Math.PI / 12;
     const ang = Math.round(Math.atan2(b.y - a.y, b.x - a.x) / step) * step;
@@ -47,7 +52,8 @@
     text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor'],
-    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth']
+    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
+    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity']
   };
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
@@ -161,6 +167,15 @@
   // ---------- mouse ----------
   function downSelect(e, sp, wp) {
     const sel = DT.selected();
+    if (sel.length > 1) { // handles around a group or several shapes
+      const h = DT.multiHandles().find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
+      if (h) {
+        const b = DT.boundsOf(sel), c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+        if (h.id === 'msize') drag = { mode: 'mresize', origs: sel.map(DT.clone), box: b, hx: h.hx, hy: h.hy };
+        else drag = { mode: 'mrot', origs: sel.map(DT.clone), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x) };
+        return;
+      }
+    }
     if (sel.length === 1) {
       const s = sel[0];
       const h = DT.handles(s).find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
@@ -179,15 +194,18 @@
     }
     const hit = pick(wp);
     if (hit) {
+      // a click selects the whole group; Ctrl + click picks one shape inside it
+      const ctrl = e.ctrlKey || e.metaKey, unit = ctrl ? [hit.id] : DT.groupOf(hit);
       let clickSelect = null;
       if (e.shiftKey) {
-        if (DT.sel.has(hit.id)) DT.sel.delete(hit.id); else DT.sel.add(hit.id);
+        const on = !DT.sel.has(hit.id);
+        for (const id of unit) { if (on) DT.sel.add(id); else DT.sel.delete(id); }
         DT.refresh();
-        if (!DT.sel.has(hit.id)) return;
-      } else if (!DT.sel.has(hit.id)) {
-        DT.sel = new Set([hit.id]);
-      } else if (DT.sel.size > 1) {
-        clickSelect = hit.id;
+        if (!on) return;
+      } else if (ctrl || !DT.sel.has(hit.id)) {
+        DT.sel = new Set(unit);
+      } else if (DT.sel.size > unit.length) {
+        clickSelect = unit;
       }
       drag = { mode: 'move', a: wp, sp: sp, moved: false, origs: DT.selected().map(DT.clone), clickSelect: clickSelect };
       DT.refresh();
@@ -223,6 +241,7 @@
     if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     if (t === 'select') return downSelect(e, sp, wp);
+    const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
     if (t === 'brush') {
       const hit = pick(wp);
       if (hit && brushStyle) { DT.applyTo(hit, brushStyle); DT.sel = new Set([hit.id]); DT.commit(); }
@@ -230,19 +249,19 @@
       return;
     }
     if (t === 'calibrate') {
-      if (!calibA) { calibA = wp; drag = { mode: 'calib', sp: sp }; }
-      else finishCalib(e.shiftKey ? snapAngle(calibA, wp) : wp);
+      if (!calibA) { calibA = sw; drag = { mode: 'calib', sp: sp }; }
+      else { DT.overlay.snap = null; finishCalib(e.shiftKey ? snapAngle(calibA, wp) : sw); }
       return;
     }
     if (t === 'measure') { // drag from point to point, or click the two points one after the other
-      if (!measA) { measA = wp; DT.overlay.measure = { a: wp, b: wp }; drag = { mode: 'measure', sp: sp }; }
-      else { DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : wp; measA = null; }
+      if (!measA) { measA = sw; DT.overlay.measure = { a: sw, b: sw }; drag = { mode: 'measure', sp: sp }; }
+      else { DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : sw; measA = null; DT.overlay.snap = null; }
       DT.refresh();
       return;
     }
     if (t === 'dim') { // first point, second point (click or drag), then click where the line goes
-      if (!dimJob) { dimJob = { stage: 1, a: wp }; DT.draft = makeDim(wp, wp); drag = { mode: 'dimpt', sp: sp }; }
-      else if (dimJob.stage === 1) dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : wp);
+      if (!dimJob) { dimJob = { stage: 1, a: sw }; DT.draft = makeDim(sw, sw); drag = { mode: 'dimpt', sp: sp }; }
+      else if (dimJob.stage === 1) { dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : sw); DT.overlay.snap = null; }
       else {
         const s = DT.draft;
         s.id = DT.newId();
@@ -258,9 +277,9 @@
       DT.draft = makeFree(drag.pts, drag.sample, false);
       return;
     }
-    if (t === 'text') { drag = { mode: 'text', a: wp }; return; }
-    drag = { mode: 'draw', a: wp, sp: sp, moved: false };
-    DT.draft = makeShape(t, wp, wp, false);
+    if (t === 'text') { drag = { mode: 'text', a: sw }; return; }
+    drag = { mode: 'draw', a: sw, sp: sp, moved: false };
+    DT.draft = makeShape(t, sw, sw, false);
   });
 
   canvas.addEventListener('pointermove', function (e) {
@@ -274,25 +293,26 @@
     }
     if (dimJob) {
       const s = DT.draft;
-      if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : wp; s.x2 = b.x; s.y2 = b.y; }
+      if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
       else { const g = DT.dimGeom(s); s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny; }
       DT.refresh();
       return;
     }
     if (calibA) {
-      if (e.shiftKey) wp = snapAngle(calibA, wp);
+      wp = e.shiftKey ? snapAngle(calibA, wp) : snapPt(e, wp);
       DT.overlay.calib = { a: calibA, b: wp };
       DT.overlay.label = { text: 'At the current scale: ' + DT.fmt(Math.hypot(wp.x - calibA.x, wp.y - calibA.y)), x: sp.x, y: sp.y };
       DT.requestRender();
       return;
     }
     if (measA) {
-      DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : wp;
+      DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : snapPt(e, wp);
       DT.refresh();
       return;
     }
     if (!drag) {
       if (DT.tool === 'select' && !DT.spaceDown) canvas.style.cursor = pick(wp) ? 'move' : 'default';
+      else if (SNAP_TOOLS.has(DT.tool)) { snapPt(e, wp); DT.requestRender(); } // show where the first point would snap
       return;
     }
     const d = drag, s = d.s;
@@ -315,15 +335,18 @@
       return;
     } else if (d.mode === 'draw') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
-      DT.draft = makeShape(DT.tool, d.a, wp, e.shiftKey);
+      const line = DT.tool === 'line' || DT.tool === 'arrow';
+      DT.draft = makeShape(DT.tool, d.a, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
       DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
     } else if (d.mode === 'move') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       if (!d.moved) return;
-      let dx = wp.x - d.a.x, dy = wp.y - d.a.y;
-      if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      let dx = wp.x - d.a.x, dy = wp.y - d.a.y, fixed = null;
+      if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) { dy = 0; fixed = 'y'; } else { dx = 0; fixed = 'x'; } }
+      if (DT.snapOn && !e.altKey) { const m = DT.snapMove(d, dx, dy, fixed); dx = m.dx; dy = m.dy; } else DT.overlay.snap = null;
       for (const o of d.origs) DT.moveFrom(DT.byId(o.id), o, dx, dy);
     } else if (d.mode === 'resize') {
+      wp = snapPt(e, wp, [s.id]);
       const o = d.o, v = DT.rot(wp.x - d.anchor.x, wp.y - d.anchor.y, -o.rot);
       let nw = d.hx ? Math.abs(v.x) : o.w, nh = d.hy ? Math.abs(v.y) : o.h;
       if (e.shiftKey || o.lockAspect) { // keep the proportions
@@ -346,10 +369,11 @@
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'endpoint') {
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
-      if (e.shiftKey) wp = snapAngle(other, wp);
+      wp = e.shiftKey ? snapAngle(other, wp) : snapPt(e, wp, [s.id]);
       if (d.which === 'p1') { s.x1 = wp.x; s.y1 = wp.y; } else { s.x2 = wp.x; s.y2 = wp.y; }
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
     } else if (d.mode === 'fresize') { // freehand: scale the points away from the opposite side
+      wp = snapPt(e, wp, [s.id]);
       const b = d.box, o = d.o;
       const ax = d.hx > 0 ? b.x : d.hx < 0 ? b.x + b.w : b.x + b.w / 2;
       const ay = d.hy > 0 ? b.y : d.hy < 0 ? b.y + b.h : b.y + b.h / 2;
@@ -366,7 +390,28 @@
     } else if (d.mode === 'frot') { // freehand: turn the points around the centre
       let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
-      DT.mapFree(s, d.o, function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
+      DT.mapPts(s, d.o, function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
+      a = ((a % 360) + 540) % 360 - 180;
+      DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+    } else if (d.mode === 'mresize') { // several shapes: scale away from the opposite side
+      wp = snapPt(e, wp, DT.sel);
+      const b = d.box;
+      const ax = d.hx > 0 ? b.x : d.hx < 0 ? b.x + b.w : b.x + b.w / 2;
+      const ay = d.hy > 0 ? b.y : d.hy < 0 ? b.y + b.h : b.y + b.h / 2;
+      let sx = d.hx && b.w ? Math.max(0.01, (wp.x - ax) / (d.hx * b.w)) : 1;
+      let sy = d.hy && b.h ? Math.max(0.01, (wp.y - ay) / (d.hy * b.h)) : 1;
+      if (e.shiftKey) {
+        if (d.hx && d.hy) sx = sy = Math.max(sx, sy);
+        else if (d.hx) sy = sx;
+        else sx = sy;
+      }
+      for (const o of d.origs) DT.scaleShape(DT.byId(o.id), o, ax, ay, sx, sy);
+      const nb = DT.boundsOf(DT.selected());
+      DT.overlay.label = { text: DT.fmt(nb.w, false) + ' × ' + DT.fmt(nb.h), x: sp.x, y: sp.y };
+    } else if (d.mode === 'mrot') { // several shapes: turn around the middle
+      let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
+      a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
+      for (const o of d.origs) DT.rotateShape(DT.byId(o.id), o, d.c, a);
       a = ((a % 360) + 540) % 360 - 180;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
@@ -380,6 +425,7 @@
         const b = DT.aabb(t);
         if (b.x <= x1 && b.x + b.w >= x0 && b.y <= y1 && b.y + b.h >= y0) DT.sel.add(t.id);
       }
+      DT.sel = DT.expandGroups(DT.sel);
     }
     DT.refresh();
   });
@@ -389,11 +435,14 @@
     const d = drag, sp = pos(e), wp = DT.fromScreen(sp);
     drag = null;
     DT.overlay.label = null;
+    const snapMark = DT.overlay.snap;
+    DT.overlay.snap = null;
     if (d.mode === 'pan') {
       canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? 'grab' : 'default';
     } else if (d.mode === 'dimpt') {
       if (dimJob && dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
-        dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : wp);
+        dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp));
+        DT.overlay.snap = null;
         DT.refresh();
       }
     } else if (d.mode === 'free') { // the freehand tool stays active for the next line
@@ -410,9 +459,14 @@
       } else DT.refresh();
     } else if (d.mode === 'measure') {
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
+      else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
     } else if (d.mode === 'calib') {
       drag = null;
-      if (calibA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishCalib(e.shiftKey ? snapAngle(calibA, wp) : wp);
+      if (calibA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
+        const b = e.shiftKey ? snapAngle(calibA, wp) : snapPt(e, wp);
+        DT.overlay.snap = null;
+        finishCalib(b);
+      }
     } else if (d.mode === 'text') {
       const st = DT.style;
       const s = { id: DT.newId(), type: 'text', x: d.a.x, y: d.a.y, rot: 0, text: '',
@@ -438,7 +492,8 @@
       DT.commit();
     } else if (d.mode === 'move') {
       if (d.moved) DT.commit();
-      else if (d.clickSelect) { DT.sel = new Set([d.clickSelect]); DT.refresh(); }
+      else if (d.clickSelect) { DT.sel = new Set(d.clickSelect); DT.refresh(); }
+      else DT.refresh();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
       DT.refresh();
@@ -448,11 +503,14 @@
   }
   canvas.addEventListener('pointerup', pointerUp);
   canvas.addEventListener('pointercancel', pointerUp);
+  canvas.addEventListener('pointerleave', function () {
+    if (!drag && DT.overlay.snap) { DT.overlay.snap = null; DT.requestRender(); }
+  });
 
   canvas.addEventListener('dblclick', function (e) {
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
-    if (s && s.type !== 'line' && s.type !== 'free') { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
+    if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
   });
 
   canvas.addEventListener('wheel', function (e) {
@@ -465,10 +523,11 @@
   // ---------- edit commands ----------
   let clipboard = [], pasteN = 0;
   function addCopies(list, n) {
-    const off = (12 * n) / DT.view.zoom, ids = [];
+    const off = (12 * n) / DT.view.zoom, ids = [], groups = {};
     for (const o of list) {
       const s = DT.clone(o);
       s.id = DT.newId();
+      if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group
       DT.moveFrom(s, s, off, off);
       DT.doc.shapes.push(s);
       ids.push(s.id);

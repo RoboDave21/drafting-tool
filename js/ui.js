@@ -1,7 +1,8 @@
 'use strict';
 /*
- * ui.js - toolbar, the always-visible style bar, size fields, dialogs for scale and
- * calibration, keyboard shortcuts. DT.ui.refresh() syncs all controls with the selection.
+ * ui.js - toolbar, the always-visible style bar, size fields, snapping and grid buttons, the
+ * arrange menus, dialogs for scale and calibration, keyboard shortcuts.
+ * DT.ui.refresh() syncs all controls with the selection.
  */
 (function () {
   const DT = window.DT;
@@ -23,7 +24,24 @@
     text: '<path d="M4 4h12M10 4v13"/>',
     free: '<path d="M3 15c2-6 4-8 6-5s3 4 5 0 2-6 3-6"/>',
     dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
-    measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>'
+    measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>',
+    snap: '<path d="M4.5 3.5v6.5a5.5 5.5 0 0 0 11 0V3.5h-3.5v6.5a2 2 0 0 1-4 0V3.5z"/><path d="M4.5 7h3.5M12 7h3.5"/>',
+    grid: '<rect x="3" y="3" width="14" height="14"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
+    group: '<rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2.2 2"/><rect x="5.5" y="5.5" width="5.5" height="5"/><circle cx="12.3" cy="12.3" r="2.8"/>',
+    ungroup: '<rect x="2.5" y="2.5" width="6.5" height="6"/><circle cx="14" cy="14" r="3.3"/><path d="M12 3h5v5M8 17H3v-5" stroke-dasharray="1.6 1.6"/>',
+    left: '<path d="M3.5 2.5v15"/><rect x="6" y="5" width="10" height="3.5"/><rect x="6" y="11.5" width="6" height="3.5"/>',
+    center: '<path d="M10 2.5v15"/><rect x="4" y="5" width="12" height="3.5"/><rect x="6.5" y="11.5" width="7" height="3.5"/>',
+    right: '<path d="M16.5 2.5v15"/><rect x="4" y="5" width="10" height="3.5"/><rect x="8" y="11.5" width="6" height="3.5"/>',
+    top: '<path d="M2.5 3.5h15"/><rect x="5" y="6" width="3.5" height="10"/><rect x="11.5" y="6" width="3.5" height="6"/>',
+    middle: '<path d="M2.5 10h15"/><rect x="5" y="4" width="3.5" height="12"/><rect x="11.5" y="6.5" width="3.5" height="7"/>',
+    bottom: '<path d="M2.5 16.5h15"/><rect x="5" y="4" width="3.5" height="10"/><rect x="11.5" y="8" width="3.5" height="6"/>',
+    distx: '<rect x="2.5" y="6" width="3" height="8"/><rect x="8.5" y="6" width="3" height="8"/><rect x="14.5" y="6" width="3" height="8"/>',
+    disty: '<rect x="6" y="2.5" width="8" height="3"/><rect x="6" y="8.5" width="8" height="3"/><rect x="6" y="14.5" width="8" height="3"/>',
+    unite: '<path d="M3 3h9v5h5v9H8v-5H3z" fill="currentColor" fill-opacity=".3"/>',
+    minus: '<path d="M3 3h9v5H8v4H3z" fill="currentColor" fill-opacity=".3"/><path d="M8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/>',
+    intersect: '<path d="M3 3h9v9H3zM8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".45"/>',
+    exclude: '<path d="M3 3h9v5H8v4H3zM12 8h5v9H8v-5h4z" fill="currentColor" fill-opacity=".3"/>',
+    divide: '<path d="M3 3h9v9H3zM8 8h9v9H8z"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".3"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
@@ -124,18 +142,66 @@
   buildSwatches($('strokeSw'), 'stroke', true);
   buildSwatches($('fillSw'), 'fill', true);
 
+  // Small menus that open under their button on a click and close on a click elsewhere.
+  const POPS = [];
+  function closePops() { for (const p of POPS) p[1].classList.remove('open'); }
+  function popup(btn, pop) {
+    POPS.push([btn, pop]);
+    btn.onclick = function () {
+      const open = !pop.classList.contains('open');
+      closePops();
+      if (!open) return;
+      pop.classList.add('open');
+      const r = btn.getBoundingClientRect();
+      pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
+      pop.style.top = r.bottom + 4 + 'px';
+    };
+  }
+  document.addEventListener('mousedown', function (e) {
+    for (const p of POPS) if (!p[1].contains(e.target) && !p[0].contains(e.target)) p[1].classList.remove('open');
+  });
+
   // text colour: a small menu that opens under the "A" button
   const textPop = $('textPop');
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
-  $('btnTextColor').onclick = function () {
-    const r = this.getBoundingClientRect();
-    textPop.style.left = r.left + 'px';
-    textPop.style.top = r.bottom + 4 + 'px';
-    textPop.classList.toggle('open');
-  };
-  document.addEventListener('mousedown', function (e) {
-    if (!textPop.contains(e.target) && !$('btnTextColor').contains(e.target)) textPop.classList.remove('open');
+  popup($('btnTextColor'), textPop);
+
+  // ---------- arrange: group, align, combine ----------
+  $('btnGroup').innerHTML = svg(ICON.group, 16);
+  $('btnUngroup').innerHTML = svg(ICON.ungroup, 16);
+  $('btnAlign').innerHTML = svg(ICON.left, 16);
+  $('btnCombine').innerHTML = svg(ICON.unite, 16);
+  $('btnGroup').onclick = function () { DT.groupSel(); };
+  $('btnUngroup').onclick = function () { DT.ungroupSel(); };
+  [['left', 'Align left edges'], ['center', 'Align centres (horizontally)'], ['right', 'Align right edges'],
+    ['top', 'Align top edges'], ['middle', 'Align middles (vertically)'], ['bottom', 'Align bottom edges']].forEach(function (a) {
+    addBtn($('alignBtns'), svg(ICON[a[0]], 16), a[1], a[0], function () { DT.align(a[0]); });
   });
+  addBtn($('distBtns'), svg(ICON.distx, 16), 'Same gaps from left to right (three or more shapes)', 'x', function () { DT.distribute('x'); });
+  addBtn($('distBtns'), svg(ICON.disty, 16), 'Same gaps from top to bottom (three or more shapes)', 'y', function () { DT.distribute('y'); });
+  popup($('btnAlign'), $('alignPop'));
+  [['unite', 'Unite', 'Merge into one shape'],
+    ['minus', 'Minus front', 'Cut the front shapes out of the back one'],
+    ['intersect', 'Intersect', 'Keep only where all shapes overlap'],
+    ['exclude', 'Exclude', 'Remove where the shapes overlap'],
+    ['divide', 'Divide', 'Split into separate pieces at every overlap']].forEach(function (c) {
+    addBtn($('combineBtns'), svg(ICON[c[0]], 20) + '<div><b>' + c[1] + '</b><span>' + c[2] + '</span></div>', c[2], c[0], function () {
+      $('combinePop').classList.remove('open');
+      DT.combine(c[0]);
+    });
+  });
+  popup($('btnCombine'), $('combinePop'));
+
+  // ---------- snapping and grid ----------
+  $('btnSnap').innerHTML = svg(ICON.snap, 16) + 'Snap';
+  $('btnGrid').innerHTML = svg(ICON.grid, 16) + 'Grid';
+  $('btnSnap').onclick = function () { DT.setSnap(!DT.snapOn); };
+  $('btnGrid').onclick = function () { DT.doc.grid.show = !DT.doc.grid.show; DT.dirty = true; DT.refresh(); };
+  $('gridSize').onchange = function () { // typing a spacing also shows the grid
+    const v = DT.parseLen(this.value);
+    if (v > 0) { DT.doc.grid.size = v * DT.doc.mmPerUnit; DT.doc.grid.show = true; DT.dirty = true; }
+    DT.refresh();
+  };
 
   // ---------- style and size fields ----------
   $('widthIn').onchange = function () {
@@ -214,20 +280,32 @@
   }
   $('geoW').onchange = function () {
     const s = single(), v = DT.parseLen(this.value);
+    if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line') setLine(s, v, lineAng(s));
       else if (s.type === 'box') { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
-      else if (s.type === 'free') scaleFree(s, v, null);
+      else if (DT.isPointShape(s)) scaleFree(s, v, null);
     }
     DT.commit();
   };
   $('geoH').onchange = function () {
     const s = single(), v = DT.parseLen(this.value);
+    if (!s && DT.sel.size > 1 && v > 0) scaleSel(null, v);
     if (s && s.type === 'box' && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
-    else if (s && s.type === 'free' && v > 0) scaleFree(s, null, v);
+    else if (s && DT.isPointShape(s) && v > 0) scaleFree(s, null, v);
     DT.commit();
   };
-  // freehand line: scale around its centre to the typed width or height
+  // several shapes: scale all of them around their common centre to the typed width or height;
+  // the lock keeps the proportions when all lockable shapes in the selection are locked
+  function lockables(sel) { return sel.filter(function (x) { return x.type === 'box' || DT.isPointShape(x); }); }
+  function allLocked(sel) { const l = lockables(sel); return l.length > 0 && l.every(function (x) { return x.lockAspect; }); }
+  function scaleSel(w, h) {
+    const sel = DT.selected(), b = DT.boundsOf(sel);
+    let sx = w && b.w ? w / b.w : 1, sy = h && b.h ? h / b.h : 1;
+    if (allLocked(sel)) { if (w) sy = sx; else sx = sy; }
+    for (const s of sel) DT.scaleShape(s, DT.clone(s), b.x + b.w / 2, b.y + b.h / 2, sx, sy);
+  }
+  // freehand line or combined shape: scale around its centre to the typed width or height
   function scaleFree(s, w, h) {
     const b = DT.aabb(s);
     let sx = w && b.w ? w / b.w : 1, sy = h && b.h ? h / b.h : 1;
@@ -236,9 +314,9 @@
   }
   // proportion lock: stored on the shape, so each shape remembers it
   $('btnLock').onclick = function () {
-    const boxes = DT.selected().filter(function (x) { return x.type === 'box' || x.type === 'free'; });
+    const sel = DT.selected(), boxes = lockables(sel);
     if (!boxes.length) return;
-    const on = !boxes[0].lockAspect;
+    const on = sel.length > 1 ? !allLocked(sel) : !boxes[0].lockAspect;
     for (const b of boxes) b.lockAspect = on;
     DT.commit();
   };
@@ -347,22 +425,24 @@
     refreshFreePop();
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
-    const w = $('geoW'), h = $('geoH'), a = $('geoA');
-    $('gGeo').classList.toggle('off', !one);
-    const tp = one ? one.type : '';
-    const lockable = sel.some(function (x) { return x.type === 'box' || x.type === 'free'; });
-    w.disabled = !one || tp === 'text' || tp === 'dim';
-    h.disabled = tp !== 'box' && tp !== 'free';
-    a.disabled = !one || tp === 'dim' || tp === 'free';
+    const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
+    $('gGeo').classList.toggle('off', !sel.length);
+    const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one);
+    w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
+    h.disabled = !many && tp !== 'box' && !pointShape;
+    a.disabled = !one || tp === 'dim' || pointShape;
     $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
-    $('btnLock').disabled = !lockable;
-    $('btnLock').classList.toggle('active', !!(s && (s.type === 'box' || s.type === 'free') && s.lockAspect));
+    $('btnLock').disabled = !lockables(sel).length;
+    $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (tp === 'box' || pointShape) && one.lockAspect));
     $('geoUnit').textContent = DT.doc.unit;
-    if (!one) { w.value = h.value = a.value = ''; }
+    if (many) { // size of everything selected together
+      const b = DT.boundsOf(sel);
+      setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
+    } else if (!one) { w.value = h.value = a.value = ''; }
     else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(lineLen(one), false)); h.value = '';
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
-    } else if (tp === 'free') {
+    } else if (pointShape) {
       const z = DT.size(one);
       setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false)); a.value = '';
     } else {
@@ -380,12 +460,26 @@
     document.title = DT.fileName + (DT.dirty ? ' * ' : ' ') + '– Drafting Tool';
     $('btnBrush').classList.toggle('active', DT.tool === 'brush');
 
+    const units = DT.units(sel).length, closed = sel.filter(DT.isClosed).length;
+    $('btnGroup').disabled = units < 2;
+    $('btnUngroup').disabled = !sel.some(function (x) { return x.group; });
+    $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = units < 2; });
+    $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = units < 3; });
+    $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2; });
+    $('btnSnap').classList.toggle('active', DT.snapOn);
+    $('btnGrid').classList.toggle('active', DT.gridShown());
+    setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
+    $('gridUnit').textContent = DT.doc.unit;
+
     $('hint').textContent = HINTS[DT.tool] || 'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
     let info = '';
     if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one));
     else if (one) { const z = DT.size(one); info = DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
-    else if (sel.length > 1) info = sel.length + ' shapes selected';
+    else if (sel.length > 1) {
+      const b = DT.boundsOf(sel);
+      info = (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h);
+    }
     const me = DT.overlay.measure;
     if (me) {
       const dx = me.b.x - me.a.x, dy = me.b.y - me.a.y;
@@ -425,13 +519,15 @@
       else if (k === 's') DT.io.save(e.shiftKey);
       else if (k === 'o') DT.io.open();
       else if (k === 'e') DT.io.exportDialog();
+      else if (k === 'g') { if (e.shiftKey) DT.ungroupSel(); else DT.groupSel(); }
       else used = false;
     } else if (k === ' ') {
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
     } else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
-    else if (k === 'Escape') { DT.setTool('select'); DT.sel = new Set(); DT.refresh(); }
+    else if (k === 'Escape') { closePops(); DT.setTool('select'); DT.sel = new Set(); DT.refresh(); }
+    else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
     else if (k === 'PageUp') DT.order(true);
     else if (k === 'PageDown') DT.order(false);
     else if (k.indexOf('Arrow') === 0) {
@@ -441,6 +537,7 @@
     if (used) e.preventDefault();
   });
   window.addEventListener('keyup', function (e) {
+    if (e.key === 'Alt') e.preventDefault();
     if (e.key === ' ' && DT.spaceDown) {
       DT.spaceDown = false;
       DT.canvas.style.cursor = DT.tool === 'pan' ? 'grab' : DT.tool === 'select' ? 'default' : 'crosshair';

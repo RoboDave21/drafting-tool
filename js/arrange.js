@@ -1,0 +1,218 @@
+'use strict';
+/*
+ * arrange.js - grouping, aligning and distributing, and combining shapes
+ * (unite, minus front, intersect, exclude, divide). The combining uses the Clipper library
+ * (lib/clipper.js, global ClipperLib); its results are "path" shapes made of rings of points.
+ */
+(function () {
+  const DT = window.DT;
+
+  // ---------- groups ----------
+  // Shapes of a group share the same "group" value. Groups are not nested: grouping shapes
+  // that are already in groups makes one new group of all of them.
+  DT.groupOf = function (s) {
+    if (!s.group) return [s.id];
+    return DT.doc.shapes.filter(function (t) { return t.group === s.group; }).map(function (t) { return t.id; });
+  };
+  DT.expandGroups = function (ids) {
+    const groups = new Set();
+    for (const s of DT.doc.shapes) if (ids.has(s.id) && s.group) groups.add(s.group);
+    const out = new Set(ids);
+    for (const s of DT.doc.shapes) if (s.group && groups.has(s.group)) out.add(s.id);
+    return out;
+  };
+  // A selection split into units: each group is one unit, each other shape is one.
+  DT.units = function (shapes) {
+    const map = new Map(), out = [];
+    for (const s of shapes) {
+      const k = s.group || s.id;
+      if (!map.has(k)) { map.set(k, []); out.push(map.get(k)); }
+      map.get(k).push(s);
+    }
+    return out;
+  };
+
+  DT.groupSel = function () {
+    const sel = DT.selected();
+    if (sel.length < 2) return DT.toast('Select at least two shapes to group them.');
+    const gid = 'g' + DT.newId();
+    for (const s of sel) s.group = gid;
+    // the group sits where its top shape was, so the members are next to each other
+    const sh = DT.doc.shapes, top = sh.indexOf(sel[sel.length - 1]);
+    const rest = function (a) { return a.filter(function (s) { return s.group !== gid; }); };
+    DT.doc.shapes = rest(sh.slice(0, top)).concat(sel, rest(sh.slice(top + 1)));
+    DT.commit();
+  };
+  DT.ungroupSel = function () {
+    let n = 0;
+    for (const s of DT.selected()) if (s.group) { delete s.group; n++; }
+    if (n) DT.commit();
+  };
+
+  // ---------- align and distribute ----------
+  function moveUnit(u, dx, dy) { for (const s of u) DT.moveFrom(s, s, dx, dy); }
+
+  // how: left, center, right (horizontal) or top, middle, bottom (vertical), within the
+  // box around all selected shapes
+  DT.align = function (how) {
+    const sel = DT.selected(), us = DT.units(sel);
+    if (us.length < 2) return DT.toast('Select at least two shapes or groups to align them.');
+    const all = DT.boundsOf(sel);
+    for (const u of us) {
+      const b = DT.boundsOf(u);
+      const dx = how === 'left' ? all.x - b.x : how === 'center' ? all.x + all.w / 2 - (b.x + b.w / 2) : how === 'right' ? all.x + all.w - (b.x + b.w) : 0;
+      const dy = how === 'top' ? all.y - b.y : how === 'middle' ? all.y + all.h / 2 - (b.y + b.h / 2) : how === 'bottom' ? all.y + all.h - (b.y + b.h) : 0;
+      moveUnit(u, dx, dy);
+    }
+    DT.commit();
+  };
+  // Equal gaps between the shapes; the outermost two stay where they are.
+  DT.distribute = function (axis) {
+    const us = DT.units(DT.selected());
+    if (us.length < 3) return DT.toast('Select at least three shapes or groups to distribute them.');
+    const X = axis === 'x', items = us.map(function (u) { return { u: u, b: DT.boundsOf(u) }; });
+    const lo = function (b) { return X ? b.x : b.y; }, len = function (b) { return X ? b.w : b.h; };
+    items.sort(function (a, b) { return lo(a.b) + len(a.b) / 2 - (lo(b.b) + len(b.b) / 2); });
+    const first = items[0].b, last = items[items.length - 1].b;
+    let used = 0;
+    for (const it of items) used += len(it.b);
+    const gap = (lo(last) + len(last) - lo(first) - used) / (items.length - 1);
+    let pos = lo(first) + len(first) + gap;
+    for (let i = 1; i < items.length - 1; i++) {
+      const d = pos - lo(items[i].b);
+      moveUnit(items[i].u, X ? d : 0, X ? 0 : d);
+      pos += len(items[i].b) + gap;
+    }
+    DT.commit();
+  };
+
+  // ---------- combining shapes ----------
+  // Outline of a closed shape as rings of [x, y] points in world units. Curves become many
+  // short straight pieces, at most 0.005 mm (on paper) away from the true curve.
+  function arcSteps(r) {
+    const tol = 0.005;
+    return r <= tol ? 8 : Math.max(16, Math.min(1440, Math.ceil(Math.PI / Math.acos(1 - tol / r))));
+  }
+  DT.outlineRings = function (s) {
+    if (s.type === 'path') return s.rings;
+    if (s.type === 'free') { // the curve exactly as drawFree draws it
+      const p = s.pts, out = [[p[0][0], p[0][1]]];
+      let cur = p[0];
+      for (let i = 1; i < p.length - 1; i++) {
+        const c = p[i], e = [(p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2];
+        for (let k = 1; k <= 4; k++) {
+          const t = k / 4, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, d = t * t;
+          out.push([a * cur[0] + b * c[0] + d * e[0], a * cur[1] + b * c[1] + d * e[1]]);
+        }
+        cur = e;
+      }
+      out.push([p[p.length - 1][0], p[p.length - 1][1]]);
+      return [out];
+    }
+    const w = s.w / 2, h = s.h / 2;
+    let loc = [];
+    if (s.kind === 'ellipse') {
+      const n = arcSteps(Math.max(w, h));
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; loc.push([Math.cos(a) * w, Math.sin(a) * h]); }
+    } else if (s.kind === 'round') { // same corner radius as boxPath in render.js
+      const r = Math.min(s.w, s.h) * 0.2, n = Math.ceil(arcSteps(r) / 4);
+      [[w - r, -h + r, -90], [w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180]].forEach(function (c) {
+        for (let i = 0; i <= n; i++) {
+          const a = ((c[2] + (90 * i) / n) * Math.PI) / 180;
+          loc.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]);
+        }
+      });
+    } else loc = DT.localPoly(s).map(function (p) { return [p.x, p.y]; });
+    return [loc.map(function (p) { const q = DT.toWorld(s, { x: p[0], y: p[1] }); return [q.x, q.y]; })];
+  };
+
+  // Clipper works with whole numbers: 1 = 0.1 micrometre on paper.
+  const S = 1e4;
+  function toClip(rings) { return rings.map(function (r) { return r.map(function (p) { return { X: Math.round(p[0] * S), Y: Math.round(p[1] * S) }; }); }); }
+  function fromClip(paths) { return paths.map(function (r) { return r.map(function (p) { return [p.X / S, p.Y / S]; }); }); }
+  function run(type, subj, clip, fill) {
+    const C = ClipperLib, c = new C.Clipper(), out = new C.Paths();
+    c.AddPaths(subj, C.PolyType.ptSubject, true);
+    if (clip) c.AddPaths(clip, C.PolyType.ptClip, true);
+    c.Execute(type, out, fill || C.PolyFillType.pftNonZero, fill || C.PolyFillType.pftNonZero);
+    return out;
+  }
+  // The area covered by one shape, as outer rings and holes the way Clipper orders them.
+  function areaOf(s) {
+    const C = ClipperLib;
+    return run(C.ClipType.ctUnion, toClip(DT.outlineRings(s)), null, s.type === 'path' ? C.PolyFillType.pftEvenOdd : C.PolyFillType.pftNonZero);
+  }
+  // Splits an area into its separate islands, each an outer ring with its holes.
+  function islands(paths) {
+    const C = ClipperLib, c = new C.Clipper(), tree = new C.PolyTree(), out = [];
+    c.AddPaths(paths, C.PolyType.ptSubject, true);
+    c.Execute(C.ClipType.ctUnion, tree, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero);
+    (function walk(node) {
+      for (const outer of node.Childs()) {
+        const parts = [outer.Contour()];
+        for (const hole of outer.Childs()) { parts.push(hole.Contour()); walk(hole); } // islands inside holes
+        out.push(parts);
+      }
+    })(tree);
+    return out;
+  }
+  // removes points closer than 0.2 micrometres and leftovers too small to see
+  function tidy(paths) {
+    const C = ClipperLib, out = C.Clipper.CleanPolygons(paths, 2);
+    return out.filter(function (r) { return r.length >= 3 && Math.abs(C.Clipper.Area(r)) > 1e3; });
+  }
+  function concat(list) { return [].concat.apply([], list); }
+
+  // op: unite, minus (the back shape minus all shapes in front of it), intersect, exclude
+  // (what is covered an odd number of times), divide (every overlap becomes its own piece).
+  DT.combine = function (op) {
+    const C = ClipperLib, CT = C.ClipType;
+    const shapes = DT.selected().filter(DT.isClosed); // back to front
+    if (shapes.length < 2) return DT.toast('Select at least two closed shapes: rectangles, circles, other forms, closed freehand shapes or already combined shapes.');
+    const areas = shapes.map(areaOf);
+    let pieces; // { paths, from: shape whose style the piece gets }
+    if (op === 'divide') {
+      pieces = [{ paths: areas[0], from: shapes[0] }];
+      for (let i = 1; i < areas.length; i++) {
+        const B = areas[i], next = [];
+        for (const p of pieces) {
+          const inside = run(CT.ctIntersection, p.paths, B), outside = run(CT.ctDifference, p.paths, B);
+          if (inside.length) next.push({ paths: inside, from: shapes[i] });
+          if (outside.length) next.push({ paths: outside, from: p.from });
+        }
+        const rest = run(CT.ctDifference, B, concat(pieces.map(function (p) { return p.paths; })));
+        if (rest.length) next.push({ paths: rest, from: shapes[i] });
+        pieces = next;
+      }
+      pieces = concat(pieces.map(function (p) {
+        return islands(p.paths).map(function (paths) { return { paths: paths, from: p.from }; });
+      }));
+    } else {
+      let res;
+      if (op === 'unite') res = run(CT.ctUnion, concat(areas));
+      else if (op === 'minus') res = run(CT.ctDifference, areas[0], concat(areas.slice(1)));
+      else {
+        res = areas[0];
+        for (let i = 1; i < areas.length; i++) res = run(op === 'intersect' ? CT.ctIntersection : CT.ctXor, res, areas[i]);
+      }
+      pieces = [{ paths: res, from: shapes[0] }];
+    }
+    pieces = pieces.map(function (p) { return { paths: tidy(p.paths), from: p.from }; }).filter(function (p) { return p.paths.length; });
+    if (!pieces.length) return DT.toast(op === 'intersect' ? 'These shapes do not overlap, so nothing would be left.' : 'Nothing would be left of these shapes.');
+
+    const made = pieces.map(function (p) {
+      const f = p.from;
+      return { id: DT.newId(), type: 'path', rings: fromClip(p.paths),
+        stroke: f.stroke || '#111827', strokeWidth: f.strokeWidth, dash: f.dash || 'solid',
+        fill: f.fill || 'none', fillOpacity: f.fillOpacity == null ? 1 : f.fillOpacity };
+    });
+    if (made.length > 1) { const gid = 'g' + DT.newId(); for (const m of made) m.group = gid; } // the pieces of "divide"
+    // the result takes the place of the top shape
+    const ids = new Set(shapes.map(function (s) { return s.id; })), sh = DT.doc.shapes;
+    const top = sh.indexOf(shapes[shapes.length - 1]);
+    const keep = function (a) { return a.filter(function (s) { return !ids.has(s.id); }); };
+    DT.doc.shapes = keep(sh.slice(0, top)).concat(made, sh.slice(top + 1));
+    DT.sel = new Set(made.map(function (m) { return m.id; }));
+    DT.commit();
+  };
+})();
