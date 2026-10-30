@@ -135,8 +135,8 @@ Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Enter finishes text, Shift
 ## 5. Open items
 
 ### Waiting for the user's feedback
-- Is the PDF background now fast and sharp enough on his real, detailed A0 plan? (Round 2 change,
-  only tested with a synthetic page of 40,000 lines.)
+- PDF background on his real, detailed A0 plan: on 2026-10-30 he said it "does open smoothly", but he
+  wants to test more before calling it good. Ask again.
 - Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
   by him yet. Ask whether the default smoothing (5) feels right.
 
@@ -162,6 +162,16 @@ Not scheduled yet. Offer them when the planned list is done or when they fit the
 - [ ] Paste screenshots straight into the drawing (clipboard)
 - [ ] Transparency slider for the background plan
 - [ ] Automatic backup in case the browser crashes
+
+### Under discussion: PDF plans as vectors (asked by the user on 2026-10-30)
+The user asked whether vector content of a PDF can become vectors (pictures stay pictures), to fix
+speed and sharpness. The AI's answer: possible with pdf.js (`page.getOperatorList()` gives the paths,
+text and images). Sharpness and vector PDF export improve. Speed only improves together with tricks:
+draw only the lines inside the view (spatial index), keep the raster picture when zoomed out. The
+biggest win would be snapping to the plan's own lines and corners. Limits: scanned PDFs are one
+picture (no gain); text, patterns and clipping need fallbacks; several rounds of work. Suggested: a
+quick feasibility check on one of his real plans (a PDF in the project root is ignored by Git), then
+combine it with the snapping work. Waiting for his decision.
 
 ### Ideas (not agreed yet; offer, do not just build)
 - A saved set of own colours per drawing, if one own colour is too few.
