@@ -50,10 +50,10 @@
   // For dimensions "fill" is the background behind the text; for freehand lines it only shows
   // when the line is closed.
   const ACCEPTS = {
-    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align', 'valign'],
-    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align'],
+    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align', 'valign'],
+    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
-    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold'],
+    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold'],
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
     image: ['opacity', 'whiteKey']
@@ -81,14 +81,14 @@
     if (shift) w = h = Math.max(w, h);
     return { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
-      fill: st.fill, fillOpacity: st.fillOpacity, fontSize: st.fontSize, textColor: st.textColor, bold: st.bold, align: st.align, valign: st.valign, text: '' };
+      fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, align: st.align, valign: st.valign, text: '' };
   }
 
   function makeDim(a, b) {
     const st = DT.style;
     return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
-      fill: 'none', fillOpacity: 1, fontSize: st.fontSize, textColor: st.textColor, bold: st.bold };
+      fill: 'none', fillOpacity: 1, textH: st.textH, textColor: st.textColor, bold: st.bold };
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {
@@ -121,7 +121,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align', 'valign', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align', 'valign', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -595,7 +595,7 @@
     } else if (d.mode === 'text') {
       const st = DT.style;
       const s = { id: DT.newId(), type: 'text', x: d.a.x, y: d.a.y, rot: 0, text: '',
-        textColor: st.textColor, fontSize: st.fontSize, bold: st.bold, align: st.align, // a new text block starts without border and background
+        textColor: st.textColor, textH: st.textH, bold: st.bold, align: st.align, // a new text block starts without border and background
         stroke: 'none', strokeWidth: st.strokeWidth, dash: st.dash, fill: 'none', fillOpacity: 1 };
       DT.doc.shapes.push(s);
       DT.setTool('select');
@@ -655,6 +655,7 @@
     for (const id in clip.images || {}) if (!DT.doc.images[id]) DT.doc.images[id] = clip.images[id];
     const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
       const s = DT.clone(o);
+      DT.migrateShape(s); // may come from a drawing in an older version of the tool
       s.id = DT.newId();
       delete s.locked; // a copy can be moved, otherwise it would sit locked on top of the original
       if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group

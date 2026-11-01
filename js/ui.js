@@ -87,7 +87,7 @@
   };
   const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
-  const FONT_SIZES = [6, 8, 10, 12, 14, 18, 24, 36, 48, 72];
+  const TEXT_HEIGHTS = [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098
 
   // One colour of the user's own choice, shared by the line, fill and text colour rows.
   let custom = '#0ea5e9';
@@ -126,9 +126,9 @@
   addBtn($('endBtns'), svg('<path d="M3 10h14"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
   addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
   addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5M3 10l4-3.5M3 10l4 3.5"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
-  $('fontSize').add(new Option('', ''));
-  $('fontSize').options[0].hidden = true;
-  for (const f of FONT_SIZES) $('fontSize').add(new Option(f + ' pt', f));
+  $('textHSel').add(new Option('', ''));
+  $('textHSel').options[0].hidden = true;
+  for (const f of TEXT_HEIGHTS) $('textHSel').add(new Option(f + ' mm', f));
   $('btnLock').innerHTML = svg('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>', 16);
 
   function setCustom(c) {
@@ -318,10 +318,10 @@
     apply({ smooth: v }, false);
   };
   $('smoothIn').onchange = function () { apply({ smooth: parseFloat(this.value) }); this.blur(); };
-  $('fontSize').onchange = function () { if (this.value) apply({ fontSize: parseFloat(this.value) }); this.blur(); };
-  $('fontSizeIn').onchange = function () {
+  $('textHSel').onchange = function () { if (this.value) apply({ textH: parseFloat(this.value) }); this.blur(); };
+  $('textHIn').onchange = function () {
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ fontSize: Math.min(500, Math.max(1, v)) }); else DT.refresh();
+    if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)) }); else DT.refresh();
   };
 
   function single() { const s = DT.selected(); return s.length === 1 ? s[0] : null; }
@@ -501,8 +501,8 @@
     mark($('widthBtns'), val('strokeWidth'));
     setVal($('widthIn'), val('strokeWidth'));
     mark($('dashBtns'), val('dash'));
-    setVal($('fontSizeIn'), parseFloat(Number(val('fontSize')).toFixed(1)));
-    $('fontSize').value = FONT_SIZES.indexOf(val('fontSize')) >= 0 ? val('fontSize') : '';
+    setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
+    $('textHSel').value = TEXT_HEIGHTS.indexOf(val('textH')) >= 0 ? val('textH') : '';
 
     const hasBox = sel.some(function (x) { return x.type === 'box'; });
     const line = sel.find(function (x) { return x.type === 'line'; });

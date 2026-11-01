@@ -10,6 +10,9 @@
   const DT = (window.DT = {});
 
   DT.PT_MM = 25.4 / 72; // one typographic point in mm
+  // Text height as in CAD (ISO 3098): the height of a capital letter, in mm on paper. A capital
+  // of Arial (and of the PDF's Helvetica) is 0.716 of the font size.
+  DT.CAP = 0.716;
   DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'diamond'];
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
@@ -33,7 +36,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, fontSize: 12, textColor: '#111827', bold: false, align: '', valign: '', smooth: 5 };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, align: '', valign: '', smooth: 5 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -100,7 +103,8 @@
 
   const mctx = document.createElement('canvas').getContext('2d');
   DT.FONT = 'Arial, sans-serif';
-  DT.fontMm = function (s) { return (s.fontSize || 12) * DT.PT_MM; };
+  // font size (em) in mm from the text height (capital letter height)
+  DT.fontMm = function (s) { return (s.textH || 3.5) / DT.CAP; };
   DT.textLines = function (s) { return String(s.text || '').split('\n'); };
   // canvas font at 100px (text is drawn at 100px and scaled, see render.js)
   DT.fontCss = function (s) { return (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
@@ -133,19 +137,24 @@
   DT.bgOpacity = function () { const bg = DT.doc.background; return bg && bg.opacity != null ? bg.opacity : 1; };
   DT.textColorOf = function (s) { return s.textColor || (s.stroke && s.stroke !== 'none' ? s.stroke : '#111827'); };
 
-  // Brings shapes from older files up to date. Before text had its own colour,
-  // text blocks used "stroke" as the text colour and had no border or background.
-  DT.migrate = function (doc) {
-    for (const s of doc.shapes) {
-      if (s.type === 'text' && !s.textColor) {
-        s.textColor = s.stroke && s.stroke !== 'none' ? s.stroke : '#111827';
-        s.stroke = 'none'; s.fill = 'none'; s.fillOpacity = 1; s.strokeWidth = 0.5; s.dash = 'solid';
-      } else if (s.type === 'box' && !s.textColor) {
-        s.textColor = DT.textColorOf(s);
-      } else if (s.type === 'free' && !s.raw) { // drawn before smoothing existed: keep the look
-        s.raw = s.pts.map(function (p) { return [p[0], p[1]]; });
-        s.sample = 0.5; s.smooth = 0;
-      }
+  // Brings shapes from older files (and from the clipboard of an older version) up to date.
+  // Before text had its own colour, text blocks used "stroke" as the text colour and had no border
+  // or background. Before round 13 the text size was "fontSize" in points (font size, not capital
+  // height); converted exactly, so the text looks the same.
+  DT.migrate = function (doc) { for (const s of doc.shapes) DT.migrateShape(s); };
+  DT.migrateShape = function (s) {
+    if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
+      if (s.textH == null) s.textH = (s.fontSize || 12) * DT.PT_MM * DT.CAP;
+      delete s.fontSize;
+    }
+    if (s.type === 'text' && !s.textColor) {
+      s.textColor = s.stroke && s.stroke !== 'none' ? s.stroke : '#111827';
+      s.stroke = 'none'; s.fill = 'none'; s.fillOpacity = 1; s.strokeWidth = 0.5; s.dash = 'solid';
+    } else if (s.type === 'box' && !s.textColor) {
+      s.textColor = DT.textColorOf(s);
+    } else if (s.type === 'free' && !s.raw) { // drawn before smoothing existed: keep the look
+      s.raw = s.pts.map(function (p) { return [p[0], p[1]]; });
+      s.sample = 0.5; s.smooth = 0;
     }
   };
   // Freehand lines and combined shapes store their points directly (no x, y, w, h, rot).
@@ -178,7 +187,7 @@
     const g = DT.dimGeom(s), f = DT.fontMm(s);
     let ang = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
     if (ang >= 90) ang -= 180; else if (ang < -90) ang += 180;
-    const t = DT.textExtent({ text: DT.dimText(s), fontSize: s.fontSize, bold: s.bold }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
+    const t = DT.textExtent({ text: DT.dimText(s), textH: s.textH, bold: s.bold }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
     return { x: (g.a.x + g.b.x) / 2 + up.x * d, y: (g.a.y + g.b.y) / 2 + up.y * d, rot: ang, w: t.w + f * 0.4, h: t.h };
   };
 

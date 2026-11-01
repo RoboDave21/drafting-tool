@@ -125,7 +125,7 @@
       c.fillRect(-lab.w / 2, -lab.h / 2, lab.w, lab.h);
       c.globalAlpha = 1;
     }
-    drawTextBlock(c, { text: DT.dimText(s), fontSize: s.fontSize, bold: s.bold, textColor: DT.textColorOf(s), align: 'center' }, 0);
+    drawTextBlock(c, { text: DT.dimText(s), textH: s.textH, bold: s.bold, textColor: DT.textColorOf(s), align: 'center' }, 0);
   }
 
   // Freehand line: a smooth curve through the midpoints between the recorded points.

@@ -113,8 +113,8 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #textFmtBtns button:first-child { margin-right: 8px; font-weight: 700; font-size: 14px; }
 #btnTextColor { padding: 0 7px; }
 #textColorA { display: block; font-weight: 700; line-height: 15px; border-bottom: 4px solid #111827; }
-#fontSizeIn { border-radius: 4px 0 0 4px; }
-#fontSize { width: 20px; padding: 0; margin-left: -5px; border-radius: 0 4px 4px 0; }
+#textHIn { border-radius: 4px 0 0 4px; }
+#textHSel { width: 20px; padding: 0; margin-left: -5px; border-radius: 0 4px 4px 0; }
 #btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; }
 
 /* ---------- snapping, grid, arrange menus ---------- */
