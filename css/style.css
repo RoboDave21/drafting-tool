@@ -74,7 +74,9 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 .sw input[type=color].active { outline: 2px solid #2563eb; outline-offset: 1px; }
 #fillOpacity { width: 60px; }
 #freePop { width: 174px; }
-#freePop::before { /* little arrow pointing at the tool button */
+#dimPop .btns button { min-width: 0; padding: 2px 7px; font-size: 12px; }
+.popExample { margin-top: 6px; font-size: 12px; color: #4b5563; }
+#freePop::before, #dimPop::before { /* little arrow pointing at the tool button */
   content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
   background: #fff; border-left: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; transform: rotate(45deg);
 }

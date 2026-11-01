@@ -21,6 +21,7 @@
     diamond: '<path d="M10 2l7 8-7 8-7-8z"/>',
     line: '<path d="M3 17L17 3"/>',
     arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
+    arc: '<path d="M3 16C3 8 8 4 17 4"/>',
     text: '<path d="M4 4h12M10 4v13"/>',
     free: '<path d="M3 15c2-6 4-8 6-5s3 4 5 0 2-6 3-6"/>',
     dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
@@ -69,7 +70,7 @@
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], null,
-    ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['free', 'Freehand line (P)', 'p'], null,
+    ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'], null,
     ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
@@ -80,6 +81,7 @@
     text: 'Click where the text should go.',
     line: 'Drag to draw. Hold Shift for 15° steps.',
     arrow: 'Drag to draw. Hold Shift for 15° steps.',
+    arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
@@ -332,6 +334,32 @@
     apply({ smooth: v }, false);
   };
   $('smoothIn').onchange = function () { apply({ smooth: parseFloat(this.value) }); this.blur(); };
+
+  // ---------- dimension options: decimal places, in a panel next to the dimension tool ----------
+  // Like the freehand panel: shows while the mouse rests on the tool button or the panel; with
+  // dimensions selected it shows and changes them, otherwise it sets the next dimensions.
+  const dimPop = $('dimPop'), dimBtn = document.querySelector('#toolbar [data-tool=dim]');
+  let dimHover = false, dimHoverTimer = 0;
+  function dimHoverOn() { clearTimeout(dimHoverTimer); dimHover = true; refreshDimPop(); }
+  function dimHoverOff() { dimHoverTimer = setTimeout(function () { dimHover = false; refreshDimPop(); }, 350); }
+  for (const el of [dimBtn, dimPop]) { el.addEventListener('mouseenter', dimHoverOn); el.addEventListener('mouseleave', dimHoverOff); }
+  [['auto', 'Auto', 'As many places as needed (at most 3 in m, 2 in cm, 1 in mm)'], ['0', '0', 'No decimal places'],
+    ['1', '1', 'One decimal place'], ['2', '2', 'Two decimal places'], ['3', '3', 'Three decimal places']].forEach(function (d) {
+    addBtn($('decBtns'), d[1], d[2], d[0], function () { apply({ decimals: d[0] === 'auto' ? null : +d[0] }); });
+  });
+  function refreshDimPop() {
+    dimPop.classList.toggle('open', dimHover);
+    if (!dimHover) return;
+    const r = dimBtn.getBoundingClientRect();
+    dimPop.style.left = r.right + 10 + 'px';
+    dimPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - dimPop.offsetHeight - 4)) + 'px';
+    const dims = DT.selected().filter(function (x) { return x.type === 'dim'; });
+    const v = dims.length ? dims[0].decimals : DT.style.decimals, auto = !(v >= 0 && v !== null);
+    mark($('decBtns'), auto ? 'auto' : v);
+    $('decVal').textContent = auto ? 'auto' : v;
+    $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
+      DT.fmt(dims.length ? DT.dimGeom(dims[0]).len : 12345.678 / DT.doc.mmPerUnit, true, auto ? null : v);
+  }
   $('textHSel').onchange = function () { if (this.value) apply({ textH: parseFloat(this.value) }); this.blur(); };
   $('textHIn').onchange = function () {
     const v = DT.parseNum(this.value);
@@ -349,7 +377,8 @@
     const s = single(), v = DT.parseLen(this.value);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
-      if (s.type === 'line') setLine(s, v, lineAng(s));
+      if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
+      else if (s.type === 'line') setLine(s, v, lineAng(s));
       else if (s.type === 'box' || DT.isPic(s)) { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
       else if (DT.isPointShape(s)) scaleFree(s, v, null);
     }
@@ -573,6 +602,7 @@
     mark($('kindBtns'), s && s.type === 'box' ? s.kind : '');
     $('gEnds').classList.toggle('off', !line);
     refreshFreePop();
+    refreshDimPop();
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
@@ -616,7 +646,7 @@
       setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
     } else if (!one) { w.value = h.value = a.value = ''; }
     else if (tp === 'line' || tp === 'dim') {
-      setVal(w, DT.fmt(lineLen(one), false)); h.value = '';
+      setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
     } else if (pointShape) {
       const z = DT.size(one);
@@ -653,12 +683,21 @@
 
     $('hint').textContent = HINTS[DT.tool] || 'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
     let info = '';
-    if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
-    else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one));
+    const arc = one && one.type === 'line' && DT.arcOf(one);
+    if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
+    else if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
+    else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one), true, one.decimals);
     else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
       const b = DT.boundsOf(sel);
       info = (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h);
+    }
+    // area of the closed shapes (several: added up)
+    const areas = sel.filter(DT.isClosed);
+    if (areas.length) {
+      let a = 0;
+      for (const x of areas) a += DT.shapeArea(x);
+      info += ', area ' + DT.fmtArea(a) + (sel.length > 1 ? ' (' + (areas.length === sel.length ? 'together' : areas.length + ' closed shape' + (areas.length > 1 ? 's' : '')) + ')' : '');
     }
     const me = DT.overlay.measure;
     if (me) {
@@ -679,7 +718,7 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', t: 'text', m: 'measure', p: 'free', d: 'dim' };
+  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     const t = e.target, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey;

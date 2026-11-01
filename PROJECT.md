@@ -42,7 +42,9 @@ background (B: `Import`, locked plans below everything, scale asked per plan), a
 tool (C), with a double-clicked file joining an open window (see History). Round 15 (same day, his
 PDF with 211,000 hairlines): plan lines with a real thickness on paper (`Plan lines` in the Colours
 menu), `Resize` became a menu with `Plan scale…`, and the remaining jerks when zooming a large PDF
-were found and removed (see History). Step 2 (template library) is next; another chat waits to build it.
+were found and removed (see History). Round 16 (same day): plan lines default 0.10 mm, a bent line
+(bow) tool, the area of closed shapes in the bottom bar, decimal places for dimensions. Step 2
+(template library) is next; another chat waits to build it.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -105,8 +107,11 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
 | Plan fade | The transparency slider of the Picture / plan group (10 to 100 %), saved per plan (`opacity`), used in PNG and PDF exports too (user's choice). Undoable since round 14. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
 | Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, plans are drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). Since round 14 per plan: pictures are kept per look (file + colours), so copies of a plan share them; with several plans in view the one filling most of the screen gets its sharp picture first, the others follow one by one. |
-| Plan lines (round 15, agreed 2026-11-01) | CAD PDFs often draw every line with width 0 ("hairline": one device pixel at any zoom), so a sharp picture drawn for a deep zoom had much thinner lines on paper than the whole-page picture; lines looked patchy (pixel-aligned crisp, others pale) and faded when such a picture was shown smaller. Every stroke of a PDF plan thinner than `lineW` (mm on the drawing's paper, default `DT.PLAN_LINE` 0.13, slider steps `DT.PLAN_LINES` 0.05-0.5) is drawn that wide: screen pictures of every sharpness, whole page, scissors, PNG and PDF export. Thicker lines unchanged; no floor of 1 pixel (the whole page at ~6 px/mm draws 0.13 mm as 0.8 px, the same darkness as the sharp pictures). In paper mm of the drawing (not of the PDF page), so a resized plan keeps its line thickness on paper and plans at different scales match. The slider is in the existing Colours menu of the Picture / plan group (user: no new controls on the bars), applies on release, undoable. Picture plans: no effect. |
+| Plan lines (round 15, agreed 2026-11-01) | CAD PDFs often draw every line with width 0 ("hairline": one device pixel at any zoom), so a sharp picture drawn for a deep zoom had much thinner lines on paper than the whole-page picture; lines looked patchy (pixel-aligned crisp, others pale) and faded when such a picture was shown smaller. Every stroke of a PDF plan thinner than `lineW` (mm on the drawing's paper, default `DT.PLAN_LINE` 0.10 (0.13 at first; the user chose 0.10 after trying it), slider steps `DT.PLAN_LINES` 0.05-0.5) is drawn that wide: screen pictures of every sharpness, whole page, scissors, PNG and PDF export. Thicker lines unchanged; no floor of 1 pixel (the whole page at ~6 px/mm draws 0.13 mm as 0.8 px, the same darkness as the sharp pictures). In paper mm of the drawing (not of the PDF page), so a resized plan keeps its line thickness on paper and plans at different scales match. The slider is in the existing Colours menu of the Picture / plan group (user: no new controls on the bars), applies on release, undoable. Picture plans: no effect. |
 | Plan scale (round 15, user: no new field on the bars) | `Resize` is a menu button: "With two points…" (old behaviour, any selection, not for locked objects) and "Plan scale…" (one PDF plan, also locked; greyed otherwise: pictures have no scale). The dialog is the import scale question (`dlgPlanScale`, class `again`): shows "now at 1:N" = `mmPerUnit × planScaleOf(planMatrix)`, typed 1:N resizes the plan around its centre by N / now, one undo step, never changes the drawing scale; "Two points on the plan" also there. |
+| Bent line (round 16, user: "I will let you decide") | A line with an optional `bend` (circular arc through both ends; no new shape type, so everything lines can do works). Own tool "Bent line / bow" (key B, after Arrow), drawn like a dimension: both ends, then the middle follows the mouse, click; then back to Select with it selected. A middle handle only on bent lines (a handle in the middle of every straight line would catch clicks meant to move it); dragging it within 4 screen px of straight makes it straight. Ends keep the form (bend ∝ chord). Non-uniform scaling keeps a circular arc through the moved ends and middle. Arrowheads point along the curve. Size field `L` = length along the curve. |
+| Area in the bottom bar (round 16) | For closed shapes (`DT.isClosed`: boxes, closed freehand lines, combined shapes) in the drawing's unit squared; box forms exact (circle πwh/4, rounded corners), others from their outline with Clipper (holes taken off, even-odd as drawn). Several selected: the closed ones added up, the text says how many. Pictures and plans have no area shown. |
+| Dimension decimal places (round 16) | Per dimension `decimals` (Auto = as before, or 0-3 fixed with zeros kept, as in CAD). A panel next to the dimension tool, shown on hover like the freehand smoothing panel (his own suggestion): changes selected dimensions, otherwise the next ones (`DT.style.decimals`). Copy style carries it. The measuring tool keeps its own automatic format. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
@@ -128,7 +133,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 **Tools** (left toolbar, keyboard key in brackets)
 - Select (V), Move view (H or hold Space, or middle mouse button)
 - Rectangle (R), rounded rectangle, circle/ellipse (C or O), triangle, diamond
-- Line (L), arrow (A), freehand line (P)
+- Line (L), arrow (A), bent line / bow (B), freehand line (P)
 - Text (T)
 - Dimension (D), measure (M)
 - Cut a piece out of a plan (scissors, no key; disabled without a plan)
@@ -165,6 +170,14 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Boxes: move, 8 resize handles (also when rotated), rotate handle, label inside (double-click)
 - Text blocks: multi-line, with optional background (fill) and border (line)
 - Lines/arrows: drag end points
+- Bent lines (round 16): a line with `bend` is a circular arc; drawn with the bow tool (both ends, then
+  the bend follows the mouse, click); a dot in the middle bends it (near straight = straight), ends
+  keep the form (bend scales with the chord); arrowheads along the curve; snap points ends, middle,
+  centre; `L` field = length along the curve
+- Bottom bar (round 16): length (arcs: along the curve, radius, distance of the ends), size, and the
+  area of closed shapes in unit² (several: added up)
+- Dimensions: decimal places (Auto, 0-3) in a panel next to the dimension tool (round 16), like the
+  freehand smoothing panel
 - Freehand lines: adjustable smoothing (0–10, default 5, also changeable afterwards) in a small panel
   next to the freehand button with a live example line. The panel shows only while the mouse rests
   on the button or the panel; with a freehand line selected it changes that line;
@@ -214,7 +227,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   once), delete with undo, like pictures.
 - After importing: "Scale of this plan" (typed 1:N, two points on the plan, or later); later again
   through Resize > Plan scale…
-- Plan lines: every line of a PDF plan at least `lineW` mm on paper (default 0.13), the same at every
+- Plan lines: every line of a PDF plan at least `lineW` mm on paper (default 0.10), the same at every
   zoom and in exports
 - Drawing scale typed as 1:N or calibrated by clicking two points and typing the real distance; it
   scales everything together
@@ -240,7 +253,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   filling most of the view) or selection.
   PDF: shapes and text as vectors, plan as a picture underneath
 
-**Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
+**Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, B, P, T, D, M tools; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
@@ -252,8 +265,10 @@ Enter/Esc end cropping; Esc cancels Resize.
 ## 5. Open items
 
 ### Waiting for the user's feedback
-- Round 15 (plan lines, Plan scale, smoother zooming): is 0.13 mm a good default for his plans (or
-  thinner/thicker)? Is the longer wait for a sharp picture (a few seconds on a dense A0) acceptable now
+- Round 16 (bent line, area in the bottom bar, decimal places of dimensions): built as the AI
+  decided ("I will let you decide and then we will iterate"); ask how they feel.
+- Round 15 (plan lines, Plan scale, smoother zooming): he found it "a lot smoother"; default set to
+  0.10 mm at his request. Is the longer wait for a sharp picture (a few seconds on a dense A0) acceptable now
   that the screen no longer stops? Does it feel smooth on his PC (the measurements ran on the
   development PC with a 32 Hz screen)? Does "Plan scale…" in the Resize menu fit his workflow?
 - Round 14 B (several plans): confirm the three choices the AI made (picture files through `Import`
@@ -587,6 +602,20 @@ faint after zooming back out, exports looking the same way, and zooming still a 
    window. Not tested: his work PC, other PDFs (transparency groups and patterns of pdf.js would not
    get thicker lines), a real file dialog.
 
+**Round 16, same day: bent line, area, decimal places.** The user found zooming "a lot smoother",
+wanted plan lines at 0.10 mm by default, and asked for three more things, leaving the design to the
+AI ("I will let you decide and then we will iterate"): a bent line like a bow, the area of closed
+shapes in the bottom bar in the current unit, and the number of decimal places of dimensions in a
+hover panel like the freehand one, also for existing dimensions. Built as in Decisions. Tested in
+the browser pane: drawing arcs with synthetic pointer events (radius and length checked by hand:
+chord 7.5 m, bend 2.5 m → radius 4.063 m), arrowheads, dashes, middle handle (bend, back to
+straight), end handles keep the form, click on the curve (not on the chord) selects, mirror, turn,
+scale, undo, copy/paste, save and reopen, PNG against vector PDF (0.001 % of pixels differ), snap
+points; areas of rectangle 50 m², circle 78.54 m², triangle 25 m², with a 2 × 2 m hole 46 m², several
+added up, cm² and mm²; decimals on a selected dimension (12.346 → 12.35 → 12 m), undo, the next
+dimension, the panel's look. Not tested: a real mouse hover over the button (the panel opens on the
+same events as the freehand one).
+
 ---
 
 ## 7. Files
@@ -667,7 +696,9 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         flipY,           // optional, triangle only: true = mirrored top-bottom (points down)
         lockAspect }     // optional, true keeps w:h fixed
                          // every shape may have locked: true (Lock); copies drop it
-line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
+line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd,
+        bend }           // optional (round 16): circular arc; distance of its middle from the middle of
+                         // p1-p2 along the left normal (as dim offset); missing/0 = straight (DT.arcOf)
 text: { id, type:"text", x, y, rot, text, textColor, textH,   // x,y = centre; size is measured
         stroke, strokeWidth, dash, fill, fillOpacity,         // border and background
         bold, italic, underline, align }                      // optional; missing align = left
@@ -676,7 +707,8 @@ dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
         text,            // "" = length only; otherwise "<>" is replaced by the length; lines after
                          // the line with "<>" go below the dimension line (DT.dimLayout)
         stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
-        textH, textColor, bold, italic, underline }
+        textH, textColor, bold, italic, underline,
+        decimals }       // optional (round 16): 0..3 fixed decimal places; missing/null = auto (DT.fmt)
 free: { id, type:"free",
         raw:[[x,y], ...],   // points as drawn (lightly thinned)
         pts:[[x,y], ...],   // smoothed copy that is drawn, clicked and exported
@@ -699,7 +731,7 @@ plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all
         x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, lockAspect,   // like a picture
         locked,                     // true when imported (and after converting an old background)
         lineW }                     // optional, PDF plans: thinnest line in mm on the drawing's paper
-                                    // (missing = DT.PLAN_LINE, 0.13; round 15)
+                                    // (missing = DT.PLAN_LINE, 0.10; round 15)
 ```
 The plan's own "source units" (paper mm of the PDF page, 0,0 at its top left) map to world units by
 `DT.planMatrix(s)` (a `DOMMatrix`: centre, turn, mirror, then the whole page as `DT.fullFrame`);
@@ -761,7 +793,9 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`.
+  `migrateShape`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
+  radius, angles, `ccw`/`dir`, `sweep`, `top`, `len`; null when straight), `linePts` (polyline in about
+  3° steps, used by aabb, hit, snap, lock mark), `lineLen`, `lineMid`, `bendTo(s, p)`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
   `moving`, `lastMove`, `STILL_MS`.
@@ -810,7 +844,7 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
 ### Mouse handling (tools.js)
 `pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
 act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
-`measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `mresize`, `mrot` (several shapes), `real`,
+`measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes), `real`,
 `crop`, `cropmove`, `bgcut`. Multi-click tools keep their own state:
 `calibA` (calibration), `realA` (Resize), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.

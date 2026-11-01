@@ -14,7 +14,7 @@
   let calibA = null; // first calibration point
   let realA = null; // first point of "Resize"
   let measA = null; // first point of a running measurement
-  let dimJob = null; // dimension being placed: stage 1 = second point, stage 2 = position of the line
+  let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
   DT.spaceDown = false;
 
@@ -28,7 +28,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'bgcut']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'bgcut']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -42,6 +42,7 @@
     return Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10;
   }
   function sizeLabel(s) {
+    if (s.type === 'line' && DT.arcOf(s)) return DT.fmt(DT.lineLen(s)) + '   R ' + DT.fmt(DT.arcOf(s).r);
     if (s.type === 'line' || s.type === 'dim') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
     return DT.fmt(s.w, false) + ' × ' + DT.fmt(s.h);
   }
@@ -53,7 +54,7 @@
     box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'],
     text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
-    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'],
+    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'],
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel'],
@@ -89,7 +90,8 @@
     const st = DT.style;
     return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
-      fill: st.dimFill, fillOpacity: st.dimFillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
+      fill: st.dimFill, fillOpacity: st.dimFillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline,
+      decimals: st.decimals };
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {
@@ -99,6 +101,11 @@
       strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity };
     s.pts = DT.smoothPts(raw, s.smooth, sample, s.closed);
     return s;
+  }
+  // bend of line s so that its middle goes to p; within 4 screen pixels of straight it is straight
+  function setBend(s, p) {
+    const b = DT.bendTo(s, p);
+    s.bend = Math.abs(b) * DT.view.zoom < 4 ? 0 : b;
   }
   function dimSecondPoint(b) {
     if (Math.hypot(b.x - dimJob.a.x, b.y - dimJob.a.y) < 1e-6) return;
@@ -122,7 +129,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW', 'decimals']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -200,6 +207,7 @@
     if (h.id === 'size') { const d = DT.rot(h.hx, h.hy, sel[0].rot || 0); return resizeCursor(d.x, d.y); }
     if (h.id === 'fsize' || h.id === 'msize') return resizeCursor(h.hx, h.hy);
     if (h.id === 'off') { const g = DT.dimGeom(sel[0]); return resizeCursor(g.nx, g.ny); } // dimension line moves sideways
+    if (h.id === 'bend') { const t = sel[0]; return resizeCursor(-(t.y2 - t.y1), t.x2 - t.x1); } // middle of an arc moves sideways
     return 'crosshair'; // end point of a line or dimension
   }
 
@@ -226,7 +234,8 @@
           const b = DT.aabb(s), c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
           drag = { mode: 'frot', s: s, o: DT.clone(s), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x) };
         } else if (h.id === 'off') drag = { mode: 'offset', s: s };
-        else drag = { mode: 'endpoint', s: s, which: h.id };
+        else if (h.id === 'bend') drag = { mode: 'bend', s: s };
+        else drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0 };
         return;
       }
     }
@@ -354,6 +363,20 @@
       DT.refresh();
       return;
     }
+    if (t === 'arc') { // like a dimension: both ends (click or drag), then click where the middle of the arc goes
+      if (!dimJob) { dimJob = { stage: 1, a: sw, arc: true }; DT.draft = makeShape('line', sw, sw, false); drag = { mode: 'dimpt', sp: sp }; }
+      else if (dimJob.stage === 1) { dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : sw); DT.overlay.snap = null; }
+      else {
+        const s = DT.draft;
+        s.id = DT.newId();
+        DT.doc.shapes.push(s);
+        DT.setTool('select');
+        DT.sel = new Set([s.id]);
+        DT.commit();
+      }
+      DT.refresh();
+      return;
+    }
     if (t === 'dim') { // first point, second point (click or drag), then click where the line goes
       if (!dimJob) { dimJob = { stage: 1, a: sw }; DT.draft = makeDim(sw, sw); drag = { mode: 'dimpt', sp: sp }; }
       else if (dimJob.stage === 1) { dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : sw); DT.overlay.snap = null; }
@@ -389,6 +412,7 @@
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
+      else if (dimJob.arc) { setBend(s, snapPt(e, wp)); DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y }; }
       else { const g = DT.dimGeom(s); s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny; }
       DT.refresh();
       return;
@@ -477,6 +501,7 @@
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
       wp = e.shiftKey ? snapAngle(other, wp) : snapPt(e, wp, [s.id]);
       if (d.which === 'p1') { s.x1 = wp.x; s.y1 = wp.y; } else { s.x2 = wp.x; s.y2 = wp.y; }
+      if (d.ratio) s.bend = d.ratio * Math.hypot(s.x2 - s.x1, s.y2 - s.y1); // a bent line keeps its form
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
     } else if (d.mode === 'fresize') { // freehand: scale the points away from the opposite side
       wp = snapPt(e, wp, [s.id]);
@@ -539,6 +564,9 @@
       wp = snapPt(e, wp);
       DT.overlay.cut.b = wp;
       DT.overlay.label = { text: DT.fmt(Math.abs(wp.x - d.a.x), false) + ' × ' + DT.fmt(Math.abs(wp.y - d.a.y)), x: sp.x, y: sp.y };
+    } else if (d.mode === 'bend') { // bent line: its middle follows the mouse; close to straight = straight
+      setBend(s, e.altKey ? wp : snapPt(e, wp, [s.id]));
+      DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
       const g = DT.dimGeom(s);
       s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny;

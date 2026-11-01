@@ -36,7 +36,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5 };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -207,7 +207,7 @@
   // Text of a dimension: the measured length, or the user's own text in which "<>" stands for it
   // (like AutoCAD). Without "<>" the own text is fixed.
   DT.dimText = function (s) {
-    const v = DT.fmt(DT.dimGeom(s).len);
+    const v = DT.fmt(DT.dimGeom(s).len, true, s.decimals);
     return s.text ? s.text.split('<>').join(v) : v;
   };
   // Lines of the dimension text and where they go: the line with "<>" (or the last line if there is
@@ -215,7 +215,7 @@
   // below the dimension line. d = distance of a line's middle above the dimension line (negative =
   // below), seen with the text upright; rot = angle of the text (kept readable).
   DT.dimLayout = function (s) {
-    const g = DT.dimGeom(s), f = DT.fontMm(s), lh = f * 1.25, gap = f * 0.2, v = DT.fmt(g.len);
+    const g = DT.dimGeom(s), f = DT.fontMm(s), lh = f * 1.25, gap = f * 0.2, v = DT.fmt(g.len, true, s.decimals);
     let rot = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
     if (rot >= 90) rot -= 180; else if (rot < -90) rot += 180;
     const raw = String(s.text || '<>').split('\n');
@@ -235,6 +235,40 @@
     for (const l of L.lines) { w = Math.max(w, DT.dimLineW(s, l.text)); top = Math.max(top, l.d + L.lh / 2); bot = Math.min(bot, l.d - L.lh / 2); }
     const d = (top + bot) / 2;
     return { x: L.mid.x + up.x * d, y: L.mid.y + up.y * d, rot: L.rot, w: w + L.f * 0.4, h: top - bot };
+  };
+
+  // ---------- bent lines (arcs) ----------
+  // A line with "bend" is a circular arc from p1 to p2. bend = how far the middle of the arc lies
+  // from the middle of the straight line between the ends, along its left normal (like the offset
+  // of a dimension); missing or 0 = straight.
+  DT.arcOf = function (s) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, c = Math.hypot(dx, dy), h = s.bend || 0;
+    if (!c || Math.abs(h) < c * 1e-4) return null;
+    const nx = -dy / c, ny = dx / c, mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
+    const r = (c * c / 4 + h * h) / (2 * Math.abs(h)), k = h - Math.sign(h) * r;
+    const cx = mx + nx * k, cy = my + ny * k, top = { x: mx + nx * h, y: my + ny * h };
+    const a1 = Math.atan2(s.y1 - cy, s.x1 - cx), a2 = Math.atan2(s.y2 - cy, s.x2 - cx), am = Math.atan2(top.y - cy, top.x - cx);
+    const T = Math.PI * 2, mod = function (a) { return ((a % T) + T) % T; };
+    const ccw = mod(am - a1) > mod(a2 - a1); // as canvas "anticlockwise": the way from p1 to p2 through the middle
+    const sweep = ccw ? T - mod(a2 - a1) : mod(a2 - a1);
+    return { cx: cx, cy: cy, r: r, a1: a1, a2: a2, ccw: ccw, sweep: sweep, dir: ccw ? -1 : 1, top: top, len: r * sweep };
+  };
+  // the line as points: its two ends, or an arc in steps of about 3 degrees
+  DT.linePts = function (s) {
+    const A = DT.arcOf(s), p1 = { x: s.x1, y: s.y1 }, p2 = { x: s.x2, y: s.y2 };
+    if (!A) return [p1, p2];
+    const n = Math.max(8, Math.min(256, Math.ceil(A.sweep / 0.05))), out = [p1];
+    for (let i = 1; i < n; i++) { const a = A.a1 + A.dir * (A.sweep * i) / n; out.push({ x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }); }
+    out.push(p2);
+    return out;
+  };
+  DT.lineLen = function (s) { const A = DT.arcOf(s); return A ? A.len : Math.hypot(s.x2 - s.x1, s.y2 - s.y1); };
+  // the middle of the line (of the arc for a bent one)
+  DT.lineMid = function (s) { const A = DT.arcOf(s); return A ? A.top : { x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }; };
+  // bend that puts the middle of line s at world point p (after the ends changed)
+  DT.bendTo = function (s, p) {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, c = Math.hypot(dx, dy);
+    return c ? ((p.x - (s.x1 + s.x2) / 2) * -dy + (p.y - (s.y1 + s.y2) / 2) * dx) / c : 0;
   };
 
   // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).
@@ -263,6 +297,7 @@
       const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
       t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
       if (o.type === 'dim') { const g = DT.dimGeom(o); t.offset = (o.offset || 0) * Math.hypot(g.nx * sx, g.ny * sy); }
+      if (o.bend) { const m = DT.lineMid(o); t.bend = DT.bendTo(t, f(m.x, m.y)); } // the middle of the arc goes along
     } else if (DT.isPointShape(o)) DT.scalePts(t, o, cx, cy, sx, sy);
     else {
       const c = f(o.x, o.y), a = ((o.rot || 0) * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
@@ -379,7 +414,7 @@
   // axis-aligned bounding box in world coordinates
   DT.aabb = function (s) {
     let pts;
-    if (s.type === 'line') pts = [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }];
+    if (s.type === 'line') pts = DT.linePts(s);
     else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
     else if (s.type === 'path') pts = [].concat.apply([], s.rings).map(function (p) { return { x: p[0], y: p[1] }; });
     else if (s.type === 'dim') {
@@ -413,7 +448,11 @@
   // Unfilled shapes without a label can only be clicked on their outline.
   DT.hit = function (s, p, tol) {
     const sw = (s.strokeWidth || 0) / 2;
-    if (s.type === 'line') return distSeg(p, { x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }) <= tol + sw;
+    if (s.type === 'line') {
+      const q = DT.linePts(s);
+      for (let i = 1; i < q.length; i++) if (distSeg(p, q[i - 1], q[i]) <= tol + sw) return true;
+      return false;
+    }
     if (s.type === 'dim') {
       const g = DT.dimGeom(s), lab = DT.dimLabel(s), q = DT.toLocal(lab, p);
       if (Math.abs(q.x) <= lab.w / 2 + tol && Math.abs(q.y) <= lab.h / 2 + tol) return true;
@@ -447,11 +486,18 @@
 
   // ---------- real-world units ----------
   function trim(n, d) { return String(parseFloat(n.toFixed(d))); }
-  // world length -> text in the document unit, e.g. "12.5 m"
-  DT.fmt = function (worldLen, withUnit) {
+  // world length -> text in the document unit, e.g. "12.5 m". decimals (dimensions): fixed number of
+  // places, zeros kept as in CAD ("12.50 m"); missing or null = as many as needed, at most 3 / 2 / 1.
+  DT.fmt = function (worldLen, withUnit, decimals) {
     const u = DT.doc.unit, v = (worldLen * DT.doc.mmPerUnit) / DT.UNITS[u];
-    const t = trim(v, u === 'm' ? 3 : u === 'cm' ? 2 : 1);
+    const t = decimals >= 0 && decimals !== null ? v.toFixed(decimals) : trim(v, u === 'm' ? 3 : u === 'cm' ? 2 : 1);
     return withUnit === false ? t : t + ' ' + u;
+  };
+  // world area -> text in the document unit squared, e.g. "52.36 m²"
+  DT.fmtArea = function (worldArea) {
+    const u = DT.doc.unit, v = (worldArea * DT.doc.mmPerUnit * DT.doc.mmPerUnit) / (DT.UNITS[u] * DT.UNITS[u]);
+    const d = (u === 'm' ? 2 : u === 'cm' ? 1 : 0) + (v < 1 ? 2 : 0);
+    return trim(v, d) + ' ' + u + '²';
   };
   DT.parseNum = function (str) { return parseFloat(String(str).replace(',', '.').trim()); };
   // text typed by the user -> world length. Accepts "12,5" and an optional unit ("3.2 m").

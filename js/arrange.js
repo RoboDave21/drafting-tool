@@ -106,6 +106,7 @@
       const a = m(s.x1, s.y1), b = m(s.x2, s.y2);
       s.x1 = a[0]; s.y1 = a[1]; s.x2 = b[0]; s.y2 = b[1];
       if (s.type === 'dim') s.offset = -(s.offset || 0); // the dimension line stays on the mirrored side
+      if (s.bend) s.bend = -s.bend; // a bent line bulges to the mirrored side
     } else if (DT.isPointShape(s)) DT.mapPts(s, s, function (p) { return m(p[0], p[1]); });
     else {
       const c = m(s.x, s.y);
@@ -188,6 +189,23 @@
     const C = ClipperLib;
     return run(C.ClipType.ctUnion, toClip(DT.outlineRings(s)), null, s.type === 'path' ? C.PolyFillType.pftEvenOdd : C.PolyFillType.pftNonZero);
   }
+  // Area of a closed shape in world units squared (holes of combined shapes taken off). Kept per
+  // shape until it changes: the status bar asks on every redraw, also while dragging.
+  const areas = new WeakMap();
+  DT.shapeArea = function (s) {
+    if (s.type === 'box') { // exact for the box forms (rounded corners as in boxPath)
+      const w = s.w, h = s.h, r = Math.min(w, h) * 0.2;
+      return s.kind === 'ellipse' ? (Math.PI * w * h) / 4 : s.kind === 'round' ? w * h - (4 - Math.PI) * r * r :
+        s.kind === 'triangle' || s.kind === 'diamond' ? (w * h) / 2 : w * h;
+    }
+    const key = JSON.stringify(s), c = areas.get(s);
+    if (c && c.key === key) return c.a;
+    let a = 0;
+    for (const p of areaOf(s)) a += ClipperLib.Clipper.Area(p);
+    a = Math.abs(a) / (S * S);
+    areas.set(s, { key: key, a: a });
+    return a;
+  };
   // Splits an area into its separate islands, each an outer ring with its holes.
   function islands(paths) {
     const C = ClipperLib, c = new C.Clipper(), tree = new C.PolyTree(), out = [];

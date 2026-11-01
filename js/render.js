@@ -71,6 +71,8 @@
   function drawLine(c, s, minW) {
     const dx = s.x2 - s.x1, dy = s.y2 - s.y1, len = Math.hypot(dx, dy);
     if (!len) return;
+    const A = DT.arcOf(s);
+    if (A) return drawArc(c, s, A, minW);
     const w = setStroke(c, s, minW);
     const ux = dx / len, uy = dy / len;
     const head = Math.min(len * 0.5, w * 4 + 1.5), half = head * 0.36;
@@ -89,6 +91,27 @@
     };
     if (s.arrowEnd) tip(s.x2, s.y2, 1);
     if (s.arrowStart) tip(s.x1, s.y1, -1);
+  }
+
+  // A bent line: the arc, shortened under the arrowheads, which point along the curve. Always drawn
+  // with growing angles (pdfvector.js knows no "anticlockwise").
+  function drawArc(c, s, A, minW) {
+    const w = setStroke(c, s, minW);
+    const head = Math.min(A.len * 0.5, w * 4 + 1.5), da = (head * 0.9) / A.r, hd = head / A.r;
+    let b1 = A.a1, b2 = A.a1 + A.dir * A.sweep;
+    if (s.arrowStart) b1 += A.dir * da;
+    if (s.arrowEnd) b2 -= A.dir * da;
+    c.beginPath();
+    if (A.dir > 0) c.arc(A.cx, A.cy, A.r, b1, b2); else c.arc(A.cx, A.cy, A.r, b2, b1);
+    c.stroke();
+    c.fillStyle = s.stroke;
+    const at = function (a) { return { x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }; };
+    const tip = function (p, back) { // pointing from the point one head length back on the arc to the tip
+      const dx = p.x - back.x, dy = p.y - back.y, l = Math.hypot(dx, dy) || 1;
+      arrowHead(c, p.x, p.y, dx / l, dy / l, head);
+    };
+    if (s.arrowEnd) tip({ x: s.x2, y: s.y2 }, at(A.a1 + A.dir * (A.sweep - hd)));
+    if (s.arrowStart) tip({ x: s.x1, y: s.y1 }, at(A.a1 + A.dir * hd));
   }
 
   // filled arrowhead with its tip at (px, py), pointing in direction (ux, uy)
@@ -261,6 +284,9 @@
       if (s.type === 'dim') { // middle of the dimension line: drag it sideways
         const g = DT.dimGeom(s), m = DT.toScreen({ x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 });
         out.push({ id: 'off', x: m.x, y: m.y });
+      } else if (DT.arcOf(s)) { // middle of a bent line: drag it to bend more or less
+        const m = DT.toScreen(DT.lineMid(s));
+        out.push({ id: 'bend', x: m.x, y: m.y });
       }
       return out;
     }
@@ -300,9 +326,11 @@
   function drawLock(c, s) {
     c.save();
     if (s.type === 'line' || s.type === 'dim') {
-      const a = DT.toScreen({ x: s.x1, y: s.y1 }), b = DT.toScreen({ x: s.x2, y: s.y2 });
+      const q = (s.type === 'line' ? DT.linePts(s) : [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }]).map(DT.toScreen);
       c.setLineDash([4, 3]);
-      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+      c.beginPath();
+      q.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.stroke();
     }
     const bb = DT.aabb(s), p = DT.toScreen({ x: bb.x + bb.w, y: bb.y }), x = p.x + 4, y = p.y - 18;
     c.setLineDash([]);

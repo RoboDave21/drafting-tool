@@ -32,9 +32,10 @@
     const P = function (p, k) { pts.push({ x: p.x, y: p.y, k: k }); };
     const ring = function (poly) { for (let i = 0; i < poly.length; i++) segs.push([poly[i], poly[(i + 1) % poly.length]]); };
     if (s.type === 'line') {
-      const a = { x: s.x1, y: s.y1 }, b = { x: s.x2, y: s.y2 };
-      P(a, 'end'); P(b, 'end'); P({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, 'mid');
-      segs.push([a, b]);
+      const q = DT.linePts(s), A = DT.arcOf(s);
+      P(q[0], 'end'); P(q[q.length - 1], 'end'); P(DT.lineMid(s), 'mid');
+      if (A) P({ x: A.cx, y: A.cy }, 'center'); // centre of a bent line
+      for (let i = 1; i < q.length; i++) segs.push([q[i - 1], q[i]]);
     } else if (s.type === 'dim') {
       P({ x: s.x1, y: s.y1 }, 'end'); P({ x: s.x2, y: s.y2 }, 'end');
     } else if (s.type === 'free') {
