@@ -70,6 +70,7 @@
     <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture. The cut-away parts are kept and can be pulled back later. Also: double-click the picture."></button>
     <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
     <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
+    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture: original, grey, black and white, inverted (for screenshots with a black background)"></button>
     <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture">
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
@@ -118,8 +119,30 @@
     <input type="range" id="planOpacity" min="0.1" max="1" step="0.05" value="1" title="Also used in exports">
     <div class="popScale"><span>faint</span><span>full</span></div>
   </div>
+  <div class="colorPanel" id="bgColors">
+    <div class="popHead"><span>Colours</span></div>
+    <div class="btns colorBtns"></div>
+    <div class="bwRow">
+      <div class="popHead"><span>Black and white: what turns black</span></div>
+      <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
+      <div class="popScale"><span>less black</span><span>more black</span></div>
+    </div>
+  </div>
   <div class="menu">
     <button id="btnBgRemove"><div><b>Remove background</b><span>Your drawing stays</span></div></button>
+  </div>
+</div>
+
+<!-- Colours of the selected pictures -->
+<div id="picColorPop" class="pop">
+  <div class="colorPanel" id="picColors">
+    <div class="popHead"><span>Colours</span></div>
+    <div class="btns colorBtns"></div>
+    <div class="bwRow">
+      <div class="popHead"><span>Black and white: what turns black</span></div>
+      <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
+      <div class="popScale"><span>less black</span><span>more black</span></div>
+    </div>
   </div>
 </div>
 

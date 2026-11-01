@@ -182,6 +182,7 @@
     }
     if (job.cancelled) return;
     if (detailJob === job) detailJob = null;
+    DT.recolorCanvas(c, job.bg.colors, DT.bwLevelOf(job.bg));
     job.task = null; job.canvas = c; job.used = performance.now(); // render.js updates used when shown
     DT.bgDetails.push(job);
     // over the budget: forget the picture that was not shown for the longest time
@@ -208,12 +209,45 @@
     });
   }
   // (Re)creates DT.bgCanvas from doc.background
+  let bgImage = null; // a picture background as loaded, before its colours were changed
   async function loadBackground() {
-    DT.bgCanvas = null; resetDetails();
+    DT.bgCanvas = null; resetDetails(); bgImage = null;
     const bg = DT.doc.background;
-    if (bg) DT.bgCanvas = bg.kind === 'pdf' ? await renderPdf(bg, 300, BASE_PIXELS, true) : await loadImage(bg.data);
+    if (bg) DT.bgCanvas = await baseCanvas(bg);
     DT.onViewChange();
     DT.refresh();
+  }
+  // the whole background in its chosen colours (Original, Grey, Black and white, Invert)
+  async function baseCanvas(bg) {
+    if (bg.kind === 'pdf') return DT.recolorCanvas(await renderPdf(bg, 300, BASE_PIXELS, true), bg.colors, DT.bwLevelOf(bg));
+    if (!bgImage) bgImage = await loadImage(bg.data);
+    if (!bg.colors) return bgImage;
+    const c = document.createElement('canvas');
+    c.width = bgImage.naturalWidth; c.height = bgImage.naturalHeight;
+    c.getContext('2d').drawImage(bgImage, 0, 0);
+    return DT.recolorCanvas(c, bg.colors, DT.bwLevelOf(bg));
+  }
+  // New colours for the background: drawn again, the old picture stays on screen until the new one is ready.
+  let colorRun = 0;
+  async function setBgColors(colors, level) {
+    const bg = DT.doc.background;
+    if (!bg) return;
+    if (colors != null) bg.colors = colors;
+    if (level != null) bg.bwLevel = level;
+    DT.dirty = true;
+    DT.refresh();
+    const run = ++colorRun;
+    DT.toast('Changing the colours of the background…', 60000);
+    await new Promise(function (r) { setTimeout(r, 30); }); // let the message appear
+    try {
+      const c = await baseCanvas(bg);
+      if (run !== colorRun || DT.doc.background !== bg) return; // changed again in the meantime
+      resetDetails();
+      DT.bgCanvas = c;
+      DT.onViewChange();
+      DT.refresh();
+      DT.toast('Done.', 1200);
+    } catch (e) { fail(e); }
   }
 
   async function setBackground(file) {
@@ -277,14 +311,16 @@
         const page = await getPdfPage(bg);
         await page.render({ canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -x * ppm, offsetY: -y * ppm }) }).promise;
       } else {
-        const img = DT.bgCanvas, k = img.naturalWidth / bg.w; // pixels per world unit
+        const img = bgImage, k = img.naturalWidth / bg.w; // pixels per world unit
         const sx = Math.floor(x * k), sy = Math.floor(y * k);
         c.width = Math.max(1, Math.min(img.naturalWidth, Math.ceil((x + w) * k)) - sx);
         c.height = Math.max(1, Math.min(img.naturalHeight, Math.ceil((y + h) * k)) - sy);
         cx.drawImage(img, sx, sy, c.width, c.height, 0, 0, c.width, c.height);
         x = sx / k; y = sy / k; w = c.width / k; h = c.height / k;
       }
-      DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: x + w / 2, y: y + h / 2, w: w, h: h }, c);
+      // the piece keeps the plan's own colours; the plan's colour setting goes with it, so it looks the same
+      const look = bg.colors ? { colors: bg.colors, bwLevel: DT.bwLevelOf(bg) } : null;
+      DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: x + w / 2, y: y + h / 2, w: w, h: h }, c, look);
       DT.toast('The piece is now a picture at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
     } catch (e) { fail(e); }
   }
@@ -455,7 +491,7 @@
     if (bg) {
       let img = DT.bgCanvas;
       if (bg.kind === 'pdf') { // render the plan again, as sharp as the export needs
-        try { img = await renderPdf(bg, p.pxPerUnit * 25.4, 80e6); } catch (e) { console.warn(e); }
+        try { img = DT.recolorCanvas(await renderPdf(bg, p.pxPerUnit * 25.4, 80e6), bg.colors, DT.bwLevelOf(bg)); } catch (e) { console.warn(e); }
       }
       if (img) { cx.globalAlpha = DT.bgOpacity(); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); cx.globalAlpha = 1; }
     }
@@ -551,7 +587,7 @@
 
   DT.io = {
     newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground, removeBackground: removeBackground,
-    importBackground: function () { $('fileImport').click(); },
+    importBackground: function () { $('fileImport').click(); }, setBgColors: setBgColors,
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
 

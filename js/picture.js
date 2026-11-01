@@ -50,28 +50,62 @@
     return e;
   }
   DT.clearImageCache = function () { cache.clear(); };
-  // what to draw for picture s (null while it is still loading)
+  // What to draw for picture s (null while it is still loading): the image itself, or a copy with
+  // other colours and/or see-through white. The last few copies of each image are kept, so
+  // pictures sharing an image and moving the black-and-white slider stay quick.
   DT.imageSource = function (s) {
     const e = entry(s.img);
     if (!e.ready) return null;
-    if (!s.whiteKey) return e.img;
-    if (!e.white) e.white = whiteToAlpha(e.img);
-    return e.white;
+    const key = (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (s.whiteKey ? ':white' : '');
+    if (!key) return e.img;
+    const vs = e.variants || (e.variants = new Map());
+    let v = vs.get(key);
+    if (v) vs.delete(key); // most recently used goes last
+    else v = processImage(e.img, s.colors, DT.bwLevelOf(s), s.whiteKey);
+    vs.set(key, v);
+    if (vs.size > 4) vs.delete(vs.keys().next().value);
+    return v;
   };
   // resolves when all pictures of the drawing are loaded (before an export)
   DT.imagesReady = function () {
     return Promise.all(DT.doc.shapes.filter(function (s) { return s.type === 'image'; }).map(function (s) { return entry(s.img).promise; }));
   };
 
+  // ---------- colours (pictures and the background) ----------
+  // colors: '' or missing = original, 'grey', 'bw' = pure black and white (bwLevel 0..1: pixels darker
+  // than this become black; higher = more black), 'invert' = light and dark swapped with the hues kept
+  // (a black AutoCAD background turns white, yellow lines stay yellow).
+  DT.BW_LEVEL = 0.5;
+  DT.bwLevelOf = function (o) { return o && o.bwLevel != null ? o.bwLevel : DT.BW_LEVEL; };
+  function recolor(p, colors, level) {
+    const t = level * 255;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i], g = p[i + 1], b = p[i + 2];
+      if (colors === 'invert') { // L -> 1 - L in HSL: max + min becomes 510 - (max + min), hue and saturation stay
+        const d = 255 - Math.max(r, g, b) - Math.min(r, g, b);
+        p[i] = r + d; p[i + 1] = g + d; p[i + 2] = b + d;
+      } else {
+        const y = 0.299 * r + 0.587 * g + 0.114 * b;
+        p[i] = p[i + 1] = p[i + 2] = colors === 'bw' ? (y < t ? 0 : 255) : y;
+      }
+    }
+  }
+  // changes the colours of a canvas in place, in strips so a huge plan needs little extra memory
+  DT.recolorCanvas = function (c, colors, level) {
+    if (!colors) return c;
+    const cx = c.getContext('2d', { willReadFrequently: true }), rows = Math.max(1, Math.floor(4e6 / c.width));
+    for (let y = 0; y < c.height; y += rows) {
+      const h = Math.min(rows, c.height - y), d = cx.getImageData(0, y, c.width, h);
+      recolor(d.data, colors, level);
+      cx.putImageData(d, 0, y);
+    }
+    return c;
+  };
+
   // "Transparent white": near-white pixels become see-through, light edges partly. The white is
   // taken out of the colour of those edges, so lines stay crisp on the plan underneath.
   const LO = 12, HI = 60; // how far the darkest colour channel is from white (0..255)
-  function whiteToAlpha(img) {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
-    const cx = c.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(img, 0, 0);
-    const d = cx.getImageData(0, 0, c.width, c.height), p = d.data;
+  function whiteToAlpha(p) {
     for (let i = 0; i < p.length; i += 4) {
       const dist = 255 - Math.min(p[i], p[i + 1], p[i + 2]);
       if (dist >= HI) continue;
@@ -79,17 +113,28 @@
       if (a > 0) for (let k = 0; k < 3; k++) p[i + k] = Math.max(0, 255 - (255 - p[i + k]) / a);
       p[i + 3] = Math.round(p[i + 3] * a);
     }
+  }
+  // a copy of the image with other colours (first) and see-through white (then)
+  function processImage(img, colors, level, white) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const d = cx.getImageData(0, 0, c.width, c.height);
+    if (colors) recolor(d.data, colors, level);
+    if (white) whiteToAlpha(d.data);
     cx.putImageData(d, 0, 0);
     return c;
   }
 
   // ---------- adding pictures ----------
   // frame: centre and size in world units. img: the image or canvas if it is already loaded.
-  DT.addPicture = function (data, pw, ph, frame, img) {
+  // extra: more settings of the new picture (a piece cut out of the plan takes the plan's colours).
+  DT.addPicture = function (data, pw, ph, frame, img, extra) {
     const id = DT.addImage(data, pw, ph);
     entry(id, img);
-    const s = { id: DT.newId(), type: 'image', img: id, x: frame.x, y: frame.y, w: frame.w, h: frame.h, rot: 0,
-      crop: FULL.slice(), opacity: 1, whiteKey: false, lockAspect: true };
+    const s = Object.assign({ id: DT.newId(), type: 'image', img: id, x: frame.x, y: frame.y, w: frame.w, h: frame.h, rot: 0,
+      crop: FULL.slice(), opacity: 1, whiteKey: false, lockAspect: true }, extra);
     DT.doc.shapes.push(s);
     DT.setTool('select');
     DT.sel = new Set([s.id]);

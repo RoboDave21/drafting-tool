@@ -60,6 +60,7 @@
     toBack: '<path d="M2.5 2.5h8V6H6v4.5H2.5z" fill="currentColor" fill-opacity=".45"/><path d="M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8"/>',
     mirrorH: '<path d="M10 2v16" stroke-dasharray="2 1.8"/><path d="M7.5 5v10H2z" fill="currentColor" fill-opacity=".45"/><path d="M12.5 5v10H18z"/>',
     mirrorV: '<path d="M2 10h16" stroke-dasharray="2 1.8"/><path d="M5 7.5h10V2z" fill="currentColor" fill-opacity=".45"/><path d="M5 12.5h10V18z"/>',
+    colors: '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>',
     pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
@@ -397,6 +398,29 @@
   $('picOpacity').oninput = function () { apply({ opacity: parseFloat(this.value) }, false); };
   $('picOpacity').onchange = function () { apply({ opacity: parseFloat(this.value) }); this.blur(); };
 
+  // ---------- colours: of the selected pictures, and of the background (Background menu) ----------
+  const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
+    ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; the slider below sets what turns black'],
+    ['invert', 'Invert', 'Light and dark swapped, colours kept: a black AutoCAD background turns white. Then use "White see-through".']];
+  function colorPanel(panel, pick, level, levelDone) {
+    for (const c of COLORS) addBtn(panel.querySelector('.colorBtns'), c[1], c[2], c[0], function () { pick(c[0]); });
+    const r = panel.querySelector('.bwLevel');
+    r.oninput = function () { level(parseFloat(r.value)); };
+    r.onchange = function () { levelDone(parseFloat(r.value)); r.blur(); };
+  }
+  function showColorPanel(panel, o) { // o: a picture or the background
+    mark(panel.querySelector('.colorBtns'), (o && o.colors) || '');
+    panel.querySelector('.bwRow').classList.toggle('off', !(o && o.colors === 'bw'));
+    setVal(panel.querySelector('.bwLevel'), DT.bwLevelOf(o));
+  }
+  $('btnPicColors').innerHTML = svg(ICON.colors, 16) + 'Colours';
+  popup($('btnPicColors'), $('picColorPop'));
+  colorPanel($('picColors'), function (c) { apply({ colors: c }); },
+    function (v) { apply({ bwLevel: v }, false); }, function (v) { apply({ bwLevel: v }); });
+  // the background is drawn again for its colours; the slider takes effect when it is let go
+  colorPanel($('bgColors'), function (c) { DT.io.setBgColors(c, null); },
+    function () {}, function (v) { DT.io.setBgColors(null, v); });
+
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
   // ---------- top bar ----------
@@ -534,14 +558,16 @@
 
     const pics = sel.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
-    for (const id of ['btnCrop', 'btnCropReset', 'btnWhite', 'picOpacity']) $(id).disabled = !pics.length;
+    for (const id of ['btnCrop', 'btnCropReset', 'btnWhite', 'btnPicColors', 'picOpacity']) $(id).disabled = !pics.length;
     if (pics.length) {
       $('btnCrop').disabled = !(one && tp === 'image') || locked;
       $('btnCrop').classList.toggle('active', DT.tool === 'crop');
       $('btnCropReset').disabled = !(one && tp === 'image' && DT.isCropped(one));
       $('btnWhite').classList.toggle('active', pics.every(function (x) { return x.whiteKey; }));
       setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
-    }
+      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors; }));
+      showColorPanel($('picColors'), pics[0]);
+    } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
     cutBtn.disabled = !DT.doc.background;
     $('geoUnit').textContent = DT.doc.unit;
@@ -583,8 +609,9 @@
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
     const bgOp = DT.doc.background ? DT.bgOpacity() : 1;
-    $('btnBg').classList.toggle('active', bgOp < 1);
+    $('btnBg').classList.toggle('active', bgOp < 1 || !!(DT.doc.background && DT.doc.background.colors));
     $('bgPop').classList.toggle('noBg', !DT.doc.background);
+    showColorPanel($('bgColors'), DT.doc.background);
     setVal($('planOpacity'), bgOp);
     $('planVal').textContent = Math.round(bgOp * 100) + '%';
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));

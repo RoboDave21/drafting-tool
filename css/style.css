@@ -137,7 +137,14 @@ button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-c
 #bgPop .menu { width: 230px; }
 #bgFade { padding: 8px 8px 6px; margin: 4px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
 #bgFade #planOpacity { width: 100%; }
-#bgPop.noBg #bgFade, #bgPop.noBg #btnBgRemove { display: none; }
+#bgPop.noBg #bgFade, #bgPop.noBg #btnBgRemove, #bgPop.noBg #bgColors { display: none; }
+/* colours of pictures and of the background: four choices, the black-and-white slider below */
+#bgColors { padding: 2px 8px 8px; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+.colorBtns button { font-size: 12px; padding: 2px 7px; }
+.bwRow { margin-top: 8px; }
+.bwRow.off { opacity: .4; pointer-events: none; }
+.bwLevel { width: 100%; margin: 2px 0 0; }
+#picColors .popScale, #bgColors .popScale { width: auto; }
 #dlgScale .onlyPic, #dlgScale.pic .noPic { display: none; }
 #dlgScale.pic .onlyPic { display: inline; }
 #dlgScale.pic p.onlyPic { display: block; max-width: 330px; }
