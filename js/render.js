@@ -37,7 +37,8 @@
       c.arcTo(x, y, x + w, y, r);
       c.closePath();
     } else if (s.kind === 'triangle') {
-      c.moveTo(0, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath();
+      const t = s.flipY ? -h / 2 : h / 2; // flipY: pointing down
+      c.moveTo(0, -t); c.lineTo(x + w, t); c.lineTo(x, t); c.closePath();
     } else if (s.kind === 'diamond') {
       c.moveTo(0, y); c.lineTo(x + w, 0); c.lineTo(0, y + h); c.lineTo(x, 0); c.closePath();
     } else {
@@ -190,16 +191,18 @@
     if (!im) { c.fillStyle = 'rgba(156,163,175,.35)'; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); return; } // still loading
     const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
     c.imageSmoothingQuality = 'high';
+    if (s.flip) c.scale(-1, 1); // mirrored
     c.drawImage(im, cr[0] * W, cr[1] * H, (cr[2] - cr[0]) * W, (cr[3] - cr[1]) * H, -s.w / 2, -s.h / 2, s.w, s.h);
   }
   // While cropping, the whole image shows faintly, so cut-away parts can be pulled back.
   function drawCropBack(c, s) {
     const im = DT.imageSource(s);
     if (!im) return;
-    const f = DT.fullFrame(s);
+    const f = DT.fullFrame(s, true);
     c.save();
     c.translate(s.x, s.y);
     c.rotate(((s.rot || 0) * Math.PI) / 180);
+    if (s.flip) c.scale(-1, 1);
     c.globalAlpha = 0.3 * (s.opacity == null ? 1 : s.opacity);
     c.drawImage(im, f.x, f.y, f.w, f.h);
     c.restore();

@@ -58,6 +58,8 @@
     forward: '<path d="M7 13H3V3h10v4"/><rect x="7" y="7" width="10" height="10" fill="currentColor" fill-opacity=".45"/>',
     backward: '<path d="M3 3h10v4H7v6H3z" fill="currentColor" fill-opacity=".45"/><rect x="7" y="7" width="10" height="10"/>',
     toBack: '<path d="M2.5 2.5h8V6H6v4.5H2.5z" fill="currentColor" fill-opacity=".45"/><path d="M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8"/>',
+    mirrorH: '<path d="M10 2v16" stroke-dasharray="2 1.8"/><path d="M7.5 5v10H2z" fill="currentColor" fill-opacity=".45"/><path d="M12.5 5v10H18z"/>',
+    mirrorV: '<path d="M2 10h16" stroke-dasharray="2 1.8"/><path d="M5 7.5h10V2z" fill="currentColor" fill-opacity=".45"/><path d="M5 12.5h10V18z"/>',
     pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
@@ -203,7 +205,8 @@
 
   // ---------- arrange: group, align, combine ----------
   [['btnToFront', 'toFront', function () { DT.order(true); }], ['btnForward', 'forward', function () { DT.orderStep(true); }],
-    ['btnBackward', 'backward', function () { DT.orderStep(false); }], ['btnToBack', 'toBack', function () { DT.order(false); }]].forEach(function (b) {
+    ['btnBackward', 'backward', function () { DT.orderStep(false); }], ['btnToBack', 'toBack', function () { DT.order(false); }],
+    ['btnMirrorH', 'mirrorH', function () { DT.mirror(true); }], ['btnMirrorV', 'mirrorV', function () { DT.mirror(false); }]].forEach(function (b) {
     $(b[0]).innerHTML = svg(ICON[b[1]], 16);
     $(b[0]).onclick = b[2];
   });
@@ -575,6 +578,7 @@
     $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 3; });
     $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2 || locked; });
     for (const id of ['btnToFront', 'btnForward', 'btnBackward', 'btnToBack', 'btnPin']) $(id).disabled = !sel.length;
+    $('btnMirrorH').disabled = $('btnMirrorV').disabled = !sel.length || locked;
     $('btnPin').classList.toggle('active', sel.length > 0 && sel.every(function (x) { return x.locked; }));
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
@@ -637,7 +641,8 @@
       else used = false;
     } else if (k === ' ') {
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
-    } else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
+    } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
+    else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize" and ends cropping with the selection kept

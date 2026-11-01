@@ -123,17 +123,20 @@
 
   // ---------- cropping ----------
   // The whole image (also the cropped-away part) in the shape's own coordinates: left, top, size.
-  // crop = [left, top, right, bottom] as fractions of the whole image.
-  DT.fullFrame = function (s) {
+  // crop = [left, top, right, bottom] as fractions of the whole image. A mirrored picture (flip)
+  // shows the image mirrored in its own x: imageSpace = true gives the frame before mirroring, in
+  // which x runs along the image's own left-right (local x times -1 when flipped).
+  DT.fullFrame = function (s, imageSpace) {
     const c = s.crop || FULL, fw = s.w / (c[2] - c[0]), fh = s.h / (c[3] - c[1]);
-    return { x: -s.w / 2 - c[0] * fw, y: -s.h / 2 - c[1] * fh, w: fw, h: fh };
+    const x = -s.w / 2 - c[0] * fw;
+    return { x: s.flip && !imageSpace ? -x - fw : x, y: -s.h / 2 - c[1] * fh, w: fw, h: fh };
   };
   // Crops picture t to c; o is t at the start of the change. The image itself does not move.
   DT.setCrop = function (t, o, c) {
-    const f = DT.fullFrame(o);
+    const f = DT.fullFrame(o, true), mx = f.x + ((c[0] + c[2]) / 2) * f.w;
     t.crop = c.slice();
     t.w = (c[2] - c[0]) * f.w; t.h = (c[3] - c[1]) * f.h;
-    const m = DT.toWorld(o, { x: f.x + ((c[0] + c[2]) / 2) * f.w, y: f.y + ((c[1] + c[3]) / 2) * f.h });
+    const m = DT.toWorld(o, { x: o.flip ? -mx : mx, y: f.y + ((c[1] + c[3]) / 2) * f.h });
     t.x = m.x; t.y = m.y;
   };
   DT.isCropped = function (s) { const c = s.crop || FULL; return c[0] > 0 || c[1] > 0 || c[2] < 1 || c[3] < 1; };

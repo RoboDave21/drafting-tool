@@ -94,6 +94,44 @@
     DT.commit();
   };
 
+  // ---------- mirror ----------
+  // Mirrors the selection left-right (horiz) or top-bottom around the middle of all of it. As in
+  // AutoCAD (MIRRTEXT 0), text only moves to its mirrored place and stays readable; a label inside a
+  // shape moves to the mirrored side of it. Pictures are really mirrored (flip), triangles pointing
+  // up turn to pointing down (flipY), freehand lines and combined shapes are mirrored point by point.
+  const turn = function (a) { return Math.round(((((a % 360) + 540) % 360) - 180) * 10) / 10; };
+  const SWAP = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+  function mirrorShape(s, m, horiz) {
+    if (s.type === 'line' || s.type === 'dim') {
+      const a = m(s.x1, s.y1), b = m(s.x2, s.y2);
+      s.x1 = a[0]; s.y1 = a[1]; s.x2 = b[0]; s.y2 = b[1];
+      if (s.type === 'dim') s.offset = -(s.offset || 0); // the dimension line stays on the mirrored side
+    } else if (DT.isPointShape(s)) DT.mapPts(s, s, function (p) { return m(p[0], p[1]); });
+    else {
+      const c = m(s.x, s.y);
+      s.x = c[0]; s.y = c[1];
+      s.rot = turn(-(s.rot || 0));
+      if (s.type === 'image') {
+        s.flip = !s.flip;
+        if (!horiz) s.rot = turn(s.rot + 180); // top-bottom = left-right turned by 180°
+      } else if (s.type === 'box') {
+        if (!horiz && s.kind === 'triangle') s.flipY = !s.flipY;
+        if (horiz && SWAP[s.align]) s.align = SWAP[s.align];
+        if (!horiz && SWAP[s.valign]) s.valign = SWAP[s.valign];
+      }
+    }
+  }
+  DT.mirror = function (horiz) {
+    const sel = DT.selected();
+    if (!sel.length) return;
+    if (sel.some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
+    if (DT.tool === 'crop') DT.setTool('select');
+    const b = DT.boundsOf(sel), cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const m = horiz ? function (x, y) { return [2 * cx - x, y]; } : function (x, y) { return [x, 2 * cy - y]; };
+    for (const s of sel) mirrorShape(s, m, horiz);
+    DT.commit();
+  };
+
   // ---------- combining shapes ----------
   // Outline of a closed shape as rings of [x, y] points in world units. Curves become many
   // short straight pieces, at most 0.005 mm (on paper) away from the true curve.

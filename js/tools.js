@@ -520,16 +520,18 @@
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'crop') { // picture: the frame edge follows the mouse, the image stays put
       wp = snapPt(e, wp, [s.id]);
-      const o = d.o, f = DT.fullFrame(o), q = DT.toLocal(o, wp), c = o.crop.slice(), im = DT.doc.images[o.img];
+      const o = d.o, f = DT.fullFrame(o, true), q = DT.toLocal(o, wp), c = o.crop.slice(), im = DT.doc.images[o.img];
       const mx = im ? 2 / im.w : 0.001, my = im ? 2 / im.h : 0.001; // at least 2 pixels stay
+      const hx = o.flip ? -d.hx : d.hx; // a mirrored picture: the left handle moves the image's right edge
+      if (o.flip) q.x = -q.x;
       const fx = Math.max(0, Math.min(1, (q.x - f.x) / f.w)), fy = Math.max(0, Math.min(1, (q.y - f.y) / f.h));
-      if (d.hx < 0) c[0] = Math.min(fx, c[2] - mx); else if (d.hx > 0) c[2] = Math.max(fx, c[0] + mx);
+      if (hx < 0) c[0] = Math.min(fx, c[2] - mx); else if (hx > 0) c[2] = Math.max(fx, c[0] + mx);
       if (d.hy < 0) c[1] = Math.min(fy, c[3] - my); else if (d.hy > 0) c[3] = Math.max(fy, c[1] + my);
       DT.setCrop(s, o, c);
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
     } else if (d.mode === 'cropmove') { // picture: move the crop frame over the image
       const o = d.o, f = DT.fullFrame(o), c = o.crop, v = DT.rot(wp.x - d.a.x, wp.y - d.a.y, -(o.rot || 0));
-      const dx = Math.max(-c[0], Math.min(1 - c[2], v.x / f.w)), dy = Math.max(-c[1], Math.min(1 - c[3], v.y / f.h));
+      const dx = Math.max(-c[0], Math.min(1 - c[2], (o.flip ? -v.x : v.x) / f.w)), dy = Math.max(-c[1], Math.min(1 - c[3], v.y / f.h));
       DT.setCrop(s, o, [c[0] + dx, c[1] + dy, c[2] + dx, c[3] + dy]);
     } else if (d.mode === 'bgcut') { // frame over the background plan
       wp = snapPt(e, wp);

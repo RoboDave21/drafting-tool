@@ -344,7 +344,10 @@
       }
       return pts;
     }
-    if (s.type === 'box' && s.kind === 'triangle') return [{ x: 0, y: -h }, { x: w, y: h }, { x: -w, y: h }];
+    if (s.type === 'box' && s.kind === 'triangle') { // flipY: mirrored top-bottom, pointing down
+      const t = s.flipY ? -h : h;
+      return [{ x: 0, y: -t }, { x: w, y: t }, { x: -w, y: t }];
+    }
     if (s.type === 'box' && s.kind === 'diamond') return [{ x: 0, y: -h }, { x: w, y: 0 }, { x: 0, y: h }, { x: -w, y: 0 }];
     return [{ x: -w, y: -h }, { x: w, y: -h }, { x: w, y: h }, { x: -w, y: h }];
   };
