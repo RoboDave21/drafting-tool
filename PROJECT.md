@@ -226,6 +226,16 @@ not say which of these he tried.
 ### Planned next (agreed with the user, in this order)
 Snapping, grid, grouping, alignment and distribution are done (round 5). Pictures and Real size
 are done (round 6, plan A step 1). Next:
+0. Under discussion with the user (2026-11-01), before the library: open files from Windows. He wants
+   double-click on a `.dtool` to open the tool, and Greenshot's menu to send a screenshot straight to
+   the tool (Greenshot is installed with its External command plugin). A `file://` page cannot receive
+   a file path from Windows or read files by itself. Proposed: a small helper program in the folder,
+   built on his PC with the C# compiler that ships with Windows (no download, no admin), that copies
+   the handed-over file into a hand-over script next to `index.html` (a classic `<script>` loads on
+   `file://`) and opens the tool in the browser; a setup script registers `.dtool` for his user only
+   (HKCU, with an undo script). Alternative mentioned: install as a browser app from a web address
+   (GitHub Pages; private repo needs a paid plan). Waiting for his decision. Install steps and the
+   clipboard/drag-and-drop ways that already work are in README "Install and start".
 1. Plan A step 2: template library. First agree with the user in plain language how the panel
    looks and works (ask whether he wants categories). Baseline: select anything → "Add to library"
    → name → stored in real mm (paper units x `mmPerUnit`) with a thumbnail; a panel lists templates

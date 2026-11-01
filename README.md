@@ -3,11 +3,29 @@
 A drawing tool for rough, scaled layout sketches (for example biogas plants) on top of a PDF plan.
 It runs in the browser. Nothing is installed and nothing is sent to the internet.
 
-## Start
+## Install and start
 
-Double-click `index.html`. It opens in Edge or Chrome (use one of these two; Firefox works but has no proper "Save" dialog).
+Nothing has to be installed. The tool is a folder of files that your browser opens.
 
-To share the tool with colleagues, copy the whole `drafting-tool` folder, for example to OneDrive.
+**Get it onto a PC**
+1. Open the project page on GitHub (you have to be signed in; the project is private), click the green `Code` button and then `Download ZIP`.
+2. Right-click the downloaded ZIP file, choose `Extract all…`, and pick a fixed place, for example `C:\Users\<your name>\Programs\drafting-tool`. Do not start the tool from inside the ZIP file.
+3. Double-click `index.html` in that folder. It opens in Edge or Chrome (use one of these two; Firefox works but has no proper "Save" dialog).
+4. Handy: right-click `index.html` → `Send to` → `Desktop (create shortcut)`. Then the tool starts from the desktop.
+
+On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\Programs\drafting-tool` is always the newest version; there is nothing to download.
+
+**Keep your drawings outside the tool folder**, for example in `Documents\Drawings`. Then updating the tool never touches them.
+
+**Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected.
+
+**Share with colleagues:** copy the whole tool folder, for example to OneDrive.
+
+**Opening files**
+- `Open` opens a saved drawing (`.dtool`), `Import PDF / image` loads a plan as the background.
+- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens, a PDF or image becomes the background plan (it replaces the current plan).
+- Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V.
+- Double-clicking a `.dtool` file in Windows does not open the tool yet, and Greenshot cannot send a screenshot straight to it yet. Choosing Edge or Chrome as the "Open with" program does not help: the browser then only shows the file's text.
 
 ## How to use it
 
