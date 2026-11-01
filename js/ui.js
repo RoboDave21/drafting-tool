@@ -185,9 +185,12 @@
 
   // text menu under the "A" button: bold, alignment (text blocks and labels), text colour
   const textPop = $('textPop');
-  addBtn($('textFmtBtns'), 'B', 'Bold', 'bold', function () {
-    const s = DT.selected().find(function (x) { return x.text != null; });
-    apply({ bold: !(s ? s.bold : DT.style.bold) });
+  [['bold', 'B', 'Bold'], ['italic', '<i>I</i>', 'Italic'], ['underline', '<u>U</u>', 'Underline']].forEach(function (f) {
+    addBtn($('textFmtBtns'), f[1], f[2], f[0], function () {
+      const s = DT.selected().find(function (x) { return x.text != null; }), p = {};
+      p[f[0]] = !(s ? s[f[0]] : DT.style[f[0]]);
+      apply(p);
+    }).classList.add('fmt');
   });
   [['left', 'alignL', 'Align text left'], ['center', 'alignC', 'Centre text'], ['right', 'alignR', 'Align text right']].forEach(function (a) {
     addBtn($('textFmtBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ align: a[0] }); });
@@ -487,9 +490,9 @@
       if (pair[1] === 'textColor') $('textColorA').style.borderBottomColor = c;
     }
     const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim'; });
-    $('textFmtBtns').firstChild.classList.toggle('active', !!(txt ? txt.bold : DT.style.bold));
-    $('textFmtBtns').querySelectorAll('button').forEach(function (b, i) {
-      if (i) b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
+    $('textFmtBtns').querySelectorAll('button').forEach(function (b) {
+      if (b.classList.contains('fmt')) b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]));
+      else b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
     });
     // top / middle / bottom only for labels inside shapes
     const vOff = txt ? txt.type !== 'box' : false;

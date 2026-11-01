@@ -109,8 +109,10 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 .pop.open { display: block; }
 .pop .sw { flex-wrap: wrap; width: 158px; gap: 4px; }
 #textFmtBtns { margin-bottom: 4px; }
-#textVBtns { margin: 0 0 8px 37px; }
-#textFmtBtns button:first-child { margin-right: 8px; font-weight: 700; font-size: 14px; }
+#textVBtns { margin: 0 0 8px 98px; }
+#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; }
+#textFmtBtns button:first-child { font-weight: 700; }
+#textFmtBtns button:nth-child(3) { margin-right: 8px; }
 #btnTextColor { padding: 0 7px; }
 #textColorA { display: block; font-weight: 700; line-height: 15px; border-bottom: 4px solid #111827; }
 #textHIn { border-radius: 4px 0 0 4px; }

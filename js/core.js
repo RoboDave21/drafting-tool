@@ -36,7 +36,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, align: '', valign: '', smooth: 5 };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -107,7 +107,15 @@
   DT.fontMm = function (s) { return (s.textH || 3.5) / DT.CAP; };
   DT.textLines = function (s) { return String(s.text || '').split('\n'); };
   // canvas font at 100px (text is drawn at 100px and scaled, see render.js)
-  DT.fontCss = function (s) { return (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
+  DT.fontCss = function (s) { return (s.italic ? 'italic ' : '') + (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
+  // where the alphabetic baseline lies below the middle of a text line, in font sizes (canvas 'middle')
+  DT.TEXT_MID = (function () {
+    mctx.font = '100px ' + DT.FONT;
+    mctx.textBaseline = 'middle';
+    const m = mctx.measureText('H');
+    mctx.textBaseline = 'alphabetic';
+    return m.alphabeticBaseline != null ? -m.alphabeticBaseline / 100 : 0.33;
+  })();
   // left, center or right; text blocks are left-aligned and labels centred unless set otherwise
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
   // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
@@ -187,7 +195,7 @@
     const g = DT.dimGeom(s), f = DT.fontMm(s);
     let ang = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
     if (ang >= 90) ang -= 180; else if (ang < -90) ang += 180;
-    const t = DT.textExtent({ text: DT.dimText(s), textH: s.textH, bold: s.bold }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
+    const t = DT.textExtent({ text: DT.dimText(s), textH: s.textH, bold: s.bold, italic: s.italic }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
     return { x: (g.a.x + g.b.x) / 2 + up.x * d, y: (g.a.y + g.b.y) / 2 + up.y * d, rot: ang, w: t.w + f * 0.4, h: t.h };
   };
 

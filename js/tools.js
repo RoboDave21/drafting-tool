@@ -50,10 +50,10 @@
   // For dimensions "fill" is the background behind the text; for freehand lines it only shows
   // when the line is closed.
   const ACCEPTS = {
-    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align', 'valign'],
-    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align'],
+    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'],
+    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
-    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold'],
+    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'],
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
     image: ['opacity', 'whiteKey']
@@ -81,14 +81,14 @@
     if (shift) w = h = Math.max(w, h);
     return { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
-      fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, align: st.align, valign: st.valign, text: '' };
+      fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' };
   }
 
   function makeDim(a, b) {
     const st = DT.style;
     return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
-      fill: 'none', fillOpacity: 1, textH: st.textH, textColor: st.textColor, bold: st.bold };
+      fill: 'none', fillOpacity: 1, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {
@@ -121,7 +121,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'align', 'valign', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -136,6 +136,8 @@
     ta.style.top = p.y + 'px';
     ta.style.fontSize = Math.max(11, DT.fontMm(s) * DT.view.zoom) + 'px';
     ta.style.fontWeight = s.bold ? 'bold' : '';
+    ta.style.fontStyle = s.italic ? 'italic' : '';
+    ta.style.textDecoration = s.underline ? 'underline' : '';
     ta.style.textAlign = s.type === 'dim' ? 'center' : DT.alignOf(s);
     ta.rows = lines.length;
     ta.cols = Math.max(6, Math.max.apply(null, lines.map(function (l) { return l.length; })) + 2);
@@ -595,7 +597,7 @@
     } else if (d.mode === 'text') {
       const st = DT.style;
       const s = { id: DT.newId(), type: 'text', x: d.a.x, y: d.a.y, rot: 0, text: '',
-        textColor: st.textColor, textH: st.textH, bold: st.bold, align: st.align, // a new text block starts without border and background
+        textColor: st.textColor, textH: st.textH, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, // a new text block starts without border and background
         stroke: 'none', strokeWidth: st.strokeWidth, dash: st.dash, fill: 'none', fillOpacity: 1 };
       DT.doc.shapes.push(s);
       DT.setTool('select');

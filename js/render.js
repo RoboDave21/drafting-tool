@@ -57,7 +57,12 @@
     c.textAlign = align;
     const x = align === 'center' ? 0 : (align === 'left' ? -half : half) / k;
     for (let i = 0; i < lines.length; i++) {
-      c.fillText(lines[i], x, ((dy || 0) - z.h / 2 + (i + 0.5) * f * 1.25) / k);
+      const y = ((dy || 0) - z.h / 2 + (i + 0.5) * f * 1.25) / k;
+      c.fillText(lines[i], x, y);
+      if (s.underline && lines[i]) { // like Arial's own underline: 0.1 below the baseline, 0.07 thick
+        const w = c.measureText(lines[i]).width;
+        c.fillRect(align === 'center' ? x - w / 2 : align === 'left' ? x : x - w, y + DT.TEXT_MID * 100 + 10, w, 7);
+      }
     }
     c.restore();
   }
@@ -125,7 +130,7 @@
       c.fillRect(-lab.w / 2, -lab.h / 2, lab.w, lab.h);
       c.globalAlpha = 1;
     }
-    drawTextBlock(c, { text: DT.dimText(s), textH: s.textH, bold: s.bold, textColor: DT.textColorOf(s), align: 'center' }, 0);
+    drawTextBlock(c, { text: DT.dimText(s), textH: s.textH, bold: s.bold, italic: s.italic, underline: s.underline, textColor: DT.textColorOf(s), align: 'center' }, 0);
   }
 
   // Freehand line: a smooth curve through the midpoints between the recorded points.

@@ -13,14 +13,7 @@
 (function () {
   const DT = window.DT;
 
-  // where the alphabetic baseline lies below the middle of the text, in font sizes (canvas 'middle')
-  const MID = (function () {
-    const c = document.createElement('canvas').getContext('2d');
-    c.font = '100px ' + DT.FONT;
-    c.textBaseline = 'middle';
-    const m = c.measureText('H');
-    return m.alphabeticBaseline != null ? -m.alphabeticBaseline / 100 : 0.33;
-  })();
+  const MID = DT.TEXT_MID; // where the baseline lies below the middle of the text, in font sizes
 
   // characters the PDF's built-in fonts have (Windows Western European)
   const PDF_CHARS = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
@@ -189,15 +182,20 @@
     ctx.clip = function () { out('q'); out(path.join('\n')); out('W n'); path = []; };
     ctx.endClip = function () { out('Q'); alpha = -1; };
 
-    ctx.measureText = function (t) { return { width: doc.getStringUnitWidth(String(t)) * (parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10) }; };
+    // Helvetica in the weight and slant of the canvas font (italic = Helvetica-Oblique)
+    function setFont() {
+      const b = /\bbold\b/.test(ctx.font), i = /\bitalic\b/.test(ctx.font);
+      doc.setFont('helvetica', b && i ? 'bolditalic' : b ? 'bold' : i ? 'italic' : 'normal');
+    }
+    ctx.measureText = function (t) { setFont(); return { width: doc.getStringUnitWidth(String(t)) * (parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10) }; };
     ctx.fillText = function (text, x, y) {
       text = String(text);
       if (!text) return;
-      const bold = /\bbold\b/.test(ctx.font), px = parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10;
+      const px = parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10;
       const s = scaleOf(), size = px * s; // font size on the page in mm
       if (!(size > 0)) return;
       if (!PDF_CHARS.test(text)) return textPicture(text, x, y, px, s);
-      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      setFont();
       doc.setFontSize((size * 72) / 25.4);
       const c = parseColor(ctx.fillStyle);
       setAlpha(ctx.globalAlpha * c[3]);
