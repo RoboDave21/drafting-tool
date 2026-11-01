@@ -35,7 +35,39 @@
     return out;
   };
   DT.hasPlans = function () { return DT.doc.shapes.some(DT.isPlan); };
-  function lookKey(s) { return s.src + '|' + (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : ''); }
+  DT.isPdfPlan = function (s) { const rec = s && s.type === 'plan' && DT.doc.plans[s.src]; return !!rec && rec.kind === 'pdf'; };
+  // a picture is kept per look: file, colours and (PDF) the thinnest line in the plan's own units
+  function lookKey(s) {
+    return s.src + '|' + (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (DT.isPdfPlan(s) ? '|' + lineSrc(s).toFixed(5) : '');
+  }
+
+  // ---------- plan lines ----------
+  // PDF plans from CAD often draw every line as a "hairline" (width 0), which the PDF reader makes
+  // one pixel wide at any sharpness: a sharp picture for a deep zoom then has much thinner lines on
+  // paper than the whole-page picture, and they turn faint when it is shown smaller. Every line of a
+  // PDF plan thinner than lineW (mm on the drawing's paper; "Plan lines" in the Colours menu) is drawn
+  // that wide, so lines look the same at every zoom, in cut-outs and in exports.
+  DT.PLAN_LINE = 0.13;
+  DT.PLAN_LINES = [0.05, 0.07, 0.1, 0.13, 0.18, 0.25, 0.35, 0.5]; // the steps of the slider
+  DT.planLineOf = function (s) { return s && s.lineW > 0 ? s.lineW : DT.PLAN_LINE; };
+  // in the plan's own units (page mm), in steps of 1/20 octave, so small size changes share pictures
+  function lineSrc(s) {
+    const w = DT.planLineOf(s) / scaleOf(DT.planMatrix(s));
+    return Math.pow(2, Math.round(Math.log2(w) * 20) / 20);
+  }
+  // pdf.js strokes on the canvas context: lines thinner than min pixels are drawn min pixels wide
+  function thicken(cx, min) {
+    for (const f of ['stroke', 'strokeText']) {
+      const orig = cx[f];
+      cx[f] = function () {
+        const m = cx.getTransform(), k = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), w = cx.lineWidth;
+        if (w * k >= min) return orig.apply(cx, arguments);
+        cx.lineWidth = min / k;
+        orig.apply(cx, arguments);
+        cx.lineWidth = w;
+      };
+    }
+  }
 
   // Plans always lie below everything else; among themselves they keep their order.
   DT.plansFirst = function () {
@@ -87,7 +119,13 @@
     let p = pages.get(id);
     if (!p) {
       p = pdfjs.getDocument({ data: b64ToBytes(rec.data) }).promise.then(async function (pdf) {
-        return { pdf: pdf, page: await pdf.getPage(rec.page || 1) };
+        const page = await pdf.getPage(rec.page || 1);
+        // A page with a large picture in it (over 10 MB decoded) is normally forgotten by pdf.js
+        // 5 s after each drawing; the next sharp picture then reads the whole page and decodes that
+        // picture again, which froze the screen for about 3 s (pdf.js reads on the main thread here).
+        // Keep it read, like any other page, until the file is closed (DT.prunePlans).
+        Object.defineProperty(page, '_maybeCleanupAfterRender', { get: function () { return false; }, set: function () {} });
+        return { pdf: pdf, page: page };
       });
       pages.set(id, p);
     }
@@ -108,29 +146,41 @@
     return p;
   }
 
-  // pdf.js draws on the main thread in pieces of about 15 ms, one per screen frame, which makes
-  // moving the view jerky. While the user moves or zooms (DT.moving, render.js), the next piece
-  // waits until the view has been still for DT.STILL_MS. The old picture stays on screen meanwhile.
+  // pdf.js draws on the main thread in pieces of about 15 ms, which makes moving the view jerky.
+  // While the user moves or zooms (DT.moving, render.js), drawing (also its first piece) waits
+  // until the view has been still for DT.STILL_MS; the old picture stays on screen meanwhile.
+  // When still, at most one piece per screen frame: back to back, the pieces gave the graphics card
+  // more lines to draw than it could keep up with, and the next movement then waited 0.3-0.9 s for
+  // it (measured with a 211,000-line A0 on an Intel UHD 630). A sharp picture takes about twice as
+  // long, the screen never stops.
+  function untilStill() {
+    return new Promise(function (res) {
+      (function check() { const w = DT.lastMove + DT.STILL_MS - performance.now(); if (w <= 0) res(); else setTimeout(check, w + 5); })();
+    });
+  }
   function holdWhileMoving(task) {
     task.onContinue = function (cont) {
       const wait = DT.lastMove + DT.STILL_MS - performance.now();
-      if (wait <= 0) cont(); else setTimeout(function () { task.onContinue(cont); }, wait);
+      if (wait > 0) setTimeout(function () { task.onContinue(cont); }, wait);
+      else requestAnimationFrame(function () { cont(); });
     };
     return task;
   }
-  // Draws region r (source units) of a PDF plan at ppm pixels per source unit into a new canvas.
-  // job: may be cancelled (job.cancelled, job.task.cancel()).
-  async function renderRegion(id, rec, r, ppm, hold, job) {
+  // Draws region r (source units) of a PDF plan at ppm pixels per source unit into a new canvas,
+  // no line thinner than lw source units. job: may be cancelled (job.cancelled, job.task.cancel()).
+  async function renderRegion(id, rec, r, ppm, lw, hold, job) {
     const page = await getPage(id, rec);
+    if (hold) await untilStill(); // also the first piece: it can hold a large picture of the PDF
     if (job && job.cancelled) throw new Error('cancelled');
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.ceil(r.w * ppm)); c.height = Math.max(1, Math.ceil(r.h * ppm));
     const cx = c.getContext('2d');
     cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+    thicken(cx, lw * ppm);
     const task = page.render({ canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -r.x * ppm, offsetY: -r.y * ppm }) });
     if (hold) holdWhileMoving(task);
     if (job) job.task = task;
-    await task.promise;
+    try { await task.promise; } catch (e) { free(c); throw e; }
     if (job) job.task = null;
     return c;
   }
@@ -168,10 +218,19 @@
   const bases = new Map(); // look key -> { key, src, canvas (null while drawn), x, y, w, h, ppm, used, levels }
   DT.planDetails = [];
   let detailTimer = 0, detailJob = null;
+  DT.planBusy = function () { return !!detailJob || drawing > 0 || performance.now() - DT.lastMove < 500; }; // for tests: pictures still being drawn
   DT.onViewChange = function () {
     clearTimeout(detailTimer);
     detailTimer = setTimeout(ensureDetail, 120);
   };
+  // Gives the memory of a picture that is no longer used (and its halved copies, render.js) back at
+  // once. Otherwise it stays taken until the browser cleans up (the graphics card held about 700 MB
+  // after some zooming on a large A0).
+  function free(p) {
+    if (!p) return;
+    for (const c of p.levels || [p.canvas || p]) if (c instanceof HTMLCanvasElement) c.width = c.height = 0;
+    if (p.levels) p.levels = null;
+  }
   function pixels(p) { let n = 0; for (const l of p.levels || (p.canvas ? [p.canvas] : [])) n += (l.naturalWidth || l.width) * (l.naturalHeight || l.height); return n; }
   // the looks of the PDF plans in the drawing
   function looksInUse() {
@@ -180,21 +239,21 @@
     return out;
   }
 
-  // Whole-page picture of plan s, started when missing. While the picture in a new look (colours)
-  // is drawn, an older one of the same plan is shown. null while nothing is ready.
+  // Whole-page picture of plan s, started when missing. While the picture in a new look (colours,
+  // line width) is drawn, an older one of the same plan is shown; while the plan is being resized by
+  // hand (every size is another line width), the new one is only started once the mouse rests.
+  // null while nothing is ready.
   let drawing = 0;
   DT.planBase = function (s) {
     const key = lookKey(s);
-    let b = bases.get(key);
-    if (!b) b = loadBase(s, key);
-    if (b.canvas) return b;
-    let other = null;
-    for (const o of bases.values()) if (o.src === s.src && o.canvas && (!other || o.used > other.used)) other = o;
-    return other;
+    let b = bases.get(key), other = null;
+    if (!b || !b.canvas) for (const o of bases.values()) if (o.src === s.src && o.canvas && (!other || o.used > other.used)) other = o;
+    if (!b && !(other && DT.moving())) b = loadBase(s, key);
+    return b && b.canvas ? b : other;
   };
   function loadBase(s, key) {
     const rec = DT.doc.plans[s.src], b = { key: key, src: s.src, canvas: null, x: 0, y: 0, w: rec.w, h: rec.h, ppm: 0, used: performance.now() };
-    const colors = s.colors, level = DT.bwLevelOf(s), look = { src: s.src, colors: colors, bwLevel: level };
+    const colors = s.colors, level = DT.bwLevelOf(s), look = { src: s.src, colors: colors, bwLevel: level }, lw = rec.kind === 'pdf' ? lineSrc(s) : 0;
     bases.set(key, b);
     if (++drawing === 1) DT.toast('Drawing the plan…', 60000);
     (async function () {
@@ -202,7 +261,7 @@
       if (rec.kind === 'pdf') {
         const n = Math.max(1, Array.from(looksInUse()).length);
         const ppm = Math.min(300 / 25.4, Math.sqrt(Math.min(BASE_PIXELS, BASES_PIXELS / n) / (rec.w * rec.h)));
-        c = DT.recolorCanvas(await renderRegion(s.src, rec, { x: 0, y: 0, w: rec.w, h: rec.h }, ppm, true), colors, level);
+        c = DT.recolorCanvas(await renderRegion(s.src, rec, { x: 0, y: 0, w: rec.w, h: rec.h }, ppm, lw, true), colors, level);
       } else c = await pictureIn(look, rec);
       b.canvas = c;
       b.ppm = (c.naturalWidth || c.width) / rec.w;
@@ -210,7 +269,7 @@
       trimBases();
     })().catch(function (e) {
       console.warn(e);
-      if (bases.get(key) === b) bases.delete(key);
+      if (bases.get(key) === b) { bases.delete(key); free(b); }
       DT.toast('A plan could not be drawn: ' + (e && e.message ? e.message : e), 7000);
     }).then(function () {
       if (--drawing === 0 && document.getElementById('toast').textContent === 'Drawing the plan…') DT.toast('Done.', 800);
@@ -227,7 +286,7 @@
     for (const b of bases.values()) total += pixels(b);
     const old = Array.from(bases.values()).filter(function (b) { return b.canvas && !keep.has(b.key); });
     old.sort(function (p, q) { return p.used - q.used; });
-    while (total > BASES_PIXELS && old.length) { const b = old.shift(); total -= pixels(b); bases.delete(b.key); }
+    while (total > BASES_PIXELS && old.length) { const b = old.shift(); total -= pixels(b); bases.delete(b.key); free(b); }
   }
   // the budget for sharp pictures shrinks when the whole pages of several plans need much memory
   function detailBudget() {
@@ -255,7 +314,7 @@
     if (!v) return null;
     // vw, vh: the size of the screen in source units (margins are measured in it, also when only a strip of the plan shows)
     const all = visiblePart(m, { x: -1e9, y: -1e9, w: 2e9, h: 2e9 }, W, H);
-    return { key: base.key, src: s.src, rec: rec, colors: s.colors, level: DT.bwLevelOf(s), ppm: ppm, sppm: base.ppm * Math.pow(STEP, step),
+    return { key: base.key, src: s.src, rec: rec, colors: s.colors, level: DT.bwLevelOf(s), lw: lineSrc(s), ppm: ppm, sppm: base.ppm * Math.pow(STEP, step),
       x0: v.x0, y0: v.y0, x1: v.x1, y1: v.y1, vw: all.x1 - all.x0, vh: all.y1 - all.y0, b: r, area: (v.x1 - v.x0) * (v.y1 - v.y0) * ppm * ppm };
   }
   // How well does picture or running job d serve the need n? Returns -1 if it does not cover the
@@ -290,7 +349,7 @@
     for (const m of DETAIL_MARGINS) {
       const x = Math.max(b.x, n.x0 - vw * m), y = Math.max(b.y, n.y0 - vh * m);
       const w = Math.min(b.x + b.w, n.x1 + vw * m) - x, h = Math.min(b.y + b.h, n.y1 + vh * m) - y;
-      job = { key: n.key, src: n.src, rec: n.rec, colors: n.colors, level: n.level, x: x, y: y, w: w, h: h, ppm: n.sppm, margin: m };
+      job = { key: n.key, src: n.src, rec: n.rec, colors: n.colors, level: n.level, lw: n.lw, x: x, y: y, w: w, h: h, ppm: n.sppm, margin: m };
       if (w * h * n.sppm * n.sppm <= DETAIL_PIXELS) break;
     }
     // only on huge screens: off the steps, but never less sharp than the screen needs
@@ -301,12 +360,15 @@
   async function runDetail(job) {
     let c;
     try {
-      c = await renderRegion(job.src, job.rec, job, job.ppm, true, job);
+      c = await renderRegion(job.src, job.rec, job, job.ppm, job.lw, true, job);
     } catch (e) { // cancelled because the view moved far away, or the plan is gone
       if (detailJob === job) detailJob = null;
       return;
     }
-    if (job.cancelled) return;
+    // Shown only once the view is still, so a new picture never lands in the middle of a movement
+    // (the first time it is drawn costs the graphics card a moment).
+    await untilStill();
+    if (job.cancelled) { free(c); return; }
     if (detailJob === job) detailJob = null;
     job.w = c.width / job.ppm; job.h = c.height / job.ppm;
     DT.recolorCanvas(c, job.colors, job.level);
@@ -321,6 +383,7 @@
       for (const d of DT.planDetails) if (d !== job && (!old || d.used < old.used)) old = d;
       total -= pixels(old);
       DT.planDetails.splice(DT.planDetails.indexOf(old), 1);
+      free(old);
     }
     DT.planDetails.sort(function (p, q) { return p.ppm - q.ppm; }); // sharpest is painted last
     DT.requestRender();
@@ -338,8 +401,8 @@
       pages.delete(id);
     }
     for (const id of Array.from(images.keys())) if (!keep.has(id)) images.delete(id);
-    for (const b of Array.from(bases.values())) if (!keep.has(b.src)) bases.delete(b.key);
-    DT.planDetails = DT.planDetails.filter(function (d) { return keep.has(d.src); });
+    for (const b of Array.from(bases.values())) if (!keep.has(b.src)) { bases.delete(b.key); free(b); }
+    DT.planDetails = DT.planDetails.filter(function (d) { if (!keep.has(d.src)) free(d); return keep.has(d.src); });
     if (detailJob && !keep.has(detailJob.src)) { detailJob.cancelled = true; if (detailJob.task) detailJob.task.cancel(); detailJob = null; }
   };
 
@@ -362,8 +425,9 @@
       const reg = { x: v.x0, y: v.y0, w: v.x1 - v.x0, h: v.y1 - v.y0 };
       const ppm = Math.min(scaleOf(m) * 1.02, Math.sqrt(maxPixels / (reg.w * reg.h)));
       try {
-        const img = DT.recolorCanvas(await renderRegion(s.src, rec, reg, ppm, false), s.colors, DT.bwLevelOf(s));
+        const img = DT.recolorCanvas(await renderRegion(s.src, rec, reg, ppm, lineSrc(s), false), s.colors, DT.bwLevelOf(s));
         c.drawImage(img, reg.x, reg.y, img.width / ppm, img.height / ppm);
+        free(img);
       } catch (e) { console.warn(e); }
     } else {
       c.drawImage(await pictureIn(s, rec), 0, 0, rec.w, rec.h);
@@ -403,7 +467,7 @@
       let x = x0, y = y0, w = x1 - x0, h = y1 - y0, c;
       if (rec.kind === 'pdf') {
         const ppm = Math.min(Math.max(CUT_DPI / 25.4, DT.view.zoom * (window.devicePixelRatio || 1) * 2) * k, Math.sqrt(CUT_PIXELS / (w * h)));
-        c = await renderRegion(s.src, rec, { x: x, y: y, w: w, h: h }, ppm, false);
+        c = await renderRegion(s.src, rec, { x: x, y: y, w: w, h: h }, ppm, lineSrc(s), false);
         w = c.width / ppm; h = c.height / ppm;
       } else {
         const img = await getImage(s.src, rec), q = img.naturalWidth / rec.w; // pixels per source unit

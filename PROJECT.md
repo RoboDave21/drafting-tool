@@ -22,7 +22,7 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-01).** Thirteen rounds of work are done (see History).
+**State at the end of the last session (2026-11-01).** Fifteen rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
@@ -39,11 +39,14 @@ moving around a large PDF smooth (see History). Round 13 (same day) did six smal
 text size in mm, italic and underline, and the order buttons from back to front. Round 14 (A, B, C
 in one chat): dimensions remember their own text background (A), any number of plans instead of one
 background (B: `Import`, locked plans below everything, scale asked per plan), and tabs inside the
-tool (C), with a double-clicked file joining an open window (see History). Step 2 (template library) is next; another chat waits to build it.
+tool (C), with a double-clicked file joining an open window (see History). Round 15 (same day, his
+PDF with 211,000 hairlines): plan lines with a real thickness on paper (`Plan lines` in the Colours
+menu), `Resize` became a menu with `Plan scale…`, and the remaining jerks when zooming a large PDF
+were found and removed (see History). Step 2 (template library) is next; another chat waits to build it.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask how round 13 works for him (section 5), whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how rounds 13 to 15 work for him (section 5), whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -102,6 +105,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
 | Plan fade | The transparency slider of the Picture / plan group (10 to 100 %), saved per plan (`opacity`), used in PNG and PDF exports too (user's choice). Undoable since round 14. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
 | Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, plans are drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). Since round 14 per plan: pictures are kept per look (file + colours), so copies of a plan share them; with several plans in view the one filling most of the screen gets its sharp picture first, the others follow one by one. |
+| Plan lines (round 15, agreed 2026-11-01) | CAD PDFs often draw every line with width 0 ("hairline": one device pixel at any zoom), so a sharp picture drawn for a deep zoom had much thinner lines on paper than the whole-page picture; lines looked patchy (pixel-aligned crisp, others pale) and faded when such a picture was shown smaller. Every stroke of a PDF plan thinner than `lineW` (mm on the drawing's paper, default `DT.PLAN_LINE` 0.13, slider steps `DT.PLAN_LINES` 0.05-0.5) is drawn that wide: screen pictures of every sharpness, whole page, scissors, PNG and PDF export. Thicker lines unchanged; no floor of 1 pixel (the whole page at ~6 px/mm draws 0.13 mm as 0.8 px, the same darkness as the sharp pictures). In paper mm of the drawing (not of the PDF page), so a resized plan keeps its line thickness on paper and plans at different scales match. The slider is in the existing Colours menu of the Picture / plan group (user: no new controls on the bars), applies on release, undoable. Picture plans: no effect. |
+| Plan scale (round 15, user: no new field on the bars) | `Resize` is a menu button: "With two points…" (old behaviour, any selection, not for locked objects) and "Plan scale…" (one PDF plan, also locked; greyed otherwise: pictures have no scale). The dialog is the import scale question (`dlgPlanScale`, class `again`): shows "now at 1:N" = `mmPerUnit × planScaleOf(planMatrix)`, typed 1:N resizes the plan around its centre by N / now, one undo step, never changes the drawing scale; "Two points on the plan" also there. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
@@ -146,10 +151,11 @@ A single click with a shape tool places a shape of a default size. Shift: square
   top-bottom, Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
-- `Resize` button in the Size group (any selection): resize to a known length
+- `Resize` menu in the Size group: "With two points…" (any selection: resize to a known length) and
+  "Plan scale…" (one PDF plan, also locked: type its scale 1:N)
 - `Picture / plan` group, active while a picture or plan is selected: Crop, Reset crop, White
-  see-through (pictures only), Colours menu (Original, Grey, Black and white + slider, Invert),
-  transparency slider (fades a plan towards white)
+  see-through (pictures only), Colours menu (Original, Grey, Black and white + slider, Invert; for
+  PDF plans also the Plan lines slider), transparency slider (fades a plan towards white)
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
@@ -206,7 +212,10 @@ A single click with a shape tool places a shape of a default size. Shift: square
   plan; a PDF dropped on the tool too. Any number of plans; locked when imported; always below
   everything else; move, turn, resize, crop, mirror, fade, colours, copy/paste (the file is stored
   once), delete with undo, like pictures.
-- After importing: "Scale of this plan" (typed 1:N, two points on the plan, or later)
+- After importing: "Scale of this plan" (typed 1:N, two points on the plan, or later); later again
+  through Resize > Plan scale…
+- Plan lines: every line of a PDF plan at least `lineW` mm on paper (default 0.13), the same at every
+  zoom and in exports
 - Drawing scale typed as 1:N or calibrated by clicking two points and typing the real distance; it
   scales everything together
 - Sharp plans at any zoom without waiting while panning, also with several plans in view (section 9)
@@ -243,6 +252,10 @@ Enter/Esc end cropping; Esc cancels Resize.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 15 (plan lines, Plan scale, smoother zooming): is 0.13 mm a good default for his plans (or
+  thinner/thicker)? Is the longer wait for a sharp picture (a few seconds on a dense A0) acceptable now
+  that the screen no longer stops? Does it feel smooth on his PC (the measurements ran on the
+  development PC with a 32 Hz screen)? Does "Plan scale…" in the Resize menu fit his workflow?
 - Round 14 B (several plans): confirm the three choices the AI made (picture files through `Import`
   become plans, a dragged PDF becomes a plan, plans locked when imported) and try it with two or
   three of his real A0 plans: is moving still smooth?
@@ -352,7 +365,15 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
   works without backup (only a console warning). Two tabs on the same drawing make two backups.
 - After a big zoom change a detailed plan looks soft until the user holds still and it is redrawn
-  (on purpose: drawing pauses while moving).
+  (on purpose: drawing pauses while moving). Since round 15 pdf.js draws at most one piece per screen
+  frame, so a sharp picture of a 211,000-line A0 takes about 4.5-6 s on the development PC (32 Hz
+  screen; about 2.6 s before, but with stops of up to 0.9 s); a 60 Hz screen should be about twice
+  as fast.
+- With a 211,000-line A0 a single frame of 0.1-0.6 s still happens about once in 40 s of heavy
+  zooming (GPU work around a newly finished sharp picture, measured round 15); the 2-3.5 s freezes
+  are gone. Next idea if it bothers him: smaller sharp pictures (`DETAIL_PIXELS`).
+- Plan lines thicker than the PDF's own: very dense details can run together at the thick end of the
+  slider; a plan's lines in exports are as thick as on screen, not as in the original PDF.
 - An A0 plan can make the browser tab use up to about 1.5 GB of memory (whole-page picture, kept
   sharp pictures up to the 1 GB budget, halved copies). Each further different plan adds its own
   whole-page picture (40 MP, 160 MB, plus halved copies); the budget for sharp pictures shrinks to
@@ -538,6 +559,34 @@ copies moved; without an open window the file opens alone. Not tested: the real 
 the helper with his own Edge profile (same Edge calls, so no difference expected), Edge's sleeping
 tabs (a frozen window does not answer, then the file opens in its own window as before).
 
+**Round 15, 2026-11-01: plan lines, plan scale, smoother zooming.** The user sent a customer A0
+(about 211,000 lines, every line width 0 = "hairline") and found the lines patchy, sharp pictures
+faint after zooming back out, exports looking the same way, and zooming still a bit jerky. Agreed:
+1. Plan lines with a thickness in mm on paper: every line of a PDF plan thinner than the per-plan
+   `Plan lines` value (Colours menu, default 0.13 mm, 0.05-0.5) is drawn that thick in all pictures,
+   cut-outs and exports. 2. `Resize` became a menu: "With two points…" and "Plan scale…" (one PDF
+   plan, also locked: shows its current 1:N, type the real one; no new field on the bars, his wish).
+   3. Measure and fix the jerks. Measured in a separate Edge app window with his PDF (development PC,
+   Intel UHD 630, 32 Hz screen, so 31 ms is the best frame), before → after: after zooming in and
+   holding still the screen froze for 1.9-3.4 s (pdf.js forgot the page 5 s after each drawing
+   because of a large embedded picture, and read and decoded it again on the main thread) → no
+   freeze; with two copies side by side, a stall of 0.3-0.9 s when a new sharp picture was finished
+   (the GPU could not keep up with pdf.js drawing back to back) → pdf.js draws one piece per frame,
+   new pictures appear only when the view is still, unused pictures give their memory back at once.
+   Tried and dropped: drawing the whole page under sharp pictures, drawing on the processor
+   (`willReadFrequently`): no change. Final runs (40 s each: zoom in 80x, still, pan, zoom out, zoom
+   in 12x, pan, zoom out; one plan and two copies): every frame at the screen's rate except at most
+   one frame of 0.1-0.6 s per run, no main-thread block over 70 ms. Time until the sharp picture: 3.4-5.2 s before
+   (including the freeze), about 2.6 s after the first fix, 4.5-6 s with the pacing (the price for no
+   stalls; a 60 Hz screen should halve it). Checked: before/after screenshots at the whole plan, 4x,
+   8x, 22x and 32x zoom (patchy and pale before, even after), PNG export, vector PDF rendered back and
+   a scissors cut of the same area at 600 DPI (equal line widths), slider (look, undo keeps the old
+   look), Plan scale 1:100 → 1:400 (size, centre, still locked, undo/redo), menu states for PDF plans,
+   picture plans, other shapes and mixed selections, copy/paste of a plan, save and reopen, an old
+   drawing with a background (gets the default), the browser pane and `file://` in the Edge app
+   window. Not tested: his work PC, other PDFs (transparency groups and patterns of pdf.js would not
+   get thicker lines), a real file dialog.
+
 ---
 
 ## 7. Files
@@ -648,7 +697,9 @@ image: { id, type:"image", img,     // img = key in doc.images
         lockAspect }                // true by default
 plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
         x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, lockAspect,   // like a picture
-        locked }                    // true when imported (and after converting an old background)
+        locked,                     // true when imported (and after converting an old background)
+        lineW }                     // optional, PDF plans: thinnest line in mm on the drawing's paper
+                                    // (missing = DT.PLAN_LINE, 0.13; round 15)
 ```
 The plan's own "source units" (paper mm of the PDF page, 0,0 at its top left) map to world units by
 `DT.planMatrix(s)` (a `DOMMatrix`: centre, turn, mirror, then the whole page as `DT.fullFrame`);
@@ -733,13 +784,14 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `recolorCanvas(c, colors,
   level)` (in place, in strips; also used for plans). Private: `recolor`, `whiteToAlpha`,
   `processImage`, `pasteImageFile`, the copy/cut/paste listeners.
-- **plan.js:** `isPlan`, `isPic` (picture or plan: same geometry), `hasPlans`, `addPlanSource`, `usedPlans`,
+- **plan.js:** `isPlan`, `isPic` (picture or plan: same geometry), `isPdfPlan`, `PLAN_LINE`, `PLAN_LINES`,
+  `planLineOf`, `planBusy` (for tests: pictures still being drawn), `hasPlans`, `addPlanSource`, `usedPlans`,
   `plansFirst`, `planMatrix`, `planClip`, `planVisiblePart`, `planScaleOf`, `b64ToBytes`, `planBase(s)`
   (whole-page picture, started when missing), `planDetails`, `onViewChange`, `prunePlans(docs)`,
   `drawPlanExport(c, s, W, H, transparent, maxPixels)`, `planUnder(rect)`, `cutPlan(rect)`,
-  `readPlanFile(file)` (record or null), `addPlan(rec, centre)`. Private: `getPage`, `getImage`,
-  `holdWhileMoving`, `renderRegion`, `loadBase`, `trimBases`, `detailBudget`, `need`, `slack`,
-  `ensureDetail`, `runDetail`.
+  `readPlanFile(file)` (record or null), `addPlan(rec, centre)`. Private: `lookKey`, `lineSrc`, `thicken`,
+  `getPage`, `getImage`, `untilStill`, `holdWhileMoving`, `renderRegion(id, rec, r, ppm, lw, hold, job)`,
+  `free`, `loadBase`, `trimBases`, `detailBudget`, `need`, `slack`, `ensureDetail`, `runDetail`.
 - **tabs.js:** `DT.tabs.add()` (new tab), `close(t)` (promise: false if cancelled), `switchTo(t)`, `fresh()`
   (a new tab unless the active one is blank; `loadDoc` and the Windows hand-over call it), `all()`
   (tab objects `{id, doc, sel, view, hist, fileName, fileHandle, dirty}`, active one up to date),
@@ -749,9 +801,9 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
   backup), `importFile(file, asPlan, sp)` (resolves with the new picture if one was added),
-  `importPlan()` (file dialog), `exportDialog`, `ready` (promise: a file handed over from Windows is
+  `importPlan()` (file dialog), `planScale(s)` (Resize > Plan scale), `exportDialog`, `ready` (promise: a file handed over from Windows is
   open; private `fromInbox`), and for tests `exportPlan`, `renderExport(plan, transparent, planOnly)`,
-  `exportPdf(plan)` (returns the jsPDF). Private: `importPlan(file, sp)`, `planScale(s, empty)`.
+  `exportPdf(plan)` (returns the jsPDF). Private: `importPlan(file, sp)`, `planScale(s, empty, again)`.
 - **pdfvector.js:** `DT.pdfCanvas(doc)`.
 - **backup.js:** for tests `DT.backup.tick()`, `offer(recheck)`, `all()`.
 
@@ -847,7 +899,15 @@ Esc cancels. An empty text block is deleted. Works for boxes (label), text block
 Drawing a detailed PDF costs about the same for a small part as for a large part, so the code draws
 few, large pictures and keeps them (tiles were rejected for this reason). Everything is in each
 plan's source units and kept per **look** (`lookKey`: file id + colours), so copies of a plan share
-pictures and they stay valid when the plan is moved, turned or resized.
+pictures and they stay valid when the plan is moved or turned. Since round 15 the look of a PDF
+plan also contains its thinnest line in its own units (`lineSrc`: `lineW` / plan scale, in steps of
+1/20 octave), so resizing a plan draws it again; while it is resized by hand (`DT.moving()`) the old
+whole page is shown and the new one starts once the mouse rests (`DT.planBase`).
+- **Plan lines** (`thicken`, round 15): `renderRegion` wraps `stroke` and `strokeText` of the canvas
+  context pdf.js draws into: if `lineWidth` × the scale of the current transform is below `lw × ppm`
+  pixels, the line is drawn that wide (pdf.js 3.11 sets `lineWidth = width || 1` and scales the
+  context for hairlines just before `stroke()`, so the check sees the real width). Only the main
+  context: transparency groups and patterns of pdf.js draw on their own canvases (none in his plans).
 - **Whole page** (`bases`, `DT.planBase(s)`): at most 300 DPI and `BASE_PIXELS` (40 MP), less when
   more than three different looks are in the drawing (`BASES_PIXELS` 120 MP shared). Drawn with
   `holdWhileMoving`. While a new look is drawn, an older picture of the same file is shown. Pictures
@@ -870,11 +930,16 @@ pictures and they stay valid when the plan is moved, turned or resized.
   collects the needs of all plans in view, largest on screen first, keeps a running drawing if it
   serves any unmet need, else cancels it and starts the first unmet one; when a picture is done it
   runs again for the next plan. One pdf.js drawing at a time.
-- **Pause while moving:** pdf.js draws in pieces of about 15 ms, one per animation frame, on the
-  main thread. `holdWhileMoving(task)` sets the render task's `onContinue`, which holds each next
-  piece until `DT.lastMove` is `DT.STILL_MS` (250 ms) old. `DT.lastMove` is set in `render.js` when
-  the view changes and on any pointer move with a button pressed over the canvas. Used for sharp and
-  whole-page pictures, not for exports and cut-outs. A cancelled task rejects at once even while held.
+- **Pause while moving:** pdf.js draws in pieces of about 15 ms on the main thread.
+  `renderRegion(..., hold)` first waits until the view is still (`untilStill`: `DT.lastMove` is
+  `DT.STILL_MS`, 250 ms, old; the first piece can contain a large embedded picture), then
+  `holdWhileMoving(task)` sets the render task's `onContinue`, which holds each next piece the same
+  way and otherwise runs it in the next animation frame (round 15: one piece per frame; back to
+  back they queued more GPU work than the Intel UHD 630 could do, and the next movement then waited
+  0.3-0.9 s). A finished sharp picture is only added once the view is still (`runDetail`), because
+  its first drawing costs the GPU a moment. `DT.lastMove` is set in `render.js` when the view changes
+  and on any pointer move with a button pressed over the canvas. Used for sharp and whole-page
+  pictures, not for exports and cut-outs. A cancelled task rejects at once even while held.
 - **Drawing on screen** (`drawPlan` in render.js, plans first, before the grid): transform by
   `planMatrix`, clip to `planClip`, white page, then the whole page and the sharp pictures that touch
   the visible part; the sharpest one that covers the whole visible part hides everything less sharp.
@@ -889,8 +954,15 @@ pictures and they stay valid when the plan is moved, turned or resized.
 - **Fade:** drawn opaque, then white at `1 − opacity` over the shown part. Over the white page this
   equals `globalAlpha`. The PNG/PDF export (`DT.drawPlanExport`) draws a white page (not for a
   transparent PNG) and the plan with `globalAlpha`: the same result.
-- The opened PDF of each file is cached (`getPage`), so pdf.js parses a file only once;
-  `DT.prunePlans([docs])` closes files and drops pictures of plans in none of the given drawings
+- The opened PDF of each file is cached (`getPage`), so pdf.js parses a file only once. pdf.js
+  normally forgets a page 5 s after drawing it when it holds a picture over 10 MB decoded
+  (`_maybeCleanupAfterRender`); his A0 has one, so every new sharp picture read the page and decoded
+  that picture again in one 2-3.5 s block on the main thread (the "fake worker"). `getPage` makes that
+  flag always false (a private pdf.js 3.11 field; check it when pdf.js is updated).
+- Pictures that are dropped (over the budget, cancelled, trimmed, pruned, export pieces) give their
+  memory back at once (`free`: canvas size 0, also the halved copies); otherwise it stayed taken until
+  garbage collection (the GPU process held about 700 MB after some zooming on his A0).
+- `DT.prunePlans([docs])` closes files and drops pictures of plans in none of the given drawings
   (after New and Open).
 - Measured 2026-11-01 in the browser pane (frame limit 31 ms here): three A0 plans with 150,000 lines
   each (two copies of one, one separate file) all in view: panning 31 ms per frame (median and 90 %)
@@ -1064,6 +1136,17 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).
+- Testing with a customer PDF that must stay where it is (round 15): a small Python server in the
+  scratch folder that serves the repo at `/`, an unchanged copy of the last commit (`git archive HEAD`)
+  at `/before/` and the PDF at `/plan.pdf` (one origin, so the page can `fetch` it); load it with
+  `DT.readPlanFile(new File([blob], 'plan.pdf'))` and `DT.addPlan`. Wait for pictures with
+  `DT.planBusy()` (false = nothing being drawn and the view still for 0.5 s). Drive a separate Edge
+  (own profile, `--remote-debugging-port`, the flags above, `--app=<url>`) through the DevTools
+  protocol from Node: `Runtime.evaluate`, `Page.captureScreenshot` with a `clip` for before/after
+  crops, `Profiler` for JavaScript time, `Tracing` with the `gpu` category to see time spent in the
+  GPU process (stalls that no long task shows). Frame times: change the view in each
+  `requestAnimationFrame` and record the gaps, per phase (zoom in deep, still, pan, zoom out, two
+  copies); a `PerformanceObserver` for `longtask` shows main-thread blocks.
 
 ---
 

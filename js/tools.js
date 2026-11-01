@@ -57,7 +57,7 @@
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel'],
-    plan: ['opacity', 'colors', 'bwLevel']
+    plan: ['opacity', 'colors', 'bwLevel', 'lineW']
   };
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
@@ -122,7 +122,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 

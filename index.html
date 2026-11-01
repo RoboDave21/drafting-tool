@@ -66,13 +66,13 @@
     <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
     <span id="geoUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
-    <button id="btnRealSize" class="ico" title="Resize: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
+    <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
   </div>
   <div class="grp off" id="gPic"><label>Picture / plan</label>
     <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
     <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
     <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
-    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background)"></button>
+    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background); line thickness of a PDF plan"></button>
     <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture; a plan fades towards white (also in exports)">
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
@@ -121,8 +121,16 @@
       <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
       <div class="popScale"><span>less black</span><span>more black</span></div>
     </div>
+    <div class="lineRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper: thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are.">
+      <div class="popHead"><span>Plan lines (PDF plans)</span><b id="planLineVal"></b></div>
+      <input type="range" id="planLineIn" min="0" max="7" step="1" value="3">
+      <div class="popScale"><span>thin</span><span>thick</span></div>
+    </div>
   </div>
 </div>
+
+<!-- Resize menu: two points, or the scale of a PDF plan -->
+<div id="resizePop" class="pop"><div class="menu" id="resizeBtns"></div></div>
 
 <!-- Align and distribute menu -->
 <div id="alignPop" class="pop">
@@ -168,13 +176,14 @@
 <dialog id="dlgPlanScale">
   <form method="dialog">
     <h3>Scale of this plan</h3>
-    <p class="noPic">If you know the scale the plan was drawn in, type it here. The plan is then shown at its real size.</p>
+    <p class="onlyAgain">This plan is now at <b>1 : <span id="planScaleNow"></span></b> (at the drawing scale 1 : <span id="planScaleDoc"></span>). Type the scale it was drawn in; it is resized around its middle.</p>
+    <p class="noPic noAgain">If you know the scale the plan was drawn in, type it here. The plan is then shown at its real size.</p>
     <p class="row noPic">1 : <input type="text" id="planScaleN" class="num wide"></p>
     <p class="onlyPic">A picture has no scale of its own.</p>
     <p>If you do not know it, click two points on the plan whose real distance you know (for example a dimension or a scale bar).</p>
     <p><button value="two" id="btnPlanTwo">Two points on the plan</button></p>
     <div class="actions">
-      <button type="button" class="cancel">Later</button>
+      <button type="button" class="cancel" id="planScaleCancel">Later</button>
       <button value="ok" class="primary noPic">OK</button>
     </div>
   </form>

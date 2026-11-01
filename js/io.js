@@ -57,10 +57,18 @@
     DT.toast(rec.kind === 'pdf' ? 'Plan loaded. Now set its scale.' : 'Plan loaded.');
     await planScale(s, empty);
   }
-  async function planScale(s, empty) {
+  // again: asked later through Resize > Plan scale (shows the plan's current scale, never changes
+  // the drawing scale)
+  async function planScale(s, empty, again) {
     const pdf = DT.doc.plans[s.src].kind === 'pdf', dlg = $('dlgPlanScale');
+    const nice = function (n) { return parseFloat(n.toFixed(n < 10 ? 2 : 1)); };
+    const now = DT.doc.mmPerUnit * DT.planScaleOf(DT.planMatrix(s)); // the scale the plan is shown at now
     dlg.classList.toggle('pic', !pdf);
-    $('planScaleN').value = parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1));
+    dlg.classList.toggle('again', !!again);
+    $('planScaleCancel').textContent = again ? 'Cancel' : 'Later';
+    $('planScaleNow').textContent = nice(now);
+    $('planScaleDoc').textContent = nice(DT.doc.mmPerUnit);
+    $('planScaleN').value = nice(again ? now : DT.doc.mmPerUnit);
     const r = await DT.ui.openDialog(dlg);
     if (r === 'two') {
       DT.sel = new Set([s.id]);
@@ -71,10 +79,11 @@
     const n = DT.parseNum($('planScaleN').value);
     if (r !== 'ok' || !(n > 0) || !DT.byId(s.id)) return;
     if (empty) { DT.doc.mmPerUnit = n; DT.commit(); return; }
-    const k = n / DT.doc.mmPerUnit; // this plan's paper mm in the drawing's paper mm
+    const k = again ? n / now : n / DT.doc.mmPerUnit; // this plan's paper mm in the drawing's paper mm
+    if (again && Math.abs(nice(now) - n) < 1e-9) return; // unchanged
     DT.scaleShape(s, DT.clone(s), s.x, s.y, k, k);
     DT.commit();
-    if (Math.abs(k - 1) > 1e-9) DT.toast('The plan was ' + (k > 1 ? 'enlarged' : 'reduced') + ' to its real size at the drawing scale 1:' + parseFloat(DT.doc.mmPerUnit.toFixed(2)) + '.', 6000);
+    if (Math.abs(k - 1) > 1e-9) DT.toast('The plan was ' + (k > 1 ? 'enlarged' : 'reduced') + ' to its real size at the drawing scale 1:' + nice(DT.doc.mmPerUnit) + '.', 6000);
   }
 
   // ---------- project files ----------
@@ -354,6 +363,7 @@
   DT.io = {
     newDoc: newDoc, open: busy(open), save: busy(save), loadDoc: loadDoc, importFile: importFile, exportDialog: busy(exportDialog),
     importPlan: function () { $('fileImport').click(); },
+    planScale: function (s) { return planScale(s, false, true); }, // Resize > Plan scale
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
 

@@ -105,7 +105,9 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 - `White see-through`: the white of the picture becomes transparent, so the plan underneath shows. The slider next to it makes the whole picture more or less transparent.
 - `Colours` (small menu): **Original**, **Grey**, **Black and white** (pure black and white, good for scans and line screenshots; the slider sets what turns black: further right = more black, so faint lines stay), **Invert** (light and dark swapped, colours kept: an AutoCAD screenshot with a black background gets a white background with dark lines; then click `White see-through` so only the lines remain). The picture itself is not changed; choose `Original` to go back.
 
-**Resize.** Brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, click `Resize` (in the `Size` group), click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
+**Resize.** `Resize` (in the `Size` group) is a small menu with two entries:
+- `With two points…` brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, choose `With two points…`, click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
+- `Plan scale…` (only for one selected plan made from a PDF): the tool shows the scale the plan is drawn at now (for example "This plan is now at 1 : 100") and you type the scale it was drawn in (for example 500, read from its title block). The plan is resized around its middle, also when it is locked. One click on Undo brings the old size back. Pictures and plans made from pictures have no scale of their own, so the entry is greyed out for them; use `With two points…`.
 - For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
 - Copying objects into a drawing with another scale keeps their real size.
 
@@ -122,13 +124,15 @@ After importing, the tool asks for the **scale of this plan**:
 - Don't know it? Click `Two points on the plan`, click both ends of a distance you know (a dimension, a scale bar) and type its real length. In an empty drawing this sets the drawing scale; otherwise only this plan is resized, the rest stays.
 - A picture has no scale of its own: only `Two points on the plan` or `Later`.
 
-Working with a plan: click it to select it. The `Picture / plan` group then works for it: the slider fades the plan towards white (so your drawing stands out; also in exports), `Colours` gives Original, Grey, Black and white or Invert (a big plan takes a moment to be drawn again; for plans the black-and-white slider acts when you let it go), `Crop` hides edges of it (unlock it first). `Lock` unlocks it so you can move, turn or resize it; lock it again before drawing on it. Delete removes it (Undo brings it back). The order buttons change the order of plans among themselves; for everything else "to the very back" stops just above the plans.
+Working with a plan: click it to select it. The `Picture / plan` group then works for it: the slider fades the plan towards white (so your drawing stands out; also in exports), `Colours` gives Original, Grey, Black and white or Invert (a big plan takes a moment to be drawn again; for plans the black-and-white slider acts when you let it go), and at its bottom **Plan lines** (thin ↔ thick, see below), `Crop` hides edges of it (unlock it first). `Lock` unlocks it so you can move, turn or resize it; lock it again before drawing on it. Delete removes it (Undo brings it back). The order buttons change the order of plans among themselves; for everything else "to the very back" stops just above the plans.
+
+**Plan lines.** PDF plans from CAD often draw their lines as the thinnest possible line, which the screen shows one dot wide whatever the zoom. That made lines look patchy and pale when zoomed in, and the plan looked different at each zoom and in exports. Now every line of a PDF plan is at least as thick as set in `Colours` → `Plan lines` (default 0.13 mm on the paper of your drawing, steps from 0.05 to 0.50 mm). The lines then look the same at every zoom, in PNG and PDF exports and in pieces cut out with the scissors. Thicker lines of the plan stay as they are. The setting belongs to each plan and is saved with it; the plan is drawn again when you let the slider go (a moment for a big plan), Undo goes back. Because it is mm on the paper of your drawing, a plan you enlarge or reduce keeps the same line thickness on paper. Plans from pictures (PNG, JPG) are not affected.
 
 **A second version of a layout:** click the plan, Ctrl+C, Ctrl+V. The copy is unlocked: drag it next to the first one, then `Lock` it. The plan's file is stored only once in the drawing, however many copies there are. Copying a plan into another drawing works too.
 
 Which one to use when sizes do not fit:
 - **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the plan came first and you sketched on it. It changes the sizes of the whole drawing at once; nothing moves on the screen.
-- **Resize** (`Size` group): your drawing is right and a plan or picture has the wrong size. Use it when you already drew at real sizes and add a plan or picture later. Unlock a plan first.
+- **Resize** (`Size` group): your drawing is right and a plan or picture has the wrong size. Use it when you already drew at real sizes and add a plan or picture later. `Plan scale…` works on a locked PDF plan; for `With two points…` unlock a plan first.
 
 The drawing scale at the top (`Scale 1:…`) is the scale of the whole drawing: changing it changes the real size of everything together, plans included. From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
@@ -145,7 +149,7 @@ Drawings made before November 2026 with a background open with that background a
 **Measure.** Press M (or the ruler on the left), then drag from one point to another, or click the two points. The distance appears on the line; horizontal and vertical distance and the angle are shown at the bottom right. Hold Shift for 15° steps. The measurement is only a check and is not saved or exported. Press Esc to go back to selecting.
 
 **Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view. `Fit` shows everything.
-- A detailed PDF plan is drawn again sharply after you zoom in. While you move or zoom, that drawing pauses, so moving stays smooth; it goes on as soon as you hold still for a moment. The plan may look slightly rougher while you move and turns smooth when you stop.
+- A detailed PDF plan is drawn again sharply after you zoom in. While you move or zoom, that drawing pauses, so moving stays smooth; it goes on as soon as you hold still for a moment, and a finished sharp picture only appears while you hold still. The plan may look slightly rougher while you move and turns smooth when you stop. With a very detailed A0 plan the sharp picture can take a few seconds; meanwhile you can keep moving without the screen stopping.
 - With several plans on the screen, the one that fills most of it turns sharp first, the others follow a moment later.
 - Sharp pictures of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
 
@@ -170,7 +174,8 @@ The `?` button at the top right lists all keyboard shortcuts.
 ## Known limits
 
 - In PDF exports the plans are a picture (at the resolution you chose), not vector lines. Text uses Helvetica, which looks like Arial; a text line with special characters such as ⌀, ≈ or Greek letters becomes a sharp picture instead of text.
-- After zooming far in, or moving to a new place, a detailed PDF plan can look soft until you hold still for a moment and it is redrawn.
+- After zooming far in, or moving to a new place, a detailed PDF plan can look soft until you hold still for a few seconds and it is redrawn.
+- Plan lines are at least as thick as the `Plan lines` setting; very fine details of a dense plan can run together at the thick end. Move the slider towards thin.
 - Sharp plans need memory: with an A0 plan the browser tab can use up to about 1.5 GB (less on PCs with little memory).
 - Snapping works on your own shapes and the corners and edges of the plans, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.

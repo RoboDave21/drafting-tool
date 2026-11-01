@@ -47,6 +47,7 @@
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
     crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
     realsize: '<rect x="2.5" y="10.5" width="7" height="7"/><path d="M2.5 7V2.5h15v15H13" stroke-dasharray="2 1.8"/><path d="M9.5 10.5L15 5M15 5h-4.5M15 5v4.5"/>',
+    planScale: '<rect x="2.5" y="8.5" width="15" height="4"/><path d="M6.25 8.5v4M10 8.5v4M13.75 8.5v4M2.5 15.5v2M17.5 15.5v2M2.5 16.5h15"/>',
     alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
     alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
     alignR: '<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9"/>',
@@ -395,7 +396,20 @@
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Resize';
-  $('btnRealSize').onclick = function () { DT.startRealSize(); };
+  // a single PDF plan: only it has a real scale of its own (a picture plan has none)
+  function scalablePlan() { const s = single(); return DT.isPdfPlan(s) ? s : null; }
+  [['two', 'realsize', 'With two points…', 'On a distance you know, for everything',
+    'Click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays.',
+    function () { DT.startRealSize(); }],
+  ['plan', 'planScale', 'Plan scale…', 'Type the scale of the selected PDF plan',
+    'Type the scale the selected PDF plan was drawn in (for example 1:500); it is resized around its middle. Also for locked plans.',
+    function () { const s = scalablePlan(); if (s) DT.io.planScale(s); }]].forEach(function (m) {
+    addBtn($('resizeBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[4], m[0], function () {
+      $('resizePop').classList.remove('open');
+      m[5]();
+    });
+  });
+  popup($('btnRealSize'), $('resizePop'));
   $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
   $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
   $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
@@ -424,6 +438,17 @@
   // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
   colorPanel($('picColors'), function (c) { apply({ colors: c }); },
     function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
+  // thinnest line of PDF plans: a plan is drawn again for it, so it takes effect when the slider is let go
+  function lineText(i) { return DT.PLAN_LINES[i].toFixed(2) + ' mm'; }
+  $('planLineIn').oninput = function () { $('planLineVal').textContent = lineText(+this.value); };
+  $('planLineIn').onchange = function () { apply({ lineW: DT.PLAN_LINES[+this.value] }); this.blur(); };
+  function showPlanLine(sel) {
+    const p = sel.find(DT.isPdfPlan), w = DT.planLineOf(p);
+    let i = 0;
+    DT.PLAN_LINES.forEach(function (x, j) { if (Math.abs(x - w) < Math.abs(DT.PLAN_LINES[i] - w)) i = j; });
+    $('planLineRow').classList.toggle('off', !p);
+    if (document.activeElement !== $('planLineIn')) { $('planLineIn').value = i; $('planLineVal').textContent = p ? lineText(i) : ''; }
+  }
 
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
@@ -562,7 +587,12 @@
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
-    $('btnRealSize').disabled = locked;
+    // Resize menu: two points not for locked objects; Plan scale for one PDF plan, also when locked
+    const planOk = !!scalablePlan();
+    $('btnRealSize').disabled = locked && !planOk;
+    $('resizeBtns').querySelector('[data-v=two]').disabled = locked;
+    $('resizeBtns').querySelector('[data-v=plan]').disabled = !planOk;
+    if (!sel.length) $('resizePop').classList.remove('open');
 
     const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
@@ -576,6 +606,7 @@
       setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
       $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors; }));
       showColorPanel($('picColors'), pics[0]);
+      showPlanLine(pics);
     } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
     cutBtn.disabled = !DT.hasPlans();

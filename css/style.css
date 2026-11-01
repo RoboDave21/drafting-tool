@@ -160,6 +160,12 @@ button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-c
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
 #dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
 #dlgPlanScale.pic .onlyPic { display: block; }
+#dlgPlanScale .onlyAgain, #dlgPlanScale.again .noAgain { display: none; }
+#dlgPlanScale.again .onlyAgain { display: block; }
+.lineRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e5e7eb; }
+.lineRow.off { opacity: .4; pointer-events: none; }
+#planLineIn { width: 100%; margin: 2px 0 0; }
+#resizePop .menu button:disabled { opacity: .4; }
 
 /* ---------- a window whose drawings moved to another window ---------- */
 #movedNote { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(229, 231, 235, .96); align-items: center; justify-content: center; }
