@@ -18,8 +18,9 @@
 
   DT.newDoc = function () {
     // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
-    // (see picture.js), each stored once and referenced by the picture shapes
-    return { app: 'drafting-tool', version: 2, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 }, images: {} };
+    // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
+    // by the picture and plan shapes
+    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {} };
   };
 
   DT.doc = DT.newDoc();
@@ -29,7 +30,6 @@
   DT.view = { zoom: 3, ox: 0, oy: 0 }; // screen px = world * zoom + offset
   DT.sel = new Set(); // ids of selected shapes
   DT.tool = 'select';
-  DT.bgCanvas = null; // rendered background (canvas or image), not saved
   DT.editingId = null; // shape whose text is being edited
   DT.cropId = null; // picture being cropped
   DT.draft = null; // shape being drawn
@@ -62,6 +62,7 @@
   }
   // Call after every finished change. Records an undo step and redraws.
   DT.commit = function () {
+    if (DT.plansFirst) DT.plansFirst();
     const s = snap();
     if (hist.stack[hist.idx] !== s) {
       hist.stack.length = hist.idx + 1;
@@ -141,15 +142,30 @@
     const t = DT.textExtent(s), pad = DT.fontMm(s) * 0.3;
     return { w: t.w + 2 * pad, h: t.h + 2 * pad };
   };
-  // how strongly the background plan shows, 0.1 to 1 (the plan fades towards white)
-  DT.bgOpacity = function () { const bg = DT.doc.background; return bg && bg.opacity != null ? bg.opacity : 1; };
   DT.textColorOf = function (s) { return s.textColor || (s.stroke && s.stroke !== 'none' ? s.stroke : '#111827'); };
 
   // Brings shapes from older files (and from the clipboard of an older version) up to date.
   // Before text had its own colour, text blocks used "stroke" as the text colour and had no border
   // or background. Before round 13 the text size was "fontSize" in points (font size, not capital
-  // height); converted exactly, so the text looks the same.
-  DT.migrate = function (doc) { for (const s of doc.shapes) DT.migrateShape(s); doc.version = 2; };
+  // height); converted exactly, so the text looks the same. Before round 14 a drawing had at most one
+  // "background" (PDF or picture) with its top left corner at 0,0; it becomes a locked plan there.
+  DT.migrate = function (doc) {
+    for (const s of doc.shapes) DT.migrateShape(s);
+    const bg = doc.background;
+    if (bg) {
+      const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      let n = 0;
+      for (const s of doc.shapes) n = Math.max(n, parseInt(String(s.id).slice(1), 10) || 0);
+      doc.plans = doc.plans || {};
+      doc.plans[id] = { kind: bg.kind, name: bg.name, data: bg.data, page: bg.page, w: bg.w, h: bg.h };
+      const s = { id: 's' + (n + 1), type: 'plan', src: id, x: bg.w / 2, y: bg.h / 2, w: bg.w, h: bg.h, rot: 0, crop: [0, 0, 1, 1],
+        opacity: bg.opacity != null ? bg.opacity : 1, lockAspect: true, locked: true };
+      if (bg.colors) { s.colors = bg.colors; if (bg.bwLevel != null) s.bwLevel = bg.bwLevel; }
+      doc.shapes.unshift(s);
+    }
+    delete doc.background;
+    doc.version = 3;
+  };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
       if (s.textH == null) s.textH = (s.fontSize || 12) * DT.PT_MM * DT.CAP;
@@ -247,7 +263,7 @@
     else {
       const c = f(o.x, o.y), a = ((o.rot || 0) * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
       t.x = c.x; t.y = c.y;
-      if (o.type === 'box' || o.type === 'image') { // stretch along the shape's own sides
+      if (o.type === 'box' || DT.isPic(o)) { // stretch along the shape's own sides
         t.w = Math.max(0.01, o.w * Math.hypot(co * sx, si * sy));
         t.h = Math.max(0.01, o.h * Math.hypot(si * sx, co * sy));
       }
@@ -415,7 +431,7 @@
       return inside && s.fill !== 'none';
     }
     const l = DT.toLocal(s, p), poly = DT.localPoly(s);
-    if (s.type === 'text' || s.type === 'image') { // the whole area can be grabbed
+    if (s.type === 'text' || DT.isPic(s)) { // the whole area can be grabbed
       const z = DT.size(s);
       return Math.abs(l.x) <= z.w / 2 + tol && Math.abs(l.y) <= z.h / 2 + tol;
     }
@@ -453,15 +469,13 @@
   };
 
   // union of everything that is drawn, in world coordinates (null if empty)
-  DT.contentBounds = function (shapes, includeBg) {
+  DT.contentBounds = function (shapes) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const add = function (b, pad) {
       x0 = Math.min(x0, b.x - pad); y0 = Math.min(y0, b.y - pad);
       x1 = Math.max(x1, b.x + b.w + pad); y1 = Math.max(y1, b.y + b.h + pad);
     };
-    for (const s of shapes) add(DT.aabb(s), 5 + (s.strokeWidth || 0));
-    const bg = DT.doc.background;
-    if (includeBg && bg) add({ x: 0, y: 0, w: bg.w, h: bg.h }, 0);
+    for (const s of shapes) add(DT.aabb(s), s.type === 'plan' ? 0 : 5 + (s.strokeWidth || 0));
     if (x0 === Infinity) return null;
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };

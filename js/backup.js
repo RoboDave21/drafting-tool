@@ -7,10 +7,11 @@
  * Each open tab keeps its own copy and holds a lock (Web Locks API) named after it as long as it is
  * open, so another tab only offers copies of tabs that are closed. Without that API a tab counts as
  * closed when it has not marked its copy as alive for a while (browsers slow down timers in tabs in
- * the background, so this can wrongly offer a drawing that is still open). The background and the pictures are written only when
- * they change (they can be large); the rest of the drawing is written when it changes.
- * Keys: <tab> = drawing without background data and images, <tab>:alive = last sign of life,
- * <tab>:bg = background data, <tab>:img:<id> = one picture.
+ * the background, so this can wrongly offer a drawing that is still open). The files of plans and
+ * pictures are written once (they can be large); the rest of the drawing is written when it changes.
+ * Keys: <tab> = drawing without the files of plans and pictures, <tab>:alive = last sign of life,
+ * <tab>:plan:<id> = the file of one plan, <tab>:img:<id> = one picture. (<tab>:bg = the background
+ * of a drawing before round 14.)
  */
 (function () {
   const DT = window.DT;
@@ -59,28 +60,28 @@
   }
 
   // ---------- keeping the copy up to date ----------
-  let last = null, lastBg = null, lastFile = null, written = new Set(), busy = false;
+  let last = null, lastFile = null, written = new Set(), busy = false;
   async function tick() {
     if (busy) return;
     busy = true;
     try {
       const now = Date.now();
       if (!DT.dirty) {
-        if (last !== null) { await removeTab(tab); last = null; lastBg = lastFile = null; written = new Set(); }
+        if (last !== null) { await removeTab(tab); last = null; lastFile = null; written = new Set(); }
       } else {
-        const bg = DT.doc.background, d = DT.docForSave(), images = d.images;
-        const doc = Object.assign({}, d, { images: {}, background: bg ? Object.assign({}, bg, { data: null }) : null });
+        const d = DT.docForSave(), images = d.images, plans = d.plans;
+        const doc = Object.assign({}, d, { images: {}, plans: {} });
         const text = JSON.stringify(doc) + DT.fileName;
         const newImgs = Object.keys(images).filter(function (id) { return !written.has(id); });
-        const bgData = bg ? bg.data : null;
+        const newPlans = Object.keys(plans).filter(function (id) { return !written.has(id); });
         await run('readwrite', function (st) {
           st.put(now, tab + ':alive');
-          if (bgData !== lastBg) { if (bgData) st.put(bgData, tab + ':bg'); else st.delete(tab + ':bg'); }
           for (const id of newImgs) st.put(images[id], tab + ':img:' + id);
-          if (text !== last) st.put({ time: now, name: DT.fileName, doc: doc, imgs: Object.keys(images) }, tab);
+          for (const id of newPlans) st.put(plans[id], tab + ':plan:' + id);
+          if (text !== last) st.put({ time: now, name: DT.fileName, doc: doc, imgs: Object.keys(images), plans: Object.keys(plans) }, tab);
         });
-        lastBg = bgData; last = text;
-        newImgs.forEach(function (id) { written.add(id); });
+        last = text;
+        newImgs.concat(newPlans).forEach(function (id) { written.add(id); });
         if (DT.fileHandle && DT.fileHandle !== lastFile) { // so Ctrl+S after a restore saves to the same file
           lastFile = DT.fileHandle;
           try { await run('readwrite', function (st) { return st.put(DT.fileHandle, tab + ':file'); }); } catch (e) { /* not every browser can store it */ }
@@ -120,9 +121,10 @@
     const r = await DT.ui.openDialog($('dlgRestore'));
     if (r === 'restore') {
       const doc = rec.doc;
-      if (doc.background) doc.background.data = all[id + ':bg'];
-      doc.images = {};
+      if (doc.background) doc.background.data = all[id + ':bg']; // a backup from before round 14
+      doc.images = {}; doc.plans = {};
       for (const i of rec.imgs) if (all[id + ':img:' + i]) doc.images[i] = all[id + ':img:' + i];
+      for (const i of rec.plans || []) if (all[id + ':plan:' + i]) doc.plans[i] = all[id + ':plan:' + i];
       await DT.io.loadDoc(doc, rec.name, all[id + ':file'] || null);
       DT.dirty = true; // still not saved to a file
       DT.refresh();

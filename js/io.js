@@ -1,13 +1,11 @@
 'use strict';
 /*
- * io.js - new / open / save of project files (.dtool = JSON), PDF or image as background,
- * export to PNG and PDF. Starts the app at the bottom.
+ * io.js - new / open / save of project files (.dtool = JSON), importing plans (the drawing of plans
+ * is in plan.js), export to PNG and PDF. Starts the app at the bottom.
  */
 (function () {
   const DT = window.DT;
   const $ = function (id) { return document.getElementById(id); };
-  const pdfjs = window.pdfjsLib;
-  if (pdfjs) pdfjs.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
 
   const PROJECT_TYPE = [{ description: 'Drafting Tool drawing', accept: { 'application/json': ['.dtool'] } }];
   const PAPER = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841], A0: [841, 1189] };
@@ -20,17 +18,6 @@
   }
   function confirmDiscard() { return !DT.dirty || confirm('There are unsaved changes. Discard them?'); }
 
-  function bufToB64(buf) {
-    const u = new Uint8Array(buf);
-    let s = '';
-    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
-    return btoa(s);
-  }
-  function b64ToBytes(b) {
-    const s = atob(b), u = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    return u;
-  }
 
   // ---------- saving files ----------
   // Ask where to save BEFORE slow work starts (the browser only allows the dialog right after a click).
@@ -56,273 +43,39 @@
     }
   }
 
-  // ---------- background ----------
-  // The opened PDF page of the current background is kept, so drawing it again is fast.
-  let pdfCache = null;
-  function getPdfPage(bg) {
-    if (!pdfCache || pdfCache.bg !== bg) {
-      if (pdfCache) pdfCache.promise.then(function (x) { x.pdf.destroy(); }).catch(function () {});
-      const promise = pdfjs.getDocument({ data: b64ToBytes(bg.data) }).promise.then(async function (pdf) {
-        return { pdf: pdf, page: await pdf.getPage(bg.page || 1) };
-      });
-      pdfCache = { bg: bg, promise: promise };
-    }
-    return pdfCache.promise.then(function (x) { return x.page; });
+  // ---------- plans ----------
+  // Import: a PDF or a picture becomes a new plan, locked, below everything else. In an empty drawing
+  // its top left corner goes to 0,0; otherwise it is centred on screen point sp (dropped) or the view.
+  // Then the scale question: a typed scale brings it to real size (in an empty drawing: becomes the
+  // drawing scale, as before), "two points" resizes it (empty drawing: sets the drawing scale).
+  async function importPlan(file, sp) {
+    const rec = await DT.readPlanFile(file);
+    if (!rec) return;
+    const empty = !DT.doc.shapes.length;
+    const c = empty ? null : DT.fromScreen(sp || { x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 });
+    const s = DT.addPlan(rec, c);
+    if (empty) DT.fit();
+    DT.toast(rec.kind === 'pdf' ? 'Plan loaded. Now set its scale.' : 'Plan loaded.');
+    await planScale(s, empty);
   }
-  // pdf.js draws on the main thread in pieces of about 15 ms, one per screen frame, which makes
-  // moving the view jerky. While the user moves or zooms (DT.moving, render.js), the next piece
-  // waits until the view has been still for DT.STILL_MS. The old picture stays on screen meanwhile.
-  function holdWhileMoving(task) {
-    task.onContinue = function (cont) {
-      const wait = DT.lastMove + DT.STILL_MS - performance.now();
-      if (wait <= 0) cont(); else setTimeout(function () { task.onContinue(cont); }, wait);
-    };
-    return task;
-  }
-  async function renderPdf(bg, maxDpi, maxPixels, hold) {
-    const page = await getPdfPage(bg), vp1 = page.getViewport({ scale: 1 });
-    const scale = Math.min(maxDpi / 72, Math.sqrt(maxPixels / (vp1.width * vp1.height)));
-    const vp = page.getViewport({ scale: scale });
-    const c = document.createElement('canvas');
-    c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-    const cx = c.getContext('2d');
-    cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-    const task = page.render({ canvasContext: cx, viewport: vp });
-    if (hold) holdWhileMoving(task);
-    await task.promise;
-    return c;
-  }
-
-  // Sharp background when zoomed in. Drawing a detailed plan takes about as long for a small
-  // part as for a large part, so we draw few, large pictures and keep them:
-  //  - DT.bgCanvas: the whole page at limited resolution, always there.
-  //  - DT.bgDetails: sharper pictures of regions the user has looked at, kept as long as they
-  //    fit in DETAIL_BUDGET; then the one not shown for the longest time is dropped. Each one
-  //    covers the visible area plus a wide margin, so moving around needs no new drawing, and
-  //    going back to a place and zoom seen before shows the kept picture at once.
-  //  - Sharpness comes in fixed steps, like the zoom levels of map tiles: step k is STEP^k times
-  //    finer than the whole-page picture. A picture serves while it is at least SOFT times as fine
-  //    as the screen, so small zoom changes and zooming out reuse it; a new one is only drawn
-  //    when zooming in reaches the next step.
-  //  - Before the view reaches the edge of such a picture, the next one is drawn in the
-  //    background, so in normal use the plan never turns blurry while moving.
-  const BASE_PIXELS = 40e6;
-  // pixels (4 bytes each): about 1 GB, less on PCs with little memory (deviceMemory is in GB)
-  const DETAIL_BUDGET = (Math.min(8, navigator.deviceMemory || 8) / 8) * 250e6;
-  const DETAIL_PIXELS = Math.min(48e6, DETAIL_BUDGET / 2); // one picture
-  const STEP = Math.SQRT2, SOFT = 0.85;
-  const DETAIL_MARGINS = [1, 0.6, 0.5, 0.3, 0.1]; // around the view, in view sizes, best first
-  let detailTimer = 0, detailJob = null;
-  DT.bgDetails = [];
-  DT.onViewChange = function () {
-    clearTimeout(detailTimer);
-    detailTimer = setTimeout(ensureDetail, 120);
-  };
-  function resetDetails() {
-    if (detailJob) { detailJob.cancelled = true; if (detailJob.task) detailJob.task.cancel(); detailJob = null; }
-    DT.bgDetails = [];
-  }
-  // How well does picture or running job d serve the need n? Returns -1 if it does not cover the
-  // view sharply enough, otherwise the smallest spare margin, measured in view sizes.
-  function slack(d, n) {
-    if (d.bg !== n.bg || d.ppm < n.ppm * SOFT * 0.999) return -1;
-    const vw = n.x1 - n.x0, vh = n.y1 - n.y0, bg = n.bg, e = 0.01;
-    const sides = [
-      d.x <= e ? Infinity : (n.x0 - d.x) / vw, d.x + d.w >= bg.w - e ? Infinity : (d.x + d.w - n.x1) / vw,
-      d.y <= e ? Infinity : (n.y0 - d.y) / vh, d.y + d.h >= bg.h - e ? Infinity : (d.y + d.h - n.y1) / vh
-    ];
-    const m = Math.min.apply(null, sides);
-    return m < -e ? -1 : Math.max(0, m);
-  }
-  function ensureDetail() {
-    const bg = DT.doc.background;
-    if (!bg || bg.kind !== 'pdf' || !DT.bgCanvas) return;
-    const ppm = DT.view.zoom * (window.devicePixelRatio || 1); // pixels per paper mm on screen
-    const base = DT.bgCanvas.width / bg.w, step = Math.ceil(Math.log((ppm * SOFT) / base) / Math.log(STEP) - 1e-9);
-    if (step <= 0) return; // the whole-page picture is sharp enough
-    const st = $('stage'), a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: st.clientWidth, y: st.clientHeight });
-    const n = { bg: bg, ppm: ppm, x0: Math.max(0, a.x), y0: Math.max(0, a.y), x1: Math.min(bg.w, b.x), y1: Math.min(bg.h, b.y) };
-    if (n.x1 <= n.x0 || n.y1 <= n.y0) return;
-
-    let best = null, bestSlack = -1;
-    for (const d of DT.bgDetails) { const k = slack(d, n); if (k > bestSlack) { best = d; bestSlack = k; } }
-    if (best && bestSlack >= best.margin * 0.35) return; // sharp, and far enough from the edge of the picture
-    if (detailJob && slack(detailJob, n) >= 0) return; // the right picture is already being drawn
-    if (detailJob) { detailJob.cancelled = true; if (detailJob.task) detailJob.task.cancel(); }
-
-    // Region to draw: the visible area plus as much margin as the pixel limit allows.
-    const vw = n.x1 - n.x0, vh = n.y1 - n.y0, sppm = base * Math.pow(STEP, step);
-    let job = null;
-    for (const m of DETAIL_MARGINS) {
-      const x = Math.max(0, n.x0 - vw * m), y = Math.max(0, n.y0 - vh * m);
-      const w = Math.min(bg.w, n.x1 + vw * m) - x, h = Math.min(bg.h, n.y1 + vh * m) - y;
-      job = { bg: bg, x: x, y: y, w: w, h: h, ppm: sppm, margin: m };
-      if (w * h * sppm * sppm <= DETAIL_PIXELS) break;
-    }
-    // only on huge screens: off the steps, but never less sharp than the screen needs
-    if (job.w * job.h * job.ppm * job.ppm > DETAIL_PIXELS) job.ppm = Math.max(Math.sqrt(DETAIL_PIXELS / (job.w * job.h)), ppm * SOFT);
-    detailJob = job;
-    runDetail(job);
-  }
-  async function runDetail(job) {
-    const c = document.createElement('canvas');
-    try {
-      const page = await getPdfPage(job.bg);
-      if (job.cancelled) return;
-      c.width = Math.ceil(job.w * job.ppm); c.height = Math.ceil(job.h * job.ppm);
-      job.w = c.width / job.ppm; job.h = c.height / job.ppm;
-      const cx = c.getContext('2d');
-      cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-      const vp = page.getViewport({ scale: job.ppm * DT.PT_MM, offsetX: -job.x * job.ppm, offsetY: -job.y * job.ppm });
-      job.task = holdWhileMoving(page.render({ canvasContext: cx, viewport: vp }));
-      await job.task.promise;
-    } catch (e) { // cancelled because the view moved far away, or the PDF was replaced
-      if (detailJob === job) detailJob = null;
+  async function planScale(s, empty) {
+    const pdf = DT.doc.plans[s.src].kind === 'pdf', dlg = $('dlgPlanScale');
+    dlg.classList.toggle('pic', !pdf);
+    $('planScaleN').value = parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1));
+    const r = await DT.ui.openDialog(dlg);
+    if (r === 'two') {
+      DT.sel = new Set([s.id]);
+      if (empty) { DT.setTool('calibrate'); DT.toast('Click both ends of a distance whose real length you know.', 6000); }
+      else DT.startRealSize(true);
       return;
     }
-    if (job.cancelled) return;
-    if (detailJob === job) detailJob = null;
-    DT.recolorCanvas(c, job.bg.colors, DT.bwLevelOf(job.bg));
-    job.task = null; job.canvas = c; job.used = performance.now(); // render.js updates used when shown
-    DT.bgDetails.push(job);
-    // over the budget: forget the picture that was not shown for the longest time
-    const pixels = function (d) { let s = 0; for (const l of d.levels || [d.canvas]) s += l.width * l.height; return s; };
-    let total = 0;
-    for (const d of DT.bgDetails) total += pixels(d);
-    while (total > DETAIL_BUDGET && DT.bgDetails.length > 1) {
-      let old = null;
-      for (const d of DT.bgDetails) if (d !== job && (!old || d.used < old.used)) old = d;
-      total -= pixels(old);
-      DT.bgDetails.splice(DT.bgDetails.indexOf(old), 1);
-    }
-    DT.bgDetails.sort(function (p, q) { return p.ppm - q.ppm; }); // sharpest is painted last
-    DT.requestRender();
-    ensureDetail(); // the view may have moved on in the meantime
-  }
-
-  function loadImage(url) {
-    return new Promise(function (resolve, reject) {
-      const img = new Image();
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { reject(new Error('The image could not be read.')); };
-      img.src = url;
-    });
-  }
-  // (Re)creates DT.bgCanvas from doc.background
-  let bgImage = null; // a picture background as loaded, before its colours were changed
-  async function loadBackground() {
-    DT.bgCanvas = null; resetDetails(); bgImage = null;
-    const bg = DT.doc.background;
-    if (bg) DT.bgCanvas = await baseCanvas(bg);
-    DT.onViewChange();
-    DT.refresh();
-  }
-  // the whole background in its chosen colours (Original, Grey, Black and white, Invert)
-  async function baseCanvas(bg) {
-    if (bg.kind === 'pdf') return DT.recolorCanvas(await renderPdf(bg, 300, BASE_PIXELS, true), bg.colors, DT.bwLevelOf(bg));
-    if (!bgImage) bgImage = await loadImage(bg.data);
-    if (!bg.colors) return bgImage;
-    const c = document.createElement('canvas');
-    c.width = bgImage.naturalWidth; c.height = bgImage.naturalHeight;
-    c.getContext('2d').drawImage(bgImage, 0, 0);
-    return DT.recolorCanvas(c, bg.colors, DT.bwLevelOf(bg));
-  }
-  // New colours for the background: drawn again, the old picture stays on screen until the new one is ready.
-  let colorRun = 0;
-  async function setBgColors(colors, level) {
-    const bg = DT.doc.background;
-    if (!bg) return;
-    if (colors != null) bg.colors = colors;
-    if (level != null) bg.bwLevel = level;
-    DT.dirty = true;
-    DT.refresh();
-    const run = ++colorRun;
-    DT.toast('Changing the colours of the background…', 60000);
-    await new Promise(function (r) { setTimeout(r, 30); }); // let the message appear
-    try {
-      const c = await baseCanvas(bg);
-      if (run !== colorRun || DT.doc.background !== bg) return; // changed again in the meantime
-      resetDetails();
-      DT.bgCanvas = c;
-      DT.onViewChange();
-      DT.refresh();
-      DT.toast('Done.', 1200);
-    } catch (e) { fail(e); }
-  }
-
-  async function setBackground(file) {
-    if (DT.doc.background && !confirm('Replace the current background?')) return;
-    let bg;
-    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
-      let n = 1;
-      if (pdf.numPages > 1) {
-        n = parseInt(prompt('This PDF has ' + pdf.numPages + ' pages. Which page do you want to use?', '1'), 10);
-        if (!(n >= 1 && n <= pdf.numPages)) { pdf.destroy(); return; }
-      }
-      const vp = (await pdf.getPage(n)).getViewport({ scale: 1 });
-      pdf.destroy();
-      bg = { kind: 'pdf', name: file.name, data: bufToB64(buf), page: n, w: vp.width * DT.PT_MM, h: vp.height * DT.PT_MM };
-    } else {
-      const url = await new Promise(function (resolve, reject) {
-        const r = new FileReader();
-        r.onload = function () { resolve(r.result); };
-        r.onerror = function () { reject(r.error); };
-        r.readAsDataURL(file);
-      });
-      const img = await loadImage(url);
-      bg = { kind: 'image', name: file.name, data: url, w: (img.naturalWidth * 25.4) / 96, h: (img.naturalHeight * 25.4) / 96 };
-    }
-    DT.toast('Loading background…');
-    DT.doc.background = bg;
-    DT.dirty = true;
-    await loadBackground();
-    DT.fit();
-    DT.toast(bg.kind === 'pdf' ? 'Background loaded. Now set its scale.' : 'Background loaded.');
-    DT.ui.scaleDialog(bg.kind === 'image'); // a picture has no scale to type in: only two points or later
-  }
-  // The background is not part of undo (it can be large), so this asks first
-  function removeBackground() {
-    if (!DT.doc.background || !confirm('Remove the background? Your drawing stays. This cannot be undone.')) return;
-    DT.doc.background = null;
-    DT.dirty = true;
-    loadBackground();
-  }
-
-  // A part of the background (r in world units) becomes a picture at the same place and size,
-  // so it has the real size. A PDF is drawn again for it, sharp enough to be enlarged later;
-  // an image background gives its own pixels.
-  const CUT_DPI = 600, CUT_PIXELS = 12e6;
-  async function cutBackground(r) {
-    const bg = DT.doc.background;
-    if (!bg || !DT.bgCanvas) return;
-    let x = Math.max(0, r.x), y = Math.max(0, r.y), w = Math.min(bg.w, r.x + r.w) - x, h = Math.min(bg.h, r.y + r.h) - y;
-    if (!(w > 0 && h > 0)) return DT.toast('Drag the frame over the background plan.');
-    DT.toast('Cutting out…', 60000);
-    await new Promise(function (res) { setTimeout(res, 30); }); // let the message appear
-    try {
-      const c = document.createElement('canvas'), cx = c.getContext('2d');
-      if (bg.kind === 'pdf') {
-        const ppm = Math.min(Math.max(CUT_DPI / 25.4, DT.view.zoom * (window.devicePixelRatio || 1) * 2), Math.sqrt(CUT_PIXELS / (w * h)));
-        c.width = Math.max(1, Math.round(w * ppm)); c.height = Math.max(1, Math.round(h * ppm));
-        w = c.width / ppm; h = c.height / ppm;
-        cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-        const page = await getPdfPage(bg);
-        await page.render({ canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -x * ppm, offsetY: -y * ppm }) }).promise;
-      } else {
-        const img = bgImage, k = img.naturalWidth / bg.w; // pixels per world unit
-        const sx = Math.floor(x * k), sy = Math.floor(y * k);
-        c.width = Math.max(1, Math.min(img.naturalWidth, Math.ceil((x + w) * k)) - sx);
-        c.height = Math.max(1, Math.min(img.naturalHeight, Math.ceil((y + h) * k)) - sy);
-        cx.drawImage(img, sx, sy, c.width, c.height, 0, 0, c.width, c.height);
-        x = sx / k; y = sy / k; w = c.width / k; h = c.height / k;
-      }
-      // the piece keeps the plan's own colours; the plan's colour setting goes with it, so it looks the same
-      const look = bg.colors ? { colors: bg.colors, bwLevel: DT.bwLevelOf(bg) } : null;
-      DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: x + w / 2, y: y + h / 2, w: w, h: h }, c, look);
-      DT.toast('The piece is now a picture at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
-    } catch (e) { fail(e); }
+    const n = DT.parseNum($('planScaleN').value);
+    if (r !== 'ok' || !(n > 0) || !DT.byId(s.id)) return;
+    if (empty) { DT.doc.mmPerUnit = n; DT.commit(); return; }
+    const k = n / DT.doc.mmPerUnit; // this plan's paper mm in the drawing's paper mm
+    DT.scaleShape(s, DT.clone(s), s.x, s.y, k, k);
+    DT.commit();
+    if (Math.abs(k - 1) > 1e-9) DT.toast('The plan was ' + (k > 1 ? 'enlarged' : 'reduced') + ' to its real size at the drawing scale 1:' + parseFloat(DT.doc.mmPerUnit.toFixed(2)) + '.', 6000);
   }
 
   // ---------- project files ----------
@@ -330,7 +83,8 @@
     if (!confirmDiscard()) return;
     DT.doc = DT.newDoc();
     DT.clearImageCache();
-    DT.bgCanvas = null; resetDetails(); DT.fileHandle = null; DT.fileName = 'Untitled';
+    DT.prunePlans([DT.doc]);
+    DT.fileHandle = null; DT.fileName = 'Untitled';
     DT.sel = new Set();
     DT.resetHistory();
     DT.setTool('select');
@@ -348,12 +102,13 @@
     DT.clearImageCache();
     DT.migrate(DT.doc);
     DT.syncIds();
+    DT.plansFirst();
+    DT.prunePlans([DT.doc]);
     DT.sel = new Set();
     DT.fileHandle = handle || null;
     DT.fileName = name;
     DT.resetHistory();
     DT.setTool('select');
-    await loadBackground();
     DT.fit();
   }
 
@@ -381,18 +136,18 @@
     } catch (e) { fail(e); }
   }
 
-  // Decides by file type what to do with a file. A PDF always becomes the background; a picture
-  // only when it comes through Background → Import (asBackground), otherwise it is a normal picture
-  // placed at screen point sp (dropped) or in the middle of the view. Resolves with the new picture.
+  // Decides by file type what to do with a file. A PDF always becomes a plan; a picture only when it
+  // comes through Import (asPlan), otherwise it is a normal picture placed at screen point sp
+  // (dropped) or in the middle of the view. Resolves with the new picture.
   // handle: a promise of the dropped file's handle, so Save can write straight back to a dropped drawing.
-  async function importFile(file, asBackground, sp, handle) {
+  async function importFile(file, asPlan, sp, handle) {
     try {
       if (/\.(dtool|json)$/i.test(file.name)) {
         if (confirmDiscard()) await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
       }
-      else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await setBackground(file);
+      else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await importPlan(file, sp);
       else if (/^image\//.test(file.type)) {
-        if (asBackground) await setBackground(file);
+        if (asPlan) await importPlan(file, sp);
         else return await DT.addPictureFile(file, sp);
       }
       else DT.toast('This file type is not supported. Use a PDF, a picture or a .dtool file.');
@@ -417,11 +172,24 @@
   });
 
   // ---------- export ----------
+  // "Plan": the selected plans, else the plan that fills most of the view
+  function exportPlans() {
+    const sel = DT.selected().filter(DT.isPlan);
+    if (sel.length) return sel;
+    const a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: DT.canvas.clientWidth, y: DT.canvas.clientHeight });
+    let best = null, most = 0;
+    for (const s of DT.doc.shapes) {
+      if (!DT.isPlan(s)) continue;
+      const r = DT.aabb(s), w = Math.min(b.x, r.x + r.w) - Math.max(a.x, r.x), h = Math.min(b.y, r.y + r.h) - Math.max(a.y, r.y);
+      const area = Math.max(0, w) * Math.max(0, h);
+      if (!best || area > most) { best = s; most = area; }
+    }
+    return best ? [best] : [];
+  }
   function exportArea(mode) {
-    const bg = DT.doc.background;
-    if (mode === 'page') return bg ? { x: 0, y: 0, w: bg.w, h: bg.h } : null;
-    if (mode === 'selection') return DT.contentBounds(DT.selected(), false);
-    return DT.contentBounds(DT.doc.shapes, true);
+    if (mode === 'page') return DT.boundsOf(exportPlans());
+    if (mode === 'selection') return DT.contentBounds(DT.selected());
+    return DT.contentBounds(DT.doc.shapes);
   }
 
   // Works out sizes from the dialog settings. Returns null if there is nothing to export.
@@ -466,7 +234,7 @@
     const r = function (v) { return Math.round(v); };
     $('exInfo').textContent = pdf
       ? 'Page ' + r(p.pw) + ' × ' + r(p.ph) + ' mm, drawing scale on paper 1:' + parseFloat((DT.doc.mmPerUnit / p.f).toFixed(1)) + '.' +
-        ' Shapes and text stay sharp at any zoom; the resolution applies to the background plan.' + p.note
+        ' Shapes and text stay sharp at any zoom; the resolution applies to the plans.' + p.note
       : 'Image size ' + p.W + ' × ' + p.H + ' pixels.' + p.note;
   }
   for (const id of ['exFormat', 'exArea', 'exPaper', 'exFit', 'exDpi']) {
@@ -479,7 +247,7 @@
     updateExportInfo();
   });
 
-  // planOnly: only the background plan (for the PDF, where the shapes are added as vectors)
+  // planOnly: only the plans (for the PDF, where the shapes are added as vectors)
   async function renderExport(p, transparent, planOnly) {
     const c = document.createElement('canvas');
     c.width = p.W; c.height = p.H;
@@ -487,14 +255,8 @@
     if (!cx) throw new Error('The image is too large for this browser. Use a lower resolution.');
     if (!transparent) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, p.W, p.H); }
     cx.setTransform(p.pxPerUnit, 0, 0, p.pxPerUnit, -p.area.x * p.pxPerUnit, -p.area.y * p.pxPerUnit);
-    const bg = DT.doc.background;
-    if (bg) {
-      let img = DT.bgCanvas;
-      if (bg.kind === 'pdf') { // render the plan again, as sharp as the export needs
-        try { img = DT.recolorCanvas(await renderPdf(bg, p.pxPerUnit * 25.4, 80e6), bg.colors, DT.bwLevelOf(bg)); } catch (e) { console.warn(e); }
-      }
-      if (img) { cx.globalAlpha = DT.bgOpacity(); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, bg.w, bg.h); cx.globalAlpha = 1; }
-    }
+    // the plans, drawn again as sharp as the export needs (only the part inside the area)
+    for (const s of DT.doc.shapes) if (DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, transparent, 80e6);
     if (planOnly) return c;
     await DT.imagesReady();
     for (const s of DT.doc.shapes) DT.drawShape(cx, s, 0);
@@ -504,7 +266,8 @@
   // PDF: the plan as one picture at the chosen resolution, the shapes on top as vector lines and text
   async function exportPdf(p) {
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [p.pw, p.ph], orientation: p.pw > p.ph ? 'landscape' : 'portrait', compress: true });
-    if (DT.doc.background) {
+    const a0 = p.area;
+    if (DT.doc.shapes.some(function (s) { const b = DT.aabb(s); return DT.isPlan(s) && b.x < a0.x + a0.w && b.x + b.w > a0.x && b.y < a0.y + a0.h && b.y + b.h > a0.y; })) {
       const c = await renderExport(p, false, true);
       const jpeg = p.W * p.H > 20e6; // very large pages as JPEG, otherwise the file gets huge
       doc.addImage(c.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.92), jpeg ? 'JPEG' : 'PNG', p.ix, p.iy, p.iw, p.ih, undefined, 'FAST');
@@ -520,7 +283,7 @@
 
   async function exportDialog() {
     try {
-      const bg = DT.doc.background, area = $('exArea');
+      const bg = DT.hasPlans(), area = $('exArea');
       area.querySelector('[value=page]').disabled = !bg;
       area.querySelector('[value=selection]').disabled = !DT.sel.size;
       if (area.selectedOptions[0].disabled) area.value = 'all';
@@ -567,7 +330,7 @@
         s.remove();
         if (!f || f.id !== m[1]) return resolve();
         const ext = (/\.(\w+)$/.exec(f.name) || [])[1] || '';
-        importFile(new File([b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(function (pic) {
+        importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(function (pic) {
           if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
             DT.sel = new Set();
             DT.fit();
@@ -586,8 +349,8 @@
   }
 
   DT.io = {
-    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground, removeBackground: removeBackground,
-    importBackground: function () { $('fileImport').click(); }, setBgColors: setBgColors,
+    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog,
+    importPlan: function () { $('fileImport').click(); },
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
 

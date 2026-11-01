@@ -111,7 +111,7 @@
       const c = m(s.x, s.y);
       s.x = c[0]; s.y = c[1];
       s.rot = turn(-(s.rot || 0));
-      if (s.type === 'image') {
+      if (DT.isPic(s)) {
         s.flip = !s.flip;
         if (!horiz) s.rot = turn(s.rot + 180); // top-bottom = left-right turned by 180°
       } else if (s.type === 'box') {

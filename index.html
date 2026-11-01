@@ -17,7 +17,7 @@
   <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
-  <button id="btnBg" class="menuBtn" title="Background: a PDF plan or a picture that lies fixed underneath the drawing. Import, fade, remove.">Background</button>
+  <button id="btnImport" title="Import a PDF or a picture as a plan to draw on. It lies below everything and is locked; you can have several. Fade, colours, crop and remove it like a picture.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -66,12 +66,12 @@
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
     <button id="btnRealSize" class="ico" title="Resize: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
   </div>
-  <div class="grp off" id="gPic"><label>Picture</label>
-    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture. The cut-away parts are kept and can be pulled back later. Also: double-click the picture."></button>
+  <div class="grp off" id="gPic"><label>Picture / plan</label>
+    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
     <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
     <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
-    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture: original, grey, black and white, inverted (for screenshots with a black background)"></button>
-    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture">
+    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background)"></button>
+    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture; a plan fades towards white (also in exports)">
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">
@@ -108,30 +108,6 @@
 
 <!-- Small text menu: bold, alignment (left/centre/right, top/middle/bottom), text colour -->
 <div id="textPop" class="pop"><div class="btns" id="textFmtBtns"></div><div class="btns" id="textVBtns"></div><div class="sw" id="textSw"></div></div>
-
-<!-- Background menu: import, fade, remove -->
-<div id="bgPop" class="pop">
-  <div class="menu">
-    <button id="btnImport"><div><b>Import PDF or picture&hellip;</b><span>Lies fixed underneath the drawing</span></div></button>
-  </div>
-  <div id="bgFade">
-    <div class="popHead"><span>Show the background at</span><b id="planVal">100%</b></div>
-    <input type="range" id="planOpacity" min="0.1" max="1" step="0.05" value="1" title="Also used in exports">
-    <div class="popScale"><span>faint</span><span>full</span></div>
-  </div>
-  <div class="colorPanel" id="bgColors">
-    <div class="popHead"><span>Colours</span></div>
-    <div class="btns colorBtns"></div>
-    <div class="bwRow">
-      <div class="popHead"><span>Black and white: what turns black</span></div>
-      <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
-      <div class="popScale"><span>less black</span><span>more black</span></div>
-    </div>
-  </div>
-  <div class="menu">
-    <button id="btnBgRemove"><div><b>Remove background</b><span>Your drawing stays</span></div></button>
-  </div>
-</div>
 
 <!-- Colours of the selected pictures -->
 <div id="picColorPop" class="pop">
@@ -175,14 +151,29 @@
 <dialog id="dlgScale">
   <form method="dialog">
     <h3>Drawing scale</h3>
-    <p class="noPic">If you know the scale of the plan, type it here.</p>
-    <p class="row noPic">1 : <input type="text" id="scaleN" class="num wide"></p>
-    <p class="noPic">If you do not know it, measure a known distance on the plan.</p>
-    <p class="onlyPic">A picture has no scale of its own. For real sizes, click two points on it whose real distance you know. You can also do this later with the <b>Scale</b> button.</p>
+    <p>The scale of the whole drawing: changing it changes the real size of everything, plans included.</p>
+    <p class="row">1 : <input type="text" id="scaleN" class="num wide"></p>
+    <p>If you do not know it, measure a known distance on a plan.</p>
     <p><button type="button" id="btnCalibrate">Set scale with two points</button></p>
     <div class="actions">
-      <button type="button" class="cancel"><span class="noPic">Cancel</span><span class="onlyPic">Later</span></button>
-      <button value="ok" class="primary noPic" id="scaleOk">OK</button>
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary" id="scaleOk">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Scale of a plan, asked after importing it -->
+<dialog id="dlgPlanScale">
+  <form method="dialog">
+    <h3>Scale of this plan</h3>
+    <p class="noPic">If you know the scale the plan was drawn in, type it here. The plan is then shown at its real size.</p>
+    <p class="row noPic">1 : <input type="text" id="planScaleN" class="num wide"></p>
+    <p class="onlyPic">A picture has no scale of its own.</p>
+    <p>If you do not know it, click two points on the plan whose real distance you know (for example a dimension or a scale bar).</p>
+    <p><button value="two" id="btnPlanTwo">Two points on the plan</button></p>
+    <div class="actions">
+      <button type="button" class="cancel">Later</button>
+      <button value="ok" class="primary noPic">OK</button>
     </div>
   </form>
 </dialog>
@@ -238,7 +229,7 @@
     <p class="row"><label>Area</label>
       <select id="exArea">
         <option value="all">Whole drawing</option>
-        <option value="page">Background page</option>
+        <option value="page">Plan (the selected one, or the one in view)</option>
         <option value="selection">Selected shapes</option>
       </select></p>
     <p class="row pdfOnly"><label>Paper</label>
@@ -309,6 +300,7 @@
 <script src="js/tools.js"></script>
 <script src="js/arrange.js"></script>
 <script src="js/picture.js"></script>
+<script src="js/plan.js"></script>
 <script src="js/pdfvector.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/io.js"></script>

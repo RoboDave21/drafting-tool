@@ -62,7 +62,7 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 }
 .popHead { display: flex; justify-content: space-between; font-size: 12px; color: #4b5563; margin-bottom: 4px; }
 #smoothPreview { display: block; width: 150px; height: 44px; background: #f9fafb; border-radius: 4px; }
-#smoothIn, #planOpacity { width: 150px; margin: 6px 0 0; }
+#smoothIn { width: 150px; margin: 6px 0 0; }
 .popScale { display: flex; justify-content: space-between; font-size: 10px; color: #9ca3af; width: 150px; }
 
 /* ---------- main area ---------- */
@@ -133,18 +133,12 @@ button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-c
 .menu button span { display: block; font-size: 11px; color: #6b7280; }
 .menu svg { flex: none; }
 
-/* ---------- background menu, scale question for pictures ---------- */
-#bgPop .menu { width: 230px; }
-#bgFade { padding: 8px 8px 6px; margin: 4px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
-#bgFade #planOpacity { width: 100%; }
-#bgPop.noBg #bgFade, #bgPop.noBg #btnBgRemove, #bgPop.noBg #bgColors { display: none; }
-/* colours of pictures and of the background: four choices, the black-and-white slider below */
-#bgColors { padding: 2px 8px 8px; margin-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+/* ---------- scale question of a plan; colours of pictures and plans ---------- */
 .colorBtns button { font-size: 12px; padding: 2px 7px; }
 .bwRow { margin-top: 8px; }
 .bwRow.off { opacity: .4; pointer-events: none; }
 .bwLevel { width: 100%; margin: 2px 0 0; }
-#picColors .popScale, #bgColors .popScale { width: auto; }
-#dlgScale .onlyPic, #dlgScale.pic .noPic { display: none; }
-#dlgScale.pic .onlyPic { display: inline; }
-#dlgScale.pic p.onlyPic { display: block; max-width: 330px; }
+#picColors .popScale { width: auto; }
+#dlgScale p, #dlgPlanScale p { max-width: 360px; }
+#dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
+#dlgPlanScale.pic .onlyPic { display: block; }

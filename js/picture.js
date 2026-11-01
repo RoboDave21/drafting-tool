@@ -24,9 +24,9 @@
     for (const s of shapes) if (s.type === 'image' && DT.doc.images[s.img]) out[s.img] = DT.doc.images[s.img];
     return out;
   };
-  // what is written to a .dtool file: the drawing with only the images that are used
+  // what is written to a .dtool file: the drawing with only the images and plan files that are used
   DT.docForSave = function () {
-    return Object.assign({}, DT.doc, { images: DT.usedImages(DT.doc.shapes) });
+    return Object.assign({}, DT.doc, { images: DT.usedImages(DT.doc.shapes), plans: DT.usedPlans(DT.doc.shapes) });
   };
 
   // ---------- loaded images ----------
@@ -186,15 +186,15 @@
   };
   DT.isCropped = function (s) { const c = s.crop || FULL; return c[0] > 0 || c[1] > 0 || c[2] < 1 || c[3] < 1; };
   DT.startCrop = function (s) {
-    if (!s || s.type !== 'image') return;
-    if (s.locked) return DT.toast('The picture is locked. Unlock it to crop it.');
+    if (!s || !DT.isPic(s)) return;
+    if (s.locked) return DT.toast((s.type === 'plan' ? 'The plan' : 'The picture') + ' is locked. Unlock it to crop it.');
     DT.setTool('crop');
     DT.sel = new Set([s.id]);
     DT.cropId = s.id;
     DT.refresh();
   };
   DT.resetCrop = function (s) {
-    if (!s || s.type !== 'image') return;
+    if (!s || !DT.isPic(s)) return;
     DT.setCrop(s, DT.clone(s), FULL);
     DT.commit();
   };

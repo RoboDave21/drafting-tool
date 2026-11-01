@@ -209,7 +209,9 @@
   }
 
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
+  // Plans are drawn by drawPlan (screen) and DT.drawPlanExport (plan.js), not here.
   DT.drawShape = function (c, s, minW) {
+    if (s.type === 'plan') return;
     c.save();
     if (s.type === 'image') {
       c.translate(s.x, s.y);
@@ -264,7 +266,7 @@
     }
     if (DT.isPointShape(s)) return boxHandles(DT.aabb(s), 'fsize', 'frot'); // on the straight bounding box
     const z = DT.size(s);
-    if (s.type === 'box' || s.type === 'image') {
+    if (s.type === 'box' || DT.isPic(s)) {
       for (const h of hs) {
         const p = DT.toScreen(DT.toWorld(s, { x: (h[0] * z.w) / 2, y: (h[1] * z.h) / 2 }));
         out.push({ id: 'size', hx: h[0], hy: h[1], x: p.x, y: p.y });
@@ -471,9 +473,9 @@
     }
   }
 
-  // ---------- background ----------
+  // ---------- plans ----------
   // Time of the last view change or drag on the canvas. While the user moves (and STILL_MS after),
-  // the background is drawn with cheaper smoothing and pdf.js waits with new sharp pictures (io.js).
+  // plans are drawn with cheaper smoothing and pdf.js waits with new sharp pictures (plan.js).
   DT.STILL_MS = 250;
   DT.lastMove = 0;
   DT.moving = function () { return performance.now() - DT.lastMove < DT.STILL_MS; };
@@ -485,7 +487,7 @@
   }
   canvas.addEventListener('pointermove', function (e) { if (e.buttons) moved(); });
 
-  // A background picture halved again and again (each half averages 2 x 2 pixels and takes a few
+  // A plan picture halved again and again (each half averages 2 x 2 pixels and takes a few
   // ms), so the screen never shrinks a huge picture: with 'high' smoothing the browser's cost grows
   // with the size of the source (about 0.2 s per frame for a 40 megapixel plan), and 'low'
   // smoothing that shrinks by more than about 1.4 loses thin lines. 'high' only for small sources.
@@ -512,38 +514,43 @@
     ctx.imageSmoothingQuality = q;
     ctx.drawImage(level(p, k), p.x, p.y, p.w, p.h);
   }
-  let basePic = null;
-  function drawBackground(bg, ppm, W, H) {
-    const v = DT.view, e = 1e-6;
-    if (!basePic || basePic.canvas !== DT.bgCanvas || basePic.bg !== bg) {
-      basePic = { bg: bg, canvas: DT.bgCanvas, x: 0, y: 0, w: bg.w, h: bg.h, ppm: DT.bgCanvas.width / bg.w };
+  // A plan: white page, the whole-page picture, then the sharper pictures of regions the user
+  // zoomed into (plan.js), sharpest last, then faded towards white. faint: the whole page at 30 %
+  // behind a plan being cropped.
+  function drawPlan(s, W, H, faint) {
+    const rec = DT.doc.plans[s.src];
+    if (!rec) return;
+    const pm = DT.planMatrix(s), r = DT.planClip(s, faint), e = 1e-6;
+    ctx.save();
+    ctx.transform(pm.a, pm.b, pm.c, pm.d, pm.e, pm.f);
+    ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    if (faint) ctx.globalAlpha = 0.3;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    const base = DT.planBase(s), m = ctx.getTransform(), v = base && DT.planVisiblePart(m, r, W, H);
+    if (v) {
+      const ppm = DT.planScaleOf(m), pics = [base];
+      if (ppm > base.ppm) {
+        for (const d of DT.planDetails) if (d.key === base.key && d.x < v.x1 && d.x + d.w > v.x0 && d.y < v.y1 && d.y + d.h > v.y0) pics.push(d);
+      }
+      // a picture that covers all of the visible part hides everything less sharp
+      let from = 0;
+      for (let i = pics.length - 1; i > 0; i--) {
+        const d = pics[i];
+        if (d.x <= v.x0 + e && d.y <= v.y0 + e && d.x + d.w >= v.x1 - e && d.y + d.h >= v.y1 - e) { from = i; break; }
+      }
+      const still = !DT.moving(), now = performance.now();
+      for (let i = from; i < pics.length; i++) { pics[i].used = now; drawBgPic(pics[i], ppm / pics[i].ppm, still); }
     }
-    // visible part of the page
-    const x0 = Math.max(0, -v.ox / v.zoom), y0 = Math.max(0, -v.oy / v.zoom);
-    const x1 = Math.min(bg.w, (W - v.ox) / v.zoom), y1 = Math.min(bg.h, (H - v.oy) / v.zoom);
-    if (x1 <= x0 || y1 <= y0) return;
-    // the whole page, then the sharper pictures of regions the user zoomed into (io.js), sharpest last
-    const pics = [basePic];
-    if (ppm > basePic.ppm) {
-      for (const d of DT.bgDetails || []) if (d.bg === bg && d.x < x1 && d.x + d.w > x0 && d.y < y1 && d.y + d.h > y0) pics.push(d);
-    }
-    // a picture that covers all of the visible part hides everything less sharp
-    let from = 0;
-    for (let i = pics.length - 1; i > 0; i--) {
-      const d = pics[i];
-      if (d.x <= x0 + e && d.y <= y0 + e && d.x + d.w >= x1 - e && d.y + d.h >= y1 - e) { from = i; break; }
-    }
-    const still = !DT.moving(), now = performance.now();
-    for (let i = from; i < pics.length; i++) { pics[i].used = now; drawBgPic(pics[i], ppm / pics[i].ppm, still); }
     // Fade the plan as one piece: white over it. On the white page this equals drawing it
     // see-through, without the softer whole-page picture showing beside the sharp lines.
-    const o = DT.bgOpacity();
-    if (o < 1) {
+    const o = s.opacity == null ? 1 : s.opacity;
+    if (o < 1 && !faint) {
       ctx.globalAlpha = 1 - o;
       ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, bg.w, bg.h);
-      ctx.globalAlpha = 1;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
     }
+    ctx.restore();
   }
 
   let viewKey = '';
@@ -557,17 +564,15 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const key = [v.zoom, v.ox, v.oy, W, H].join();
     if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
-    const bg = DT.doc.background;
-    ctx.fillStyle = bg ? '#d1d5db' : '#ffffff';
+    const plans = DT.doc.shapes.filter(DT.isPlan);
+    ctx.fillStyle = plans.length ? '#d1d5db' : '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
     ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
-    if (bg) {
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, bg.w, bg.h);
-      if (DT.bgCanvas) drawBackground(bg, dpr * v.zoom, W, H);
+    for (const s of plans) { // always below everything else (DT.plansFirst)
+      if (s.id === DT.cropId) drawPlan(s, W * dpr, H * dpr, true);
+      drawPlan(s, W * dpr, H * dpr, false);
     }
-    if (!bg || !DT.bgCanvas) basePic = null; // let the old picture and its copies go
     if (DT.gridShown()) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawGrid(ctx, W, H);
@@ -575,7 +580,7 @@
     }
     const minW = 1 / v.zoom;
     for (const s of DT.doc.shapes) {
-      if (s.id === DT.cropId) drawCropBack(ctx, s);
+      if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
       DT.drawShape(ctx, s, minW);
     }
     if (DT.draft) DT.drawShape(ctx, DT.draft, minW);

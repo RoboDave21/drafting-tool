@@ -71,7 +71,7 @@
     ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'], null,
-    ['bgcut', 'Cut a piece out of the background plan: drag a frame, the part becomes a picture at real size', '']
+    ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label.',
@@ -86,7 +86,7 @@
     brush: 'Click the shape that should get the copied style.',
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
-    bgcut: 'Drag a frame over the background plan. That part becomes a picture at real size.'
+    bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.'
   };
   const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
@@ -254,18 +254,9 @@
   });
   popup($('btnCombine'), $('combinePop'));
 
-  // ---------- background: import, fade (saved with the drawing, used in exports), remove ----------
-  popup($('btnBg'), $('bgPop'));
-  $('btnImport').onclick = function () { $('bgPop').classList.remove('open'); DT.io.importBackground(); };
-  $('btnBgRemove').onclick = function () { $('bgPop').classList.remove('open'); DT.io.removeBackground(); };
-  $('planOpacity').oninput = function () {
-    const bg = DT.doc.background;
-    if (!bg) return;
-    bg.opacity = parseFloat(this.value);
-    DT.dirty = true;
-    DT.refresh();
-  };
-  $('planOpacity').onchange = function () { this.blur(); };
+  // ---------- plans: import (fade, colours, crop and remove like pictures) ----------
+  $('btnImport').onclick = function () { DT.io.importPlan(); };
+  $('btnPlanTwo').onclick = function () { $('dlgPlanScale').close('two'); };
 
   // ---------- snapping and grid ----------
   $('btnSnap').innerHTML = svg(ICON.snap, 16) + 'Snap';
@@ -358,7 +349,7 @@
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line') setLine(s, v, lineAng(s));
-      else if (s.type === 'box' || s.type === 'image') { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
+      else if (s.type === 'box' || DT.isPic(s)) { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
       else if (DT.isPointShape(s)) scaleFree(s, v, null);
     }
     DT.commit();
@@ -366,13 +357,13 @@
   $('geoH').onchange = function () {
     const s = single(), v = DT.parseLen(this.value);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(null, v);
-    if (s && (s.type === 'box' || s.type === 'image') && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
+    if (s && (s.type === 'box' || DT.isPic(s)) && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
     else if (s && DT.isPointShape(s) && v > 0) scaleFree(s, null, v);
     DT.commit();
   };
   // several shapes: scale all of them around their common centre to the typed width or height;
   // the lock keeps the proportions when all lockable shapes in the selection are locked
-  function lockables(sel) { return sel.filter(function (x) { return x.type === 'box' || x.type === 'image' || DT.isPointShape(x); }); }
+  function lockables(sel) { return sel.filter(function (x) { return x.type === 'box' || DT.isPic(x) || DT.isPointShape(x); }); }
   function allLocked(sel) { const l = lockables(sel); return l.length > 0 && l.every(function (x) { return x.lockAspect; }); }
   function scaleSel(w, h) {
     const sel = DT.selected(), b = DT.boundsOf(sel);
@@ -401,7 +392,7 @@
     DT.commit();
   };
 
-  // ---------- pictures ----------
+  // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Resize';
   $('btnRealSize').onclick = function () { DT.startRealSize(); };
@@ -413,7 +404,7 @@
   $('picOpacity').oninput = function () { apply({ opacity: parseFloat(this.value) }, false); };
   $('picOpacity').onchange = function () { apply({ opacity: parseFloat(this.value) }); this.blur(); };
 
-  // ---------- colours: of the selected pictures, and of the background (Background menu) ----------
+  // ---------- colours of the selected pictures and plans ----------
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
     ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; the slider below sets what turns black'],
     ['invert', 'Invert', 'Light and dark swapped, colours kept: a black AutoCAD background turns white. Then use "White see-through".']];
@@ -423,18 +414,16 @@
     r.oninput = function () { level(parseFloat(r.value)); };
     r.onchange = function () { levelDone(parseFloat(r.value)); r.blur(); };
   }
-  function showColorPanel(panel, o) { // o: a picture or the background
+  function showColorPanel(panel, o) { // o: a picture or a plan
     mark(panel.querySelector('.colorBtns'), (o && o.colors) || '');
     panel.querySelector('.bwRow').classList.toggle('off', !(o && o.colors === 'bw'));
     setVal(panel.querySelector('.bwLevel'), DT.bwLevelOf(o));
   }
   $('btnPicColors').innerHTML = svg(ICON.colors, 16) + 'Colours';
   popup($('btnPicColors'), $('picColorPop'));
+  // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
   colorPanel($('picColors'), function (c) { apply({ colors: c }); },
-    function (v) { apply({ bwLevel: v }, false); }, function (v) { apply({ bwLevel: v }); });
-  // the background is drawn again for its colours; the slider takes effect when it is let go
-  colorPanel($('bgColors'), function (c) { DT.io.setBgColors(c, null); },
-    function () {}, function (v) { DT.io.setBgColors(null, v); });
+    function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
 
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
@@ -466,10 +455,8 @@
   });
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
-  // picture: after importing a picture as background, which has no scale to type in
-  function scaleDialog(picture) {
+  function scaleDialog() {
     $('scaleN').value = scaleText();
-    $('dlgScale').classList.toggle('pic', picture === true);
     return openDialog($('dlgScale')).then(function (r) {
       if (r !== 'ok') return;
       const n = DT.parseNum($('scaleN').value);
@@ -566,7 +553,7 @@
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     const locked = sel.some(function (x) { return x.locked; });
     $('gGeo').classList.toggle('off', !sel.length);
-    const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image';
+    const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
     h.disabled = !many && !boxLike && !pointShape;
     a.disabled = !one || tp === 'dim' || pointShape;
@@ -577,20 +564,21 @@
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
     $('btnRealSize').disabled = locked;
 
-    const pics = sel.filter(function (x) { return x.type === 'image'; });
+    const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
     for (const id of ['btnCrop', 'btnCropReset', 'btnWhite', 'btnPicColors', 'picOpacity']) $(id).disabled = !pics.length;
     if (pics.length) {
-      $('btnCrop').disabled = !(one && tp === 'image') || locked;
+      $('btnCrop').disabled = !(one && DT.isPic(one)) || locked;
       $('btnCrop').classList.toggle('active', DT.tool === 'crop');
-      $('btnCropReset').disabled = !(one && tp === 'image' && DT.isCropped(one));
-      $('btnWhite').classList.toggle('active', pics.every(function (x) { return x.whiteKey; }));
+      $('btnCropReset').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
+      $('btnWhite').disabled = !images.length; // a plan is a white page
+      $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
       setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
       $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors; }));
       showColorPanel($('picColors'), pics[0]);
     } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
-    cutBtn.disabled = !DT.doc.background;
+    cutBtn.disabled = !DT.hasPlans();
     $('geoUnit').textContent = DT.doc.unit;
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
@@ -629,12 +617,6 @@
     $('btnPin').classList.toggle('active', sel.length > 0 && sel.every(function (x) { return x.locked; }));
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
-    const bgOp = DT.doc.background ? DT.bgOpacity() : 1;
-    $('btnBg').classList.toggle('active', bgOp < 1 || !!(DT.doc.background && DT.doc.background.colors));
-    $('bgPop').classList.toggle('noBg', !DT.doc.background);
-    showColorPanel($('bgColors'), DT.doc.background);
-    setVal($('planOpacity'), bgOp);
-    $('planVal').textContent = Math.round(bgOp * 100) + '%';
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
     $('gridUnit').textContent = DT.doc.unit;
 
@@ -642,7 +624,7 @@
     let info = '';
     if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one));
-    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
+    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
       const b = DT.boundsOf(sel);
       info = (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h);

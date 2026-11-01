@@ -2,7 +2,7 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * "Resize" (to a known length), cropping pictures, cutting pictures out of the plan, snapping while doing so,
+ * "Resize" (to a known length), cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
  * plus the edit commands (copy, paste, delete, order).
  */
 (function () {
@@ -56,7 +56,8 @@
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'],
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
-    image: ['opacity', 'whiteKey', 'colors', 'bwLevel']
+    image: ['opacity', 'whiteKey', 'colors', 'bwLevel'],
+    plan: ['opacity', 'colors', 'bwLevel']
   };
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
@@ -273,9 +274,10 @@
   // "Resize": two clicks on a distance of known real length in the selection, then the
   // selection is scaled around the first point so that this distance gets the typed length.
   // The drawing scale stays as it is.
-  DT.startRealSize = function () {
+  // anyway: also when locked (a plan right after it was imported)
+  DT.startRealSize = function (anyway) {
     if (!DT.sel.size) return DT.toast('Select what you want to resize first.');
-    if (DT.selected().some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
+    if (!anyway && DT.selected().some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
     DT.setTool('realsize');
     DT.toast('Click both ends of a distance whose real length you know, for example a dimension or a scale bar.', 6000);
   };
@@ -341,7 +343,7 @@
       return downSelect(e, sp, wp);
     }
     if (t === 'bgcut') {
-      if (!DT.doc.background) return DT.toast('There is no background plan to cut from.');
+      if (!DT.hasPlans()) return DT.toast('There is no plan to cut from.');
       drag = { mode: 'bgcut', a: sw };
       DT.overlay.cut = { a: sw, b: sw };
       return;
@@ -520,7 +522,7 @@
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'crop') { // picture: the frame edge follows the mouse, the image stays put
       wp = snapPt(e, wp, [s.id]);
-      const o = d.o, f = DT.fullFrame(o, true), q = DT.toLocal(o, wp), c = o.crop.slice(), im = DT.doc.images[o.img];
+      const o = d.o, f = DT.fullFrame(o, true), q = DT.toLocal(o, wp), c = o.crop.slice(), im = o.type === 'image' && DT.doc.images[o.img];
       const mx = im ? 2 / im.w : 0.001, my = im ? 2 / im.h : 0.001; // at least 2 pixels stay
       const hx = o.flip ? -d.hx : d.hx; // a mirrored picture: the left handle moves the image's right edge
       if (o.flip) q.x = -q.x;
@@ -592,7 +594,7 @@
       DT.overlay.cut = null;
       const r = { x: Math.min(c.a.x, c.b.x), y: Math.min(c.a.y, c.b.y), w: Math.abs(c.b.x - c.a.x), h: Math.abs(c.b.y - c.a.y) };
       if (Math.min(r.w, r.h) * DT.view.zoom < 4) { DT.toast('Drag a frame around the part of the plan you want.'); DT.refresh(); }
-      else DT.io.cutBackground(r);
+      else DT.cutPlan(r);
     } else if (d.mode === 'calib') {
       drag = null;
       if (calibA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
@@ -645,7 +647,7 @@
     if (DT.tool === 'crop') return DT.setTool('select');
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
-    if (s && s.type === 'image') { DT.sel = new Set([s.id]); DT.startCrop(s); }
+    if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCrop(s); } }
     else if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
   });
 
@@ -657,10 +659,11 @@
   }, { passive: false });
 
   // ---------- edit commands ----------
-  // clip = { shapes, images (by id), mmPerUnit (scale of the drawing they come from), key }
+  // clip = { shapes, images and plans (files by id), mmPerUnit (scale of the drawing they come from), key }
   let clipboard = null, pasteN = 0;
   function addCopies(clip, n) {
     for (const id in clip.images || {}) if (!DT.doc.images[id]) DT.doc.images[id] = clip.images[id];
+    for (const id in clip.plans || {}) if (!DT.doc.plans[id]) DT.doc.plans[id] = clip.plans[id];
     const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
       const s = DT.clone(o);
       DT.migrateShape(s); // may come from a drawing in an older version of the tool
@@ -692,7 +695,7 @@
   DT.copy = function () {
     if (!DT.sel.size) return null;
     const shapes = DT.selected().map(DT.clone);
-    clipboard = { shapes: shapes, images: DT.usedImages(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
+    clipboard = { shapes: shapes, images: DT.usedImages(shapes), plans: DT.usedPlans(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
     pasteN = 0;
     return clipboard;
   };
@@ -709,8 +712,8 @@
     DT.sel = new Set();
     DT.commit();
   };
-  DT.selectAll = function () {
-    DT.sel = new Set(DT.doc.shapes.map(function (s) { return s.id; }));
+  DT.selectAll = function () { // everything except the plans (as before, when the plan was the background)
+    DT.sel = new Set(DT.doc.shapes.filter(function (s) { return !DT.isPlan(s); }).map(function (s) { return s.id; }));
     DT.refresh();
   };
   DT.nudge = function (dx, dy) {

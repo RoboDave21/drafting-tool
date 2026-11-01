@@ -83,12 +83,6 @@
       for (const p of g.pts) out.pts.push(p);
       for (const sg of g.segs) out.segs.push(sg);
     }
-    const bg = DT.doc.background; // corners, middles and edges of the background page
-    if (bg) {
-      const g = DT.snapGeom({ type: 'box', kind: 'rect', x: bg.w / 2, y: bg.h / 2, w: bg.w, h: bg.h, rot: 0 });
-      for (const p of g.pts) out.pts.push(p);
-      for (const sg of g.segs) out.segs.push(sg);
-    }
     return out;
   };
 

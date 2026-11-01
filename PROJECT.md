@@ -36,8 +36,10 @@ background; Ctrl+V, dropped pictures and Greenshot give pictures without a scale
 added `Lock` and four order buttons. Round 11 fixed the "shadow" of a faded PDF background and made
 moving around a large PDF smooth (see History). Round 13 (same day) did six smaller wishes: colours
 (grey, black and white, invert) for pictures and the background, AutoCAD-like dimension text, mirror,
-text size in mm, italic and underline, and the order buttons from back to front. Step 2 (template
-library) is next; another chat waits to build it.
+text size in mm, italic and underline, and the order buttons from back to front. Round 14 (A, B, C
+in one chat): dimensions remember their own text background (A), any number of plans instead of one
+background (B: `Import`, locked plans below everything, scale asked per plan); tabs inside the tool
+(C) follow. Step 2 (template library) is next; another chat waits to build it.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -84,22 +86,22 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Libraries | Stored in `lib/` so the tool works offline: pdf.js 3.11.174 (reads PDFs), jsPDF 2.5.1 (writes PDFs), Clipper 6.4.2 (`clipper.js`, Boost licence; unite/minus/intersect/exclude/divide). No drawing library; the canvas code is our own. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (modules do not load from `file://`). Everything hangs off one global object `DT`. |
 | Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m. |
-| File format | `.dtool` = JSON of the whole drawing including the background PDF/image (base64). |
+| File format | `.dtool` = JSON of the whole drawing including the files of its plans (PDF/image, base64) and pictures, each stored once. |
 | Collaboration | One editor at a time, files in OneDrive/SharePoint synced folders. Live co-editing postponed (needs a server). |
-| Export | PNG and PDF, resolution chosen by the user. PDF (since round 7, user's choice: vector only, no option for the old picture PDF): shapes, lines, dimensions and text as vectors (text in the PDF's Helvetica), the background plan as one picture at the chosen DPI underneath, pictures at their own resolution. Text lines with characters outside Windows Western European become a 600 DPI picture. |
+| Export | PNG and PDF, resolution chosen by the user. PDF (since round 7, user's choice: vector only, no option for the old picture PDF): shapes, lines, dimensions and text as vectors (text in the PDF's Helvetica), the plans as one picture at the chosen DPI underneath, pictures at their own resolution. Text lines with characters outside Windows Western European become a 600 DPI picture. |
 | Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. Labels in shapes also have top / middle / bottom (user's request 2026-11-01: text in any corner of a box), like the vertical anchor in PowerPoint; text blocks fit their text, so the vertical buttons are disabled for them. |
-| Background and pictures (round 10, user's choice 2026-11-01) | The background is what `Background` → Import makes (PDF or picture), one per drawing, fixed, not selectable. Everything else is a picture object: Ctrl+V, a picture dropped on the tool, Greenshot's entry (new drawing, picture fills the view). A dropped PDF still becomes the background (nowhere else for it). A PDF asks for its scale; a picture background only offers "Set scale with two points" or "Later"; pictures ask nothing. The scale belongs to the whole drawing, so calibrating works on any picture. Discussed and rejected: "make this picture the background" (Lock does the job). Several PDF backgrounds: left open by the user. "Insert picture" button: not wanted (Ctrl+V is enough). |
+| Plans and pictures (round 14 replaced the round 10 background, user's request 2026-11-01) | A **plan** is what `Import` (top bar) makes from a PDF or a picture file, or a PDF dropped on the tool (at the drop point): any number per drawing (his workflow: the same plan twice side by side for layout versions 1 and 2). Plans always lie below all other shapes (`DT.plansFirst` in every commit; "to the very back" stops above them; they can be ordered among themselves). A new plan is locked (Lock behaviour as below: click selects, drag = selection frame). Fade, colours, crop, delete, copy/paste work like a picture (Picture / plan group); no see-through white (a plan is a white page). Ctrl+A leaves plans out (as the background was). The scale question per plan (`dlgPlanScale`): typed 1:N → plan × N / drawing scale (empty drawing: becomes the drawing scale, plan at paper size, as before); "Two points on the plan" → Resize of only that plan, allowed although locked (empty drawing: calibrates the drawing scale). Pictures (Ctrl+V, dropped pictures, Greenshot) stay pictures without a question. The drawing scale still scales everything together. Old drawings: the background becomes one locked plan at 0,0 with its fade and colours (`DT.migrate`). Decided by the AI, waiting for his confirmation: picture files through `Import` become plans; a dragged PDF becomes a plan; plans locked by default. |
 | Lock (round 10) | Like PowerPoint: a click still selects a locked object (style, transparency, unlock); it cannot be moved, resized, turned, cropped, combined or brought to real size; no handles, a padlock mark. Dragging on it draws a selection frame, and frames skip locked objects (sketching on a locked screenshot). Moving, nudging and aligning a mixed selection leave locked shapes in place (align uses them as the reference). Copies are not locked. Delete and style changes still work. |
 | Drawing order (round 10, order changed in round 13) | Four icon buttons, left to right (user's wish): very back (End), one step back (PageDown), one step forward (PageUp), very front (Home). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
 | Text size (round 13, user's choice) | In mm on paper as in CAD (ISO 3098): `textH` is the height of a capital letter, not the font size. Arial's and Helvetica's capitals are 0.716 of the font size (`DT.CAP`), so font size = `textH / CAP`. Presets 1.8 to 20 mm, default 3.5. Old `fontSize` (pt) converts exactly (`pt x PT_MM x CAP`), so old drawings look identical (10 pt = 2.53 mm, 12 pt = 3.03 mm); the odd values are kept, not rounded to ISO steps. |
 | Text formatting (round 13) | Italic and underline buttons next to Bold in the `A` menu, combinable, also for dimensions. Underline is drawn as a thin bar (0.1 below the baseline, 0.07 thick, like Arial's), so it is the same on screen, PNG and PDF. PDF: Helvetica, Helvetica-Bold, -Oblique, -BoldOblique. |
 | Dimension text (round 13) | Like AutoCAD: the editor shows `<>` (the live length) and the cursor after it. Several lines: the line with `<>` (or the last one, if none) sits on the dimension line, lines before it above, lines after it below the dimension line (AutoCAD's text below the line). Text without `<>` is fixed. Only `<>` or empty = just the length (stored as ""). Old texts keep their meaning; only old multi-line texts with `<>` not on the last line now put the following lines below the line (no such drawings known). |
 | Mirror (round 13) | Two buttons in Arrange and Shift+H / Shift+V (as in Figma; Shift was free, H and V alone are tools). Around the middle of the whole selection. AutoCAD's MIRRTEXT 0: text keeps reading direction; text blocks keep their alignment; a label in a box swaps left/right or top/bottom so it stays in the mirrored corner. Boxes and text get angle -a; triangles get `flipY` for top-bottom; pictures get `flip` (left-right in their own x; top-bottom = flip + 180°, as AutoCAD shows a mirrored block); dimensions change the sign of `offset`. Locked objects: a message, nothing changes. |
-| Colours (round 13, user: black and white essential) | Pictures and the background: Original, Grey (luminance 0.299/0.587/0.114), Black and white (hard threshold `bwLevel`, default 0.5, slider "less black / more black"), Invert (HSL lightness inverted: every channel + 255 - max - min, so hues stay; meant for AutoCAD screenshots with a black background, followed by White see-through). Never changes the stored image. Pictures: a menu button in the Picture group; slider live. Background: a section in the `Background` menu; it is drawn again (PDF rendered again) on each change, the slider acts on release, not part of undo (like fade). Pieces cut out of the background take its colour setting. Rejected: canvas `filter` at draw time (cost per frame on huge plans, and no exact threshold or hue-keeping invert). |
+| Colours (round 13, user: black and white essential) | Pictures and plans: Original, Grey (luminance 0.299/0.587/0.114), Black and white (hard threshold `bwLevel`, default 0.5, slider "less black / more black"), Invert (HSL lightness inverted: every channel + 255 - max - min, so hues stay; meant for AutoCAD screenshots with a black background, followed by White see-through). Never changes the stored image. A menu button in the Picture / plan group; slider live for pictures, for plans on release (a plan is drawn again; undoable since round 14, the older look is kept for a quick undo). Pieces cut out of a plan take its colour setting. Rejected: canvas `filter` at draw time (cost per frame on huge plans, and no exact threshold or hue-keeping invert). |
 | Own window (2026-11-01, step 1 of 2) | The helper starts Edge with `--app=<url>`: own window without tabs or address bar, own taskbar button with the favicon (`windows/drafting-tool.ico`). Setup adds "Drafting Tool" shortcuts (desktop, Start menu) to the helper without a file. Always Edge, not the default browser: Firefox has no File System Access API (Save would only download), and app windows need a Chromium browser. Step 2, only if the user wants it later: Electron (real file access, Ctrl+S into the double-clicked file, an installer; costs: build per change, 100-150 MB, Electron updates every ~8 weeks, update channel for a private repo). The user chose to try step 1 first. |
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
-| Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
-| Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, the background is drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). |
+| Plan fade | The transparency slider of the Picture / plan group (10 to 100 %), saved per plan (`opacity`), used in PNG and PDF exports too (user's choice). Undoable since round 14. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
+| Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, plans are drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). Since round 14 per plan: pictures are kept per look (file + colours), so copies of a plan share them; with several plans in view the one filling most of the screen gets its sharp picture first, the others follow one by one. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
@@ -122,7 +124,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - Line (L), arrow (A), freehand line (P)
 - Text (T)
 - Dimension (D), measure (M)
-- Cut a piece out of the plan (scissors, no key; disabled without a background)
+- Cut a piece out of a plan (scissors, no key; disabled without a plan)
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style),
   `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture)
 
@@ -143,8 +145,9 @@ A single click with a shape tool places a shape of a default size. Shift: square
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
 - `Resize` button in the Size group (any selection): resize to a known length
-- `Picture` group, active while a picture is selected: Crop, Reset crop, White see-through, Colours
-  menu (Original, Grey, Black and white + slider, Invert), transparency slider
+- `Picture / plan` group, active while a picture or plan is selected: Crop, Reset crop, White
+  see-through (pictures only), Colours menu (Original, Grey, Black and white + slider, Invert),
+  transparency slider (fades a plan towards white)
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
@@ -180,9 +183,10 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Resize (to a known length): works on any selection; two clicks (snapping, Shift 15°, zoom/pan in between, dashed red
   preview with the current length), dialog with the real length and unit, scales the selection
   uniformly around the first point; one undo step; Esc cancels and keeps the selection.
-- Cut out of the plan: drag a frame over the background; it becomes a picture at the same place and
-  real size. PDF: drawn again at 600 DPI on paper (at least twice the screen sharpness, at most 12
-  megapixels). Image background: its own pixels, frame aligned to them.
+- Cut out of a plan: drag a frame over a plan (the selected one, else the top one under the middle
+  of the frame); it becomes a picture at the same place and real size (turned and mirrored like the
+  plan). PDF: drawn again at 600 DPI on paper (at least twice the screen sharpness, at most 12
+  megapixels). Picture plan: its own pixels, frame aligned to them.
 - Pasting copies from a drawing with another scale keeps their real size; copies that would land
   outside the view (from another drawing) go to the middle of the view.
 
@@ -195,15 +199,16 @@ A single click with a shape tool places a shape of a default size. Shift: square
   the grid via the top left corner of the selection). Not for freehand drawing and rotation.
 - Hover with a drawing tool shows where the first point would snap
 
-**Plan and scale**
-- Background: one PDF page (page choice for multi-page PDFs) or one image (placed at 96 DPI)
-- Scale typed as 1:N or calibrated by clicking two points and typing the real distance
-- The scale dialog opens automatically after importing a background
-- Sharp background at any zoom without waiting while panning (see section 9)
-- `Background` menu in the top bar: import a PDF or picture as background, fade it (10–100 %, saved
-  and exported), its colours (Original, Grey, Black and white, Invert; saved and exported), remove it
-- Pictures dropped on the tool become picture objects at the drop point; only a PDF dropped becomes the
-  background. A picture background asks only "Set scale with two points" or "Later".
+**Plans and scale** (round 14)
+- `Import` in the top bar: a PDF page (page choice for multi-page PDFs) or a picture (96 DPI) becomes a
+  plan; a PDF dropped on the tool too. Any number of plans; locked when imported; always below
+  everything else; move, turn, resize, crop, mirror, fade, colours, copy/paste (the file is stored
+  once), delete with undo, like pictures.
+- After importing: "Scale of this plan" (typed 1:N, two points on the plan, or later)
+- Drawing scale typed as 1:N or calibrated by clicking two points and typing the real distance; it
+  scales everything together
+- Sharp plans at any zoom without waiting while panning, also with several plans in view (section 9)
+- Pictures dropped on the tool become picture objects at the drop point
 - Lock: locked objects keep their place (see Decisions)
 
 **Editing and view**
@@ -219,7 +224,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Warning when closing the tab with unsaved changes
 - Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
-  true scale, or A4–A0 fitted or at true scale); area = whole drawing, background page or selection.
+  true scale, or A4–A0 fitted or at true scale); area = whole drawing, a plan (selected, or the one
+  filling most of the view) or selection.
   PDF: shapes and text as vectors, plan as a picture underneath
 
 **Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
@@ -234,6 +240,10 @@ Enter/Esc end cropping; Esc cancels Resize.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 14 B (several plans): confirm the three choices the AI made (picture files through `Import`
+  become plans, a dragged PDF becomes a plan, plans locked when imported) and try it with two or
+  three of his real A0 plans: is moving still smooth?
+- Round 14 A (dimension text background): does it now behave as he expected?
 - Round 13 (colours, dimension text, mirror, text in mm, italic/underline, order buttons): untested by
   him. Ask in particular whether the black-and-white default (0.5) and Invert work on his real
   AutoCAD screenshots and scans, whether 3.5 mm is a good default text height, and whether lines
@@ -312,10 +322,10 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 ### Ideas (not agreed yet; offer, do not just build)
 - A saved set of own colours per drawing, if one own colour is too few.
 - Polygon tool.
-- Insert a picture from a file (today a dropped or imported image becomes the background).
+- Insert a picture from a file as a picture (today `Import` makes a plan of it; dropping it makes a picture).
 - A threshold slider for White see-through (dark AutoCAD backgrounds are covered by Invert since
   round 13).
-- More than one background page.
+- Import all pages of a multi-page PDF at once, side by side.
 - Dimension styles (ticks instead of arrows), chain dimensions.
 - Nested groups; aligning a single shape to the page; snapping while rotating.
 - Labels on combined shapes; an "outline/offset" command (Clipper can do it).
@@ -327,22 +337,26 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Black and white is a hard threshold: anti-aliased lines whose grey is near the level can look
   broken, and a piece cut out at 600 DPI can look slightly different from the plan at screen
   resolution. Moving the slider to "more black" helps.
-- Changing the background colours draws a PDF again (a few seconds for a detailed A0); not undoable.
+- Changing the colours of a plan draws the PDF again (about 2 s for a detailed A0 on the development PC);
+  undo to the previous look is instant while that picture is still kept.
 - Crash backup in a browser without Web Locks (very old ones): a tab counts as closed after 10 s
   without a sign of life, and background tabs report only about once a minute, so a drawing still
   open elsewhere can be offered for restore. Edge and Chrome have Web Locks (fixed 2026-11-01).
-- In the PDF export the background plan is one raster picture. Text uses Helvetica (same widths as
+- In the PDF export the plans are one raster picture. Text uses Helvetica (same widths as
   Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
   works without backup (only a console warning). Two tabs on the same drawing make two backups.
 - After a big zoom change a detailed plan looks soft until the user holds still and it is redrawn
   (on purpose: drawing pauses while moving).
 - An A0 plan can make the browser tab use up to about 1.5 GB of memory (whole-page picture, kept
-  sharp pictures up to the 1 GB budget, halved copies).
-- While moving, the background is drawn with 'low' smoothing; thin lines can look slightly rougher
+  sharp pictures up to the 1 GB budget, halved copies). Each further different plan adds its own
+  whole-page picture (40 MP, 160 MB, plus halved copies); the budget for sharp pictures shrinks to
+  make room (to half at most). Copies of a plan share their pictures.
+- A plan covered by another plan is still made sharp (wasted work, only when plans overlap).
+- While moving, plans are drawn with 'low' smoothing; thin lines can look slightly rougher
   until the view is still.
 - Pictures (screenshots, cut-outs) are still drawn with 'high' smoothing; a very large cut-out may
-  slow panning in the same way the background did (not measured).
+  slow panning in the same way large plans did (not measured).
 - Snapping only knows the drawn shapes and the page frame, not the lines inside the PDF.
 - Resizing a rotated box together with others in one direction only keeps it a rectangle (its
   sides are stretched, not sheared), so the result is close but not exact.
@@ -486,6 +500,24 @@ fill of shapes (`DT.style.dimFill`; `apply` in ui.js decides which one a click c
 the browser pane: fill with the dimension tool active, on a selected dimension, a box fill in between,
 the transparency slider, undo. Steps B (several PDF plans) and C (tabs) follow.
 
+**Round 14 B, same day: several plans.** His workflow: draw layout version 1 on a plan, copy the plan
+next to it for version 2, so one background was not enough. The background became a shape type
+`plan` (new file plan.js, data model above): `Import` in the top bar replaces the `Background` menu,
+any number of plans, always below the rest, locked when imported, a scale question per plan, fade,
+colours, crop and remove through the Picture / plan group (and now undoable), copies share the PDF
+data, old drawings and backups convert, the sharp-picture machinery of round 11 works per plan with
+one shared memory budget. Proposed to him, his answer still open on three details (see Decisions).
+Tested in the browser pane: import with typed scale (empty and non-empty drawing) and with two
+points (locked plan), picture file as plan, drop point, order (box to the back stays above plans,
+plans among themselves), sharp pictures of two plans side by side and of a turned, enlarged plan,
+scissors on a scaled PDF plan and a picture plan (exact sizes), fade, black and white, grey with
+undo, crop mode, snapping to plan corners, click/drag on a locked plan, Ctrl+A, PNG against vector
+PDF (0.04 % of pixels differ), save and reopen (identical), an old drawing with a background,
+copy/paste of a plan (the clipboard carries the file once: 9 MB for the 6.8 MB test A0, copy 15 ms,
+paste 7 ms with a test clipboard), undo/redo, crash backup with plans and restore, three heavy A0 plans
+(speed above). Not tested: `file://` and the Edge app window (nothing new loads files), a real file
+dialog and real drag and drop, multi-page PDFs, his real plans.
+
 ---
 
 ## 7. Files
@@ -500,9 +532,10 @@ the transparency slider, undo. Steps B (several PDF plans) and C (tabs) follow.
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
+| `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export. |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
-| `js/io.js` | New/open/save, background import, background sharpness, export dialog and rendering, app start. |
+| `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
 | `lib/` | Third-party libraries, unchanged. |
 | `Setup.cmd`, `Uninstall.cmd` | One-time Windows setup and its undo, double-clicked by the user (CRLF line endings, see `.gitattributes`). |
@@ -525,25 +558,23 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
 
 ```
 {
-  app: "drafting-tool", version: 2,   // 2 since round 13 (textH); DT.migrate sets it
+  app: "drafting-tool", version: 3,   // 2 since round 13 (textH), 3 since round 14 (plans); DT.migrate sets it
   mmPerUnit: 100,          // real mm per paper mm; 100 means scale 1:100
   unit: "m",               // display unit: "mm" | "cm" | "m"
-  background: null | {
-    kind: "pdf" | "image", name, page,   // page only for pdf
-    data,                  // pdf: base64 of the whole file; image: data URL
-    w, h,                  // size in paper mm; top left corner is at world 0,0
-    opacity,               // optional, 0.1..1 = faded plan (DT.bgOpacity()); not part of undo
-    colors, bwLevel        // optional, like pictures: '' | 'grey' | 'bw' | 'invert'; not part of undo
-  },
   shapes: [ ... ],         // drawing order, last is on top
   grid: { show, size },    // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
   images: {                // data of the pictures, each stored once; not part of undo
     "<image id>": { data,  // data URL (PNG from screenshots and cut-outs)
                     w, h } // size in pixels
+  },
+  plans: {                 // files of the plans, each stored once; not part of undo
+    "<plan file id>": { kind: "pdf" | "image", name, page,  // page only for pdf
+                        data,   // pdf: base64 of the whole file; image: data URL
+                        w, h }  // size in source units: paper mm of the PDF page, a picture at 96 DPI
   }
 }
 ```
-Only images used by a shape are written to the file (`DT.docForSave`). In memory, images are never
+Only images and plan files used by a shape are written to the file (`DT.docForSave`). In memory, images are never
 removed while editing, because undo can bring a deleted picture back. Image ids are random
 (`i` + time + random) so they never clash when pasting between drawings.
 
@@ -594,7 +625,13 @@ image: { id, type:"image", img,     // img = key in doc.images
         colors, bwLevel,            // optional: '' | 'grey' | 'bw' | 'invert'; bwLevel 0..1 (default 0.5)
         flip,                       // optional: true = mirrored left-right in its own x
         lockAspect }                // true by default
+plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
+        x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, lockAspect,   // like a picture
+        locked }                    // true when imported (and after converting an old background)
 ```
+The plan's own "source units" (paper mm of the PDF page, 0,0 at its top left) map to world units by
+`DT.planMatrix(s)` (a `DOMMatrix`: centre, turn, mirror, then the whole page as `DT.fullFrame`);
+`DT.planClip(s)` is the shown (cropped) part in source units.
 The whole image of a cropped picture is `DT.fullFrame(s)` (in the shape's own coordinates, as
 shown; `DT.fullFrame(s, true)` before the mirroring of a flipped picture, which the crop code uses);
 `DT.setCrop(t, o, crop)` changes the crop without moving the image. Width and height may be
@@ -604,7 +641,8 @@ stretched differently (lock off), so the pixel scale can differ in x and y.
 `stroke`. Freehand lines saved before smoothing existed have no `raw`; they get `raw = pts` and
 `smooth = 0`, so they look as before. Before round 13 text had `fontSize` in points; it becomes
 `textH = fontSize x PT_MM x CAP` (missing = 12 pt), exactly the same look. `DT.migrate` (core.js)
-converts all of this when a file is opened or a backup restored; `DT.migrateShape` also runs on
+converts all of this when a file is opened or a backup restored (since round 14 also a `background`
+into a locked plan shape at the start of `shapes`, keeping `opacity`, `colors`, `bwLevel`); `DT.migrateShape` also runs on
 pasted shapes (they may come from a tab with an older version).
 Any future change to the format
 must keep old files opening: add the conversion to `DT.migrate`.
@@ -612,7 +650,7 @@ must keep old files opening: add the conversion to `DT.migrate`.
 Files saved before round 5 have no `grid`, files before round 6 no `images`;
 `Object.assign(DT.newDoc(), file)` in io.js fills in the defaults.
 
-**Not saved:** selection, tool, view, the rendered background pictures, the measurement, the own
+**Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
 colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle (`dt.snap`).
 
 ---
@@ -621,18 +659,18 @@ colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `render.js`,
-`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `pdfvector.js`, `ui.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `plan.js`, `pdfvector.js`, `ui.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 
 State on `DT`: `doc` (the drawing), `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy},
 `style` (style for the next shape), `draft` (shape being drawn, not yet in `doc`), `overlay`
 (temporary screen marks: marquee, calib, real, cut, measure, label, snap), `editingId` (shape whose
-text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetails` (rendered background), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
+text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
 
 ### Rules every change must follow
 - **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale,
-  unit; not the background), marks the file as changed and redraws. While dragging, call
+  unit; not the files of plans and pictures), first moves plans below everything (`DT.plansFirst`), marks the file as changed and redraws. While dragging, call
   `DT.refresh()` instead (redraw and update the bars, no undo step).
 - **Styling** goes through `apply(patch)` in `ui.js`: it updates `DT.style` and calls
   `DT.applyTo(shape, patch)` for each selected shape. `ACCEPTS` in tools.js lists which style keys
@@ -656,7 +694,7 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
   `moving`, `lastMove`, `STILL_MS`.
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`,
-  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`, `drawBackground`,
+  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`, `drawPlan`,
   `drawBgPic`, `level`, `moved`.
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
@@ -672,15 +710,21 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
   draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
   `addPictureFile(file, sp)` (promise; screen size, centred on sp or the view), `fullFrame`,
   `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `recolorCanvas(c, colors,
-  level)` (in place, in strips; also used for the background). Private: `recolor`, `whiteToAlpha`,
+  level)` (in place, in strips; also used for plans). Private: `recolor`, `whiteToAlpha`,
   `processImage`, `pasteImageFile`, the copy/cut/paste listeners.
+- **plan.js:** `isPlan`, `isPic` (picture or plan: same geometry), `hasPlans`, `addPlanSource`, `usedPlans`,
+  `plansFirst`, `planMatrix`, `planClip`, `planVisiblePart`, `planScaleOf`, `b64ToBytes`, `planBase(s)`
+  (whole-page picture, started when missing), `planDetails`, `onViewChange`, `prunePlans(docs)`,
+  `drawPlanExport(c, s, W, H, transparent, maxPixels)`, `planUnder(rect)`, `cutPlan(rect)`,
+  `readPlanFile(file)` (record or null), `addPlan(rec, centre)`. Private: `getPage`, `getImage`,
+  `holdWhileMoving`, `renderRegion`, `loadBase`, `trimBases`, `detailBudget`, `need`, `slack`,
+  `ensureDetail`, `runDetail`.
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
-  backup), `importFile(file, asBackground, sp)` (resolves with the new picture if one was added),
-  `importBackground`, `removeBackground`, `setBgColors(colors, level)` (null = unchanged; draws the
-  background again and swaps it in when ready), `exportDialog`, `cutBackground(rect)`, `ready` (promise:
-  a file handed over from Windows is open; private `fromInbox`), and for tests
-  `exportPlan`, `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
+  backup), `importFile(file, asPlan, sp)` (resolves with the new picture if one was added),
+  `importPlan()` (file dialog), `exportDialog`, `ready` (promise: a file handed over from Windows is
+  open; private `fromInbox`), and for tests `exportPlan`, `renderExport(plan, transparent, planOnly)`,
+  `exportPdf(plan)` (returns the jsPDF). Private: `importPlan(file, sp)`, `planScale(s, empty)`.
 - **pdfvector.js:** `DT.pdfCanvas(doc)`.
 - **backup.js:** for tests `DT.backup.tick()`, `offer(recheck)`, `all()`.
 
@@ -744,10 +788,10 @@ for single points (fine for hundreds of shapes; cache them if large drawings get
   `HI`=60.
 - Mirrored pictures (`flip`): `drawPicture` and `drawCropBack` scale x by -1; crop handles and the
   crop frame work in the image's own x (`fullFrame(s, true)`, local x times -1).
-- Background colours (io.js): `baseCanvas` makes the whole-page picture in the chosen colours (PDF:
-  rendered, then `recolorCanvas`; picture: a recoloured copy of `bgImage`, the picture as loaded,
-  which the scissors also cut from). Detail pictures are recoloured right after pdf.js draws them,
-  the export after its own rendering. About 0.2-0.4 s more for a 40 MP page.
+- Plan colours (plan.js): the whole-page picture of each look is made in its colours (PDF: rendered,
+  then `recolorCanvas`; picture plan: a recoloured copy of the picture as loaded, which the scissors
+  also cut from). Sharp pictures are recoloured right after pdf.js draws them, the export after its
+  own rendering. About 0.2-0.4 s more for a 40 MP page.
 - `DT.setTool` keeps the selection for `realsize` and `crop` and clears `cropId`.
 - Export: everything is drawn into one canvas with `DT.drawShape`, so crop, rotation and
   transparency appear in PNG and PDF; `renderExport` awaits `DT.imagesReady()` first.
@@ -772,55 +816,68 @@ Esc cancels. An empty text block is deleted. Works for boxes (label), text block
 - **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
   in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
 
-### Background sharpness (io.js, render.js)
+### Plan sharpness (plan.js, render.js)
 Drawing a detailed PDF costs about the same for a small part as for a large part, so the code draws
-few, large pictures and keeps them (tiles were rejected for this reason):
-- `DT.bgCanvas`: the whole page, at most 300 DPI and 40 megapixels (`BASE_PIXELS`).
-- `DT.bgDetails`: sharper pictures `{bg, x, y, w, h, ppm, margin, canvas, used}` of at most
-  `DETAIL_PIXELS` (48 MP) each, kept while all of them fit in `DETAIL_BUDGET` pixels (250 MP = 1 GB
-  at 4 bytes per pixel, scaled by `navigator.deviceMemory / 8`; Edge reports up to 32 GB, so it is
-  capped at 8; `DETAIL_PIXELS` is at most half the budget). When a new one is over the budget, the
-  one with the oldest `used` goes; `render.js` sets `used` whenever it draws a picture. Halved copies
-  (`levels`, below) count towards the budget.
-- **Steps:** step k has `base ppm × STEP^k` pixels per paper mm (`STEP` = √2, base = the whole-page
-  picture). The step for a view is the smallest one that is at least `SOFT` (0.85) times as fine as
-  the screen; step ≤ 0 means the whole-page picture is enough. `slack()` accepts any picture at least
-  `SOFT` times as fine as the screen, so sharper kept pictures serve when zooming out. Each covers the
-  visible area plus a margin (`DETAIL_MARGINS`, 1 view down to 0.1, the largest that fits). Only on
-  huge screens does a picture leave the steps (pixel limit), never below `SOFT`.
-- `ensureDetail()` runs 120 ms after the view changed (`render()` reports this through
-  `DT.onViewChange`). It does nothing if a kept picture covers the view with enough spare margin. If
-  the view gets close to the edge of the picture, the next one is drawn in the background while the
-  old one stays on screen. A running drawing is only cancelled if it no longer covers the view.
+few, large pictures and keeps them (tiles were rejected for this reason). Everything is in each
+plan's source units and kept per **look** (`lookKey`: file id + colours), so copies of a plan share
+pictures and they stay valid when the plan is moved, turned or resized.
+- **Whole page** (`bases`, `DT.planBase(s)`): at most 300 DPI and `BASE_PIXELS` (40 MP), less when
+  more than three different looks are in the drawing (`BASES_PIXELS` 120 MP shared). Drawn with
+  `holdWhileMoving`. While a new look is drawn, an older picture of the same file is shown. Pictures
+  of looks no longer in the drawing are kept for undo while all whole pages fit in `BASES_PIXELS`
+  (`trimBases`). A toast "Drawing the plan…" shows while any is drawn.
+- **Sharp pictures** `DT.planDetails`: `{key, src, rec, colors, level, x, y, w, h, ppm, margin,
+  canvas, used, levels}` of at most `DETAIL_PIXELS` (48 MP) each, kept while all of them fit in the
+  budget (`BUDGET` 250 MP = 1 GB at 4 bytes per pixel, scaled by `navigator.deviceMemory / 8`, capped
+  at 8; reduced by whole pages beyond one A0 down to half, `detailBudget`). Over the budget the one
+  with the oldest `used` goes; render.js sets `used` whenever it draws a picture. Halved copies
+  (`levels`) count.
+- **Steps:** step k has `base ppm × STEP^k` pixels per source unit (`STEP` = √2). The step for a view
+  is the smallest one that is at least `SOFT` (0.85) times as fine as the screen (`need(s)`: screen
+  pixels per source unit = scale of view matrix × `planMatrix`); step ≤ 0 means the whole page is
+  enough. `slack()` accepts any picture of the same look at least `SOFT` times as fine as the screen.
+  Each covers the visible part plus a margin measured in screen sizes (`DETAIL_MARGINS`, 1 down to
+  0.1, the largest that fits), clipped to the shown part of the plan. For turned plans the visible
+  part is the bounding box of the screen in source units.
+- `ensureDetail()` runs 120 ms after the view changed (`DT.onViewChange`, called by `render()`): it
+  collects the needs of all plans in view, largest on screen first, keeps a running drawing if it
+  serves any unmet need, else cancels it and starts the first unmet one; when a picture is done it
+  runs again for the next plan. One pdf.js drawing at a time.
 - **Pause while moving:** pdf.js draws in pieces of about 15 ms, one per animation frame, on the
   main thread. `holdWhileMoving(task)` sets the render task's `onContinue`, which holds each next
   piece until `DT.lastMove` is `DT.STILL_MS` (250 ms) old. `DT.lastMove` is set in `render.js` when
-  the view changes and on any pointer move with a button pressed over the canvas. Used for detail
-  pictures and the first whole-page picture (`renderPdf(..., hold)`), not for exports and cut-outs.
-  A cancelled task rejects at once even while held.
-- **Drawing on screen** (`drawBackground` in render.js): only pictures that touch the visible part;
-  the sharpest one that covers the whole visible part hides everything less sharp (also the
-  whole-page picture). Each is drawn from `level(pic, k)`, a chain of copies halved with 'low'
-  smoothing (an exact 2 × 2 average, ~20 ms for 40 MP, made when first needed, kept on the picture
-  object). Measured on the development PC: 'high' or 'medium' smoothing costs time in proportion to
-  the size of the source whenever it shrinks it (40 MP: ~0.2 s per frame, also as `ImageBitmap`),
-  'low' does not. So while moving (`DT.moving()`): 'low' from the copy that is shrunk or enlarged by
-  at most √2; when still: 'high' from the smallest copy that is not enlarged, if it has at most
-  `HIGH_PIXELS` (12 MP), else 'low'. A timer redraws once `STILL_MS` after the last move.
-- **Fade:** drawn opaque, then white at `1 − DT.bgOpacity()` over the page. Over the white page this
-  equals `globalAlpha` (pixel colour C with alpha a: W(1 − a·o) + C·a·o either way, so transparent
-  parts of picture backgrounds are unchanged). The PNG/PDF export still uses `globalAlpha` on its
-  single picture: the same result, and a transparent PNG export stays see-through.
-- The opened PDF page is cached in `getPdfPage()`, so pdf.js parses the file only once.
-- If memory becomes a problem, lower `DETAIL_BUDGET`. If redrawing is still too slow on real plans,
+  the view changes and on any pointer move with a button pressed over the canvas. Used for sharp and
+  whole-page pictures, not for exports and cut-outs. A cancelled task rejects at once even while held.
+- **Drawing on screen** (`drawPlan` in render.js, plans first, before the grid): transform by
+  `planMatrix`, clip to `planClip`, white page, then the whole page and the sharp pictures that touch
+  the visible part; the sharpest one that covers the whole visible part hides everything less sharp.
+  Each is drawn from `level(pic, k)`, a chain of copies halved with 'low' smoothing (an exact 2 × 2
+  average, ~20 ms for 40 MP, made when first needed, kept on the picture object). Measured on the
+  development PC: 'high' or 'medium' smoothing costs time in proportion to the size of the source
+  whenever it shrinks it (40 MP: ~0.2 s per frame, also as `ImageBitmap`), 'low' does not. So while
+  moving (`DT.moving()`): 'low' from the copy that is shrunk or enlarged by at most √2; when still:
+  'high' from the smallest copy that is not enlarged, if it has at most `HIGH_PIXELS` (12 MP), else
+  'low'. A timer redraws once `STILL_MS` after the last move. In crop mode the whole page is drawn
+  first at 30 %. `DT.drawShape` skips plans.
+- **Fade:** drawn opaque, then white at `1 − opacity` over the shown part. Over the white page this
+  equals `globalAlpha`. The PNG/PDF export (`DT.drawPlanExport`) draws a white page (not for a
+  transparent PNG) and the plan with `globalAlpha`: the same result.
+- The opened PDF of each file is cached (`getPage`), so pdf.js parses a file only once;
+  `DT.prunePlans([docs])` closes files and drops pictures of plans in none of the given drawings
+  (after New and Open).
+- Measured 2026-11-01 in the browser pane (frame limit 31 ms here): three A0 plans with 150,000 lines
+  each (two copies of one, one separate file) all in view: panning 31 ms per frame (median and 90 %)
+  at the whole view and zoomed in where all three meet; all three sharp within 1.7 s after zooming.
+- If memory becomes a problem, lower `BUDGET`. If redrawing is still too slow on real plans,
   the next step would be pdf.js in a real background worker.
 - pdf.js runs on the main thread ("fake worker") because `lib/pdf.worker.min.js` is loaded as a
   normal script. This is deliberate: real workers cannot be started from `file://`.
 
 ### Export (io.js, pdfvector.js)
-`exportPlan()` turns the dialog settings into pixel and page sizes, `renderExport()` draws background
-and shapes into an off-screen canvas (PNG). A PDF background is rendered again at the export resolution.
-`exportPdf()` puts only the plan as a picture into the page (`renderExport(p, false, true)`), then
+`exportPlan()` turns the dialog settings into pixel and page sizes, `renderExport()` draws plans
+and shapes into an off-screen canvas (PNG). Each PDF plan is rendered again at the export resolution,
+only the part inside the area (`DT.drawPlanExport`, at most 80 MP per plan).
+`exportPdf()` puts only the plans as one picture into the page (`renderExport(p, false, true)`), then
 draws all shapes with `DT.drawShape` into `DT.pdfCanvas(doc)`, clipped to the export area.
 `DT.pdfCanvas` keeps its own transform matrix and writes PDF path operators with
 `doc.internal.write` (points converted to PDF points, y upwards). It supports what `drawShape` uses:
@@ -836,8 +893,9 @@ was reduced. In PDFs, images above 20 megapixels are stored as JPEG, smaller one
 page" leaves a 10 mm margin.
 
 ### Crash backup (backup.js)
-Every 3 s: if `DT.dirty`, write the drawing (without background data and images) under the tab's
-random id, `<id>:alive` with the time, `<id>:bg` and `<id>:img:<image id>` only when they change,
+Every 3 s: if `DT.dirty`, write the drawing (without the files of plans and pictures) under the tab's
+random id, `<id>:alive` with the time, `<id>:plan:<file id>` and `<id>:img:<image id>` once each
+(`<id>:bg` of backups from before round 14 is still read),
 `<id>:file` the file handle (so Ctrl+S after a restore saves to the same file). If not dirty, delete
 the tab's keys. Every tab holds the Web Lock `drafting-tool-tab:<id>` (a request whose callback never
 resolves) as long as it is open; the browser releases it when the tab closes or crashes. On start,
@@ -846,7 +904,7 @@ replaced a time check (`alive` older than 10 s), which wrongly offered drawings 
 background tab: browsers run timers there only about once a minute. Without Web Locks the time check
 is still used, and a copy that still looks alive is checked once more after 10 s. Locks work on
 `file://` and are shared by all Edge windows and tabs of the tool (tested 2026-11-01). Restore and Discard delete all copies of closed tabs. The check waits for
-`DT.io.ready`, so a file opened from Windows is loaded first; a background import makes the drawing
+`DT.io.ready`, so a file opened from Windows is loaded first; importing a plan makes the drawing
 dirty and the question waits for the next start, an opened `.dtool` is still asked about.
 
 ### Opening files from Windows (windows/, Setup.cmd, io.js)
@@ -857,7 +915,7 @@ dirty and the question waits for the next start, an opened `.dtool` is still ask
   from App Paths in HKCU/HKLM, then Program Files, then `microsoft-edge:`), waits 3 minutes and
   deletes its file. Without a path it just opens the tool. `fromInbox` (io.js) removes the
   parameter with `history.replaceState`, loads the script, and passes a `File` to `importFile`
-  (`.dtool` opens, PDF/image become the background). Missing file → toast.
+  (`.dtool` opens, a PDF becomes a plan, a picture a picture). Missing file → toast.
 - **Own window:** Edge is started with `--app="<url>"` (also without a file, from the shortcuts).
   Shortcuts `Drafting Tool.lnk` on the desktop and in the Start menu programs folder are written by
   register (WScript.Shell; set every property, an existing shortcut keeps old values) and removed by
@@ -913,7 +971,7 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
 - The page viewport can be larger than the screenshot frame (for example 1024 px wide page, 800 px
   frame). Convert coordinates: frame = page x (frame width / `innerWidth`).
 - When the browser pane is hidden, `requestAnimationFrame` stops: pdf.js rendering and redraws then
-  never finish. Bring the pane to the front before testing the background. If the pane is not shown at all,
+  never finish. Bring the pane to the front before testing plans (`show_pane` preview). If the pane is not shown at all,
   start a separate Edge with `--user-data-dir=<scratch>`, `--remote-debugging-port=9333`,
   `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding` and
   `--disable-background-timer-throttling`, and drive it through the DevTools protocol (Node 22+ has

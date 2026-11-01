@@ -22,8 +22,8 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
-- `Open` opens a saved drawing (`.dtool`). `Background` → `Import PDF or picture…` puts a plan underneath the drawing.
-- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF becomes the background (it replaces the current one), a picture is added as a normal picture where you drop it.
+- `Open` opens a saved drawing (`.dtool`). `Import` brings in a PDF or a picture as a plan to draw on (see "Plans and pictures" below).
+- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF becomes a new plan where you drop it, a picture is added as a normal picture where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V. The screenshot becomes a picture in the drawing.
 - After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
 
@@ -32,7 +32,7 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 A web page cannot be opened by Windows with a file, so the folder contains a small helper. After this setup:
 - the tool opens in **its own window** (Edge without tabs and address bar, separate from your browser windows), started from the new `Drafting Tool` shortcut on the desktop or in the Start menu. To start it from the taskbar, right-click the shortcut in the Start menu and choose `Pin to taskbar`. Maximise the window once; Edge remembers its size;
 - a double-click on a `.dtool` drawing in Explorer opens it in such a window, and `.dtool` files get the tool's blue icon;
-- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as a picture, filling the screen, ready to draw on. No question about the scale (see "Background and pictures" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V.
+- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as a picture, filling the screen, ready to draw on. No question about the scale (see "Plans and pictures" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V.
 
 The setup needs no administrator rights and downloads nothing. It only changes settings of your own Windows user. Do it once on every PC:
 1. Double-click `Setup.cmd` in the tool folder. A black window explains each step.
@@ -77,7 +77,7 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 
 The lock between `W` and `H` keeps the proportions of the selected shape: change one value and the other follows, also when dragging a handle. Use it on a circle to set only the diameter.
 
-**Snap.** While you draw, place points or drag shapes, they jump to nearby corners, ends, midpoints, centres and outlines of other shapes and of the background page. A small pink mark shows what was hit: square = corner or end, triangle = middle, circle = centre, cross = on an outline or the grid. A dashed pink line means the point is in line with a point of another shape. This works for shapes, lines, dimensions, the measuring tool, calibration, dragging ends and handles, and moving shapes.
+**Snap.** While you draw, place points or drag shapes, they jump to nearby corners, ends, midpoints, centres and outlines of other shapes and of the plans. A small pink mark shows what was hit: square = corner or end, triangle = middle, circle = centre, cross = on an outline or the grid. A dashed pink line means the point is in line with a point of another shape. This works for shapes, lines, dimensions, the measuring tool, calibration, dragging ends and handles, and moving shapes.
 - `Snap` in the top bar turns it on and off. Hold **Alt** to place one point freely.
 - `Grid` shows a grid; while it is shown, points also snap to it. Type the spacing in the field next to it (real size, in the unit of the drawing). When you zoom out, only every 5th or 10th line is shown, and snapping uses the lines you see.
 
@@ -109,27 +109,30 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 - For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
 - Copying objects into a drawing with another scale keeps their real size.
 
-**Cut a piece out of the plan.** The scissors at the bottom of the toolbar: drag a frame over the background. The background itself does not change: that part is copied and becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
+**Cut a piece out of a plan.** The scissors at the bottom of the toolbar: drag a frame over a plan (with several plans under the frame: the selected one, else the top one). The plan itself does not change: that part is copied and becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
 
 **Text.** Press T and click for free text. Double-click a shape to type a label inside it. Enter finishes, Shift+Enter makes a new line.
 
-**Background and pictures.** Two different things:
-- The **background** is the plan you draw on: one per drawing, fixed, always underneath. `Background` → `Import PDF or picture…`, or drag a PDF onto the tool. A clicked background is never selected, so it never gets in the way.
+**Plans and pictures.** Two different things:
+- A **plan** is what you draw on: a PDF (or a picture) brought in with `Import` in the top bar, or a PDF dragged onto the tool. You can have as many plans as you like, for example the same plan twice side by side for layout version 1 and version 2. Plans always lie below everything else, and a new plan is **locked**: a click selects it (padlock), dragging on it draws a selection frame, so drawing on top never moves it by accident.
 - A **picture** is a normal object: screenshots pasted with Ctrl+V, pictures dragged onto the tool, screenshots from Greenshot. As many as you like; move, crop, resize them, and `Lock` them while you draw on them.
 
-A PDF knows its size on paper, so after importing it the tool asks for its scale:
-- type the scale if you know it (1:100), or
-- click `Set scale with two points`, click both ends of a distance you know, and type its real length.
+After importing, the tool asks for the **scale of this plan**:
+- A PDF knows its size on paper: type the scale it was drawn in (for example 1:500) and press `OK`. The plan is shown at its real size in your drawing. In an empty drawing this also becomes the drawing scale (as before).
+- Don't know it? Click `Two points on the plan`, click both ends of a distance you know (a dimension, a scale bar) and type its real length. In an empty drawing this sets the drawing scale; otherwise only this plan is resized, the rest stays.
+- A picture has no scale of its own: only `Two points on the plan` or `Later`.
 
-A picture has no scale of its own. A picture imported as background only offers `Set scale with two points` or `Later`; pasted and dropped pictures ask nothing. Do it whenever you need real sizes: `Scale` → `Set scale with two points`, on the picture. This works on any picture, not only on the background. It changes the sizes of the whole drawing at once; nothing moves on the screen.
+Working with a plan: click it to select it. The `Picture / plan` group then works for it: the slider fades the plan towards white (so your drawing stands out; also in exports), `Colours` gives Original, Grey, Black and white or Invert (a big plan takes a moment to be drawn again; for plans the black-and-white slider acts when you let it go), `Crop` hides edges of it (unlock it first). `Lock` unlocks it so you can move, turn or resize it; lock it again before drawing on it. Delete removes it (Undo brings it back). The order buttons change the order of plans among themselves; for everything else "to the very back" stops just above the plans.
+
+**A second version of a layout:** click the plan, Ctrl+C, Ctrl+V. The copy is unlocked: drag it next to the first one, then `Lock` it. The plan's file is stored only once in the drawing, however many copies there are. Copying a plan into another drawing works too.
 
 Which one to use when sizes do not fit:
-- **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the picture came first and you sketched on it.
-- **Resize** (`Size` group): your drawing is right and a picture has the wrong size. Use it when you already drew at real sizes and add a picture later. It only works on pictures and shapes, not on the background.
+- **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the plan came first and you sketched on it. It changes the sizes of the whole drawing at once; nothing moves on the screen.
+- **Resize** (`Size` group): your drawing is right and a plan or picture has the wrong size. Use it when you already drew at real sizes and add a plan or picture later. Unlock a plan first.
 
-From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
+The drawing scale at the top (`Scale 1:…`) is the scale of the whole drawing: changing it changes the real size of everything together, plans included. From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
-The `Background` menu also has a slider that fades the background, so your own drawing stands out (saved with the drawing, the exports look the same), the same **Colours** choice as pictures (Original, Grey, Black and white with its slider, Invert; for example grey out a colourful plan so your drawing stands out), and `Remove background` (your drawing stays; this cannot be undone). After a colour change the background is drawn again, which takes a moment on a large PDF; it is saved with the drawing and used in exports, but Undo does not change it back (choose `Original`). A piece cut out of the background with the scissors gets the same colours.
+Drawings made before November 2026 with a background open with that background as one locked plan, with its fade and colours.
 
 **Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension.
 - To change a dimension, select it: drag its end points, or drag the dot in the middle of the dimension line to move the line sideways.
@@ -143,25 +146,26 @@ The `Background` menu also has a slider that fades the background, so your own d
 
 **Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view. `Fit` shows everything.
 - A detailed PDF plan is drawn again sharply after you zoom in. While you move or zoom, that drawing pauses, so moving stays smooth; it goes on as soon as you hold still for a moment. The plan may look slightly rougher while you move and turns smooth when you stop.
+- With several plans on the screen, the one that fills most of it turns sharp first, the others follow a moment later.
 - Sharp pictures of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
 
-**Save.** `Save` writes a `.dtool` file that contains the drawing and the background plan. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
+**Save.** `Save` writes a `.dtool` file that contains the drawing and its plans. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
 **Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it, updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). Drawings that are still open in another window or tab are never offered. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
 
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want.
 - PDF: choose "Same as area" to keep the true scale of the plan, or a paper size from A4 to A0, fitted to the page or at true scale. Shapes, lines, dimensions and text are sharp vector lines (they stay sharp at any zoom and the text can be searched); the background plan underneath is a picture at the resolution you set. Pictures keep their own resolution.
-- `Area` decides what is exported: the whole drawing, the background page, or just around the selected shapes.
+- `Area` decides what is exported: the whole drawing, a plan (the selected one, or the one that fills most of the screen), or just around the selected shapes.
 
 The `?` button at the top right lists all keyboard shortcuts.
 
 ## Known limits
 
-- In PDF exports the background plan is a picture (at the resolution you chose), not vector lines. Text uses Helvetica, which looks like Arial; a text line with special characters such as ⌀, ≈ or Greek letters becomes a sharp picture instead of text.
+- In PDF exports the plans are a picture (at the resolution you chose), not vector lines. Text uses Helvetica, which looks like Arial; a text line with special characters such as ⌀, ≈ or Greek letters becomes a sharp picture instead of text.
 - After zooming far in, or moving to a new place, a detailed PDF plan can look soft until you hold still for a moment and it is redrawn.
 - Sharp plans need memory: with an A0 plan the browser tab can use up to about 1.5 GB (less on PCs with little memory).
-- Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
+- Snapping works on your own shapes and the corners and edges of the plans, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.
 - Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time (the window starts in the folder of your last drawing).
