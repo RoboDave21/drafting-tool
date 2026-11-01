@@ -168,7 +168,7 @@ Drawings made before November 2026 with a background open with that background a
 
 **Save.** `Save` writes a `.dtool` file that contains the drawing and its plans. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
-**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it (of every tab), updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). Drawings that are still open in another window or tab are never offered. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
+**Crash backup.** The browser keeps a copy of every open drawing (every tab), updated a few seconds after every change. If the browser crashes or the tool is closed with unsaved changes, the next start of the tool asks once about all unsaved drawings together: `Restore` opens each in its own tab, `Discard` throws all of them away. Opening a drawing file later does not look for copies. Drawings that were saved are not offered, and drawings that are still open in another window are never offered. The copies stay only on this computer and in this browser. It is a safety net, not a replacement for saving.
 
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want.
@@ -177,7 +177,7 @@ Drawings made before November 2026 with a background open with that background a
 
 The `?` button at the top right lists all keyboard shortcuts.
 
-Ctrl+R and F5 (the browser's "reload page") are switched off in the tool: reloading would close all open drawings, saved ones without a question. Ctrl+Shift+R still reloads, for example after updating the tool folder.
+**Reload (Ctrl+R or F5)** loads the newest version of the tool, for example after an update, and opens all drawings of the window again, saved and unsaved, in their tabs, with their zoom. Only the undo history starts afresh.
 
 ## Known limits
 

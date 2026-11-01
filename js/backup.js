@@ -4,6 +4,11 @@
  * browser's own storage (IndexedDB), a few seconds after each change. After a crash, or after
  * closing without saving, the next start offers to restore it. Saving removes it.
  *
+ * Since round 16d every open drawing is kept, saved ones too (dirty: false), so reloading the window
+ * (Ctrl+R, F5, for example to get a new version of the tool) opens all its drawings again without a
+ * question: the window keeps its id in sessionStorage, which lives as long as the window. Copies of
+ * saved drawings of closed windows are deleted quietly; only unsaved ones are offered.
+ *
  * Each open window (browser tab or app window) keeps a copy of each of its drawings (tabs inside
  * the tool, tabs.js) and holds a lock (Web Locks API) named after the window as long as it is open,
  * so another window only offers copies of windows that are closed. Without that API a window counts
@@ -19,7 +24,13 @@
   const DT = window.DT;
   const $ = function (id) { return document.getElementById(id); };
   const STORE = 'backup', EVERY = 3000, STALE = 10000; // ms
-  const win = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let win = null;
+  try { win = sessionStorage.getItem('dt.win'); } catch (e) { /* storage not available */ }
+  const reloaded = !!win; // this window was reloaded: its drawings are still stored under its id
+  if (!win) {
+    win = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { sessionStorage.setItem('dt.win', win); } catch (e) { /* storage not available */ }
+  }
   const LOCK = 'drafting-tool-tab:', locks = navigator.locks && navigator.locks.query ? navigator.locks : null;
   if (locks) locks.request(LOCK + win, function () { return new Promise(function () {}); }); // held until the window closes or crashes
 
@@ -63,29 +74,26 @@
 
   // ---------- keeping the copies up to date ----------
   const state = new Map(); // tab id -> { last, written, file }: what is stored of that drawing
-  let busy = false;
+  let busy = false, started = false; // started: after a reload, once the drawings are open again
   async function tick() {
-    if (busy) return;
+    if (busy || !started) return;
     busy = true;
     try {
-      const now = Date.now(), tabs = DT.tabs.all();
-      for (const t of tabs) {
-        const key = win + '.' + t.id;
+      const now = Date.now(), tabs = DT.tabs.all(), act = DT.tabs.active();
+      for (let i = 0; i < tabs.length; i++) {
+        const t = tabs[i], key = win + '.' + t.id;
         let st = state.get(t.id);
-        if (!t.dirty) {
-          if (st) { await removeTab(key); state.delete(t.id); }
-          continue;
-        }
         if (!st) state.set(t.id, st = { last: null, written: new Set(), file: null });
         const d = DT.docForSave(t.doc), images = d.images, plans = d.plans;
         const doc = Object.assign({}, d, { images: {}, plans: {} });
-        const text = JSON.stringify(doc) + t.fileName;
+        const more = { dirty: t.dirty, order: i, active: t === act, view: t.view };
+        const text = JSON.stringify(doc) + t.fileName + JSON.stringify(more);
         const newImgs = Object.keys(images).filter(function (id) { return !st.written.has(id); });
         const newPlans = Object.keys(plans).filter(function (id) { return !st.written.has(id); });
         await run('readwrite', function (o) {
           for (const id of newImgs) o.put(images[id], key + ':img:' + id);
           for (const id of newPlans) o.put(plans[id], key + ':plan:' + id);
-          if (text !== st.last) o.put({ time: now, name: t.fileName, win: win, doc: doc, imgs: Object.keys(images), plans: Object.keys(plans) }, key);
+          if (text !== st.last) o.put(Object.assign({ time: now, name: t.fileName, win: win, doc: doc, imgs: Object.keys(images), plans: Object.keys(plans) }, more), key);
         });
         st.last = text;
         newImgs.concat(newPlans).forEach(function (id) { st.written.add(id); });
@@ -114,6 +122,35 @@
     return run('readwrite', function (o) { return o.delete(win + ':alive'); }).catch(function () {});
   }
 
+  // ---------- after a reload: the drawings of this window open again ----------
+  function docOf(all, id) {
+    const rec = all[id], doc = rec.doc;
+    if (doc.background) doc.background.data = all[id + ':bg']; // a backup from before round 14
+    doc.images = {}; doc.plans = {};
+    for (const i of rec.imgs) if (all[id + ':img:' + i]) doc.images[i] = all[id + ':img:' + i];
+    for (const i of rec.plans || []) if (all[id + ':plan:' + i]) doc.plans[i] = all[id + ':plan:' + i];
+    return doc;
+  }
+  async function reopen() {
+    if (!reloaded) return;
+    const all = await getAll();
+    const mine = Object.keys(all).filter(function (k) { return k.indexOf(':') < 0 && all[k].win === win; });
+    if (!mine.length) return;
+    mine.sort(function (a, b) { return (all[a].order || 0) - (all[b].order || 0); });
+    let act = null;
+    for (const k of mine) {
+      const rec = all[k];
+      await DT.io.loadDoc(docOf(all, k), rec.name, all[k + ':file'] || null);
+      DT.dirty = rec.dirty !== false;
+      if (rec.view) Object.assign(DT.view, rec.view);
+      if (rec.active) act = DT.tabs.active();
+    }
+    for (const k of mine) await removeTab(k); // written again under the new tabs by the next tick
+    if (act) DT.tabs.switchTo(act);
+    DT.refresh();
+    DT.toast(mine.length > 1 ? 'Your ' + mine.length + ' drawings are open again (undo starts afresh).' : 'Your drawing is open again (undo starts afresh).', 4000);
+  }
+
   // ---------- offering a copy after a crash ----------
   function when(t) {
     const d = new Date(t), today = new Date().toDateString() === d.toDateString();
@@ -126,14 +163,17 @@
     if (locks) {
       try { held = new Set((await locks.query()).held.map(function (l) { return l.name; })); } catch (e) { held = null; }
     }
-    const closed = [], open = [];
+    const closed = [], open = [], saved = [];
     for (const k in all) {
       if (k.indexOf(':') >= 0) continue;
       const w = all[k].win || k; // a copy from before round 14 is its own window
       if (w === win) continue;
       const isOpen = held ? held.has(LOCK + w) : now - (all[w + ':alive'] || 0) <= STALE;
-      (isOpen ? open : closed).push(k);
+      if (isOpen) open.push(k);
+      else if (all[k].dirty === false) saved.push(k); // saved in a file: nothing to offer
+      else closed.push(k);
     }
+    for (const k of saved) await removeTab(k);
     // without locks, a window that crashed just now may still look alive: look again once it would be stale
     if (!closed.length) { if (open.length && recheck && !held) setTimeout(function () { offer(false); }, STALE); return; }
     closed.sort(function (a, b) { return all[a].time - all[b].time; }); // oldest first, the newest ends up in front
@@ -146,12 +186,8 @@
     const r = await DT.ui.openDialog($('dlgRestore'));
     if (r === 'restore') {
       for (const id of closed) {
-        const rec = all[id], doc = rec.doc;
-        if (doc.background) doc.background.data = all[id + ':bg']; // a backup from before round 14
-        doc.images = {}; doc.plans = {};
-        for (const i of rec.imgs) if (all[id + ':img:' + i]) doc.images[i] = all[id + ':img:' + i];
-        for (const i of rec.plans || []) if (all[id + ':plan:' + i]) doc.plans[i] = all[id + ':plan:' + i];
-        await DT.io.loadDoc(doc, rec.name, all[id + ':file'] || null);
+        const rec = all[id];
+        await DT.io.loadDoc(docOf(all, id), rec.name, all[id + ':file'] || null);
         DT.dirty = true; // still not saved to a file
       }
       DT.refresh();
@@ -168,7 +204,11 @@
 
   if (!window.indexedDB) return;
   setInterval(tick, EVERY);
-  // first open a file handed over from Windows; offer() then only asks if that left the drawing unchanged
-  DT.io.ready.then(function () { return offer(true); }).catch(function (e) { console.warn('Backup check failed', e); });
+  // the last changes before a reload or closing: written while the browser asks about unsaved changes
+  window.addEventListener('beforeunload', function () { tick(); });
+  // first the drawings of a reloaded window, then a file handed over from Windows; offer() then only
+  // asks if that left the drawing unchanged
+  DT.io.ready.then(reopen).catch(function (e) { console.warn('Reopening failed', e); })
+    .then(function () { started = true; return offer(true); }).catch(function (e) { console.warn('Backup check failed', e); });
   DT.backup = { tick: tick, offer: offer, forget: forget, leave: leave, all: getAll }; // tick, offer, all: for testing
 })();
