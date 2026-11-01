@@ -34,9 +34,13 @@
 
   // ---------- saving files ----------
   // Ask where to save BEFORE slow work starts (the browser only allows the dialog right after a click).
-  async function getSaveHandle(name, types) {
+  // id: the browser remembers the last folder per id ('drawings' is shared with Open), so the dialog
+  // starts in the folder of the last drawing; with an open file it starts next to that file.
+  async function getSaveHandle(name, types, id) {
     if (!window.showSaveFilePicker) return null;
-    return window.showSaveFilePicker({ suggestedName: name, types: types });
+    const o = { suggestedName: name, types: types, id: id };
+    if (id === 'drawings' && DT.fileHandle) o.startIn = DT.fileHandle;
+    return window.showSaveFilePicker(o);
   }
   async function writeOut(handle, blob, name) {
     if (handle) {
@@ -321,7 +325,7 @@
     if (!confirmDiscard()) return;
     try {
       if (window.showOpenFilePicker) {
-        const hs = await window.showOpenFilePicker({ types: PROJECT_TYPE });
+        const hs = await window.showOpenFilePicker({ types: PROJECT_TYPE, id: 'drawings' });
         await loadProject(await hs[0].getFile(), hs[0]);
       } else {
         $('fileOpen').click();
@@ -332,7 +336,7 @@
   async function save(saveAs) {
     try {
       const name = DT.fileName + '.dtool';
-      let handle = !saveAs && DT.fileHandle ? DT.fileHandle : await getSaveHandle(name, PROJECT_TYPE);
+      let handle = !saveAs && DT.fileHandle ? DT.fileHandle : await getSaveHandle(name, PROJECT_TYPE, 'drawings');
       await writeOut(handle, new Blob([JSON.stringify(DT.docForSave())],{ type: 'application/json' }), name);
       if (handle) { DT.fileHandle = handle; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
       DT.dirty = false;
@@ -344,9 +348,12 @@
   // Decides by file type what to do with a file. A PDF always becomes the background; a picture
   // only when it comes through Background → Import (asBackground), otherwise it is a normal picture
   // placed at screen point sp (dropped) or in the middle of the view. Resolves with the new picture.
-  async function importFile(file, asBackground, sp) {
+  // handle: a promise of the dropped file's handle, so Save can write straight back to a dropped drawing.
+  async function importFile(file, asBackground, sp, handle) {
     try {
-      if (/\.(dtool|json)$/i.test(file.name)) { if (confirmDiscard()) await loadProject(file, null); }
+      if (/\.(dtool|json)$/i.test(file.name)) {
+        if (confirmDiscard()) await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
+      }
       else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await setBackground(file);
       else if (/^image\//.test(file.type)) {
         if (asBackground) await setBackground(file);
@@ -364,7 +371,11 @@
   window.addEventListener('drop', function (e) {
     e.preventDefault();
     const f = e.dataTransfer.files[0], r = DT.canvas.getBoundingClientRect();
-    if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }).then(function (pic) {
+    // the handle has to be asked for during the drop event itself
+    const it = e.dataTransfer.items && e.dataTransfer.items[0];
+    const h = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null;
+    if (h) h.catch(function () {}); // only used for drawings
+    if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }, h).then(function (pic) {
       if (pic) DT.toast('Picture added. Use "Resize" to bring it to its real size.', 6000);
     });
   });
@@ -486,7 +497,7 @@
       const pdf = p.format === 'pdf', name = DT.fileName + (pdf ? '.pdf' : '.png');
       const handle = await getSaveHandle(name, [pdf
         ? { description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }
-        : { description: 'PNG image', accept: { 'image/png': ['.png'] } }]);
+        : { description: 'PNG image', accept: { 'image/png': ['.png'] } }], 'exports');
       DT.toast('Exporting…', 60000);
       await new Promise(function (r) { setTimeout(r, 30); }); // let the message appear
       let blob;

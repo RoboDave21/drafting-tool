@@ -435,6 +435,16 @@ after (the sharp picture now comes about 0.5 s after the movement stops). Checke
 see-through parts, Remove, replacing the PDF, scissors, PNG/PDF export, no console errors. The Windows helper did not
 change; Setup.cmd need not run again.
 
+**Round 12, 2026-11-01: Save after double-click.** The user asked why `Save` asks for a location
+again for a drawing opened by double-click. Explained: the helper hands over a copy of the content,
+not the browser's write permission, and a known path does not give a web page permission to write
+(asked about passing the path along: same answer; writing would need the helper again at save time,
+either running in the background or started via a link after a download, both rejected as fragile).
+Agreed and built: the drawing Open and Save dialogs share the picker id `drawings`, so Edge opens
+them in the folder of the last drawing, with the name filled in (`startIn` = the open file for Save
+as); exports use their own id `exports`. A `.dtool` dropped from Explorer keeps its file handle
+(`getAsFileSystemHandle`), so `Save` writes straight back to it.
+
 ---
 
 ## 7. Files

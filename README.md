@@ -23,7 +23,7 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 
 **Opening files**
 - `Open` opens a saved drawing (`.dtool`). `Background` → `Import PDF or picture…` puts a plan underneath the drawing.
-- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens, a PDF becomes the background (it replaces the current one), a picture is added as a normal picture where you drop it.
+- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF becomes the background (it replaces the current one), a picture is added as a normal picture where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V. The screenshot becomes a picture in the drawing.
 - After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
 
@@ -42,7 +42,7 @@ The setup needs no administrator rights and downloads nothing. It only changes s
 4. Press any key to close the window. Test it: double-click a `.dtool` drawing.
 
 Good to know:
-- A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where (pick the same file and confirm to replace it); after that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself.
+- A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where. The window opens in the folder where you last opened or saved a drawing, with the name filled in, so usually it is just Enter and `Yes` to replace the file. After that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself, even if it knows where the file is.
 - Every double-click opens a new window, also when the tool is already open.
 - Double-clicking `index.html` still works and opens the tool as a normal browser tab.
 - Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
@@ -162,7 +162,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.
-- Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time.
+- Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time (the window starts in the folder of your last drawing).
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project
