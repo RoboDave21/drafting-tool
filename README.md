@@ -143,7 +143,7 @@ The `Background` menu also has a slider that fades the background, so your own d
 
 **Save.** `Save` writes a `.dtool` file that contains the drawing and the background plan. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
-**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it, updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). After a quick restart it can take about 10 seconds until the question appears. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
+**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it, updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). Drawings that are still open in another window or tab are never offered. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
 
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want.

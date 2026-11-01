@@ -4,8 +4,10 @@
  * browser's own storage (IndexedDB), a few seconds after each change. After a crash, or after
  * closing without saving, the next start offers to restore it. Saving removes it.
  *
- * Each open tab keeps its own copy and marks it as alive every few seconds, so another tab only
- * offers copies of tabs that are closed. The background and the pictures are written only when
+ * Each open tab keeps its own copy and holds a lock (Web Locks API) named after it as long as it is
+ * open, so another tab only offers copies of tabs that are closed. Without that API a tab counts as
+ * closed when it has not marked its copy as alive for a while (browsers slow down timers in tabs in
+ * the background, so this can wrongly offer a drawing that is still open). The background and the pictures are written only when
  * they change (they can be large); the rest of the drawing is written when it changes.
  * Keys: <tab> = drawing without background data and images, <tab>:alive = last sign of life,
  * <tab>:bg = background data, <tab>:img:<id> = one picture.
@@ -15,6 +17,8 @@
   const $ = function (id) { return document.getElementById(id); };
   const STORE = 'backup', EVERY = 3000, STALE = 10000; // ms
   const tab = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const LOCK = 'drafting-tool-tab:', locks = navigator.locks && navigator.locks.query ? navigator.locks : null;
+  if (locks) locks.request(LOCK + tab, function () { return new Promise(function () {}); }); // held until the tab closes or crashes
 
   let dbp = null;
   function db() {
@@ -96,13 +100,18 @@
   }
   async function offer(recheck) {
     const all = await getAll(), now = Date.now();
+    let held = null; // names of the locks of open tabs
+    if (locks) {
+      try { held = new Set((await locks.query()).held.map(function (l) { return l.name; })); } catch (e) { held = null; }
+    }
     const closed = [], open = [];
     for (const k in all) {
       if (k.indexOf(':') >= 0 || k === tab) continue;
-      (now - (all[k + ':alive'] || 0) > STALE ? closed : open).push(k);
+      const isOpen = held ? held.has(LOCK + k) : now - (all[k + ':alive'] || 0) <= STALE;
+      (isOpen ? open : closed).push(k);
     }
-    // a tab that crashed just now may still look alive: look again once it would be stale
-    if (!closed.length) { if (open.length && recheck) setTimeout(function () { offer(false); }, STALE); return; }
+    // without locks, a tab that crashed just now may still look alive: look again once it would be stale
+    if (!closed.length) { if (open.length && recheck && !held) setTimeout(function () { offer(false); }, STALE); return; }
     closed.sort(function (a, b) { return all[b].time - all[a].time; });
     const id = closed[0], rec = all[id];
     if (DT.dirty) return; // the user has started a new drawing in the meantime: ask on the next start

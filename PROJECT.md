@@ -305,11 +305,9 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
-- Crash backup: a tab counts as closed when it has not reported for 10 s (`STALE`). Browsers run
-  timers in a tab that has been in the background for a few minutes only about once a minute (and
-  not at all in sleeping tabs), so a drawing still open elsewhere can be offered for restore (seen
-  2026-11-01 when an app window opened next to a background tab). Possible fix: each tab holds a Web
-  Lock (`navigator.locks`) while open, and only copies without a held lock are offered.
+- Crash backup in a browser without Web Locks (very old ones): a tab counts as closed after 10 s
+  without a sign of life, and background tabs report only about once a minute, so a drawing still
+  open elsewhere can be offered for restore. Edge and Chrome have Web Locks (fixed 2026-11-01).
 - In the PDF export the background plan is one raster picture. Text uses Helvetica (same widths as
   Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
@@ -408,7 +406,8 @@ helper did not change, so Setup.cmd need not run again. Tested in the browser pa
 Afterwards, same day: style bar buttons keep their place (Picture greyed out instead of hidden, a
 fixed second row from Size on), and the tool opens in its own Edge app window with Desktop and
 Start menu shortcuts (Setup.cmd must run again on each PC). Setup no longer closes Greenshot when
-its entry is already right.
+its entry is already right. The crash backup now uses Web Locks to know which windows are still
+open (it had offered a drawing that was still open in a background tab).
 
 ---
 
@@ -710,9 +709,13 @@ page" leaves a 10 mm margin.
 Every 3 s: if `DT.dirty`, write the drawing (without background data and images) under the tab's
 random id, `<id>:alive` with the time, `<id>:bg` and `<id>:img:<image id>` only when they change,
 `<id>:file` the file handle (so Ctrl+S after a restore saves to the same file). If not dirty, delete
-the tab's keys. On start, copies whose `alive` is older than 10 s belong to closed tabs; the newest is
-offered (`dlgRestore`). A copy that still looks alive is checked once more after 10 s (quick restart
-after a crash). Restore and Discard delete all copies of closed tabs. The check waits for
+the tab's keys. Every tab holds the Web Lock `drafting-tool-tab:<id>` (a request whose callback never
+resolves) as long as it is open; the browser releases it when the tab closes or crashes. On start,
+copies whose lock is not held belong to closed tabs; the newest is offered (`dlgRestore`). The lock
+replaced a time check (`alive` older than 10 s), which wrongly offered drawings still open in a
+background tab: browsers run timers there only about once a minute. Without Web Locks the time check
+is still used, and a copy that still looks alive is checked once more after 10 s. Locks work on
+`file://` and are shared by all Edge windows and tabs of the tool (tested 2026-11-01). Restore and Discard delete all copies of closed tabs. The check waits for
 `DT.io.ready`, so a file opened from Windows is loaded first; a background import makes the drawing
 dirty and the question waits for the next start, an opened `.dtool` is still asked about.
 
@@ -802,8 +805,9 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   `renderExport()` (round 7: about 0.1–0.3 % of pixels differ, all anti-aliasing).
 - A dialog's `close` event (and so `DT.ui.openDialog`) only fires once the page renders. If the
   pane is in the background, take a screenshot first; otherwise the promise seems to hang.
-- Backup: reload with the Browser `navigate` tool and `force: true` (skips the leave warning); the
-  restore question appears about 10 s later because the old tab still looks alive.
+- Backup: navigate the tab with the drawing elsewhere (`navigate` with `force: true`, skips the leave
+  warning), which releases its lock; then `DT.backup.offer(false)` in another tab shows the question.
+  `navigator.locks.query()` lists the open tabs.
 - Windows hand-over without Windows: write `inbox/t1.js` by hand (`window.DT_INBOX = {"id":"t1",
   "name":"x.dtool","data":"<base64>"};`) and open `index.html?inbox=t1` on the test server.
 - Windows hand-over for real: `Start-Process <file.dtool>` behaves like a double-click; Greenshot's
