@@ -86,7 +86,7 @@
         if (!st) state.set(t.id, st = { last: null, written: new Set(), file: null });
         const d = DT.docForSave(t.doc), images = d.images, plans = d.plans;
         const doc = Object.assign({}, d, { images: {}, plans: {} });
-        const more = { dirty: t.dirty, order: i, active: t === act, view: t.view };
+        const more = { dirty: t.dirty, order: i, active: t === act, view: t.view, path: t.filePath || null };
         const text = JSON.stringify(doc) + t.fileName + JSON.stringify(more);
         const newImgs = Object.keys(images).filter(function (id) { return !st.written.has(id); });
         const newPlans = Object.keys(plans).filter(function (id) { return !st.written.has(id); });
@@ -134,7 +134,10 @@
   async function reopen() {
     if (!reloaded) return;
     const all = await getAll();
-    const mine = Object.keys(all).filter(function (k) { return k.indexOf(':') < 0 && all[k].win === win; });
+    let mine = Object.keys(all).filter(function (k) { return k.indexOf(':') < 0 && all[k].win === win; });
+    const empty = function (r) { return r.dirty === false && r.name === 'Untitled' && !r.doc.shapes.length; };
+    for (const k of mine.filter(function (k) { return empty(all[k]); })) await removeTab(k); // nothing to bring back
+    mine = mine.filter(function (k) { return !empty(all[k]); });
     if (!mine.length) return;
     mine.sort(function (a, b) { return (all[a].order || 0) - (all[b].order || 0); });
     let act = null;
@@ -142,6 +145,7 @@
       const rec = all[k];
       await DT.io.loadDoc(docOf(all, k), rec.name, all[k + ':file'] || null);
       DT.dirty = rec.dirty !== false;
+      DT.filePath = rec.path || null;
       if (rec.view) Object.assign(DT.view, rec.view);
       if (rec.active) act = DT.tabs.active();
     }
@@ -188,6 +192,7 @@
       for (const id of closed) {
         const rec = all[id];
         await DT.io.loadDoc(docOf(all, id), rec.name, all[id + ':file'] || null);
+        DT.filePath = rec.path || null;
         DT.dirty = true; // still not saved to a file
       }
       DT.refresh();

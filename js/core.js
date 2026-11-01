@@ -26,6 +26,7 @@
   DT.doc = DT.newDoc();
   DT.fileName = 'Untitled';
   DT.fileHandle = null;
+  DT.filePath = null; // where a double-clicked drawing is (SetupSave.cmd), until it is saved through the save window
   DT.dirty = false;
   DT.view = { zoom: 3, ox: 0, oy: 0 }; // screen px = world * zoom + offset
   DT.sel = new Set(); // ids of selected shapes

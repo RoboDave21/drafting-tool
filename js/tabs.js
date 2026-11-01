@@ -12,15 +12,15 @@
   let n = 0, active = null;
   const tabs = [];
 
-  function make() { return { id: 'd' + (++n), doc: null, sel: new Set(), view: null, hist: null, fileName: 'Untitled', fileHandle: null, dirty: false }; }
+  function make() { return { id: 'd' + (++n), doc: null, sel: new Set(), view: null, hist: null, fileName: 'Untitled', fileHandle: null, filePath: null, dirty: false }; }
   // the state of the active tab into its object, and back
   function store(t) {
     t.doc = DT.doc; t.sel = DT.sel; t.view = Object.assign({}, DT.view); t.hist = DT.getHistory();
-    t.fileName = DT.fileName; t.fileHandle = DT.fileHandle; t.dirty = DT.dirty;
+    t.fileName = DT.fileName; t.fileHandle = DT.fileHandle; t.filePath = DT.filePath; t.dirty = DT.dirty;
   }
   function load(t) {
     DT.doc = t.doc; DT.sel = t.sel; DT.setHistory(t.hist);
-    DT.fileName = t.fileName; DT.fileHandle = t.fileHandle; DT.dirty = t.dirty;
+    DT.fileName = t.fileName; DT.fileHandle = t.fileHandle; DT.filePath = t.filePath; DT.dirty = t.dirty;
     DT.syncIds();
     if (t.view) Object.assign(DT.view, t.view);
   }
@@ -47,7 +47,7 @@
     active = t;
     DT.doc = DT.newDoc(); DT.sel = new Set();
     DT.setHistory(DT.newHistory()); DT.resetHistory();
-    DT.fileName = 'Untitled'; DT.fileHandle = null; DT.dirty = false;
+    DT.fileName = 'Untitled'; DT.fileHandle = null; DT.filePath = null; DT.dirty = false;
     DT.setTool('select');
     DT.fit();
     store(t);
@@ -137,12 +137,12 @@
   DT.busy = 0; // file dialogs and saving in progress (io.js)
 
   function packTab(t) {
-    return { doc: t.doc, sel: Array.from(t.sel), view: t.view, hist: t.hist, fileName: t.fileName, fileHandle: t.fileHandle, dirty: t.dirty };
+    return { doc: t.doc, sel: Array.from(t.sel), view: t.view, hist: t.hist, fileName: t.fileName, fileHandle: t.fileHandle, filePath: t.filePath, dirty: t.dirty };
   }
   function unpackTab(p) {
     const t = make();
     t.doc = p.doc; t.sel = new Set(p.sel); t.view = p.view; t.hist = p.hist;
-    t.fileName = p.fileName; t.fileHandle = p.fileHandle; t.dirty = p.dirty;
+    t.fileName = p.fileName; t.fileHandle = p.fileHandle; t.filePath = p.filePath || null; t.dirty = p.dirty;
     return t;
   }
   function canGive() {

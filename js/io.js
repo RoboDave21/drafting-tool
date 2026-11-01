@@ -106,6 +106,7 @@
     DT.prunePlans(DT.tabs.docs());
     DT.sel = new Set();
     DT.fileHandle = handle || null;
+    DT.filePath = null;
     DT.fileName = name;
     DT.resetHistory();
     DT.setTool('select');
@@ -123,12 +124,21 @@
     } catch (e) { fail(e); }
   }
 
+  // A drawing double-clicked in Explorer (with SetupSave.cmd) knows where its file is (DT.filePath),
+  // but a web page cannot open the save window there. So its first Save puts the whole path into
+  // the clipboard: in the save window Ctrl+V, Enter, Yes replaces the file.
   async function save(saveAs) {
     try {
       const name = DT.fileName + '.dtool';
+      if (!saveAs && !DT.fileHandle && DT.filePath && window.showSaveFilePicker) {
+        try {
+          await navigator.clipboard.writeText(DT.filePath);
+          DT.toast('The place of the original file is in the clipboard. In the save window press Ctrl+V, then Enter, then Yes to replace it.', 15000);
+        } catch (e) { DT.toast('The original file is ' + DT.filePath, 15000); }
+      }
       let handle = !saveAs && DT.fileHandle ? DT.fileHandle : await getSaveHandle(name, PROJECT_TYPE, 'drawings');
       await writeOut(handle, new Blob([JSON.stringify(DT.docForSave())],{ type: 'application/json' }), name);
-      if (handle) { DT.fileHandle = handle; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
+      if (handle) { DT.fileHandle = handle; DT.filePath = null; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
       DT.dirty = false;
       DT.refresh();
       DT.toast('Saved.', 1500);
@@ -336,6 +346,7 @@
           DT.tabs.fresh();
           return importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' }));
         }).then(function (pic) {
+          if (f.path && /^(dtool|json)$/i.test(ext)) { DT.filePath = f.path; DT.tabs.render(); } // from DraftingToolSave.exe (SetupSave.cmd)
           if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
             DT.sel = new Set();
             DT.fit();

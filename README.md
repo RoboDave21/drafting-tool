@@ -48,6 +48,11 @@ Good to know:
 - Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
 - The helper copies the opened file into the `inbox` folder of the tool for a moment and deletes the copy after 3 minutes.
 
+**Save into a double-clicked drawing (optional, second setup).** A web page cannot open its save window in the folder of a double-clicked file, so the first `Save` of such a drawing asks where to save. With this extra setup it gets easier: double-click `SetupSave.cmd` (after `Setup.cmd`). From then on a double-clicked drawing remembers where its file is. The first `Save` (or Ctrl+S) puts the whole path of the file into the clipboard and says so; in the save window press **Ctrl+V**, **Enter** and **Yes** (replace). After that, Ctrl+S saves straight into the file. This also works after a reload.
+- It is a separate small program (`windows\DraftingToolSave.exe`), so `Setup.cmd` stays as it is. If `SetupSave.cmd` says it cannot run on a PC (company rules), nothing changes: double-click keeps working as before.
+- To go back to how it was: double-click `Setup.cmd` again. `Uninstall.cmd` removes both.
+- The first Save overwrites what was in the clipboard.
+
 **If the company blocks it.** Some companies do not allow programs that were made on the PC itself. Setup then says so and switches by itself to a second way that does the same with PowerShell (part of Windows). With that way a black window can flash up for a moment when a file opens. If both ways are blocked, setup says so and changes nothing; then use drag and drop and Ctrl+V as described above.
 
 **Add Greenshot by hand** (only if setup could not do it, or you answered `N`; setup shows the exact lines):
