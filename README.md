@@ -114,7 +114,7 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 **Cut a piece out of a plan.** The scissors at the bottom of the toolbar: drag a frame over a plan (with several plans under the frame: the selected one, else the top one). The plan itself does not change: that part is copied and becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
 
 **Text.** Press T and click for free text. Double-click a shape to type a label inside it. Enter finishes, Shift+Enter makes a new line.
-- **Spell check:** while you type or edit a text (labels, text blocks, dimension text), Edge underlines misspelled words in red; right-click a word for suggestions or to add it to the dictionary. The languages are Edge's: Edge → Settings → Languages, switch on "Check spelling" for English and German (both can be on). Finished text on the drawing is never marked, and nothing of it gets into exports.
+- **Spell check:** while you type or edit a text (labels, text blocks, dimension text), Edge underlines misspelled words in red; right-click a word for suggestions or to add it to the dictionary. The languages are Edge's: Edge → Settings → Languages, switch on "Check spelling" for English and German (both can be on). Edge uses Windows' own spell checker where it can: if a language does nothing, add it in Windows too (Settings → Time & language → Language & region → Add a language) and restart Edge. Finished text on the drawing is never marked, and nothing of it gets into exports.
 
 **Plans and pictures.** Two different things:
 - A **plan** is what you draw on: a PDF (or a picture) brought in with `Import` in the top bar, or a PDF dragged onto the tool. You can have as many plans as you like, for example the same plan twice side by side for layout version 1 and version 2. Plans always lie below everything else, and a new plan is **locked**: a click selects it (padlock), dragging on it draws a selection frame, so drawing on top never moves it by accident.
@@ -176,6 +176,8 @@ Drawings made before November 2026 with a background open with that background a
 - `Area` decides what is exported: the whole drawing, a plan (the selected one, or the one that fills most of the screen), or just around the selected shapes.
 
 The `?` button at the top right lists all keyboard shortcuts.
+
+Ctrl+R and F5 (the browser's "reload page") are switched off in the tool: reloading would close all open drawings, saved ones without a question. Ctrl+Shift+R still reloads, for example after updating the tool folder.
 
 ## Known limits
 

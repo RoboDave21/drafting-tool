@@ -113,6 +113,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Area in the bottom bar (round 16) | For closed shapes (`DT.isClosed`: boxes, closed freehand lines, combined shapes) in the drawing's unit squared; box forms exact (circle πwh/4, rounded corners), others from their outline with Clipper (holes taken off, even-odd as drawn). Several selected: the closed ones added up, the text says how many. Pictures and plans have no area shown. |
 | Dimension decimal places (round 16) | Per dimension `decimals` (Auto = as before, or 0-3 fixed with zeros kept, as in CAD). A panel next to the dimension tool, shown on hover like the freehand smoothing panel (his own suggestion): changes selected dimensions, otherwise the next ones (`DT.style.decimals`). Copy style carries it. The measuring tool keeps its own automatic format. |
 | Spell check (round 16b, user's question 2026-11-01) | The browser's own spell checker in the text editor (`#textedit` `spellcheck="true"`, was false). Languages come from Edge's settings (his Edge had only German switched on; English must be added under Settings → Languages → Check spelling). Only while editing; no check of the whole drawing (would need own dictionaries, about 1-5 MB per language). |
+| Reload keys (round 16c, user's report) | Ctrl+R after Ctrl+S closed his drawing: the page reloaded (no question, nothing unsaved) and a reloaded page starts empty. Ctrl+R and F5 are caught in the keydown handler (`preventDefault`, toast), also while typing; Ctrl+Shift+R still reloads (after updating the tool). Not chosen: restoring all open drawings after a reload (would need a copy of every tab, plans included). |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
@@ -620,6 +621,14 @@ Round 16b: spell check switched on in the text editor (see Decisions). Checked t
 on while editing. The right-click menu with suggestions should work (only the canvas blocks the
 context menu, not the editor), but a real right-click was not tested. Not seen: the red underlines themselves; neither the browser pane nor the automated test
 Edge window drew them, not even in a plain text box, so this depends on his own Edge.
+Round 16c: he reported that English did not work after switching it on in Edge. Found: no Edge
+policy blocks spell checking, his Edge has `spellcheck.dictionaries` de and en, but Windows has only
+de-DE installed (Edge prefers the Windows spell checker) and there is no Hunspell `Dictionaries`
+folder in his Edge profile. Asked him whether spell checking works in other web pages; if not, add
+English in Windows. An own spell checker (Hunspell dictionaries as scripts, own underlines) would be
+the fallback; not built. Ctrl+R / F5 blocked (Decisions); tested that the tool catches them and shows
+its message; a real key press could not be simulated (keys sent through the DevTools protocol never
+reach Edge's own shortcuts, not even Ctrl+Shift+R).
 
 ---
 

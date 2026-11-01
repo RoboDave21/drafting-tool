@@ -720,6 +720,13 @@
 
   const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim' };
   window.addEventListener('keydown', function (e) {
+    // Ctrl+R and F5 reload the page, which closes all open drawings (saved ones without a question).
+    // Switched off, also while typing; Ctrl+Shift+R still reloads.
+    if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'r' || e.key === 'R'))) {
+      e.preventDefault();
+      DT.toast('Ctrl+R and F5 would reload the tool and close all open drawings, so they are switched off here.', 6000);
+      return;
+    }
     if (document.querySelector('dialog[open]')) return;
     const t = e.target, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey;
     if (t.tagName === 'TEXTAREA') return;
