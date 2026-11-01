@@ -36,7 +36,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5 };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };

@@ -102,7 +102,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, the background is drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
-| Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
+| Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
 | Privacy | `.dtool` files and exported plans are never committed to Git (customer plans). |
 | Snapping | On by default (toggle remembered in the browser), Alt = place freely. Snaps to own shapes and the page frame. Grid snapping only while the grid is shown. |
 | Groups | One level only: grouping shapes that are already grouped makes one new group. Click selects the group, Ctrl+click one member. Align/distribute treat a group as one unit (as in Illustrator, PowerPoint, Figma); members are arranged individually when everything selected belongs to one group (`DT.alignUnits`). The user asked for this on 2026-10-30 but only if common; picking shapes inside a group and aligning them is common, so it was added. |
@@ -478,6 +478,13 @@ as); exports use their own id `exports`. A `.dtool` dropped from Explorer keeps 
    with `fontSize`, paste of old-format shapes, crop of mirrored pictures, PDF and picture backgrounds
    with colours, zoomed-in sharp pictures, scissors. Not tested: on `file://` and in the Edge app
    window (nothing new loads files, so no difference expected), real AutoCAD screenshots and scans.
+
+**Round 14, 2026-11-01 (step A of three).** Bug: a background chosen for dimension text before
+drawing was ignored, and after setting it on a dimension the next one had none again (`makeDim`
+always used no fill). Dimensions now remember their own last text background, separate from the
+fill of shapes (`DT.style.dimFill`; `apply` in ui.js decides which one a click changes). Tested in
+the browser pane: fill with the dimension tool active, on a selected dimension, a box fill in between,
+the transparency slider, undo. Steps B (several PDF plans) and C (tabs) follow.
 
 ---
 

@@ -97,9 +97,24 @@
   try { custom = localStorage.getItem('dt.custom') || custom; } catch (e) { /* storage not available */ }
 
   // Change the style: applies to the selection and becomes the style of the next shape.
+  // Dimensions keep their own text background (dimFill), so a box fill never lands behind their text.
+  function dimStyle(sel) {
+    return sel.length ? sel.some(function (s) { return s.type === 'dim'; }) : DT.tool === 'dim';
+  }
+  function otherStyle(sel) {
+    return sel.length ? sel.some(function (s) { return s.type !== 'dim'; }) : DT.tool !== 'dim';
+  }
   function apply(patch, commit) {
-    for (const k in patch) if (k in DT.style) DT.style[k] = patch[k];
-    for (const s of DT.selected()) DT.applyTo(s, patch);
+    const sel = DT.selected();
+    for (const k in patch) {
+      if ((k === 'fill' || k === 'fillOpacity') && !otherStyle(sel)) continue;
+      if (k in DT.style) DT.style[k] = patch[k];
+    }
+    if (dimStyle(sel)) {
+      if ('fill' in patch) DT.style.dimFill = patch.fill;
+      if ('fillOpacity' in patch) DT.style.dimFillOpacity = patch.fillOpacity;
+    }
+    for (const s of sel) DT.applyTo(s, patch);
     if (commit === false) DT.refresh(); else DT.commit();
   }
 
@@ -507,7 +522,13 @@
   }
   function refresh() {
     const sel = DT.selected(), s = sel[0] || null, one = sel.length === 1 ? s : null;
-    const val = function (k) { return s && s[k] != null ? s[k] : DT.style[k]; };
+    const dimNext = !s && DT.tool === 'dim';
+    const val = function (k) {
+      if (s && s[k] != null) return s[k];
+      if (dimNext && k === 'fill') return DT.style.dimFill;
+      if (dimNext && k === 'fillOpacity') return DT.style.dimFillOpacity;
+      return DT.style[k];
+    };
 
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
 

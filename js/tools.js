@@ -88,7 +88,7 @@
     const st = DT.style;
     return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
-      fill: 'none', fillOpacity: 1, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
+      fill: st.dimFill, fillOpacity: st.dimFillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {
