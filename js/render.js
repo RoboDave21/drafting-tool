@@ -121,16 +121,23 @@
     arrowHead(c, g.a.x, g.a.y, -g.ux, -g.uy, head);
     arrowHead(c, g.b.x, g.b.y, g.ux, g.uy, head);
     if (s.id === DT.editingId) return;
-    const lab = DT.dimLabel(s);
-    c.translate(lab.x, lab.y);
-    c.rotate((lab.rot * Math.PI) / 180);
-    if (s.fill && s.fill !== 'none') { // background behind the text
+    const L = DT.dimLayout(s); // text above and below the dimension line, upright
+    c.translate(L.mid.x, L.mid.y);
+    c.rotate((L.rot * Math.PI) / 180);
+    if (s.fill && s.fill !== 'none') { // background behind the text, above and below the line separately
       c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
       c.fillStyle = s.fill;
-      c.fillRect(-lab.w / 2, -lab.h / 2, lab.w, lab.h);
+      for (const above of [true, false]) {
+        const part = L.lines.filter(function (l, i) { return (i <= L.k) === above; });
+        if (!part.length) continue;
+        const w = Math.max.apply(null, part.map(function (l) { return DT.dimLineW(s, l.text); })) + L.f * 0.4, h = part.length * L.lh;
+        c.fillRect(-w / 2, above ? -L.gap - h : L.gap, w, h);
+      }
       c.globalAlpha = 1;
     }
-    drawTextBlock(c, { text: DT.dimText(s), textH: s.textH, bold: s.bold, italic: s.italic, underline: s.underline, textColor: DT.textColorOf(s), align: 'center' }, 0);
+    for (const l of L.lines) {
+      drawTextBlock(c, { text: l.text, textH: s.textH, bold: s.bold, italic: s.italic, underline: s.underline, textColor: DT.textColorOf(s), align: 'center' }, 0, -l.d);
+    }
   }
 
   // Freehand line: a smooth curve through the midpoints between the recorded points.

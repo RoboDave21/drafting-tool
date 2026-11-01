@@ -19,7 +19,7 @@
   DT.newDoc = function () {
     // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
     // (see picture.js), each stored once and referenced by the picture shapes
-    return { app: 'drafting-tool', version: 1, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 }, images: {} };
+    return { app: 'drafting-tool', version: 2, mmPerUnit: 100, unit: 'm', background: null, shapes: [], grid: { show: false, size: 1000 }, images: {} };
   };
 
   DT.doc = DT.newDoc();
@@ -149,7 +149,7 @@
   // Before text had its own colour, text blocks used "stroke" as the text colour and had no border
   // or background. Before round 13 the text size was "fontSize" in points (font size, not capital
   // height); converted exactly, so the text looks the same.
-  DT.migrate = function (doc) { for (const s of doc.shapes) DT.migrateShape(s); };
+  DT.migrate = function (doc) { for (const s of doc.shapes) DT.migrateShape(s); doc.version = 2; };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
       if (s.textH == null) s.textH = (s.fontSize || 12) * DT.PT_MM * DT.CAP;
@@ -184,19 +184,37 @@
     return { len: len, ux: ux, uy: uy, nx: nx, ny: ny,
       a: { x: s.x1 + nx * o, y: s.y1 + ny * o }, b: { x: s.x2 + nx * o, y: s.y2 + ny * o } };
   };
-  // Text of a dimension: the measured length, or the user's own text in which "<>" stands for it.
+  // Text of a dimension: the measured length, or the user's own text in which "<>" stands for it
+  // (like AutoCAD). Without "<>" the own text is fixed.
   DT.dimText = function (s) {
     const v = DT.fmt(DT.dimGeom(s).len);
     return s.text ? s.text.split('<>').join(v) : v;
   };
-  // Position of the dimension text: centre, angle (kept readable), size. Usable like a shape
-  // with DT.toLocal and DT.frame.
+  // Lines of the dimension text and where they go: the line with "<>" (or the last line if there is
+  // none) sits just above the dimension line, the lines before it above that, the lines after it
+  // below the dimension line. d = distance of a line's middle above the dimension line (negative =
+  // below), seen with the text upright; rot = angle of the text (kept readable).
+  DT.dimLayout = function (s) {
+    const g = DT.dimGeom(s), f = DT.fontMm(s), lh = f * 1.25, gap = f * 0.2, v = DT.fmt(g.len);
+    let rot = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
+    if (rot >= 90) rot -= 180; else if (rot < -90) rot += 180;
+    const raw = String(s.text || '<>').split('\n');
+    let k = raw.findIndex(function (l) { return l.indexOf('<>') >= 0; });
+    if (k < 0) k = raw.length - 1;
+    const lines = raw.map(function (l, i) {
+      return { text: l.split('<>').join(v), d: i <= k ? gap + (k - i + 0.5) * lh : -(gap + (i - k - 0.5) * lh) };
+    });
+    return { mid: { x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 }, rot: rot, lines: lines, k: k, f: f, lh: lh, gap: gap };
+  };
+  // width of one line of dimension text
+  DT.dimLineW = function (s, text) { return DT.textExtent({ text: text, textH: s.textH, bold: s.bold, italic: s.italic }).w; };
+  // Frame around all of the dimension text: centre, angle, size. Usable like a shape with DT.toLocal and DT.frame.
   DT.dimLabel = function (s) {
-    const g = DT.dimGeom(s), f = DT.fontMm(s);
-    let ang = (Math.atan2(g.uy, g.ux) * 180) / Math.PI;
-    if (ang >= 90) ang -= 180; else if (ang < -90) ang += 180;
-    const t = DT.textExtent({ text: DT.dimText(s), textH: s.textH, bold: s.bold, italic: s.italic }), up = DT.rot(0, -1, ang), d = t.h / 2 + f * 0.2;
-    return { x: (g.a.x + g.b.x) / 2 + up.x * d, y: (g.a.y + g.b.y) / 2 + up.y * d, rot: ang, w: t.w + f * 0.4, h: t.h };
+    const L = DT.dimLayout(s), up = DT.rot(0, -1, L.rot);
+    let w = 0, top = -Infinity, bot = Infinity;
+    for (const l of L.lines) { w = Math.max(w, DT.dimLineW(s, l.text)); top = Math.max(top, l.d + L.lh / 2); bot = Math.min(bot, l.d - L.lh / 2); }
+    const d = (top + bot) / 2;
+    return { x: L.mid.x + up.x * d, y: L.mid.y + up.y * d, rot: L.rot, w: w + L.f * 0.4, h: top - bot };
   };
 
   // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).

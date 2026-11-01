@@ -145,11 +145,14 @@
   DT.startTextEdit = function (s) {
     DT.editingId = s.id;
     editOrig = s.text || '';
-    ta.value = editOrig;
+    ta.value = s.type === 'dim' ? editOrig || '<>' : editOrig; // a dimension shows its "<>" (the measured length)
     ta.style.display = 'block';
     placeEditor();
     ta.focus();
-    ta.select();
+    if (s.type === 'dim') {
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      DT.toast('<> is the measured length: write before or after it. Shift+Enter starts a new line; lines after the one with <> go below the dimension line. Without <> the text is fixed.', 9000);
+    } else ta.select();
     DT.refresh();
   };
   function finishEdit(keep) {
@@ -159,6 +162,7 @@
     ta.style.display = 'none';
     if (s) {
       s.text = keep ? ta.value.replace(/\s+$/, '') : editOrig;
+      if (s.type === 'dim' && s.text === '<>') s.text = ''; // only the length
       if (s.type === 'text' && !s.text) {
         DT.doc.shapes.splice(DT.doc.shapes.indexOf(s), 1);
         DT.sel.delete(s.id);
