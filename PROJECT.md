@@ -112,6 +112,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Bent line (round 16, user: "I will let you decide") | A line with an optional `bend` (circular arc through both ends; no new shape type, so everything lines can do works). Own tool "Bent line / bow" (key B, after Arrow), drawn like a dimension: both ends, then the middle follows the mouse, click; then back to Select with it selected. A middle handle only on bent lines (a handle in the middle of every straight line would catch clicks meant to move it); dragging it within 4 screen px of straight makes it straight. Ends keep the form (bend ∝ chord). Non-uniform scaling keeps a circular arc through the moved ends and middle. Arrowheads point along the curve. Size field `L` = length along the curve. |
 | Area in the bottom bar (round 16) | For closed shapes (`DT.isClosed`: boxes, closed freehand lines, combined shapes) in the drawing's unit squared; box forms exact (circle πwh/4, rounded corners), others from their outline with Clipper (holes taken off, even-odd as drawn). Several selected: the closed ones added up, the text says how many. Pictures and plans have no area shown. |
 | Dimension decimal places (round 16) | Per dimension `decimals` (Auto = as before, or 0-3 fixed with zeros kept, as in CAD). A panel next to the dimension tool, shown on hover like the freehand smoothing panel (his own suggestion): changes selected dimensions, otherwise the next ones (`DT.style.decimals`). Copy style carries it. The measuring tool keeps its own automatic format. |
+| Spell check (round 16b, user's question 2026-11-01) | The browser's own spell checker in the text editor (`#textedit` `spellcheck="true"`, was false). Languages come from Edge's settings (his Edge had only German switched on; English must be added under Settings → Languages → Check spelling). Only while editing; no check of the whole drawing (would need own dictionaries, about 1-5 MB per language). |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. The text background of the next dimension is its own style value (`DT.style.dimFill`, `dimFillOpacity`, round 14): a fill chosen with the dimension tool active or on selected dimensions goes there; a box fill never does (otherwise every dimension would get the box colour). |
@@ -615,6 +616,10 @@ points; areas of rectangle 50 m², circle 78.54 m², triangle 25 m², with a 2 �
 added up, cm² and mm²; decimals on a selected dimension (12.346 → 12.35 → 12 m), undo, the next
 dimension, the panel's look. Not tested: a real mouse hover over the button (the panel opens on the
 same events as the freehand one).
+Round 16b: spell check switched on in the text editor (see Decisions). Checked that the editor has it
+on and that a right-click in it does not end editing (the canvas blocks the context menu, the editor
+does not). Not seen: the red underlines themselves; neither the browser pane nor the automated test
+Edge window drew them, not even in a plain text box, so this depends on his own Edge.
 
 ---
 
@@ -913,7 +918,7 @@ for single points (fine for hundreds of shapes; cache them if large drawings get
   input fields, text areas, selects and open dialogs are left to the browser.
 
 ### Text editing
-One `<textarea id="textedit">` is placed over the shape. Enter finishes, Shift+Enter makes a new line,
+One `<textarea id="textedit">` (browser spell check on, round 16b) is placed over the shape. Enter finishes, Shift+Enter makes a new line,
 Esc cancels. An empty text block is deleted. Works for boxes (label), text blocks and dimensions.
 
 ### Recipes
