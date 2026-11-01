@@ -55,8 +55,12 @@
     if (DT.ui) DT.ui.refresh();
   };
 
-  // ---------- undo history (snapshots of everything except the background) ----------
-  const hist = { stack: [], idx: -1 };
+  // ---------- undo history (snapshots of everything except the files of plans and pictures) ----------
+  // Each open drawing (tab, tabs.js) has its own history object; DT.setHistory switches to it.
+  let hist = { stack: [], idx: -1 };
+  DT.newHistory = function () { return { stack: [], idx: -1 }; };
+  DT.getHistory = function () { return hist; };
+  DT.setHistory = function (h) { hist = h; };
   function snap() {
     return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit });
   }

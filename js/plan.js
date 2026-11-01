@@ -29,9 +29,9 @@
     DT.doc.plans[id] = rec;
     return id;
   };
-  DT.usedPlans = function (shapes) {
-    const out = {};
-    for (const s of shapes) if (s.type === 'plan' && DT.doc.plans[s.src]) out[s.src] = DT.doc.plans[s.src];
+  DT.usedPlans = function (shapes, doc) {
+    const out = {}, d = doc || DT.doc;
+    for (const s of shapes) if (s.type === 'plan' && d.plans[s.src]) out[s.src] = d.plans[s.src];
     return out;
   };
   DT.hasPlans = function () { return DT.doc.shapes.some(DT.isPlan); };

@@ -16,7 +16,6 @@
     console.error(e);
     DT.toast('Something went wrong: ' + (e && e.message ? e.message : e), 7000);
   }
-  function confirmDiscard() { return !DT.dirty || confirm('There are unsaved changes. Discard them?'); }
 
 
   // ---------- saving files ----------
@@ -79,31 +78,23 @@
   }
 
   // ---------- project files ----------
-  function newDoc() {
-    if (!confirmDiscard()) return;
-    DT.doc = DT.newDoc();
-    DT.clearImageCache();
-    DT.prunePlans([DT.doc]);
-    DT.fileHandle = null; DT.fileName = 'Untitled';
-    DT.sel = new Set();
-    DT.resetHistory();
-    DT.setTool('select');
-    DT.fit();
-  }
+  // a new drawing opens in a new tab (tabs.js)
+  function newDoc() { DT.tabs.add(); }
 
   async function loadProject(file, handle) {
     const obj = JSON.parse(await file.text());
     if (!obj || obj.app !== 'drafting-tool' || !Array.isArray(obj.shapes)) throw new Error('This is not a Drafting Tool file.');
     await loadDoc(obj, file.name.replace(/\.(dtool|json)$/i, ''), handle);
   }
-  // also used to restore a crash backup (backup.js)
+  // Opens a drawing in a new tab (or in the active one if it is an untouched new drawing).
+  // Also used to restore a crash backup (backup.js).
   async function loadDoc(obj, name, handle) {
+    DT.tabs.fresh();
     DT.doc = Object.assign(DT.newDoc(), obj);
-    DT.clearImageCache();
     DT.migrate(DT.doc);
     DT.syncIds();
     DT.plansFirst();
-    DT.prunePlans([DT.doc]);
+    DT.prunePlans(DT.tabs.docs());
     DT.sel = new Set();
     DT.fileHandle = handle || null;
     DT.fileName = name;
@@ -113,7 +104,6 @@
   }
 
   async function open() {
-    if (!confirmDiscard()) return;
     try {
       if (window.showOpenFilePicker) {
         const hs = await window.showOpenFilePicker({ types: PROJECT_TYPE, id: 'drawings' });
@@ -133,7 +123,8 @@
       DT.dirty = false;
       DT.refresh();
       DT.toast('Saved.', 1500);
-    } catch (e) { fail(e); }
+      return true;
+    } catch (e) { fail(e); return false; }
   }
 
   // Decides by file type what to do with a file. A PDF always becomes a plan; a picture only when it
@@ -143,7 +134,7 @@
   async function importFile(file, asPlan, sp, handle) {
     try {
       if (/\.(dtool|json)$/i.test(file.name)) {
-        if (confirmDiscard()) await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
+        await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
       }
       else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await importPlan(file, sp);
       else if (/^image\//.test(file.type)) {
@@ -330,7 +321,12 @@
         s.remove();
         if (!f || f.id !== m[1]) return resolve();
         const ext = (/\.(\w+)$/.exec(f.name) || [])[1] || '';
-        importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(function (pic) {
+        // the drawings of a tool window that is already open come over here first (tabs.js);
+        // the file from Windows always gets a tab of its own
+        DT.tabs.join().then(function () {
+          DT.tabs.fresh();
+          return importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' }));
+        }).then(function (pic) {
           if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
             DT.sel = new Set();
             DT.fit();
@@ -348,8 +344,15 @@
     });
   }
 
+  // file dialogs and saving: meanwhile this window does not hand its drawings to another one (tabs.js)
+  function busy(fn) {
+    return async function () {
+      DT.busy++;
+      try { return await fn.apply(this, arguments); } finally { DT.busy--; }
+    };
+  }
   DT.io = {
-    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog,
+    newDoc: newDoc, open: busy(open), save: busy(save), loadDoc: loadDoc, importFile: importFile, exportDialog: busy(exportDialog),
     importPlan: function () { $('fileImport').click(); },
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };

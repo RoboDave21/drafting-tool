@@ -38,8 +38,8 @@ moving around a large PDF smooth (see History). Round 13 (same day) did six smal
 (grey, black and white, invert) for pictures and the background, AutoCAD-like dimension text, mirror,
 text size in mm, italic and underline, and the order buttons from back to front. Round 14 (A, B, C
 in one chat): dimensions remember their own text background (A), any number of plans instead of one
-background (B: `Import`, locked plans below everything, scale asked per plan); tabs inside the tool
-(C) follow. Step 2 (template library) is next; another chat waits to build it.
+background (B: `Import`, locked plans below everything, scale asked per plan), and tabs inside the
+tool (C), with a double-clicked file joining an open window (see History). Step 2 (template library) is next; another chat waits to build it.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -112,6 +112,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with the "Resize" button (called "Real size" until 2026-11-01; renamed because it is a resize, and its old icon looked like the measuring tool) (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
 | Pictures | Pasted at the size they had on the screen (1 image pixel = 1 device pixel). Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click. |
 | Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry first opened the screenshot as the background; in round 10 the user changed this to a picture in a new drawing, without a scale question (lock it to keep it fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
+| Tabs (round 14, user's request 2026-11-01) | The Edge `--app` window has no tab strip and Edge cannot add one, so the tool has its own tab row at the very top (`#tabbar`, tabs.js): name, blue dot = unsaved, × (and middle click) closes with Save / Don't save / Cancel, `+` and `New` = new tab at the end. Each tab: own drawing, selection, view, undo history, file name and handle, unsaved state. `Open`, a dropped `.dtool` and files from Windows open in a new tab unless the active one is an untouched `Untitled`. Closing the last tab leaves a new empty one. Ctrl+T/W/Tab are Edge's and cannot be taken. Crash backup per tab. |
+| Double-click into an open window (round 14) | A page cannot bring its own window to the front (focus stealing is blocked), so sending the file to the open window would hide it behind others. Instead the new window (started by Windows, so in front) takes over all drawings of an open window through a `BroadcastChannel` (works between Edge app windows on `file://`, tested) and the old window deletes its backup copies and closes itself (`window.close()` is allowed for a window with history length 1, which app windows have). No answer within 0.7 s, or the old window is busy (dialog, file dialog, text editing) → the file opens alone as before. Without the hand-shake ack the old window keeps its drawings. No change to the Windows helper. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -218,10 +220,11 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Mouse wheel zoom at the cursor, Fit (F), zoom display in % of paper size
 
 **Files and export**
-- New, Open, Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
+- Tabs (round 14): several drawings in one window, each with its own undo, scale, view and file
+- New, Open (each in a new tab), Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
 - After the one-time `Setup.cmd`: double-click on a `.dtool` in Explorer opens it (own blue icon),
   Greenshot's menu entry "Drafting tool" opens a screenshot as a picture in a new drawing (rounds 9, 10)
-- Warning when closing the tab with unsaved changes
+- Warning when closing a tab or the window with unsaved changes
 - Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
   true scale, or A4–A0 fitted or at true scale); area = whole drawing, a plan (selected, or the one
@@ -244,6 +247,8 @@ Enter/Esc end cropping; Esc cancels Resize.
   become plans, a dragged PDF becomes a plan, plans locked when imported) and try it with two or
   three of his real A0 plans: is moving still smooth?
 - Round 14 A (dimension text background): does it now behave as he expected?
+- Round 14 C (tabs): does the tab row look and work as he wanted? Does a double-clicked drawing join
+  his open window on the work PC as well (it needs no new setup)?
 - Round 13 (colours, dimension text, mirror, text in mm, italic/underline, order buttons): untested by
   him. Ask in particular whether the black-and-white default (0.5) and Invert work on his real
   AutoCAD screenshots and scans, whether 3.5 mm is a good default text height, and whether lines
@@ -518,6 +523,21 @@ paste 7 ms with a test clipboard), undo/redo, crash backup with plans and restor
 (speed above). Not tested: `file://` and the Edge app window (nothing new loads files), a real file
 dialog and real drag and drop, multi-page PDFs, his real plans.
 
+**Round 14 C, same day: tabs.** The Edge app window has no tabs, so the tool got its own tab row
+(tabs.js, Decisions). Each tab keeps its own drawing, undo, scale, view, file and unsaved state; New
+and Open use new tabs; closing asks Save / Don't save / Cancel; the crash backup keeps a copy per tab
+and restores all drawings of a crashed window as tabs. Investigated and built: a double-clicked file
+while the tool is open. A page cannot bring its window to the front, so the new window (in front)
+takes over the open window's drawings, which closes itself. Tested in the browser pane: two tabs with
+different content, scale, zoom and undo; copy/paste between tabs at different scales (real size
+kept); closing with Cancel / Don't save; last tab; opening into the blank tab; plans in several tabs;
+crash backup of two tabs and restore into two tabs; the hand-over (also refused while a dialog is
+open). Tested with real Edge app windows on `file://` (own test profile, DevTools protocol): the old
+window closed itself, the new one had focus, both drawings with undo plus the new file; backup
+copies moved; without an open window the file opens alone. Not tested: the real double-click through
+the helper with his own Edge profile (same Edge calls, so no difference expected), Edge's sleeping
+tabs (a frozen window does not answer, then the file opens in its own window as before).
+
 ---
 
 ## 7. Files
@@ -533,6 +553,7 @@ dialog and real drag and drop, multi-page PDFs, his real plans.
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
 | `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
+| `js/tabs.js` | Tabs: one drawing per tab, swapping the global state, the tab row, closing with the save question, joining a newer window (BroadcastChannel). |
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export. |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
@@ -659,7 +680,7 @@ colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `render.js`,
-`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `plan.js`, `pdfvector.js`, `ui.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `plan.js`, `pdfvector.js`, `ui.js`, `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 
@@ -719,6 +740,12 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `readPlanFile(file)` (record or null), `addPlan(rec, centre)`. Private: `getPage`, `getImage`,
   `holdWhileMoving`, `renderRegion`, `loadBase`, `trimBases`, `detailBudget`, `need`, `slack`,
   `ensureDetail`, `runDetail`.
+- **tabs.js:** `DT.tabs.add()` (new tab), `close(t)` (promise: false if cancelled), `switchTo(t)`, `fresh()`
+  (a new tab unless the active one is blank; `loadDoc` and the Windows hand-over call it), `all()`
+  (tab objects `{id, doc, sel, view, hist, fileName, fileHandle, dirty}`, active one up to date),
+  `docs()`, `render()` (called by `DT.ui.refresh`), `join()` (new window takes over an open one),
+  `active()`, `anyDirty()`. `DT.busy` counts running file dialogs and saves (io.js `busy()` wrapper).
+  core.js: `DT.getHistory`, `setHistory`, `newHistory` (each tab has its own undo history object).
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
   backup), `importFile(file, asPlan, sp)` (resolves with the new picture if one was added),
@@ -892,18 +919,34 @@ Canvas size is capped at 16000 px per side and 120 megapixels; the dialog says w
 was reduced. In PDFs, images above 20 megapixels are stored as JPEG, smaller ones as PNG. "Fit to
 page" leaves a 10 mm margin.
 
+### Tabs (tabs.js)
+The global `DT.doc`, `DT.sel`, `DT.view`, `DT.fileName`, `DT.fileHandle`, `DT.dirty` and the undo
+history always belong to the active tab; `store(t)` copies them into the tab object, `load(t)` back.
+Switching first finishes text editing and sets the Select tool. Caches of plans and pictures are
+shared (unique ids); `DT.prunePlans(DT.tabs.docs())` after opening and closing. `DT.docForSave(doc)`,
+`DT.usedImages(shapes, doc)` and `DT.usedPlans(shapes, doc)` take any tab's drawing.
+**Joining windows** (BroadcastChannel `drafting-tool`): new window -> `who`; a window that can give
+(not moved, `history.length <= 1`, no `DT.busy`, no text editing, no open dialog) -> `here`; new ->
+`give` to the first one; old -> `tabs` (packed tabs, structured clone, file handles included); new
+adopts them in place of its own blank tab and sends `got`; old then empties itself, shows
+`#movedNote`, deletes its backup copies (`DT.backup.leave()`) and calls `window.close()`. Timeouts:
+0.7 s for `here`, 4 s for `tabs`, 5 s for `got` (without it the old window keeps everything).
+
 ### Crash backup (backup.js)
-Every 3 s: if `DT.dirty`, write the drawing (without the files of plans and pictures) under the tab's
-random id, `<id>:alive` with the time, `<id>:plan:<file id>` and `<id>:img:<image id>` once each
-(`<id>:bg` of backups from before round 14 is still read),
-`<id>:file` the file handle (so Ctrl+S after a restore saves to the same file). If not dirty, delete
-the tab's keys. Every tab holds the Web Lock `drafting-tool-tab:<id>` (a request whose callback never
-resolves) as long as it is open; the browser releases it when the tab closes or crashes. On start,
-copies whose lock is not held belong to closed tabs; the newest is offered (`dlgRestore`). The lock
+Every 3 s, for every tab of the window (browser tab or app window): if it has unsaved changes, write
+its drawing (without the files of plans and pictures) under `<window id>.<tab id>` (record with
+`win`), `<window id>:alive` with the time, `<key>:plan:<file id>` and `<key>:img:<image id>` once
+each, `<key>:file` the file handle (so Ctrl+S after a restore saves to the same file); if not, delete
+that tab's keys. Closing a tab deletes its copy (`DT.backup.forget`). Copies from before round 14
+(`<id>` without `win`, `<id>:bg` = background) are still offered. Every window holds the Web Lock
+`drafting-tool-tab:<window id>` (a request whose callback never resolves) as long as it is open; the
+browser releases it when the window closes or crashes. On start, copies whose lock is not held belong
+to closed windows; all of them are offered at once (`dlgRestore` lists the names) and restored each
+in its own tab. The lock
 replaced a time check (`alive` older than 10 s), which wrongly offered drawings still open in a
 background tab: browsers run timers there only about once a minute. Without Web Locks the time check
 is still used, and a copy that still looks alive is checked once more after 10 s. Locks work on
-`file://` and are shared by all Edge windows and tabs of the tool (tested 2026-11-01). Restore and Discard delete all copies of closed tabs. The check waits for
+`file://` and are shared by all Edge windows and tabs of the tool (tested 2026-11-01). Restore and Discard delete all copies of closed windows. The check waits for
 `DT.io.ready`, so a file opened from Windows is loaded first; importing a plan makes the drawing
 dirty and the question waits for the next start, an opened `.dtool` is still asked about.
 
@@ -1013,6 +1056,11 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   question and the final pause). Delete test files and `inbox/` afterwards.
 - Test drawings trigger the crash backup question after a reload. Before reloading run
   `DT.dirty = false; await DT.backup.tick()`, which removes this tab's copy.
+- Several real Edge app windows on `file://` (round 14, joining windows): start Edge with an own
+  `--user-data-dir` in the scratch folder, `--remote-debugging-port=9333 --no-first-run` and
+  `--app=file:///.../index.html` (plus `?inbox=t1` for the second window, with `inbox/t1.js` written
+  by hand), read `http://127.0.0.1:9333/json/list` for the windows and use `Runtime.evaluate` on
+  each; `Browser.close` at the end. The user's own Edge and windows are not touched.
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).

@@ -18,15 +18,16 @@
     DT.doc.images[id] = { data: data, w: pw, h: ph };
     return id;
   };
-  // the images the given shapes use, by id
-  DT.usedImages = function (shapes) {
-    const out = {};
-    for (const s of shapes) if (s.type === 'image' && DT.doc.images[s.img]) out[s.img] = DT.doc.images[s.img];
+  // the images the given shapes use, by id (doc: the drawing they are in, default the open one)
+  DT.usedImages = function (shapes, doc) {
+    const out = {}, d = doc || DT.doc;
+    for (const s of shapes) if (s.type === 'image' && d.images[s.img]) out[s.img] = d.images[s.img];
     return out;
   };
   // what is written to a .dtool file: the drawing with only the images and plan files that are used
-  DT.docForSave = function () {
-    return Object.assign({}, DT.doc, { images: DT.usedImages(DT.doc.shapes), plans: DT.usedPlans(DT.doc.shapes) });
+  DT.docForSave = function (doc) {
+    const d = doc || DT.doc;
+    return Object.assign({}, d, { images: DT.usedImages(d.shapes, d), plans: DT.usedPlans(d.shapes, d) });
   };
 
   // ---------- loaded images ----------

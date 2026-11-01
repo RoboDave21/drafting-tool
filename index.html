@@ -9,11 +9,14 @@
 </head>
 <body>
 
+<!-- Tabs: one per open drawing (tabs.js) -->
+<nav id="tabbar"></nav>
+
 <!-- Top bar: file actions, undo/redo, view, scale -->
 <header id="topbar">
   <span class="brand">Drafting Tool</span>
-  <button id="btnNew" title="New drawing">New</button>
-  <button id="btnOpen" title="Open a saved drawing (Ctrl+O)">Open</button>
+  <button id="btnNew" title="New drawing in a new tab">New</button>
+  <button id="btnOpen" title="Open a saved drawing in a new tab (Ctrl+O)">Open</button>
   <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
@@ -37,7 +40,6 @@
   <button id="btnGrid" class="ico" title="Show the grid. While it is shown, points also snap to it."></button>
   <input type="text" id="gridSize" class="num" title="Grid spacing in reality"><span id="gridUnit" class="muted">m</span>
   <span class="grow"></span>
-  <span id="fileName" class="muted">Untitled</span>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
 </header>
 
@@ -211,11 +213,28 @@
 <dialog id="dlgRestore">
   <form method="dialog">
     <h3>Unsaved drawing found</h3>
-    <p>The drawing <b id="restoreName"></b> was not saved when the tool was closed last time (last change <span id="restoreWhen"></span>).</p>
-    <p>Do you want to restore it?</p>
+    <p><span id="restoreWhat">The drawing</span> <b id="restoreName"></b> <span id="restoreVerb">was</span> not saved when the tool was closed last time (last change <span id="restoreWhen"></span>).</p>
+    <p>Do you want to restore it? Each drawing opens in its own tab.</p>
     <div class="actions">
       <button value="discard">Discard</button>
       <button value="restore" class="primary">Restore</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Shown in a window whose drawings moved to a newer window (tabs.js) if it cannot close itself -->
+<div id="movedNote"><div><b>Your drawings are now in the other Drafting Tool window.</b>
+  <p>A file was opened from Windows, so they moved there together with it. You can close this window.</p></div></div>
+
+<!-- Closing a tab with unsaved changes -->
+<dialog id="dlgCloseTab">
+  <form method="dialog">
+    <h3>Save changes?</h3>
+    <p>The drawing <b id="closeName"></b> has changes that are not saved.</p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="discard">Don't save</button>
+      <button value="save" class="primary">Save</button>
     </div>
   </form>
 </dialog>
@@ -303,6 +322,7 @@
 <script src="js/plan.js"></script>
 <script src="js/pdfvector.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/tabs.js"></script>
 <script src="js/io.js"></script>
 <script src="js/backup.js"></script>
 </body>

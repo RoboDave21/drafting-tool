@@ -22,7 +22,7 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
-- `Open` opens a saved drawing (`.dtool`). `Import` brings in a PDF or a picture as a plan to draw on (see "Plans and pictures" below).
+- `Open` opens a saved drawing (`.dtool`) in a new tab. `Import` brings in a PDF or a picture as a plan to draw on (see "Plans and pictures" below).
 - Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF becomes a new plan where you drop it, a picture is added as a normal picture where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V. The screenshot becomes a picture in the drawing.
 - After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
@@ -43,7 +43,7 @@ The setup needs no administrator rights and downloads nothing. It only changes s
 
 Good to know:
 - A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where. The window opens in the folder where you last opened or saved a drawing, with the name filled in, so usually it is just Enter and `Yes` to replace the file. After that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself, even if it knows where the file is.
-- Every double-click opens a new window, also when the tool is already open.
+- If the tool is already open, a double-clicked drawing (or a Greenshot screenshot) still appears in a new window in front, but the drawings of the open window move into it as tabs and the old window closes itself: you end up with one window with all your drawings. Undo, zoom and unsaved changes move along. If the open window is busy (a question or a Save dialog is open, you are typing a text), the file opens in a window of its own instead, as before.
 - Double-clicking `index.html` still works and opens the tool as a normal browser tab.
 - Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
 - The helper copies the opened file into the `inbox` folder of the tool for a moment and deletes the copy after 3 minutes.
@@ -149,9 +149,16 @@ Drawings made before November 2026 with a background open with that background a
 - With several plans on the screen, the one that fills most of it turns sharp first, the others follow a moment later.
 - Sharp pictures of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
 
+**Tabs.** Several drawings can be open at once, as tabs in the row at the very top (like in Edge). Each tab has its own drawing, scale, undo, zoom and file; switching back shows it exactly as you left it.
+- `+` (or `New`) starts a new drawing in a new tab. `Open`, a `.dtool` dragged onto the tool and a double-clicked drawing open in a new tab (or in the empty `Untitled` tab if nothing was done in it yet).
+- `×` on a tab, or a click on it with the middle mouse button, closes it. If it has unsaved changes (blue dot), the tool asks: `Save`, `Don't save` or `Cancel`. Closing the last tab leaves an empty new one.
+- Copy and paste between tabs works like within one drawing (Ctrl+C, click the other tab, Ctrl+V); real sizes are kept even if the tabs have different scales.
+- Closing the whole window with unsaved changes in any tab asks first. Keyboard shortcuts such as Ctrl+T, Ctrl+W or Ctrl+Tab belong to Edge and cannot be used for the tool's tabs.
+- Every tab with large PDF plans needs memory; close the ones you do not need.
+
 **Save.** `Save` writes a `.dtool` file that contains the drawing and its plans. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
-**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it, updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). Drawings that are still open in another window or tab are never offered. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
+**Crash backup.** While a drawing has unsaved changes, the browser keeps a copy of it (of every tab), updated a few seconds after every change. If the browser crashes or the tool is closed without saving, the next start asks whether to restore it (`Restore` or `Discard`). Drawings that are still open in another window or tab are never offered. The copy stays only on this computer and in this browser, and it is removed when you save. It is a safety net, not a replacement for saving.
 
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want.

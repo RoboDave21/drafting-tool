@@ -601,7 +601,7 @@
     $('zoomLabel').textContent = Math.round((DT.view.zoom / (96 / 25.4)) * 100) + '%';
     $('btnScale').textContent = 'Scale 1:' + scaleText();
     setVal($('unitSel'), DT.doc.unit);
-    $('fileName').textContent = DT.fileName + (DT.dirty ? ' *' : '');
+    if (DT.tabs) DT.tabs.render();
     document.title = DT.fileName + (DT.dirty ? ' * ' : ' ') + '– Drafting Tool';
     $('btnBrush').classList.toggle('active', DT.tool === 'brush');
 
@@ -702,6 +702,6 @@
     }
   });
   window.addEventListener('beforeunload', function (e) {
-    if (DT.dirty) { e.preventDefault(); e.returnValue = ''; }
+    if (DT.tabs.anyDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
 })();
