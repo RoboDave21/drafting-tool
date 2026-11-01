@@ -527,7 +527,8 @@
     $('btnRealSize').disabled = locked;
 
     const pics = sel.filter(function (x) { return x.type === 'image'; });
-    $('gPic').classList.toggle('hide', !pics.length);
+    $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
+    for (const id of ['btnCrop', 'btnCropReset', 'btnWhite', 'picOpacity']) $(id).disabled = !pics.length;
     if (pics.length) {
       $('btnCrop').disabled = !(one && tp === 'image') || locked;
       $('btnCrop').classList.toggle('active', DT.tool === 'crop');

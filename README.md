@@ -62,7 +62,7 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 
 **Draw.** Pick a shape on the left (or press R, C, L, A, P, T), then drag on the canvas. A single click places a shape of a default size. Hold Shift for a square, a circle, or lines in 15° steps.
 
-**Style.** The bar at the top is always there. Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
+**Style.** The bar at the top is always there, and its buttons never change place: the first row has the style (shape, line, fill, width, text), the second row size, picture, arrange and Copy style. Groups that do not fit the selection are greyed out instead of hidden (for example `Picture` when no picture is selected). Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
 - `Shape` turns the selected shape into another form (rectangle, rounded, circle, triangle, diamond).
 - `Ends` adds or removes arrowheads on a selected line.
 - `Copy style` copies the style of the selected shape; then click the shape that should get it.
@@ -97,7 +97,7 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 
   The result gets the colours and line of the back shape (with Divide every piece keeps its own). Labels inside the original shapes are lost. Lines, dimensions and text in the selection are left as they are. Undo brings the original shapes back.
 
-**Pictures (screenshots).** Take a screenshot (for example Windows + Shift + S, or from AutoCAD) and press **Ctrl+V** in the drawing. The picture appears in the middle of the view, as large as it was on your screen. A picture file dragged from Explorer onto the tool lands where you drop it. A picture is a normal object: move it, turn it, resize it with its handles (the proportions stay locked unless you switch off the lock), type its size, group it, align it, copy it, put it to the front or back, delete it. Its corners and edges are snap points. It is saved in the drawing and appears in PNG and PDF exports. When a picture is selected, the `Picture` group appears in the style bar:
+**Pictures (screenshots).** Take a screenshot (for example Windows + Shift + S, or from AutoCAD) and press **Ctrl+V** in the drawing. The picture appears in the middle of the view, as large as it was on your screen. A picture file dragged from Explorer onto the tool lands where you drop it. A picture is a normal object: move it, turn it, resize it with its handles (the proportions stay locked unless you switch off the lock), type its size, group it, align it, copy it, put it to the front or back, delete it. Its corners and edges are snap points. It is saved in the drawing and appears in PNG and PDF exports. When a picture is selected, the `Picture` group in the style bar becomes active:
 - `Crop` (or double-click the picture): drag the handles to cut away edges. The cut-away part shows faintly and stays in the file, so you can pull an edge back out later. Dragging on the picture moves the crop frame over it. Enter, Esc or a click outside ends cropping. `Reset crop` shows the whole picture again.
 - `White see-through`: the white of the picture becomes transparent, so the plan underneath shows. The slider next to it makes the whole picture more or less transparent.
 

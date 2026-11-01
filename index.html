@@ -56,6 +56,7 @@
     <button id="btnTextColor" title="Text colour, bold and alignment"><span id="textColorA">A</span></button>
     <input type="text" id="fontSizeIn" class="num" title="Text size in pt on paper"><select id="fontSize" title="Common text sizes"></select><span class="muted">pt</span>
   </div>
+  <div class="brk"></div><!-- second row: Size, Picture, Arrange, Copy style; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
     <span id="geoWLabel">W</span><input type="text" id="geoW" class="num wide">
     <button id="btnLock" title="Keep the proportions: changing the width also changes the height"></button>
@@ -64,7 +65,7 @@
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
     <button id="btnRealSize" class="ico" title="Real size: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
   </div>
-  <div class="grp hide" id="gPic"><label>Picture</label>
+  <div class="grp off" id="gPic"><label>Picture</label>
     <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture. The cut-away parts are kept and can be pulled back later. Also: double-click the picture."></button>
     <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
     <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
