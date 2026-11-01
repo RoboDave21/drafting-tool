@@ -464,6 +464,35 @@
     } catch (e) { fail(e); }
   }
 
+  // ---------- file handed over from Windows ----------
+  // A double-click on a .dtool file or Greenshot's "Drafting tool" start windows\DraftingTool.exe
+  // (or open-file.ps1). A page opened from file:// cannot be handed a file and cannot read one, but
+  // it can load a script: the helper writes the file into inbox/<id>.js and opens index.html?inbox=<id>.
+  const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp', dtool: 'application/json', json: 'application/json' };
+  function fromInbox() {
+    const m = /[?&]inbox=([\w-]+)/.exec(location.search);
+    if (!m) return Promise.resolve();
+    history.replaceState(null, '', location.pathname + location.hash); // a reload must not open it again
+    return new Promise(function (resolve) {
+      const s = document.createElement('script');
+      s.src = 'inbox/' + m[1] + '.js';
+      s.onload = function () {
+        const f = window.DT_INBOX;
+        delete window.DT_INBOX;
+        s.remove();
+        if (!f || f.id !== m[1]) return resolve();
+        const ext = (/\.(\w+)$/.exec(f.name) || [])[1] || '';
+        importFile(new File([b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(resolve);
+      };
+      s.onerror = function () {
+        s.remove();
+        DT.toast('The file from Windows is no longer there (it is kept for a few minutes). Open it again.', 7000);
+        resolve();
+      };
+      document.head.appendChild(s);
+    });
+  }
+
   DT.io = {
     newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
     importBackground: function () { $('fileImport').click(); },
@@ -476,4 +505,5 @@
   (function firstFit() {
     if ($('stage').clientWidth > 100) DT.fit(); else requestAnimationFrame(firstFit);
   })();
+  DT.io.ready = fromInbox(); // resolves once a file handed over from Windows is open (backup.js waits for it)
 })();

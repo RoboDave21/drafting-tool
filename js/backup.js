@@ -126,6 +126,7 @@
 
   if (!window.indexedDB) return;
   setInterval(tick, EVERY);
-  offer(true).catch(function (e) { console.warn('Backup check failed', e); });
+  // first open a file handed over from Windows; offer() then only asks if that left the drawing unchanged
+  DT.io.ready.then(function () { return offer(true); }).catch(function (e) { console.warn('Backup check failed', e); });
   DT.backup = { tick: tick, offer: offer, all: getAll }; // for testing
 })();

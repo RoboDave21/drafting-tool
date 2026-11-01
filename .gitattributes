@@ -1,0 +1,3 @@
+# Windows needs CRLF line endings in batch files (also in the ZIP download from GitHub)
+*.cmd text eol=crlf
+*.ico binary

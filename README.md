@@ -17,15 +17,46 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 
 **Keep your drawings outside the tool folder**, for example in `Documents\Drawings`. Then updating the tool never touches them.
 
-**Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected.
+**Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected. If you use the Windows setup below, double-click `Setup.cmd` again afterwards.
 
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
 - `Open` opens a saved drawing (`.dtool`), `Import PDF / image` loads a plan as the background.
 - Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens, a PDF or image becomes the background plan (it replaces the current plan).
-- Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V.
-- Double-clicking a `.dtool` file in Windows does not open the tool yet, and Greenshot cannot send a screenshot straight to it yet. Choosing Edge or Chrome as the "Open with" program does not help: the browser then only shows the file's text.
+- Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V. The screenshot becomes a picture in the drawing.
+- After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
+
+**Open files from Windows (one-time setup)**
+
+A web page cannot be opened by Windows with a file, so the folder contains a small helper. After this setup:
+- a double-click on a `.dtool` drawing in Explorer opens it in the tool (in Edge, in a new tab), and `.dtool` files get the tool's blue icon;
+- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens the tool with the screenshot as the **background plan** of a new drawing, and the scale question appears as after any import. (For a screenshot as a movable picture in an existing drawing, keep using `Copy to clipboard` and Ctrl+V.)
+
+The setup needs no administrator rights and downloads nothing. It only changes settings of your own Windows user. Do it once on every PC:
+1. Double-click `Setup.cmd` in the tool folder. A black window explains each step.
+   - If Windows shows "Windows protected your PC" (happens when the folder came as a ZIP from the internet): click `More info`, then `Run anyway`. This needs no administrator rights.
+2. It builds the helper with a program that is part of Windows and sets up the `.dtool` files.
+3. If Greenshot is running, it asks whether it may close Greenshot for a moment to add `Drafting tool` to Greenshot's menu. Press `Y`. Greenshot starts again by itself.
+4. Press any key to close the window. Test it: double-click a `.dtool` drawing.
+
+Good to know:
+- A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where (pick the same file and confirm to replace it); after that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself.
+- Every double-click opens a new tab, also when the tool is already open.
+- Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
+- The helper copies the opened file into the `inbox` folder of the tool for a moment and deletes the copy after 3 minutes.
+
+**If the company blocks it.** Some companies do not allow programs that were made on the PC itself. Setup then says so and switches by itself to a second way that does the same with PowerShell (part of Windows). With that way a black window can flash up for a moment when a file opens. If both ways are blocked, setup says so and changes nothing; then use drag and drop and Ctrl+V as described above.
+
+**Add Greenshot by hand** (only if setup could not do it, or you answered `N`; setup shows the exact lines):
+1. Right-click the Greenshot icon next to the clock and choose `Preferences`.
+2. Tab `Plugins`: select `External command`, click `Configure`, then `New`.
+3. Name: `Drafting tool`. Command: the file `DraftingTool.exe` in the `windows` folder of the tool, for example `C:\Users\<your name>\Programs\drafting-tool\windows\DraftingTool.exe`. Argument: `"{0}"` (with the quotes).
+4. `OK`, `OK`.
+
+With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` and the argument is `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "<tool folder>\windows\open-file.ps1" "{0}"`.
+
+**Undo it:** double-click `Uninstall.cmd`. It removes the `.dtool` setting, the Greenshot entry (asks before closing Greenshot), the helper and the `inbox` folder. The tool keeps working by double-clicking `index.html`. Your drawings are not touched. Greenshot's settings from before the setup are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`.
 
 ## How to use it
 
@@ -116,6 +147,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.
+- Opening from Windows (double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

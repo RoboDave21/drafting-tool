@@ -18,19 +18,25 @@ save the drawing, export PNG or PDF. Later also process flow diagrams.
 - GitHub (private): https://github.com/RoboDave21/drafting-tool, branch `main`
 
 **How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
+Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greenshot send screenshots
+to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-01).** Eight rounds of work are done (see History).
+**State at the end of the last session (2026-11-01).** Nine rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
 crash backup. On 2026-11-01 the user tested "most of the stuff and most of it works"; round 8 then
 fixed his small points (top/middle/bottom for labels, a distinct Redo icon, the misplaced menu arrow
-on `Plan`). Step 2 (template library) is next.
+on `Plan`). Round 9 added opening files from Windows: a one-time `Setup.cmd` makes a double-click on
+a `.dtool` open the tool, and adds "Drafting tool" to Greenshot's menu (screenshot → background
+plan). It is installed and tested on the development PC; the work PC (no admin rights) is untested.
+Step 2 (template library) is next.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask whether the round 8 changes look right to him.
+2. Ask whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+   (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
 ---
@@ -86,6 +92,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Combine | "Minus front" cuts all front shapes out of the backmost one (independent of click order). Results are a new shape type `path` (polygons; curves are flattened to 0.005 mm on paper). Result takes the style of the backmost shape; labels are lost. |
 | Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with "Real size" (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
 | Pictures | Pasted at the size they had on the screen (1 image pixel = 1 device pixel). Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click. |
+| Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry opens the screenshot as the **background plan** of a new drawing (user's choice: like Greenshot's editor, the screenshot stays fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -184,6 +191,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 
 **Files and export**
 - New, Open, Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
+- After the one-time `Setup.cmd`: double-click on a `.dtool` in Explorer opens it (own blue icon),
+  Greenshot's menu entry "Drafting tool" opens a screenshot as the background of a new drawing (round 9)
 - Warning when closing the tab with unsaved changes
 - Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
@@ -202,6 +211,11 @@ Enter/Esc end cropping; Esc cancels Real size.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 9 (open files from Windows): **test on the work PC** (no admin rights, IT blocks installing
+  programs). He should update the folder there, run `Setup.cmd`, and report: did setup say "Done"
+  or switch to "the PowerShell way" or say both are blocked (send its text)? Did "Windows protected
+  your PC" appear? Does double-click on a `.dtool` open it? Does Greenshot's "Drafting tool" open a
+  screenshot? On the development PC it is installed and tested; he wanted to try it there first.
 - Rounds 6 and 7: on 2026-11-01 he tested "most of the stuff and most of it works". He did not
   understand what the scissors (cut a piece out of the plan) are for; it was explained to him. Ask
   whether he wants to keep that tool. Still open: does the PDF print right, is the white threshold
@@ -216,26 +230,20 @@ Enter/Esc end cropping; Esc cancels Real size.
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
-Opening by double-click (`file://`), the native Save/Open/Export dialogs, drag and drop of files,
+The native Save/Open/Export dialogs, drag and drop of files,
 multi-page PDFs, Firefox. A real Ctrl+V / Ctrl+C key press: automated key presses do not trigger the
 browser's clipboard commands, so paste was tested with synthetic paste events and copy with
 `document.execCommand('copy')` after a real click (it fires in Chrome with nothing selected).
 Pasting between two browser tabs (own clipboard format) was only tested within one tab. The user has used the app since round 1 without reporting problems, but did
 not say which of these he tried.
+Round 9: the real click on "Drafting tool" in Greenshot's menu after a screenshot (the helper was
+called exactly the way Greenshot calls it instead), the new icon in Explorer, a real company block
+(simulated by making the start fail), Windows 10, a folder from a GitHub ZIP (the "from the internet"
+mark was simulated on one file).
 
 ### Planned next (agreed with the user, in this order)
 Snapping, grid, grouping, alignment and distribution are done (round 5). Pictures and Real size
-are done (round 6, plan A step 1). Next:
-0. Under discussion with the user (2026-11-01), before the library: open files from Windows. He wants
-   double-click on a `.dtool` to open the tool, and Greenshot's menu to send a screenshot straight to
-   the tool (Greenshot is installed with its External command plugin). A `file://` page cannot receive
-   a file path from Windows or read files by itself. Proposed: a small helper program in the folder,
-   built on his PC with the C# compiler that ships with Windows (no download, no admin), that copies
-   the handed-over file into a hand-over script next to `index.html` (a classic `<script>` loads on
-   `file://`) and opens the tool in the browser; a setup script registers `.dtool` for his user only
-   (HKCU, with an undo script). Alternative mentioned: install as a browser app from a web address
-   (GitHub Pages; private repo needs a paid plan). Waiting for his decision. Install steps and the
-   clipboard/drag-and-drop ways that already work are in README "Install and start".
+are done (round 6, plan A step 1). Opening files from Windows is done (round 9). Next:
 1. Plan A step 2: template library. First agree with the user in plain language how the panel
    looks and works (ask whether he wants categories). Baseline: select anything → "Add to library"
    → name → stored in real mm (paper units x `mmPerUnit`) with a thumbnail; a panel lists templates
@@ -358,6 +366,16 @@ Undo stays the curved back arrow); the little menu arrow on `Plan` sat above the
 buttons in the top bar were not laid out like those in the style bar (fixed). He asked what the
 scissors are for; explained (cut a piece of the plan into a picture).
 
+**Round 9, 2026-11-01: open files from Windows.** The user wanted a double-click on `.dtool` files
+to open the tool, and Greenshot's menu to send a screenshot straight to it (as the background plan,
+his choice). His work PC has no admin rights. Built a helper (C# source in the repo, compiled on each
+PC by `Setup.cmd` with the compiler of .NET Framework 4) with a PowerShell stand-in for PCs where
+the company blocks it, `Setup.cmd` / `Uninstall.cmd` (only `HKCU`, Greenshot entry added
+automatically after asking to close Greenshot), and the page side (`inbox` hand-over, crash backup
+question waits for it). Tested on the development PC with real Edge: drawing, PNG and PDF from a
+folder with spaces and umlauts, with the tool already open, the PowerShell way, both failure cases,
+uninstall. Left installed there for the user to try. Waiting for the test on his work PC.
+
 ---
 
 ## 7. Files
@@ -377,11 +395,17 @@ scissors are for; explained (cut a piece of the plan into a picture).
 | `js/io.js` | New/open/save, background import, background sharpness, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
 | `lib/` | Third-party libraries, unchanged. |
+| `Setup.cmd`, `Uninstall.cmd` | One-time Windows setup and its undo, double-clicked by the user (CRLF line endings, see `.gitattributes`). |
+| `windows/DraftingTool.cs` | Source of the Windows helper (C# 5). Built by `Setup.cmd` into `windows/DraftingTool.exe`, which is not in Git. |
+| `windows/open-file.ps1` | The same helper as a PowerShell script, used where the built program may not run. Plain ASCII. |
+| `windows/drafting-tool.ico` | Icon of `.dtool` files and of the helper (shown in Greenshot's menu). |
+| `inbox/` | Hand-over files written by the helper, deleted after 3 minutes. Not in Git (customer plans). |
+| `.gitattributes` | Keeps CRLF in `.cmd` files, also in the GitHub ZIP download. |
 | `README.md` | User manual. |
 | `PROJECT.md` | This file. |
 | `AGENTS.md`, `CLAUDE.md` | Short instructions that AI tools load automatically; they point here. |
 | `.claude/launch.json` | Only for testing with Claude Code: starts `python -m http.server 8765`. |
-| `.gitignore` | Keeps `.dtool` drawings and PDFs/PNGs in the project root out of Git. |
+| `.gitignore` | Keeps `.dtool` drawings and PDFs/PNGs in the project root, the built helper and `inbox/` out of Git. |
 
 ---
 
@@ -524,7 +548,8 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
   copy/cut/paste listeners.
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
-  backup), `importFile`, `importBackground`, `exportDialog`, `cutBackground(rect)`, and for tests
+  backup), `importFile`, `importBackground`, `exportDialog`, `cutBackground(rect)`, `ready` (promise:
+  a file handed over from Windows is open; private `fromInbox`), and for tests
   `exportPlan`, `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
 - **pdfvector.js:** `DT.pdfCanvas(doc)`.
 - **backup.js:** for tests `DT.backup.tick()`, `offer(recheck)`, `all()`.
@@ -649,7 +674,47 @@ random id, `<id>:alive` with the time, `<id>:bg` and `<id>:img:<image id>` only 
 `<id>:file` the file handle (so Ctrl+S after a restore saves to the same file). If not dirty, delete
 the tab's keys. On start, copies whose `alive` is older than 10 s belong to closed tabs; the newest is
 offered (`dlgRestore`). A copy that still looks alive is checked once more after 10 s (quick restart
-after a crash). Restore and Discard delete all copies of closed tabs.
+after a crash). Restore and Discard delete all copies of closed tabs. The check waits for
+`DT.io.ready`, so a file opened from Windows is loaded first; a background import makes the drawing
+dirty and the question waits for the next start, an opened `.dtool` is still asked about.
+
+### Opening files from Windows (windows/, Setup.cmd, io.js)
+- **Hand-over.** Explorer (`"DraftingTool.exe" "%1"`) or Greenshot (`"{0}"` = its temp PNG) start
+  the helper with a path. It reads the file, writes `inbox/<yyyyMMdd-HHmmss-xxxxxx>.js` containing
+  `window.DT_INBOX = {id, name, data: base64}` (ASCII only, names escaped as `\uXXXX`), deletes
+  hand-over files older than 3 minutes, starts `msedge.exe "file:///…/index.html?inbox=<id>"` (Edge
+  from App Paths in HKCU/HKLM, then Program Files, then `microsoft-edge:`), waits 3 minutes and
+  deletes its file. Without a path it just opens the tool. `fromInbox` (io.js) removes the
+  parameter with `history.replaceState`, loads the script, and passes a `File` to `importFile`
+  (`.dtool` opens, PDF/image become the background). Missing file → toast.
+- **Registration** (`/register`, `-Mode register`): `HKCU\Software\Classes\.dtool` →
+  `DraftingTool.Drawing` (name, `DefaultIcon` = the .ico, `shell\open\command`), plus
+  `.dtool\OpenWithProgids`; removes the "from the internet" mark from all files in the folder;
+  `SHChangeNotify` so Explorer shows the icon. Unregister only removes `.dtool`'s default if it is ours.
+- **Greenshot** (`/greenshot-add|remove [close]`, `-Mode greenshot-add|remove [-Close]`): edits
+  `%APPDATA%\Greenshot\Greenshot.ini`, section `[ExternalCommand]`: name in `Commands=` (comma list),
+  `Commandline.Drafting tool`, `Argument.Drafting tool`, `RunInbackground.Drafting tool=True`;
+  keeps everything else and the file's BOM; first copy kept as `Greenshot.ini.before-drafting-tool`.
+  Greenshot rewrites the ini when it exits, so it is only edited while Greenshot is closed: exit code
+  2 = running, `Setup.cmd` asks, then the helper runs `Greenshot.exe /exit` (Greenshot ignores
+  `WM_CLOSE`; `/exit` saves its settings), kills it after 15 s, edits, starts it again. Removing an
+  entry that is not there does not close Greenshot.
+- **Setup.cmd flow:** stop waiting helpers (so the exe can be rebuilt), find `csc.exe`
+  (Framework64, then Framework), build `/target:winexe` with the icon, run `/register` as the test
+  that the program may run. Any failure (no compiler, build error, start blocked) → delete the exe,
+  unblock files via `powershell -Command` (not subject to the execution policy), then `open-file.ps1
+  -Mode register`, which first tests writing a hand-over file. Both fail → plain message, nothing
+  registered. `Setup.cmd /powershell` forces the second way (for testing).
+- **Exit codes** of both helpers: 0 done, 1 failed, 2 Greenshot running, 3 no Greenshot settings.
+  Errors when opening a file are shown in a message box; the setup modes write to stderr.
+- **Pitfalls found:** a batch file waits for a GUI program and gets its exit code (needed for the
+  checks). `%VAR%` inside `( … )` blocks breaks when a path contains `)`, so the messages with paths
+  use `goto`. Batch files need CRLF (labels fail with LF). Greenshot redirects the helper's output and
+  copies a URL found in it to the clipboard (`ParseForUri`), so opening a file must print nothing.
+  PowerShell's `Remove-ItemProperty -Name '(default)'` fails; use `RegistryKey.DeleteValue('')`.
+  `open-file.ps1` must stay ASCII (PowerShell 5 reads it in the ANSI code page). The C# compiler of
+  Windows only knows C# 5 (no `$""`, `?.`, `nameof`). Under Git Bash, `csc` switches like `/out:`
+  are mangled into paths; call it from cmd or PowerShell.
 
 ### Files and dialogs
 Save/Open use the browser's File System Access API (`showSaveFilePicker`, `showOpenFilePicker`), with
@@ -697,6 +762,14 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   pane is in the background, take a screenshot first; otherwise the promise seems to hang.
 - Backup: reload with the Browser `navigate` tool and `force: true` (skips the leave warning); the
   restore question appears about 10 s later because the old tab still looks alive.
+- Windows hand-over without Windows: write `inbox/t1.js` by hand (`window.DT_INBOX = {"id":"t1",
+  "name":"x.dtool","data":"<base64>"};`) and open `index.html?inbox=t1` on the test server.
+- Windows hand-over for real: `Start-Process <file.dtool>` behaves like a double-click; Greenshot's
+  call is `windows\DraftingTool.exe "<png>"`. Edge's window title (`Get-Process msedge |
+  % MainWindowTitle`) shows the drawing name, so it confirms the result; a picture of the window can
+  be taken with `Graphics.CopyFromScreen` (do not restore/resize his Edge window, it changes the fit).
+  Run `Setup.cmd` from PowerShell with `cmd /c 'echo Y| "<path>\Setup.cmd"'` (answers the Greenshot
+  question and the final pause). Delete test files and `inbox/` afterwards.
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).

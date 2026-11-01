@@ -2,3 +2,7 @@
 *.dtool
 /*.pdf
 /*.png
+
+# built on each PC by Setup.cmd, and files handed over from Windows (can be customer plans)
+/windows/*.exe
+/inbox/
