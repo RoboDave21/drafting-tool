@@ -617,8 +617,8 @@ added up, cm² and mm²; decimals on a selected dimension (12.346 → 12.35 → 
 dimension, the panel's look. Not tested: a real mouse hover over the button (the panel opens on the
 same events as the freehand one).
 Round 16b: spell check switched on in the text editor (see Decisions). Checked that the editor has it
-on and that a right-click in it does not end editing (the canvas blocks the context menu, the editor
-does not). Not seen: the red underlines themselves; neither the browser pane nor the automated test
+on while editing. The right-click menu with suggestions should work (only the canvas blocks the
+context menu, not the editor), but a real right-click was not tested. Not seen: the red underlines themselves; neither the browser pane nor the automated test
 Edge window drew them, not even in a plain text box, so this depends on his own Edge.
 
 ---
