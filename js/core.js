@@ -33,7 +33,7 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, fontSize: 12, textColor: '#111827', bold: false, align: '', smooth: 5 };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, fontSize: 12, textColor: '#111827', bold: false, align: '', valign: '', smooth: 5 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -106,6 +106,15 @@
   DT.fontCss = function (s) { return (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
   // left, center or right; text blocks are left-aligned and labels centred unless set otherwise
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
+  // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
+  DT.valignOf = function (s) { return (s.type === 'box' && s.valign) || 'middle'; };
+  // centre of a box label in shape coordinates (it moves up or down with the vertical alignment)
+  DT.labelOffset = function (s) {
+    const v = DT.valignOf(s);
+    if (v === 'middle') return 0;
+    const room = Math.max(0, s.h / 2 - DT.fontMm(s) * 0.3 - DT.textExtent(s).h / 2);
+    return v === 'top' ? -room : room;
+  };
   // size of the bare text lines
   DT.textExtent = function (s) {
     const f = DT.fontMm(s);

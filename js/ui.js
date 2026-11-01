@@ -26,7 +26,7 @@
     dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
     measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>',
     undo: '<path d="M7.5 4.5l-4 4 4 4"/><path d="M3.5 8.5H12a4.5 4.5 0 0 1 0 9H9"/>',
-    redo: '<path d="M12.5 4.5l4 4-4 4"/><path d="M16.5 8.5H8a4.5 4.5 0 0 0 0 9h3"/>',
+    redo: '<path d="M16.8 3.5v4.8H12"/><path d="M16.2 12.6a6.6 6.6 0 1 1-1.6-6.9l2.2 2.6"/>',
     snap: '<path d="M4.5 3.5v6.5a5.5 5.5 0 0 0 11 0V3.5h-3.5v6.5a2 2 0 0 1-4 0V3.5z"/><path d="M4.5 7h3.5M12 7h3.5"/>',
     grid: '<rect x="3" y="3" width="14" height="14"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
     group: '<rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2.2 2"/><rect x="5.5" y="5.5" width="5.5" height="5"/><circle cx="12.3" cy="12.3" r="2.8"/>',
@@ -50,6 +50,9 @@
     alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
     alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
     alignR: '<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9"/>',
+    alignT: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 6.5h7M6.5 9.5h7"/>',
+    alignM: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 8.5h7M6.5 11.5h7"/>',
+    alignB: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 10.5h7M6.5 13.5h7"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
   const TOOLS = [
@@ -182,6 +185,9 @@
   });
   [['left', 'alignL', 'Align text left'], ['center', 'alignC', 'Centre text'], ['right', 'alignR', 'Align text right']].forEach(function (a) {
     addBtn($('textFmtBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ align: a[0] }); });
+  });
+  [['top', 'alignT', 'Text at the top of the shape'], ['middle', 'alignM', 'Text in the middle of the shape'], ['bottom', 'alignB', 'Text at the bottom of the shape']].forEach(function (a) {
+    addBtn($('textVBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ valign: a[0] }); });
   });
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
   popup($('btnTextColor'), textPop);
@@ -469,6 +475,12 @@
     $('textFmtBtns').firstChild.classList.toggle('active', !!(txt ? txt.bold : DT.style.bold));
     $('textFmtBtns').querySelectorAll('button').forEach(function (b, i) {
       if (i) b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
+    });
+    // top / middle / bottom only for labels inside shapes
+    const vOff = txt ? txt.type !== 'box' : false;
+    $('textVBtns').querySelectorAll('button').forEach(function (b) {
+      b.disabled = vOff;
+      b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
     setVal($('fillOpacity'), val('fillOpacity'));
     mark($('widthBtns'), val('strokeWidth'));

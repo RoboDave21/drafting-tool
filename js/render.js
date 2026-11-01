@@ -47,7 +47,7 @@
 
   // Text is drawn at a 100px font and scaled down, which keeps tiny sizes exact.
   // half: half the width the lines are aligned in (their left or right edge), around the centre.
-  function drawTextBlock(c, s, half) {
+  function drawTextBlock(c, s, half, dy) {
     const lines = DT.textLines(s), f = DT.fontMm(s), k = f / 100, z = DT.textExtent(s), align = DT.alignOf(s);
     c.save();
     c.scale(k, k);
@@ -57,7 +57,7 @@
     c.textAlign = align;
     const x = align === 'center' ? 0 : (align === 'left' ? -half : half) / k;
     for (let i = 0; i < lines.length; i++) {
-      c.fillText(lines[i], x, (-z.h / 2 + (i + 0.5) * f * 1.25) / k);
+      c.fillText(lines[i], x, ((dy || 0) - z.h / 2 + (i + 0.5) * f * 1.25) / k);
     }
     c.restore();
   }
@@ -226,7 +226,8 @@
       }
       if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
       if (s.text && s.id !== DT.editingId) { // text blocks align within the text, labels within the box
-        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.fontMm(s) * 0.3));
+        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.fontMm(s) * 0.3),
+          s.type === 'box' ? DT.labelOffset(s) : 0);
       }
     }
     c.restore();

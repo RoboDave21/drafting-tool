@@ -107,7 +107,8 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 }
 .pop.open { display: block; }
 .pop .sw { flex-wrap: wrap; width: 158px; gap: 4px; }
-#textFmtBtns { margin-bottom: 8px; }
+#textFmtBtns { margin-bottom: 4px; }
+#textVBtns { margin: 0 0 8px 37px; }
 #textFmtBtns button:first-child { margin-right: 8px; font-weight: 700; font-size: 14px; }
 #btnTextColor { padding: 0 7px; }
 #textColorA { display: block; font-weight: 700; line-height: 15px; border-bottom: 4px solid #111827; }
@@ -119,6 +120,7 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
 #gridSize { width: 40px; }
 #gridSize:disabled + span { opacity: .4; }
+button.menuBtn { display: inline-flex; align-items: center; }
 button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: #6b7280; margin: 4px 0 0 3px; }
 #alignPop .btns { margin-bottom: 6px; }
 #alignPop .btns:last-child { margin-bottom: 0; }

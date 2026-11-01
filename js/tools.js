@@ -50,7 +50,7 @@
   // For dimensions "fill" is the background behind the text; for freehand lines it only shows
   // when the line is closed.
   const ACCEPTS = {
-    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align'],
+    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align', 'valign'],
     text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align'],
     line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold'],
@@ -81,7 +81,7 @@
     if (shift) w = h = Math.max(w, h);
     return { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
-      fill: st.fill, fillOpacity: st.fillOpacity, fontSize: st.fontSize, textColor: st.textColor, bold: st.bold, align: st.align, text: '' };
+      fill: st.fill, fillOpacity: st.fillOpacity, fontSize: st.fontSize, textColor: st.textColor, bold: st.bold, align: st.align, valign: st.valign, text: '' };
   }
 
   function makeDim(a, b) {
@@ -121,7 +121,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'fontSize', 'textColor', 'bold', 'align', 'valign', 'smooth', 'opacity', 'whiteKey']) if (s[k] != null) brushStyle[k] = s[k];
     DT.setTool('brush');
   };
 
@@ -130,7 +130,8 @@
   function placeEditor() {
     const s = DT.byId(DT.editingId);
     if (!s) return;
-    const p = DT.toScreen(s.type === 'dim' ? DT.dimLabel(s) : s), lines = ta.value.split('\n');
+    const at = s.type === 'dim' ? DT.dimLabel(s) : (s.type === 'box' ? DT.toWorld(s, { x: 0, y: DT.labelOffset(s) }) : s);
+    const p = DT.toScreen(at), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
     ta.style.fontSize = Math.max(11, DT.fontMm(s) * DT.view.zoom) + 'px';

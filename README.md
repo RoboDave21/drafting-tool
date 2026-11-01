@@ -18,7 +18,7 @@ To share the tool with colleagues, copy the whole `drafting-tool` folder, for ex
 - `Ends` adds or removes arrowheads on a selected line.
 - `Copy style` copies the style of the selected shape; then click the shape that should get it.
 - Each colour row ends with one colour of your own. The small picker next to it changes that colour; it is shared by line, fill and text and is remembered.
-- The `A` button opens a small menu for the text: **B** makes it bold, the three buttons next to it align it left, centred or right, and below them is the text colour. It works for labels inside shapes, text blocks and (bold and colour) dimensions. Text blocks start left-aligned, labels centred.
+- The `A` button opens a small menu for the text: **B** makes it bold, the three buttons next to it align it left, centred or right, the three buttons below put a label at the top, middle or bottom of its shape (together: any corner), and below them is the text colour. It works for labels inside shapes, text blocks and (bold and colour) dimensions. Text blocks start left-aligned, labels centred.
 - Text size: type any size in pt, or pick a common one from the arrow next to the field.
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 

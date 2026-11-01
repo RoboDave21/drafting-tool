@@ -20,17 +20,17 @@ save the drawing, export PNG or PDF. Later also process flow diagrams.
 **How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-10-30).** Seven rounds of work are done (see History).
+**State at the end of the last session (2026-11-01).** Eight rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
-crash backup. Both tested by the AI, not yet by the user. Step 2 (template library) waits for his
-feedback.
+crash backup. On 2026-11-01 the user tested "most of the stuff and most of it works"; round 8 then
+fixed his small points (top/middle/bottom for labels, a distinct Redo icon, the misplaced menu arrow
+on `Plan`). Step 2 (template library) is next.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask the user how pictures and "Real size" work for him on real AutoCAD screenshots (round 6), and
-   how the vector PDF, bold/alignment, plan fade and crash backup (round 7) work for him.
+2. Ask whether the round 8 changes look right to him.
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
 ---
@@ -75,7 +75,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | File format | `.dtool` = JSON of the whole drawing including the background PDF/image (base64). |
 | Collaboration | One editor at a time, files in OneDrive/SharePoint synced folders. Live co-editing postponed (needs a server). |
 | Export | PNG and PDF, resolution chosen by the user. PDF (since round 7, user's choice: vector only, no option for the old picture PDF): shapes, lines, dimensions and text as vectors (text in the PDF's Helvetica), the background plan as one picture at the chosen DPI underneath, pictures at their own resolution. Text lines with characters outside Windows Western European become a 600 DPI picture. |
-| Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. |
+| Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. Labels in shapes also have top / middle / bottom (user's request 2026-11-01: text in any corner of a box), like the vertical anchor in PowerPoint; text blocks fit their text, so the vertical buttons are disabled for them. |
 | Plan fade | Slider in a pop-up behind `Plan` in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
@@ -111,7 +111,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
-- Text menu behind `A`: bold, align left/centre/right, text colour; text size (typed pt value + preset list)
+- Text menu behind `A`: bold, align left/centre/right, top/middle/bottom (labels in shapes), text colour;
+  text size (typed pt value + preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
 - Arrange: Front / Back, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
@@ -201,12 +202,11 @@ Enter/Esc end cropping; Esc cancels Real size.
 ## 5. Open items
 
 ### Waiting for the user's feedback
-- Round 7 (vector PDF, bold/alignment, plan fade, crash backup) is untested by him. Ask: does the
-  PDF look right in his PDF viewer and printer, is Helvetica fine instead of Arial, is the fade
-  slider where he looks for it, did a restore question ever appear when he did not expect it.
-- Round 6 (pictures, Real size, crop, see-through white, cut out of the plan) is untested by him.
-  Ask: does Ctrl+V of a Windows/AutoCAD screenshot work, is "Real size" accurate enough, is the
-  white threshold right (`LO`/`HI` in picture.js), are the Picture buttons understandable.
+- Rounds 6 and 7: on 2026-11-01 he tested "most of the stuff and most of it works". He did not
+  understand what the scissors (cut a piece out of the plan) are for; it was explained to him. Ask
+  whether he wants to keep that tool. Still open: does the PDF print right, is the white threshold
+  right (`LO`/`HI` in picture.js).
+- Round 8 (top/middle/bottom for labels, new Redo icon, `Plan` menu arrow) is untested by him.
 - PDF background on his real, detailed A0 plan: on 2026-10-30 he said it "does open smoothly", but he
   wants to test more before calling it good. Ask again.
 - Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
@@ -325,7 +325,8 @@ tasks). The user postponed the PDF-as-vectors idea.
 **Round 5b, same day.** User feedback: "most of the stuff I've tried and it works". Added resize and
 rotate mouse pointers on handles (he could not tell where resizing starts). Align/distribute now
 work on shapes inside a group (see Decisions).
-Undo and Redo in the top bar are now icons (curved arrows) instead of words, at the user's request.
+Undo and Redo in the top bar are now icons (curved arrows) instead of words, at the user's request
+(Redo changed to a round arrow in round 8).
 
 **Round 6, 2026-10-30: plan A step 1.** The user wants to paste AutoCAD screenshots and reuse
 objects across drawings at real size. Discussed options; he chose "plan A": one drawing scale,
@@ -339,6 +340,13 @@ feedback.
 feedback; each agreed with him in plain language first. Vector PDF export (he chose vector only),
 bold text and alignment in the `A` menu, a fade slider for the plan (also in exports), and a crash
 backup with a restore question on start (one backup).
+
+**Round 8, 2026-11-01.** The user tested rounds 6 and 7: "most of it works". His points: labels in
+shapes should also go to the top or bottom, so text can sit in any corner (added top/middle/bottom
+in the `A` menu); the Redo icon looked too much like a mirrored Undo (now a round clockwise arrow,
+Undo stays the curved back arrow); the little menu arrow on `Plan` sat above the word because menu
+buttons in the top bar were not laid out like those in the style bar (fixed). He asked what the
+scissors are for; explained (cut a piece of the plan into a picture).
 
 ---
 
@@ -409,6 +417,7 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
         fill, fillOpacity, fontSize, textColor, text,
         bold, align,     // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
+        valign,          // optional: "top"|"middle"|"bottom" (missing = middle, DT.valignOf)
         lockAspect }     // optional, true keeps w:h fixed
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
 text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
