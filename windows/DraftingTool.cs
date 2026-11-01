@@ -2,11 +2,13 @@
 // Setup.cmd builds it on the user's PC with the C# compiler that comes with Windows, into
 // windows\DraftingTool.exe (not in Git). A page opened from file:// cannot be handed a file by
 // Windows and cannot read files itself, but it can load a script next to it. So the helper copies
-// the file into inbox\<id>.js and opens index.html?inbox=<id> in Edge; js/io.js loads it.
+// the file into inbox\<id>.js and opens index.html?inbox=<id> in an Edge app window (own window,
+// no tabs or address bar: msedge --app=<url>); js/io.js loads it.
 //
 //   DraftingTool.exe <file>                     open a .dtool drawing, or a PDF or picture as background
 //   DraftingTool.exe                            open the tool
-//   DraftingTool.exe /register | /unregister    .dtool files for this Windows user only (no admin)
+//   DraftingTool.exe /register | /unregister    .dtool files and the "Drafting Tool" shortcuts on the
+//                                               desktop and in the Start menu, this Windows user only
 //   DraftingTool.exe /greenshot-add [close]     "Drafting tool" in Greenshot's menu (also /greenshot-remove)
 //
 // windows\open-file.ps1 does the same where company rules do not let this program run.
@@ -16,6 +18,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -115,7 +118,7 @@ static class DraftingTool
     static void StartEdge(string url)
     {
         string edge = FindEdge();
-        if (edge != null) Process.Start(new ProcessStartInfo(edge, "\"" + url + "\"") { UseShellExecute = false });
+        if (edge != null) Process.Start(new ProcessStartInfo(edge, "--app=\"" + url + "\"") { UseShellExecute = false });
         else Process.Start("microsoft-edge:" + url);
     }
 
@@ -152,6 +155,7 @@ static class DraftingTool
         using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ProgId)) k.SetValue("", "Drafting Tool drawing");
         using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ProgId + @"\DefaultIcon")) k.SetValue("", File.Exists(icon) ? icon : exe + ",0");
         using (RegistryKey k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ProgId + @"\shell\open\command")) k.SetValue("", "\"" + exe + "\" \"%1\"");
+        foreach (string lnk in Shortcuts()) Shortcut(lnk, exe, File.Exists(icon) ? icon : exe);
         SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // file types changed: Explorer shows the new icon
         return 0;
     }
@@ -169,8 +173,31 @@ static class DraftingTool
         DeleteIfEmpty(@"Software\Classes\.dtool\OpenWithProgids");
         DeleteIfEmpty(@"Software\Classes\.dtool");
         Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\" + ProgId, false);
+        foreach (string lnk in Shortcuts()) if (File.Exists(lnk)) File.Delete(lnk);
         SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
         return 0;
+    }
+
+    // "Drafting Tool" on the desktop and in the Start menu: opens the tool in its own window
+    static string[] Shortcuts()
+    {
+        return new[] {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Drafting Tool.lnk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Drafting Tool.lnk") };
+    }
+
+    static void Shortcut(string lnk, string target, string icon)
+    {
+        Type t = Type.GetTypeFromProgID("WScript.Shell");
+        object shell = Activator.CreateInstance(t);
+        object s = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+        Type st = s.GetType();
+        st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, s, new object[] { target });
+        st.InvokeMember("Arguments", BindingFlags.SetProperty, null, s, new object[] { "" }); // an existing shortcut keeps its old values
+        st.InvokeMember("WindowStyle", BindingFlags.SetProperty, null, s, new object[] { 1 });
+        st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, s, new object[] { icon });
+        st.InvokeMember("Description", BindingFlags.SetProperty, null, s, new object[] { "Drafting Tool: scaled sketches on PDF plans" });
+        st.InvokeMember("Save", BindingFlags.InvokeMethod, null, s, null);
     }
 
     static void DeleteIfEmpty(string key)
@@ -197,7 +224,9 @@ static class DraftingTool
     {
         string ini = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Greenshot\Greenshot.ini");
         if (!File.Exists(ini)) return 3;
-        if (!add && File.ReadAllText(ini).IndexOf("Commandline." + MenuName + "=") < 0) return 0; // nothing to remove
+        string text = File.ReadAllText(ini), command = Path.Combine(WinDir, "DraftingTool.exe");
+        if (!add && text.IndexOf("Commandline." + MenuName + "=") < 0) return 0; // nothing to remove
+        if (add && text.IndexOf("Commandline." + MenuName + "=" + command + "\r\n") >= 0 && text.IndexOf("Argument." + MenuName + "=\"{0}\"") >= 0) return 0; // already there
         Process[] running = Process.GetProcessesByName("Greenshot");
         if (running.Length > 0 && !close) return 2;
         string restart = null;
@@ -210,7 +239,7 @@ static class DraftingTool
         {
             if (!p.WaitForExit(15000)) { try { p.Kill(); p.WaitForExit(5000); } catch (Exception) { } }
         }
-        EditIni(ini, add ? Path.Combine(WinDir, "DraftingTool.exe") : null, "\"{0}\"");
+        EditIni(ini, add ? command : null, "\"{0}\"");
         if (restart != null) Process.Start(restart);
         return 0;
     }

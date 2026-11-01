@@ -30,7 +30,8 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 **Open files from Windows (one-time setup)**
 
 A web page cannot be opened by Windows with a file, so the folder contains a small helper. After this setup:
-- a double-click on a `.dtool` drawing in Explorer opens it in the tool (in Edge, in a new tab), and `.dtool` files get the tool's blue icon;
+- the tool opens in **its own window** (Edge without tabs and address bar, separate from your browser windows), started from the new `Drafting Tool` shortcut on the desktop or in the Start menu. To start it from the taskbar, right-click the shortcut in the Start menu and choose `Pin to taskbar`. Maximise the window once; Edge remembers its size;
+- a double-click on a `.dtool` drawing in Explorer opens it in such a window, and `.dtool` files get the tool's blue icon;
 - Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as a picture, filling the screen, ready to draw on. No question about the scale (see "Background and pictures" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V.
 
 The setup needs no administrator rights and downloads nothing. It only changes settings of your own Windows user. Do it once on every PC:
@@ -42,7 +43,8 @@ The setup needs no administrator rights and downloads nothing. It only changes s
 
 Good to know:
 - A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where (pick the same file and confirm to replace it); after that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself.
-- Every double-click opens a new tab, also when the tool is already open.
+- Every double-click opens a new window, also when the tool is already open.
+- Double-clicking `index.html` still works and opens the tool as a normal browser tab.
 - Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
 - The helper copies the opened file into the `inbox` folder of the tool for a moment and deletes the copy after 3 minutes.
 
@@ -56,7 +58,7 @@ Good to know:
 
 With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` and the argument is `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "<tool folder>\windows\open-file.ps1" "{0}"`.
 
-**Undo it:** double-click `Uninstall.cmd`. It removes the `.dtool` setting, the Greenshot entry (asks before closing Greenshot), the helper and the `inbox` folder. The tool keeps working by double-clicking `index.html`. Your drawings are not touched. Greenshot's settings from before the setup are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`.
+**Undo it:** double-click `Uninstall.cmd`. It removes the `.dtool` setting, the two `Drafting Tool` shortcuts, the Greenshot entry (asks before closing Greenshot), the helper and the `inbox` folder. The tool keeps working by double-clicking `index.html`. Your drawings are not touched. Greenshot's settings from before the setup are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`.
 
 ## How to use it
 
@@ -158,7 +160,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.
-- Opening from Windows (double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time.
+- Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

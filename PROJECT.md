@@ -87,6 +87,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Background and pictures (round 10, user's choice 2026-11-01) | The background is what `Background` → Import makes (PDF or picture), one per drawing, fixed, not selectable. Everything else is a picture object: Ctrl+V, a picture dropped on the tool, Greenshot's entry (new drawing, picture fills the view). A dropped PDF still becomes the background (nowhere else for it). A PDF asks for its scale; a picture background only offers "Set scale with two points" or "Later"; pictures ask nothing. The scale belongs to the whole drawing, so calibrating works on any picture. Discussed and rejected: "make this picture the background" (Lock does the job). Several PDF backgrounds: left open by the user. "Insert picture" button: not wanted (Ctrl+V is enough). |
 | Lock (round 10) | Like PowerPoint: a click still selects a locked object (style, transparency, unlock); it cannot be moved, resized, turned, cropped, combined or brought to real size; no handles, a padlock mark. Dragging on it draws a selection frame, and frames skip locked objects (sketching on a locked screenshot). Moving, nudging and aligning a mixed selection leave locked shapes in place (align uses them as the reference). Copies are not locked. Delete and style changes still work. |
 | Drawing order (round 10) | Four icon buttons: very front (Home), one step forward (PageUp), one step back (PageDown), very back (End). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
+| Own window (2026-11-01, step 1 of 2) | The helper starts Edge with `--app=<url>`: own window without tabs or address bar, own taskbar button with the favicon (`windows/drafting-tool.ico`). Setup adds "Drafting Tool" shortcuts (desktop, Start menu) to the helper without a file. Always Edge, not the default browser: Firefox has no File System Access API (Save would only download), and app windows need a Chromium browser. Step 2, only if the user wants it later: Electron (real file access, Ctrl+S into the double-clicked file, an installer; costs: build per change, 100-150 MB, Electron updates every ~8 weeks, update channel for a private repo). The user chose to try step 1 first. |
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
 | Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
@@ -221,8 +222,10 @@ Enter/Esc end cropping; Esc cancels Real size.
 ## 5. Open items
 
 ### Waiting for the user's feedback
-- Round 10 (Background menu, pictures without scale question, Lock, four order buttons): untested
-  by him. He also asked again what the scissors are for (explained: they copy a piece of the
+- Own window (Edge app window, shortcuts): he wants to see how it works; then decide whether
+  Electron (step 2, see Decisions) is worth it.
+- Round 10 (Background menu, pictures without scale question, Lock, four order buttons): he said
+  "everything works great". He also asked again what the scissors are for (explained: they copy a piece of the
   background into a movable picture, the background stays). Ask whether he keeps them.
 - Round 9 (open files from Windows): **test on the work PC** (no admin rights, IT blocks installing
   programs). He should update the folder there, run `Setup.cmd`, and report: did setup say "Done"
@@ -302,6 +305,11 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
+- Crash backup: a tab counts as closed when it has not reported for 10 s (`STALE`). Browsers run
+  timers in a tab that has been in the background for a few minutes only about once a minute (and
+  not at all in sleeping tabs), so a drawing still open elsewhere can be offered for restore (seen
+  2026-11-01 when an app window opened next to a background tab). Possible fix: each tab holds a Web
+  Lock (`navigator.locks`) while open, and only copies without a held lock are offered.
 - In the PDF export the background plan is one raster picture. Text uses Helvetica (same widths as
   Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
@@ -397,6 +405,10 @@ remove); only it makes a background; pasted, dropped and Greenshot pictures are 
 question; a picture background only offers two points or later. Added `Lock` (PowerPoint style) and
 four order icon buttons (very front, one step forward, one step back, very back). The Windows
 helper did not change, so Setup.cmd need not run again. Tested in the browser pane and in Edge.
+Afterwards, same day: style bar buttons keep their place (Picture greyed out instead of hidden, a
+fixed second row from Size on), and the tool opens in its own Edge app window with Desktop and
+Start menu shortcuts (Setup.cmd must run again on each PC). Setup no longer closes Greenshot when
+its entry is already right.
 
 ---
 
@@ -713,6 +725,10 @@ dirty and the question waits for the next start, an opened `.dtool` is still ask
   deletes its file. Without a path it just opens the tool. `fromInbox` (io.js) removes the
   parameter with `history.replaceState`, loads the script, and passes a `File` to `importFile`
   (`.dtool` opens, PDF/image become the background). Missing file → toast.
+- **Own window:** Edge is started with `--app="<url>"` (also without a file, from the shortcuts).
+  Shortcuts `Drafting Tool.lnk` on the desktop and in the Start menu programs folder are written by
+  register (WScript.Shell; set every property, an existing shortcut keeps old values) and removed by
+  unregister.
 - **Registration** (`/register`, `-Mode register`): `HKCU\Software\Classes\.dtool` →
   `DraftingTool.Drawing` (name, `DefaultIcon` = the .ico, `shell\open\command`), plus
   `.dtool\OpenWithProgids`; removes the "from the internet" mark from all files in the folder;

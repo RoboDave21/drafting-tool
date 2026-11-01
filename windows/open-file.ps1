@@ -1,7 +1,7 @@
 # open-file.ps1 - stand-in for DraftingTool.exe where company rules do not let that program run.
 # Setup.cmd registers it instead of the program; it does exactly the same (see DraftingTool.cs):
 #   open-file.ps1 <file>                             open a drawing, or a PDF or picture as background
-#   open-file.ps1 -Mode register | unregister        .dtool files for this Windows user only
+#   open-file.ps1 -Mode register | unregister        .dtool files and the "Drafting Tool" shortcuts
 #   open-file.ps1 -Mode greenshot-add [-Close]       "Drafting tool" in Greenshot's menu (also greenshot-remove)
 # Started with -ExecutionPolicy Bypass for this one process; nothing is changed for other scripts.
 # Exit codes: 0 done, 1 failed, 2 Greenshot is running (run again with -Close), 3 no Greenshot settings.
@@ -65,7 +65,7 @@ function Open-Tool([string]$Path) {
     $handed = $null
     if ($Path) { $handed = Write-Inbox $Path; $url += '?inbox=' + $handed.Id }
     $edge = Find-Edge
-    if ($edge) { Start-Process -FilePath $edge -ArgumentList ('"' + $url + '"') } else { Start-Process ('microsoft-edge:' + $url) }
+    if ($edge) { Start-Process -FilePath $edge -ArgumentList ('--app="' + $url + '"') } else { Start-Process ('microsoft-edge:' + $url) }
     if ($handed) {
         Start-Sleep -Seconds ($KeepMinutes * 60) # the page has long read it by now; do not leave plans lying around
         Remove-Item -LiteralPath $handed.Path -ErrorAction SilentlyContinue
@@ -92,6 +92,16 @@ function Register {
     Set-Default "$c\$ProgId" 'Drafting Tool drawing'
     Set-Default "$c\$ProgId\DefaultIcon" (Join-Path $WinDir 'drafting-tool.ico')
     Set-Default "$c\$ProgId\shell\open\command" ($Command + ' "%1"')
+    $sh = New-Object -ComObject WScript.Shell
+    foreach ($lnk in Get-Shortcuts) {
+        $s = $sh.CreateShortcut($lnk)
+        $s.TargetPath = $PowerShell
+        $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'
+        $s.IconLocation = Join-Path $WinDir 'drafting-tool.ico'
+        $s.Description = 'Drafting Tool: scaled sketches on PDF plans'
+        $s.WindowStyle = 7 # minimized, so the PowerShell window hardly shows
+        $s.Save()
+    }
     Update-Explorer
 }
 
@@ -107,7 +117,14 @@ function Unregister {
         }
     }
     if (Test-Path -LiteralPath "$c\$ProgId") { Remove-Item -LiteralPath "$c\$ProgId" -Recurse }
+    foreach ($lnk in Get-Shortcuts) { Remove-Item -LiteralPath $lnk -ErrorAction SilentlyContinue }
     Update-Explorer
+}
+
+# "Drafting Tool" on the desktop and in the Start menu: opens the tool in its own window
+function Get-Shortcuts {
+    (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Drafting Tool.lnk'),
+    (Join-Path ([Environment]::GetFolderPath('Programs')) 'Drafting Tool.lnk')
 }
 
 # file types changed: Explorer shows the new icon (skipped quietly where PowerShell may not do this)
@@ -124,6 +141,8 @@ function Edit-Greenshot([bool]$Add) {
     $ini = Join-Path $env:APPDATA 'Greenshot\Greenshot.ini'
     if (-not (Test-Path -LiteralPath $ini)) { return 3 }
     if (-not $Add -and -not (Select-String -LiteralPath $ini -SimpleMatch "Commandline.$MenuName=" -Quiet)) { return 0 } # nothing to remove
+    if ($Add -and (Select-String -LiteralPath $ini -SimpleMatch "Commandline.$MenuName=$PowerShell" -Quiet) -and
+        (Select-String -LiteralPath $ini -SimpleMatch "-File `"$PSCommandPath`" `"{0}`"" -Quiet)) { return 0 } # already there
     $running = @(Get-Process -Name Greenshot -ErrorAction SilentlyContinue)
     if ($running.Count -gt 0 -and -not $Close) { return 2 }
     $restart = $null
