@@ -50,7 +50,7 @@
   };
 
   // ---------- align and distribute ----------
-  function moveUnit(u, dx, dy) { for (const s of u) DT.moveFrom(s, s, dx, dy); }
+  function moveUnit(u, dx, dy) { for (const s of u) if (!s.locked) DT.moveFrom(s, s, dx, dy); } // locked shapes stay: the others line up with them
   // What align and distribute move: groups as a whole, like in other programs. When everything
   // selected belongs to one group (members picked with Ctrl + click, or the whole group), the
   // shapes inside it are arranged one by one; the group stays a group.
@@ -64,7 +64,8 @@
   DT.align = function (how) {
     const sel = DT.selected(), us = DT.alignUnits(sel);
     if (us.length < 2) return DT.toast('Select at least two shapes or groups to align them.');
-    const all = DT.boundsOf(sel);
+    const fixed = sel.filter(function (s) { return s.locked; });
+    const all = DT.boundsOf(fixed.length ? fixed : sel); // locked shapes stay, so the others line up with them
     for (const u of us) {
       const b = DT.boundsOf(u);
       const dx = how === 'left' ? all.x - b.x : how === 'center' ? all.x + all.w / 2 - (b.x + b.w / 2) : how === 'right' ? all.x + all.w - (b.x + b.w) : 0;

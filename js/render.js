@@ -236,6 +236,7 @@
   // Handles of a single selected shape, in screen pixels. Used for drawing and for clicking.
   DT.handles = function (s) {
     const out = [];
+    if (s.locked) return out; // locked: no moving, resizing or turning
     const hs = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
     if (s.type === 'line' || s.type === 'dim') {
       const a = DT.toScreen({ x: s.x1, y: s.y1 }), b = DT.toScreen({ x: s.x2, y: s.y2 });
@@ -273,15 +274,34 @@
   }
   // Handles around several selected shapes (a group or a multiple selection).
   DT.multiHandles = function () {
+    if (DT.selected().some(function (s) { return s.locked; })) return [];
     const b = DT.boundsOf(DT.selected());
     return b ? boxHandles(b, 'msize', 'mrot') : [];
   };
+
+  // locked shape: a small padlock at its top right corner (lines and dimensions: also a dashed line)
+  function drawLock(c, s) {
+    c.save();
+    if (s.type === 'line' || s.type === 'dim') {
+      const a = DT.toScreen({ x: s.x1, y: s.y1 }), b = DT.toScreen({ x: s.x2, y: s.y2 });
+      c.setLineDash([4, 3]);
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    }
+    const bb = DT.aabb(s), p = DT.toScreen({ x: bb.x + bb.w, y: bb.y }), x = p.x + 4, y = p.y - 18;
+    c.setLineDash([]);
+    c.fillStyle = '#2563eb';
+    c.beginPath(); c.rect(x, y + 6, 12, 9); c.fill();
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x + 2.5, y + 6); c.lineTo(x + 2.5, y + 4); c.arc(x + 6, y + 4, 3.5, Math.PI, 0); c.lineTo(x + 9.5, y + 6); c.stroke();
+    c.restore();
+  }
 
   function drawSelection(c) {
     const sel = DT.selected();
     c.strokeStyle = '#2563eb';
     c.lineWidth = 1;
     for (const s of sel) {
+      if (s.locked) drawLock(c, s);
       if (s.type === 'line' || s.type === 'dim') continue;
       let f;
       if (DT.isPointShape(s)) {

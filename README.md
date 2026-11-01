@@ -22,8 +22,8 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
-- `Open` opens a saved drawing (`.dtool`), `Import PDF / image` loads a plan as the background.
-- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens, a PDF or image becomes the background plan (it replaces the current plan).
+- `Open` opens a saved drawing (`.dtool`). `Background` → `Import PDF or picture…` puts a plan underneath the drawing.
+- Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens, a PDF becomes the background (it replaces the current one), a picture is added as a normal picture where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V. The screenshot becomes a picture in the drawing.
 - After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
 
@@ -31,7 +31,7 @@ On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\P
 
 A web page cannot be opened by Windows with a file, so the folder contains a small helper. After this setup:
 - a double-click on a `.dtool` drawing in Explorer opens it in the tool (in Edge, in a new tab), and `.dtool` files get the tool's blue icon;
-- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens the tool with the screenshot as the **background plan** of a new drawing, and the scale question appears as after any import. (For a screenshot as a movable picture in an existing drawing, keep using `Copy to clipboard` and Ctrl+V.)
+- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as a picture, filling the screen, ready to draw on. No question about the scale (see "Background and pictures" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V.
 
 The setup needs no administrator rights and downloads nothing. It only changes settings of your own Windows user. Do it once on every PC:
 1. Double-click `Setup.cmd` in the tool folder. A black window explains each step.
@@ -84,7 +84,8 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 **Several shapes at once.** With several shapes or a group selected, a frame with handles appears around all of them: drag a handle to resize them together (Shift keeps the proportions), drag the round handle to turn them together. Text keeps its size.
 
 **Arrange.** The `Arrange` group in the style bar:
-- `Front` / `Back`: bring the selection to the front or send it to the back.
+- The four buttons at the start change what lies on top of what. The filled square is your selection: to the very front (Home), one step forward (PageUp), one step back (PageDown), to the very back (End). A group moves as one.
+- **Lock**: the selected objects can no longer be moved, resized or turned by accident, for example a screenshot you sketch on. A small padlock shows on them when selected. A click still selects a locked object (to change its colour or transparency, or to unlock it with `Lock` again); dragging on it draws a selection frame instead of moving it, and the frame does not pick up locked objects. Moving or aligning a selection leaves its locked objects where they are, so the others line up with them. Copies of a locked object are not locked.
 - **Group** (Ctrl+G): the selected shapes move, resize and turn together. A click on any of them selects the whole group. Ctrl + click picks a single shape inside the group, for example to change its colour; double-click still edits its label. **Ungroup**: Ctrl+Shift+G.
 - **Align** (menu): line up the selected shapes at their left edges, centres, right edges, tops, middles or bottoms. **Distribute evenly** makes the gaps between three or more shapes equal. A group counts as one shape. To line up the shapes inside a group, pick them with Ctrl + click (Ctrl + Shift + click adds more), or select only the group: when everything selected belongs to one group, its shapes are aligned among themselves and stay grouped.
 - **Combine** (menu) makes one new shape out of overlapping closed shapes (rectangles, circles, other forms, closed freehand shapes, and shapes that were already combined):
@@ -96,7 +97,7 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 
   The result gets the colours and line of the back shape (with Divide every piece keeps its own). Labels inside the original shapes are lost. Lines, dimensions and text in the selection are left as they are. Undo brings the original shapes back.
 
-**Pictures (screenshots).** Take a screenshot (for example Windows + Shift + S, or from AutoCAD) and press **Ctrl+V** in the drawing. The picture appears in the middle of the view, as large as it was on your screen. A picture is a normal object: move it, turn it, resize it with its handles (the proportions stay locked unless you switch off the lock), type its size, group it, align it, copy it, put it to the front or back, delete it. Its corners and edges are snap points. It is saved in the drawing and appears in PNG and PDF exports. When a picture is selected, the `Picture` group appears in the style bar:
+**Pictures (screenshots).** Take a screenshot (for example Windows + Shift + S, or from AutoCAD) and press **Ctrl+V** in the drawing. The picture appears in the middle of the view, as large as it was on your screen. A picture file dragged from Explorer onto the tool lands where you drop it. A picture is a normal object: move it, turn it, resize it with its handles (the proportions stay locked unless you switch off the lock), type its size, group it, align it, copy it, put it to the front or back, delete it. Its corners and edges are snap points. It is saved in the drawing and appears in PNG and PDF exports. When a picture is selected, the `Picture` group appears in the style bar:
 - `Crop` (or double-click the picture): drag the handles to cut away edges. The cut-away part shows faintly and stays in the file, so you can pull an edge back out later. Dragging on the picture moves the crop frame over it. Enter, Esc or a click outside ends cropping. `Reset crop` shows the whole picture again.
 - `White see-through`: the white of the picture becomes transparent, so the plan underneath shows. The slider next to it makes the whole picture more or less transparent.
 
@@ -104,17 +105,27 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 - For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
 - Copying objects into a drawing with another scale keeps their real size.
 
-**Cut a piece out of the plan.** The scissors at the bottom of the toolbar: drag a frame over the background plan. That part becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
+**Cut a piece out of the plan.** The scissors at the bottom of the toolbar: drag a frame over the background. The background itself does not change: that part is copied and becomes a picture at its real size, lying exactly on the plan. Drag it where you need it, or copy it into another drawing. A PDF plan is drawn again sharply for it, so it does not get blurry.
 
 **Text.** Press T and click for free text. Double-click a shape to type a label inside it. Enter finishes, Shift+Enter makes a new line.
 
-**Background plan.** `Import PDF / image` (or drag the file into the window). Then set the scale:
+**Background and pictures.** Two different things:
+- The **background** is the plan you draw on: one per drawing, fixed, always underneath. `Background` → `Import PDF or picture…`, or drag a PDF onto the tool. A clicked background is never selected, so it never gets in the way.
+- A **picture** is a normal object: screenshots pasted with Ctrl+V, pictures dragged onto the tool, screenshots from Greenshot. As many as you like; move, crop, resize them, and `Lock` them while you draw on them.
+
+A PDF knows its size on paper, so after importing it the tool asks for its scale:
 - type the scale if you know it (1:100), or
-- click `Calibrate with two points`, click both ends of a distance you know, and type its real length.
+- click `Set scale with two points`, click both ends of a distance you know, and type its real length.
+
+A picture has no scale of its own. A picture imported as background only offers `Set scale with two points` or `Later`; pasted and dropped pictures ask nothing. Do it whenever you need real sizes: `Scale` → `Set scale with two points`, on the picture. This works on any picture, not only on the background. It changes the sizes of the whole drawing at once; nothing moves on the screen.
+
+Which one to use when sizes do not fit:
+- **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the picture came first and you sketched on it.
+- **Real size** (`Size` group): your drawing is right and a picture has the wrong size. Use it when you already drew at real sizes and add a picture later. It only works on pictures and shapes, not on the background.
 
 From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
-`Plan` (next to `Import`) has a slider that fades the plan, so your own drawing stands out. It is saved with the drawing and the exports look the same.
+The `Background` menu also has a slider that fades the background, so your own drawing stands out (saved with the drawing, the exports look the same), and `Remove background` (your drawing stays; this cannot be undone).
 
 **Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension.
 - To change a dimension, select it: drag its end points, or drag the dot in the middle of the dimension line to move the line sideways.

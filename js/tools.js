@@ -224,6 +224,12 @@
       }
     }
     const hit = pick(wp);
+    if (hit && hit.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey)) {
+      // a locked shape is selected by a click, like in PowerPoint; dragging on it selects with a frame
+      drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), click: DT.groupOf(hit) };
+      DT.overlay.marquee = { a: wp, b: wp };
+      return;
+    }
     if (hit) {
       // a click selects the whole group; Ctrl + click picks one shape inside it
       const ctrl = e.ctrlKey || e.metaKey, unit = ctrl ? [hit.id] : DT.groupOf(hit);
@@ -238,12 +244,13 @@
       } else if (DT.sel.size > unit.length) {
         clickSelect = unit;
       }
-      drag = { mode: 'move', a: wp, sp: sp, moved: false, origs: DT.selected().map(DT.clone), clickSelect: clickSelect };
+      const free = DT.selected().filter(function (x) { return !x.locked; }); // locked shapes stay where they are
+      drag = { mode: 'move', a: wp, sp: sp, moved: false, origs: free.map(DT.clone), clickSelect: clickSelect };
       DT.refresh();
       return;
     }
     if (!e.shiftKey) DT.sel = new Set();
-    drag = { mode: 'marquee', a: wp, base: new Set(DT.sel) };
+    drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(DT.sel) };
     DT.overlay.marquee = { a: wp, b: wp };
     DT.refresh();
   }
@@ -262,6 +269,7 @@
   // The drawing scale stays as it is.
   DT.startRealSize = function () {
     if (!DT.sel.size) return DT.toast('Select what you want to bring to its real size first.');
+    if (DT.selected().some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
     DT.setTool('realsize');
     DT.toast('Click both ends of a distance whose real length you know, for example a dimension or a scale bar.', 6000);
   };
@@ -397,7 +405,7 @@
       return;
     }
     if (!drag) {
-      if (DT.tool === 'select' && !DT.spaceDown) canvas.style.cursor = handleCursor(sp) || (pick(wp) ? 'move' : 'default');
+      if (DT.tool === 'select' && !DT.spaceDown) { const h = pick(wp); canvas.style.cursor = handleCursor(sp) || (h && !h.locked ? 'move' : 'default'); }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
         canvas.style.cursor = handleCursor(sp) || (c && insideFull(c, wp) ? 'move' : 'default');
@@ -430,7 +438,7 @@
       DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
     } else if (d.mode === 'move') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
-      if (!d.moved) return;
+      if (!d.moved || !d.origs.length) return;
       let dx = wp.x - d.a.x, dy = wp.y - d.a.y, fixed = null;
       if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) { dy = 0; fixed = 'y'; } else { dx = 0; fixed = 'x'; } }
       if (DT.snapOn && !e.altKey) { const m = DT.snapMove(d, dx, dy, fixed); dx = m.dx; dy = m.dy; } else DT.overlay.snap = null;
@@ -529,6 +537,7 @@
       const x0 = Math.min(d.a.x, wp.x), x1 = Math.max(d.a.x, wp.x), y0 = Math.min(d.a.y, wp.y), y1 = Math.max(d.a.y, wp.y);
       DT.sel = new Set(d.base);
       for (const t of DT.doc.shapes) {
+        if (t.locked) continue; // locked shapes are only selected by clicking on them
         const b = DT.aabb(t);
         if (b.x <= x1 && b.x + b.w >= x0 && b.y <= y1 && b.y + b.h >= y0) DT.sel.add(t.id);
       }
@@ -612,6 +621,7 @@
       else DT.refresh();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
+      if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) DT.sel = new Set(d.click);
       DT.refresh();
     } else {
       DT.commit();
@@ -627,7 +637,7 @@
     if (DT.tool === 'crop') return DT.setTool('select');
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
-    if (s && s.type === 'image') DT.startCrop(s);
+    if (s && s.type === 'image') { DT.sel = new Set([s.id]); DT.startCrop(s); }
     else if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
   });
 
@@ -646,6 +656,7 @@
     const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
       const s = DT.clone(o);
       s.id = DT.newId();
+      delete s.locked; // a copy can be moved, otherwise it would sit locked on top of the original
       if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group
       return s;
     });
@@ -696,14 +707,39 @@
   DT.nudge = function (dx, dy) {
     if (!DT.sel.size) return;
     const k = 1 / DT.view.zoom;
-    for (const s of DT.selected()) DT.moveFrom(s, s, dx * k, dy * k);
+    for (const s of DT.selected()) if (!s.locked) DT.moveFrom(s, s, dx * k, dy * k);
     DT.commit();
   };
+  // all the way to the front or back
   DT.order = function (front) {
     if (!DT.sel.size) return;
     const a = DT.doc.shapes.filter(function (s) { return DT.sel.has(s.id); });
     const b = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
     DT.doc.shapes = front ? b.concat(a) : a.concat(b);
+    DT.commit();
+  };
+  // one step forward or back: past the next shape, or past a whole group as one
+  DT.orderStep = function (up) {
+    if (!DT.sel.size) return;
+    const runs = []; // drawing order in runs of shapes with the same group and selection
+    for (const s of DT.doc.shapes) {
+      const on = DT.sel.has(s.id), last = runs[runs.length - 1];
+      if (last && s.group && last.group === s.group && last.on === on) last.shapes.push(s);
+      else runs.push({ group: s.group, on: on, shapes: [s] });
+    }
+    const swap = function (i) { const t = runs[i]; runs[i] = runs[i + 1]; runs[i + 1] = t; };
+    if (up) { for (let i = runs.length - 2; i >= 0; i--) if (runs[i].on && !runs[i + 1].on) swap(i); }
+    else { for (let i = 1; i < runs.length; i++) if (runs[i].on && !runs[i - 1].on) swap(i - 1); }
+    DT.doc.shapes = [].concat.apply([], runs.map(function (r) { return r.shapes; }));
+    DT.commit();
+  };
+  // locks the selection, or unlocks it if everything in it is locked already
+  DT.toggleLock = function () {
+    const sel = DT.selected();
+    if (!sel.length) return;
+    const lock = !sel.every(function (s) { return s.locked; });
+    if (lock && DT.tool === 'crop') DT.setTool('select');
+    for (const s of sel) { if (lock) s.locked = true; else delete s.locked; }
     DT.commit();
   };
 })();

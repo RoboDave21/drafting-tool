@@ -53,6 +53,12 @@
     alignT: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 6.5h7M6.5 9.5h7"/>',
     alignM: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 8.5h7M6.5 11.5h7"/>',
     alignB: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 10.5h7M6.5 13.5h7"/>',
+    // drawing order: the filled square is the selection
+    toFront: '<path d="M6 10.5H2.5v-8h8V6M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8" fill="currentColor" fill-opacity=".45"/>',
+    forward: '<path d="M7 13H3V3h10v4"/><rect x="7" y="7" width="10" height="10" fill="currentColor" fill-opacity=".45"/>',
+    backward: '<path d="M3 3h10v4H7v6H3z" fill="currentColor" fill-opacity=".45"/><rect x="7" y="7" width="10" height="10"/>',
+    toBack: '<path d="M2.5 2.5h8V6H6v4.5H2.5z" fill="currentColor" fill-opacity=".45"/><path d="M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8"/>',
+    pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
   };
   const TOOLS = [
@@ -193,6 +199,14 @@
   popup($('btnTextColor'), textPop);
 
   // ---------- arrange: group, align, combine ----------
+  [['btnToFront', 'toFront', function () { DT.order(true); }], ['btnForward', 'forward', function () { DT.orderStep(true); }],
+    ['btnBackward', 'backward', function () { DT.orderStep(false); }], ['btnToBack', 'toBack', function () { DT.order(false); }]].forEach(function (b) {
+    $(b[0]).innerHTML = svg(ICON[b[1]], 16);
+    $(b[0]).onclick = b[2];
+  });
+  $('btnPin').innerHTML = svg(ICON.pin, 16) + 'Lock';
+  $('btnPin').classList.add('ico');
+  $('btnPin').onclick = function () { DT.toggleLock(); };
   $('btnGroup').innerHTML = svg(ICON.group, 16);
   $('btnUngroup').innerHTML = svg(ICON.ungroup, 16);
   $('btnAlign').innerHTML = svg(ICON.left, 16);
@@ -218,8 +232,10 @@
   });
   popup($('btnCombine'), $('combinePop'));
 
-  // ---------- how strongly the background plan shows (saved with the drawing, used in exports) ----------
-  popup($('btnPlan'), $('planPop'));
+  // ---------- background: import, fade (saved with the drawing, used in exports), remove ----------
+  popup($('btnBg'), $('bgPop'));
+  $('btnImport').onclick = function () { $('bgPop').classList.remove('open'); DT.io.importBackground(); };
+  $('btnBgRemove').onclick = function () { $('bgPop').classList.remove('open'); DT.io.removeBackground(); };
   $('planOpacity').oninput = function () {
     const bg = DT.doc.background;
     if (!bg) return;
@@ -375,8 +391,6 @@
   $('picOpacity').oninput = function () { apply({ opacity: parseFloat(this.value) }, false); };
   $('picOpacity').onchange = function () { apply({ opacity: parseFloat(this.value) }); this.blur(); };
 
-  $('btnFront').onclick = function () { DT.order(true); };
-  $('btnBack').onclick = function () { DT.order(false); };
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
   // ---------- top bar ----------
@@ -384,7 +398,6 @@
   $('btnOpen').onclick = function () { DT.io.open(); };
   $('btnSave').onclick = function () { DT.io.save(false); };
   $('btnSaveAs').onclick = function () { DT.io.save(true); };
-  $('btnImport').onclick = function () { DT.io.importBackground(); };
   $('btnExport').onclick = function () { DT.io.exportDialog(); };
   $('btnUndo').innerHTML = svg(ICON.undo, 18);
   $('btnRedo').innerHTML = svg(ICON.redo, 18);
@@ -408,15 +421,17 @@
   });
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
-  function scaleDialog() {
+  // picture: after importing a picture as background, which has no scale to type in
+  function scaleDialog(picture) {
     $('scaleN').value = scaleText();
+    $('dlgScale').classList.toggle('pic', picture === true);
     return openDialog($('dlgScale')).then(function (r) {
       if (r !== 'ok') return;
       const n = DT.parseNum($('scaleN').value);
       if (n > 0) { DT.doc.mmPerUnit = n; DT.commit(); }
     });
   }
-  $('btnScale').onclick = scaleDialog;
+  $('btnScale').onclick = function () { scaleDialog(); };
   $('btnCalibrate').onclick = function () {
     $('dlgScale').close('calib');
     DT.setTool('calibrate');
@@ -498,20 +513,23 @@
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
+    const locked = sel.some(function (x) { return x.locked; });
     $('gGeo').classList.toggle('off', !sel.length);
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
     h.disabled = !many && !boxLike && !pointShape;
     a.disabled = !one || tp === 'dim' || pointShape;
+    if (locked) w.disabled = h.disabled = a.disabled = true;
     $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
+    $('btnRealSize').disabled = locked;
 
     const pics = sel.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('hide', !pics.length);
     if (pics.length) {
-      $('btnCrop').disabled = !(one && tp === 'image');
+      $('btnCrop').disabled = !(one && tp === 'image') || locked;
       $('btnCrop').classList.toggle('active', DT.tool === 'crop');
       $('btnCropReset').disabled = !(one && tp === 'image' && DT.isCropped(one));
       $('btnWhite').classList.toggle('active', pics.every(function (x) { return x.whiteKey; }));
@@ -551,13 +569,14 @@
     const aligned = DT.alignUnits(sel).length;
     $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 2; });
     $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 3; });
-    $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2; });
+    $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2 || locked; });
+    for (const id of ['btnToFront', 'btnForward', 'btnBackward', 'btnToBack', 'btnPin']) $(id).disabled = !sel.length;
+    $('btnPin').classList.toggle('active', sel.length > 0 && sel.every(function (x) { return x.locked; }));
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
     const bgOp = DT.doc.background ? DT.bgOpacity() : 1;
-    $('btnPlan').disabled = !DT.doc.background;
-    $('btnPlan').classList.toggle('active', bgOp < 1);
-    if (!DT.doc.background) $('planPop').classList.remove('open');
+    $('btnBg').classList.toggle('active', bgOp < 1);
+    $('bgPop').classList.toggle('noBg', !DT.doc.background);
     setVal($('planOpacity'), bgOp);
     $('planVal').textContent = Math.round(bgOp * 100) + '%';
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
@@ -578,6 +597,7 @@
       info = 'Distance ' + DT.fmt(Math.hypot(dx, dy)) + '   horizontal ' + DT.fmt(Math.abs(dx)) + '   vertical ' + DT.fmt(Math.abs(dy)) +
         '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
     }
+    if (locked && !me) info += (info ? ', ' : '') + 'locked';
     $('selInfo').textContent = info;
   }
 
@@ -624,8 +644,10 @@
       DT.refresh();
     } else if (k === 'Enter' && DT.tool === 'crop') DT.setTool('select');
     else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
-    else if (k === 'PageUp') DT.order(true);
-    else if (k === 'PageDown') DT.order(false);
+    else if (k === 'PageUp') DT.orderStep(true);
+    else if (k === 'PageDown') DT.orderStep(false);
+    else if (k === 'Home') DT.order(true);
+    else if (k === 'End') DT.order(false);
     else if (k.indexOf('Arrow') === 0) {
       const n = e.shiftKey ? 10 : 1;
       DT.nudge(k === 'ArrowLeft' ? -n : k === 'ArrowRight' ? n : 0, k === 'ArrowUp' ? -n : k === 'ArrowDown' ? n : 0);

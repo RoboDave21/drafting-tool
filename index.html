@@ -16,8 +16,7 @@
   <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
-  <button id="btnImport" title="Use a PDF page or an image as background">Import PDF / image</button>
-  <button id="btnPlan" class="menuBtn" title="Fade the background plan, so your drawing stands out">Plan</button>
+  <button id="btnBg" class="menuBtn" title="Background: a PDF plan or a picture that lies fixed underneath the drawing. Import, fade, remove.">Background</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -72,9 +71,14 @@
     <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture">
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
-    <button id="btnFront" title="Bring to front (PageUp)">Front</button>
-    <button id="btnBack" title="Send to back (PageDown)">Back</button>
     <div class="btns">
+      <button id="btnToFront" title="Bring to the very front (Home)"></button>
+      <button id="btnForward" title="Bring one step forward (PageUp)"></button>
+      <button id="btnBackward" title="Send one step back (PageDown)"></button>
+      <button id="btnToBack" title="Send to the very back (End)"></button>
+    </div>
+    <div class="btns">
+      <button id="btnPin" title="Lock: the selection can no longer be moved, resized or turned by accident. Click it to select it, click Lock again to unlock."></button>
       <button id="btnGroup" title="Group: the selected shapes move, resize and turn together (Ctrl+G)"></button>
       <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
@@ -98,11 +102,19 @@
 <!-- Small text menu: bold, alignment (left/centre/right, top/middle/bottom), text colour -->
 <div id="textPop" class="pop"><div class="btns" id="textFmtBtns"></div><div class="btns" id="textVBtns"></div><div class="sw" id="textSw"></div></div>
 
-<!-- How strongly the background plan shows -->
-<div id="planPop" class="pop">
-  <div class="popHead"><span>Show the plan at</span><b id="planVal">100%</b></div>
-  <input type="range" id="planOpacity" min="0.1" max="1" step="0.05" value="1" title="Also used in exports">
-  <div class="popScale"><span>faint</span><span>full</span></div>
+<!-- Background menu: import, fade, remove -->
+<div id="bgPop" class="pop">
+  <div class="menu">
+    <button id="btnImport"><div><b>Import PDF or picture&hellip;</b><span>Lies fixed underneath the drawing</span></div></button>
+  </div>
+  <div id="bgFade">
+    <div class="popHead"><span>Show the background at</span><b id="planVal">100%</b></div>
+    <input type="range" id="planOpacity" min="0.1" max="1" step="0.05" value="1" title="Also used in exports">
+    <div class="popScale"><span>faint</span><span>full</span></div>
+  </div>
+  <div class="menu">
+    <button id="btnBgRemove"><div><b>Remove background</b><span>Your drawing stays</span></div></button>
+  </div>
 </div>
 
 <!-- Align and distribute menu -->
@@ -134,13 +146,14 @@
 <dialog id="dlgScale">
   <form method="dialog">
     <h3>Drawing scale</h3>
-    <p>If you know the scale of the plan, type it here.</p>
-    <p class="row">1 : <input type="text" id="scaleN" class="num wide"></p>
-    <p>If you do not know it, measure a known distance on the plan.</p>
-    <p><button type="button" id="btnCalibrate">Calibrate with two points</button></p>
+    <p class="noPic">If you know the scale of the plan, type it here.</p>
+    <p class="row noPic">1 : <input type="text" id="scaleN" class="num wide"></p>
+    <p class="noPic">If you do not know it, measure a known distance on the plan.</p>
+    <p class="onlyPic">A picture has no scale of its own. For real sizes, click two points on it whose real distance you know. You can also do this later with the <b>Scale</b> button.</p>
+    <p><button type="button" id="btnCalibrate">Set scale with two points</button></p>
     <div class="actions">
-      <button type="button" class="cancel">Cancel</button>
-      <button value="ok" class="primary" id="scaleOk">OK</button>
+      <button type="button" class="cancel"><span class="noPic">Cancel</span><span class="onlyPic">Later</span></button>
+      <button value="ok" class="primary noPic" id="scaleOk">OK</button>
     </div>
   </form>
 </dialog>
@@ -237,7 +250,8 @@
       <tr><td>Double-click</td><td>Edit text / label</td><td>Arrow keys</td><td>Nudge selection</td></tr>
       <tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td><td>Delete</td><td>Delete selection</td></tr>
       <tr><td>Ctrl+C / V / X</td><td>Copy / paste / cut</td><td>Ctrl+D</td><td>Duplicate</td></tr>
-      <tr><td>Ctrl+A</td><td>Select all</td><td>PageUp / PageDown</td><td>To front / to back</td></tr>
+      <tr><td>Ctrl+A</td><td>Select all</td><td>PageUp / PageDown</td><td>One step forward / back</td></tr>
+      <tr><td>Home / End</td><td>To the very front / back</td><td>Click a locked object</td><td>Select it (to unlock it)</td></tr>
       <tr><td>Ctrl+S / Ctrl+O</td><td>Save / open</td><td>Ctrl+E</td><td>Export</td></tr>
       <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
       <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>

@@ -96,21 +96,29 @@
     DT.commit();
     return s;
   };
-  // A pasted screenshot goes into the middle of the view, as large as it was on the screen.
-  function pasteImageFile(file) {
-    const r = new FileReader();
-    r.onload = function () {
-      const img = new Image();
-      img.onload = function () {
-        const k = 1 / (DT.view.zoom * (window.devicePixelRatio || 1)); // one image pixel = one screen pixel
-        const c = DT.fromScreen({ x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 });
-        DT.addPicture(r.result, img.naturalWidth, img.naturalHeight, { x: c.x, y: c.y, w: img.naturalWidth * k, h: img.naturalHeight * k }, img);
-        DT.toast('Picture pasted. Use "Real size" to bring it to its real size.', 6000);
+  // A pasted, dropped or handed-over picture, as large as it was on the screen, centred on screen
+  // point sp (default: the middle of the view). Resolves with the new shape.
+  DT.addPictureFile = function (file, sp) {
+    return new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          const k = 1 / (DT.view.zoom * (window.devicePixelRatio || 1)); // one image pixel = one screen pixel
+          const c = DT.fromScreen(sp || { x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 });
+          resolve(DT.addPicture(r.result, img.naturalWidth, img.naturalHeight, { x: c.x, y: c.y, w: img.naturalWidth * k, h: img.naturalHeight * k }, img));
+        };
+        img.onerror = function () { reject(new Error('This picture could not be read.')); };
+        img.src = r.result;
       };
-      img.onerror = function () { DT.toast('This picture could not be read.'); };
-      img.src = r.result;
-    };
-    r.readAsDataURL(file);
+      r.onerror = function () { reject(r.error); };
+      r.readAsDataURL(file);
+    });
+  };
+  function pasteImageFile(file) {
+    DT.addPictureFile(file).then(function () {
+      DT.toast('Picture pasted. Use "Real size" to bring it to its real size.', 6000);
+    }, function (e) { DT.toast(e.message); });
   }
 
   // ---------- cropping ----------
@@ -131,6 +139,7 @@
   DT.isCropped = function (s) { const c = s.crop || FULL; return c[0] > 0 || c[1] > 0 || c[2] < 1 || c[3] < 1; };
   DT.startCrop = function (s) {
     if (!s || s.type !== 'image') return;
+    if (s.locked) return DT.toast('The picture is locked. Unlock it to crop it.');
     DT.setTool('crop');
     DT.sel = new Set([s.id]);
     DT.cropId = s.id;

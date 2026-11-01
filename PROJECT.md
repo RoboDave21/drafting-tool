@@ -31,7 +31,9 @@ fixed his small points (top/middle/bottom for labels, a distinct Redo icon, the 
 on `Plan`). Round 9 added opening files from Windows: a one-time `Setup.cmd` makes a double-click on
 a `.dtool` open the tool, and adds "Drafting tool" to Greenshot's menu (screenshot → background
 plan). It is installed and tested on the development PC; the work PC (no admin rights) is untested.
-Step 2 (template library) is next.
+Round 10 made "background" and "picture" two clear things (only the `Background` menu makes a
+background; Ctrl+V, dropped pictures and Greenshot give pictures without a scale question), and
+added `Lock` and four order buttons. Step 2 (template library) is next.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -82,7 +84,10 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Collaboration | One editor at a time, files in OneDrive/SharePoint synced folders. Live co-editing postponed (needs a server). |
 | Export | PNG and PDF, resolution chosen by the user. PDF (since round 7, user's choice: vector only, no option for the old picture PDF): shapes, lines, dimensions and text as vectors (text in the PDF's Helvetica), the background plan as one picture at the chosen DPI underneath, pictures at their own resolution. Text lines with characters outside Windows Western European become a 600 DPI picture. |
 | Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. Labels in shapes also have top / middle / bottom (user's request 2026-11-01: text in any corner of a box), like the vertical anchor in PowerPoint; text blocks fit their text, so the vertical buttons are disabled for them. |
-| Plan fade | Slider in a pop-up behind `Plan` in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
+| Background and pictures (round 10, user's choice 2026-11-01) | The background is what `Background` → Import makes (PDF or picture), one per drawing, fixed, not selectable. Everything else is a picture object: Ctrl+V, a picture dropped on the tool, Greenshot's entry (new drawing, picture fills the view). A dropped PDF still becomes the background (nowhere else for it). A PDF asks for its scale; a picture background only offers "Set scale with two points" or "Later"; pictures ask nothing. The scale belongs to the whole drawing, so calibrating works on any picture. Discussed and rejected: "make this picture the background" (Lock does the job). Several PDF backgrounds: left open by the user. "Insert picture" button: not wanted (Ctrl+V is enough). |
+| Lock (round 10) | Like PowerPoint: a click still selects a locked object (style, transparency, unlock); it cannot be moved, resized, turned, cropped, combined or brought to real size; no handles, a padlock mark. Dragging on it draws a selection frame, and frames skip locked objects (sketching on a locked screenshot). Moving, nudging and aligning a mixed selection leave locked shapes in place (align uses them as the reference). Copies are not locked. Delete and style changes still work. |
+| Drawing order (round 10) | Four icon buttons: very front (Home), one step forward (PageUp), one step back (PageDown), very back (End). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
+| Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
@@ -92,7 +97,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Combine | "Minus front" cuts all front shapes out of the backmost one (independent of click order). Results are a new shape type `path` (polygons; curves are flattened to 0.005 mm on paper). Result takes the style of the backmost shape; labels are lost. |
 | Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with "Real size" (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
 | Pictures | Pasted at the size they had on the screen (1 image pixel = 1 device pixel). Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click. |
-| Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry opens the screenshot as the **background plan** of a new drawing (user's choice: like Greenshot's editor, the screenshot stays fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
+| Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry first opened the screenshot as the background; in round 10 the user changed this to a picture in a new drawing, without a scale question (lock it to keep it fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -121,7 +126,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Text menu behind `A`: bold, align left/centre/right, top/middle/bottom (labels in shapes), text colour;
   text size (typed pt value + preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
-- Arrange: Front / Back, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
+- Arrange: four order buttons (very front, one forward, one back, very back), Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
 - `Real size` button in the Size group (any selection)
@@ -181,7 +186,11 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Scale typed as 1:N or calibrated by clicking two points and typing the real distance
 - The scale dialog opens automatically after importing a background
 - Sharp background at any zoom without waiting while panning (see section 9)
-- `Plan` pop-up in the top bar: fade the plan (10–100 %), saved and exported
+- `Background` menu in the top bar: import a PDF or picture as background, fade it (10–100 %, saved
+  and exported), remove it
+- Pictures dropped on the tool become picture objects at the drop point; only a PDF dropped becomes the
+  background. A picture background asks only "Set scale with two points" or "Later".
+- Lock: locked objects keep their place (see Decisions)
 
 **Editing and view**
 - Multi-select (Shift+click, marquee; both take whole groups), copy/cut/paste (pasted groups get
@@ -192,7 +201,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 **Files and export**
 - New, Open, Save (Ctrl+S saves again to the same file), Save as; drag and drop of `.dtool`, PDF or image
 - After the one-time `Setup.cmd`: double-click on a `.dtool` in Explorer opens it (own blue icon),
-  Greenshot's menu entry "Drafting tool" opens a screenshot as the background of a new drawing (round 9)
+  Greenshot's menu entry "Drafting tool" opens a screenshot as a picture in a new drawing (rounds 9, 10)
 - Warning when closing the tab with unsaved changes
 - Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
@@ -200,7 +209,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   PDF: shapes and text as vectors, plan as a picture underneath
 
 **Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
-Delete/Backspace; arrows nudge; PageUp/PageDown front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
+Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Alt while drawing/dragging = no snapping; Enter finishes text,
 Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
@@ -211,6 +220,9 @@ Enter/Esc end cropping; Esc cancels Real size.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 10 (Background menu, pictures without scale question, Lock, four order buttons): untested
+  by him. He also asked again what the scissors are for (explained: they copy a piece of the
+  background into a movable picture, the background stays). Ask whether he keeps them.
 - Round 9 (open files from Windows): **test on the work PC** (no admin rights, IT blocks installing
   programs). He should update the folder there, run `Setup.cmd`, and report: did setup say "Done"
   or switch to "the PowerShell way" or say both are blocked (send its text)? Did "Windows protected
@@ -376,6 +388,15 @@ question waits for it). Tested on the development PC with real Edge: drawing, PN
 folder with spaces and umlauts, with the tool already open, the PowerShell way, both failure cases,
 uninstall. Left installed there for the user to try. Waiting for the test on his work PC.
 
+**Round 10, same day: background and pictures, Lock, drawing order.** The user found the scale
+question after a Greenshot screenshot pointless (a screenshot never has a scale) and found the word
+"plan" for the background confusing. Agreed after a discussion of background versus locked picture
+(see Decisions): `Plan` and `Import PDF / image` became one `Background` menu (import, fade,
+remove); only it makes a background; pasted, dropped and Greenshot pictures are pictures without a
+question; a picture background only offers two points or later. Added `Lock` (PowerPoint style) and
+four order icon buttons (very front, one step forward, one step back, very back). The Windows
+helper did not change, so Setup.cmd need not run again. Tested in the browser pane and in Edge.
+
 ---
 
 ## 7. Files
@@ -453,6 +474,7 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         bold, align,     // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
         valign,          // optional: "top"|"middle"|"bottom" (missing = middle, DT.valignOf)
         lockAspect }     // optional, true keeps w:h fixed
+                         // every shape may have locked: true (Lock); copies drop it
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
 text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
         stroke, strokeWidth, dash, fill, fillOpacity,            // border and background
@@ -538,17 +560,20 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
   `distribute`, `outlineRings`, `combine`.
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `copy`
-  (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`.
+  (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
+  (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`.
   Private: `makeShape`, `makeDim`, `makeFree`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is
   off or Alt is held), `SNAP_TOOLS`, `finishReal`, `insideFull`, `addCopies` (paste: adds missing
   images, rescales by the clip's `mmPerUnit`, moves into view).
 - **picture.js:** `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
-  draw, null while loading), `imagesReady` (promise, used before export), `addPicture`, `fullFrame`,
+  draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
+  `addPictureFile(file, sp)` (promise; screen size, centred on sp or the view), `fullFrame`,
   `setCrop`, `isCropped`, `startCrop`, `resetCrop`. Private: `whiteToAlpha`, `pasteImageFile`, the
   copy/cut/paste listeners.
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
-  backup), `importFile`, `importBackground`, `exportDialog`, `cutBackground(rect)`, `ready` (promise:
+  backup), `importFile(file, asBackground, sp)` (resolves with the new picture if one was added),
+  `importBackground`, `removeBackground`, `exportDialog`, `cutBackground(rect)`, `ready` (promise:
   a file handed over from Windows is open; private `fromInbox`), and for tests
   `exportPlan`, `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
 - **pdfvector.js:** `DT.pdfCanvas(doc)`.

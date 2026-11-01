@@ -217,8 +217,15 @@
     DT.dirty = true;
     await loadBackground();
     DT.fit();
-    DT.toast('Background loaded. Now set its scale.');
-    DT.ui.scaleDialog();
+    DT.toast(bg.kind === 'pdf' ? 'Background loaded. Now set its scale.' : 'Background loaded.');
+    DT.ui.scaleDialog(bg.kind === 'image'); // a picture has no scale to type in: only two points or later
+  }
+  // The background is not part of undo (it can be large), so this asks first
+  function removeBackground() {
+    if (!DT.doc.background || !confirm('Remove the background? Your drawing stays. This cannot be undone.')) return;
+    DT.doc.background = null;
+    DT.dirty = true;
+    loadBackground();
   }
 
   // A part of the background (r in world units) becomes a picture at the same place and size,
@@ -310,25 +317,32 @@
     } catch (e) { fail(e); }
   }
 
-  // Decides by file type what to do with a file (used by the file inputs and drag and drop)
-  async function importFile(file) {
+  // Decides by file type what to do with a file. A PDF always becomes the background; a picture
+  // only when it comes through Background → Import (asBackground), otherwise it is a normal picture
+  // placed at screen point sp (dropped) or in the middle of the view. Resolves with the new picture.
+  async function importFile(file, asBackground, sp) {
     try {
       if (/\.(dtool|json)$/i.test(file.name)) { if (confirmDiscard()) await loadProject(file, null); }
-      else if (/\.pdf$/i.test(file.name) || /^image\//.test(file.type) || file.type === 'application/pdf') await setBackground(file);
-      else DT.toast('This file type is not supported. Use a PDF, an image or a .dtool file.');
+      else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await setBackground(file);
+      else if (/^image\//.test(file.type)) {
+        if (asBackground) await setBackground(file);
+        else return await DT.addPictureFile(file, sp);
+      }
+      else DT.toast('This file type is not supported. Use a PDF, a picture or a .dtool file.');
     } catch (e) { fail(e); }
   }
-  for (const id of ['fileOpen', 'fileImport']) {
-    $(id).onchange = function () {
-      const f = this.files[0];
-      this.value = '';
-      if (f) importFile(f);
-    };
-  }
+  $('fileOpen').onchange = $('fileImport').onchange = function () {
+    const f = this.files[0];
+    this.value = '';
+    if (f) importFile(f, this.id === 'fileImport');
+  };
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
   window.addEventListener('drop', function (e) {
     e.preventDefault();
-    if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]);
+    const f = e.dataTransfer.files[0], r = DT.canvas.getBoundingClientRect();
+    if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }).then(function (pic) {
+      if (pic) DT.toast('Picture added. Use "Real size" to bring it to its real size.', 6000);
+    });
   });
 
   // ---------- export ----------
@@ -482,7 +496,14 @@
         s.remove();
         if (!f || f.id !== m[1]) return resolve();
         const ext = (/\.(\w+)$/.exec(f.name) || [])[1] || '';
-        importFile(new File([b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(resolve);
+        importFile(new File([b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' })).then(function (pic) {
+          if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
+            DT.sel = new Set();
+            DT.fit();
+            DT.toast('Screenshot opened as a picture. Draw on it. For real sizes: Scale → Set scale with two points.', 7000);
+          }
+          resolve();
+        });
       };
       s.onerror = function () {
         s.remove();
@@ -494,7 +515,7 @@
   }
 
   DT.io = {
-    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground,
+    newDoc: newDoc, open: open, save: save, loadDoc: loadDoc, importFile: importFile, exportDialog: exportDialog, cutBackground: cutBackground, removeBackground: removeBackground,
     importBackground: function () { $('fileImport').click(); },
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
