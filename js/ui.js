@@ -46,7 +46,7 @@
     divide: '<path d="M3 3h9v9H3zM8 8h9v9H8z"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".3"/>',
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
     crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
-    realsize: '<path d="M2.5 12.5h15M2.5 12.5l2.5-2.5M2.5 12.5l2.5 2.5M17.5 12.5l-2.5-2.5M17.5 12.5l-2.5 2.5M2.5 3v6M17.5 3v6"/>',
+    realsize: '<rect x="2.5" y="10.5" width="7" height="7"/><path d="M2.5 7V2.5h15v15H13" stroke-dasharray="2 1.8"/><path d="M9.5 10.5L15 5M15 5h-4.5M15 5v4.5"/>',
     alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
     alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
     alignR: '<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9"/>',
@@ -381,7 +381,7 @@
 
   // ---------- pictures ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
-  $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Real size';
+  $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Resize';
   $('btnRealSize').onclick = function () { DT.startRealSize(); };
   $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
   $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
@@ -450,7 +450,7 @@
       DT.commit();
     });
   }
-  // "Real size": resolves with the typed real length in world units, or null
+  // "Resize": resolves with the typed real length in world units, or null
   function askRealSize(dist) {
     $('realNow').textContent = DT.fmt(dist);
     $('realLen').value = '';
@@ -637,7 +637,7 @@
     } else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
-    else if (k === 'Escape') { // cancels "Real size" and ends cropping with the selection kept
+    else if (k === 'Escape') { // cancels "Resize" and ends cropping with the selection kept
       closePops();
       const keep = DT.tool === 'realsize' || DT.tool === 'crop';
       DT.setTool('select');

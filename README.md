@@ -103,7 +103,7 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 - `Crop` (or double-click the picture): drag the handles to cut away edges. The cut-away part shows faintly and stays in the file, so you can pull an edge back out later. Dragging on the picture moves the crop frame over it. Enter, Esc or a click outside ends cropping. `Reset crop` shows the whole picture again.
 - `White see-through`: the white of the picture becomes transparent, so the plan underneath shows. The slider next to it makes the whole picture more or less transparent.
 
-**Real size.** Brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, click `Real size` (in the `Size` group), click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
+**Resize.** Brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, click `Resize` (in the `Size` group), click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
 - For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
 - Copying objects into a drawing with another scale keeps their real size.
 
@@ -123,7 +123,7 @@ A picture has no scale of its own. A picture imported as background only offers 
 
 Which one to use when sizes do not fit:
 - **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the picture came first and you sketched on it.
-- **Real size** (`Size` group): your drawing is right and a picture has the wrong size. Use it when you already drew at real sizes and add a picture later. It only works on pictures and shapes, not on the background.
+- **Resize** (`Size` group): your drawing is right and a picture has the wrong size. Use it when you already drew at real sizes and add a picture later. It only works on pictures and shapes, not on the background.
 
 From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 

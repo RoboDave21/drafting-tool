@@ -2,7 +2,7 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * "Real size", cropping pictures, cutting pictures out of the plan, snapping while doing so,
+ * "Resize" (to a known length), cropping pictures, cutting pictures out of the plan, snapping while doing so,
  * plus the edit commands (copy, paste, delete, order).
  */
 (function () {
@@ -12,7 +12,7 @@
 
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
-  let realA = null; // first point of "Real size"
+  let realA = null; // first point of "Resize"
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension being placed: stage 1 = second point, stage 2 = position of the line
   let brushStyle = null; // style picked up by "Copy style"
@@ -111,7 +111,7 @@
     calibA = null; measA = null; dimJob = null; drag = null; realA = null;
     DT.draft = null; DT.cropId = null;
     DT.overlay = {};
-    // style clicks now set the style of the next shape; "Real size" and cropping work on the selection
+    // style clicks now set the style of the next shape; "Resize" and cropping work on the selection
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'crop') DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
     DT.refresh();
@@ -264,11 +264,11 @@
     DT.ui.askCalibration(dist);
   }
 
-  // "Real size": two clicks on a distance of known real length in the selection, then the
+  // "Resize": two clicks on a distance of known real length in the selection, then the
   // selection is scaled around the first point so that this distance gets the typed length.
   // The drawing scale stays as it is.
   DT.startRealSize = function () {
-    if (!DT.sel.size) return DT.toast('Select what you want to bring to its real size first.');
+    if (!DT.sel.size) return DT.toast('Select what you want to resize first.');
     if (DT.selected().some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
     DT.setTool('realsize');
     DT.toast('Click both ends of a distance whose real length you know, for example a dimension or a scale bar.', 6000);

@@ -414,7 +414,7 @@
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       for (const p of [a, b]) { c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); }
     }
-    if (o.real) { // "Real size": dashed line between the two points
+    if (o.real) { // "Resize": dashed line between the two points
       const a = DT.toScreen(o.real.a), b = DT.toScreen(o.real.b);
       c.strokeStyle = '#dc2626'; c.fillStyle = '#dc2626'; c.lineWidth = 2; c.setLineDash([7, 4]);
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();

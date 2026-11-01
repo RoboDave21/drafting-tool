@@ -341,7 +341,7 @@
     e.preventDefault();
     const f = e.dataTransfer.files[0], r = DT.canvas.getBoundingClientRect();
     if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }).then(function (pic) {
-      if (pic) DT.toast('Picture added. Use "Real size" to bring it to its real size.', 6000);
+      if (pic) DT.toast('Picture added. Use "Resize" to bring it to its real size.', 6000);
     });
   });
 

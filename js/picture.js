@@ -117,7 +117,7 @@
   };
   function pasteImageFile(file) {
     DT.addPictureFile(file).then(function () {
-      DT.toast('Picture pasted. Use "Real size" to bring it to its real size.', 6000);
+      DT.toast('Picture pasted. Use "Resize" to bring it to its real size.', 6000);
     }, function (e) { DT.toast(e.message); });
   }
 

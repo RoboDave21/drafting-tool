@@ -97,7 +97,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Snapping | On by default (toggle remembered in the browser), Alt = place freely. Snaps to own shapes and the page frame. Grid snapping only while the grid is shown. |
 | Groups | One level only: grouping shapes that are already grouped makes one new group. Click selects the group, Ctrl+click one member. Align/distribute treat a group as one unit (as in Illustrator, PowerPoint, Figma); members are arranged individually when everything selected belongs to one group (`DT.alignUnits`). The user asked for this on 2026-10-30 but only if common; picking shapes inside a group and aligning them is common, so it was added. |
 | Combine | "Minus front" cuts all front shapes out of the backmost one (independent of click order). Results are a new shape type `path` (polygons; curves are flattened to 0.005 mm on paper). Result takes the style of the backmost shape; labels are lost. |
-| Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with "Real size" (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
+| Real size ("plan A", user's choice on 2026-10-30) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with the "Resize" button (called "Real size" until 2026-11-01; renamed because it is a resize, and its old icon looked like the measuring tool) (two clicks + real length, scales the selection around the first point; the drawing scale is not touched). Copy/paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
 | Pictures | Pasted at the size they had on the screen (1 image pixel = 1 device pixel). Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click. |
 | Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry first opened the screenshot as the background; in round 10 the user changed this to a picture in a new drawing, without a scale question (lock it to keep it fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
@@ -114,7 +114,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - Dimension (D), measure (M)
 - Cut a piece out of the plan (scissors, no key; disabled without a background)
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style),
-  `realsize` (from the Real size button), `crop` (Crop button or double-click on a picture)
+  `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture)
 
 After drawing a rectangle, ellipse, triangle, diamond, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
@@ -131,7 +131,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Arrange: four order buttons (very front, one forward, one back, very back), Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
-- `Real size` button in the Size group (any selection)
+- `Resize` button in the Size group (any selection): resize to a known length
 - `Picture` group, only shown while a picture is selected: Crop, Reset crop, White see-through,
   transparency slider
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
@@ -165,7 +165,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   double-click ends it. Reset crop. Edges snap.
 - White see-through (near-white transparent, light edges partly, with the white taken out of their
   colour), picture transparency 10–100 %.
-- Real size: works on any selection; two clicks (snapping, Shift 15°, zoom/pan in between, dashed red
+- Resize (to a known length): works on any selection; two clicks (snapping, Shift 15°, zoom/pan in between, dashed red
   preview with the current length), dialog with the real length and unit, scales the selection
   uniformly around the first point; one undo step; Esc cancels and keeps the selection.
 - Cut out of the plan: drag a frame over the background; it becomes a picture at the same place and
@@ -215,7 +215,7 @@ Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End 
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Alt while drawing/dragging = no snapping; Enter finishes text,
 Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
-Enter/Esc end cropping; Esc cancels Real size.
+Enter/Esc end cropping; Esc cancels Resize.
 
 ---
 
@@ -407,7 +407,9 @@ Afterwards, same day: style bar buttons keep their place (Picture greyed out ins
 fixed second row from Size on), and the tool opens in its own Edge app window with Desktop and
 Start menu shortcuts (Setup.cmd must run again on each PC). Setup no longer closes Greenshot when
 its entry is already right. The crash backup now uses Web Locks to know which windows are still
-open (it had offered a drawing that was still open in a background tab).
+open (it had offered a drawing that was still open in a background tab). The "Real size" button
+is now called "Resize" with a new icon (small box growing into a big one); internally it is still
+`realsize` / `btnRealSize`.
 
 ---
 
@@ -596,7 +598,7 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
 `measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `mresize`, `mrot` (several shapes), `real`,
 `crop`, `cropmove`, `bgcut`. Multi-click tools keep their own state:
-`calibA` (calibration), `realA` (Real size), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`calibA` (calibration), `realA` (Resize), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),

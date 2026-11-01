@@ -64,7 +64,7 @@
     <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
     <span id="geoUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
-    <button id="btnRealSize" class="ico" title="Real size: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
+    <button id="btnRealSize" class="ico" title="Resize: click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays."></button>
   </div>
   <div class="grp off" id="gPic"><label>Picture</label>
     <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture. The cut-away parts are kept and can be pulled back later. Also: double-click the picture."></button>
@@ -174,10 +174,10 @@
   </form>
 </dialog>
 
-<!-- "Real size" dialog -->
+<!-- "Resize" dialog -->
 <dialog id="dlgReal">
   <form method="dialog">
-    <h3>Real size</h3>
+    <h3>Resize</h3>
     <p>These two points are now <b id="realNow"></b> apart. How long is this distance in reality?</p>
     <p class="row"><input type="text" id="realLen" class="num wide">
       <select id="realUnit"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></p>
@@ -259,7 +259,7 @@
       <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>
       <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
       <tr><td>Ctrl+V with a screenshot</td><td>Paste it as a picture</td><td>Double-click a picture</td><td>Crop it</td></tr>
-      <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Real size"</td></tr>
+      <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Resize"</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
