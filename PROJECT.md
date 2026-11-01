@@ -22,7 +22,7 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-01).** Nine rounds of work are done (see History).
+**State at the end of the last session (2026-11-01).** Eleven rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
@@ -33,7 +33,8 @@ a `.dtool` open the tool, and adds "Drafting tool" to Greenshot's menu (screensh
 plan). It is installed and tested on the development PC; the work PC (no admin rights) is untested.
 Round 10 made "background" and "picture" two clear things (only the `Background` menu makes a
 background; Ctrl+V, dropped pictures and Greenshot give pictures without a scale question), and
-added `Lock` and four order buttons. Step 2 (template library) is next.
+added `Lock` and four order buttons. Round 11 fixed the "shadow" of a faded PDF background and made
+moving around a large PDF smooth (see History). Step 2 (template library) is next.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
@@ -89,7 +90,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Drawing order (round 10) | Four icon buttons: very front (Home), one step forward (PageUp), one step back (PageDown), very back (End). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
 | Own window (2026-11-01, step 1 of 2) | The helper starts Edge with `--app=<url>`: own window without tabs or address bar, own taskbar button with the favicon (`windows/drafting-tool.ico`). Setup adds "Drafting Tool" shortcuts (desktop, Start menu) to the helper without a file. Always Edge, not the default browser: Firefox has no File System Access API (Save would only download), and app windows need a Chromium browser. Step 2, only if the user wants it later: Electron (real file access, Ctrl+S into the double-clicked file, an installer; costs: build per change, 100-150 MB, Electron updates every ~8 weeks, update channel for a private repo). The user chose to try step 1 first. |
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
-| Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. |
+| Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
+| Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, the background is drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). |
 | Crash backup | One copy per open tab in the browser's IndexedDB, written every 3 s while there are unsaved changes, removed when saved. On start the newest copy of a closed tab is offered (Restore / Discard; Esc asks again next time). Only on this computer and browser (user's choice: one backup, not several). |
 | Measuring tool | Temporary check only, never saved or exported. |
 | Dimensions | Real objects in the drawing; the number is always computed from the current scale. |
@@ -237,8 +239,8 @@ Enter/Esc end cropping; Esc cancels Resize.
   whether he wants to keep that tool. Still open: does the PDF print right, is the white threshold
   right (`LO`/`HI` in picture.js).
 - Round 8 (top/middle/bottom for labels, new Redo icon, `Plan` menu arrow) is untested by him.
-- PDF background on his real, detailed A0 plan: on 2026-10-30 he said it "does open smoothly", but he
-  wants to test more before calling it good. Ask again.
+- Round 11 (fade without shadow, smooth moving on a large PDF): does moving feel smooth on his real
+  A0 plan, also on the work PC? Is the slightly rougher look while moving acceptable?
 - Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
   by him yet. Ask whether the default smoothing (5) feels right.
 - Round 5 (snapping, grid, groups, align, combine, multi resize/rotate) is untested by him. Ask in
@@ -312,8 +314,14 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
   Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
   works without backup (only a console warning). Two tabs on the same drawing make two backups.
-- After a big zoom change a detailed plan looks soft for a moment until it is redrawn.
-- An A0 plan can make the browser tab use around 0.5 GB of memory.
+- After a big zoom change a detailed plan looks soft until the user holds still and it is redrawn
+  (on purpose: drawing pauses while moving).
+- An A0 plan can make the browser tab use up to about 1.5 GB of memory (whole-page picture, kept
+  sharp pictures up to the 1 GB budget, halved copies).
+- While moving, the background is drawn with 'low' smoothing; thin lines can look slightly rougher
+  until the view is still.
+- Pictures (screenshots, cut-outs) are still drawn with 'high' smoothing; a very large cut-out may
+  slow panning in the same way the background did (not measured).
 - Snapping only knows the drawn shapes and the page frame, not the lines inside the PDF.
 - Resizing a rotated box together with others in one direction only keeps it a rectangle (its
   sides are stretched, not sheared), so the result is close but not exact.
@@ -410,6 +418,22 @@ its entry is already right. The crash backup now uses Web Locks to know which wi
 open (it had offered a drawing that was still open in a background tab). The "Real size" button
 is now called "Resize" with a new icon (small box growing into a big one); internally it is still
 `realsize` / `btnRealSize`.
+
+**Round 11, 2026-11-01: PDF background fade and smooth moving.** The user tested an A0 plan with
+very many lines and found two problems. With the fade slider below 100 % lines had a "shadow" next
+to them (the soft whole-page picture showed through beside the sharp one); now the plan is drawn
+opaque and faded with white on top, which gives the same colours without the shadow. Moving was
+jerky while the plan was redrawn sharply after a zoom; agreed fix: pdf.js pauses while moving,
+sharp pictures are kept within about 1 GB and reused, and sharpness comes in fixed steps. Measuring
+showed a second cause: drawing the 40 MP whole-page picture with 'high' smoothing cost about 0.2 s
+per frame on the development PC (Intel UHD 630), whatever the PDF drawing did. Now halved copies
+and cheap smoothing are used while moving. Measured in Edge with a test A0 plan of about 155,000 lines,
+over Remote Desktop (at best 31 ms per frame): panning at the whole-plan zoom took 215 ms per frame
+before and 31 ms after; right after zooming in 8 times the worst frame was 230 ms before and 59 ms
+after (the sharp picture now comes about 0.5 s after the movement stops). Checked: steps, budget
+(9 pictures, 212 MP), going back needs no redraw, fade pixel-exact, picture backgrounds with
+see-through parts, Remove, replacing the PDF, scissors, PNG/PDF export, no console errors. The Windows helper did not
+change; Setup.cmd need not run again.
 
 ---
 
@@ -566,9 +590,11 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
-  `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`.
+  `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
+  `moving`, `lastMove`, `STILL_MS`.
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`,
-  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`.
+  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`, `drawBackground`,
+  `drawBgPic`, `level`, `moved`.
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
@@ -671,20 +697,47 @@ Esc cancels. An empty text block is deleted. Works for boxes (label), text block
 - **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
   in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
 
-### Background sharpness (io.js)
+### Background sharpness (io.js, render.js)
 Drawing a detailed PDF costs about the same for a small part as for a large part, so the code draws
-few, large pictures and keeps them:
+few, large pictures and keeps them (tiles were rejected for this reason):
 - `DT.bgCanvas`: the whole page, at most 300 DPI and 40 megapixels (`BASE_PIXELS`).
-- `DT.bgDetails`: up to 2 sharper pictures (`DETAIL_KEEP`) of at most 48 megapixels each
-  (`DETAIL_PIXELS`). Each covers the visible area plus a margin of up to one screen on every side and
-  is up to 1.25 times finer than the screen needs (`DETAIL_PLANS`).
+- `DT.bgDetails`: sharper pictures `{bg, x, y, w, h, ppm, margin, canvas, used}` of at most
+  `DETAIL_PIXELS` (48 MP) each, kept while all of them fit in `DETAIL_BUDGET` pixels (250 MP = 1 GB
+  at 4 bytes per pixel, scaled by `navigator.deviceMemory / 8`; Edge reports up to 32 GB, so it is
+  capped at 8; `DETAIL_PIXELS` is at most half the budget). When a new one is over the budget, the
+  one with the oldest `used` goes; `render.js` sets `used` whenever it draws a picture. Halved copies
+  (`levels`, below) count towards the budget.
+- **Steps:** step k has `base ppm × STEP^k` pixels per paper mm (`STEP` = √2, base = the whole-page
+  picture). The step for a view is the smallest one that is at least `SOFT` (0.85) times as fine as
+  the screen; step ≤ 0 means the whole-page picture is enough. `slack()` accepts any picture at least
+  `SOFT` times as fine as the screen, so sharper kept pictures serve when zooming out. Each covers the
+  visible area plus a margin (`DETAIL_MARGINS`, 1 view down to 0.1, the largest that fits). Only on
+  huge screens does a picture leave the steps (pixel limit), never below `SOFT`.
 - `ensureDetail()` runs 120 ms after the view changed (`render()` reports this through
   `DT.onViewChange`). It does nothing if a kept picture covers the view with enough spare margin. If
   the view gets close to the edge of the picture, the next one is drawn in the background while the
   old one stays on screen. A running drawing is only cancelled if it no longer covers the view.
+- **Pause while moving:** pdf.js draws in pieces of about 15 ms, one per animation frame, on the
+  main thread. `holdWhileMoving(task)` sets the render task's `onContinue`, which holds each next
+  piece until `DT.lastMove` is `DT.STILL_MS` (250 ms) old. `DT.lastMove` is set in `render.js` when
+  the view changes and on any pointer move with a button pressed over the canvas. Used for detail
+  pictures and the first whole-page picture (`renderPdf(..., hold)`), not for exports and cut-outs.
+  A cancelled task rejects at once even while held.
+- **Drawing on screen** (`drawBackground` in render.js): only pictures that touch the visible part;
+  the sharpest one that covers the whole visible part hides everything less sharp (also the
+  whole-page picture). Each is drawn from `level(pic, k)`, a chain of copies halved with 'low'
+  smoothing (an exact 2 × 2 average, ~20 ms for 40 MP, made when first needed, kept on the picture
+  object). Measured on the development PC: 'high' or 'medium' smoothing costs time in proportion to
+  the size of the source whenever it shrinks it (40 MP: ~0.2 s per frame, also as `ImageBitmap`),
+  'low' does not. So while moving (`DT.moving()`): 'low' from the copy that is shrunk or enlarged by
+  at most √2; when still: 'high' from the smallest copy that is not enlarged, if it has at most
+  `HIGH_PIXELS` (12 MP), else 'low'. A timer redraws once `STILL_MS` after the last move.
+- **Fade:** drawn opaque, then white at `1 − DT.bgOpacity()` over the page. Over the white page this
+  equals `globalAlpha` (pixel colour C with alpha a: W(1 − a·o) + C·a·o either way, so transparent
+  parts of picture backgrounds are unchanged). The PNG/PDF export still uses `globalAlpha` on its
+  single picture: the same result, and a transparent PNG export stays see-through.
 - The opened PDF page is cached in `getPdfPage()`, so pdf.js parses the file only once.
-- `render.js` paints `DT.bgCanvas`, then the detail pictures, sharpest last.
-- If memory becomes a problem, lower the constants. If redrawing is still too slow on real plans,
+- If memory becomes a problem, lower `DETAIL_BUDGET`. If redrawing is still too slow on real plans,
   the next step would be pdf.js in a real background worker.
 - pdf.js runs on the main thread ("fake worker") because `lib/pdf.worker.min.js` is loaded as a
   normal script. This is deliberate: real workers cannot be started from `file://`.
@@ -785,7 +838,14 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
 - The page viewport can be larger than the screenshot frame (for example 1024 px wide page, 800 px
   frame). Convert coordinates: frame = page x (frame width / `innerWidth`).
 - When the browser pane is hidden, `requestAnimationFrame` stops: pdf.js rendering and redraws then
-  never finish. Bring the pane to the front before testing the background.
+  never finish. Bring the pane to the front before testing the background. If the pane is not shown at all,
+  start a separate Edge with `--user-data-dir=<scratch>`, `--remote-debugging-port=9333`,
+  `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding` and
+  `--disable-background-timer-throttling`, and drive it through the DevTools protocol (Node 22+ has
+  `WebSocket`; `Runtime.evaluate` with `awaitPromise`). Without those flags a covered window counts
+  as hidden. A page with unsaved changes blocks navigation with a leave question; restart instead.
+- Pan speed: change `DT.view.ox`/`oy` in each animation frame, call `DT.requestRender()`, and record
+  the time between frames.
 - Synthetic `PointerEvent`s work for drawing tests after stubbing
   `DT.canvas.setPointerCapture = () => {}`. Remember that unfilled boxes can only be grabbed on
   their outline. Pass `altKey: true` to test without snapping.

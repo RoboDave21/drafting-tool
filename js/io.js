@@ -65,7 +65,17 @@
     }
     return pdfCache.promise.then(function (x) { return x.page; });
   }
-  async function renderPdf(bg, maxDpi, maxPixels) {
+  // pdf.js draws on the main thread in pieces of about 15 ms, one per screen frame, which makes
+  // moving the view jerky. While the user moves or zooms (DT.moving, render.js), the next piece
+  // waits until the view has been still for DT.STILL_MS. The old picture stays on screen meanwhile.
+  function holdWhileMoving(task) {
+    task.onContinue = function (cont) {
+      const wait = DT.lastMove + DT.STILL_MS - performance.now();
+      if (wait <= 0) cont(); else setTimeout(function () { task.onContinue(cont); }, wait);
+    };
+    return task;
+  }
+  async function renderPdf(bg, maxDpi, maxPixels, hold) {
     const page = await getPdfPage(bg), vp1 = page.getViewport({ scale: 1 });
     const scale = Math.min(maxDpi / 72, Math.sqrt(maxPixels / (vp1.width * vp1.height)));
     const vp = page.getViewport({ scale: scale });
@@ -73,21 +83,31 @@
     c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
     const cx = c.getContext('2d');
     cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-    await page.render({ canvasContext: cx, viewport: vp }).promise;
+    const task = page.render({ canvasContext: cx, viewport: vp });
+    if (hold) holdWhileMoving(task);
+    await task.promise;
     return c;
   }
 
   // Sharp background when zoomed in. Drawing a detailed plan takes about as long for a small
   // part as for a large part, so we draw few, large pictures and keep them:
   //  - DT.bgCanvas: the whole page at limited resolution, always there.
-  //  - DT.bgDetails: up to DETAIL_KEEP sharper pictures of regions the user has looked at.
-  //    Each one covers the visible area plus a wide margin and is finer than needed, so
-  //    moving around and zooming in a bit further does not need any new drawing.
+  //  - DT.bgDetails: sharper pictures of regions the user has looked at, kept as long as they
+  //    fit in DETAIL_BUDGET; then the one not shown for the longest time is dropped. Each one
+  //    covers the visible area plus a wide margin, so moving around needs no new drawing, and
+  //    going back to a place and zoom seen before shows the kept picture at once.
+  //  - Sharpness comes in fixed steps, like the zoom levels of map tiles: step k is STEP^k times
+  //    finer than the whole-page picture. A picture serves while it is at least SOFT times as fine
+  //    as the screen, so small zoom changes and zooming out reuse it; a new one is only drawn
+  //    when zooming in reaches the next step.
   //  - Before the view reaches the edge of such a picture, the next one is drawn in the
   //    background, so in normal use the plan never turns blurry while moving.
-  const BASE_PIXELS = 40e6, DETAIL_PIXELS = 48e6, DETAIL_KEEP = 2;
-  // [finer than the screen by this factor, margin around the view in view sizes], best first
-  const DETAIL_PLANS = [[1.25, 1], [1.25, 0.6], [1.1, 0.5], [1, 0.3], [1, 0.1]];
+  const BASE_PIXELS = 40e6;
+  // pixels (4 bytes each): about 1 GB, less on PCs with little memory (deviceMemory is in GB)
+  const DETAIL_BUDGET = (Math.min(8, navigator.deviceMemory || 8) / 8) * 250e6;
+  const DETAIL_PIXELS = Math.min(48e6, DETAIL_BUDGET / 2); // one picture
+  const STEP = Math.SQRT2, SOFT = 0.85;
+  const DETAIL_MARGINS = [1, 0.6, 0.5, 0.3, 0.1]; // around the view, in view sizes, best first
   let detailTimer = 0, detailJob = null;
   DT.bgDetails = [];
   DT.onViewChange = function () {
@@ -101,7 +121,7 @@
   // How well does picture or running job d serve the need n? Returns -1 if it does not cover the
   // view sharply enough, otherwise the smallest spare margin, measured in view sizes.
   function slack(d, n) {
-    if (d.bg !== n.bg || d.ppm < n.ppm * 0.8) return -1;
+    if (d.bg !== n.bg || d.ppm < n.ppm * SOFT * 0.999) return -1;
     const vw = n.x1 - n.x0, vh = n.y1 - n.y0, bg = n.bg, e = 0.01;
     const sides = [
       d.x <= e ? Infinity : (n.x0 - d.x) / vw, d.x + d.w >= bg.w - e ? Infinity : (d.x + d.w - n.x1) / vw,
@@ -114,30 +134,29 @@
     const bg = DT.doc.background;
     if (!bg || bg.kind !== 'pdf' || !DT.bgCanvas) return;
     const ppm = DT.view.zoom * (window.devicePixelRatio || 1); // pixels per paper mm on screen
-    if (ppm <= (DT.bgCanvas.width / bg.w) * 1.1) return; // the whole-page picture is sharp enough
+    const base = DT.bgCanvas.width / bg.w, step = Math.ceil(Math.log((ppm * SOFT) / base) / Math.log(STEP) - 1e-9);
+    if (step <= 0) return; // the whole-page picture is sharp enough
     const st = $('stage'), a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: st.clientWidth, y: st.clientHeight });
     const n = { bg: bg, ppm: ppm, x0: Math.max(0, a.x), y0: Math.max(0, a.y), x1: Math.min(bg.w, b.x), y1: Math.min(bg.h, b.y) };
     if (n.x1 <= n.x0 || n.y1 <= n.y0) return;
 
     let best = null, bestSlack = -1;
     for (const d of DT.bgDetails) { const k = slack(d, n); if (k > bestSlack) { best = d; bestSlack = k; } }
-    if (best) {
-      best.used = Date.now();
-      if (bestSlack >= best.margin * 0.35) return; // sharp, and far enough from the edge of the picture
-    }
+    if (best && bestSlack >= best.margin * 0.35) return; // sharp, and far enough from the edge of the picture
     if (detailJob && slack(detailJob, n) >= 0) return; // the right picture is already being drawn
     if (detailJob) { detailJob.cancelled = true; if (detailJob.task) detailJob.task.cancel(); }
 
-    // Region to draw: the visible area plus as much margin as the pixel budget allows.
-    const vw = n.x1 - n.x0, vh = n.y1 - n.y0;
+    // Region to draw: the visible area plus as much margin as the pixel limit allows.
+    const vw = n.x1 - n.x0, vh = n.y1 - n.y0, sppm = base * Math.pow(STEP, step);
     let job = null;
-    for (const p of DETAIL_PLANS) {
-      const m = p[1], x = Math.max(0, n.x0 - vw * m), y = Math.max(0, n.y0 - vh * m);
+    for (const m of DETAIL_MARGINS) {
+      const x = Math.max(0, n.x0 - vw * m), y = Math.max(0, n.y0 - vh * m);
       const w = Math.min(bg.w, n.x1 + vw * m) - x, h = Math.min(bg.h, n.y1 + vh * m) - y;
-      job = { bg: bg, x: x, y: y, w: w, h: h, ppm: ppm * p[0], margin: m };
-      if (w * h * job.ppm * job.ppm <= DETAIL_PIXELS) break;
+      job = { bg: bg, x: x, y: y, w: w, h: h, ppm: sppm, margin: m };
+      if (w * h * sppm * sppm <= DETAIL_PIXELS) break;
     }
-    if (job.w * job.h * job.ppm * job.ppm > DETAIL_PIXELS) job.ppm = Math.sqrt(DETAIL_PIXELS / (job.w * job.h));
+    // only on huge screens: off the steps, but never less sharp than the screen needs
+    if (job.w * job.h * job.ppm * job.ppm > DETAIL_PIXELS) job.ppm = Math.max(Math.sqrt(DETAIL_PIXELS / (job.w * job.h)), ppm * SOFT);
     detailJob = job;
     runDetail(job);
   }
@@ -151,7 +170,7 @@
       const cx = c.getContext('2d');
       cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
       const vp = page.getViewport({ scale: job.ppm * DT.PT_MM, offsetX: -job.x * job.ppm, offsetY: -job.y * job.ppm });
-      job.task = page.render({ canvasContext: cx, viewport: vp });
+      job.task = holdWhileMoving(page.render({ canvasContext: cx, viewport: vp }));
       await job.task.promise;
     } catch (e) { // cancelled because the view moved far away, or the PDF was replaced
       if (detailJob === job) detailJob = null;
@@ -159,11 +178,16 @@
     }
     if (job.cancelled) return;
     if (detailJob === job) detailJob = null;
-    job.task = null; job.canvas = c; job.used = Date.now();
+    job.task = null; job.canvas = c; job.used = performance.now(); // render.js updates used when shown
     DT.bgDetails.push(job);
-    while (DT.bgDetails.length > DETAIL_KEEP) { // forget the picture that was not needed for the longest time
-      let old = DT.bgDetails[0];
-      for (const d of DT.bgDetails) if (d.used < old.used) old = d;
+    // over the budget: forget the picture that was not shown for the longest time
+    const pixels = function (d) { let s = 0; for (const l of d.levels || [d.canvas]) s += l.width * l.height; return s; };
+    let total = 0;
+    for (const d of DT.bgDetails) total += pixels(d);
+    while (total > DETAIL_BUDGET && DT.bgDetails.length > 1) {
+      let old = null;
+      for (const d of DT.bgDetails) if (d !== job && (!old || d.used < old.used)) old = d;
+      total -= pixels(old);
       DT.bgDetails.splice(DT.bgDetails.indexOf(old), 1);
     }
     DT.bgDetails.sort(function (p, q) { return p.ppm - q.ppm; }); // sharpest is painted last
@@ -183,7 +207,7 @@
   async function loadBackground() {
     DT.bgCanvas = null; resetDetails();
     const bg = DT.doc.background;
-    if (bg) DT.bgCanvas = bg.kind === 'pdf' ? await renderPdf(bg, 300, BASE_PIXELS) : await loadImage(bg.data);
+    if (bg) DT.bgCanvas = bg.kind === 'pdf' ? await renderPdf(bg, 300, BASE_PIXELS, true) : await loadImage(bg.data);
     DT.onViewChange();
     DT.refresh();
   }

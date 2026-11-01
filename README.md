@@ -140,6 +140,8 @@ The `Background` menu also has a slider that fades the background, so your own d
 **Measure.** Press M (or the ruler on the left), then drag from one point to another, or click the two points. The distance appears on the line; horizontal and vertical distance and the angle are shown at the bottom right. Hold Shift for 15° steps. The measurement is only a check and is not saved or exported. Press Esc to go back to selecting.
 
 **Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view. `Fit` shows everything.
+- A detailed PDF plan is drawn again sharply after you zoom in. While you move or zoom, that drawing pauses, so moving stays smooth; it goes on as soon as you hold still for a moment. The plan may look slightly rougher while you move and turns smooth when you stop.
+- Sharp pictures of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
 
 **Save.** `Save` writes a `.dtool` file that contains the drawing and the background plan. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
@@ -155,8 +157,8 @@ The `?` button at the top right lists all keyboard shortcuts.
 ## Known limits
 
 - In PDF exports the background plan is a picture (at the resolution you chose), not vector lines. Text uses Helvetica, which looks like Arial; a text line with special characters such as ⌀, ≈ or Greek letters becomes a sharp picture instead of text.
-- After zooming far in or out, a detailed PDF plan can look soft for a moment until it is redrawn. Moving around at the same zoom stays sharp.
-- Sharp plans need memory: with an A0 plan the browser tab can use around 0.5 GB.
+- After zooming far in, or moving to a new place, a detailed PDF plan can look soft until you hold still for a moment and it is redrawn.
+- Sharp plans need memory: with an A0 plan the browser tab can use up to about 1.5 GB (less on PCs with little memory).
 - Snapping works on your own shapes and the corners and edges of the background page, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (pictures). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. Use a white AutoCAD background for screenshots, so "White see-through" works.

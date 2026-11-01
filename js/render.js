@@ -456,6 +456,81 @@
     }
   }
 
+  // ---------- background ----------
+  // Time of the last view change or drag on the canvas. While the user moves (and STILL_MS after),
+  // the background is drawn with cheaper smoothing and pdf.js waits with new sharp pictures (io.js).
+  DT.STILL_MS = 250;
+  DT.lastMove = 0;
+  DT.moving = function () { return performance.now() - DT.lastMove < DT.STILL_MS; };
+  let stillTimer = 0;
+  function moved() {
+    DT.lastMove = performance.now();
+    clearTimeout(stillTimer);
+    stillTimer = setTimeout(DT.requestRender, DT.STILL_MS + 20); // once more in full quality
+  }
+  canvas.addEventListener('pointermove', function (e) { if (e.buttons) moved(); });
+
+  // A background picture halved again and again (each half averages 2 x 2 pixels and takes a few
+  // ms), so the screen never shrinks a huge picture: with 'high' smoothing the browser's cost grows
+  // with the size of the source (about 0.2 s per frame for a 40 megapixel plan), and 'low'
+  // smoothing that shrinks by more than about 1.4 loses thin lines. 'high' only for small sources.
+  const HIGH_PIXELS = 12e6;
+  function level(pic, k) {
+    const lv = pic.levels || (pic.levels = [pic.canvas]);
+    while (lv.length <= k) {
+      const s = lv[lv.length - 1], c = document.createElement('canvas');
+      c.width = Math.max(1, Math.ceil(s.width / 2)); c.height = Math.max(1, Math.ceil(s.height / 2));
+      const cx = c.getContext('2d');
+      cx.imageSmoothingQuality = 'low';
+      cx.drawImage(s, 0, 0, c.width, c.height);
+      lv.push(c);
+    }
+    return lv[k];
+  }
+  // s = screen pixels per pixel of the picture
+  function drawBgPic(p, s, still) {
+    let k = Math.max(0, Math.round(-Math.log2(s))), q = 'low'; // shrunk or enlarged by at most 1.4
+    if (still) { // smallest copy that is not enlarged, if it is small enough for 'high'
+      const kh = Math.max(0, Math.floor(-Math.log2(s) + 1e-9));
+      if (p.canvas.width * p.canvas.height / Math.pow(4, kh) <= HIGH_PIXELS) { k = kh; q = 'high'; }
+    }
+    ctx.imageSmoothingQuality = q;
+    ctx.drawImage(level(p, k), p.x, p.y, p.w, p.h);
+  }
+  let basePic = null;
+  function drawBackground(bg, ppm, W, H) {
+    const v = DT.view, e = 1e-6;
+    if (!basePic || basePic.canvas !== DT.bgCanvas || basePic.bg !== bg) {
+      basePic = { bg: bg, canvas: DT.bgCanvas, x: 0, y: 0, w: bg.w, h: bg.h, ppm: DT.bgCanvas.width / bg.w };
+    }
+    // visible part of the page
+    const x0 = Math.max(0, -v.ox / v.zoom), y0 = Math.max(0, -v.oy / v.zoom);
+    const x1 = Math.min(bg.w, (W - v.ox) / v.zoom), y1 = Math.min(bg.h, (H - v.oy) / v.zoom);
+    if (x1 <= x0 || y1 <= y0) return;
+    // the whole page, then the sharper pictures of regions the user zoomed into (io.js), sharpest last
+    const pics = [basePic];
+    if (ppm > basePic.ppm) {
+      for (const d of DT.bgDetails || []) if (d.bg === bg && d.x < x1 && d.x + d.w > x0 && d.y < y1 && d.y + d.h > y0) pics.push(d);
+    }
+    // a picture that covers all of the visible part hides everything less sharp
+    let from = 0;
+    for (let i = pics.length - 1; i > 0; i--) {
+      const d = pics[i];
+      if (d.x <= x0 + e && d.y <= y0 + e && d.x + d.w >= x1 - e && d.y + d.h >= y1 - e) { from = i; break; }
+    }
+    const still = !DT.moving(), now = performance.now();
+    for (let i = from; i < pics.length; i++) { pics[i].used = now; drawBgPic(pics[i], ppm / pics[i].ppm, still); }
+    // Fade the plan as one piece: white over it. On the white page this equals drawing it
+    // see-through, without the softer whole-page picture showing beside the sharp lines.
+    const o = DT.bgOpacity();
+    if (o < 1) {
+      ctx.globalAlpha = 1 - o;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, bg.w, bg.h);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   let viewKey = '';
   function render() {
     const dpr = window.devicePixelRatio || 1, v = DT.view;
@@ -466,7 +541,7 @@
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const key = [v.zoom, v.ox, v.oy, W, H].join();
-    if (key !== viewKey) { viewKey = key; if (DT.onViewChange) DT.onViewChange(); }
+    if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
     const bg = DT.doc.background;
     ctx.fillStyle = bg ? '#d1d5db' : '#ffffff';
     ctx.fillRect(0, 0, W, H);
@@ -475,17 +550,9 @@
     if (bg) {
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, bg.w, bg.h);
-      if (DT.bgCanvas) {
-        ctx.globalAlpha = DT.bgOpacity();
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(DT.bgCanvas, 0, 0, bg.w, bg.h);
-        // sharper pictures of regions the user zoomed into, see io.js
-        if (dpr * v.zoom > DT.bgCanvas.width / bg.w) {
-          for (const d of DT.bgDetails || []) if (d.bg === bg) ctx.drawImage(d.canvas, d.x, d.y, d.w, d.h);
-        }
-        ctx.globalAlpha = 1;
-      }
+      if (DT.bgCanvas) drawBackground(bg, dpr * v.zoom, W, H);
     }
+    if (!bg || !DT.bgCanvas) basePic = null; // let the old picture and its copies go
     if (DT.gridShown()) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawGrid(ctx, W, H);
