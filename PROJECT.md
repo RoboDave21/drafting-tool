@@ -22,7 +22,7 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-01).** Eleven rounds of work are done (see History).
+**State at the end of the last session (2026-11-01).** Thirteen rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
@@ -34,11 +34,14 @@ plan). It is installed and tested on the development PC; the work PC (no admin r
 Round 10 made "background" and "picture" two clear things (only the `Background` menu makes a
 background; Ctrl+V, dropped pictures and Greenshot give pictures without a scale question), and
 added `Lock` and four order buttons. Round 11 fixed the "shadow" of a faded PDF background and made
-moving around a large PDF smooth (see History). Step 2 (template library) is next.
+moving around a large PDF smooth (see History). Round 13 (same day) did six smaller wishes: colours
+(grey, black and white, invert) for pictures and the background, AutoCAD-like dimension text, mirror,
+text size in mm, italic and underline, and the order buttons from back to front. Step 2 (template
+library) is next; another chat waits to build it.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how round 13 works for him (section 5), whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -87,7 +90,12 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Text formatting | Bold and alignment (left, centre, right) live in the small menu behind `A`, next to the text colour (user's choice: keep the style bar compact). Text blocks default to left, labels in shapes to centre; dimensions take bold but are always centred. Labels in shapes also have top / middle / bottom (user's request 2026-11-01: text in any corner of a box), like the vertical anchor in PowerPoint; text blocks fit their text, so the vertical buttons are disabled for them. |
 | Background and pictures (round 10, user's choice 2026-11-01) | The background is what `Background` → Import makes (PDF or picture), one per drawing, fixed, not selectable. Everything else is a picture object: Ctrl+V, a picture dropped on the tool, Greenshot's entry (new drawing, picture fills the view). A dropped PDF still becomes the background (nowhere else for it). A PDF asks for its scale; a picture background only offers "Set scale with two points" or "Later"; pictures ask nothing. The scale belongs to the whole drawing, so calibrating works on any picture. Discussed and rejected: "make this picture the background" (Lock does the job). Several PDF backgrounds: left open by the user. "Insert picture" button: not wanted (Ctrl+V is enough). |
 | Lock (round 10) | Like PowerPoint: a click still selects a locked object (style, transparency, unlock); it cannot be moved, resized, turned, cropped, combined or brought to real size; no handles, a padlock mark. Dragging on it draws a selection frame, and frames skip locked objects (sketching on a locked screenshot). Moving, nudging and aligning a mixed selection leave locked shapes in place (align uses them as the reference). Copies are not locked. Delete and style changes still work. |
-| Drawing order (round 10) | Four icon buttons: very front (Home), one step forward (PageUp), one step back (PageDown), very back (End). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
+| Drawing order (round 10, order changed in round 13) | Four icon buttons, left to right (user's wish): very back (End), one step back (PageDown), one step forward (PageUp), very front (Home). PageUp/PageDown used to go all the way. One step moves past the next shape or a whole group. |
+| Text size (round 13, user's choice) | In mm on paper as in CAD (ISO 3098): `textH` is the height of a capital letter, not the font size. Arial's and Helvetica's capitals are 0.716 of the font size (`DT.CAP`), so font size = `textH / CAP`. Presets 1.8 to 20 mm, default 3.5. Old `fontSize` (pt) converts exactly (`pt x PT_MM x CAP`), so old drawings look identical (10 pt = 2.53 mm, 12 pt = 3.03 mm); the odd values are kept, not rounded to ISO steps. |
+| Text formatting (round 13) | Italic and underline buttons next to Bold in the `A` menu, combinable, also for dimensions. Underline is drawn as a thin bar (0.1 below the baseline, 0.07 thick, like Arial's), so it is the same on screen, PNG and PDF. PDF: Helvetica, Helvetica-Bold, -Oblique, -BoldOblique. |
+| Dimension text (round 13) | Like AutoCAD: the editor shows `<>` (the live length) and the cursor after it. Several lines: the line with `<>` (or the last one, if none) sits on the dimension line, lines before it above, lines after it below the dimension line (AutoCAD's text below the line). Text without `<>` is fixed. Only `<>` or empty = just the length (stored as ""). Old texts keep their meaning; only old multi-line texts with `<>` not on the last line now put the following lines below the line (no such drawings known). |
+| Mirror (round 13) | Two buttons in Arrange and Shift+H / Shift+V (as in Figma; Shift was free, H and V alone are tools). Around the middle of the whole selection. AutoCAD's MIRRTEXT 0: text keeps reading direction; text blocks keep their alignment; a label in a box swaps left/right or top/bottom so it stays in the mirrored corner. Boxes and text get angle -a; triangles get `flipY` for top-bottom; pictures get `flip` (left-right in their own x; top-bottom = flip + 180°, as AutoCAD shows a mirrored block); dimensions change the sign of `offset`. Locked objects: a message, nothing changes. |
+| Colours (round 13, user: black and white essential) | Pictures and the background: Original, Grey (luminance 0.299/0.587/0.114), Black and white (hard threshold `bwLevel`, default 0.5, slider "less black / more black"), Invert (HSL lightness inverted: every channel + 255 - max - min, so hues stay; meant for AutoCAD screenshots with a black background, followed by White see-through). Never changes the stored image. Pictures: a menu button in the Picture group; slider live. Background: a section in the `Background` menu; it is drawn again (PDF rendered again) on each change, the slider acts on release, not part of undo (like fade). Pieces cut out of the background take its colour setting. Rejected: canvas `filter` at draw time (cost per frame on huge plans, and no exact threshold or hue-keeping invert). |
 | Own window (2026-11-01, step 1 of 2) | The helper starts Edge with `--app=<url>`: own window without tabs or address bar, own taskbar button with the favicon (`windows/drafting-tool.ico`). Setup adds "Drafting Tool" shortcuts (desktop, Start menu) to the helper without a file. Always Edge, not the default browser: Firefox has no File System Access API (Save would only download), and app windows need a Chromium browser. Step 2, only if the user wants it later: Electron (real file access, Ctrl+S into the double-clicked file, an installer; costs: build per change, 100-150 MB, Electron updates every ~8 weeks, update channel for a private repo). The user chose to try step 1 first. |
 | Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text; a forced break (`.brk`); row 2: Size, Picture, Arrange, Copy style. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further. |
 | Plan fade | Slider in the `Background` menu in the top bar (10 to 100 %). Saved in the drawing (`background.opacity`), used in PNG and PDF exports too (user's choice). Not part of undo, like the grid. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
@@ -127,15 +135,16 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
-- Text menu behind `A`: bold, align left/centre/right, top/middle/bottom (labels in shapes), text colour;
-  text size (typed pt value + preset list)
+- Text menu behind `A`: bold, italic, underline, align left/centre/right, top/middle/bottom (labels in
+  shapes), text colour; text height in mm (typed value + ISO preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
-- Arrange: four order buttons (very front, one forward, one back, very back), Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
+- Arrange: four order buttons (very back, one back, one forward, very front), mirror left-right and
+  top-bottom, Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
 - Size fields for several shapes or a group show and change their common size
 - `Resize` button in the Size group (any selection): resize to a known length
-- `Picture` group, only shown while a picture is selected: Crop, Reset crop, White see-through,
-  transparency slider
+- `Picture` group, active while a picture is selected: Crop, Reset crop, White see-through, Colours
+  menu (Original, Grey, Black and white + slider, Invert), transparency slider
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
@@ -150,7 +159,8 @@ A single click with a shape tool places a shape of a default size. Shift: square
   on the button or the panel; with a freehand line selected it changes that line;
   closed when ending at the start (then fillable); resize and rotate handles
 - Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
-  length; fill = background behind the text; drag end points or the middle dot
+  length, several lines, lines after the `<>` line below the dimension line; fill = background behind
+  the text (above and below separately); drag end points or the middle dot
 - Combined shapes (results of Combine): any outline with holes; line, fill, width, dash; resize and
   rotate handles on the bounding box like freehand lines; no label
 - Several selected shapes or a group: one frame with 8 resize handles and a rotate handle (Shift =
@@ -191,7 +201,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - The scale dialog opens automatically after importing a background
 - Sharp background at any zoom without waiting while panning (see section 9)
 - `Background` menu in the top bar: import a PDF or picture as background, fade it (10–100 %, saved
-  and exported), remove it
+  and exported), its colours (Original, Grey, Black and white, Invert; saved and exported), remove it
 - Pictures dropped on the tool become picture objects at the drop point; only a PDF dropped becomes the
   background. A picture background asks only "Set scale with two points" or "Later".
 - Lock: locked objects keep their place (see Decisions)
@@ -215,7 +225,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
 **Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, P, T, D, M tools; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
-Ctrl+click one shape in a group; Alt while drawing/dragging = no snapping; Enter finishes text,
+Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
 Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
 Enter/Esc end cropping; Esc cancels Resize.
 
@@ -224,6 +234,11 @@ Enter/Esc end cropping; Esc cancels Resize.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 13 (colours, dimension text, mirror, text in mm, italic/underline, order buttons): untested by
+  him. Ask in particular whether the black-and-white default (0.5) and Invert work on his real
+  AutoCAD screenshots and scans, whether 3.5 mm is a good default text height, and whether lines
+  below the dimension line are what he expected. Remind him to update the tool folder on the work PC
+  (new drawings show wrong text sizes in older copies).
 - Own window (Edge app window, shortcuts): he wants to see how it works; then decide whether
   Electron (step 2, see Decisions) is worth it.
 - Round 10 (Background menu, pictures without scale question, Lock, four order buttons): he said
@@ -298,8 +313,8 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - A saved set of own colours per drawing, if one own colour is too few.
 - Polygon tool.
 - Insert a picture from a file (today a dropped or imported image becomes the background).
-- "Background see-through" that picks the background colour of the screenshot (for dark AutoCAD
-  backgrounds), or a threshold slider for White see-through.
+- A threshold slider for White see-through (dark AutoCAD backgrounds are covered by Invert since
+  round 13).
 - More than one background page.
 - Dimension styles (ticks instead of arrows), chain dimensions.
 - Nested groups; aligning a single shape to the page; snapping while rotating.
@@ -307,6 +322,12 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
+- Drawings saved since round 13 (`textH`) show their text at the default size in older copies of the
+  tool (they only know `fontSize`). Not written for backwards compatibility on purpose.
+- Black and white is a hard threshold: anti-aliased lines whose grey is near the level can look
+  broken, and a piece cut out at 600 DPI can look slightly different from the plan at screen
+  resolution. Moving the slider to "more black" helps.
+- Changing the background colours draws a PDF again (a few seconds for a detailed A0); not undoable.
 - Crash backup in a browser without Web Locks (very old ones): a tab counts as closed after 10 s
   without a sign of life, and background tabs report only about once a minute, so a drawing still
   open elsewhere can be offered for restore. Edge and Chrome have Web Locks (fixed 2026-11-01).
@@ -445,6 +466,19 @@ them in the folder of the last drawing, with the name filled in (`startIn` = the
 as); exports use their own id `exports`. A `.dtool` dropped from Explorer keeps its file handle
 (`getAsFileSystemHandle`), so `Save` writes straight back to it.
 
+**Round 13, 2026-11-01: six smaller wishes.** Agreed with the user as a numbered list ("all OK"):
+1. Colours for pictures (menu in the Picture group) and for the background (section in the
+   `Background` menu): Original, Grey, Black and white with a slider, Invert (hue-keeping, for black
+   AutoCAD backgrounds); in screen, PNG, PDF and in cut-out pieces. 2. Dimension text like AutoCAD
+   (editor shows `<>`, lines after it below the dimension line). 3. Mirror left-right / top-bottom,
+   buttons and Shift+H / Shift+V, text stays readable. 4. Text height in mm (capital height), old
+   drawings converted exactly. 5. Italic and underline. 6. Order buttons from back to front. Tested in
+   the browser pane: each item on screen, PNG against the vector PDF rendered back (0.2-0.5 % of
+   pixels differ, all anti-aliasing and Helvetica versus Arial), undo, save and reopen, old drawings
+   with `fontSize`, paste of old-format shapes, crop of mirrored pictures, PDF and picture backgrounds
+   with colours, zoomed-in sharp pictures, scissors. Not tested: on `file://` and in the Edge app
+   window (nothing new loads files, so no difference expected), real AutoCAD screenshots and scans.
+
 ---
 
 ## 7. Files
@@ -484,14 +518,15 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
 
 ```
 {
-  app: "drafting-tool", version: 1,
+  app: "drafting-tool", version: 2,   // 2 since round 13 (textH); DT.migrate sets it
   mmPerUnit: 100,          // real mm per paper mm; 100 means scale 1:100
   unit: "m",               // display unit: "mm" | "cm" | "m"
   background: null | {
     kind: "pdf" | "image", name, page,   // page only for pdf
     data,                  // pdf: base64 of the whole file; image: data URL
     w, h,                  // size in paper mm; top left corner is at world 0,0
-    opacity                // optional, 0.1..1 = faded plan (DT.bgOpacity()); not part of undo
+    opacity,               // optional, 0.1..1 = faded plan (DT.bgOpacity()); not part of undo
+    colors, bwLevel        // optional, like pictures: '' | 'grey' | 'bw' | 'invert'; not part of undo
   },
   shapes: [ ... ],         // drawing order, last is on top
   grid: { show, size },    // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
@@ -506,8 +541,8 @@ removed while editing, because undo can bring a deleted picture back. Image ids 
 (`i` + time + random) so they never clash when pasting between drawings.
 
 **Coordinates.** One world unit is one millimetre on paper. A PDF page keeps its paper size, so an A3
-plan is 420 x 297 units. Real size = world size x `mmPerUnit`. Line widths are in paper mm, text size
-in points on paper, so the export looks like the screen. Screen pixels = world x `DT.view.zoom` +
+plan is 420 x 297 units. Real size = world size x `mmPerUnit`. Line widths are in paper mm, text height
+(`textH`, capital letter height) in paper mm, so the export looks like the screen. Screen pixels = world x `DT.view.zoom` +
 offset (`DT.view.ox`, `DT.view.oy`).
 
 **Shapes.** Colours are `"#rrggbb"` or `"none"`. Ids are `"s1"`, `"s2"`, ... Every shape can have
@@ -518,20 +553,22 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         x, y,            // centre
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
-        fill, fillOpacity, fontSize, textColor, text,
-        bold, align,     // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
+        fill, fillOpacity, textH, textColor, text,   // textH: capital letter height in paper mm
+        bold, italic, underline, align,  // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
         valign,          // optional: "top"|"middle"|"bottom" (missing = middle, DT.valignOf)
+        flipY,           // optional, triangle only: true = mirrored top-bottom (points down)
         lockAspect }     // optional, true keeps w:h fixed
                          // every shape may have locked: true (Lock); copies drop it
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd }
-text: { id, type:"text", x, y, rot, text, textColor, fontSize,   // x,y = centre; size is measured
-        stroke, strokeWidth, dash, fill, fillOpacity,            // border and background
-        bold, align }                                            // optional; missing align = left
+text: { id, type:"text", x, y, rot, text, textColor, textH,   // x,y = centre; size is measured
+        stroke, strokeWidth, dash, fill, fillOpacity,         // border and background
+        bold, italic, underline, align }                      // optional; missing align = left
 dim:  { id, type:"dim", x1, y1, x2, y2,   // the two measured points
         offset,          // sideways distance of the dimension line, signed, along the left normal
-        text,            // "" = length only; otherwise "<>" is replaced by the length
+        text,            // "" = length only; otherwise "<>" is replaced by the length; lines after
+                         // the line with "<>" go below the dimension line (DT.dimLayout)
         stroke, strokeWidth, fill, fillOpacity,   // fill = background behind the text
-        fontSize, textColor, bold }
+        textH, textColor, bold, italic, underline }
 free: { id, type:"free",
         raw:[[x,y], ...],   // points as drawn (lightly thinned)
         pts:[[x,y], ...],   // smoothed copy that is drawn, clicked and exported
@@ -547,15 +584,21 @@ image: { id, type:"image", img,     // img = key in doc.images
         crop:[l, t, r, b],          // visible part as fractions of the whole image (0..1)
         opacity,                    // 0.1..1
         whiteKey,                   // true = near-white is see-through
+        colors, bwLevel,            // optional: '' | 'grey' | 'bw' | 'invert'; bwLevel 0..1 (default 0.5)
+        flip,                       // optional: true = mirrored left-right in its own x
         lockAspect }                // true by default
 ```
-The whole image of a cropped picture is `DT.fullFrame(s)` (in the shape's own coordinates);
+The whole image of a cropped picture is `DT.fullFrame(s)` (in the shape's own coordinates, as
+shown; `DT.fullFrame(s, true)` before the mirroring of a flipped picture, which the crop code uses);
 `DT.setCrop(t, o, crop)` changes the crop without moving the image. Width and height may be
 stretched differently (lock off), so the pixel scale can differ in x and y.
 
 **Compatibility.** Files saved before `textColor` existed stored the text colour of text blocks in
 `stroke`. Freehand lines saved before smoothing existed have no `raw`; they get `raw = pts` and
-`smooth = 0`, so they look as before. `DT.migrate` (core.js) converts both when a file is opened.
+`smooth = 0`, so they look as before. Before round 13 text had `fontSize` in points; it becomes
+`textH = fontSize x PT_MM x CAP` (missing = 12 pt), exactly the same look. `DT.migrate` (core.js)
+converts all of this when a file is opened or a backup restored; `DT.migrateShape` also runs on
+pasted shapes (they may come from a tab with an older version).
 Any future change to the format
 must keep old files opening: add the conversion to `DT.migrate`.
 
@@ -594,11 +637,14 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 ### Important functions
 - **core.js:** `newDoc`, `commit`, `undo`, `redo`, `resetHistory`, `rot`, `toLocal`, `toWorld`,
   `size`, `frame`, `aabb`, `localPoly`, `hit`, `distSeg`, `measureText`, `textExtent`, `textColorOf`,
-  `fontCss` (canvas font with bold), `alignOf`, `bgOpacity`,
-  `dimGeom`, `dimLabel`, `dimText`, `moveFrom`, `scalePts`, `mapPts`, `scaleShape`, `rotateShape`
+  `fontCss` (canvas font with bold and italic), `fontMm` (font size from `textH`), `CAP`, `TEXT_MID`
+  (baseline below the middle of a line, also used by pdfvector.js), `alignOf`, `bgOpacity`,
+  `dimGeom`, `dimLayout` (dimension text lines and their places), `dimLineW`, `dimLabel` (frame around
+  all of it), `dimText`, `moveFrom`, `scalePts`, `mapPts`, `scaleShape`, `rotateShape`
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
-  (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`.
+  (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
+  `migrateShape`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
   `moving`, `lastMove`, `STILL_MS`.
@@ -608,7 +654,7 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
-  `distribute`, `outlineRings`, `combine`.
+  `distribute`, `mirror(horiz)` (private `mirrorShape`), `outlineRings`, `combine`.
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `copy`
   (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
   (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`.
@@ -618,12 +664,14 @@ text is being edited), `cropId` (picture in crop mode), `bgCanvas` and `bgDetail
 - **picture.js:** `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
   draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
   `addPictureFile(file, sp)` (promise; screen size, centred on sp or the view), `fullFrame`,
-  `setCrop`, `isCropped`, `startCrop`, `resetCrop`. Private: `whiteToAlpha`, `pasteImageFile`, the
-  copy/cut/paste listeners.
+  `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `recolorCanvas(c, colors,
+  level)` (in place, in strips; also used for the background). Private: `recolor`, `whiteToAlpha`,
+  `processImage`, `pasteImageFile`, the copy/cut/paste listeners.
 - **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
   backup), `importFile(file, asBackground, sp)` (resolves with the new picture if one was added),
-  `importBackground`, `removeBackground`, `exportDialog`, `cutBackground(rect)`, `ready` (promise:
+  `importBackground`, `removeBackground`, `setBgColors(colors, level)` (null = unchanged; draws the
+  background again and swaps it in when ready), `exportDialog`, `cutBackground(rect)`, `ready` (promise:
   a file handed over from Windows is open; private `fromInbox`), and for tests
   `exportPlan`, `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
 - **pdfvector.js:** `DT.pdfCanvas(doc)`.
@@ -645,8 +693,9 @@ Clicking: unfilled boxes without a label can only be clicked on their outline (s
 not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
 
 ### Dimensions and freehand lines
-- **Dimensions:** `DT.dimGeom` (core.js) gives the dimension line, `DT.dimLabel` the text position
-  (kept readable, never upside down), `DT.dimText` the text. Creation runs through `dimJob` in
+- **Dimensions:** `DT.dimGeom` (core.js) gives the dimension line, `DT.dimLayout` the text lines and
+  their distance from the line (kept readable, never upside down; see Decisions), `DT.dimLabel` the
+  frame around all of them (clicking, bounds, editor position), `DT.dimText` the whole text. Creation runs through `dimJob` in
   tools.js: first point, second point, then the offset follows the mouse until the next click.
 - **Freehand:** points are recorded every 1.5 screen pixels (using coalesced pointer events) and kept
   as `raw`. `DT.smoothPts(raw, smooth, sample, closed)` (core.js) resamples them at equal spacing,
@@ -681,8 +730,17 @@ for single points (fine for hundreds of shapes; cache them if large drawings get
   loading, a grey placeholder. In crop mode `drawCropBack` draws the whole image at 30 % first and
   `drawSelection` adds the outline of the whole image. `DT.handles` gives no rotate handle in crop
   mode; the 8 size handles then crop (tools.js modes `crop`, `cropmove`).
-- Loaded images are cached by image id (`entry`); the see-through version is made once per image
-  (`whiteToAlpha`: darkest channel within `LO`=12 of white = transparent, ramp up to `HI`=60).
+- Loaded images are cached by image id (`entry`). Changed copies (colours, then see-through white)
+  are made by `processImage` in one pass and kept per image under a key of the settings, at most 4
+  (`variants`, least recently used goes), so the black-and-white slider and several pictures of one
+  image stay quick. `whiteToAlpha`: darkest channel within `LO`=12 of white = transparent, ramp up to
+  `HI`=60.
+- Mirrored pictures (`flip`): `drawPicture` and `drawCropBack` scale x by -1; crop handles and the
+  crop frame work in the image's own x (`fullFrame(s, true)`, local x times -1).
+- Background colours (io.js): `baseCanvas` makes the whole-page picture in the chosen colours (PDF:
+  rendered, then `recolorCanvas`; picture: a recoloured copy of `bgImage`, the picture as loaded,
+  which the scissors also cut from). Detail pictures are recoloured right after pdf.js draws them,
+  the export after its own rendering. About 0.2-0.4 s more for a 40 MP page.
 - `DT.setTool` keeps the selection for `realsize` and `crop` and clears `cropId`.
 - Export: everything is drawn into one canvas with `DT.drawShape`, so crop, rotation and
   transparency appear in PNG and PDF; `renderExport` awaits `DT.imagesReady()` first.
@@ -888,6 +946,8 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   be taken with `Graphics.CopyFromScreen` (do not restore/resize his Edge window, it changes the fit).
   Run `Setup.cmd` from PowerShell with `cmd /c 'echo Y| "<path>\Setup.cmd"'` (answers the Greenshot
   question and the final pause). Delete test files and `inbox/` afterwards.
+- Test drawings trigger the crash backup question after a reload. Before reloading run
+  `DT.dirty = false; await DT.backup.tick()`, which removes this tab's copy.
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).
