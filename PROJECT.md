@@ -959,8 +959,7 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
   origin: { x, y },        // zero point of X and Y in world units (round 17; missing = 0,0); part of undo
   xlines: [                // construction lines (round 19; missing = none); part of undo, never exported
     { id, x, y,            // the clicked point (snap point)
-      dx, dy,              // direction, length 1
-    }                      // round 19 lines may also hold x2, y2 (the second click; unused since round 19b)
+      dx, dy }             // direction, length 1; round 19 lines may also hold x2, y2 (the second click, unused since round 19b)
   ],
   plans: {                 // files of the plans, each stored once; not part of undo
     "<plan file id>": { kind: "pdf" | "image", name, page,  // page only for pdf
