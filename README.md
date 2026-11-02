@@ -79,6 +79,17 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 
 **Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`). With several shapes or a group selected, `W` and `H` show and change the size of all of them together.
+- **Add or take away:** type `+500` to make it 500 wider (longer, higher), `-500` to take 500 away; a plain `500` sets it to 500. In the angle field `+15` turns it 15° further, `-15` turns it 15° back, and `=-30` sets the angle to -30°.
+
+**Position (X and Y).** The `X` and `Y` fields next to `W` and `H` show where the selection is, measured from the zero point of the drawing, in real size (the unit of the drawing). Y goes **up**, as in CAD.
+- They show the bottom left corner of the selection (of a turned shape: of the frame around it). A line, arrow, bent line or dimension shows its first point. Several objects or a group: the bottom left corner of all of them together.
+- Type to move it: `30` puts it at 30, `+30` moves it 30 further (right for X, up for Y), `-30` moves it 30 back, `=-30` puts it at -30. Locked objects stay where they are.
+- The bottom bar shows the mouse position in the same way (bottom right).
+
+**Coordinate axes and zero point.** A faint red line (X axis) and green line (Y axis) cross at the zero point (X 0, Y 0), like in Inventor. They are only on the screen, never in PNG or PDF exports. `Axes` in the top bar shows or hides them (remembered in the browser). While they are shown, the zero point is a snap point.
+- In a new, empty drawing the first plan (`Import`, a dropped PDF) or the first picture (Ctrl+V screenshot, dropped picture, Greenshot) puts the zero point at its bottom left corner.
+- The small cross button next to `Axes` sets the zero point: click it, then click any point (it snaps to corners and ends; Alt = freely; Esc = cancel). Undo brings the old zero point back. Each drawing keeps its own zero point in its file.
+- The grid (`Grid`) runs through the zero point.
 
 The lock between `W` and `H` keeps the proportions of the selected shape: change one value and the other follows, also when dragging a handle. Use it on a circle to set only the diameter.
 
@@ -113,6 +124,7 @@ The lock between `W` and `H` keeps the proportions of the selected shape: change
 **Resize.** `Resize` (in the `Size` group) is a small menu with two entries:
 - `With two points…` brings anything to its real size: a pasted screenshot, shapes, a group, several objects. Select it, choose `With two points…`, click both ends of a distance you know in it (for example a dimension or a scale bar in the screenshot), and type how long that distance is in reality. The selection is enlarged or reduced around the first point. The drawing scale does not change. You can zoom and move the view between the two clicks; points snap to shapes (Alt = no snapping, Shift = 15° steps); Esc cancels.
 - `Plan scale…` (only for one selected plan made from a PDF): the tool shows the scale the plan is drawn at now (for example "This plan is now at 1 : 100") and you type the scale it was drawn in (for example 500, read from its title block). The plan is resized around its middle, also when it is locked. One click on Undo brings the old size back. Pictures and plans made from pictures have no scale of their own, so the entry is greyed out for them; use `With two points…`.
+- **Straighten** (the button next to `Resize`, a tilted and a level line): makes something level that is a little turned, for example a screenshot or a scanned plan. Select it (also several objects or a group), click the button, then click two points on a line in it that should be horizontal or vertical (an edge, a wall). The selection turns around the **first** point until that line is exactly horizontal or exactly vertical, whichever is the smaller turn. It also works on locked plans and pictures; they stay locked. You can zoom and move the view between the clicks; points snap (Alt = freely, Shift = 15° steps); Esc cancels. One click on Undo turns it back.
 - For an accurate result measure the longest distance you know, and include a dimension or a scale bar in the AutoCAD screenshot. Afterwards crop the scale bar away.
 - Copying objects into a drawing with another scale keeps their real size.
 
@@ -144,7 +156,8 @@ The drawing scale at the top (`Scale 1:…`) is the scale of the whole drawing: 
 
 Drawings made before November 2026 with a background open with that background as one locked plan, with its fade and colours.
 
-**Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension.
+**Dimension.** Press D (or the dimension button on the left). Click the first point and the second point (or drag from one to the other), then move the mouse sideways to where the dimension line should go and click. The length is calculated from the drawing scale and updates when the scale or the points change. Hold Shift for 15° steps. The tool stays active for the next dimension; the dimension you just placed is selected, so Ctrl+C, Ctrl+D and style clicks work on it right away (Esc goes back to Select and keeps it selected; the next click with the dimension tool starts a new one).
+- **Copy and paste:** Ctrl+C / Ctrl+V and Ctrl+D work for dimensions like for other shapes, also together with other shapes, between tabs and into a drawing with another scale (the measured length stays the same).
 - **Decimal places:** rest the mouse on the dimension button on the left; a small panel shows `Auto`, `0`, `1`, `2`, `3`. With dimensions selected it changes them (for example 12.346 m → 12.35 m); with nothing selected it sets the next dimensions. `Auto` shows as many places as needed (at most 3 in m). A fixed number keeps zeros, as in CAD (12.50 m).
 - To change a dimension, select it: drag its end points, or drag the dot in the middle of the dimension line to move the line sideways.
 - Double-click a dimension to change its text, like in AutoCAD: the box shows `<>`, which stands for the measured length. Write before or after it (`Ø <> DN` shows "Ø 12.5 m DN"). Shift+Enter starts a new line: lines before the one with `<>` go above it, lines after it go below the dimension line (for example `<>` and then `(existing)`). The length keeps updating when you move the dimension. Delete `<>` for a fixed text of your own; leave only `<>` (or nothing) for just the length.
@@ -182,6 +195,8 @@ Drawings made before November 2026 with a background open with that background a
 
 The `?` button at the top right lists all keyboard shortcuts.
 
+**Dialogs:** Enter in a box of a dialog is the same as its blue button (`OK`, `Export`), for example after typing a scale.
+
 **Reload (Ctrl+R or F5)** loads the newest version of the tool, for example after an update, and opens all drawings of the window again, saved and unsaved, in their tabs, with their zoom. Only the undo history starts afresh.
 
 ## Known limits
@@ -196,6 +211,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time (the window starts in the folder of your last drawing).
 - Drawings saved with this version (November 2026, text size in mm) show their text at the wrong size in an older copy of the tool. Update the tool folder on every PC you use.
 - Black and white is a hard cut: a line whose grey is close to the slider's level can look broken. Move the slider to the right until it is solid.
+- X and Y are measured from the zero point; moving or straightening a plan does not move the zero point with it (set it again with the cross button next to `Axes`).
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

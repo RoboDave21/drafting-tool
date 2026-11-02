@@ -530,6 +530,7 @@
     const id = DT.addPlanSource(rec);
     const s = { id: DT.newId(), type: 'plan', src: id, x: c ? c.x : rec.w / 2, y: c ? c.y : rec.h / 2, w: rec.w, h: rec.h, rot: 0,
       crop: FULL.slice(), opacity: 1, lockAspect: true, locked: true };
+    DT.firstOrigin(s);
     DT.doc.shapes.push(s);
     DT.setTool('select');
     DT.sel = new Set([s.id]);

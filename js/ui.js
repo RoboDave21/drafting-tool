@@ -48,6 +48,9 @@
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
     crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
     realsize: '<rect x="2.5" y="10.5" width="7" height="7"/><path d="M2.5 7V2.5h15v15H13" stroke-dasharray="2 1.8"/><path d="M9.5 10.5L15 5M15 5h-4.5M15 5v4.5"/>',
+    straighten: '<path d="M2.5 13.5L17.5 6" stroke-dasharray="2 1.8"/><path d="M2.5 13.5h15"/><path d="M12.5 8.2a5.5 5.5 0 0 1 .8 5.3"/><circle cx="2.5" cy="13.5" r="1.2" fill="currentColor"/>',
+    axes: '<path d="M4 16h13M17 16l-2.5-2M17 16l-2.5 2" stroke="#dc2626"/><path d="M4 16V3M4 3L1.8 5.5M4 3l2.2 2.5" stroke="#16a34a"/>',
+    origin: '<circle cx="10" cy="10" r="3.2"/><path d="M10 2v4.5M10 13.5V18M2 10h4.5M13.5 10H18"/>',
     planScale: '<rect x="2.5" y="8.5" width="15" height="4"/><path d="M6.25 8.5v4M10 8.5v4M13.75 8.5v4M2.5 15.5v2M17.5 15.5v2M2.5 16.5h15"/>',
     alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
     alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
@@ -88,6 +91,8 @@
     calibrate: 'Click the first end of a distance you know, then the second end.',
     brush: 'Click the shape that should get the copied style.',
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.'
   };
@@ -266,6 +271,10 @@
   $('btnGrid').innerHTML = svg(ICON.grid, 16) + 'Grid';
   $('btnSnap').onclick = function () { DT.setSnap(!DT.snapOn); };
   $('btnGrid').onclick = function () { DT.doc.grid.show = !DT.doc.grid.show; DT.dirty = true; DT.refresh(); };
+  $('btnAxes').innerHTML = svg(ICON.axes, 16) + 'Axes';
+  $('btnAxes').onclick = function () { DT.setAxes(!DT.axesOn); };
+  $('btnOrigin').innerHTML = svg(ICON.origin, 16);
+  $('btnOrigin').onclick = function () { if (DT.tool === 'origin') DT.setTool('select'); else DT.startOrigin(); };
   $('gridSize').onchange = function () { // typing a spacing also shows the grid
     const v = DT.parseLen(this.value);
     if (v > 0) { DT.doc.grid.size = v * DT.doc.mmPerUnit; DT.doc.grid.show = true; DT.dirty = true; }
@@ -373,8 +382,14 @@
     const a = (ang * Math.PI) / 180;
     s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 + Math.sin(a) * len;
   }
+  // typed values: "500" = 500, "+500" = 500 more, "-500" = 500 less (DT.parseEntry)
+  function selWidth(s) {
+    if (!s) return DT.sel.size > 1 ? DT.boundsOf(DT.selected()).w : 0;
+    return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' ? lineLen(s) : DT.size(s).w;
+  }
+  function selHeight(s) { return s ? DT.size(s).h : DT.sel.size > 1 ? DT.boundsOf(DT.selected()).h : 0; }
   $('geoW').onchange = function () {
-    const s = single(), v = DT.parseLen(this.value);
+    const s = single(), v = DT.parseEntry(this.value, selWidth(s), DT.parseLen);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
@@ -385,7 +400,7 @@
     DT.commit();
   };
   $('geoH').onchange = function () {
-    const s = single(), v = DT.parseLen(this.value);
+    const s = single(), v = DT.parseEntry(this.value, selHeight(s), DT.parseLen);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(null, v);
     if (s && (s.type === 'box' || DT.isPic(s)) && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
     else if (s && DT.isPointShape(s) && v > 0) scaleFree(s, null, v);
@@ -417,10 +432,25 @@
     DT.commit();
   };
   $('geoA').onchange = function () {
-    const s = single(), v = DT.parseNum(this.value);
+    const s = single(), v = s ? DT.parseEntry(this.value, s.type === 'line' ? lineAng(s) : s.rot || 0, DT.parseNum) : NaN;
     if (s && !isNaN(v)) { if (s.type === 'line') setLine(s, lineLen(s), v); else s.rot = v; }
     DT.commit();
   };
+  // X and Y: moves the selection so that its reference point (DT.refPoint) gets the typed position;
+  // locked objects stay where they are, as when nudging
+  function moveSelTo(axis, text) {
+    const sel = DT.selected(), p = sel.length && DT.refPoint(sel);
+    if (p) {
+      const now = DT.coordOf(p), v = DT.parseEntry(text, now[axis], DT.parseLen);
+      if (!isNaN(v)) {
+        const dx = axis === 'x' ? v - now.x : 0, dy = axis === 'y' ? now.y - v : 0; // Y goes up, world y down
+        for (const s of sel) if (!s.locked) DT.moveFrom(s, s, dx, dy);
+      }
+    }
+    DT.commit();
+  }
+  $('geoX').onchange = function () { moveSelTo('x', this.value); };
+  $('geoY').onchange = function () { moveSelTo('y', this.value); };
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
@@ -439,6 +469,8 @@
     });
   });
   popup($('btnRealSize'), $('resizePop'));
+  $('btnStraighten').innerHTML = svg(ICON.straighten, 16); // icon only: keeps the second row of the style bar as wide as the first
+  $('btnStraighten').onclick = function () { if (DT.tool === 'straighten') DT.setTool('select'); else DT.startStraighten(); };
   $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
   $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
   $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
@@ -506,6 +538,23 @@
   }
   document.querySelectorAll('dialog .cancel').forEach(function (b) {
     b.onclick = function () { b.closest('dialog').close('cancel'); };
+  });
+  // Enter in a field of a dialog means its blue OK button, also where another button comes first
+  // (the plan scale question) and whatever the browser would do by itself.
+  document.querySelectorAll('dialog').forEach(function (dlg) {
+    dlg.addEventListener('keydown', function (e) {
+      const t = e.target;
+      if (e.key !== 'Enter' || e.isComposing || !(t.tagName === 'INPUT' || t.tagName === 'SELECT')) return;
+      const ok = dlg.querySelector('button.primary');
+      if (!ok || ok.disabled || !ok.offsetParent) return; // no OK here (a picture plan has none)
+      e.preventDefault();
+      ok.click();
+    });
+    // the browser gives the focus back to the button that opened the dialog; Space or Enter would open it again
+    dlg.addEventListener('close', function () {
+      const a = document.activeElement;
+      if (a && a.tagName === 'BUTTON' && !a.closest('dialog')) a.blur();
+    });
   });
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
@@ -617,6 +666,13 @@
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
+    $('btnStraighten').disabled = !sel.length;
+    $('btnStraighten').classList.toggle('active', DT.tool === 'straighten');
+    // X and Y of the selection from the zero point (Y up); locked objects do not move, so all locked = no typing
+    const ref = sel.length ? DT.refPoint(sel) : null, xy = ref && DT.coordOf(ref);
+    $('geoX').disabled = $('geoY').disabled = !sel.length || sel.every(function (x) { return x.locked; });
+    if (xy) { setVal($('geoX'), DT.fmt(xy.x, false)); setVal($('geoY'), DT.fmt(xy.y, false)); }
+    else $('geoX').value = $('geoY').value = '';
     // Resize menu: two points not for locked objects; Plan scale for one PDF plan, also when locked
     const planOk = !!scalablePlan();
     $('btnRealSize').disabled = locked && !planOk;
@@ -678,6 +734,8 @@
     $('btnPin').classList.toggle('active', sel.length > 0 && sel.every(function (x) { return x.locked; }));
     $('btnSnap').classList.toggle('active', DT.snapOn);
     $('btnGrid').classList.toggle('active', DT.gridShown());
+    $('btnAxes').classList.toggle('active', DT.axesOn);
+    $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
     $('gridUnit').textContent = DT.doc.unit;
 
@@ -708,6 +766,13 @@
     if (locked && !me) info += (info ? ', ' : '') + 'locked';
     $('selInfo').textContent = info;
   }
+
+  // mouse position in the bottom bar, from the zero point, Y up
+  DT.canvas.addEventListener('pointermove', function (e) {
+    const r = DT.canvas.getBoundingClientRect(), c = DT.coordOf(DT.fromScreen({ x: e.clientX - r.left, y: e.clientY - r.top }));
+    $('mousePos').textContent = 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y);
+  });
+  DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
   DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog };
 
@@ -745,9 +810,9 @@
     else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
-    else if (k === 'Escape') { // cancels "Resize" and ends cropping with the selection kept
+    else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = DT.tool === 'realsize' || DT.tool === 'crop';
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();

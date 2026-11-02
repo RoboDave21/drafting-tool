@@ -22,7 +22,12 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-01).** Fifteen rounds of work are done (see History).
+**State at the end of the last session (2026-11-02).** Round 17 (2026-11-02, agreed with him in
+plain language by another session, built and tested in a side session; waiting for his feedback):
+dimensions can be copied right after drawing them (the new dimension is now selected), `Straighten`
+(two points make a line exactly horizontal or vertical), a coordinate system like Inventor (red/green
+axes, zero point per drawing, `X`/`Y` fields, `+30`/`-30`/`=-30` typing in all size fields), and
+Enter = OK in every dialog. Before that: fifteen rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
@@ -48,7 +53,7 @@ were found and removed (see History). Round 16 (same day): plan lines default 0.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask how rounds 13 to 15 work for him (section 5), whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how round 17 works for him (section 5, first item), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -127,6 +132,12 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Open from Windows (round 9, agreed 2026-11-01) | A `file://` page cannot be handed a file by Windows nor read one, and "Open with Edge" only shows the JSON. Chosen: a small helper in the folder, built on each PC by `Setup.cmd` with the C# compiler that ships with .NET Framework 4 (every Windows 10/11): no admin, no download, only `HKCU`, undone by `Uninstall.cmd`. It copies the file into `inbox/<id>.js` (a classic script loads on `file://`, `fetch` does not) and opens `index.html?inbox=<id>` in Edge. If the company blocks the built program, the same as a PowerShell script (`-ExecutionPolicy Bypass` for that process only). Greenshot's entry first opened the screenshot as the background; in round 10 the user changed this to a picture in a new drawing, without a scale question (lock it to keep it fixed). Always Edge, always a new tab. Rejected: installing as a browser app from GitHub Pages (private repo needs a paid plan). |
 | Tabs (round 14, user's request 2026-11-01) | The Edge `--app` window has no tab strip and Edge cannot add one, so the tool has its own tab row at the very top (`#tabbar`, tabs.js): name, blue dot = unsaved, × (and middle click) closes with Save / Don't save / Cancel, `+` and `New` = new tab at the end. Each tab: own drawing, selection, view, undo history, file name and handle, unsaved state. `Open`, a dropped `.dtool` and files from Windows open in a new tab unless the active one is an untouched `Untitled`. Closing the last tab leaves a new empty one. Ctrl+T/W/Tab are Edge's and cannot be taken. Crash backup per tab. |
 | Double-click into an open window (round 14) | A page cannot bring its own window to the front (focus stealing is blocked), so sending the file to the open window would hide it behind others. Instead the new window (started by Windows, so in front) takes over all drawings of an open window through a `BroadcastChannel` (works between Edge app windows on `file://`, tested) and the old window deletes its backup copies and closes itself (`window.close()` is allowed for a window with history length 1, which app windows have). No answer within 0.7 s, or the old window is busy (dialog, file dialog, text editing) → the file opens alone as before. Without the hand-shake ack the old window keeps its drawings. No change to the Windows helper. |
+| Dimensions after drawing (round 17, his bug report "Ctrl+C/V does not work on dimensions") | Copy/paste of dimensions itself worked (tested with real key presses, also mixed, between tabs, other scale). The cause: the dimension tool stays active and the new dimension was not selected (all other shapes are selected after drawing), so Ctrl+C had nothing to copy and Ctrl+V pasted the old clipboard. Now the placed dimension is selected while the tool stays active (style clicks change it and the next ones); the first click of the next dimension clears the selection; Esc from the dimension tool keeps it selected (a second Esc clears it). Freehand lines still behave the old way (not reported). |
+| Straighten (round 17, agreed) | `Straighten` button (icon only, to keep row 2 of the style bar no wider than row 1) next to `Resize`. Two clicks like Resize (snapping, Alt free, Shift 15°, zoom/pan between, Esc cancels and keeps the selection); the selection turns around the FIRST point by the smallest turn that makes the line exactly horizontal or vertical (`round(angle / 90) × 90 − angle`). Works on locked objects (they stay locked), several objects turn together (`DT.rotateShape`, whose angle is now rounded to 1e-6° instead of 0.1° so the result is exact). One undo step. Greyed out with nothing selected. |
+| Coordinates (round 17, agreed: "like Inventor") | Faint red X axis and green Y axis through the zero point, across the view, screen only (`drawAxes` in render.js, never in exports). `Axes` toggle in the top bar, on by default, remembered in `localStorage` (`dt.axes`). Y goes up (CAD): shown Y = −(world y − origin y). Real size in the drawing's unit via `DT.fmt`. Zero point `doc.origin` per drawing (world units; missing = 0,0 so old drawings keep their look), saved, in tabs, backups, reload and undo. In an EMPTY drawing (and zero point still 0,0) the first plan or picture puts it at its bottom-left corner (`DT.firstOrigin` in `addPlan` / `addPicture`). Set by the small cross button next to `Axes` (one click, snapping; undoable). AI's choices (not asked): the grid runs through the zero point, the zero point is a snap point while the axes are shown, the mouse position is shown in the bottom bar, moving a plan does not move the zero point. |
+| X / Y fields (round 17, agreed) | In the Size group after W/H (narrower, 60 px). They show `DT.refPoint`: the first point of a single line/arrow/bent line/dimension, otherwise the bottom-left corner of the bounding frame of all selected (rotated shapes: their frame). Typing moves the selection; locked objects stay (as nudging); disabled when everything selected is locked. |
+| Typed values (round 17, agreed) | `DT.parseEntry`: `30` = 30, `+30` = 30 more, `-30` = 30 less, `=-30` = exactly −30; in X, Y, W, H, L and the angle field (so a plain `-30` in the angle field now turns 30° back instead of setting −30°). Units and comma as before (`DT.parseLen`). |
+| Enter in dialogs (round 17, his report) | Enter in any input or select of a dialog clicks its `button.primary` (OK, Export), handled explicitly in ui.js. Before, Enter in the plan scale question pressed the first submit button, "Two points on the plan". In the drawing scale dialog Enter worked in the AI's test Edge, so his report could not be reproduced; the explicit handling makes it independent of the browser. After a dialog closes, the button that opened it loses the focus again. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -141,7 +152,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - Dimension (D), measure (M)
 - Cut a piece out of a plan (scissors, no key; disabled without a plan)
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style),
-  `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture)
+  `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture),
+  `straighten` (Straighten button), `origin` (Set zero point); `setTool` keeps the selection for
+  `realsize`, `straighten`, `crop` and `origin`
 
 After drawing a rectangle, ellipse, triangle, diamond, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
@@ -154,7 +167,11 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Arrowheads for lines (none, end, both)
 - Text menu behind `A`: bold, italic, underline, align left/centre/right, top/middle/bottom (labels in
   shapes), text colour; text height in mm (typed value + ISO preset list)
-- Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock
+- Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock; `+n` / `-n`
+  add or take away, `=-n` exact negative (round 17)
+- `X` / `Y` fields (round 17): position of the selection from the zero point, Y up; typing moves it
+- `Straighten` button next to Resize (round 17): two points, the selection turns around the first one
+  until that line is horizontal or vertical (also locked plans and pictures)
 - Arrange: four order buttons (very back, one back, one forward, very front), mirror left-right and
   top-bottom, Lock, Group, Ungroup, Align menu (6 alignments, 2 distributions), Combine menu
   (unite, minus front, intersect, exclude, divide); Copy style
@@ -167,7 +184,12 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
-**Top bar extras:** `Snap` toggle, `Grid` toggle with spacing field (real size, saved in the drawing)
+**Top bar extras:** `Snap` toggle, `Grid` toggle with spacing field (real size, saved in the drawing;
+since round 17 through the zero point), `Axes` toggle (red X / green Y axis through the zero point,
+screen only) and the cross button "Set zero point" (round 17)
+
+**Coordinates** (round 17): zero point per drawing (first plan or picture of an empty drawing: its
+bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 
 **Shapes**
 - Boxes: move, 8 resize handles (also when rotated), rotate handle, label inside (double-click)
@@ -179,6 +201,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   centre; `L` field = length along the curve
 - Bottom bar (round 16): length (arcs: along the curve, radius, distance of the ends), size, and the
   area of closed shapes in unit² (several: added up)
+- Dimensions: the one just placed is selected while the tool stays active (round 17), so Ctrl+C/D work
 - Dimensions: decimal places (Auto, 0-3) in a panel next to the dimension tool (round 16), like the
   freehand smoothing panel
 - Freehand lines: adjustable smoothing (0–10, default 5, also changeable afterwards) in a small panel
@@ -261,13 +284,20 @@ Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End 
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
 Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
-Enter/Esc end cropping; Esc cancels Resize.
+Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter in a dialog = OK.
 
 ---
 
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 17 (dimensions selected after drawing, Straighten, coordinate system with X/Y fields and
+  `+`/`-`/`=` typing, Enter = OK in dialogs): built as agreed. Ask: does Ctrl+C on a dimension work now
+  (was the cause really that the new dimension was not selected)? If not, how exactly does he select it
+  and what happens? Does Enter in the drawing scale box now work in his Edge? Do the AI's own choices
+  fit (grid through the zero point, zero point as snap point, mouse position in the bottom bar, the
+  icon-only Straighten button, the cross button for the zero point, a plain `-30` in the angle field
+  turning back instead of setting −30°)? Should freehand lines also stay selected after drawing?
 - Round 16 (bent line, area in the bottom bar, decimal places of dimensions): built as the AI
   decided ("I will let you decide and then we will iterate"); ask how they feel.
 - Round 15 (plan lines, Plan scale, smoother zooming): he found it "a lot smoother"; default set to
@@ -309,6 +339,11 @@ Enter/Esc end cropping; Esc cancels Resize.
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 17: his own Edge and the Edge app window on `file://` (tested in a separate Edge app window on
+the test server; nothing new loads files), a real hardware Ctrl+C in his window (the test sent key
+presses with Chrome's copy/paste editing commands through the DevTools protocol, which fire the real
+copy and paste events; the system clipboard between two windows was not checked), dragging the view
+with the middle button between the two Straighten clicks (zooming with the wheel was tested).
 The native Save/Open/Export dialogs, drag and drop of files,
 multi-page PDFs, Firefox. A real Ctrl+V / Ctrl+C key press: automated key presses do not trigger the
 browser's clipboard commands, so paste was tested with synthetic paste events and copy with
@@ -644,6 +679,29 @@ kept, no restore question; window closed and started again: only the unsaved dra
 of the saved one deleted, Restore opens it. Not tested: reloading with large PDF plans (the plan files
 are written once per tab, so the first copy of a big drawing takes a moment).
 
+
+**Round 17, 2026-11-02: dimensions, Straighten, coordinates, Enter.** Agreed with the user in plain
+language by another session, built in a side session (Decisions). 1. Ctrl+C/V on dimensions: copying
+itself worked; the new dimension was not selected after drawing (other shapes are), so Ctrl+C copied
+nothing; now it is selected. 2. `Straighten` with two points. 3. Coordinate system like Inventor: axes,
+zero point per drawing (first plan/picture, or set by a click), X/Y fields, `+`/`-`/`=` typing in
+X, Y, W, H, L and angle. 4. Enter = OK in all dialogs (the plan scale question pressed "Two points").
+Tested in a separate Edge app window on the test server through the DevTools protocol, with real
+mouse clicks and key presses: drawing a dimension then Ctrl+C / Ctrl+V / Ctrl+D (copy and paste events
+fired by the key presses), a dimension with own text, a dimension and a box together into another tab
+at another scale (50 m stays 50 m, box real size kept), Esc keeping the dimension selected; Straighten
+on a turned box, a line and a locked picture together (exactly 0°, first point unchanged, picture still
+locked, one undo step, undo), the vertical case, Esc halfway, greyed out with nothing selected, a
+locked turned PDF plan with a wheel zoom between the clicks; X/Y of a box, a bent line, a dimension, a
+group, a locked box and a mixed selection, typed `+3`, `-3`, `30`, `=-30`, `3500 mm`, `4,5` in X and Y,
+`+5`, `-2` in W, `+1` in H, `+30`, `-45`, `=-20` in the angle; L of a bent line `+1`; Set zero point
+with snapping to a corner, undo/redo; zero point from an imported PDF (empty drawing) and from a
+pasted screenshot, a second picture not moving it, in the saved file, per tab, an old file without
+it (0,0), after a reload of the window; Axes toggle remembered after a reload; no axis pixels in a PNG
+export; grid lined up with the zero point (screenshot); Enter in the drawing scale, plan scale
+(now OK, not "Two points"), calibration, Resize length and export dialogs. Not tested: see "Never
+tested by the AI".
+
 ---
 
 ## 7. Files
@@ -695,6 +753,7 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
     "<image id>": { data,  // data URL (PNG from screenshots and cut-outs)
                     w, h } // size in pixels
   },
+  origin: { x, y },        // zero point of X and Y in world units (round 17; missing = 0,0); part of undo
   plans: {                 // files of the plans, each stored once; not part of undo
     "<plan file id>": { kind: "pdf" | "image", name, page,  // page only for pdf
                         data,   // pdf: base64 of the whole file; image: data URL
@@ -784,7 +843,8 @@ Files saved before round 5 have no `grid`, files before round 6 no `images`;
 `Object.assign(DT.newDoc(), file)` in io.js fills in the defaults.
 
 **Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
-colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle (`dt.snap`).
+colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle (`dt.snap`), the Axes
+toggle (`dt.axes`, round 17).
 
 ---
 
@@ -822,24 +882,27 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
+  `migrateShape`; round 17: `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
+  `coordOf(p)` (world point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X/Y show),
+  `firstOrigin(s)`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
   radius, angles, `ccw`/`dir`, `sweep`, `top`, `len`; null when straight), `linePts` (polyline in about
   3° steps, used by aabb, hit, snap, lock mark), `lineLen`, `lineMid`, `bendTo(s, p)`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
-  `moving`, `lastMove`, `STILL_MS`.
+  `moving`, `lastMove`, `STILL_MS`, `axesOn`, `setAxes(on)` (round 17).
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`,
-  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid`, `drawSnap`, `drawOverlay`, `drawPlan`,
+  `drawPath`, `boxHandles`, `drawSelection`, `drawGrid` (through the zero point), `drawAxes`, `drawSnap`, `drawOverlay`, `drawPlan`,
   `drawBgPic`, `level`, `moved`.
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
   `distribute`, `mirror(horiz)` (private `mirrorShape`), `outlineRings`, `combine`.
-- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `copy`
+- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `startStraighten`,
+  `startOrigin` (round 17), `copy`
   (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
   (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`.
   Private: `makeShape`, `makeDim`, `makeFree`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is
-  off or Alt is held), `SNAP_TOOLS`, `finishReal`, `insideFull`, `addCopies` (paste: adds missing
+  off or Alt is held), `SNAP_TOOLS`, `finishReal`, `levelTurn`, `finishStraight`, `insideFull`, `addCopies` (paste: adds missing
   images, rescales by the clip's `mmPerUnit`, moves into view).
 - **picture.js:** `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
   draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
@@ -874,8 +937,8 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
 `pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
 act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
 `measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes), `real`,
-`crop`, `cropmove`, `bgcut`. Multi-click tools keep their own state:
-`calibA` (calibration), `realA` (Resize), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`crop`, `cropmove`, `bgcut`, `straight` (round 17). Multi-click tools keep their own state:
+`calibA` (calibration), `realA` (Resize), `straA` (Straighten), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
@@ -1135,7 +1198,10 @@ browser only allows the dialog right after a click.
 ### Pitfalls
 - No ES modules, no `fetch` of local files, no Web Workers: all three fail under `file://`.
 - Buttons are blurred after every click, otherwise Space and Enter would press them again.
-- Dialog Cancel buttons are `type="button"`, so Enter in a dialog means OK.
+- Dialog Cancel buttons are `type="button"`; Enter in a field of a dialog clicks its `button.primary`
+  (ui.js, round 17), whatever button comes first.
+- `snap()` in core.js runs while core.js loads (`resetHistory`), before later helpers exist: use only
+  what is defined above it (round 17: `DT.originOf` there stopped the whole app).
 - The keyboard handler ignores keys while a dialog is open or a text field has focus.
 - Lines on screen are drawn at least 1 pixel wide (`minW`); the export uses exact widths.
 - Text is drawn at a 100 px font and scaled, which keeps very small text sizes exact.
@@ -1173,6 +1239,13 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
   `'copy'` event and read `dt.getData(...)`.
 - `node --check js/<file>.js` catches syntax errors before opening the browser.
+- Round 17: real clipboard events from key presses DO work through the DevTools protocol:
+  `Input.dispatchKeyEvent` `{type: 'rawKeyDown', key: 'c', code: 'KeyC', windowsVirtualKeyCode: 67,
+  modifiers: 2, commands: ['copy']}` (and `['paste']`) fires the copy / paste events like a real Ctrl+C.
+  Enter must be sent as `type: 'keyDown'` with `text: '\r'`, otherwise forms do not submit. Before
+  `Page.reload` set every tab to not dirty, otherwise the leave question blocks the page (and the
+  DevTools connection) until the window is killed. `Network.setCacheDisabled` + `Page.reload` with
+  `ignoreCache` gets fresh scripts.
 - Vector PDF: get the jsPDF with `DT.io.exportPdf(DT.io.exportPlan())`, render
   `doc.output('arraybuffer')` back with `pdfjsLib` into a canvas and compare it with
   `renderExport()` (round 7: about 0.1–0.3 % of pixels differ, all anti-aliasing).

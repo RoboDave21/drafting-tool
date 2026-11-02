@@ -39,6 +39,8 @@
   <button id="btnSnap" class="ico" title="Snapping: points jump to corners, ends, centres and edges of other shapes and line up with them. Hold Alt to place freely."></button>
   <button id="btnGrid" class="ico" title="Show the grid. While it is shown, points also snap to it."></button>
   <input type="text" id="gridSize" class="num" title="Grid spacing in reality"><span id="gridUnit" class="muted">m</span>
+  <button id="btnAxes" class="ico" title="Show the coordinate axes through the zero point: X (red) to the right, Y (green) up. Only on the screen, never in exports."></button>
+  <button id="btnOrigin" class="ico" title="Set the zero point: click a point (it snaps) that should become X 0, Y 0. Undo brings the old one back." aria-label="Set zero point"></button>
   <span class="grow"></span>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
 </header>
@@ -64,9 +66,12 @@
     <span id="geoWLabel">W</span><input type="text" id="geoW" class="num wide">
     <button id="btnLock" title="Keep the proportions: changing the width also changes the height"></button>
     <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
+    <span id="geoXLabel" title="Bottom left corner of the selection (of a line or dimension: its first point), from the zero point. Type +30 or -30 to move by 30, =-30 for the position -30.">X</span><input type="text" id="geoX" class="num wide">
+    <span id="geoYLabel" title="Y goes up, as in CAD.">Y</span><input type="text" id="geoY" class="num wide">
     <span id="geoUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
     <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
+    <button id="btnStraighten" class="ico" aria-label="Straighten" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and pictures."></button>
   </div>
   <div class="grp off" id="gPic"><label>Picture / plan</label>
     <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
@@ -162,6 +167,7 @@
   <span id="hint"></span>
   <span class="grow"></span>
   <span id="selInfo"></span>
+  <span id="mousePos" title="Mouse position from the zero point (Y up)"></span>
 </footer>
 
 <!-- Scale dialog -->
@@ -315,6 +321,8 @@
       <tr><td>Ctrl+V with a screenshot</td><td>Paste it as a picture</td><td>Double-click a picture</td><td>Crop it</td></tr>
       <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Resize"</td></tr>
       <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>
+      <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
+      <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

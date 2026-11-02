@@ -401,26 +401,44 @@
     }
   }
 
-  // grid lines in screen pixels; every fifth line a little darker
+  // grid lines in screen pixels, through the zero point; every fifth line a little darker
   function drawGrid(c, W, H) {
     if (!DT.gridShown()) return;
-    const st = DT.gridStep(), z = DT.view.zoom, a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: W, y: H });
+    const st = DT.gridStep(), z = DT.view.zoom, o = DT.originOf(), a = DT.fromScreen({ x: 0, y: 0 }), b = DT.fromScreen({ x: W, y: H });
     for (const major of [false, true]) {
       c.strokeStyle = major ? 'rgba(37,99,235,.28)' : 'rgba(37,99,235,.12)';
       c.lineWidth = 1;
       c.beginPath();
-      for (let i = Math.ceil(a.x / st); i * st <= b.x; i++) {
+      for (let i = Math.ceil((a.x - o.x) / st); o.x + i * st <= b.x; i++) {
         if ((i % 5 === 0) !== major) continue;
-        const x = Math.round(i * st * z + DT.view.ox) + 0.5;
+        const x = Math.round((o.x + i * st) * z + DT.view.ox) + 0.5;
         c.moveTo(x, 0); c.lineTo(x, H);
       }
-      for (let i = Math.ceil(a.y / st); i * st <= b.y; i++) {
+      for (let i = Math.ceil((a.y - o.y) / st); o.y + i * st <= b.y; i++) {
         if ((i % 5 === 0) !== major) continue;
-        const y = Math.round(i * st * z + DT.view.oy) + 0.5;
+        const y = Math.round((o.y + i * st) * z + DT.view.oy) + 0.5;
         c.moveTo(0, y); c.lineTo(W, y);
       }
       c.stroke();
     }
+  }
+
+  // Coordinate axes as in Inventor: a faint red X axis and a green Y axis through the zero point, across
+  // the whole view. Only on screen (exports draw the shapes without this). The Axes toggle is
+  // remembered in the browser, like Snap.
+  DT.axesOn = true;
+  try { DT.axesOn = localStorage.getItem('dt.axes') !== '0'; } catch (e) { /* storage not available */ }
+  DT.setAxes = function (on) {
+    DT.axesOn = on;
+    try { localStorage.setItem('dt.axes', on ? '1' : '0'); } catch (e) { /* ignore */ }
+    DT.refresh();
+  };
+  function drawAxes(c, W, H) {
+    const p = DT.toScreen(DT.originOf()), x = Math.round(p.x) + 0.5, y = Math.round(p.y) + 0.5;
+    c.lineWidth = 1;
+    c.setLineDash([]);
+    if (y > 0 && y < H) { c.strokeStyle = 'rgba(220,38,38,.45)'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    if (x > 0 && x < W) { c.strokeStyle = 'rgba(22,163,74,.6)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
   }
 
   // what a point snapped to: a small mark (square = corner or end, triangle = middle,
@@ -601,9 +619,10 @@
       if (s.id === DT.cropId) drawPlan(s, W * dpr, H * dpr, true);
       drawPlan(s, W * dpr, H * dpr, false);
     }
-    if (DT.gridShown()) {
+    if (DT.gridShown() || DT.axesOn) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawGrid(ctx, W, H);
+      if (DT.axesOn) drawAxes(ctx, W, H);
       ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
     const minW = 1 / v.zoom;

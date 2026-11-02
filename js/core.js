@@ -19,8 +19,8 @@
   DT.newDoc = function () {
     // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
-    // by the picture and plan shapes
-    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {} };
+    // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units
+    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 } };
   };
 
   DT.doc = DT.newDoc();
@@ -63,7 +63,7 @@
   DT.getHistory = function () { return hist; };
   DT.setHistory = function (h) { hist = h; };
   function snap() {
-    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit });
+    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 } });
   }
   // Call after every finished change. Records an undo step and redraws.
   DT.commit = function () {
@@ -169,6 +169,7 @@
       doc.shapes.unshift(s);
     }
     delete doc.background;
+    if (!doc.origin) doc.origin = { x: 0, y: 0 }; // before round 17: the zero point was world 0,0
     doc.version = 3;
   };
   DT.migrateShape = function (s) {
@@ -319,7 +320,7 @@
     else {
       const q = f(o.x, o.y);
       t.x = q.x; t.y = q.y;
-      t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 10) / 10 - 180;
+      t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Straighten
     }
   };
 
@@ -503,10 +504,42 @@
   DT.parseNum = function (str) { return parseFloat(String(str).replace(',', '.').trim()); };
   // text typed by the user -> world length. Accepts "12,5" and an optional unit ("3.2 m").
   DT.parseLen = function (str) {
-    const m = String(str).trim().toLowerCase().match(/^(-?[\d.,]+)\s*(mm|cm|m)?$/);
+    const m = String(str).trim().toLowerCase().match(/^([-+]?[\d.,]+)\s*(mm|cm|m)?$/);
     if (!m) return NaN;
     const v = DT.parseNum(m[1]);
     return (v * DT.UNITS[m[2] || DT.doc.unit]) / DT.doc.mmPerUnit;
+  };
+
+  // A typed value of a size, angle or position field: "30" = 30, "+30" = 30 more than now, "-30" = 30
+  // less, "=-30" = exactly -30. now = the current value; parse turns the typed number into a value.
+  DT.parseEntry = function (str, now, parse) {
+    const t = String(str).trim(), c = t.charAt(0);
+    if (c === '=') return parse(t.slice(1).trim());
+    if (c !== '+' && c !== '-') return parse(t);
+    const v = parse(t.slice(1).trim());
+    return isNaN(v) ? NaN : now + (c === '+' ? v : -v);
+  };
+
+  // ---------- coordinates (X to the right, Y up, as in CAD) ----------
+  // The zero point of the drawing in world units (world y runs down on the screen, so Y = -(y - origin.y)).
+  DT.originOf = function () { return DT.doc.origin || { x: 0, y: 0 }; };
+  // world point -> X and Y as world lengths from the zero point (DT.fmt turns them into real units)
+  DT.coordOf = function (p) { const o = DT.originOf(); return { x: p.x - o.x, y: o.y - p.y }; };
+  // The first plan or picture in an empty drawing puts the zero point at its bottom left corner (s: the
+  // new shape, not yet in the drawing). A zero point set by hand in the empty drawing stays.
+  DT.firstOrigin = function (s) {
+    const o = DT.originOf();
+    if (DT.doc.shapes.length || o.x || o.y) return;
+    const b = DT.aabb(s);
+    DT.doc.origin = { x: b.x, y: b.y + b.h };
+  };
+  // The point of the selection that the X and Y fields show: the first point of a single line, arrow,
+  // bent line or dimension, otherwise the bottom left corner of the frame around all of it.
+  DT.refPoint = function (shapes) {
+    const s = shapes[0];
+    if (shapes.length === 1 && (s.type === 'line' || s.type === 'dim')) return { x: s.x1, y: s.y1 };
+    const b = DT.boundsOf(shapes);
+    return b && { x: b.x, y: b.y + b.h };
   };
 
   // bounding box of several shapes together (null if empty)

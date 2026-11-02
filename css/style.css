@@ -138,6 +138,9 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #textHIn { border-radius: 4px 0 0 4px; }
 #textHSel { width: 20px; padding: 0; margin-left: -5px; border-radius: 0 4px 4px 0; }
 #btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; }
+#btnOrigin, #btnStraighten { padding: 2px 5px; }
+#geoX, #geoY { width: 60px; }
+#mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- snapping, grid, arrange menus ---------- */
 button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }

@@ -84,6 +84,7 @@
       for (const p of g.pts) out.pts.push(p);
       for (const sg of g.segs) out.segs.push(sg);
     }
+    if (DT.axesOn) { const o = DT.originOf(); out.pts.push({ x: o.x, y: o.y, k: 'center' }); } // the zero point, while the axes are shown
     return out;
   };
 
@@ -113,9 +114,9 @@
       if (dx < bx) { bx = dx; gx = t; }
       if (dy < by) { by = dy; gy = t; }
     }
-    const step = DT.gridShown() ? DT.gridStep() : 0;
-    const x = gx ? gx.x : step ? Math.round(p.x / step) * step : p.x;
-    const y = gy ? gy.y : step ? Math.round(p.y / step) * step : p.y;
+    const step = DT.gridShown() ? DT.gridStep() : 0, o = DT.originOf(); // the grid runs through the zero point
+    const x = gx ? gx.x : step ? o.x + Math.round((p.x - o.x) / step) * step : p.x;
+    const y = gy ? gy.y : step ? o.y + Math.round((p.y - o.y) / step) * step : p.y;
     const guides = [];
     if (gx) guides.push([gx.x, gx.y, x, y]);
     if (gy) guides.push([gy.x, gy.y, x, y]);
@@ -153,10 +154,10 @@
         if (fixed !== 'y') { const e = Math.abs(m.y + dy - t.y); if (e < by) { by = e; ay = [m, t]; } }
       }
     }
-    const step = DT.gridShown() ? DT.gridStep() : 0, c = M[0];
+    const step = DT.gridShown() ? DT.gridStep() : 0, c = M[0], o = DT.originOf();
     let nx = dx, ny = dy;
-    if (ax) nx = ax[1].x - ax[0].x; else if (step && fixed !== 'x') nx = Math.round((c.x + dx) / step) * step - c.x;
-    if (ay) ny = ay[1].y - ay[0].y; else if (step && fixed !== 'y') ny = Math.round((c.y + dy) / step) * step - c.y;
+    if (ax) nx = ax[1].x - ax[0].x; else if (step && fixed !== 'x') nx = o.x + Math.round((c.x + dx - o.x) / step) * step - c.x;
+    if (ay) ny = ay[1].y - ay[0].y; else if (step && fixed !== 'y') ny = o.y + Math.round((c.y + dy - o.y) / step) * step - c.y;
     const guides = [];
     if (ax) guides.push([ax[1].x, ax[1].y, ax[0].x + nx, ax[0].y + ny]);
     if (ay) guides.push([ay[1].x, ay[1].y, ay[0].x + nx, ay[0].y + ny]);

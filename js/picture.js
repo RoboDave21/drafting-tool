@@ -136,6 +136,7 @@
     entry(id, img);
     const s = Object.assign({ id: DT.newId(), type: 'image', img: id, x: frame.x, y: frame.y, w: frame.w, h: frame.h, rot: 0,
       crop: FULL.slice(), opacity: 1, whiteKey: false, lockAspect: true }, extra);
+    DT.firstOrigin(s);
     DT.doc.shapes.push(s);
     DT.setTool('select');
     DT.sel = new Set([s.id]);

@@ -2,7 +2,7 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * "Resize" (to a known length), cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
+ * "Resize" (to a known length), "Straighten" (turn level with two points), setting the zero point, cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
  * plus the edit commands (copy, paste, delete, order).
  */
 (function () {
@@ -13,6 +13,7 @@
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
   let realA = null; // first point of "Resize"
+  let straA = null; // first point of "Straighten"
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
@@ -28,7 +29,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'bgcut']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -116,11 +117,11 @@
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     DT.tool = t;
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null;
     DT.draft = null; DT.cropId = null;
     DT.overlay = {};
-    // style clicks now set the style of the next shape; "Resize" and cropping work on the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'crop') DT.sel = new Set();
+    // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin') DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
     DT.refresh();
   };
@@ -306,6 +307,34 @@
       DT.commit();
     });
   }
+  // "Straighten": two clicks on a line in the selection (an edge of a screenshot or plan, a wall); the
+  // selection turns around the first point until that line is exactly horizontal or vertical,
+  // whichever is the smaller turn. Also for locked objects (a locked plan or picture stays locked).
+  DT.startStraighten = function () {
+    if (!DT.sel.size) return DT.toast('Select what you want to straighten first.');
+    DT.setTool('straighten');
+    DT.toast('Click two points on a line that should be horizontal or vertical. It turns around the first point.', 6000);
+  };
+  // the turn in degrees that makes the line a-b horizontal or vertical
+  function levelTurn(a, b) {
+    const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+    return Math.round(ang / 90) * 90 - ang;
+  }
+  function finishStraight(b) {
+    const a = straA;
+    straA = null; drag = null;
+    if (!(Math.hypot(b.x - a.x, b.y - a.y) > 0)) return;
+    const deg = levelTurn(a, b);
+    for (const s of DT.selected()) DT.rotateShape(s, DT.clone(s), a, deg);
+    DT.setTool('select');
+    DT.commit();
+    DT.toast(Math.abs(deg) < 1e-9 ? 'It was already straight.' : 'Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' anticlockwise.'));
+  }
+  // "Set zero point": one click (snapping) makes that point X 0, Y 0
+  DT.startOrigin = function () {
+    DT.setTool('origin');
+    DT.toast('Click the point that should become the zero point (X 0, Y 0). Esc: cancel.', 6000);
+  };
   function insideFull(s, wp) { // on the whole image of a picture, also the cropped-away part
     const f = DT.fullFrame(s), q = DT.toLocal(s, wp);
     return q.x >= f.x && q.x <= f.x + f.w && q.y >= f.y && q.y <= f.y + f.h;
@@ -343,6 +372,19 @@
       else { DT.overlay.snap = null; finishReal(e.shiftKey ? snapAngle(realA, wp) : sw); }
       return;
     }
+    if (t === 'straighten') {
+      if (!straA) { straA = sw; drag = { mode: 'straight', sp: sp }; }
+      else { DT.overlay.snap = null; finishStraight(e.shiftKey ? snapAngle(straA, wp) : sw); }
+      return;
+    }
+    if (t === 'origin') {
+      DT.doc.origin = { x: sw.x, y: sw.y };
+      DT.overlay.snap = null;
+      DT.setTool('select');
+      DT.commit();
+      DT.toast('This point is now X 0, Y 0. Undo brings the old zero point back.');
+      return;
+    }
     if (t === 'crop') { // handles crop, dragging on the picture moves the frame over it
       const s = DT.byId(DT.cropId);
       const h = s && DT.handles(s).find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
@@ -378,13 +420,14 @@
       return;
     }
     if (t === 'dim') { // first point, second point (click or drag), then click where the line goes
-      if (!dimJob) { dimJob = { stage: 1, a: sw }; DT.draft = makeDim(sw, sw); drag = { mode: 'dimpt', sp: sp }; }
+      if (!dimJob) { dimJob = { stage: 1, a: sw }; DT.draft = makeDim(sw, sw); drag = { mode: 'dimpt', sp: sp }; DT.sel = new Set(); }
       else if (dimJob.stage === 1) { dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : sw); DT.overlay.snap = null; }
       else {
         const s = DT.draft;
         s.id = DT.newId();
         DT.doc.shapes.push(s);
         DT.draft = null; dimJob = null;
+        DT.sel = new Set([s.id]); // selected like every new shape (Ctrl+C, Ctrl+D, style); the tool stays for the next one
         DT.commit();
       }
       DT.refresh();
@@ -428,6 +471,14 @@
       wp = e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp);
       DT.overlay.real = { a: realA, b: wp };
       DT.overlay.label = { text: 'Now ' + DT.fmt(Math.hypot(wp.x - realA.x, wp.y - realA.y)), x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
+    if (straA) {
+      wp = e.shiftKey ? snapAngle(straA, wp) : snapPt(e, wp);
+      DT.overlay.real = { a: straA, b: wp };
+      const deg = Math.abs(levelTurn(straA, wp));
+      DT.overlay.label = { text: deg < 0.05 ? 'Straight' : 'Turns ' + deg.toFixed(1) + '°', x: sp.x, y: sp.y };
       DT.requestRender();
       return;
     }
@@ -616,6 +667,9 @@
       else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
     } else if (d.mode === 'real') {
       if (realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp));
+      DT.overlay.snap = null;
+    } else if (d.mode === 'straight') {
+      if (straA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishStraight(e.shiftKey ? snapAngle(straA, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
     } else if (d.mode === 'bgcut') {
       const c = DT.overlay.cut;
