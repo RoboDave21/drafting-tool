@@ -136,6 +136,10 @@
       <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
       <div class="popScale"><span>less black</span><span>more black</span></div>
     </div>
+    <div class="tintRow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the colours above and with White see-through.">
+      <div class="popHead"><span>Line colour</span></div>
+      <div class="sw" id="picTintSw"></div>
+    </div>
     <div class="lineRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper: thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are.">
       <div class="popHead"><span>Plan lines (PDF plans)</span><b id="planLineVal"></b></div>
       <input type="range" id="planLineIn" min="0" max="7" step="1" value="3">
@@ -190,6 +194,14 @@
   <div class="popHead"><span>Decimal places</span><b id="decVal">auto</b></div>
   <div class="btns" id="decBtns"></div>
   <div id="decExample" class="popExample"></div>
+</div>
+
+<!-- Construction line options: appear next to the construction line tool (round 19) -->
+<div id="xlinePop" class="pop side">
+  <div class="popHead"><span>Construction lines</span></div>
+  <div class="btns" id="xlineKindBtns"></div>
+  <div class="menu" id="xlineClear"></div>
+  <div id="xlineNote" class="popExample"></div>
 </div>
 
 <footer id="statusbar">
@@ -353,6 +365,7 @@
       <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
       <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>
       <tr><td>Right-click</td><td>Menu: cut, copy, paste, shape &hellip;</td><td>Esc</td><td>Close the menu</td></tr>
+      <tr><td>X</td><td>Construction line (line or cross)</td><td>Shift+X</td><td>Delete all construction lines</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

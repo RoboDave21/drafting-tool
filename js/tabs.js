@@ -57,7 +57,7 @@
   // an untouched new drawing: opening a file goes there instead of into another new tab
   function blank(t) {
     if (t === active) store(t);
-    return !t.dirty && !t.fileHandle && t.fileName === 'Untitled' && !t.doc.shapes.length;
+    return !t.dirty && !t.fileHandle && t.fileName === 'Untitled' && !t.doc.shapes.length && !(t.doc.xlines || []).length;
   }
   // before a drawing is opened: a new tab, unless the active one is blank
   function fresh() { if (!blank(active)) add(); }

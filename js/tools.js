@@ -17,7 +17,17 @@
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
+  let xA = null; // first point of a construction line being placed
   DT.spaceDown = false;
+  // construction lines (round 19): 'line' = through two clicked points, 'cross' = one click, a horizontal
+  // and a vertical line; remembered in the browser
+  DT.xlineKind = 'line';
+  try { if (localStorage.getItem('dt.xkind') === 'cross') DT.xlineKind = 'cross'; } catch (e) { /* storage not available */ }
+  DT.setXlineKind = function (k) {
+    DT.xlineKind = k;
+    try { localStorage.setItem('dt.xkind', k); } catch (e) { /* ignore */ }
+    DT.setTool('xline');
+  };
 
   function pos(e) {
     const r = canvas.getBoundingClientRect();
@@ -28,8 +38,14 @@
     for (let i = sh.length - 1; i >= 0; i--) if (DT.hit(sh[i], wp, tol)) return sh[i];
     return null;
   }
+  // the construction line under the mouse (a click on a shape goes to the shape, on a plan to the line)
+  function pickX(wp) {
+    const tol = 5 / DT.view.zoom, xl = DT.doc.xlines || [];
+    for (let i = xl.length - 1; i >= 0; i--) if (DT.xlineDist(xl[i], wp) <= tol) return xl[i];
+    return null;
+  }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -59,8 +75,8 @@
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW),
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW),
-    image: ['opacity', 'whiteKey', 'colors', 'bwLevel'].concat(SHADOW),
-    plan: ['opacity', 'colors', 'bwLevel', 'lineW']
+    image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint'].concat(SHADOW),
+    plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW']
   };
   DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
   // the shadow of the style for the next shape (none: nothing stored)
@@ -127,8 +143,8 @@
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     DT.tool = t;
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null;
-    DT.draft = null; DT.cropId = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null;
+    DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin') DT.sel = new Set();
@@ -140,7 +156,7 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW', 'decimals', 'bump']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump']) if (s[k] != null) brushStyle[k] = s[k];
     if (DT.accepts(s, 'shadow')) { // also "no shadow" is copied
       brushStyle.shadow = s.shadow || '';
       if (s.shadow) { brushStyle.shadowColor = s.shadowColor; brushStyle.shadowDist = s.shadowDist; }
@@ -228,6 +244,7 @@
 
   function downSelect(e, sp, wp) {
     const sel = DT.selected();
+    DT.xsel = null;
     if (sel.length > 1) { // handles around a group or several shapes
       const h = DT.multiHandles().find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
       if (h) {
@@ -255,6 +272,14 @@
       }
     }
     const hit = pick(wp);
+    const xl = (!hit || DT.isPlan(hit)) && pickX(wp);
+    if (xl && !e.shiftKey) { // a construction line: a click selects it on its own (Delete removes it), a drag draws a selection frame
+      DT.sel = new Set();
+      drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), clickX: xl.id };
+      DT.overlay.marquee = { a: wp, b: wp };
+      DT.refresh();
+      return;
+    }
     if (hit && hit.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey)) {
       // a locked shape is selected by a click, like in PowerPoint; dragging on it selects with a frame
       drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), click: DT.groupOf(hit) };
@@ -360,10 +385,10 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
-    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
@@ -413,6 +438,15 @@
       DT.setTool('select');
       DT.commit();
       DT.toast('This point is now X 0, Y 0. Undo brings the old zero point back.');
+      return;
+    }
+    if (t === 'xline') { // construction lines; the tool stays for the next one
+      if (DT.xlineKind === 'cross') { // a horizontal and a vertical line through the point
+        addXlines([DT.makeXline(sw, { x: sw.x + 1, y: sw.y }, true), DT.makeXline(sw, { x: sw.x, y: sw.y + 1 }, true)]);
+        DT.overlay.xline = null;
+      } else if (!xA) { xA = DT.xlineFirst = sw; drag = { mode: 'xpt', sp: sp }; } // click both points, or drag from one to the other
+      else finishXline(e.shiftKey ? snapAngle(xA, wp) : sw);
+      DT.refresh();
       return;
     }
     if (t === 'crop') { // handles crop, dragging on the picture moves the frame over it
@@ -517,13 +551,27 @@
       DT.refresh();
       return;
     }
+    if (xA) { // second point of a construction line: the line follows the mouse
+      const b = e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp);
+      DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
+      DT.overlay.label = { text: parseFloat(((Math.atan2(-(b.y - xA.y), b.x - xA.x) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
     if (!drag) {
-      if (DT.tool === 'select' && !DT.spaceDown) { const h = pick(wp); canvas.style.cursor = handleCursor(sp) || (h && !h.locked ? 'move' : 'default'); }
+      if (DT.tool === 'select' && !DT.spaceDown) {
+        const h = pick(wp);
+        canvas.style.cursor = handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'pointer' : 'default');
+      }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
         canvas.style.cursor = handleCursor(sp) || (c && insideFull(c, wp) ? 'move' : 'default');
       }
-      else if (SNAP_TOOLS.has(DT.tool)) { snapPt(e, wp); DT.requestRender(); } // show where the first point would snap
+      else if (SNAP_TOOLS.has(DT.tool)) { // show where the first point would snap
+        const q = snapPt(e, wp);
+        if (DT.tool === 'xline' && DT.xlineKind === 'cross') DT.overlay.xline = [DT.makeXline(q, { x: q.x + 1, y: q.y }, true), DT.makeXline(q, { x: q.x, y: q.y + 1 }, true)];
+        DT.requestRender();
+      }
       return;
     }
     const d = drag, s = d.s;
@@ -692,6 +740,9 @@
         DT.doc.shapes.push(s);
         DT.commit();
       } else DT.refresh();
+    } else if (d.mode === 'xpt') { // dragged from the first point of a construction line to the second
+      if (xA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishXline(e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp));
+      DT.overlay.snap = null;
     } else if (d.mode === 'measure') {
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
       else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
@@ -745,6 +796,7 @@
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
       if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) DT.sel = new Set(d.click);
+      if (d.clickX && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) { DT.sel = new Set(); DT.xsel = d.clickX; }
       DT.refresh();
     } else {
       DT.commit();
@@ -754,6 +806,7 @@
   canvas.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('pointerleave', function () {
     if (!drag && DT.overlay.snap) { DT.overlay.snap = null; DT.requestRender(); }
+    if (!xA && DT.overlay.xline) { DT.overlay.xline = null; DT.requestRender(); } // the cross that followed the mouse
   });
 
   canvas.addEventListener('dblclick', function (e) {
@@ -770,6 +823,29 @@
     const dy = Math.max(-200, Math.min(200, e.deltaY * (e.deltaMode === 1 ? 33 : 1)));
     DT.zoomAt(pos(e), Math.exp(-dy * 0.0015));
   }, { passive: false });
+
+  // ---------- construction lines (round 19) ----------
+  function addXlines(list) {
+    if (!DT.doc.xlines) DT.doc.xlines = [];
+    for (const x of list) { x.id = DT.newId(); DT.doc.xlines.push(x); }
+    DT.commit();
+  }
+  function finishXline(b) {
+    if (Math.hypot(b.x - xA.x, b.y - xA.y) * DT.view.zoom < 1) return; // the same point again: wait for another one
+    const x = DT.makeXline(xA, b);
+    xA = DT.xlineFirst = null;
+    DT.overlay.xline = DT.overlay.label = DT.overlay.snap = null;
+    addXlines([x]);
+  }
+  // deletes all construction lines of the drawing at once (one undo step)
+  DT.clearXlines = function () {
+    const n = (DT.doc.xlines || []).length;
+    if (!n) return DT.toast('There are no construction lines in this drawing.');
+    DT.doc.xlines = [];
+    DT.xsel = null;
+    DT.commit();
+    DT.toast(n + (n === 1 ? ' construction line' : ' construction lines') + ' deleted. Undo brings them back.');
+  };
 
   // ---------- edit commands ----------
   // clip = { shapes, images and plans (files by id), mmPerUnit (scale of the drawing they come from), key }
@@ -823,13 +899,19 @@
   DT.canPaste = function () { return !!(clipboard && clipboard.shapes.length); };
   DT.duplicate = function () { if (DT.sel.size) addCopies({ shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
   DT.deleteSel = function () {
+    if (DT.xsel) { // the selected construction line
+      DT.doc.xlines = (DT.doc.xlines || []).filter(function (x) { return x.id !== DT.xsel; });
+      DT.xsel = null;
+      return DT.commit();
+    }
     if (!DT.sel.size) return;
     if (DT.tool === 'crop') DT.setTool('select');
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
     DT.sel = new Set();
     DT.commit();
   };
-  DT.selectAll = function () { // everything except the plans (as before, when the plan was the background)
+  DT.selectAll = function () { // everything except the plans (as before, when the plan was the background) and the construction lines
+    DT.xsel = null;
     DT.sel = new Set(DT.doc.shapes.filter(function (s) { return !DT.isPlan(s); }).map(function (s) { return s.id; }));
     DT.refresh();
   };

@@ -38,7 +38,7 @@
   DT.isPdfPlan = function (s) { const rec = s && s.type === 'plan' && DT.doc.plans[s.src]; return !!rec && rec.kind === 'pdf'; };
   // a picture is kept per look: file, colours and (PDF) the thinnest line in the plan's own units
   function lookKey(s) {
-    return s.src + '|' + (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (DT.isPdfPlan(s) ? '|' + lineSrc(s).toFixed(5) : '');
+    return s.src + '|' + (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (DT.tintOf(s) ? ':' + DT.tintOf(s) : '') + (DT.isPdfPlan(s) ? '|' + lineSrc(s).toFixed(5) : '');
   }
 
   // ---------- plan lines ----------
@@ -168,16 +168,20 @@
   }
   // Draws region r (source units) of a PDF plan at ppm pixels per source unit into a new canvas,
   // no line thinner than lw source units. job: may be cancelled (job.cancelled, job.task.cancel()).
-  async function renderRegion(id, rec, r, ppm, lw, hold, job) {
+  // exact (export): r fills the canvas exactly, stretched by a fraction of a pixel, so its right and
+  // bottom edge do not end inside a pixel that is partly white (a light seam at the edge of the export)
+  async function renderRegion(id, rec, r, ppm, lw, hold, job, exact) {
     const page = await getPage(id, rec);
     if (hold) await untilStill(); // also the first piece: it can hold a large picture of the PDF
     if (job && job.cancelled) throw new Error('cancelled');
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.ceil(r.w * ppm)); c.height = Math.max(1, Math.ceil(r.h * ppm));
+    const c = document.createElement('canvas'), fit = exact ? Math.round : Math.ceil;
+    c.width = Math.max(1, fit(r.w * ppm)); c.height = Math.max(1, fit(r.h * ppm));
     const cx = c.getContext('2d');
     cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     thicken(cx, lw * ppm);
-    const task = page.render({ canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -r.x * ppm, offsetY: -r.y * ppm }) });
+    const o = { canvasContext: cx, viewport: page.getViewport({ scale: ppm * DT.PT_MM, offsetX: -r.x * ppm, offsetY: -r.y * ppm }) };
+    if (exact) o.transform = [c.width / (r.w * ppm), 0, 0, c.height / (r.h * ppm), 0, 0];
+    const task = page.render(o);
     if (hold) holdWhileMoving(task);
     if (job) job.task = task;
     try { await task.promise; } catch (e) { free(c); throw e; }
@@ -187,11 +191,11 @@
   // the picture of a picture plan in the colours of s
   async function pictureIn(s, rec) {
     const img = await getImage(s.src, rec);
-    if (!s.colors) return img;
+    if (!s.colors && !DT.tintOf(s)) return img;
     const c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     c.getContext('2d').drawImage(img, 0, 0);
-    return DT.recolorCanvas(c, s.colors, DT.bwLevelOf(s));
+    return DT.recolorCanvas(c, s.colors, DT.bwLevelOf(s), DT.tintOf(s));
   }
 
   // ---------- pictures on screen ----------
@@ -253,7 +257,7 @@
   };
   function loadBase(s, key) {
     const rec = DT.doc.plans[s.src], b = { key: key, src: s.src, canvas: null, x: 0, y: 0, w: rec.w, h: rec.h, ppm: 0, used: performance.now() };
-    const colors = s.colors, level = DT.bwLevelOf(s), look = { src: s.src, colors: colors, bwLevel: level }, lw = rec.kind === 'pdf' ? lineSrc(s) : 0;
+    const colors = s.colors, level = DT.bwLevelOf(s), tint = DT.tintOf(s), look = { src: s.src, colors: colors, bwLevel: level, tint: tint }, lw = rec.kind === 'pdf' ? lineSrc(s) : 0;
     bases.set(key, b);
     if (++drawing === 1) DT.toast('Drawing the plan…', 60000);
     (async function () {
@@ -261,7 +265,7 @@
       if (rec.kind === 'pdf') {
         const n = Math.max(1, Array.from(looksInUse()).length);
         const ppm = Math.min(300 / 25.4, Math.sqrt(Math.min(BASE_PIXELS, BASES_PIXELS / n) / (rec.w * rec.h)));
-        c = DT.recolorCanvas(await renderRegion(s.src, rec, { x: 0, y: 0, w: rec.w, h: rec.h }, ppm, lw, true), colors, level);
+        c = DT.recolorCanvas(await renderRegion(s.src, rec, { x: 0, y: 0, w: rec.w, h: rec.h }, ppm, lw, true), colors, level, tint);
       } else c = await pictureIn(look, rec);
       b.canvas = c;
       b.ppm = (c.naturalWidth || c.width) / rec.w;
@@ -314,7 +318,7 @@
     if (!v) return null;
     // vw, vh: the size of the screen in source units (margins are measured in it, also when only a strip of the plan shows)
     const all = visiblePart(m, { x: -1e9, y: -1e9, w: 2e9, h: 2e9 }, W, H);
-    return { key: base.key, src: s.src, rec: rec, colors: s.colors, level: DT.bwLevelOf(s), lw: lineSrc(s), ppm: ppm, sppm: base.ppm * Math.pow(STEP, step),
+    return { key: base.key, src: s.src, rec: rec, colors: s.colors, level: DT.bwLevelOf(s), tint: DT.tintOf(s), lw: lineSrc(s), ppm: ppm, sppm: base.ppm * Math.pow(STEP, step),
       x0: v.x0, y0: v.y0, x1: v.x1, y1: v.y1, vw: all.x1 - all.x0, vh: all.y1 - all.y0, b: r, area: (v.x1 - v.x0) * (v.y1 - v.y0) * ppm * ppm };
   }
   // How well does picture or running job d serve the need n? Returns -1 if it does not cover the
@@ -349,7 +353,7 @@
     for (const m of DETAIL_MARGINS) {
       const x = Math.max(b.x, n.x0 - vw * m), y = Math.max(b.y, n.y0 - vh * m);
       const w = Math.min(b.x + b.w, n.x1 + vw * m) - x, h = Math.min(b.y + b.h, n.y1 + vh * m) - y;
-      job = { key: n.key, src: n.src, rec: n.rec, colors: n.colors, level: n.level, lw: n.lw, x: x, y: y, w: w, h: h, ppm: n.sppm, margin: m };
+      job = { key: n.key, src: n.src, rec: n.rec, colors: n.colors, level: n.level, tint: n.tint, lw: n.lw, x: x, y: y, w: w, h: h, ppm: n.sppm, margin: m };
       if (w * h * n.sppm * n.sppm <= DETAIL_PIXELS) break;
     }
     // only on huge screens: off the steps, but never less sharp than the screen needs
@@ -371,7 +375,7 @@
     if (job.cancelled) { free(c); return; }
     if (detailJob === job) detailJob = null;
     job.w = c.width / job.ppm; job.h = c.height / job.ppm;
-    DT.recolorCanvas(c, job.colors, job.level);
+    DT.recolorCanvas(c, job.colors, job.level, job.tint);
     job.canvas = c; job.used = performance.now(); // render.js updates used when shown
     DT.planDetails.push(job);
     // over the budget: forget the picture that was not shown for the longest time
@@ -425,8 +429,8 @@
       const reg = { x: v.x0, y: v.y0, w: v.x1 - v.x0, h: v.y1 - v.y0 };
       const ppm = Math.min(scaleOf(m) * 1.02, Math.sqrt(maxPixels / (reg.w * reg.h)));
       try {
-        const img = DT.recolorCanvas(await renderRegion(s.src, rec, reg, ppm, lineSrc(s), false), s.colors, DT.bwLevelOf(s));
-        c.drawImage(img, reg.x, reg.y, img.width / ppm, img.height / ppm);
+        const img = DT.recolorCanvas(await renderRegion(s.src, rec, reg, ppm, lineSrc(s), false, null, true), s.colors, DT.bwLevelOf(s), DT.tintOf(s));
+        c.drawImage(img, reg.x, reg.y, reg.w, reg.h);
         free(img);
       } catch (e) { console.warn(e); }
     } else {
@@ -482,6 +486,7 @@
       const mid = m.transformPoint(new DOMPoint(x + w / 2, y + h / 2));
       const look = { rot: s.rot || 0, flip: !!s.flip };
       if (s.colors) { look.colors = s.colors; look.bwLevel = DT.bwLevelOf(s); }
+      if (DT.tintOf(s)) look.tint = DT.tintOf(s);
       DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: mid.x, y: mid.y, w: w * k, h: h * k }, c, look);
       DT.toast('The piece is now a picture at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
     } catch (e) {

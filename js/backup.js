@@ -135,7 +135,7 @@
     if (!reloaded) return;
     const all = await getAll();
     let mine = Object.keys(all).filter(function (k) { return k.indexOf(':') < 0 && all[k].win === win; });
-    const empty = function (r) { return r.dirty === false && r.name === 'Untitled' && !r.doc.shapes.length; };
+    const empty = function (r) { return r.dirty === false && r.name === 'Untitled' && !r.doc.shapes.length && !(r.doc.xlines || []).length; };
     for (const k of mine.filter(function (k) { return empty(all[k]); })) await removeTab(k); // nothing to bring back
     mine = mine.filter(function (k) { return !empty(all[k]); });
     if (!mine.length) return;

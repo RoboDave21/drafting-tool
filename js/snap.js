@@ -87,6 +87,20 @@
       for (const sg of g.segs) out.segs.push(sg);
     }
     if (DT.axesOn) { const o = DT.originOf(); out.pts.push({ x: o.x, y: o.y, k: 'center' }); } // the zero point, while the axes are shown
+    // construction lines (round 19): their clicked points, the lines themselves, and where they cross
+    // each other and the outlines of the shapes in view
+    const xl = DT.doc.xlines || [], edges = out.segs.length;
+    const inView = function (p) { return p.x >= a.x && p.x <= b.x && p.y >= a.y && p.y <= b.y; };
+    const P = function (p, k) { if (p && inView(p)) out.pts.push({ x: p.x, y: p.y, k: k }); };
+    for (let i = 0; i < xl.length; i++) {
+      const x = xl[i];
+      P(x, 'end');
+      if (x.x2 != null) P({ x: x.x2, y: x.y2 }, 'end');
+      for (let j = 0; j < i; j++) P(DT.xlineCross(x, xl[j]), 'corner');
+      for (let j = 0; j < edges; j++) P(DT.xlineCross(x, out.segs[j][0], out.segs[j][1]), 'corner');
+    }
+    for (const x of xl) out.segs.push(DT.xlineSeg(x, { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }));
+    if (DT.xlineFirst) out.pts.push({ x: DT.xlineFirst.x, y: DT.xlineFirst.y, k: 'end' }); // the first point of the one being placed
     return out;
   };
 

@@ -230,6 +230,9 @@
       p.note += ' Resolution reduced to ' + Math.round(dpi * k) + ' DPI, the largest this browser can produce for this size.';
     }
     p.W = Math.max(1, Math.round(W)); p.H = Math.max(1, Math.round(H));
+    // the area fills the picture exactly: no strip of white (or of the plan cut off) at the right and
+    // bottom from rounding to whole pixels (round 19, "Plan" must be exactly the plan)
+    p.sx = p.W / area.w; p.sy = p.H / area.h;
     return p;
   }
 
@@ -264,7 +267,7 @@
     const cx = c.getContext('2d');
     if (!cx) throw new Error('The image is too large for this browser. Use a lower resolution.');
     if (!transparent) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, p.W, p.H); }
-    cx.setTransform(p.pxPerUnit, 0, 0, p.pxPerUnit, -p.area.x * p.pxPerUnit, -p.area.y * p.pxPerUnit);
+    cx.setTransform(p.sx, 0, 0, p.sy, -p.area.x * p.sx, -p.area.y * p.sy);
     // the plans, drawn again as sharp as the export needs (only the part inside the area)
     for (const s of DT.doc.shapes) if (DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, transparent, 80e6);
     if (planOnly) return c;

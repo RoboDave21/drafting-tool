@@ -22,7 +22,12 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-02).** Round 18 (same day, agreed with him in plain
+**State at the end of the last session (2026-11-02).** Round 19 (same day, started at his request; the
+coordinating chat filled in the details, built and tested in a side session; waiting for his feedback):
+his question whether export area "Plan" gives exactly the plan (it did in size, but at some
+resolutions the last pixel row or column was partly white; fixed), a `Line colour` for pictures and
+plans (Colours menu), and construction lines (tool X: endless helper lines, line or cross, snapping,
+delete all with Shift+X). Round 18 (same day, agreed with him in plain
 language by another session, built and tested in a side session; waiting for his feedback): a
 revision cloud (new box form, tool K, bump size panel), shadows (`Shadow` menu in the first row:
 soft, hard, glow, colour, distance) and a right-click menu (cut, copy, paste at the mouse, duplicate,
@@ -59,7 +64,7 @@ were found and removed (see History). Round 16 (same day): plan lines default 0.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask how round 18 and round 17 work for him (section 5, first items), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how round 19, round 18 and round 17 work for him (section 5, first items), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -150,6 +155,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Revision cloud (round 18, agreed) | A box form `kind: 'cloud'` (like AutoCAD's REVCLOUD), so everything a rectangle does works (fill, line, dashes, label, W/H/X/Y/angle, turn, resize, snap, copy, mirror, PNG, PDF). Geometry `DT.cloudArcs` (core.js): a rectangle `d` = min(0.35 × bump, shorter side / 4) inside the frame, each side split into round(length / bump) equal pieces starting at the corners, each piece an arc bulging outwards whose top touches the frame (sagitta `d`, at most half the chord, about 140°); drawn with round line joins (the arcs meet in sharp points, mitres would spike). `bump` in mm on paper (`DT.BUMPS` 3 / 6 / 10 = Small / Medium / Large, default 6, missing = 6); fixed on paper like a line width, never scaled with the cloud, Resize or pasting at another scale. At most about 2000 arcs (bigger bumps beyond that). Own tool button after the diamond, key K (free; AI's choice), drawn like a rectangle. Bump panel on hover over the tool button like the dimension decimals panel: changes selected clouds, else the next ones (`DT.style.bump`). Copy style carries `bump`. Combine uses the bumpy outline (`outlineRings`, arcs as fine as ellipses); area exact (inner polygon + circle segments); snap corners = the four inner corners where arcs meet. A box turned into a cloud through `Shape ▸` gets the bump size of the style. |
 | Shadow (round 18, agreed) | Per shape `shadow` ('' / 'soft' / 'hard' / 'glow'), `shadowColor` (#rrggbb, default '#111827'), `shadowDist` (mm on paper: `DT.SHADOW_DISTS` 0.5 / 1 / 2, default 1). Every type except plans (ACCEPTS). Geometry `DT.shadowGeom`: soft = offset (d, d) to the bottom right, blur σ 0.6 d; hard = offset (d, d), no blur; glow = no offset, grown by d / 2 and blurred σ d / 2. Fixed opacity per kind (render.js `SHADOW_ALPHA`: soft 0.4, hard 0.35, glow 0.65; AI's choice, colour rows have no transparency). A shadow is drawn just before its shape as a picture: the shape drawn normally, turned into one colour with `source-in` (so a fill and its outline do not darken each other), grown (16 copies on up to 6 rings), blurred (`ctx.filter`), faded. Screen: kept per shape id in a cache (`sigOf` fingerprint; a shape that only moved keeps its picture, `normOf`), in √2 zoom steps like the plans, the old step reused while moving, at most ~12 ms per frame of remaking after a zoom, pictures over 4 MP made only for the view (+25 % around), 64 MP budget, `ImageBitmap`s. Drawing order (measured): pictures and lines taking turns cost the GPU a lot (600 shadowed shapes: 41 ms per frame one by one, 24 ms batched, 21 ms without shadows), so shapes are drawn in runs: the shadows of a run first, then its shapes; a shape whose shadow would fall on a shape of the run starts a new run, so stacking stays exact. PNG: the same pictures at export resolution, cut to the area (24 MP each at most). PDF: hard shadows as vectors (a filled closed shape or text block as ONE area, its outline grown by half the line width with Clipper, `DT.silhouetteRings`, so no darker band where fill and outline overlap; lines and outlines as strokes; pictures as their rectangle), soft and glow as a picture (at most ~300 DPI, 8 MP) underneath the vector lines. Like the other style buttons: selection, or the next shapes (`DT.style.shadow` …); the colour and distance rows are greyed out while None. Copy style carries it, also "no shadow" (from a source that can have one). Combine results take the shadow of the back shape. `contentBounds` (Fit, export area) includes the shadow. |
 | Right-click menu (round 18, agreed) | `contextmenu` on the canvas (tools.js decides, ui.js `contextMenu` builds `#ctxPop`): on an object Cut, Copy, Paste, Duplicate, Delete, `Shape ▸` (submenu `#ctxSub` with the six forms, current one marked; only when boxes are selected; opens to the left when there is no room), Copy style; on empty canvas Paste, Select all. An object not yet selected becomes the selection first (`DT.groupOf`, as a left click; locked ones too); the selection stays on an empty-canvas right-click. Keys shown on the right; entries that do not apply are disabled. Closes on Esc (only the menu), a click outside, the wheel, window blur or resize. Only in Select and the plain drawing tools without a job in progress (it then switches to Select); never while a text is edited (a right mouse-down on the canvas is prevented then, so the editor keeps the focus and its spelling menu), during a drag or pan, with Space held, halfway through a dimension, bent line, measurement, Resize, Straighten, calibration, zero point, Copy style or in crop mode. Cut / Copy run `document.execCommand('cut' / 'copy')`, which fires the same events as Ctrl+X / Ctrl+C (tested: the event gets clipboard data); fallback the tool's own copy. Paste (`DT.menuPaste`) puts the middle of the copies at the right-clicked point (`DT.paste(clip, at)`); it tries `navigator.clipboard.read()` for a screenshot: on `file://` in Edge the permission is "prompt", the first use shows Edge's question (seen: "Diese Datei möchte Text und Bilder in der Zwischenablage anzeigen", Blockieren / Zulassen); a screenshot on the clipboard becomes a picture centred at the point; the marker text "… from the Drafting Tool" means shapes of the tool (the own format cannot be read this way) → the tool's own copy; refused or blocked → the tool's own copy or a hint to use Ctrl+V. Paste is greyed out when the tool holds nothing and reading is blocked. Ctrl+V unchanged. |
+| Export area "Plan" (round 19, his question) | Exactly the plan: `exportArea('page')` = `DT.boundsOf` of the plans (no margin; the selection and the whole drawing use `DT.contentBounds` with 5 mm + line width + shadow). Measured with a grey-filled test A3 before the fix: the size was right, but the picture size is rounded to whole pixels while the scale was not, and pdf.js drew the plan into a picture whose last column / row was only partly covered (blended with the white canvas), so at some resolutions the bottom or right pixel row of the PNG and of the plan picture in the PDF was lighter (96 DPI: bottom row 227 instead of 199). Now the export maps the area exactly onto the pixels (`p.sx`, `p.sy` per axis, a fraction of a pixel non-uniform) and `renderRegion(..., exact)` stretches the PDF region onto whole pixels (pdf.js `transform`). Result: every edge pixel is plan at 96, 123.7, 150 and 300 DPI, PNG and PDF ("Same as area": page = plan size to 0.01 mm), also a cropped plan (only the visible part) and a plan copy. Shapes are clipped at the area. A turned plan: its axis-aligned frame, corners white (not changed: a PDF page is a rectangle). A4-A0 "fit": 10 mm margin on the limiting sides (unchanged). |
+| Line colour (round 19, agreed) | Per picture / plan `tint` ('#rrggbb'; '' / 'none' / missing = own colours; `DT.tintOf`). Applied after `colors` (Original, Grey, Black and white, Invert), before White see-through: ink k = (255 - darkest channel) / 255, result = 255 - k x (255 - colour) per channel. So white stays white, black and every strong colour (also the yellow of an inverted AutoCAD screenshot, which luminance would make pale) take the full colour, anti-aliased edges a lighter shade (smooth). A row of swatches ("none" = own colours, 11 colours, the own colour) in the Colours menu under the black-and-white slider; the own colour's picker applies on close only (`buildSwatches(..., late)`), because a plan is drawn again per colour. Pictures: part of the variant key (`imageSource`); plans: part of the look (`lookKey`), whole page, sharp pictures, export and scissors pieces (the piece gets the same `tint`). Copy style carries it. Never changes the stored image. |
+| Construction lines (round 19, agreed; details the AI's) | Like AutoCAD's XLINE. `doc.xlines` (not shapes: no effect on Fit, export area, order, groups, align, copy), saved, in undo snapshots, tabs, backups and reloads. Tool `xline`, key X (free; AutoCAD's XL), one toolbar button after Measure with a hover panel like the dimension one: `Line` / `Cross` (kind remembered in `localStorage` `dt.xkind`; picking one takes the tool) and `Delete all construction lines` (also Shift+X, free, and the right-click menu on empty canvas; one undo step). Line: two clicks or a drag (snapping, Shift 15 degrees, Alt free); while placing, the first point is a snap target (`DT.xlineFirst` in `snapTargets`, so x / y guides line up with it); the tool stays. Cross: one click, a horizontal and a vertical line (world axes). Look (AI's choice): cyan `rgba(8,145,178,.85)`, 1 px dash-dot [12,3,2,3] at every zoom, drawn in screen space above plans and shapes (like guides) and below the selection; a 2.2 px dot at each clicked point; the selected one blue 2 px; the one being placed dashed. Snap: clicked points `end`, the line an outline (a long segment through the view), crossings with each other and with the outline segments of the shapes in view `corner` (circles and curves as their polygons). Select: a click on a line (5 px) when no shape (or only a plan) is under the mouse gives `DT.xsel` (shapes cleared; never together with shapes); a press then drag on a line draws a selection frame (as on locked objects); Delete removes it; Ctrl+A and frames skip them; cursor `pointer` over one. Not copied. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -163,6 +171,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 - Line (L), arrow (A), bent line / bow (B), freehand line (P)
 - Text (T)
 - Dimension (D), measure (M)
+- Construction lines (X, round 19): endless helper lines, `Line` (two points) or `Cross` (one point:
+  horizontal + vertical), panel on hover with `Delete all` (Shift+X)
 - Cut a piece out of a plan (scissors, no key; disabled without a plan)
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style),
   `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture),
@@ -170,7 +180,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
   `realsize`, `straighten`, `crop` and `origin`
 
 After drawing a rectangle, ellipse, triangle, diamond, cloud, line, arrow or text, the tool switches back to
-Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
+Select with the new shape selected. Freehand, dimension, measure and construction lines stay active for the next one.
 A single click with a shape tool places a shape of a default size. Shift: square/circle, 15° steps.
 
 **Style bar** (always visible; applies to the selection and becomes the style for the next shape)
@@ -194,8 +204,9 @@ A single click with a shape tool places a shape of a default size. Shift: square
 - `Resize` menu at the start of the third row: "With two points…" (any selection: resize to a known length) and
   "Plan scale…" (one PDF plan, also locked: type its scale 1:N)
 - `Picture / plan` group, active while a picture or plan is selected: Crop, Reset crop, White
-  see-through (pictures only), Colours menu (Original, Grey, Black and white + slider, Invert; for
-  PDF plans also the Plan lines slider), transparency slider (fades a plan towards white)
+  see-through (pictures only), Colours menu (Original, Grey, Black and white + slider, Invert, Line
+  colour row (round 19); for PDF plans also the Plan lines slider), transparency slider (fades a plan
+  towards white)
 - Mouse pointer over handles: double arrows along the resize direction (turned with the shape), a
   round-arrow cursor (own SVG) on turning handles, crosshair on line and dimension ends
 
@@ -256,6 +267,8 @@ bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 - Snaps to corners, edge middles, centres, line and dimension end points, open freehand ends, real
   corners of combined shapes, the outlines of shapes and the page frame (marks in pink); else x and y
   separately in line with such points (dashed guide line); else to the grid if shown
+- Construction lines (round 19): their clicked points, the lines, and their crossings with each other
+  and with shape outlines in view
 - Used by: shape and line drawing, text placement, dimension points, measure, calibration, end point
   and handle dragging, moving (points of the moved shapes snap to points of others, then guides, then
   the grid via the top left corner of the selection). Not for freehand drawing and rotation.
@@ -294,10 +307,10 @@ forms; replaced the Shape group of the style bar), Copy style; on empty canvas P
 - Crash backup in the browser, offered for restore on the next start
 - Export PNG (DPI or pixel width, optional transparent background) or PDF (same size as the area =
   true scale, or A4–A0 fitted or at true scale); area = whole drawing, a plan (selected, or the one
-  filling most of the view) or selection.
+  filling most of the view; exactly the plan, edge to edge, round 19) or selection.
   PDF: shapes and text as vectors, plan as a picture underneath
 
-**Keyboard** (also in the `?` dialog): V, H, R, C/O, K, L, A, B, P, T, D, M tools; F fit; Esc back to Select;
+**Keyboard** (also in the `?` dialog): V, H, R, C/O, K, L, A, B, P, T, D, M, X tools; Shift+X deletes all construction lines; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
@@ -310,6 +323,19 @@ right-click = menu, Esc closes it.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 19 (export area "Plan", line colour, construction lines): built and tested by the AI. Answer
+  given to his question: "Plan" exports exactly the plan; a faint light pixel line at the bottom or
+  right at some resolutions was found and fixed. Ask: is the light seam gone in his exports (PNG and
+  PDF of his real plans)? Line colour: does it work on his AutoCAD screenshots (Invert then a colour,
+  with White see-through) and on his PDF plans; is a row in the Colours menu right? Construction
+  lines: is X a good key, is cyan dash-dot visible enough on his plans (or another colour / plain),
+  should they lie below the shapes instead of above, is snapping to their crossings what he expected?
+  AI's choices not asked: the line colour works on top of the other colours (so `Original` does not
+  remove it; the crossed-out swatch does); the own colour applies when the picker closes; one tool button
+  with a hover panel (not two buttons); the kind is remembered; a click on a shape beats a construction
+  line through it; a press-and-drag on a line draws a selection frame; Esc cancels a half-placed line
+  and goes to Select; "Delete all construction lines" also in the right-click menu; a turned plan
+  exports its bounding frame (white corners).
 - Round 18b (even spacing around the thin lines in Arrange and around the sliders): right now?
 - Round 18 (revision cloud, shadows, right-click menu): built as agreed. Ask: do the cloud bumps look
   right (arcs touching the frame, about 140°; sizes 3 / 6 / 10 mm on paper), is K a good key? Do the
@@ -379,6 +405,10 @@ right-click = menu, Esc closes it.
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 19: his own Edge and `file://` (tested in a separate Edge app window on the test server; nothing
+new loads files), his real plans and AutoCAD screenshots (tested with generated PDFs and pictures),
+Acrobat (the PDFs were rendered back with pdf.js), a hover with his own mouse (the panel was opened by
+a mouse move sent through the DevTools protocol).
 Round 18: his own Edge profile; whether Edge remembers "Allow" for the clipboard on `file://` (only the
 question itself was seen; reading a screenshot through the menu was tested with a simulated clipboard,
 because writing the real one would have overwritten his clipboard); a PDF with shadows in Acrobat
@@ -447,6 +477,11 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
+- Construction lines: crossings with circles, ellipses, arcs and freehand lines are found on their
+  polygon outline (circles: 40 pieces), up to 0.3 % of the radius inside the true curve; straight edges
+  are exact. Only shapes in view are used. Many construction lines times many outline pieces are worked
+  out on every mouse move (not measured with thousands of shapes).
+- Line colour on a plan draws the plan again (like the other colours, about 2 s for a detailed A0).
 - Shadows on screen are cached pictures in √2 zoom steps; right after a zoom a soft shadow can look
   slightly soft until it is remade (a few frames). A huge shadowed object zoomed in far gets a
   lower-resolution shadow picture (at most 8 MP for the visible part).
@@ -825,13 +860,33 @@ a window resize in the test pane: it was hidden, so it did no layout; the marks 
 on every window resize and until stable. Tested in the browser pane: the measurements again at all three
 widths and a close-up of Arrange.
 
+**Round 19, same day: export area "Plan", line colour, construction lines.** He asked whether area
+"Plan" exports exactly the plan without a white border, and the coordinating chat started the round
+with two more items (details decided by it and by the AI, Decisions). 1. Measured with a grey-filled
+test A3 against the last commit: the size was exact, but at 96, 150 and 300 DPI the bottom or right
+pixel row was lighter (partly white); fixed (exact per-axis scale, PDF region stretched onto whole
+pixels). 2. `Line colour` row in the Colours menu for pictures and plans. 3. Construction lines (X).
+Tested in a separate Edge app window (own test profile, DevTools protocol, real mouse and key events;
+the browser pane was hidden): export edges PNG at 96 / 123.7 / 150 / 300 DPI and PDF "Same as area"
+rendered back (whole, cropped, copy, turned plan, A4 fit), a shape reaching beyond the plan cut off;
+line colour on a test screenshot (white, black, grey edge, yellow on black): alone, with Invert, with
+White see-through, with Black and white, "none", undo, PNG, PDF, saved and opened again; on a PDF plan
+(whole page, export, a scissors piece, undo) and a picture plan; the menu's look. Construction lines:
+key X, the hover panel, a line through two snapped corners, Shift 15 degrees, lining up with the first
+point, Esc halfway, cross from the panel, a rectangle started at a crossing (exactly 200 / 166.667), a
+crossing with a box edge, measuring from a crossing, click to select (bottom bar), Delete, Undo, Ctrl+A
+and a frame skipping them, a click on a box wins, a click on a line over a locked plan, export without
+them, the right-click entry, Shift+X and Undo, the file, a reload; the toolbar at 1536 x 785; no script
+errors. Found and fixed while testing: the crossing formula had a wrong sign (no crossing snapped), and
+a press on a line started no selection frame.
+
 ---
 
 ## 7. Files
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, shadow, right-click menu and its Shape submenu). Loads all scripts in order. |
+| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, construction lines, shadow, right-click menu and its Shape submenu). Loads all scripts in order. |
 | `css/style.css` | All styling. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
@@ -877,6 +932,11 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
                     w, h } // size in pixels
   },
   origin: { x, y },        // zero point of X and Y in world units (round 17; missing = 0,0); part of undo
+  xlines: [                // construction lines (round 19; missing = none); part of undo, never exported
+    { id, x, y,            // the clicked point (snap point)
+      dx, dy,              // direction, length 1
+      x2, y2 }             // the second clicked point of a two-point line (missing for a cross's lines)
+  ],
   plans: {                 // files of the plans, each stored once; not part of undo
     "<plan file id>": { kind: "pdf" | "image", name, page,  // page only for pdf
                         data,   // pdf: base64 of the whole file; image: data URL
@@ -940,10 +1000,11 @@ image: { id, type:"image", img,     // img = key in doc.images
         opacity,                    // 0.1..1
         whiteKey,                   // true = near-white is see-through
         colors, bwLevel,            // optional: '' | 'grey' | 'bw' | 'invert'; bwLevel 0..1 (default 0.5)
+        tint,                       // optional (round 19): '#rrggbb' line colour after colors; '' / 'none' = own colours
         flip,                       // optional: true = mirrored left-right in its own x
         lockAspect }                // true by default
 plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
-        x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, lockAspect,   // like a picture
+        x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, tint, lockAspect,   // like a picture
         locked,                     // true when imported (and after converting an old background)
         lineW }                     // optional, PDF plans: thinnest line in mm on the drawing's paper
                                     // (missing = DT.PLAN_LINE, 0.10; round 15)
@@ -1009,7 +1070,9 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`; round 18: `BUMPS`, `BUMP`, `cloudArcs(s)` (arcs in the shape's coordinates, `.corners`),
+  `migrateShape`; round 19: `xlineById`, `makeXline(a, b, one)` (without id), `xlineDist`, `xlineSeg(x, rect)`
+  (a long segment through a rectangle), `xlineCross(x, a, b)` (with a segment, or with another
+  construction line when b is missing); round 18: `BUMPS`, `BUMP`, `cloudArcs(s)` (arcs in the shape's coordinates, `.corners`),
   `cloudPoly`, `SHADOW_DISTS`, `shadowOf`, `shadowGeom`, `shadowPad`; round 17e: `cornerR(s)`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
   `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
   `coordOf(p)` (world point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X/Y show),
@@ -1021,26 +1084,30 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `moving`, `lastMove`, `STILL_MS`, `axesOn`, `setAxes(on)` (round 17), `drawShadow(c, s, minW, ppu, clip)`
   (exports; round 18), `shadowCacheInfo()` (tests). Private (round 18): `shadowPicture`, `vectorShadow`,
   `screenShadow`, `sigOf`, `normOf`, `trimShadows`; `render()` draws the shapes in runs (shadows first).
+  Round 19: `drawXlines(c, W, H, list, pre)` (screen space, after the shapes; `DT.overlay.xline` = the
+  one being placed or the cross following the mouse).
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`,
   `drawPath`, `boxHandles`, `drawSelection`, `drawGrid` (through the zero point), `drawAxes`, `drawSnap`, `drawOverlay`, `drawPlan`,
   `drawBgPic`, `level`, `moved`.
-- **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
-  `snapMove`.
+- **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets` (round 19: also
+  the construction lines, their crossings and `DT.xlineFirst`), `snapPoint`, `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
   `distribute`, `mirror(horiz)` (private `mirrorShape`), `outlineRings`, `combine`, `silhouetteRings` (round 18).
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `startStraighten`,
   `startOrigin` (round 17), `copy`
   (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
   (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`; round 18: `accepts(s, key)`,
-  `canPaste()`, `paste(clip, at)`; the canvas `contextmenu` handler (`MENU_TOOLS`).
+  `canPaste()`, `paste(clip, at)`; the canvas `contextmenu` handler (`MENU_TOOLS`); round 19:
+  `xlineKind`, `setXlineKind(k)`, `clearXlines()`, `xsel` (core.js), `xlineFirst`; private `pickX`,
+  `addXlines`, `finishXline`, `xA`.
   Private: `makeShape`, `makeDim`, `makeFree`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is
   off or Alt is held), `SNAP_TOOLS`, `finishReal`, `levelTurn`, `finishStraight`, `insideFull`, `addCopies` (paste: adds missing
   images, rescales by the clip's `mmPerUnit`, moves into view).
 - **picture.js:** round 18: `menuCopy(cut)`, `menuPaste(sp)`, `clipReadable()`; `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
   draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
   `addPictureFile(file, sp)` (promise; screen size, centred on sp or the view), `fullFrame`,
-  `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `recolorCanvas(c, colors,
-  level)` (in place, in strips; also used for plans). Private: `recolor`, `whiteToAlpha`,
+  `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `tintOf` (round 19),
+  `recolorCanvas(c, colors, level, tint)` (in place, in strips; also used for plans). Private: `recolor`, `whiteToAlpha`,
   `processImage`, `pasteImageFile`, the copy/cut/paste listeners.
 - **plan.js:** `isPlan`, `isPic` (picture or plan: same geometry), `isPdfPlan`, `PLAN_LINE`, `PLAN_LINES`,
   `planLineOf`, `planBusy` (for tests: pictures still being drawn), `hasPlans`, `addPlanSource`, `usedPlans`,
@@ -1070,8 +1137,9 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
 `pointerdown` decides what a drag does and stores it in `drag.mode`; `pointermove` and `pointerup`
 act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`,
 `measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes), `real`,
-`crop`, `cropmove`, `bgcut`, `straight` (round 17). Multi-click tools keep their own state:
-`calibA` (calibration), `realA` (Resize), `straA` (Straighten), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`crop`, `cropmove`, `bgcut`, `straight` (round 17), `xpt` (round 19: dragged from the first point of a
+construction line). Multi-click tools keep their own state:
+`calibA` (calibration), `realA` (Resize), `straA` (Straighten), `xA` (construction line), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
@@ -1417,6 +1485,15 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   returning fake items `{ types, getType }`. The menu is built after a promise: wait ~50 ms after a
   synthetic `contextmenu` before reading `#ctxBtns`. Measure GPU-side cost by frame times, not by the
   time spent in `render()` (5 ms of JavaScript became 50 ms frames when pictures and lines took turns).
+- Round 19: the browser pane was not shown at all (`innerWidth` 0), so tests ran in a separate Edge
+  app window (flags above, `--window-size=1700,1000`) driven from Node through the DevTools protocol,
+  with real `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` (modifiers: 1 Alt, 2 Ctrl, 8 Shift)
+  and `Runtime.exceptionThrown` collected for errors. Check that test clicks land on the canvas (world
+  points far down the view are under the status bar). The construction line kind is remembered in
+  `localStorage`; set it at the start of a test. To compare with the last commit: `git archive HEAD`
+  into the scratch folder, served on another port (8766), same test script. Export edges: a plan
+  filled with one grey shows any white seam as lighter edge pixels; render the PDF back with a pdf.js
+  `transform` so the page fills whole pixels (otherwise the test itself adds a seam).
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).

@@ -24,8 +24,9 @@
   DT.newDoc = function () {
     // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
-    // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units
-    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 } };
+    // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
+    // xlines are the construction lines (round 19), endless helper lines that are never exported
+    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
   DT.doc = DT.newDoc();
@@ -35,6 +36,7 @@
   DT.dirty = false;
   DT.view = { zoom: 3, ox: 0, oy: 0 }; // screen px = world * zoom + offset
   DT.sel = new Set(); // ids of selected shapes
+  DT.xsel = null; // id of the selected construction line (never together with shapes)
   DT.tool = 'select';
   DT.editingId = null; // shape whose text is being edited
   DT.cropId = null; // picture being cropped
@@ -48,7 +50,7 @@
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
   DT.syncIds = function () {
-    for (const s of DT.doc.shapes) {
+    for (const s of DT.doc.shapes.concat(DT.doc.xlines || [])) {
       const n = parseInt(String(s.id).slice(1), 10);
       if (n >= nextId) nextId = n + 1;
     }
@@ -69,7 +71,7 @@
   DT.getHistory = function () { return hist; };
   DT.setHistory = function (h) { hist = h; };
   function snap() {
-    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 } });
+    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 }, xlines: DT.doc.xlines || [] });
   }
   // Call after every finished change. Records an undo step and redraws.
   DT.commit = function () {
@@ -92,6 +94,7 @@
   function restore(s) {
     Object.assign(DT.doc, JSON.parse(s));
     DT.sel = new Set(Array.from(DT.sel).filter(function (id) { return DT.byId(id); }));
+    if (DT.xsel && !DT.xlineById(DT.xsel)) DT.xsel = null;
     DT.dirty = true;
     DT.refresh();
   }
@@ -176,6 +179,7 @@
     }
     delete doc.background;
     if (!doc.origin) doc.origin = { x: 0, y: 0 }; // before round 17: the zero point was world 0,0
+    if (!Array.isArray(doc.xlines)) doc.xlines = []; // before round 19: no construction lines
     doc.version = 3;
   };
   DT.migrateShape = function (s) {
@@ -549,6 +553,34 @@
     for (let i = 0; i < poly.length; i++) edge = Math.min(edge, distSeg(l, poly[i], poly[(i + 1) % poly.length]));
     if (edge <= tol + sw) return true;
     return (s.fill !== 'none' || !!s.text) && inPoly(l, poly);
+  };
+
+  // ---------- construction lines (round 19) ----------
+  // Endless helper lines like AutoCAD's XLINE: { id, x, y, dx, dy, x2, y2 } through the clicked point
+  // (x, y) in the direction (dx, dy) (length 1); x2, y2: the second clicked point of a line made with
+  // two points (missing for the two lines of a cross). Both clicked points are snap points.
+  DT.xlineById = function (id) { return (DT.doc.xlines || []).find(function (x) { return x.id === id; }); };
+  // through a and b (without id); one: only a was clicked (a line of a cross), b only gives the direction
+  DT.makeXline = function (a, b, one) {
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), x = { x: a.x, y: a.y, dx: dx / l, dy: dy / l };
+    if (!one) { x.x2 = b.x; x.y2 = b.y; }
+    return x;
+  };
+  // distance of point p from construction line x
+  DT.xlineDist = function (x, p) { return Math.abs((p.x - x.x) * x.dy - (p.y - x.y) * x.dx); };
+  // the piece of construction line x that crosses rectangle r (world units), as a long segment
+  DT.xlineSeg = function (x, r) {
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2, k = Math.hypot(cx - x.x, cy - x.y) + r.w + r.h;
+    return [{ x: x.x - x.dx * k, y: x.y - x.dy * k }, { x: x.x + x.dx * k, y: x.y + x.dy * k }];
+  };
+  // where construction line x crosses segment a-b (b missing: the whole line through a in direction
+  // (a.dx, a.dy), another construction line); null if nowhere
+  DT.xlineCross = function (x, a, b) {
+    const ux = b ? b.x - a.x : a.dx, uy = b ? b.y - a.y : a.dy, den = x.dy * ux - x.dx * uy;
+    if (Math.abs(den) < 1e-12 * Math.hypot(ux, uy)) return null; // parallel
+    const s = ((x.x - a.x) * x.dy - (x.y - a.y) * x.dx) / den; // along a-b: 0 at a, 1 at b
+    if (b && (s < -1e-9 || s > 1 + 1e-9)) return null;
+    return { x: a.x + ux * s, y: a.y + uy * s };
   };
 
   // ---------- real-world units ----------

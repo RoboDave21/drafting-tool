@@ -74,7 +74,11 @@
     mirrorV: '<path d="M2 10h16" stroke-dasharray="2 1.8"/><path d="M5 7.5h10V2z" fill="currentColor" fill-opacity=".45"/><path d="M5 12.5h10V18z"/>',
     colors: '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>',
     pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
-    white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>'
+    white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>',
+    // construction lines (round 19): endless dash-dot lines through clicked points
+    xline: '<path d="M1 16.5L19 3.5" stroke-dasharray="4.5 1.8 1 1.8"/><circle cx="6.5" cy="12.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="13.5" cy="7.5" r="1.7" fill="currentColor" stroke="none"/>',
+    xcross: '<path d="M1 10h18M10 1v18" stroke-dasharray="4.5 1.8 1 1.8"/><circle cx="10" cy="10" r="1.9" fill="currentColor" stroke="none"/>',
+    trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
@@ -82,7 +86,8 @@
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
-    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'], null,
+    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
+    ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'], null,
     ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
   ];
   const HINTS = {
@@ -102,7 +107,9 @@
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
-    cloud: 'Drag to draw a revision cloud. Hold Shift for a square. A single click places a default size. Bump size: rest the mouse on the cloud button.'
+    cloud: 'Drag to draw a revision cloud. Hold Shift for a square. A single click places a default size. Bump size: rest the mouse on the cloud button.',
+    xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
+    xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
   const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
@@ -171,11 +178,13 @@
     document.querySelectorAll('.sw input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = custom; });
   }
   // A row of colour buttons: optional "none", the fixed palette, the own colour and its picker.
-  function buildSwatches(box, key, allowNone, onPick) {
+  // noneTitle: the tip of "none"; late: the picker applies its colour only when it is closed (a plan is
+  // drawn again for every colour, so not while the colour is still being chosen)
+  function buildSwatches(box, key, allowNone, onPick, noneTitle, late) {
     const mk = function (c) {
       const b = document.createElement('button');
       b.dataset.v = c;
-      if (c === 'none') { b.className = 'none'; b.title = key === 'fill' ? 'No fill' : 'No line'; } else { b.style.background = c; b.title = c; }
+      if (c === 'none') { b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line'); } else { b.style.background = c; b.title = c; }
       b.onclick = function () { const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
       box.appendChild(b);
       return b;
@@ -187,7 +196,7 @@
     own.title = 'Your own colour. Change it with the colour picker next to it.';
     const inp = document.createElement('input');
     inp.type = 'color'; inp.value = custom; inp.title = 'Choose your own colour';
-    inp.oninput = function () { setCustom(inp.value); const p = {}; p[key] = custom; apply(p, false); };
+    inp.oninput = function () { setCustom(inp.value); if (late) return; const p = {}; p[key] = custom; apply(p, false); };
     inp.onchange = function () {
       setCustom(inp.value);
       try { localStorage.setItem('dt.custom', custom); } catch (e) { /* ignore */ }
@@ -402,6 +411,29 @@
     $('bumpNote').textContent = cl.length ? 'Changes the selected cloud' + (cl.length > 1 ? 's' : '') : 'For the next clouds';
   }
 
+  // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
+  // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
+  // also takes the tool.
+  const xlinePop = $('xlinePop'), xlineBtn = document.querySelector('#toolbar [data-tool=xline]');
+  let xlineHover = false, xlineHoverTimer = 0;
+  function xlineHoverOn() { clearTimeout(xlineHoverTimer); xlineHover = true; refreshXlinePop(); }
+  function xlineHoverOff() { xlineHoverTimer = setTimeout(function () { xlineHover = false; refreshXlinePop(); }, 350); }
+  for (const el of [xlineBtn, xlinePop]) { el.addEventListener('mouseenter', xlineHoverOn); el.addEventListener('mouseleave', xlineHoverOff); }
+  [['line', 'xline', 'Line', 'Through two points you click'], ['cross', 'xcross', 'Cross', 'A horizontal and a vertical line through one point']].forEach(function (k) {
+    addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { DT.setXlineKind(k[0]); });
+  });
+  const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Deletes all construction lines of this drawing at once (Shift+X). Undo brings them back.', '', function () { DT.clearXlines(); });
+  function refreshXlinePop() {
+    xlinePop.classList.toggle('open', xlineHover);
+    if (!xlineHover) return;
+    const r = xlineBtn.getBoundingClientRect(), n = (DT.doc.xlines || []).length;
+    xlinePop.style.left = r.right + 10 + 'px';
+    xlinePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - xlinePop.offsetHeight - 4)) + 'px';
+    mark($('xlineKindBtns'), DT.xlineKind);
+    xlineClear.disabled = !n;
+    $('xlineNote').textContent = n ? n + (n === 1 ? ' construction line' : ' construction lines') + ' in this drawing' : 'None in this drawing yet';
+  }
+
   // ---------- shadow: a menu in the first row of the style bar (round 18) ----------
   // None, soft, hard, glow; its colour (one own colour, like the other colour rows) and its distance (glow:
   // size) in mm on paper. Changes the selection, or the next shapes when nothing is selected. Not for plans.
@@ -496,6 +528,7 @@
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
+        if ((DT.doc.xlines || []).length) ctxItem(box, 'Delete all construction lines', 'Shift+X', true, function () { DT.clearXlines(); });
       }
       placePop(ctxPop, cx + 2, cy + 2);
     });
@@ -666,6 +699,7 @@
   }
   function showColorPanel(panel, o) { // o: a picture or a plan
     mark(panel.querySelector('.colorBtns'), (o && o.colors) || '');
+    mark(panel.querySelector('.tintRow .sw'), DT.tintOf(o) || 'none');
     panel.querySelector('.bwRow').classList.toggle('off', !(o && o.colors === 'bw'));
     setVal(panel.querySelector('.bwLevel'), DT.bwLevelOf(o));
   }
@@ -674,6 +708,8 @@
   // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
   colorPanel($('picColors'), function (c) { apply({ colors: c }); },
     function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
+  // line colour (round 19): the lines in one colour, on top of the colours above; none = their own colours
+  buildSwatches($('picTintSw'), 'tint', true, null, 'The lines in their own colours', true);
   // thinnest line of PDF plans: a plan is drawn again for it, so it takes effect when the slider is let go
   function lineText(i) { return DT.PLAN_LINES[i].toFixed(2) + ' mm'; }
   $('planLineIn').oninput = function () { $('planLineVal').textContent = lineText(+this.value); };
@@ -825,6 +861,7 @@
     refreshFreePop();
     refreshDimPop();
     refreshCloudPop();
+    refreshXlinePop();
     refreshShadow(sel);
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
@@ -867,7 +904,7 @@
       $('btnWhite').disabled = !images.length; // a plan is a white page
       $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
       setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
-      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors; }));
+      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
       showColorPanel($('picColors'), pics[0]);
       showPlanLine(pics);
     } else $('picColorPop').classList.remove('open');
@@ -915,7 +952,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = HINTS[DT.tool] || 'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
+    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool] ||'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -940,6 +977,8 @@
         '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
     }
     if (locked && !me) info += (info ? ', ' : '') + 'locked';
+    const xs = !sel.length && !me && DT.xsel && DT.xlineById(DT.xsel);
+    if (xs) info = 'Construction line, ' + parseFloat((((Math.atan2(-xs.dy, xs.dx) * 180) / Math.PI + 360) % 180).toFixed(2)) + '°. Delete removes it.';
     $('selInfo').textContent = info;
   }
 
@@ -979,7 +1018,7 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim' };
+  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
@@ -1007,6 +1046,7 @@
     } else if (k === ' ') {
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
     } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
+    else if (e.shiftKey && k === 'x') DT.clearXlines();
     else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();

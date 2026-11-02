@@ -57,12 +57,13 @@
   DT.imageSource = function (s) {
     const e = entry(s.img);
     if (!e.ready) return null;
-    const key = (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (s.whiteKey ? ':white' : '');
+    const tint = DT.tintOf(s);
+    const key = (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (tint ? ':' + tint : '') + (s.whiteKey ? ':white' : '');
     if (!key) return e.img;
     const vs = e.variants || (e.variants = new Map());
     let v = vs.get(key);
     if (v) vs.delete(key); // most recently used goes last
-    else v = processImage(e.img, s.colors, DT.bwLevelOf(s), s.whiteKey);
+    else v = processImage(e.img, s.colors, DT.bwLevelOf(s), s.whiteKey, tint);
     vs.set(key, v);
     if (vs.size > 4) vs.delete(vs.keys().next().value);
     return v;
@@ -78,26 +79,40 @@
   // (a black AutoCAD background turns white, yellow lines stay yellow).
   DT.BW_LEVEL = 0.5;
   DT.bwLevelOf = function (o) { return o && o.bwLevel != null ? o.bwLevel : DT.BW_LEVEL; };
-  function recolor(p, colors, level) {
+  // Line colour (round 19): tint = '#rrggbb' gives the lines this colour after the colours above; ''
+  // or missing = their own colours.
+  DT.tintOf = function (o) { return o && /^#[0-9a-f]{6}$/i.test(o.tint || '') ? o.tint.toLowerCase() : ''; };
+  function recolor(p, colors, level, tint) {
     const t = level * 255;
-    for (let i = 0; i < p.length; i += 4) {
-      const r = p[i], g = p[i + 1], b = p[i + 2];
-      if (colors === 'invert') { // L -> 1 - L in HSL: max + min becomes 510 - (max + min), hue and saturation stay
-        const d = 255 - Math.max(r, g, b) - Math.min(r, g, b);
-        p[i] = r + d; p[i + 1] = g + d; p[i + 2] = b + d;
-      } else {
-        const y = 0.299 * r + 0.587 * g + 0.114 * b;
-        p[i] = p[i + 1] = p[i + 2] = colors === 'bw' ? (y < t ? 0 : 255) : y;
+    if (colors) {
+      for (let i = 0; i < p.length; i += 4) {
+        const r = p[i], g = p[i + 1], b = p[i + 2];
+        if (colors === 'invert') { // L -> 1 - L in HSL: max + min becomes 510 - (max + min), hue and saturation stay
+          const d = 255 - Math.max(r, g, b) - Math.min(r, g, b);
+          p[i] = r + d; p[i + 1] = g + d; p[i + 2] = b + d;
+        } else {
+          const y = 0.299 * r + 0.587 * g + 0.114 * b;
+          p[i] = p[i + 1] = p[i + 2] = colors === 'bw' ? (y < t ? 0 : 255) : y;
+        }
       }
+    }
+    if (!tint) return;
+    // How much "ink" a pixel has is how far its darkest channel is from white: white stays white, black
+    // and every strong colour (also the yellow of an inverted AutoCAD screenshot) take the full colour,
+    // the grey edges of lines a lighter tint of it, so the lines stay smooth.
+    const n = parseInt(tint.slice(1), 16), cr = n >> 16, cg = (n >> 8) & 255, cb = n & 255;
+    for (let i = 0; i < p.length; i += 4) {
+      const k = (255 - Math.min(p[i], p[i + 1], p[i + 2])) / 255;
+      p[i] = 255 - k * (255 - cr); p[i + 1] = 255 - k * (255 - cg); p[i + 2] = 255 - k * (255 - cb);
     }
   }
   // changes the colours of a canvas in place, in strips so a huge plan needs little extra memory
-  DT.recolorCanvas = function (c, colors, level) {
-    if (!colors) return c;
+  DT.recolorCanvas = function (c, colors, level, tint) {
+    if (!colors && !tint) return c;
     const cx = c.getContext('2d', { willReadFrequently: true }), rows = Math.max(1, Math.floor(4e6 / c.width));
     for (let y = 0; y < c.height; y += rows) {
       const h = Math.min(rows, c.height - y), d = cx.getImageData(0, y, c.width, h);
-      recolor(d.data, colors, level);
+      recolor(d.data, colors, level, tint);
       cx.putImageData(d, 0, y);
     }
     return c;
@@ -115,14 +130,14 @@
       p[i + 3] = Math.round(p[i + 3] * a);
     }
   }
-  // a copy of the image with other colours (first) and see-through white (then)
-  function processImage(img, colors, level, white) {
+  // a copy of the image with other colours and line colour (first) and see-through white (then)
+  function processImage(img, colors, level, white, tint) {
     const c = document.createElement('canvas');
     c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
     const cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(img, 0, 0);
     const d = cx.getImageData(0, 0, c.width, c.height);
-    if (colors) recolor(d.data, colors, level);
+    if (colors || tint) recolor(d.data, colors, level, tint);
     if (white) whiteToAlpha(d.data);
     cx.putImageData(d, 0, 0);
     return c;
