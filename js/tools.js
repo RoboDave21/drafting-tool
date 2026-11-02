@@ -243,8 +243,19 @@
     return 'crosshair'; // end point of a line or dimension
   }
 
+  // the point of the selected construction line under screen point sp: 'a' (its first point), 'b' (the second)
+  function xlineHandle(sp) {
+    const x = !DT.sel.size && DT.xsel && DT.xlineById(DT.xsel);
+    if (!x) return null;
+    const a = DT.toScreen(x), b = DT.toScreen(DT.xlineB(x));
+    return Math.hypot(a.x - sp.x, a.y - sp.y) <= 8 ? { x: x, which: 'a' } : Math.hypot(b.x - sp.x, b.y - sp.y) <= 8 ? { x: x, which: 'b' } : null;
+  }
   function downSelect(e, sp, wp) {
-    const sel = DT.selected();
+    const sel = DT.selected(), xh = xlineHandle(sp);
+    if (xh) { // turn the construction line around its other point (round 19b)
+      drag = { mode: 'xturn', x: xh.x, which: xh.which, pivot: xh.which === 'a' ? DT.xlineB(xh.x) : { x: xh.x.x, y: xh.x.y } };
+      return;
+    }
     DT.xsel = null;
     if (sel.length > 1) { // handles around a group or several shapes
       const h = DT.multiHandles().find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
@@ -274,10 +285,10 @@
     }
     const hit = pick(wp);
     const xl = (!hit || DT.isPlan(hit)) && pickX(wp);
-    if (xl && !e.shiftKey) { // a construction line: a click selects it on its own (Delete removes it), a drag draws a selection frame
+    if (xl && !e.shiftKey) { // a construction line: a click selects it on its own (Delete removes it), a drag moves it (round 19b)
       DT.sel = new Set();
-      drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), clickX: xl.id };
-      DT.overlay.marquee = { a: wp, b: wp };
+      DT.xsel = xl.id;
+      drag = { mode: 'xmove', x: xl, o: { x: xl.x, y: xl.y }, a: wp, sp: sp, moved: false };
       DT.refresh();
       return;
     }
@@ -579,7 +590,7 @@
     if (!drag) {
       if (DT.tool === 'select' && !DT.spaceDown) {
         const h = pick(wp);
-        canvas.style.cursor = handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'pointer' : 'default');
+        canvas.style.cursor = xlineHandle(sp) ? ROTATE_CURSOR : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
       }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
@@ -717,6 +728,28 @@
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
       const g = DT.dimGeom(s);
       s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny;
+    } else if (d.mode === 'xmove') { // a construction line: its point follows the mouse and snaps (Shift: only across or along)
+      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
+      if (!d.moved) return;
+      let dx = wp.x - d.a.x, dy = wp.y - d.a.y;
+      if (e.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
+      let p = { x: d.o.x + dx, y: d.o.y + dy };
+      if (!e.shiftKey) p = snapPt(e, p, [d.x.id]); else DT.overlay.snap = null;
+      d.x.x = p.x; d.x.y = p.y;
+      delete d.x.x2; delete d.x.y2;
+      const c = DT.coordOf(p);
+      DT.overlay.label = { text: 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y), x: sp.x, y: sp.y };
+    } else if (d.mode === 'xturn') { // a construction line turns around its other point; the line goes through the (snapped) mouse
+      const m = e.shiftKey ? snapAngle(d.pivot, wp) : snapPt(e, wp, [d.x.id]);
+      let ux = m.x - d.pivot.x, uy = m.y - d.pivot.y;
+      const l = Math.hypot(ux, uy);
+      if (l * DT.view.zoom < 2) return;
+      ux /= l; uy /= l;
+      if (d.which === 'a') { ux = -ux; uy = -uy; d.x.x = d.pivot.x - ux * DT.XLINE_ARM; d.x.y = d.pivot.y - uy * DT.XLINE_ARM; } // the direction runs from the first point to the second
+      d.x.dx = ux; d.x.dy = uy;
+      delete d.x.x2; delete d.x.y2;
+      d.moved = true;
+      DT.overlay.label = { text: parseFloat((((Math.atan2(-uy, ux) * 180) / Math.PI + 360) % 180).toFixed(1)) + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee.b = wp;
       const x0 = Math.min(d.a.x, wp.x), x1 = Math.max(d.a.x, wp.x), y0 = Math.min(d.a.y, wp.y), y1 = Math.max(d.a.y, wp.y);
@@ -807,10 +840,11 @@
       if (d.moved) DT.commit();
       else if (d.clickSelect) { DT.sel = new Set(d.clickSelect); DT.refresh(); }
       else DT.refresh();
+    } else if (d.mode === 'xmove' || d.mode === 'xturn') {
+      if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
       if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) DT.sel = new Set(d.click);
-      if (d.clickX && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) { DT.sel = new Set(); DT.xsel = d.clickX; }
       DT.refresh();
     } else {
       DT.commit();

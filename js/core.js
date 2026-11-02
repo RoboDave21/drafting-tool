@@ -135,11 +135,19 @@
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
   // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
   DT.valignOf = function (s) { return (s.type === 'box' && s.valign) || 'middle'; };
+  // Space between the frame of a box and its label. A cloud (round 19b, his report "the text reaches into
+  // the cloud") keeps its label inside the bumps, with a margin of its own; other forms as before.
+  DT.labelPad = function (s) {
+    const p = DT.fontMm(s) * 0.3;
+    if (s.type !== 'box' || s.kind !== 'cloud') return p;
+    const d = DT.cloudDepth(s);
+    return p + d + Math.max((s.strokeWidth || 0) * 2, d * 0.5);
+  };
   // centre of a box label in shape coordinates (it moves up or down with the vertical alignment)
   DT.labelOffset = function (s) {
     const v = DT.valignOf(s);
     if (v === 'middle') return 0;
-    const room = Math.max(0, s.h / 2 - DT.fontMm(s) * 0.3 - DT.textExtent(s).h / 2);
+    const room = Math.max(0, s.h / 2 - DT.labelPad(s) - DT.textExtent(s).h / 2);
     return v === 'top' ? -room : room;
   };
   // size of the bare text lines
@@ -209,11 +217,15 @@
   // split into pieces about "bump" mm (on paper) long, each piece an arc bulging outwards that just
   // touches the frame. The pieces start at the corners, so every corner is a meeting point of two arcs.
   // Arcs in the shape's own coordinates, clockwise on the screen, angles growing (as render.js draws them).
+  function cloudStep(s) {
+    const per = 2 * (s.w + s.h), step = Math.max(s.bump || DT.BUMP, 0.01);
+    return per / step > 2000 ? per / 2000 : step; // at most about 2000 arcs
+  }
+  // how deep the bumps reach in from the frame (the clean inside starts there)
+  DT.cloudDepth = function (s) { return Math.min(0.35 * cloudStep(s), Math.min(s.w, s.h) / 4); };
   DT.cloudArcs = function (s) {
-    const per = 2 * (s.w + s.h);
-    let step = Math.max(s.bump || DT.BUMP, 0.01);
-    if (per / step > 2000) step = per / 2000; // at most about 2000 arcs
-    const d = Math.min(0.35 * step, Math.min(s.w, s.h) / 4), iw = s.w / 2 - d, ih = s.h / 2 - d;
+    const step = cloudStep(s);
+    const d = DT.cloudDepth(s), iw = s.w / 2 - d, ih = s.h / 2 - d;
     const cs = [[-iw, -ih], [iw, -ih], [iw, ih], [-iw, ih]], arcs = [];
     for (let i = 0; i < 4; i++) {
       const a = cs[i], b = cs[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -561,6 +573,11 @@
   // snap point of its own, and the X / Y fields move the line by it (the second click only gives the
   // direction; lines from round 19 may still hold it as x2, y2, which is ignored).
   DT.xlineById = function (id) { return (DT.doc.xlines || []).find(function (x) { return x.id === id; }); };
+  // Its second point (round 19b, his wish): always XLINE_ARM mm on paper from the first one along the
+  // line. Not a snap point; with the line selected, dragging one of the two points turns the line around
+  // the other one.
+  DT.XLINE_ARM = 20;
+  DT.xlineB = function (x) { return { x: x.x + x.dx * DT.XLINE_ARM, y: x.y + x.dy * DT.XLINE_ARM }; };
   // through a towards b (without id)
   DT.makeXline = function (a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);

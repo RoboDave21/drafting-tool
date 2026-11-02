@@ -273,7 +273,7 @@
         c.stroke();
       }
       if (s.text && s.id !== DT.editingId) { // text blocks align within the text, labels within the box
-        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.fontMm(s) * 0.3),
+        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.labelPad(s)),
           s.type === 'box' ? DT.labelOffset(s) : 0);
       }
     }
@@ -632,6 +632,13 @@
       c.beginPath(); c.moveTo(seg[0].x, seg[0].y); c.lineTo(seg[1].x, seg[1].y); c.stroke();
       c.setLineDash([]);
       c.beginPath(); c.arc(a.x, a.y, on ? 3.5 : 2.5, 0, Math.PI * 2); c.fill();
+      const p = DT.toScreen(DT.xlineB(x)); // the second point: a small ring
+      c.fillStyle = '#fff'; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(p.x, p.y, 2.8, 0, Math.PI * 2); c.fill(); c.stroke();
+      if (on) { // selected: both points are handles (drag one, the line turns around the other)
+        c.strokeStyle = '#2563eb'; c.lineWidth = 1;
+        for (const q of [a, p]) { c.beginPath(); c.arc(q.x, q.y, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+      }
     }
   }
 

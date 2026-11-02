@@ -89,7 +89,7 @@
     if (DT.axesOn) { const o = DT.originOf(); out.pts.push({ x: o.x, y: o.y, k: 'center' }); } // the zero point, while the axes are shown
     // construction lines (round 19): their clicked points, the lines themselves, and where they cross
     // each other and the outlines of the shapes in view
-    const xl = DT.doc.xlines || [], edges = out.segs.length;
+    const xl = (DT.doc.xlines || []).filter(function (x) { return !ex.has(x.id); }), edges = out.segs.length; // not the one being moved
     const inView = function (p) { return p.x >= a.x && p.x <= b.x && p.y >= a.y && p.y <= b.y; };
     const P = function (p, k) { if (p && inView(p)) out.pts.push({ x: p.x, y: p.y, k: k }); };
     for (let i = 0; i < xl.length; i++) {
