@@ -210,6 +210,64 @@
     if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
   }
 
+  // Free shape (round 20, Edit points): straight pieces and curves through its points. Closed: fill (even-odd,
+  // so holes stay holes), line and a label in the frame of its label angle. Open: arrowheads, the line
+  // stopping under them and the heads pointing along the curve, as for bent lines.
+  // piece g shortened at its end to stop d before its end point (straight distance)
+  function cutEnd(g, d) {
+    const far = function (t) { const p = DT.bezAt(g, t); return Math.hypot(p.x - g.b.x, p.y - g.b.y); };
+    let lo = 0, hi = 1;
+    if (far(0) <= d) return { a: g.a, c1: g.a, c2: g.a, b: g.a, curve: true, t: 0 };
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (far(m) > d) lo = m; else hi = m; }
+    const r = g.curve ? DT.bezSplit(g, lo)[0] : { a: g.a, c1: g.a, c2: DT.bezAt(g, lo), b: DT.bezAt(g, lo), curve: false };
+    if (!g.curve) r.c2 = r.b;
+    r.t = lo;
+    return r;
+  }
+  function flip(g) { return { a: g.b, c1: g.c2, c2: g.c1, b: g.a, curve: g.curve }; }
+  function drawPoly(c, s, minW) {
+    const cons = s.contours.map(function (r) { return DT.polySegs(r, s.closed); });
+    const stroke = s.stroke && s.stroke !== 'none', tips = [];
+    let head = 0;
+    if (!s.closed && stroke && (s.arrowStart || s.arrowEnd) && cons[0].length) {
+      const w = Math.max(s.strokeWidth || 0, minW || 0), segs = cons[0];
+      let total = 0;
+      for (const g of segs) { const q = DT.flatSeg(g, 0.05, [g.a]); for (let i = 1; i < q.length; i++) total += Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y); }
+      head = Math.min(total * 0.5, w * 4 + 1.5);
+      const tip = function (g) { // the tip at the end of g, pointing from one head length back on the curve
+        const q = cutEnd(g, head).b, dx = g.b.x - q.x, dy = g.b.y - q.y, l = Math.hypot(dx, dy) || 1;
+        return { x: g.b.x, y: g.b.y, ux: dx / l, uy: dy / l };
+      };
+      if (s.arrowEnd) { const k = segs.length - 1; tips.push(tip(segs[k])); segs[k] = cutEnd(segs[k], head * 0.9); }
+      if (s.arrowStart) { tips.push(tip(flip(segs[0]))); segs[0] = flip(cutEnd(flip(segs[0]), head * 0.9)); }
+    }
+    c.beginPath();
+    for (const segs of cons) {
+      if (!segs.length) continue;
+      c.moveTo(segs[0].a.x, segs[0].a.y);
+      for (const g of segs) { if (g.curve) c.bezierCurveTo(g.c1.x, g.c1.y, g.c2.x, g.c2.y, g.b.x, g.b.y); else c.lineTo(g.b.x, g.b.y); }
+      if (s.closed) c.closePath();
+    }
+    if (s.closed && s.fill && s.fill !== 'none') {
+      c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
+      c.fillStyle = s.fill;
+      c.fill('evenodd');
+      c.globalAlpha = 1;
+    }
+    if (stroke) {
+      setStroke(c, s, minW);
+      c.stroke();
+      c.fillStyle = s.stroke;
+      for (const t of tips) arrowHead(c, t.x, t.y, t.ux, t.uy, head);
+    }
+    if (s.closed && s.text && s.id !== DT.editingId) {
+      const lb = DT.labelBox(s);
+      c.translate(lb.x, lb.y);
+      c.rotate((lb.rot * Math.PI) / 180);
+      drawTextBlock(c, lb, Math.max(0, lb.w / 2 - DT.labelPad(lb)), DT.labelOffset(lb));
+    }
+  }
+
   // Picture: the cropped part of the image, with its transparency and optionally see-through white.
   function drawPicture(c, s) {
     const im = DT.imageSource(s), cr = s.crop || [0, 0, 1, 1];
@@ -251,6 +309,8 @@
       drawFree(c, s, minW);
     } else if (s.type === 'path') {
       drawPath(c, s, minW);
+    } else if (s.type === 'poly') {
+      drawPoly(c, s, minW);
     } else {
       c.translate(s.x, s.y);
       c.rotate(((s.rot || 0) * Math.PI) / 180);
@@ -380,7 +440,7 @@
   // a quick fingerprint of a shape (freehand lines and combined shapes: without all their points)
   function sigOf(s) {
     let j;
-    if (DT.isPointShape(s)) {
+    if (DT.isPointShape(s) && s.type !== 'poly') { // free shapes (round 20) have few points: all of them
       const p = s.type === 'path' ? s.rings[0] : s.pts, b = DT.aabb(s), m = p[p.length >> 1];
       j = JSON.stringify(Object.assign({}, s, { pts: 0, raw: 0, rings: s.type === 'path' ? s.rings.length : 0 })) + [b.x, b.y, b.w, b.h, p.length, p[0], m].join();
     } else j = JSON.stringify(s);
@@ -516,6 +576,7 @@
   }
 
   function drawSelection(c) {
+    if (DT.tool === 'node' && DT.points) return DT.points.draw(c); // Edit points (round 20): the points instead of the handles
     const sel = DT.selected();
     c.strokeStyle = '#2563eb';
     c.lineWidth = 1;

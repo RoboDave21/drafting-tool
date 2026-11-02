@@ -42,6 +42,10 @@
       const p = s.pts.map(function (q) { return { x: q[0], y: q[1] }; });
       if (!s.closed) { P(p[0], 'end'); P(p[p.length - 1], 'end'); }
       for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
+    } else if (s.type === 'poly') { // free shape (round 20): its points (open: the two ends) and its outline
+      for (const r of s.contours) r.forEach(function (n, i) { P(n, !s.closed && (i === 0 || i === r.length - 1) ? 'end' : 'corner'); });
+      for (const p of DT.polyFlat(s)) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
+      if (s.closed) { const bb = DT.aabb(s); P({ x: bb.x + bb.w / 2, y: bb.y + bb.h / 2 }, 'center'); }
     } else if (s.type === 'path') {
       for (const r of s.rings) {
         const p = r.map(function (q) { return { x: q[0], y: q[1] }; }), n = p.length;
@@ -100,6 +104,7 @@
     }
     for (const x of xl) out.segs.push(DT.xlineSeg(x, { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }));
     if (DT.xlineFirst) out.pts.push({ x: DT.xlineFirst.x, y: DT.xlineFirst.y, k: 'end' }); // the first point of the one being placed
+    for (const p of DT.snapExtra || []) out.pts.push(p); // Edit points (round 20): the points of the shape that stay where they are
     return out;
   };
 

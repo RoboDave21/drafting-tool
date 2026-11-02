@@ -107,8 +107,14 @@
       s.x1 = a[0]; s.y1 = a[1]; s.x2 = b[0]; s.y2 = b[1];
       if (s.type === 'dim') s.offset = -(s.offset || 0); // the dimension line stays on the mirrored side
       if (s.bend) s.bend = -s.bend; // a bent line bulges to the mirrored side
-    } else if (DT.isPointShape(s)) DT.mapPts(s, s, function (p) { return m(p[0], p[1]); });
-    else {
+    } else if (DT.isPointShape(s)) {
+      DT.mapPts(s, s, function (p) { return m(p[0], p[1]); });
+      if (s.type === 'poly') { // a free shape (round 20): its label as in a box
+        if (s.rot) s.rot = turn(-s.rot);
+        if (horiz && SWAP[s.align]) s.align = SWAP[s.align];
+        if (!horiz && SWAP[s.valign]) s.valign = SWAP[s.valign];
+      }
+    } else {
       const c = m(s.x, s.y);
       s.x = c[0]; s.y = c[1];
       s.rot = turn(-(s.rot || 0));
@@ -142,6 +148,9 @@
   }
   DT.outlineRings = function (s) {
     if (s.type === 'path') return s.rings;
+    if (s.type === 'poly') { // a free shape (round 20): its curves as finely as an ellipse
+      return DT.polyFlat(s, 0.005).map(function (r) { r.pop(); return r.map(function (p) { return [p.x, p.y]; }); });
+    }
     if (s.type === 'free') { // the curve exactly as drawFree draws it
       const p = s.pts, out = [[p[0][0], p[0][1]]];
       let cur = p[0];
@@ -192,7 +201,7 @@
   // The area covered by one shape, as outer rings and holes the way Clipper orders them.
   function areaOf(s) {
     const C = ClipperLib;
-    return run(C.ClipType.ctUnion, toClip(DT.outlineRings(s)), null, s.type === 'path' ? C.PolyFillType.pftEvenOdd : C.PolyFillType.pftNonZero);
+    return run(C.ClipType.ctUnion, toClip(DT.outlineRings(s)), null, s.type === 'path' || s.type === 'poly' ? C.PolyFillType.pftEvenOdd : C.PolyFillType.pftNonZero);
   }
   // Area of a closed shape in world units squared (holes of combined shapes taken off). Kept per
   // shape until it changes: the status bar asks on every redraw, also while dragging.

@@ -95,6 +95,7 @@
     Object.assign(DT.doc, JSON.parse(s));
     DT.sel = new Set(Array.from(DT.sel).filter(function (id) { return DT.byId(id); }));
     if (DT.xsel && !DT.xlineById(DT.xsel)) DT.xsel = null;
+    if (DT.afterRestore) DT.afterRestore(); // Edit points: the points may have changed (tools.js)
     DT.dirty = true;
     DT.refresh();
   }
@@ -266,10 +267,11 @@
     const g = DT.shadowGeom(s);
     return Math.max(g.dx, g.dy) + g.grow + g.blur * 3;
   };
-  // Freehand lines and combined shapes store their points directly (no x, y, w, h, rot).
-  DT.isPointShape = function (s) { return s.type === 'free' || s.type === 'path'; };
+  // Freehand lines, combined shapes and free shapes (round 20) store their points directly (no x, y, w, h;
+  // a free shape's rot is only the angle of its label).
+  DT.isPointShape = function (s) { return s.type === 'free' || s.type === 'path' || s.type === 'poly'; };
   // Shapes with an inside that can be united, cut and so on.
-  DT.isClosed = function (s) { return s.type === 'box' || s.type === 'path' || (s.type === 'free' && !!s.closed); };
+  DT.isClosed = function (s) { return s.type === 'box' || s.type === 'path' || ((s.type === 'free' || s.type === 'poly') && !!s.closed); };
   DT.size = function (s) {
     if (s.type === 'text') return DT.measureText(s);
     if (DT.isPointShape(s) || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
@@ -362,6 +364,18 @@
   // or of a combined shape (all its rings).
   DT.mapPts = function (t, o, fn) {
     if (o.type === 'path') { t.rings = o.rings.map(function (r) { return r.map(fn); }); return; }
+    if (o.type === 'poly') { // a free shape: its points and their handles
+      t.contours = o.contours.map(function (r) {
+        return r.map(function (n) {
+          const q = fn([n.x, n.y]), m = { x: q[0], y: q[1] };
+          if (n.i) m.i = fn(n.i);
+          if (n.o) m.o = fn(n.o);
+          if (n.smooth) m.smooth = true;
+          return m;
+        });
+      });
+      return;
+    }
     t.pts = o.pts.map(fn);
     if (o.raw) t.raw = o.raw.map(fn);
   };
@@ -396,12 +410,282 @@
     if (o.type === 'line' || o.type === 'dim') {
       const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
       t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
-    } else if (DT.isPointShape(o)) DT.mapPts(t, o, function (p) { const q = f(p[0], p[1]); return [q.x, q.y]; });
-    else {
+    } else if (DT.isPointShape(o)) {
+      DT.mapPts(t, o, function (p) { const q = f(p[0], p[1]); return [q.x, q.y]; });
+      if (o.type === 'poly') t.rot = DT.turnAngle((o.rot || 0) + deg); // its label turns with it
+    } else {
       const q = f(o.x, o.y);
       t.x = q.x; t.y = q.y;
       t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Straighten
     }
+  };
+
+  DT.turnAngle = function (a) { return Math.round(((((a % 360) + 540) % 360) - 180) * 1e6) / 1e6; }; // -180..180
+
+  // ---------- free shapes (round 20: Edit points) ----------
+  // A free shape { type: 'poly', contours: [[node, ...], ...], closed, rot } is made of points (nodes)
+  // { x, y, i: [x, y], o: [x, y], smooth } joined by straight pieces, or by curves (cubic Bézier) where a
+  // point has a handle towards its neighbour (o: towards the next point, i: towards the previous one).
+  // smooth: its two handles stay in one line. Everything in world units; rot is only the angle of the label.
+  // Several contours: a combined shape with holes, filled even-odd. Made from any shape by DT.toPoly.
+  DT.EDITABLE = ['box', 'line', 'free', 'path', 'poly'];
+  DT.canEditPoints = function (s) { return !!s && DT.EDITABLE.indexOf(s.type) >= 0; };
+  // the pieces of one contour: { a, c1, c2, b (points), curve, ia, ib (indices of its two nodes) }
+  DT.polySegs = function (ring, closed) {
+    const out = [], n = ring.length;
+    for (let k = 0; k < (closed ? n : n - 1); k++) {
+      const a = ring[k], b = ring[(k + 1) % n];
+      out.push({ a: { x: a.x, y: a.y }, c1: a.o ? { x: a.o[0], y: a.o[1] } : { x: a.x, y: a.y },
+        c2: b.i ? { x: b.i[0], y: b.i[1] } : { x: b.x, y: b.y }, b: { x: b.x, y: b.y }, curve: !!(a.o || b.i), ia: k, ib: (k + 1) % n });
+    }
+    return out;
+  };
+  // point at t (0..1) of piece g
+  DT.bezAt = function (g, t) {
+    const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+    return { x: a * g.a.x + b * g.c1.x + c * g.c2.x + d * g.b.x, y: a * g.a.y + b * g.c1.y + c * g.c2.y + d * g.b.y };
+  };
+  // piece g cut at t into two pieces with exactly the same look (de Casteljau)
+  DT.bezSplit = function (g, t) {
+    const L = function (p, q) { return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }; };
+    const p01 = L(g.a, g.c1), p12 = L(g.c1, g.c2), p23 = L(g.c2, g.b), a = L(p01, p12), b = L(p12, p23), m = L(a, b);
+    return [{ a: g.a, c1: p01, c2: a, b: m, curve: true }, { a: m, c1: b, c2: p23, b: g.b, curve: true }];
+  };
+  // points along piece g (without its start) at most tol away from the curve
+  DT.flatSeg = function (g, tol, out) {
+    if (!g.curve) { out.push(g.b); return out; }
+    const m = Math.max(Math.hypot(g.a.x - 2 * g.c1.x + g.c2.x, g.a.y - 2 * g.c1.y + g.c2.y), Math.hypot(g.c1.x - 2 * g.c2.x + g.b.x, g.c1.y - 2 * g.c2.y + g.b.y));
+    const n = Math.max(1, Math.min(400, Math.ceil(Math.sqrt((0.75 * m) / tol))));
+    for (let i = 1; i <= n; i++) out.push(DT.bezAt(g, i / n));
+    return out;
+  };
+  // the shape as lines of points, one per contour (a closed one ends with its first point again);
+  // tol: how far they may be from the curves (default: a fraction of a screen pixel)
+  DT.polyFlat = function (s, tol) {
+    tol = tol || Math.min(0.02, 0.3 / DT.view.zoom);
+    return s.contours.map(function (r) {
+      const out = [{ x: r[0].x, y: r[0].y }];
+      for (const g of DT.polySegs(r, s.closed)) DT.flatSeg(g, tol, out);
+      return out;
+    });
+  };
+  // smallest and largest value of a cubic curve along one axis (where it turns back)
+  function bezRange(p0, p1, p2, p3, r) {
+    r[0] = Math.min(r[0], p0, p3); r[1] = Math.max(r[1], p0, p3);
+    const a = -p0 + 3 * p1 - 3 * p2 + p3, b = 2 * (p0 - 2 * p1 + p2), c = p1 - p0, ts = [];
+    if (Math.abs(a) < 1e-12) { if (Math.abs(b) > 1e-12) ts.push(-c / b); }
+    else { const d = b * b - 4 * a * c; if (d >= 0) { const q = Math.sqrt(d); ts.push((-b + q) / (2 * a), (-b - q) / (2 * a)); } }
+    for (const t of ts) {
+      if (!(t > 0 && t < 1)) continue;
+      const u = 1 - t, v = u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+      r[0] = Math.min(r[0], v); r[1] = Math.max(r[1], v);
+    }
+  }
+  // exact bounding box of a free shape, seen turned by -deg (the frame of its label)
+  DT.polyBox = function (s, deg) {
+    const rx = [Infinity, -Infinity], ry = [Infinity, -Infinity];
+    const T = deg ? function (p) { return DT.rot(p.x, p.y, -deg); } : function (p) { return p; };
+    for (const r of s.contours) {
+      for (const g of DT.polySegs(r, s.closed)) {
+        const a = T(g.a), c1 = T(g.c1), c2 = T(g.c2), b = T(g.b);
+        if (g.curve) { bezRange(a.x, c1.x, c2.x, b.x, rx); bezRange(a.y, c1.y, c2.y, b.y, ry); }
+        else { rx[0] = Math.min(rx[0], a.x, b.x); rx[1] = Math.max(rx[1], a.x, b.x); ry[0] = Math.min(ry[0], a.y, b.y); ry[1] = Math.max(ry[1], a.y, b.y); }
+      }
+    }
+    return { x: rx[0], y: ry[0], w: rx[1] - rx[0], h: ry[1] - ry[0] };
+  };
+  // the frame of a free shape's label: its bounding box at the label's angle (a turned rectangle keeps its frame)
+  DT.polyFrame = function (s) {
+    const r = s.rot || 0, b = DT.polyBox(s, r), c = DT.rot(b.x + b.w / 2, b.y + b.h / 2, r);
+    return { x: c.x, y: c.y, w: b.w, h: b.h, rot: r };
+  };
+  // what a label is placed in: the box itself, or for a free shape a box of its frame
+  DT.labelBox = function (s) {
+    return s.type === 'poly' ? Object.assign({}, s, DT.polyFrame(s), { type: 'box', kind: 'rect' }) : s;
+  };
+
+  // ----- turning a shape into a free shape with exactly its look -----
+  const P2 = function (x, y) { return { x: x, y: y }; };
+  // a circular or elliptic arc as cubic pieces [p0, p1, p2, p3] of at most maxA radians each
+  function arcCubics(cx, cy, rx, ry, a0, sweep, maxA) {
+    const n = Math.max(1, Math.ceil(Math.abs(sweep) / maxA - 1e-9)), da = sweep / n, k = (4 / 3) * Math.tan(da / 4), out = [];
+    for (let i = 0; i < n; i++) {
+      const t0 = a0 + i * da, t1 = t0 + da;
+      const p0 = P2(cx + rx * Math.cos(t0), cy + ry * Math.sin(t0)), p3 = P2(cx + rx * Math.cos(t1), cy + ry * Math.sin(t1));
+      out.push([p0, P2(p0.x - k * rx * Math.sin(t0), p0.y + k * ry * Math.cos(t0)), P2(p3.x + k * rx * Math.sin(t1), p3.y - k * ry * Math.cos(t1)), p3]);
+    }
+    return out;
+  }
+  // nodes from pieces in order ([p0, p3] straight, [p0, p1, p2, p3] curved); a point whose two handles
+  // lie in one line is smooth
+  function nodesOf(pieces, closed) {
+    const near = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y) < 1e-9; };
+    pieces = pieces.filter(function (q) { return !(q.length === 2 && near(q[0], q[1])); }); // a straight piece of no length
+    const nodes = [];
+    pieces.forEach(function (q, k) {
+      if (!k) nodes.push({ x: q[0].x, y: q[0].y });
+      const a = nodes[nodes.length - 1];
+      let b = { x: q[q.length - 1].x, y: q[q.length - 1].y };
+      if (closed && k === pieces.length - 1) b = nodes[0];
+      else nodes.push(b);
+      if (q.length === 4) { a.o = [q[1].x, q[1].y]; b.i = [q[2].x, q[2].y]; }
+    });
+    for (const n of nodes) {
+      if (!n.i || !n.o) continue;
+      const ax = n.x - n.i[0], ay = n.y - n.i[1], bx = n.o[0] - n.x, by = n.o[1] - n.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la && lb && Math.abs(ax * by - ay * bx) < 1e-3 * la * lb && ax * bx + ay * by > 0) n.smooth = true;
+    }
+    return nodes;
+  }
+  // Cubic curves through a line of points, at most tol away from them (Philip J. Schneider's algorithm,
+  // Graphics Gems 1990). t1: direction at the start, t2: direction at the end, pointing back.
+  const V = {
+    sub: function (a, b) { return P2(a.x - b.x, a.y - b.y); }, add: function (a, b) { return P2(a.x + b.x, a.y + b.y); },
+    mul: function (a, k) { return P2(a.x * k, a.y * k); }, dot: function (a, b) { return a.x * b.x + a.y * b.y; },
+    unit: function (a) { const l = Math.hypot(a.x, a.y) || 1; return P2(a.x / l, a.y / l); }
+  };
+  function fitCubics(P, tol, t1, t2, out, depth) {
+    const n = P.length, p0 = P[0], p3 = P[n - 1], d = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+    const piece = function (a1, a2) { return [p0, V.add(p0, V.mul(t1, a1)), V.add(p3, V.mul(t2, a2)), p3]; };
+    if (n === 2) { out.push(piece(d / 3, d / 3)); return; }
+    let u = [0];
+    for (let i = 1; i < n; i++) u.push(u[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y));
+    u = u.map(function (v) { return v / (u[n - 1] || 1); });
+    const at = function (q, t) { return DT.bezAt({ a: q[0], c1: q[1], c2: q[2], b: q[3] }, t); };
+    const make = function () { // the best handle lengths for the parameters u (least squares)
+      let c00 = 0, c01 = 0, c11 = 0, x0 = 0, x1 = 0;
+      for (let i = 0; i < n; i++) {
+        const t = u[i], s = 1 - t, b0 = s * s * s, b1 = 3 * s * s * t, b2 = 3 * s * t * t, b3 = t * t * t;
+        const A0 = V.mul(t1, b1), A1 = V.mul(t2, b2);
+        c00 += V.dot(A0, A0); c01 += V.dot(A0, A1); c11 += V.dot(A1, A1);
+        const r = V.sub(P[i], V.add(V.mul(p0, b0 + b1), V.mul(p3, b2 + b3)));
+        x0 += V.dot(A0, r); x1 += V.dot(A1, r);
+      }
+      const det = c00 * c11 - c01 * c01;
+      let a1 = det ? (x0 * c11 - x1 * c01) / det : 0, a2 = det ? (c00 * x1 - c01 * x0) / det : 0;
+      if (!(a1 > d * 1e-6) || !(a2 > d * 1e-6)) a1 = a2 = d / 3;
+      return piece(a1, a2);
+    };
+    const worst = function (q) {
+      let m = 0, k = n >> 1;
+      for (let i = 1; i < n - 1; i++) { const p = at(q, u[i]), e = Math.hypot(p.x - P[i].x, p.y - P[i].y); if (e >= m) { m = e; k = i; } }
+      return { d: m, i: k };
+    };
+    let q = make(), e = worst(q);
+    for (let it = 0; e.d > tol && e.d < tol * 4 && it < 4; it++) { // better parameters (Newton), once more
+      u = u.map(function (t, i) {
+        const p = at(q, t), d1 = [V.mul(V.sub(q[1], q[0]), 3), V.mul(V.sub(q[2], q[1]), 3), V.mul(V.sub(q[3], q[2]), 3)];
+        const s = 1 - t, dq = V.add(V.add(V.mul(d1[0], s * s), V.mul(d1[1], 2 * s * t)), V.mul(d1[2], t * t));
+        const dd = V.add(V.mul(V.sub(d1[1], d1[0]), 2 * s), V.mul(V.sub(d1[2], d1[1]), 2 * t));
+        const r = V.sub(p, P[i]), den = V.dot(dq, dq) + V.dot(r, dd);
+        return den ? Math.max(0, Math.min(1, t - V.dot(r, dq) / den)) : t;
+      });
+      q = make(); e = worst(q);
+    }
+    if (e.d <= tol || depth > 24 || n < 4) { out.push(q); return; }
+    const k = Math.max(1, Math.min(n - 2, e.i)), tc = V.unit(V.sub(P[k - 1], P[k + 1]));
+    fitCubics(P.slice(0, k + 1), tol, t1, tc, out, depth + 1);
+    fitCubics(P.slice(k), tol, V.mul(tc, -1), t2, out, depth + 1);
+  }
+  // A line of points (closed: a ring without its first point again) as nodes: corners (a turn of more than
+  // 25°, or with straight: the ends of a long straight piece) stay corners, straight pieces stay straight,
+  // the runs in between become a few smooth curves. Freehand lines have long pieces where they are
+  // nearly straight, which are no corners (straight = false).
+  function fitNodes(pts, closed, tol, straight) {
+    let P = [];
+    for (const p of pts) { const q = P2(p[0], p[1]), l = P[P.length - 1]; if (!l || Math.hypot(q.x - l.x, q.y - l.y) > tol * 1e-3) P.push(q); }
+    if (closed && P.length > 1 && Math.hypot(P[0].x - P[P.length - 1].x, P[0].y - P[P.length - 1].y) <= tol * 1e-3) P.pop();
+    const n = P.length;
+    if (n < (closed ? 3 : 2)) return null;
+    const segN = closed ? n : n - 1, len = function (i) { const a = P[i], b = P[(i + 1) % n]; return Math.hypot(b.x - a.x, b.y - a.y); };
+    const lens = [];
+    for (let i = 0; i < segN; i++) lens.push(len(i));
+    const med = lens.slice().sort(function (a, b) { return a - b; })[segN >> 1], long = function (i) { return straight && lens[i] > 4 * med && lens[i] > tol * 4; };
+    const brk = [];
+    for (let i = 0; i < n; i++) {
+      if (!closed && (i === 0 || i === n - 1)) { brk.push(i); continue; }
+      const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n];
+      const t = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(b.y - a.y, b.x - a.x);
+      if (Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > 0.44 || long((i + n - 1) % n) || long(i)) brk.push(i);
+    }
+    const pieces = [];
+    const run = function (from, count) { // the points from index "from" on, count pieces long
+      const R = [];
+      for (let j = 0; j <= count; j++) R.push(P[(from + j) % n]);
+      if (R.length === 2 || R.every(function (p) { return DT.distSeg(p, R[0], R[R.length - 1]) <= tol; })) { pieces.push([R[0], R[R.length - 1]]); return; }
+      fitCubics(R, tol, V.unit(V.sub(R[1], R[0])), V.unit(V.sub(R[R.length - 2], R[R.length - 1])), pieces, 0);
+    };
+    if (!brk.length) { // closed without any corner: once around, smooth where it closes
+      const R = P.concat([P[0]]), t = V.unit(V.sub(P[1], P[n - 1]));
+      fitCubics(R, tol, t, V.mul(t, -1), pieces, 0);
+    } else {
+      for (let j = 0; j < brk.length; j++) {
+        if (!closed && j === brk.length - 1) break;
+        const a = brk[j], b = j + 1 < brk.length ? brk[j + 1] : brk[0] + n;
+        run(a, b - a);
+      }
+    }
+    return nodesOf(pieces, closed);
+  }
+  // keys a shape keeps when it becomes a free shape (or a line again)
+  const KEEP = ['group', 'locked', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
+    'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd'];
+  // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4
+  // smooth points, rounded corners and bent lines as curves, freehand lines and combined shapes as a
+  // few curves through their outline. Same id; not yet in the drawing.
+  DT.toPoly = function (s) {
+    if (s.type === 'poly') return DT.clone(s);
+    let contours, closed = true, rot = 0;
+    if (s.type === 'box') {
+      const w = s.w / 2, h = s.h / 2, pieces = [], line = function (a, b) { pieces.push([P2(a[0], a[1]), P2(b[0], b[1])]); };
+      const arc = function (cx, cy, rx, ry, a0, sw, maxA) { for (const q of arcCubics(cx, cy, rx, ry, a0, sw, maxA || Math.PI / 2)) pieces.push(q); };
+      const D = Math.PI / 180;
+      if (s.kind === 'ellipse') arc(0, 0, w, h, -Math.PI / 2, Math.PI * 2); // top, right, bottom, left
+      else if (s.kind === 'round') {
+        const r = DT.cornerR(s);
+        line([-w + r, -h], [w - r, -h]); arc(w - r, -h + r, r, r, -90 * D, 90 * D);
+        line([w, -h + r], [w, h - r]); arc(w - r, h - r, r, r, 0, 90 * D);
+        line([w - r, h], [-w + r, h]); arc(-w + r, h - r, r, r, 90 * D, 90 * D);
+        line([-w, h - r], [-w, -h + r]); arc(-w + r, -h + r, r, r, 180 * D, 90 * D);
+      } else if (s.kind === 'cloud') {
+        for (const A of DT.cloudArcs(s)) arc(A.cx, A.cy, A.r, A.r, A.a0, A.a1 - A.a0, 150 * D);
+      } else {
+        const poly = DT.localPoly(s);
+        poly.forEach(function (p, i) { const q = poly[(i + 1) % poly.length]; line([p.x, p.y], [q.x, q.y]); });
+      }
+      const W = function (p) { return DT.toWorld(s, p); };
+      contours = [nodesOf(pieces.map(function (q) { return q.map(W); }), true)];
+      rot = s.rot || 0;
+    } else if (s.type === 'line') {
+      closed = false;
+      const A = DT.arcOf(s);
+      contours = [nodesOf(A ? arcCubics(A.cx, A.cy, A.r, A.r, A.a1, A.dir * A.sweep, Math.PI / 2) : [[P2(s.x1, s.y1), P2(s.x2, s.y2)]], false)];
+    } else if (s.type === 'free') {
+      closed = !!s.closed;
+      const b = DT.aabb(s), tol = Math.max((s.sample || 0.5) * 0.4, Math.hypot(b.w, b.h) * 0.0005);
+      contours = [fitNodes(DT.outlineRings(s)[0], closed, tol, false)];
+    } else if (s.type === 'path') {
+      const b = DT.aabb(s), tol = Math.max(0.005, Math.hypot(b.w, b.h) * 0.0004);
+      contours = s.rings.map(function (r) { return fitNodes(r, true, tol, true); });
+    }
+    contours = (contours || []).filter(function (c) { return c && c.length >= (closed ? 3 : 2); });
+    if (!contours.length) return null;
+    const p = { id: s.id, type: 'poly', contours: contours, closed: closed };
+    for (const k of KEEP) if (s[k] != null) p[k] = s[k];
+    if (rot) p.rot = rot;
+    return p;
+  };
+  // A free shape that is only one straight piece between two points becomes a line again (the L field and
+  // the end handles of a line); anything else stays as it is.
+  DT.polyTidy = function (p) {
+    if (p.type !== 'poly' || p.closed || p.contours.length !== 1 || p.contours[0].length !== 2) return p;
+    const a = p.contours[0][0], b = p.contours[0][1];
+    if (a.o || b.i) return p;
+    const s = { id: p.id, type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+    for (const k of KEEP) if (p[k] != null && ['fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'lockAspect'].indexOf(k) < 0) s[k] = p[k];
+    if (s.arrowStart == null) s.arrowStart = false;
+    if (s.arrowEnd == null) s.arrowEnd = false;
+    return s;
   };
 
   // ---------- freehand smoothing ----------
@@ -496,6 +780,7 @@
   };
   // axis-aligned bounding box in world coordinates
   DT.aabb = function (s) {
+    if (s.type === 'poly') return DT.polyBox(s);
     let pts;
     if (s.type === 'line') pts = DT.linePts(s);
     else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
@@ -555,6 +840,14 @@
         if (inPoly(p, pts)) inside = !inside;
       }
       return inside && s.fill !== 'none';
+    }
+    if (s.type === 'poly') { // free shape: its line, or inside a filled (or labelled) closed one, even-odd
+      let inside = false;
+      for (const pts of DT.polyFlat(s)) {
+        for (let i = 1; i < pts.length; i++) if (distSeg(p, pts[i - 1], pts[i]) <= tol + sw) return true;
+        if (s.closed && inPoly(p, pts)) inside = !inside;
+      }
+      return inside && ((s.fill && s.fill !== 'none') || !!s.text);
     }
     const l = DT.toLocal(s, p), poly = DT.localPoly(s);
     if (s.type === 'text' || DT.isPic(s)) { // the whole area can be grabbed

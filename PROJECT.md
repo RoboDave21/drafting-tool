@@ -22,7 +22,7 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-02).** Round 19d (same day, his decision): a construction line has its point (the first click, the only snap point; dragging it moves the line) and, only while it is selected, two round turning handles on both sides; the always-visible second point of 19c is gone. Round 19c (same day, his feedback on 19b): construction lines can be dragged and have a second point again, always 20 mm on paper from the first; dragging one of the two points turns the line around the other; the label of a revision cloud keeps a margin inside the bumps. Round 19b (same day, his feedback on round 19):
+**State at the end of the last session (2026-11-02).** Round 20 (same day, started at his request; he left the design of point editing to the AI, built and tested in a side session; waiting for his feedback): `Edit points` (tool E under Select, Enter, right-click menu: move, add, remove points of any shape or line, smooth points with Bézier handles; shapes become free shapes, type `poly`, on their first change) and a colour palette with 12 places of his own (right-click a swatch, `Edit colour…`, kept per browser) plus the own colour. Round 19d (same day, his decision): a construction line has its point (the first click, the only snap point; dragging it moves the line) and, only while it is selected, two round turning handles on both sides; the always-visible second point of 19c is gone. Round 19c (same day, his feedback on 19b): construction lines can be dragged and have a second point again, always 20 mm on paper from the first; dragging one of the two points turns the line around the other; the label of a revision cloud keeps a margin inside the bumps. Round 19b (same day, his feedback on round 19):
 construction lines solid red with one snap point each (the first click) and movable through X / Y /
 angle and the arrow keys; shapes and lines can be drawn with two clicks as well as by dragging (the
 default-size single click is gone); more space between the groups of the left toolbar. Round 19 (same day, started at his request; the
@@ -67,7 +67,7 @@ were found and removed (see History). Round 16 (same day): plan lines default 0.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask how round 19, round 18 and round 17 work for him (section 5, first items), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how round 20, round 19, round 18 and round 17 work for him (section 5, first items), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -164,6 +164,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Two clicks to draw (round 19b, his wish) | Rectangle, rounded rectangle, circle, triangle, diamond, cloud, line and arrow: a plain click (no drag over 3 px) sets the first corner / start (`drawA` in tools.js); the shape follows the mouse (snapping, Shift square / 15°, size label) and the next click finishes it (a click on the same point is ignored); dragging works as before. The old single click that placed a 50 px default-size shape is gone. Esc or switching tools cancels; no right-click menu in between; panning and zooming in between work. Text still starts with one click; dimensions, bent lines, measuring and construction lines already worked with clicks. |
 | Cloud label margin (round 19c, his report) | The label of a revision cloud kept the rectangle\'s margin (0.3 font size from the frame), so a label in a corner ran into the bumps. `DT.labelPad(s)`: for clouds the margin plus the bump depth (`DT.cloudDepth`, the same depth `cloudArcs` uses) plus max(2 × line width, half the depth); other forms unchanged. Used for the label\'s left / right alignment (render.js) and top / bottom (`DT.labelOffset`, also the editor). Long text is not wrapped (as in all shapes). |
 | Toolbar groups (round 19b, his wish) | The lines between the groups of the left toolbar have 6 px above and below (plus the 3 px gap: 19 px between groups, 3 px between buttons), a darker line (`#d1d5db`). On a short window (1536 × 785 tested) the buttons shrink to about 24 px, as before. |
+| Edit points (round 20, his wish; design left to the AI: "think about the intuitive way… I will let you decide") | Like Illustrator's white arrow, Figma's vector edit mode and PowerPoint's "Edit points". Tool `node` (points.js), key E (free), button right under Select (icon: a curve with two square points and a pointer); also Enter on one selected editable shape (Figma's key; Enter did nothing in Select) and `Edit points` in the right-click menu of an editable object (the right-clicked shape, also inside a group). Choosing the tool takes a single selected editable, unlocked shape; otherwise a click on a shape starts. Points: squares (smooth points round), selected ones filled blue; handles (round, on thin lines) shown for the selected points and, on the pieces next to them, for their neighbours' facing handles (Illustrator). Click a point = select it; **Shift + click adds or removes** (his idea was Shift + click to remove; the AI kept Shift for adding to the selection, as in Illustrator and Figma, and put removing on Delete / the right-click menu); a frame drag (beside the shape or inside its fill) selects points; Ctrl+A all points. Dragging moves the selected points, snapping as everywhere (the shape itself excluded, its points that stay are extra targets via `DT.snapExtra`), Alt free, Shift 15° from the nearer neighbour that stays (none: from where it was). Arrow keys nudge; X / Y show and set the selected point (several: the bottom left of them). An edge under the mouse shows a circle with a plus; a press there adds a point that keeps the look (de Casteljau split) and can be dragged at once. Delete / Backspace and `Remove point` remove the selected points, never the shape; a closed shape keeps 3, an open one 2 (toast); all points of one contour of several remove that contour (a hole). Double-click (or `Make smooth` / `Make corner`) toggles: corner -> smooth with handles along its neighbours (a third of each neighbour distance), smooth or with handles -> plain corner. Dragging a handle bends; a smooth point turns its other handle along (keeps that one's length, Illustrator); Alt + drag breaks it (corner with two handles). Esc, Enter, another tool end it with the shape selected; a click on empty canvas ends it and goes to Select with nothing selected; a click on another editable shape edits that one; locked, text, dimension, picture: a toast. Which objects: boxes (all forms), lines (straight, bent), freehand lines, combined shapes, free shapes. The shape becomes a free shape only on its first change (looking changes nothing; `DT.toPoly` keeps id, place, group, style, label); a free shape that is one straight piece between two points becomes a `line` again (`DT.polyTidy`), so moving a line's ends keeps a line. One undo step per action; undo brings back the original form. |
+| Free shapes (round 20) | Type `poly` (data model): contours of nodes with optional cubic Bézier handles; open (arrowheads; the line stops under the heads, which point along the curve) or closed (fill even-odd, label). Conversion (`DT.toPoly`, core.js) with exactly the look: rectangle 4 corners, triangle 3, diamond 4, ellipse 4 smooth points (k = 0.5523), rounded rectangle 8 points (straight edges plus 90° curves; radius = half a side merges two points into one smooth one), cloud one cubic per bump arc (corners where arcs meet; error about 0.4 % of the bump radius), bent line arcs in pieces of at most 90°, freehand lines and combined shapes fitted with Schneider's algorithm (Graphics Gems 1990) through their outline: freehand tolerance 0.4 × the drawing sample (about 0.6 screen pixels at the zoom it was drawn), corners where the line turns more than 25°; combined shapes 0.005 mm or 0.04 % of the size, corners also at the ends of long straight pieces (longer than 4 × the median piece), which stay straight. Measured: a 300-point wobbly freehand line 16 points, a closed one 8, a rectangle minus a circle 4 + 10, pixel differences only along anti-aliased edges. Everything else works on them through `DT.isPointShape` (move, resize and turn handles on the straight frame, W / H, no angle field, snap points and outline, area, Combine via `outlineRings` at 0.005 mm, mirror, copy, Copy style, shadows, PNG, PDF with real curves). Label: in the frame of the shape seen at its label angle `rot` (`DT.polyFrame`, `DT.labelBox`; a turned rectangle keeps its label frame; `rot` turns with the shape and is mirrored). A cloud's label margin is the normal one once it is a free shape. |
+| Colour palette (round 20, his wish) | Every colour row (Line, Fill, Text, Shadow, the line colour of pictures and plans) has `none` where it had it, 12 places, the own colour and its picker. The 12 places (`palette`, ui.js) default to the 11 colours of before plus the old default own colour `#0ea5e9` ("the default 12 are today's colours": 11 fixed + 1 own); stored in `localStorage` `dt.palette` (per PC and browser, like `dt.custom`). A place changes only through its right-click menu `Edit colour…` (a hidden `input.palPick` placed at the swatch, `showPicker()`, applies on `change`); `Reset to default colours` asks (`dlgPalReset`, Reset focused so Enter = OK). The right-click menu is the canvas menu's box (`DT.ui.menu`). A changed place shows in all rows at once (`showPalette`); shapes keep their colours (no recolouring). Left click unchanged. The own colour (13th) works as before. Row 1 of the style bar is about 50 px wider (two more swatches). |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -171,7 +174,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 ## 4. Current features
 
 **Tools** (left toolbar, keyboard key in brackets)
-- Select (V), Move view (H or hold Space, or middle mouse button)
+- Select (V), Edit points (E, round 20: under Select; also Enter or the right-click menu), Move view (H or hold Space, or middle mouse button)
 - Rectangle (R), rounded rectangle, circle/ellipse (C or O), triangle, diamond, revision cloud (K, round 18;
   bump size panel on hover: small / medium / large)
 - Line (L), arrow (A), bent line / bow (B), freehand line (P)
@@ -192,7 +195,7 @@ Shapes and lines: drag, or click the first corner / start and click again for th
 
 **Style bar** (always visible; applies to the selection and becomes the style for the next shape)
 - `Shadow` menu (round 18): none, soft, hard, glow; colour; distance small / medium / large
-- Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
+- Line colour, fill colour (each row: none, 12 places of the palette, one own colour + picker; round 20: a right-click on a place edits it, `Reset to default colours`), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
 - Text menu behind `A`: bold, italic, underline, align left/centre/right, top/middle/bottom (labels in
@@ -244,6 +247,8 @@ bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 - Dimensions: two measured points + sideways offset of the dimension line; own text with `<>` for the
   length, several lines, lines after the `<>` line below the dimension line; fill = background behind
   the text (above and below separately); drag end points or the middle dot
+- Edit points (round 20): select, move, add, remove the points of shapes and lines; smooth points with handles (double-click); shapes become free shapes with exactly their look on their first change
+- Free shapes (round 20): like freehand lines (handles on the straight frame, no angle field), plus a label when closed and arrowheads when open
 - Combined shapes (results of Combine): any outline with holes; line, fill, width, dash; resize and
   rotate handles on the bounding box like freehand lines; no label
 - Several selected shapes or a group: one frame with 8 resize handles and a rotate handle (Shift =
@@ -317,7 +322,7 @@ forms; replaced the Shape group of the style bar), Copy style; on empty canvas P
   filling most of the view; exactly the plan, edge to edge, round 19) or selection.
   PDF: shapes and text as vectors, plan as a picture underneath
 
-**Keyboard** (also in the `?` dialog): V, H, R, C/O, K, L, A, B, P, T, D, M, X tools; Shift+X deletes all construction lines; F fit; Esc back to Select;
+**Keyboard** (also in the `?` dialog): V, E, H, R, C/O, K, L, A, B, P, T, D, M, X tools; Enter on a selected shape = Edit points; in Edit points: Delete removes points, Ctrl+A all points, Esc / Enter finish, double-click a point corner / smooth; Shift+X deletes all construction lines; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
@@ -330,6 +335,7 @@ right-click = menu, Esc closes it.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 20 (Edit points, colour palette): built and tested by the AI; he left the design of point editing to the AI. Ask: does editing points feel intuitive (select, Shift + click, frame, drag, Shift for 15°, click on an edge to add, Delete to remove, double-click for a curve, Alt + drag a handle)? Is it all right that Shift + click adds to the selection (as in Illustrator / Figma) and Delete removes, instead of Shift + click removing? Is E a good key, and Enter on a selected shape? Are 12 places plus the own colour right; is the 12th default (the old own colour, sky blue) a good one, or would he prefer, for example, a light grey? AI's choices not asked: a click on empty canvas ends Edit points and selects nothing (Esc and Enter keep the shape selected); a click (no drag) inside the shape clears the selected points; the shape changes into a free shape only when a point changes; a line whose added point is removed again becomes a straight line again; arrow keys with no point selected move the whole shape; handles only for the selected points and their neighbours' facing handles; smooth points are drawn round, corners square; a smooth point keeps the length of its other handle when one is dragged; all points of a hole selected + Delete removes the hole; a free shape made from a revision cloud keeps the normal label margin; the old own colour as the 12th place.
 - Round 19d (one point per construction line, two turning handles only while selected): his own design.
   AI's choice: the handles are 60 screen pixels from the point at every zoom (not a distance on paper).
 - Round 19c (dragging construction lines, cloud label margin; its second point was replaced in 19d): ask whether the cloud margin is
@@ -421,6 +427,7 @@ right-click = menu, Esc closes it.
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 20: his own Edge and `file://` (tested in a separate Edge app window on the test server, real mouse and key events; nothing new loads files), the browser's colour window itself (it cannot be driven: `Edit colour…` was checked up to opening it, the colour was then set the way the window sets it), a real hand drawing converted (tested with generated freehand lines of 300 and 400 points), the PDF in Acrobat (rendered back with pdf.js).
 Round 19: his own Edge and `file://` (tested in a separate Edge app window on the test server; nothing
 new loads files), his real plans and AutoCAD screenshots (tested with generated PDFs and pictures),
 Acrobat (the PDFs were rendered back with pdf.js), a hover with his own mouse (the panel was opened by
@@ -489,7 +496,8 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Import all pages of a multi-page PDF at once, side by side.
 - Dimension styles (ticks instead of arrows), chain dimensions.
 - Nested groups; aligning a single shape to the page; snapping while rotating.
-- Labels on combined shapes; an "outline/offset" command (Clipper can do it).
+- An "outline/offset" command (Clipper can do it). (Labels on combined shapes: possible since round 20 by turning them into free shapes with Edit points.)
+- Edit points: pulling handles out of a corner with Alt + drag on the point (Illustrator), joining or splitting open contours, a pen tool to draw free shapes point by point.
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
@@ -541,7 +549,9 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Snapping only knows the drawn shapes and the page frame, not the lines inside the PDF.
 - Resizing a rotated box together with others in one direction only keeps it a rectangle (its
   sides are stretched, not sheared), so the result is close but not exact.
-- Combine drops labels; the combined shape has no angle field.
+- Combine drops labels; the combined shape has no angle field (free shapes neither).
+- Free shapes (round 20) are not known to copies of the tool from before round 20 (they would be drawn wrongly or not at all).
+- Edit points: a free shape made from a revision cloud keeps the normal label margin (the cloud's extra margin inside the bumps is lost). Each free shape's outline is worked out again for clicking and snapping on every mouse move (fine for the tested sizes; not measured with thousands of free shapes).
 - Pictures make `.dtool` files larger (PNG data as base64). A cut-out of a detailed A0 plan can be
   several MB.
 - Copying from AutoCAD itself (its Ctrl+C) gives formats the browser cannot read; screenshots only.
@@ -913,6 +923,8 @@ between groups) and at 1536 × 785; no script errors.
 
 **Round 19d, same day.** His decision on the construction line points: three in all, the clicked point in the middle (fixed, only moved) and two circles on both sides that show only while the line is selected, are not snap points and only turn it. Built as in Decisions. Tested in the Edge test window with real mouse events: unselected only the line and its dot, selected the two handles 60 px on both sides (screenshots); a snap near a handle lands only on the line; turning cursor over a handle, move cursor over the point; the right handle turned the line 45° with the point fixed; the left handle dragged onto a box corner (the line passes exactly through it, the point fixed, the handle stays on the corner\'s side); the point dragged onto another box corner (exactly 300 / 40); three Undos; a click on empty canvas deselects; no script errors.
 
+**Round 20, same day: Edit points and a colour palette of his own.** Started at his request; the point editing design was left to the AI (decisions above). 1. `Edit points` (tool E, Enter, right-click menu): select, move, add and remove the points of any shape or line, smooth points with Bézier handles; a shape becomes a free shape (`poly`) with exactly its look on its first change. 2. 12 colour places per PC and browser, changed only through `Edit colour…` in the right-click menu of a swatch, plus the own colour. Tested in a separate Edge app window (own profile, DevTools protocol, real mouse and key events): every form converted and drawn both ways (rectangle, triangle, diamond, turned rectangle: identical; rounded, circle, cloud, bent line, freehand, combined: differences only along anti-aliased edges; areas within 0.06 %; a 300-point freehand line → 16 points, a closed 400-point one → 8, overlay checked at 4× the drawing zoom); E on a selected rectangle, dragging a corner (Alt, Shift 15° from the neighbour: exactly 60°, snapping onto a line end exactly), Shift + click, a frame, arrow keys, the hover plus and a click on an edge (point on the edge, look kept), dragging the new point, double-click to smooth and back, a handle drag keeping the other handle in line (angle difference 0) and Alt breaking it, X typed for a point, Delete, Ctrl+A + Delete refused (toast), Undo back to the original circle while editing, a straight line's end moved (still a line), a point added to a dashed arrow (free shape, arrow and dashes kept) and removed again (a line again), a locked box (toast), a click on empty canvas (Select), Enter on a selected rectangle, Esc keeping the selection, the right-click menu on an object (`Edit points`) and on a point (`Remove point`, `Make smooth`, `Finish editing points`), label double-click on a free shape and turning it, duplicate, mirror, Combine with a free shape, a combined shape with a hole edited (4 + 6 points) and the hole removed by a frame and Delete (area back to the outer shape), PNG against the vector PDF rendered back (0.009 % of pixels differ), save and open (free shapes identical); palette: the swatch menu, `Edit colour…` changing place 4 in all 5 colour rows at once, the drawing keeping its colours, a left click applying the new colour, the own colour untouched, kept after a reload, `Reset to default colours` asking first and Enter resetting (first version: Enter pressed Cancel, fixed by focusing Reset); no script errors. Not tested: see "Never tested by the AI".
+
 ---
 
 ## 7. Files
@@ -925,6 +937,7 @@ between groups) and at 1536 × 785; no script errors.
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
 | `js/snap.js` | Snapping: snap points and outlines of each shape, targets in view, `snapPoint`, `snapMove`, grid spacing. |
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
+| `js/points.js` | Edit points (round 20): the tool `node` (selecting, moving, adding and removing points, handles, its right-click menu, drawing the points). tools.js passes the mouse to it while the tool is active. |
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
 | `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
@@ -1026,6 +1039,14 @@ free: { id, type:"free",
 path: { id, type:"path",            // result of Combine
         rings:[[[x,y], ...], ...],  // outer outlines and holes, filled even-odd; no rot
         stroke, strokeWidth, dash, fill, fillOpacity, lockAspect }
+poly: { id, type:"poly",           // free shape (round 20, Edit points)
+        contours:[[node, ...], ...], // node: { x, y, i:[x,y], o:[x,y], smooth } in world units; i = handle towards the
+                                    // previous point, o = towards the next (missing = none); a piece is a cubic curve
+                                    // when one of its ends has a handle towards it, else straight; smooth: handles in line
+        closed,                     // true: closed contours (fill even-odd, label); false: one open line (arrowheads)
+        rot,                        // optional: angle of its label only (the points hold the shape)
+        stroke, strokeWidth, dash, fill, fillOpacity, arrowStart, arrowEnd, text, textH, textColor, bold, italic,
+        underline, align, valign, lockAspect }   // as box / line; whatever the shape had before is kept
 image: { id, type:"image", img,     // img = key in doc.images
         x, y, w, h, rot,            // centre and size of the VISIBLE (cropped) part, like a box
         crop:[l, t, r, b],          // visible part as fractions of the whole image (0..1)
@@ -1063,7 +1084,7 @@ Files saved before round 5 have no `grid`, files before round 6 no `images`;
 `Object.assign(DT.newDoc(), file)` in io.js fills in the defaults.
 
 **Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
-colour (kept in the browser's `localStorage` under `dt.custom`), the Snap toggle (`dt.snap`), the Axes
+colour (kept in the browser's `localStorage` under `dt.custom`), the 12 places of the colour palette (`dt.palette`, round 20), the Snap toggle (`dt.snap`), the Axes
 toggle (`dt.axes`, round 17).
 
 ---
@@ -1072,7 +1093,7 @@ toggle (`dt.axes`, round 17).
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `render.js`,
-`snap.js`, `tools.js`, `arrange.js`, `picture.js`, `plan.js`, `pdfvector.js`, `ui.js`, `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `pdfvector.js`, `ui.js`, `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 
@@ -1111,6 +1132,8 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `firstOrigin(s)`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
   radius, angles, `ccw`/`dir`, `sweep`, `top`, `len`; null when straight), `linePts` (polyline in about
   3° steps, used by aabb, hit, snap, lock mark), `lineLen`, `lineMid`, `bendTo(s, p)`.
+- **core.js, round 20 (free shapes):** `EDITABLE`, `canEditPoints`, `polySegs(ring, closed)` (pieces `{a, c1, c2, b, curve, ia, ib}`), `bezAt`, `bezSplit`, `flatSeg`, `polyFlat(s, tol)`, `polyBox(s, deg)` (exact bounds), `polyFrame`, `labelBox(s)` (what a label sits in), `toPoly(s)`, `polyTidy(p)`, `turnAngle`; private `arcCubics`, `nodesOf`, `fitCubics` (Schneider), `fitNodes`, `KEEP`. `DT.afterRestore` (set by points.js) runs after Undo / Redo.
+- **points.js (round 20):** `DT.editPoints(s)`, `DT.points.begin/stop/active/down/move/up/leave/dblclick/menu/draw/moveBy/ref/remove/selectAll/info`; private `view` (the shape as a free shape, converted only for showing until the first change), `real` (the first change puts it into the drawing), `finish` (`polyTidy` + commit), `shownHandles`, `handleAt`, `nodeAt`, `edgeAt`, `insert`, `remove`, `toggle`, `shift`, `nodeDrag`, `hover`, `outline`. `DT.snapExtra` (snap.js reads it): extra snap points while points are dragged. render.js: `drawPoly` (private, with `cutEnd`, `flip` for arrowheads on curves).
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
   `moving`, `lastMove`, `STILL_MS`, `axesOn`, `setAxes(on)` (round 17), `drawShadow(c, s, minW, ppu, clip)`
@@ -1155,7 +1178,7 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `docs()`, `render()` (called by `DT.ui.refresh`), `join()` (new window takes over an open one),
   `active()`, `anyDirty()`. `DT.busy` counts running file dialogs and saves (io.js `busy()` wrapper).
   core.js: `DT.getHistory`, `setHistory`, `newHistory` (each tab has its own undo history object).
-- **ui.js:** `DT.ui.contextMenu(clientX, clientY, sp, onObject)` (round 18; private `ctxItem`, `shapeSub`,
+- **ui.js:** round 20: `DT.ui.menu(cx, cy, items)` (a menu of `[text, key, enabled, run]` or null for a line), palette `PALETTE_DEFAULT`, `palette`, `showPalette`, `savePalette`, `swatchMenu`; `DT.ui.contextMenu(clientX, clientY, sp, onObject, hit)` (round 18; private `ctxItem`, `shapeSub`,
   `closeCtx`, `refreshShadow`, `refreshCloudPop`, `cloudIcon`), `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
   backup), `importFile(file, asPlan, sp)` (resolves with the new picture if one was added),
@@ -1242,6 +1265,7 @@ One `<textarea id="textedit">` (browser spell check on, round 16b) is placed ove
 Esc cancels. An empty text block is deleted. Works for boxes (label), text blocks and dimensions.
 
 ### Recipes
+- **New shape type that can be point-edited:** a branch in `DT.toPoly` (core.js) and `DT.EDITABLE`.
 - **New box form:** add it to `DT.KINDS` and `DT.localPoly` (core.js), `boxPath` (render.js),
   `ICON` and `TOOLS` (ui.js), the `Shape ▸` list in `shapeSub` (ui.js), `outlineRings` and `shapeArea`
   (arrange.js) if it is not a polygon.

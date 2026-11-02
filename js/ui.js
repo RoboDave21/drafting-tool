@@ -18,6 +18,9 @@
   }
   const ICON = {
     select: '<path d="M5 3l10 7-4.5 1 2.5 5-2 1-2.5-5L5 15z"/>',
+    // Edit points (round 20): a curve with its points, and the pointer
+    node: '<path d="M3 15.5C3.5 8 8 4 15.5 3.5"/><rect x="1.3" y="13.8" width="3.4" height="3.4" fill="#fff"/><rect x="13.8" y="1.8" width="3.4" height="3.4" fill="#fff"/>' +
+      '<path d="M9.5 9l7.5 5.2-3.4.7 1.9 3.6-1.5.8-1.9-3.6-2.6 2.3z" fill="currentColor" stroke-width="1"/>',
     pan: '<path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
     rect: '<rect x="3" y="5" width="14" height="10"/>',
     round: '<rect x="3" y="5" width="14" height="10" rx="3.5"/>',
@@ -81,7 +84,7 @@
     trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
   };
   const TOOLS = [
-    ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
+    ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
@@ -91,7 +94,8 @@
     ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
   ];
   const HINTS = {
-    select: 'Click a shape to select it. Drag to move. Double-click to type a label.',
+    select: 'Click a shape to select it. Drag to move. Double-click to type a label. Enter or E: edit its points.',
+    node: 'Click a shape to see its points. Drag points (Shift + click or a frame: several). Click an edge: new point. Double-click a point: corner / curve. Delete removes points. Esc: done.',
     pan: 'Drag to move the view.',
     text: 'Click where the text should go.',
     line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
@@ -111,7 +115,15 @@
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
-  const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
+  // The 12 places of every colour row (round 20): the 11 colours of before plus the old default own colour.
+  // Each user (per PC and browser) can change a place by right-clicking it ("Edit colour…"); nothing else
+  // ever changes them. Kept in the browser like the own colour.
+  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'];
+  let palette = PALETTE_DEFAULT.slice();
+  try {
+    const p = JSON.parse(localStorage.getItem('dt.palette') || 'null');
+    if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) palette = p;
+  } catch (e) { /* storage not available or damaged: the defaults */ }
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
   const TEXT_HEIGHTS = [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098
 
@@ -177,7 +189,51 @@
     document.querySelectorAll('.sw button.custom').forEach(function (b) { b.dataset.v = custom; b.style.background = custom; });
     document.querySelectorAll('.sw input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = custom; });
   }
-  // A row of colour buttons: optional "none", the fixed palette, the own colour and its picker.
+  // the 12 places in every colour row at once (shapes already drawn keep their colours)
+  const PLACE_TIP = '. Right-click to change this place of the palette.';
+  function showPalette() {
+    document.querySelectorAll('.sw button.place').forEach(function (b) {
+      const c = palette[+b.dataset.i];
+      b.dataset.v = c; b.style.background = c; b.title = c + PLACE_TIP;
+    });
+    DT.refresh();
+  }
+  function savePalette() {
+    try { localStorage.setItem('dt.palette', JSON.stringify(palette)); } catch (e) { /* ignore */ }
+    showPalette();
+  }
+  // Right-click on a swatch: "Edit colour…" for one of the 12 places (opens the colour picker for it), and
+  // "Reset to default colours" (asks first). The own colour keeps its own picker.
+  const palPick = document.createElement('input');
+  palPick.type = 'color';
+  palPick.className = 'palPick';
+  document.body.appendChild(palPick);
+  let palIndex = -1;
+  palPick.onchange = function () {
+    if (palIndex < 0) return;
+    palette[palIndex] = palPick.value.toLowerCase();
+    savePalette();
+  };
+  function swatchMenu(e, b) {
+    e.preventDefault();
+    closePops();
+    const i = b.classList.contains('place') ? +b.dataset.i : -1;
+    menu(e.clientX, e.clientY, [
+      ['Edit colour…', '', i >= 0, function () {
+        palIndex = i;
+        palPick.value = palette[i];
+        const r = b.getBoundingClientRect(); // the browser opens its colour window at the input
+        palPick.style.left = r.left + 'px'; palPick.style.top = r.bottom + 'px';
+        if (palPick.showPicker) { try { palPick.showPicker(); return; } catch (err) { /* fall back to a click */ } }
+        palPick.click();
+      }],
+      ['Reset to default colours', '', palette.join() !== PALETTE_DEFAULT.join(), function () {
+        openDialog($('dlgPalReset')).then(function (r) { if (r === 'ok') { palette = PALETTE_DEFAULT.slice(); savePalette(); } });
+      }]
+    ]);
+  }
+
+  // A row of colour buttons: optional "none", the 12 places of the palette, the own colour and its picker.
   // noneTitle: the tip of "none"; late: the picker applies its colour only when it is closed (a plan is
   // drawn again for every colour, so not while the colour is still being chosen)
   function buildSwatches(box, key, allowNone, onPick, noneTitle, late) {
@@ -186,11 +242,12 @@
       b.dataset.v = c;
       if (c === 'none') { b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line'); } else { b.style.background = c; b.title = c; }
       b.onclick = function () { const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
+      b.oncontextmenu = function (e) { swatchMenu(e, b); };
       box.appendChild(b);
       return b;
     };
     if (allowNone) mk('none');
-    PALETTE.forEach(mk);
+    palette.forEach(function (c, i) { const b = mk(c); b.classList.add('place'); b.dataset.i = i; b.title = c + PLACE_TIP; });
     const own = mk(custom);
     own.classList.add('custom');
     own.title = 'Your own colour. Change it with the colour picker next to it.';
@@ -509,7 +566,19 @@
     const r = btn.getBoundingClientRect();
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
-  function contextMenu(cx, cy, sp, onObject) {
+  // A small menu at the mouse with the given entries: [text, key, enabled, run], null = a thin line
+  // (round 20: also for the colour swatches and the points of Edit points).
+  function menu(cx, cy, items) {
+    closeCtx();
+    const box = $('ctxBtns');
+    box.innerHTML = '';
+    for (const it of items) {
+      if (it) ctxItem(box, it[0], it[1], it[2], it[3]); else box.appendChild(document.createElement('hr'));
+    }
+    placePop(ctxPop, cx + 2, cy + 2);
+  }
+  // hit: the object right-clicked (Edit points works on it, also inside a group)
+  function contextMenu(cx, cy, sp, onObject, hit) {
     closePops();
     closeCtx();
     const box = $('ctxBtns'), sel = DT.selected(), any = sel.length > 0;
@@ -523,6 +592,7 @@
         ctxItem(box, 'Duplicate', 'Ctrl+D', any, function () { DT.duplicate(); });
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
+        if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
       } else {
@@ -661,6 +731,12 @@
       const now = DT.coordOf(xs), v = typed(el, now[axis], DT.parseLen);
       if (!isNaN(v)) DT.moveXline(xs, axis === 'x' ? v - now.x : 0, axis === 'y' ? now.y - v : 0);
       return DT.commit();
+    }
+    const np = DT.points.ref(); // Edit points (round 20): the selected points move
+    if (np) {
+      const now = DT.coordOf(np), v = typed(el, now[axis], DT.parseLen);
+      if (!isNaN(v) && DT.points.moveBy(axis === 'x' ? v - now.x : 0, axis === 'y' ? now.y - v : 0)) return;
+      return DT.refresh();
     }
     const sel = DT.selected(), p = sel.length && DT.refPoint(sel);
     if (p) {
@@ -853,13 +929,13 @@
       mark($(pair[0]), c);
       if (pair[1] === 'textColor') $('textColorA').style.borderBottomColor = c;
     }
-    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim'; });
+    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && x.closed); });
     $('textFmtBtns').querySelectorAll('button').forEach(function (b) {
       if (b.classList.contains('fmt')) b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]));
       else b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
     });
     // top / middle / bottom only for labels inside shapes
-    const vOff = txt ? txt.type !== 'box' : false;
+    const vOff = txt ? txt.type !== 'box' && txt.type !== 'poly' : false;
     $('textVBtns').querySelectorAll('button').forEach(function (b) {
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
@@ -871,7 +947,7 @@
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
 
-    const line = sel.find(function (x) { return x.type === 'line'; });
+    const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed); }); // open free shapes have ends too
     $('gEnds').classList.toggle('off', !line);
     refreshFreePop();
     refreshDimPop();
@@ -900,7 +976,7 @@
     $('btnStraighten').disabled = !sel.length;
     $('btnStraighten').classList.toggle('active', DT.tool === 'straighten');
     // X and Y of the selection from the zero point (Y up); locked objects do not move, so all locked = no typing
-    const ref = sel.length ? DT.refPoint(sel) : xs, xy = ref && DT.coordOf(ref);
+    const ref = DT.points.ref() || (sel.length ? DT.refPoint(sel) : xs), xy = ref && DT.coordOf(ref); // Edit points: the selected points
     $('geoX').disabled = $('geoY').disabled = !xs && (!sel.length || sel.every(function (x) { return x.locked; }));
     if (xy) { setVal($('geoX'), DT.fmt(xy.x, false)); setVal($('geoY'), DT.fmt(xy.y, false)); }
     else $('geoX').value = $('geoY').value = '';
@@ -994,6 +1070,7 @@
         '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
     }
     if (locked && !me) info += (info ? ', ' : '') + 'locked';
+    if (DT.tool === 'node' && !me) info = DT.points.info();
     if (xs && !me) info = 'Construction line, ' + parseFloat(xlineAng(xs).toFixed(2)) + '°. Move it with X and Y or the arrow keys; Delete removes it.';
     $('selInfo').textContent = info;
   }
@@ -1025,7 +1102,7 @@
   window.addEventListener('resize', markRowStarts);
   markRowStarts();
 
-  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu };
+  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
@@ -1034,7 +1111,7 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline' };
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
@@ -1053,7 +1130,7 @@
       else if (k === 'y') DT.redo();
       else if (k === 'c' || k === 'v' || k === 'x') used = false; // copy, paste and cut events, see picture.js
       else if (k === 'd') DT.duplicate();
-      else if (k === 'a') DT.selectAll();
+      else if (k === 'a') { if (DT.points.active()) DT.points.selectAll(); else DT.selectAll(); } // Edit points: all points
       else if (k === 's') DT.io.save(e.shiftKey);
       else if (k === 'o') DT.io.open();
       else if (k === 'e') DT.io.exportDialog();
@@ -1068,11 +1145,12 @@
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();
-    } else if (k === 'Enter' && DT.tool === 'crop') DT.setTool('select');
+    } else if (k === 'Enter' && (DT.tool === 'crop' || DT.tool === 'node')) DT.setTool('select'); // ends cropping and Edit points
+    else if (k === 'Enter' && DT.tool === 'select' && DT.sel.size === 1 && DT.canEditPoints(DT.selected()[0])) DT.editPoints(DT.selected()[0]); // like Figma
     else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
     else if (k === 'PageUp') DT.orderStep(true);
     else if (k === 'PageDown') DT.orderStep(false);

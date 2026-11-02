@@ -76,6 +76,8 @@
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW),
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW),
+    // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
+    poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW']
   };
@@ -91,7 +93,7 @@
     for (const k in p) {
       if (ok.indexOf(k) < 0) continue;
       // no "no line" for shapes that consist only of their line
-      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || (s.type === 'free' && !s.closed))) continue;
+      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
       s[k] = p[k];
       if (k === 'smooth') DT.resmooth(s);
     }
@@ -148,8 +150,9 @@
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin') DT.sel = new Set();
-    canvas.style.cursor = t === 'select' || t === 'crop' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node') DT.sel = new Set();
+    canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
+    if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
   };
 
@@ -170,7 +173,8 @@
   function placeEditor() {
     const s = DT.byId(DT.editingId);
     if (!s) return;
-    const at = s.type === 'dim' ? DT.dimLabel(s) : (s.type === 'box' ? DT.toWorld(s, { x: 0, y: DT.labelOffset(s) }) : s);
+    const lb = DT.labelBox(s); // a free shape: the frame of its label (round 20)
+    const at = s.type === 'dim' ? DT.dimLabel(s) : (lb.type === 'box' ? DT.toWorld(lb, { x: 0, y: DT.labelOffset(lb) }) : s);
     const p = DT.toScreen(at), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
@@ -403,13 +407,14 @@
   const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
+    if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
     if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
     if (hit && !DT.sel.has(hit.id)) DT.sel = new Set(DT.groupOf(hit));
     DT.refresh();
-    DT.ui.contextMenu(e.clientX, e.clientY, sp, !!hit);
+    DT.ui.contextMenu(e.clientX, e.clientY, sp, !!hit, hit);
   });
 
   canvas.addEventListener('pointerdown', function (e) {
@@ -425,6 +430,7 @@
     if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     if (t === 'select') return downSelect(e, sp, wp);
+    if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
     const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
     if (t === 'brush') {
       const hit = pick(wp);
@@ -541,6 +547,7 @@
       DT.refresh();
       return;
     }
+    if (DT.tool === 'node' && !drag) return DT.points.move(e, sp, wp); // Edit points (points.js)
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
@@ -684,6 +691,7 @@
       let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
       DT.mapPts(s, d.o, function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
+      if (s.type === 'poly') s.rot = DT.turnAngle((d.o.rot || 0) + a); // a free shape's label turns with it
       a = ((a % 360) + 540) % 360 - 180;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'mresize') { // several shapes: scale away from the opposite side
@@ -768,6 +776,7 @@
   });
 
   function pointerUp(e) {
+    if (!drag && DT.tool === 'node') return DT.points.up(e); // Edit points (points.js)
     if (!drag) return;
     const d = drag, sp = pos(e), wp = DT.fromScreen(sp);
     drag = null;
@@ -858,14 +867,16 @@
   canvas.addEventListener('pointerleave', function () {
     if (!drag && DT.overlay.snap) { DT.overlay.snap = null; DT.requestRender(); }
     if (!xA && DT.overlay.xline) { DT.overlay.xline = null; DT.requestRender(); } // the cross that followed the mouse
+    if (DT.tool === 'node') DT.points.leave();
   });
 
   canvas.addEventListener('dblclick', function (e) {
     if (DT.tool === 'crop') return DT.setTool('select');
+    if (DT.tool === 'node') return DT.points.dblclick(pos(e)); // a point: corner <-> smooth
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
     if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCrop(s); } }
-    else if (s && s.type !== 'line' && !DT.isPointShape(s)) { DT.sel = new Set([s.id]); DT.startTextEdit(s); }
+    else if (s && (s.type === 'poly' ? s.closed : s.type !== 'line' && !DT.isPointShape(s))) { DT.sel = new Set([s.id]); DT.startTextEdit(s); } // closed free shapes have a label too
   });
 
   canvas.addEventListener('wheel', function (e) {
@@ -960,6 +971,7 @@
       DT.xsel = null;
       return DT.commit();
     }
+    if (DT.tool === 'node') return DT.points.remove(); // Edit points: Delete removes the selected points, never the shape
     if (!DT.sel.size) return;
     if (DT.tool === 'crop') DT.setTool('select');
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
@@ -974,6 +986,7 @@
   DT.nudge = function (dx, dy) {
     const k = 1 / DT.view.zoom, xs = !DT.sel.size && DT.xsel && DT.xlineById(DT.xsel);
     if (xs) { DT.moveXline(xs, dx * k, dy * k); return DT.commit(); } // a construction line moves too
+    if (DT.tool === 'node' && DT.points.moveBy(dx * k, dy * k)) return; // Edit points: the selected points
     if (!DT.sel.size) return;
     for (const s of DT.selected()) if (!s.locked) DT.moveFrom(s, s, dx * k, dy * k);
     DT.commit();

@@ -104,6 +104,8 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 }
 .sw input[type=color] { width: 26px; height: 22px; padding: 0; border: 1px solid #9ca3af; border-radius: 3px; background: #fff; cursor: pointer; }
 .sw input[type=color].active { outline: 2px solid #2563eb; outline-offset: 1px; }
+/* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
+.palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 #fillOpacity { width: 60px; }
 #freePop { width: 174px; }
 #dimPop .btns button { min-width: 0; padding: 2px 7px; font-size: 12px; }

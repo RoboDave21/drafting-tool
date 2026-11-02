@@ -289,6 +289,18 @@
 <div id="movedNote"><div><b>Your drawings are now in the other Drafting Tool window.</b>
   <p>A file was opened from Windows, so they moved there together with it. You can close this window.</p></div></div>
 
+<!-- Right-click on a colour swatch: "Reset to default colours" asks first (round 20) -->
+<dialog id="dlgPalReset">
+  <form method="dialog">
+    <h3>Reset the colours?</h3>
+    <p>All 12 places of the colour palette get their default colours again. Your own colour (the last one) and the colours of the drawing stay as they are.</p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary" autofocus>Reset</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Closing a tab with unsaved changes -->
 <dialog id="dlgCloseTab">
   <form method="dialog">
@@ -366,6 +378,10 @@
       <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>
       <tr><td>Right-click</td><td>Menu: cut, copy, paste, shape &hellip;</td><td>Esc</td><td>Close the menu</td></tr>
       <tr><td>X</td><td>Construction line (line or cross)</td><td>Shift+X</td><td>Delete all construction lines</td></tr>
+      <tr><td>E or Enter</td><td>Edit the points of the selected shape</td><td>Double-click a point</td><td>Corner &harr; smooth (curve)</td></tr>
+      <tr><td>Click an edge (Edit points)</td><td>Add a point</td><td>Delete (Edit points)</td><td>Remove the selected points</td></tr>
+      <tr><td>Shift + click a point</td><td>Add it to the selected points</td><td>Alt + drag a handle</td><td>Bend one side only</td></tr>
+      <tr><td>Right-click a colour</td><td>Edit colour&hellip; (your palette)</td><td>Esc or Enter</td><td>Finish editing points</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
@@ -385,6 +401,7 @@
 <script src="js/render.js"></script>
 <script src="js/snap.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/points.js"></script>
 <script src="js/arrange.js"></script>
 <script src="js/picture.js"></script>
 <script src="js/plan.js"></script>
