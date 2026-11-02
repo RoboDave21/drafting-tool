@@ -18,6 +18,7 @@
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
   let xA = null; // first point of a construction line being placed
+  let drawA = null; // first corner (or end) of a shape or line placed with a click: the next click finishes it (round 19b)
   DT.spaceDown = false;
   // construction lines (round 19): 'line' = through two clicked points, 'cross' = one click, a horizontal
   // and a vertical line; remembered in the browser
@@ -143,7 +144,7 @@
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     DT.tool = t;
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
@@ -388,7 +389,7 @@
   const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
-    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
@@ -442,7 +443,7 @@
     }
     if (t === 'xline') { // construction lines; the tool stays for the next one
       if (DT.xlineKind === 'cross') { // a horizontal and a vertical line through the point
-        addXlines([DT.makeXline(sw, { x: sw.x + 1, y: sw.y }, true), DT.makeXline(sw, { x: sw.x, y: sw.y + 1 }, true)]);
+        addXlines([DT.makeXline(sw, { x: sw.x + 1, y: sw.y }), DT.makeXline(sw, { x: sw.x, y: sw.y + 1 })]);
         DT.overlay.xline = null;
       } else if (!xA) { xA = DT.xlineFirst = sw; drag = { mode: 'xpt', sp: sp }; } // click both points, or drag from one to the other
       else finishXline(e.shiftKey ? snapAngle(xA, wp) : sw);
@@ -503,6 +504,16 @@
       return;
     }
     if (t === 'text') { drag = { mode: 'text', a: sw }; return; }
+    if (drawA) { // second click of a shape started with a click
+      const s = makeShape(t, drawA, (t === 'line' || t === 'arrow') && e.shiftKey ? wp : sw, e.shiftKey);
+      if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.max(s.w, s.h) * DT.view.zoom < 1) return; // the same point: wait for another one
+      s.id = DT.newId();
+      DT.doc.shapes.push(s);
+      DT.setTool('select');
+      DT.sel = new Set([s.id]);
+      DT.commit();
+      return;
+    }
     drag = { mode: 'draw', a: sw, sp: sp, moved: false };
     DT.draft = makeShape(t, sw, sw, false);
   });
@@ -551,6 +562,13 @@
       DT.refresh();
       return;
     }
+    if (drawA) { // a shape started with a click: its other corner (or end) follows the mouse until the next click
+      const line = DT.tool === 'line' || DT.tool === 'arrow';
+      DT.draft = makeShape(DT.tool, drawA, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
+      DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
     if (xA) { // second point of a construction line: the line follows the mouse
       const b = e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp);
       DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
@@ -569,7 +587,7 @@
       }
       else if (SNAP_TOOLS.has(DT.tool)) { // show where the first point would snap
         const q = snapPt(e, wp);
-        if (DT.tool === 'xline' && DT.xlineKind === 'cross') DT.overlay.xline = [DT.makeXline(q, { x: q.x + 1, y: q.y }, true), DT.makeXline(q, { x: q.x, y: q.y + 1 }, true)];
+        if (DT.tool === 'xline' && DT.xlineKind === 'cross') DT.overlay.xline = [DT.makeXline(q, { x: q.x + 1, y: q.y }), DT.makeXline(q, { x: q.x, y: q.y + 1 })];
         DT.requestRender();
       }
       return;
@@ -776,14 +794,10 @@
       DT.sel = new Set([s.id]);
       DT.startTextEdit(s);
     } else if (d.mode === 'draw') {
-      let s = DT.draft;
-      const tool = DT.tool;
-      if (!d.moved) { // a plain click places a shape of a handy default size
-        const k = 50 / DT.view.zoom, a = d.a;
-        s = tool === 'line' || tool === 'arrow'
-          ? makeShape(tool, { x: a.x - k, y: a.y }, { x: a.x + k, y: a.y }, false)
-          : makeShape(tool, { x: a.x - k, y: a.y - k }, { x: a.x + k, y: a.y + k }, false);
-      }
+      const s = DT.draft;
+      // a plain click (round 19b, his wish): the first corner or end; the shape follows the mouse and the
+      // next click finishes it (it used to place a shape of a default size). Dragging works as before.
+      if (!d.moved) { drawA = d.a; DT.refresh(); return; }
       s.id = DT.newId();
       DT.doc.shapes.push(s);
       DT.setTool('select');
@@ -837,6 +851,11 @@
     DT.overlay.xline = DT.overlay.label = DT.overlay.snap = null;
     addXlines([x]);
   }
+  // moves construction line x by dx, dy (world units): the X / Y fields and the arrow keys (round 19b)
+  DT.moveXline = function (x, dx, dy) {
+    x.x += dx; x.y += dy;
+    delete x.x2; delete x.y2; // a second point from round 19 is no longer used
+  };
   // deletes all construction lines of the drawing at once (one undo step)
   DT.clearXlines = function () {
     const n = (DT.doc.xlines || []).length;
@@ -916,8 +935,9 @@
     DT.refresh();
   };
   DT.nudge = function (dx, dy) {
+    const k = 1 / DT.view.zoom, xs = !DT.sel.size && DT.xsel && DT.xlineById(DT.xsel);
+    if (xs) { DT.moveXline(xs, dx * k, dy * k); return DT.commit(); } // a construction line moves too
     if (!DT.sel.size) return;
-    const k = 1 / DT.view.zoom;
     for (const s of DT.selected()) if (!s.locked) DT.moveFrom(s, s, dx * k, dy * k);
     DT.commit();
   };

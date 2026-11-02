@@ -22,7 +22,10 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-02).** Round 19 (same day, started at his request; the
+**State at the end of the last session (2026-11-02).** Round 19b (same day, his feedback on round 19):
+construction lines solid red with one snap point each (the first click) and movable through X / Y /
+angle and the arrow keys; shapes and lines can be drawn with two clicks as well as by dragging (the
+default-size single click is gone); more space between the groups of the left toolbar. Round 19 (same day, started at his request; the
 coordinating chat filled in the details, built and tested in a side session; waiting for his feedback):
 his question whether export area "Plan" gives exactly the plan (it did in size, but at some
 resolutions the last pixel row or column was partly white; fixed), a `Line colour` for pictures and
@@ -157,7 +160,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Right-click menu (round 18, agreed) | `contextmenu` on the canvas (tools.js decides, ui.js `contextMenu` builds `#ctxPop`): on an object Cut, Copy, Paste, Duplicate, Delete, `Shape ▸` (submenu `#ctxSub` with the six forms, current one marked; only when boxes are selected; opens to the left when there is no room), Copy style; on empty canvas Paste, Select all. An object not yet selected becomes the selection first (`DT.groupOf`, as a left click; locked ones too); the selection stays on an empty-canvas right-click. Keys shown on the right; entries that do not apply are disabled. Closes on Esc (only the menu), a click outside, the wheel, window blur or resize. Only in Select and the plain drawing tools without a job in progress (it then switches to Select); never while a text is edited (a right mouse-down on the canvas is prevented then, so the editor keeps the focus and its spelling menu), during a drag or pan, with Space held, halfway through a dimension, bent line, measurement, Resize, Straighten, calibration, zero point, Copy style or in crop mode. Cut / Copy run `document.execCommand('cut' / 'copy')`, which fires the same events as Ctrl+X / Ctrl+C (tested: the event gets clipboard data); fallback the tool's own copy. Paste (`DT.menuPaste`) puts the middle of the copies at the right-clicked point (`DT.paste(clip, at)`); it tries `navigator.clipboard.read()` for a screenshot: on `file://` in Edge the permission is "prompt", the first use shows Edge's question (seen: "Diese Datei möchte Text und Bilder in der Zwischenablage anzeigen", Blockieren / Zulassen); a screenshot on the clipboard becomes a picture centred at the point; the marker text "… from the Drafting Tool" means shapes of the tool (the own format cannot be read this way) → the tool's own copy; refused or blocked → the tool's own copy or a hint to use Ctrl+V. Paste is greyed out when the tool holds nothing and reading is blocked. Ctrl+V unchanged. |
 | Export area "Plan" (round 19, his question) | Exactly the plan: `exportArea('page')` = `DT.boundsOf` of the plans (no margin; the selection and the whole drawing use `DT.contentBounds` with 5 mm + line width + shadow). Measured with a grey-filled test A3 before the fix: the size was right, but the picture size is rounded to whole pixels while the scale was not, and pdf.js drew the plan into a picture whose last column / row was only partly covered (blended with the white canvas), so at some resolutions the bottom or right pixel row of the PNG and of the plan picture in the PDF was lighter (96 DPI: bottom row 227 instead of 199). Now the export maps the area exactly onto the pixels (`p.sx`, `p.sy` per axis, a fraction of a pixel non-uniform) and `renderRegion(..., exact)` stretches the PDF region onto whole pixels (pdf.js `transform`). Result: every edge pixel is plan at 96, 123.7, 150 and 300 DPI, PNG and PDF ("Same as area": page = plan size to 0.01 mm), also a cropped plan (only the visible part) and a plan copy. Shapes are clipped at the area. A turned plan: its axis-aligned frame, corners white (not changed: a PDF page is a rectangle). A4-A0 "fit": 10 mm margin on the limiting sides (unchanged). |
 | Line colour (round 19, agreed) | Per picture / plan `tint` ('#rrggbb'; '' / 'none' / missing = own colours; `DT.tintOf`). Applied after `colors` (Original, Grey, Black and white, Invert), before White see-through: ink k = (255 - darkest channel) / 255, result = 255 - k x (255 - colour) per channel. So white stays white, black and every strong colour (also the yellow of an inverted AutoCAD screenshot, which luminance would make pale) take the full colour, anti-aliased edges a lighter shade (smooth). A row of swatches ("none" = own colours, 11 colours, the own colour) in the Colours menu under the black-and-white slider; the own colour's picker applies on close only (`buildSwatches(..., late)`), because a plan is drawn again per colour. Pictures: part of the variant key (`imageSource`); plans: part of the look (`lookKey`), whole page, sharp pictures, export and scissors pieces (the piece gets the same `tint`). Copy style carries it. Never changes the stored image. |
-| Construction lines (round 19, agreed; details the AI's) | Like AutoCAD's XLINE. `doc.xlines` (not shapes: no effect on Fit, export area, order, groups, align, copy), saved, in undo snapshots, tabs, backups and reloads. Tool `xline`, key X (free; AutoCAD's XL), one toolbar button after Measure with a hover panel like the dimension one: `Line` / `Cross` (kind remembered in `localStorage` `dt.xkind`; picking one takes the tool) and `Delete all construction lines` (also Shift+X, free, and the right-click menu on empty canvas; one undo step). Line: two clicks or a drag (snapping, Shift 15 degrees, Alt free); while placing, the first point is a snap target (`DT.xlineFirst` in `snapTargets`, so x / y guides line up with it); the tool stays. Cross: one click, a horizontal and a vertical line (world axes). Look (AI's choice): cyan `rgba(8,145,178,.85)`, 1 px dash-dot [12,3,2,3] at every zoom, drawn in screen space above plans and shapes (like guides) and below the selection; a 2.2 px dot at each clicked point; the selected one blue 2 px; the one being placed dashed. Snap: clicked points `end`, the line an outline (a long segment through the view), crossings with each other and with the outline segments of the shapes in view `corner` (circles and curves as their polygons). Select: a click on a line (5 px) when no shape (or only a plan) is under the mouse gives `DT.xsel` (shapes cleared; never together with shapes); a press then drag on a line draws a selection frame (as on locked objects); Delete removes it; Ctrl+A and frames skip them; cursor `pointer` over one. Not copied. |
+| Construction lines (round 19, agreed; details the AI's) | Like AutoCAD's XLINE. `doc.xlines` (not shapes: no effect on Fit, export area, order, groups, align, copy), saved, in undo snapshots, tabs, backups and reloads. Tool `xline`, key X (free; AutoCAD's XL), one toolbar button after Measure with a hover panel like the dimension one: `Line` / `Cross` (kind remembered in `localStorage` `dt.xkind`; picking one takes the tool) and `Delete all construction lines` (also Shift+X, free, and the right-click menu on empty canvas; one undo step). Line: two clicks or a drag (snapping, Shift 15 degrees, Alt free); while placing, the first point is a snap target (`DT.xlineFirst` in `snapTargets`, so x / y guides line up with it); the tool stays. Cross: one click, a horizontal and a vertical line (world axes). Look (round 19b, his wish "solid red"): `#dc2626`, 1 px solid at every zoom (round 19: cyan dash-dot), drawn in screen space above plans and shapes (like guides) and below the selection; a 2.5 px dot at the first point; the selected one blue 2 px; the one being placed dashed. One point per line (round 19b, his wish): only the first click is stored and snapped to (`end`); the second click only gives the direction (round 19 lines may still hold `x2`, `y2`, ignored and dropped when moved). Moving (round 19b): with one selected, the Position group is active: X / Y show and set its point (`DT.moveXline`), the angle field turns it around the point (0-180°, Y up), arrow keys nudge it (`DT.nudge`). Snap: the line an outline (a long segment through the view), crossings with each other and with the outline segments of the shapes in view `corner` (circles and curves as their polygons). Select: a click on a line (5 px) when no shape (or only a plan) is under the mouse gives `DT.xsel` (shapes cleared; never together with shapes); a press then drag on a line draws a selection frame (as on locked objects); Delete removes it; Ctrl+A and frames skip them; cursor `pointer` over one. Not copied. |
+| Two clicks to draw (round 19b, his wish) | Rectangle, rounded rectangle, circle, triangle, diamond, cloud, line and arrow: a plain click (no drag over 3 px) sets the first corner / start (`drawA` in tools.js); the shape follows the mouse (snapping, Shift square / 15°, size label) and the next click finishes it (a click on the same point is ignored); dragging works as before. The old single click that placed a 50 px default-size shape is gone. Esc or switching tools cancels; no right-click menu in between; panning and zooming in between work. Text still starts with one click; dimensions, bent lines, measuring and construction lines already worked with clicks. |
+| Toolbar groups (round 19b, his wish) | The lines between the groups of the left toolbar have 6 px above and below (plus the 3 px gap: 19 px between groups, 3 px between buttons), a darker line (`#d1d5db`). On a short window (1536 × 785 tested) the buttons shrink to about 24 px, as before. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -181,7 +186,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 
 After drawing a rectangle, ellipse, triangle, diamond, cloud, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension, measure and construction lines stay active for the next one.
-A single click with a shape tool places a shape of a default size. Shift: square/circle, 15° steps.
+Shapes and lines: drag, or click the first corner / start and click again for the opposite corner / end
+(round 19b; the single click no longer places a default size). Shift: square/circle, 15° steps.
 
 **Style bar** (always visible; applies to the selection and becomes the style for the next shape)
 - `Shadow` menu (round 18): none, soft, hard, glow; colour; distance small / medium / large
@@ -267,7 +273,7 @@ bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 - Snaps to corners, edge middles, centres, line and dimension end points, open freehand ends, real
   corners of combined shapes, the outlines of shapes and the page frame (marks in pink); else x and y
   separately in line with such points (dashed guide line); else to the grid if shown
-- Construction lines (round 19): their clicked points, the lines, and their crossings with each other
+- Construction lines (round 19): their first points (round 19b: only that one), the lines, and their crossings with each other
   and with shape outlines in view
 - Used by: shape and line drawing, text placement, dimension points, measure, calibration, end point
   and handle dragging, moving (points of the moved shapes snap to points of others, then guides, then
@@ -323,6 +329,12 @@ right-click = menu, Esc closes it.
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 19b (red construction lines with one snap point, moving them with X / Y, two-click drawing,
+  toolbar spacing): his own wishes. Ask: is the red too close to the red X axis (the axis is faint)?
+  AI's choices: crossings of construction lines with each other and with shapes, and the line itself,
+  are still snap points (only the line's own second point was dropped); the angle field and the arrow
+  keys also move / turn a selected construction line; it cannot be dragged with the mouse (a drag on it
+  draws a selection frame); with two-click drawing a click on the same point twice is ignored.
 - Round 19 (export area "Plan", line colour, construction lines): built and tested by the AI. Answer
   given to his question: "Plan" exports exactly the plan; a faint light pixel line at the bottom or
   right at some resolutions was found and fixed. Ask: is the light seam gone in his exports (PNG and
@@ -880,6 +892,19 @@ them, the right-click entry, Shift+X and Undo, the file, a reload; the toolbar a
 errors. Found and fixed while testing: the crossing formula had a wrong sign (no crossing snapped), and
 a press on a line started no selection frame.
 
+**Round 19b, same day.** His feedback on round 19: construction lines solid red, one snap point per
+line (the first click), movable through the Position fields like other objects; drawing shapes and
+lines with two clicks instead of a default-size shape on a single click ("let me be able to do both");
+the toolbar groups too close together. Built as in Decisions. Tested in the Edge test window with real
+mouse and key events: the stored line has only its first point, a snap near it hits it and a snap near
+the second click only lands on the line, the line pixel is red (220,38,38); clicking it activates
+Position (X 10, Y -10, angle 151.93), typing `+3` in X (10 → 13), `=-5` in Y, `45` in the angle,
+arrow keys (moved 1 px each), five undos back to the start; a rectangle with two clicks (the size
+follows the mouse, 4 × 3 m), the same point twice (nothing), Esc after the first click (nothing), a line
+with Shift (15°), a line whose second click snaps to a box corner (exactly 160 / 140), a circle by
+dragging, no right-click menu between the clicks, the toolbar spacing (37 px between buttons, 53 px
+between groups) and at 1536 × 785; no script errors.
+
 ---
 
 ## 7. Files
@@ -935,7 +960,7 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
   xlines: [                // construction lines (round 19; missing = none); part of undo, never exported
     { id, x, y,            // the clicked point (snap point)
       dx, dy,              // direction, length 1
-      x2, y2 }             // the second clicked point of a two-point line (missing for a cross's lines)
+    }                      // round 19 lines may also hold x2, y2 (the second click; unused since round 19b)
   ],
   plans: {                 // files of the plans, each stored once; not part of undo
     "<plan file id>": { kind: "pdf" | "image", name, page,  // page only for pdf
@@ -1139,7 +1164,7 @@ act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marque
 `measure`, `dimpt`, `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes), `real`,
 `crop`, `cropmove`, `bgcut`, `straight` (round 17), `xpt` (round 19: dragged from the first point of a
 construction line). Multi-click tools keep their own state:
-`calibA` (calibration), `realA` (Resize), `straA` (Straighten), `xA` (construction line), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`calibA` (calibration), `realA` (Resize), `straA` (Straighten), `xA` (construction line), `drawA` (first corner of a shape drawn with two clicks, round 19b), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),

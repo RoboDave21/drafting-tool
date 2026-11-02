@@ -75,9 +75,9 @@
     colors: '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>',
     pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>',
-    // construction lines (round 19): endless dash-dot lines through clicked points
-    xline: '<path d="M1 16.5L19 3.5" stroke-dasharray="4.5 1.8 1 1.8"/><circle cx="6.5" cy="12.5" r="1.7" fill="currentColor" stroke="none"/><circle cx="13.5" cy="7.5" r="1.7" fill="currentColor" stroke="none"/>',
-    xcross: '<path d="M1 10h18M10 1v18" stroke-dasharray="4.5 1.8 1 1.8"/><circle cx="10" cy="10" r="1.9" fill="currentColor" stroke="none"/>',
+    // construction lines (round 19): endless lines through the clicked point (red since round 19b)
+    xline: '<path d="M1 16.5L19 3.5" stroke="#dc2626"/><circle cx="7.5" cy="11.8" r="2" fill="currentColor" stroke="none"/>',
+    xcross: '<path d="M1 10h18M10 1v18" stroke="#dc2626"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
     trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
   };
   const TOOLS = [
@@ -94,8 +94,8 @@
     select: 'Click a shape to select it. Drag to move. Double-click to type a label.',
     pan: 'Drag to move the view.',
     text: 'Click where the text should go.',
-    line: 'Drag to draw. Hold Shift for 15° steps.',
-    arrow: 'Drag to draw. Hold Shift for 15° steps.',
+    line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
+    arrow: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
@@ -107,7 +107,7 @@
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
-    cloud: 'Drag to draw a revision cloud. Hold Shift for a square. A single click places a default size. Bump size: rest the mouse on the cloud button.',
+    cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
@@ -639,14 +639,29 @@
     }
     DT.commit();
   };
+  // the selected construction line (round 19b: its X, Y and angle can be typed like those of a shape)
+  function selXline() { return !DT.sel.size && DT.xsel ? DT.xlineById(DT.xsel) : null; }
+  function xlineAng(x) { return ((Math.atan2(-x.dy, x.dx) * 180) / Math.PI + 360) % 180; } // Y up, 0..180
   $('geoA').onchange = function () {
+    const xs = selXline();
+    if (xs) { // turns it around its point
+      const v = typed(this, xlineAng(xs), DT.parseAngle);
+      if (!isNaN(v)) { const a = (v * Math.PI) / 180; xs.dx = Math.cos(a); xs.dy = -Math.sin(a); delete xs.x2; delete xs.y2; }
+      return DT.commit();
+    }
     const s = single(), v = s ? typed(this, s.type === 'line' ? lineAng(s) : s.rot || 0, DT.parseAngle) : NaN;
     if (s && !isNaN(v)) { if (s.type === 'line') setLine(s, lineLen(s), v); else s.rot = v; }
     DT.commit();
   };
   // X and Y: moves the selection so that its reference point (DT.refPoint) gets the typed position;
-  // locked objects stay where they are, as when nudging
+  // locked objects stay where they are, as when nudging. A construction line moves by its point.
   function moveSelTo(axis, el) {
+    const xs = selXline();
+    if (xs) {
+      const now = DT.coordOf(xs), v = typed(el, now[axis], DT.parseLen);
+      if (!isNaN(v)) DT.moveXline(xs, axis === 'x' ? v - now.x : 0, axis === 'y' ? now.y - v : 0);
+      return DT.commit();
+    }
     const sel = DT.selected(), p = sel.length && DT.refPoint(sel);
     if (p) {
       const now = DT.coordOf(p), v = typed(el, now[axis], DT.parseLen);
@@ -867,12 +882,14 @@
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     const locked = sel.some(function (x) { return x.locked; });
-    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length);
+    const xs = selXline(); // a selected construction line: only Position (X, Y, angle) applies
+    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
     h.disabled = !many && !boxLike && !pointShape;
     a.disabled = !one || tp === 'dim' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
+    if (xs) a.disabled = false;
     const corners = cornerBoxes(), r = $('geoR');
     r.disabled = !corners.length || corners.some(function (x) { return x.locked; });
     if (corners.length) setVal(r, DT.fmt(DT.cornerR(corners[0]), false)); else r.value = '';
@@ -883,8 +900,8 @@
     $('btnStraighten').disabled = !sel.length;
     $('btnStraighten').classList.toggle('active', DT.tool === 'straighten');
     // X and Y of the selection from the zero point (Y up); locked objects do not move, so all locked = no typing
-    const ref = sel.length ? DT.refPoint(sel) : null, xy = ref && DT.coordOf(ref);
-    $('geoX').disabled = $('geoY').disabled = !sel.length || sel.every(function (x) { return x.locked; });
+    const ref = sel.length ? DT.refPoint(sel) : xs, xy = ref && DT.coordOf(ref);
+    $('geoX').disabled = $('geoY').disabled = !xs && (!sel.length || sel.every(function (x) { return x.locked; }));
     if (xy) { setVal($('geoX'), DT.fmt(xy.x, false)); setVal($('geoY'), DT.fmt(xy.y, false)); }
     else $('geoX').value = $('geoY').value = '';
     // Resize menu: two points not for locked objects; Plan scale for one PDF plan, also when locked
@@ -914,7 +931,7 @@
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
       setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
-    } else if (!one) { w.value = h.value = a.value = ''; }
+    } else if (!one) { w.value = h.value = a.value = ''; if (xs) setVal(a, parseFloat(xlineAng(xs).toFixed(2))); }
     else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
@@ -952,7 +969,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool] ||'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
+    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool] ||'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.';
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -977,8 +994,7 @@
         '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
     }
     if (locked && !me) info += (info ? ', ' : '') + 'locked';
-    const xs = !sel.length && !me && DT.xsel && DT.xlineById(DT.xsel);
-    if (xs) info = 'Construction line, ' + parseFloat((((Math.atan2(-xs.dy, xs.dx) * 180) / Math.PI + 360) % 180).toFixed(2)) + '°. Delete removes it.';
+    if (xs && !me) info = 'Construction line, ' + parseFloat(xlineAng(xs).toFixed(2)) + '°. Move it with X and Y or the arrow keys; Delete removes it.';
     $('selInfo').textContent = info;
   }
 

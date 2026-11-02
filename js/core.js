@@ -556,15 +556,15 @@
   };
 
   // ---------- construction lines (round 19) ----------
-  // Endless helper lines like AutoCAD's XLINE: { id, x, y, dx, dy, x2, y2 } through the clicked point
-  // (x, y) in the direction (dx, dy) (length 1); x2, y2: the second clicked point of a line made with
-  // two points (missing for the two lines of a cross). Both clicked points are snap points.
+  // Endless helper lines like AutoCAD's XLINE: { id, x, y, dx, dy } through the first clicked point
+  // (x, y) in the direction (dx, dy) (length 1). Round 19b (his wish): the first point is the line's only
+  // snap point of its own, and the X / Y fields move the line by it (the second click only gives the
+  // direction; lines from round 19 may still hold it as x2, y2, which is ignored).
   DT.xlineById = function (id) { return (DT.doc.xlines || []).find(function (x) { return x.id === id; }); };
-  // through a and b (without id); one: only a was clicked (a line of a cross), b only gives the direction
-  DT.makeXline = function (a, b, one) {
-    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy), x = { x: a.x, y: a.y, dx: dx / l, dy: dy / l };
-    if (!one) { x.x2 = b.x; x.y2 = b.y; }
-    return x;
+  // through a towards b (without id)
+  DT.makeXline = function (a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+    return { x: a.x, y: a.y, dx: dx / l, dy: dy / l };
   };
   // distance of point p from construction line x
   DT.xlineDist = function (x, p) { return Math.abs((p.x - x.x) * x.dy - (p.y - x.y) * x.dx); };

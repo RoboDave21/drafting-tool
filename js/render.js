@@ -616,22 +616,22 @@
     if (x > 0 && x < W) { c.strokeStyle = 'rgba(22,163,74,.42)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
   }
 
-  // Construction lines (round 19): thin dash-dot lines in cyan across the whole view, 1 pixel at every
-  // zoom, above plans and shapes (like guides), with a small dot at each clicked point. Only on screen
-  // (exports draw the shapes, not these). The selected one is blue and thicker. pre: the one being placed.
-  const XLINE = 'rgba(8,145,178,.85)';
+  // Construction lines (round 19; solid red since round 19b, his wish): thin lines across the whole view,
+  // 1 pixel at every zoom, above plans and shapes (like guides), with a small dot at the first clicked
+  // point. Only on screen (exports draw the shapes, not these). The selected one is blue and thicker.
+  // pre: the one being placed (dashed).
+  const XLINE = '#dc2626';
   function drawXlines(c, W, H, list, pre) {
     const view = { x: 0, y: 0, w: W, h: H };
     c.lineCap = 'butt';
     for (const x of list) {
       const on = x.id === DT.xsel && !pre, a = DT.toScreen(x), seg = DT.xlineSeg({ x: a.x, y: a.y, dx: x.dx, dy: x.dy }, view);
-      c.strokeStyle = on ? '#2563eb' : XLINE;
+      c.strokeStyle = c.fillStyle = on ? '#2563eb' : XLINE;
       c.lineWidth = on ? 2 : 1;
-      c.setLineDash(pre ? [6, 4] : [12, 3, 2, 3]);
+      c.setLineDash(pre ? [6, 4] : []);
       c.beginPath(); c.moveTo(seg[0].x, seg[0].y); c.lineTo(seg[1].x, seg[1].y); c.stroke();
       c.setLineDash([]);
-      c.fillStyle = on ? '#2563eb' : XLINE;
-      for (const p of x.x2 != null ? [a, DT.toScreen({ x: x.x2, y: x.y2 })] : [a]) { c.beginPath(); c.arc(p.x, p.y, on ? 3 : 2.2, 0, Math.PI * 2); c.fill(); }
+      c.beginPath(); c.arc(a.x, a.y, on ? 3.5 : 2.5, 0, Math.PI * 2); c.fill();
     }
   }
 

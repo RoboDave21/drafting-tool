@@ -94,8 +94,7 @@
     const P = function (p, k) { if (p && inView(p)) out.pts.push({ x: p.x, y: p.y, k: k }); };
     for (let i = 0; i < xl.length; i++) {
       const x = xl[i];
-      P(x, 'end');
-      if (x.x2 != null) P({ x: x.x2, y: x.y2 }, 'end');
+      P(x, 'end'); // its first clicked point: the only point of its own (round 19b)
       for (let j = 0; j < i; j++) P(DT.xlineCross(x, xl[j]), 'corner');
       for (let j = 0; j < edges; j++) P(DT.xlineCross(x, out.segs[j][0], out.segs[j][1]), 'corner');
     }
