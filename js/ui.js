@@ -152,9 +152,6 @@
   addBtn($('endBtns'), svg('<path d="M3 10h14"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
   addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
   addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5M3 10l4-3.5M3 10l4 3.5"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
-  $('textHSel').add(new Option('', ''));
-  $('textHSel').options[0].hidden = true;
-  for (const f of TEXT_HEIGHTS) $('textHSel').add(new Option(f + ' mm', f));
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
   $('geoRLabel').innerHTML = svg('<path d="M4 17V10a6 6 0 0 1 6-6h7"/>', 13);
@@ -197,14 +194,15 @@
   // Small menus that open under their button on a click and close on a click elsewhere.
   const POPS = [];
   function closePops() { for (const p of POPS) p[1].classList.remove('open'); }
-  function popup(btn, pop) {
+  // anchor: what the menu lines up with (default the button)
+  function popup(btn, pop, anchor) {
     POPS.push([btn, pop]);
     btn.onclick = function () {
       const open = !pop.classList.contains('open');
       closePops();
       if (!open) return;
       pop.classList.add('open');
-      const r = btn.getBoundingClientRect();
+      const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
       pop.style.top = r.bottom + 4 + 'px';
     };
@@ -373,7 +371,15 @@
     $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
       DT.fmt(dims.length ? DT.dimGeom(dims[0]).len : 12345.678 / DT.doc.mmPerUnit, true, auto ? null : v);
   }
-  $('textHSel').onchange = function () { if (this.value) apply({ textH: parseFloat(this.value) }); this.blur(); };
+  // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
+  $('btnTextH').innerHTML = svg('<path d="M5.5 8l4.5 4.5L14.5 8"/>', 14);
+  for (const f of TEXT_HEIGHTS) {
+    addBtn($('textHBtns'), f + '<span>mm</span>', 'Text height ' + f + ' mm', f, function () {
+      $('textHPop').classList.remove('open');
+      apply({ textH: f });
+    });
+  }
+  popup($('btnTextH'), $('textHPop'), $('textHIn').closest('.fld'));
   $('textHIn').onchange = function () {
     const v = DT.parseNum(this.value);
     if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)) }); else DT.refresh();
@@ -676,7 +682,7 @@
     setVal($('widthIn'), val('strokeWidth'));
     mark($('dashBtns'), val('dash'));
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
-    $('textHSel').value = TEXT_HEIGHTS.indexOf(val('textH')) >= 0 ? val('textH') : '';
+    mark($('textHBtns'), val('textH'));
 
     const hasBox = sel.some(function (x) { return x.type === 'box'; });
     const line = sel.find(function (x) { return x.type === 'line'; });

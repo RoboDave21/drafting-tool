@@ -59,7 +59,7 @@
   <div class="grp" id="gEnds"><label>Ends</label><div class="btns" id="endBtns"></div></div>
   <div class="grp"><label>Text</label>
     <button id="btnTextColor" title="Text colour, bold and alignment"><span id="textColorA">A</span></button>
-    <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD"><input type="text" id="textHIn" class="s"><span class="u">mm</span><select id="textHSel" title="Common text heights (ISO)"></select></label>
+    <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD"><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Common text heights (ISO)"></button></label>
   </div>
   <div class="grp">
     <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
@@ -120,6 +120,9 @@
 
 <!-- Small text menu: bold, alignment (left/centre/right, top/middle/bottom), text colour -->
 <div id="textPop" class="pop"><div class="btns" id="textFmtBtns"></div><div class="btns" id="textVBtns"></div><div class="sw" id="textSw"></div></div>
+
+<!-- Common text heights (ISO 3098), under the chevron of the text height field -->
+<div id="textHPop" class="pop"><div class="sizeList" id="textHBtns"></div></div>
 
 <!-- Colours of the selected pictures -->
 <div id="picColorPop" class="pop">
