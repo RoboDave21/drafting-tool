@@ -382,14 +382,32 @@
     const a = (ang * Math.PI) / 180;
     s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 + Math.sin(a) * len;
   }
-  // typed values: "500" = 500, "+500" = 500 more, "-500" = 500 less (DT.parseEntry)
+  // Size and position fields. A click selects the whole value, so typing replaces it (the fields are
+  // right-aligned: the cursor would otherwise land in front of the number, and "+3" became "+34").
+  // Typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
+  // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
+  // click): the whole text is worked out, so "38+3" = 41.
+  ['geoW', 'geoH', 'geoX', 'geoY', 'geoA'].forEach(function (id) {
+    const el = $(id);
+    let focusing = false;
+    el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
+    el.addEventListener('mouseup', function (e) { if (focusing) { e.preventDefault(); el.select(); } focusing = false; });
+    el.addEventListener('focus', function () { el.select(); el.dataset.fresh = ''; });
+    el.addEventListener('beforeinput', function () {
+      if (el.dataset.fresh === '') el.dataset.fresh = el.selectionStart === 0 && el.selectionEnd === el.value.length ? '1' : '0';
+    });
+    el.addEventListener('input', function () { if (!el.value) el.dataset.fresh = '1'; });
+  });
+  function typed(el, now, parse) {
+    return el.dataset.fresh === '0' ? parse(el.value) : DT.parseEntry(el.value, now, parse);
+  }
   function selWidth(s) {
     if (!s) return DT.sel.size > 1 ? DT.boundsOf(DT.selected()).w : 0;
     return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' ? lineLen(s) : DT.size(s).w;
   }
   function selHeight(s) { return s ? DT.size(s).h : DT.sel.size > 1 ? DT.boundsOf(DT.selected()).h : 0; }
   $('geoW').onchange = function () {
-    const s = single(), v = DT.parseEntry(this.value, selWidth(s), DT.parseLen);
+    const s = single(), v = typed(this, selWidth(s), DT.parseLen);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
@@ -400,7 +418,7 @@
     DT.commit();
   };
   $('geoH').onchange = function () {
-    const s = single(), v = DT.parseEntry(this.value, selHeight(s), DT.parseLen);
+    const s = single(), v = typed(this, selHeight(s), DT.parseLen);
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(null, v);
     if (s && (s.type === 'box' || DT.isPic(s)) && v > 0) { if (s.lockAspect) s.w = (s.w * v) / s.h; s.h = v; }
     else if (s && DT.isPointShape(s) && v > 0) scaleFree(s, null, v);
@@ -432,16 +450,16 @@
     DT.commit();
   };
   $('geoA').onchange = function () {
-    const s = single(), v = s ? DT.parseEntry(this.value, s.type === 'line' ? lineAng(s) : s.rot || 0, DT.parseNum) : NaN;
+    const s = single(), v = s ? typed(this, s.type === 'line' ? lineAng(s) : s.rot || 0, DT.parseAngle) : NaN;
     if (s && !isNaN(v)) { if (s.type === 'line') setLine(s, lineLen(s), v); else s.rot = v; }
     DT.commit();
   };
   // X and Y: moves the selection so that its reference point (DT.refPoint) gets the typed position;
   // locked objects stay where they are, as when nudging
-  function moveSelTo(axis, text) {
+  function moveSelTo(axis, el) {
     const sel = DT.selected(), p = sel.length && DT.refPoint(sel);
     if (p) {
-      const now = DT.coordOf(p), v = DT.parseEntry(text, now[axis], DT.parseLen);
+      const now = DT.coordOf(p), v = typed(el, now[axis], DT.parseLen);
       if (!isNaN(v)) {
         const dx = axis === 'x' ? v - now.x : 0, dy = axis === 'y' ? now.y - v : 0; // Y goes up, world y down
         for (const s of sel) if (!s.locked) DT.moveFrom(s, s, dx, dy);
@@ -449,8 +467,8 @@
     }
     DT.commit();
   }
-  $('geoX').onchange = function () { moveSelTo('x', this.value); };
-  $('geoY').onchange = function () { moveSelTo('y', this.value); };
+  $('geoX').onchange = function () { moveSelTo('x', this); };
+  $('geoY').onchange = function () { moveSelTo('y', this); };
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }

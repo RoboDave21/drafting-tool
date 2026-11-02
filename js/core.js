@@ -502,22 +502,57 @@
     return trim(v, d) + ' ' + u + '²';
   };
   DT.parseNum = function (str) { return parseFloat(String(str).replace(',', '.').trim()); };
-  // text typed by the user -> world length. Accepts "12,5" and an optional unit ("3.2 m").
-  DT.parseLen = function (str) {
-    const m = String(str).trim().toLowerCase().match(/^([-+]?[\d.,]+)\s*(mm|cm|m)?$/);
-    if (!m) return NaN;
-    const v = DT.parseNum(m[1]);
-    return (v * DT.UNITS[m[2] || DT.doc.unit]) / DT.doc.mmPerUnit;
+  // A typed calculation (round 17b): numbers with comma or point, each with an optional unit, + - * /
+  // and brackets ("38+3", "2 m + 50 cm", "12,5/2"). unitK(u) is the factor of unit u ('' = none given)
+  // or NaN where units make no sense. NaN if the text is not a calculation.
+  DT.calc = function (str, unitK) {
+    const s = String(str).toLowerCase().replace(/\s+/g, '');
+    let i = 0;
+    const num = function () {
+      const m = /^(\d+(?:[.,]\d*)?|[.,]\d+)(mm|cm|m)?/.exec(s.slice(i));
+      if (!m) return NaN;
+      i += m[0].length;
+      return parseFloat(m[1].replace(',', '.')) * unitK(m[2] || '');
+    };
+    const factor = function () {
+      if (s[i] === '-') { i++; return -factor(); }
+      if (s[i] === '+') { i++; return factor(); }
+      if (s[i] !== '(') return num();
+      i++;
+      const v = sum();
+      if (s[i] !== ')') return NaN;
+      i++;
+      return v;
+    };
+    const term = function () {
+      let v = factor();
+      while (s[i] === '*' || s[i] === '/') { const op = s[i++], w = factor(); v = op === '*' ? v * w : v / w; }
+      return v;
+    };
+    const sum = function () {
+      let v = term();
+      while (s[i] === '+' || s[i] === '-') { const op = s[i++], w = term(); v = op === '+' ? v + w : v - w; }
+      return v;
+    };
+    const v = s ? sum() : NaN;
+    return i === s.length && isFinite(v) ? v : NaN;
   };
+  // text typed by the user -> world length. Accepts "12,5", an optional unit ("3.2 m") and calculations.
+  DT.parseLen = function (str) {
+    const u = DT.doc.unit, v = DT.calc(str, function (k) { return k ? DT.UNITS[k] / DT.UNITS[u] : 1; }); // in the drawing's unit
+    return (v * DT.UNITS[u]) / DT.doc.mmPerUnit;
+  };
+  // an angle in degrees (no units)
+  DT.parseAngle = function (str) { return DT.calc(str, function (k) { return k ? NaN : 1; }); };
 
   // A typed value of a size, angle or position field: "30" = 30, "+30" = 30 more than now, "-30" = 30
-  // less, "=-30" = exactly -30. now = the current value; parse turns the typed number into a value.
+  // less, "=-30" = exactly -30. now = the current value; parse turns the typed text into a value.
   DT.parseEntry = function (str, now, parse) {
     const t = String(str).trim(), c = t.charAt(0);
-    if (c === '=') return parse(t.slice(1).trim());
+    if (c === '=') return parse(t.slice(1));
     if (c !== '+' && c !== '-') return parse(t);
-    const v = parse(t.slice(1).trim());
-    return isNaN(v) ? NaN : now + (c === '+' ? v : -v);
+    const v = parse(t); // "-30" = -30, so now + v; also "+30-5"
+    return isNaN(v) ? NaN : now + v;
   };
 
   // ---------- coordinates (X to the right, Y up, as in CAD) ----------

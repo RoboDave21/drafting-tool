@@ -423,7 +423,8 @@
     }
   }
 
-  // Coordinate axes as in Inventor: a faint red X axis and a green Y axis through the zero point, across
+  // Coordinate axes as in Inventor: a faint red X axis and a green Y axis through the zero point (round 17b:
+  // 30 % fainter than first built, his wish), across
   // the whole view. Only on screen (exports draw the shapes without this). The Axes toggle is
   // remembered in the browser, like Snap.
   DT.axesOn = true;
@@ -437,8 +438,8 @@
     const p = DT.toScreen(DT.originOf()), x = Math.round(p.x) + 0.5, y = Math.round(p.y) + 0.5;
     c.lineWidth = 1;
     c.setLineDash([]);
-    if (y > 0 && y < H) { c.strokeStyle = 'rgba(220,38,38,.45)'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
-    if (x > 0 && x < W) { c.strokeStyle = 'rgba(22,163,74,.6)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    if (y > 0 && y < H) { c.strokeStyle = 'rgba(220,38,38,.32)'; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    if (x > 0 && x < W) { c.strokeStyle = 'rgba(22,163,74,.42)'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
   }
 
   // what a point snapped to: a small mark (square = corner or end, triangle = middle,

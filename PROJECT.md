@@ -27,7 +27,9 @@ plain language by another session, built and tested in a side session; waiting f
 dimensions can be copied right after drawing them (the new dimension is now selected), `Straighten`
 (two points make a line exactly horizontal or vertical), a coordinate system like Inventor (red/green
 axes, zero point per drawing, `X`/`Y` fields, `+30`/`-30`/`=-30` typing in all size fields), and
-Enter = OK in every dialog. Before that: fifteen rounds of work are done (see History).
+Enter = OK in every dialog. Round 17b (same day, his feedback "this feature doesn't work" on the
+typing, and "30 % less opacity" for the axes): a click into a size field now selects its value, typed
+calculations work, the axes are 30 % fainter. Before that: fifteen rounds of work are done (see History).
 Round 6 ("plan A" step 1) added pictures as drawing objects: paste screenshots with Ctrl+V, "Real
 size" for any selection, crop, see-through white, cutting pieces out of the plan. Round 7 did four of
 the saved smaller tasks: vector PDF export, bold text and alignment, a fade slider for the plan, and a
@@ -134,9 +136,10 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Double-click into an open window (round 14) | A page cannot bring its own window to the front (focus stealing is blocked), so sending the file to the open window would hide it behind others. Instead the new window (started by Windows, so in front) takes over all drawings of an open window through a `BroadcastChannel` (works between Edge app windows on `file://`, tested) and the old window deletes its backup copies and closes itself (`window.close()` is allowed for a window with history length 1, which app windows have). No answer within 0.7 s, or the old window is busy (dialog, file dialog, text editing) → the file opens alone as before. Without the hand-shake ack the old window keeps its drawings. No change to the Windows helper. |
 | Dimensions after drawing (round 17, his bug report "Ctrl+C/V does not work on dimensions") | Copy/paste of dimensions itself worked (tested with real key presses, also mixed, between tabs, other scale). The cause: the dimension tool stays active and the new dimension was not selected (all other shapes are selected after drawing), so Ctrl+C had nothing to copy and Ctrl+V pasted the old clipboard. Now the placed dimension is selected while the tool stays active (style clicks change it and the next ones); the first click of the next dimension clears the selection; Esc from the dimension tool keeps it selected (a second Esc clears it). Freehand lines still behave the old way (not reported). |
 | Straighten (round 17, agreed) | `Straighten` button (icon only, to keep row 2 of the style bar no wider than row 1) next to `Resize`. Two clicks like Resize (snapping, Alt free, Shift 15°, zoom/pan between, Esc cancels and keeps the selection); the selection turns around the FIRST point by the smallest turn that makes the line exactly horizontal or vertical (`round(angle / 90) × 90 − angle`). Works on locked objects (they stay locked), several objects turn together (`DT.rotateShape`, whose angle is now rounded to 1e-6° instead of 0.1° so the result is exact). One undo step. Greyed out with nothing selected. |
-| Coordinates (round 17, agreed: "like Inventor") | Faint red X axis and green Y axis through the zero point, across the view, screen only (`drawAxes` in render.js, never in exports). `Axes` toggle in the top bar, on by default, remembered in `localStorage` (`dt.axes`). Y goes up (CAD): shown Y = −(world y − origin y). Real size in the drawing's unit via `DT.fmt`. Zero point `doc.origin` per drawing (world units; missing = 0,0 so old drawings keep their look), saved, in tabs, backups, reload and undo. In an EMPTY drawing (and zero point still 0,0) the first plan or picture puts it at its bottom-left corner (`DT.firstOrigin` in `addPlan` / `addPicture`). Set by the small cross button next to `Axes` (one click, snapping; undoable). AI's choices (not asked): the grid runs through the zero point, the zero point is a snap point while the axes are shown, the mouse position is shown in the bottom bar, moving a plan does not move the zero point. |
+| Coordinates (round 17, agreed: "like Inventor") | Faint red X axis and green Y axis (round 17b: 30 % fainter at his wish, red alpha 0.32, green 0.42) through the zero point, across the view, screen only (`drawAxes` in render.js, never in exports). `Axes` toggle in the top bar, on by default, remembered in `localStorage` (`dt.axes`). Y goes up (CAD): shown Y = −(world y − origin y). Real size in the drawing's unit via `DT.fmt`. Zero point `doc.origin` per drawing (world units; missing = 0,0 so old drawings keep their look), saved, in tabs, backups, reload and undo. In an EMPTY drawing (and zero point still 0,0) the first plan or picture puts it at its bottom-left corner (`DT.firstOrigin` in `addPlan` / `addPicture`). Set by the small cross button next to `Axes` (one click, snapping; undoable). AI's choices (not asked): the grid runs through the zero point, the zero point is a snap point while the axes are shown, the mouse position is shown in the bottom bar, moving a plan does not move the zero point. |
 | X / Y fields (round 17, agreed) | In the Size group after W/H (narrower, 60 px). They show `DT.refPoint`: the first point of a single line/arrow/bent line/dimension, otherwise the bottom-left corner of the bounding frame of all selected (rotated shapes: their frame). Typing moves the selection; locked objects stay (as nudging); disabled when everything selected is locked. |
 | Typed values (round 17, agreed) | `DT.parseEntry`: `30` = 30, `+30` = 30 more, `-30` = 30 less, `=-30` = exactly −30; in X, Y, W, H, L and the angle field (so a plain `-30` in the angle field now turns 30° back instead of setting −30°). Units and comma as before (`DT.parseLen`). |
+| Typing into size fields (round 17b, his report "this feature doesn't work") | Cause: the size fields are right-aligned, so a click put the cursor IN FRONT of the shown number: `+3` into "4" became `+34` (moved 34), and a click at the right end gave `4+3`, which was no number (nothing happened). The AI's first test had selected the text with Ctrl+A first. Now (AI's choice, as in PowerPoint and Fusion) a click into W, H, X, Y or the angle selects the whole value, so typing replaces it and the agreed rules apply. If the shown value is edited instead (a second click places the cursor), the whole text is worked out as a calculation (`4+3` = 7, `-26+30` = 4); an emptied field counts as replaced. `DT.calc` understands + − × / (`*`, `/`), brackets, comma or point and a unit per number (`2 m + 50 cm`); `DT.parseLen` and `DT.parseAngle` use it, so every length field (also the grid spacing) accepts calculations. |
 | Enter in dialogs (round 17, his report) | Enter in any input or select of a dialog clicks its `button.primary` (OK, Export), handled explicitly in ui.js. Before, Enter in the plan scale question pressed the first submit button, "Two points on the plan". In the drawing scale dialog Enter worked in the AI's test Edge, so his report could not be reproduced; the explicit handling makes it independent of the browser. After a dialog closes, the button that opened it loses the focus again. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
@@ -291,8 +294,11 @@ Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 17b: does typing `+30` / `-30` / `=-30` work for him now (a click selects the value)? Is the
+  click-selects-all behaviour right for him? Are the axes faint enough?
 - Round 17 (dimensions selected after drawing, Straighten, coordinate system with X/Y fields and
-  `+`/`-`/`=` typing, Enter = OK in dialogs): built as agreed. Ask: does Ctrl+C on a dimension work now
+  `+`/`-`/`=` typing, Enter = OK in dialogs): built as agreed. He reported the typing did not work
+  (fixed in 17b) and wanted fainter axes (17b); no word yet on the rest. Ask: does Ctrl+C on a dimension work now
   (was the cause really that the new dimension was not selected)? If not, how exactly does he select it
   and what happens? Does Enter in the drawing scale box now work in his Edge? Do the AI's own choices
   fit (grid through the zero point, zero point as snap point, mouse position in the bottom bar, the
@@ -703,6 +709,15 @@ export; grid lined up with the zero point (screenshot); Enter in the drawing sca
 (now OK, not "Two points"), calibration, Resize length and export dialogs. Not tested: see "Never
 tested by the AI".
 
+**Round 17b, same day.** His feedback: the `+`/`-`/`=` typing "doesn't work", the axes should be 30 %
+fainter. Reproduced in the test window with a real click into the X field: the cursor landed in front
+of the number (right-aligned field), so `+3` became `+34`; at the right end `4+3` did nothing. Fixed as
+in Decisions (a click selects the value; calculations). Tested with real clicks and typing, one click
+per value, in X (`+3`, `-3`, `30`, `=-30`, `+34`), Y (`+2`, `-0,5`, `=-1`), W (`+5`, `-2`), H (`+1`),
+angle (`+30`, `-45`, `=-20`); a second click after the value and `+3` (2.309 → 5.309); Backspace and
+`-1`; calculations `38+3`, `2 m + 50 cm`, `12,5/2`, `90-12.5`; and the whole thing again on `file://`
+in the Edge app window (screenshot with the fainter axes). Not tested: his own Edge.
+
 ---
 
 ## 7. Files
@@ -883,7 +898,8 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`; round 17: `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
+  `migrateShape`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
+  `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
   `coordOf(p)` (world point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X/Y show),
   `firstOrigin(s)`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
   radius, angles, `ccw`/`dir`, `sweep`, `top`, `len`; null when straight), `linePts` (polyline in about
@@ -1240,6 +1256,8 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
   `'copy'` event and read `dt.getData(...)`.
 - `node --check js/<file>.js` catches syntax errors before opening the browser.
+- Test typing into fields the way the user does it: one click into the field, then type. Selecting the
+  text first (Ctrl+A) hid the round 17 bug (right-aligned fields put the cursor in front of the value).
 - Round 17: real clipboard events from key presses DO work through the DevTools protocol:
   `Input.dispatchKeyEvent` `{type: 'rawKeyDown', key: 'c', code: 'KeyC', windowsVirtualKeyCode: 67,
   modifiers: 2, commands: ['copy']}` (and `['paste']`) fires the copy / paste events like a real Ctrl+C.

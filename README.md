@@ -79,14 +79,16 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 
 **Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`). With several shapes or a group selected, `W` and `H` show and change the size of all of them together.
+- A click into a size field selects its whole value, so what you type replaces it.
 - **Add or take away:** type `+500` to make it 500 wider (longer, higher), `-500` to take 500 away; a plain `500` sets it to 500. In the angle field `+15` turns it 15° further, `-15` turns it 15° back, and `=-30` sets the angle to -30°.
+- **Calculate:** you can also type a calculation, for example `12,5/2`, `2 m + 50 cm` or `(3+4)*2`. If you click a second time to put the cursor after the shown value and type `+3`, the field works out the value plus 3.
 
 **Position (X and Y).** The `X` and `Y` fields next to `W` and `H` show where the selection is, measured from the zero point of the drawing, in real size (the unit of the drawing). Y goes **up**, as in CAD.
 - They show the bottom left corner of the selection (of a turned shape: of the frame around it). A line, arrow, bent line or dimension shows its first point. Several objects or a group: the bottom left corner of all of them together.
 - Type to move it: `30` puts it at 30, `+30` moves it 30 further (right for X, up for Y), `-30` moves it 30 back, `=-30` puts it at -30. Locked objects stay where they are.
 - The bottom bar shows the mouse position in the same way (bottom right).
 
-**Coordinate axes and zero point.** A faint red line (X axis) and green line (Y axis) cross at the zero point (X 0, Y 0), like in Inventor. They are only on the screen, never in PNG or PDF exports. `Axes` in the top bar shows or hides them (remembered in the browser). While they are shown, the zero point is a snap point.
+**Coordinate axes and zero point.** A faint red line (X axis) and a faint green line (Y axis) cross at the zero point (X 0, Y 0), like in Inventor. They are only on the screen, never in PNG or PDF exports. `Axes` in the top bar shows or hides them (remembered in the browser). While they are shown, the zero point is a snap point.
 - In a new, empty drawing the first plan (`Import`, a dropped PDF) or the first picture (Ctrl+V screenshot, dropped picture, Greenshot) puts the zero point at its bottom left corner.
 - The small cross button next to `Axes` sets the zero point: click it, then click any point (it snaps to corners and ends; Alt = freely; Esc = cancel). Undo brings the old zero point back. Each drawing keeps its own zero point in its file.
 - The grid (`Grid`) runs through the zero point.
