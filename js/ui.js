@@ -951,16 +951,23 @@
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
   // thin lines between the groups of the style bar, but not at the start of a row (the rows wrap with
-  // the window width, so this is worked out after every change of the layout)
+  // the window width, so this is worked out after every change of the layout and of the window size;
+  // a mark changes the width of its group, so it is worked out again until nothing changes, round 18b:
+  // after the window got wider, old marks hid lines in the middle of a row)
   function markRowStarts() {
-    let top = -1e9;
-    document.querySelectorAll('#stylebar > .grp').forEach(function (g) {
-      const t = g.offsetTop;
-      g.classList.toggle('rowStart', t > top + 8);
-      top = Math.max(top, t);
-    });
+    const gs = document.querySelectorAll('#stylebar > .grp');
+    for (let pass = 0; pass < 4; pass++) {
+      let top = -1e9, changed = false;
+      gs.forEach(function (g) {
+        const t = g.offsetTop, start = t > top + 8;
+        if (g.classList.contains('rowStart') !== start) { g.classList.toggle('rowStart', start); changed = true; }
+        top = Math.max(top, t);
+      });
+      if (!changed) break;
+    }
   }
   new ResizeObserver(markRowStarts).observe($('stylebar'));
+  window.addEventListener('resize', markRowStarts);
   markRowStarts();
 
   DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu };
