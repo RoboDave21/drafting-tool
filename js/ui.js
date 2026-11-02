@@ -156,6 +156,9 @@
   $('textHSel').options[0].hidden = true;
   for (const f of TEXT_HEIGHTS) $('textHSel').add(new Option(f + ' mm', f));
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
+  // icons inside the corner radius and angle fields, as in Figma
+  $('geoRLabel').innerHTML = svg('<path d="M4 17V10a6 6 0 0 1 6-6h7"/>', 13);
+  $('geoALabel').innerHTML = svg('<path d="M3 16h14M3 16L13 5"/><path d="M9.5 16a6.5 6.5 0 0 0-2-4.6"/>', 13);
   $('btnLock').innerHTML = svg('<path d="M8.5 11.5l3-3"/><path d="M9.6 6.2l1.6-1.6a3 3 0 0 1 4.2 4.2l-1.6 1.6"/><path d="M10.4 13.8l-1.6 1.6a3 3 0 0 1-4.2-4.2l1.6-1.6"/>', 16);
 
   function setCustom(c) {
@@ -383,12 +386,12 @@
     const a = (ang * Math.PI) / 180;
     s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 + Math.sin(a) * len;
   }
-  // Size and position fields. A click selects the whole value, so typing replaces it (the fields are
-  // right-aligned: the cursor would otherwise land in front of the number, and "+3" became "+34").
-  // Typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
+  // Number fields of the bars. A click selects the whole value, so typing replaces it (round 17b: the
+  // cursor landed in front of the number, and "+3" became "+34"). In the size and position fields:
+  // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
-  ['geoW', 'geoH', 'geoX', 'geoY', 'geoA'].forEach(function (id) {
+  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize'].forEach(function (id) {
     const el = $(id);
     let focusing = false;
     el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
@@ -448,6 +451,17 @@
     if (!boxes.length) return;
     const on = sel.length > 1 ? !allLocked(sel) : !boxes[0].lockAspect;
     for (const b of boxes) b.lockAspect = on;
+    DT.commit();
+  };
+  // corner radius of the selected rectangles (round 17e): more than 0 makes them rounded, 0 makes them sharp
+  function cornerBoxes() { return DT.selected().filter(function (x) { return x.type === 'box' && (x.kind === 'rect' || x.kind === 'round'); }); }
+  $('geoR').onchange = function () {
+    const boxes = cornerBoxes(), v = boxes.length ? typed(this, DT.cornerR(boxes[0]), DT.parseLen) : NaN;
+    if (!isNaN(v)) {
+      for (const b of boxes) {
+        if (v > 0) { b.kind = 'round'; b.radius = v; } else { b.kind = 'rect'; delete b.radius; }
+      }
+    }
     DT.commit();
   };
   $('geoA').onchange = function () {
@@ -681,6 +695,9 @@
     h.disabled = !many && !boxLike && !pointShape;
     a.disabled = !one || tp === 'dim' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
+    const corners = cornerBoxes(), r = $('geoR');
+    r.disabled = !corners.length || corners.some(function (x) { return x.locked; });
+    if (corners.length) setVal(r, DT.fmt(DT.cornerR(corners[0]), false)); else r.value = '';
     $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
@@ -715,7 +732,7 @@
     } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
     cutBtn.disabled = !DT.hasPlans();
-    $('geoUnit').textContent = $('posUnit').textContent = DT.doc.unit;
+    document.querySelectorAll('.unitLen').forEach(function (u) { u.textContent = DT.doc.unit; });
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
       setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
@@ -756,7 +773,6 @@
     $('btnAxes').classList.toggle('active', DT.axesOn);
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
-    $('gridUnit').textContent = DT.doc.unit;
 
     $('hint').textContent = HINTS[DT.tool] || 'Drag to draw. Hold Shift for a square or circle. A single click places a default size.';
     let info = '';
@@ -792,6 +808,19 @@
     $('mousePos').textContent = 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y);
   });
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
+
+  // thin lines between the groups of the style bar, but not at the start of a row (the rows wrap with
+  // the window width, so this is worked out after every change of the layout)
+  function markRowStarts() {
+    let top = -1e9;
+    document.querySelectorAll('#stylebar > .grp').forEach(function (g) {
+      const t = g.offsetTop;
+      g.classList.toggle('rowStart', t > top + 8);
+      top = Math.max(top, t);
+    });
+  }
+  new ResizeObserver(markRowStarts).observe($('stylebar'));
+  markRowStarts();
 
   DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog };
 

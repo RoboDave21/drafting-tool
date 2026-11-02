@@ -187,6 +187,14 @@
       s.sample = 0.5; s.smooth = 0;
     }
   };
+  // Corner radius of a box in world units: rounded rectangles have their own "radius" (round 17e,
+  // typed in the R field, stays when the box is resized) or else 0.2 of the shorter side as before;
+  // never more than half the shorter side. Other forms: 0.
+  DT.cornerR = function (s) {
+    if (s.type !== 'box' || s.kind !== 'round') return 0;
+    const m = Math.min(s.w, s.h);
+    return Math.max(0, Math.min(s.radius != null ? s.radius : m * 0.2, m / 2));
+  };
   // Freehand lines and combined shapes store their points directly (no x, y, w, h, rot).
   DT.isPointShape = function (s) { return s.type === 'free' || s.type === 'path'; };
   // Shapes with an inside that can be united, cut and so on.
@@ -308,6 +316,7 @@
         t.w = Math.max(0.01, o.w * Math.hypot(co * sx, si * sy));
         t.h = Math.max(0.01, o.h * Math.hypot(si * sx, co * sy));
       }
+      if (o.radius != null) t.radius = o.radius * Math.sqrt(Math.abs(sx * sy)); // Resize, pasting at another scale
     }
   };
   // Turning around the point c by deg degrees.

@@ -162,7 +162,7 @@
       const n = arcSteps(Math.max(w, h));
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; loc.push([Math.cos(a) * w, Math.sin(a) * h]); }
     } else if (s.kind === 'round') { // same corner radius as boxPath in render.js
-      const r = Math.min(s.w, s.h) * 0.2, n = Math.ceil(arcSteps(r) / 4);
+      const r = DT.cornerR(s), n = Math.max(1, Math.ceil(arcSteps(r) / 4));
       [[w - r, -h + r, -90], [w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180]].forEach(function (c) {
         for (let i = 0; i <= n; i++) {
           const a = ((c[2] + (90 * i) / n) * Math.PI) / 180;
@@ -194,7 +194,7 @@
   const areas = new WeakMap();
   DT.shapeArea = function (s) {
     if (s.type === 'box') { // exact for the box forms (rounded corners as in boxPath)
-      const w = s.w, h = s.h, r = Math.min(w, h) * 0.2;
+      const w = s.w, h = s.h, r = DT.cornerR(s);
       return s.kind === 'ellipse' ? (Math.PI * w * h) / 4 : s.kind === 'round' ? w * h - (4 - Math.PI) * r * r :
         s.kind === 'triangle' || s.kind === 'diamond' ? (w * h) / 2 : w * h;
     }

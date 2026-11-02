@@ -79,7 +79,8 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
 
 **Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`). With several shapes or a group selected, `W` and `H` show and change the size of all of them together.
-- A click into a size field selects its whole value, so what you type replaces it.
+- The number fields look like in Figma: a soft grey box with its letter (or a small icon) on the left and the unit on the right, so it is always clear which value belongs to which letter. A click into a field selects its whole value, so what you type replaces it.
+- **Corner radius** (the field with the small rounded corner, after `H`): type a radius to round the corners of a rectangle, for example `0,5` for 0.5 m; `0` makes the corners sharp again. It works for rectangles and rounded rectangles (greyed out for other forms) and for several selected at once. The radius stays the same when you resize the rectangle, and it can never be more than half the shorter side. Copying into a drawing with another scale keeps its real size. A rounded rectangle without a typed radius keeps the old automatic rounding (a fifth of the shorter side).
 - **Add or take away:** type `+500` to make it 500 wider (longer, higher), `-500` to take 500 away; a plain `500` sets it to 500. In the angle field `+15` turns it 15° further, `-15` turns it 15° back, and `=-30` sets the angle to -30°.
 - **Calculate:** you can also type a calculation, for example `12,5/2`, `2 m + 50 cm` or `(3+4)*2`. If you click a second time to put the cursor after the shown value and type `+3`, the field works out the value plus 3.
 

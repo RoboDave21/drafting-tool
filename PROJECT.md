@@ -138,6 +138,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Straighten (round 17, agreed) | `Straighten` button next to `Resize` (icon only in round 17, with its word again since round 17c in the third row). Two clicks like Resize (snapping, Alt free, Shift 15°, zoom/pan between, Esc cancels and keeps the selection); the selection turns around the FIRST point by the smallest turn that makes the line exactly horizontal or vertical (`round(angle / 90) × 90 − angle`). Works on locked objects (they stay locked), several objects turn together (`DT.rotateShape`, whose angle is now rounded to 1e-6° instead of 0.1° so the result is exact). One undo step. Greyed out with nothing selected. |
 | Coordinates (round 17, agreed: "like Inventor") | Faint red X axis and green Y axis (round 17b: 30 % fainter at his wish, red alpha 0.32, green 0.42) through the zero point, across the view, screen only (`drawAxes` in render.js, never in exports). `Axes` toggle in the top bar, on by default, remembered in `localStorage` (`dt.axes`). Y goes up (CAD): shown Y = −(world y − origin y). Real size in the drawing's unit via `DT.fmt`. Zero point `doc.origin` per drawing (world units; missing = 0,0 so old drawings keep their look), saved, in tabs, backups, reload and undo. In an EMPTY drawing (and zero point still 0,0) the first plan or picture puts it at its bottom-left corner (`DT.firstOrigin` in `addPlan` / `addPicture`). Set by the small cross button next to `Axes` (one click, snapping; undoable). AI's choices (not asked): the grid runs through the zero point, the zero point is a snap point while the axes are shown, the mouse position is shown in the bottom bar, moving a plan does not move the zero point. |
 | X / Y fields (round 17, agreed) | In the Size group after W/H (narrower, 60 px). They show `DT.refPoint`: the first point of a single line/arrow/bent line/dimension, otherwise the bottom-left corner of the bounding frame of all selected (rotated shapes: their frame). Typing moves the selection; locked objects stay (as nudging); disabled when everything selected is locked. |
+| Number fields and spacing (round 17e, his request: "fields like in Figma", "everything balanced") | Every number field of the bars (W, H, R, X, Y, angle, line width, text height, grid spacing) is a `label.fld`: soft grey box (`#f1f2f4`, no border; grey border on hover, blue border and white when typing), the letter or a small icon inside on the left (`.k`: W/L, H, X, Y; corner icon for the radius, angle icon), the value left-aligned, the unit inside on the right (`.u`, `.unitLen` follow the drawing's unit). The loose `m` and `∠` between fields are gone. Groups of the style bar are separated by a thin line (`border-left`), except at the start of a row: ui.js `markRowStarts` sets `.rowStart` from the layout (ResizeObserver), so wrapped rows in narrow windows start cleanly. Greyed groups fade their content, not the line. Arrange's own lines are lighter. The chain link is a ghost button. Row gap 6 px. |
+| Corner radius (round 17e, his request) | `R` field (corner icon) after H. Box `radius` in world units on `kind: 'round'`; `DT.cornerR(s)` = the radius, or 0.2 × the shorter side when none is stored (old drawings unchanged), never more than half the shorter side; used by `boxPath` (screen, PNG, PDF), `outlineRings` (Combine) and `shapeArea`. Typing > 0 on a rectangle makes it `round`, 0 makes it `rect` (radius removed). Several rectangles at once. Fixed when the box is resized by handle or W/H (as in Figma); scaled with `DT.scaleShape` (Resize with two points, several shapes resized together, pasting at another scale: × √|sx·sy|). Not copied by Copy style (a form property like `kind`). |
 | Typed values (round 17, agreed) | `DT.parseEntry`: `30` = 30, `+30` = 30 more, `-30` = 30 less, `=-30` = exactly −30; in X, Y, W, H, L and the angle field (so a plain `-30` in the angle field now turns 30° back instead of setting −30°). Units and comma as before (`DT.parseLen`). |
 | Typing into size fields (round 17b, his report "this feature doesn't work") | Cause: the size fields are right-aligned, so a click put the cursor IN FRONT of the shown number: `+3` into "4" became `+34` (moved 34), and a click at the right end gave `4+3`, which was no number (nothing happened). The AI's first test had selected the text with Ctrl+A first. Now (AI's choice, as in PowerPoint and Fusion) a click into W, H, X, Y or the angle selects the whole value, so typing replaces it and the agreed rules apply. If the shown value is edited instead (a second click places the cursor), the whole text is worked out as a calculation (`4+3` = 7, `-26+30` = 4); an emptied field counts as replaced. `DT.calc` understands + − × / (`*`, `/`), brackets, comma or point and a unit per number (`2 m + 50 cm`); `DT.parseLen` and `DT.parseAngle` use it, so every length field (also the grid spacing) accepts calculations. |
 | Enter in dialogs (round 17, his report) | Enter in any input or select of a dialog clicks its `button.primary` (OK, Export), handled explicitly in ui.js. Before, Enter in the plan scale question pressed the first submit button, "Two points on the plan". In the drawing scale dialog Enter worked in the AI's test Edge, so his report could not be reproduced; the explicit handling makes it independent of the browser. After a dialog closes, the button that opened it loses the focus again. |
@@ -172,6 +174,7 @@ A single click with a shape tool places a shape of a default size. Shift: square
   shapes), text colour; text height in mm (typed value + ISO preset list)
 - Size fields W/H (or L for lines and dimensions) and angle, in real units; proportion lock; `+n` / `-n`
   add or take away, `=-n` exact negative (round 17)
+- `R` field (round 17e): corner radius of rectangles; number fields look like Figma's (round 17e)
 - `Position` group (round 17, order of round 17c): X, Y (position of the selection from the zero point,
   Y up; typing moves it), angle, Lock
 - `Straighten` button next to Resize in the third row (round 17): two points, the selection turns around the first one
@@ -295,6 +298,9 @@ Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 17e (Figma-like fields, dividers between all groups, corner radius field): do the fields and
+  spacing look balanced to him now? Is the unit inside each field right (Figma shows none)? Should the
+  radius stay fixed when resizing (now: yes, as in Figma)?
 - Round 17d: Copy style at the end of row 1, dividers in Arrange: as he wanted?
 - Round 17c (style bar in three rows, his order): does it feel right on his screen, is the extra row
   worth the space? Is the divider before `Position` enough separation?
@@ -735,6 +741,17 @@ group/align/combine), and Copy style in the first row "because that's actually w
 Tested in the Edge test window: Copy style from its new place copied colour, width and dashes onto
 another box; screenshot of the bar.
 
+**Round 17e, same day: Figma-like fields, spacing, corner radius.** He sent two pictures of Figma's
+fields ("X -720", "W 1440" in soft boxes) and found the `Y` right next to the X field confusing; he
+asked for balanced padding and separation, and for a field for the radius of rectangles. Built as in
+Decisions. Tested in the Edge test window (screenshots at 1900 and 1536 px wide, the latter wrapping
+row 1 with a clean start): typing with one click still works (`+3` in X); R `1`, `+0,5` (held at half
+the shorter side), `500 mm`, `0` (back to a sharp rectangle); W `+2` keeps the radius; a rectangle
+4 × 2 m with 0.5 m corners has 7.79 m²; Combine outline; copy into a tab at 1:200 keeps 0.5 m; a
+rounded rectangle without radius shows 0.4 m (a fifth of 2 m); R greyed for a circle and a line; PDF
+against PNG with rounded corners (0.42 % of pixels differ, edge smoothing). Not tested: his own Edge,
+the look of the hover and typing states in a screenshot.
+
 ---
 
 ## 7. Files
@@ -808,6 +825,7 @@ offset (`DT.view.ox`, `DT.view.oy`).
 
 ```
 box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
+        radius,          // optional (round 17e), kind "round": corner radius in world units (DT.cornerR)
         x, y,            // centre
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
@@ -915,7 +933,7 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
+  `migrateShape`; round 17e: `cornerR(s)`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
   `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
   `coordOf(p)` (world point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X/Y show),
   `firstOrigin(s)`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
@@ -1273,6 +1291,9 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
   `'copy'` event and read `dt.getData(...)`.
 - `node --check js/<file>.js` catches syntax errors before opening the browser.
+- `DT.io.exportPdf(DT.io.exportPlan())` needs the export dialog's format set to PDF (`#exFormat`), else
+  the plan has no page size and jsPDF blocks the page for good (round 17e; the real Export button
+  never does this).
 - Test typing into fields the way the user does it: one click into the field, then type. Selecting the
   text first (Ctrl+A) hid the round 17 bug (right-aligned fields put the cursor in front of the value).
 - Round 17: real clipboard events from key presses DO work through the DevTools protocol:

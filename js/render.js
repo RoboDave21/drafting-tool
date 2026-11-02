@@ -29,7 +29,7 @@
     if (s.kind === 'ellipse') {
       c.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
     } else if (s.kind === 'round') {
-      const r = Math.min(w, h) * 0.2;
+      const r = DT.cornerR(s);
       c.moveTo(x + r, y);
       c.arcTo(x + w, y, x + w, y + h, r);
       c.arcTo(x + w, y + h, x, y + h, r);
