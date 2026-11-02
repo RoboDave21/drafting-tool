@@ -61,7 +61,10 @@
     <button id="btnTextColor" title="Text colour, bold and alignment"><span id="textColorA">A</span></button>
     <input type="text" id="textHIn" class="num" title="Text height in mm on paper: the height of a capital letter, like in CAD"><select id="textHSel" title="Common text heights (ISO)"></select><span class="muted">mm</span>
   </div>
-  <div class="brk"></div><!-- second row: Size, Position, Arrange, Copy style; places never change with the selection -->
+  <div class="grp">
+    <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
+  </div>
+  <div class="brk"></div><!-- second row: Size, Position, Arrange; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
     <span id="geoWLabel">W</span><input type="text" id="geoW" class="num wide">
     <button id="btnLock" title="Keep the proportions: changing the width also changes the height"></button>
@@ -92,9 +95,6 @@
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
       <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide"></button>
     </div>
-  </div>
-  <div class="grp">
-    <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
   </div>
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
   <div class="grp" id="gFix">
