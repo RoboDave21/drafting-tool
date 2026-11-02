@@ -297,7 +297,8 @@ Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter
   and what happens? Does Enter in the drawing scale box now work in his Edge? Do the AI's own choices
   fit (grid through the zero point, zero point as snap point, mouse position in the bottom bar, the
   icon-only Straighten button, the cross button for the zero point, a plain `-30` in the angle field
-  turning back instead of setting −30°)? Should freehand lines also stay selected after drawing?
+  turning back instead of setting −30°)? Freehand lines stay unselected after drawing (his choice,
+  2026-11-02: "leave it").
 - Round 16 (bent line, area in the bottom bar, decimal places of dimensions): built as the AI
   decided ("I will let you decide and then we will iterate"); ask how they feel.
 - Round 15 (plan lines, Plan scale, smoother zooming): he found it "a lot smoother"; default set to
