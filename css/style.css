@@ -138,8 +138,8 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #textHIn { border-radius: 4px 0 0 4px; }
 #textHSel { width: 20px; padding: 0; margin-left: -5px; border-radius: 0 4px 4px 0; }
 #btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; }
-#btnOrigin, #btnStraighten { padding: 2px 5px; }
-#geoX, #geoY { width: 60px; }
+#btnOrigin { padding: 2px 5px; }
+#gPos { border-left: 1px solid #d1d5db; padding-left: 12px; } /* Size and Position must not be mixed up */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- snapping, grid, arrange menus ---------- */

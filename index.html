@@ -61,24 +61,19 @@
     <button id="btnTextColor" title="Text colour, bold and alignment"><span id="textColorA">A</span></button>
     <input type="text" id="textHIn" class="num" title="Text height in mm on paper: the height of a capital letter, like in CAD"><select id="textHSel" title="Common text heights (ISO)"></select><span class="muted">mm</span>
   </div>
-  <div class="brk"></div><!-- second row: Size, Picture, Arrange, Copy style; places never change with the selection -->
+  <div class="brk"></div><!-- second row: Size, Position, Arrange, Copy style; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
     <span id="geoWLabel">W</span><input type="text" id="geoW" class="num wide">
     <button id="btnLock" title="Keep the proportions: changing the width also changes the height"></button>
     <span id="geoHLabel">H</span><input type="text" id="geoH" class="num wide">
+    <span id="geoUnit" class="muted">m</span>
+  </div>
+  <div class="grp" id="gPos"><label>Position</label>
     <span id="geoXLabel" title="Bottom left corner of the selection (of a line or dimension: its first point), from the zero point. Type +30 or -30 to move by 30, =-30 for the position -30.">X</span><input type="text" id="geoX" class="num wide">
     <span id="geoYLabel" title="Y goes up, as in CAD.">Y</span><input type="text" id="geoY" class="num wide">
-    <span id="geoUnit" class="muted">m</span>
+    <span id="posUnit" class="muted">m</span>
     <span>&ang;</span><input type="text" id="geoA" class="num"><span class="muted">&deg;</span>
-    <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
-    <button id="btnStraighten" class="ico" aria-label="Straighten" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and pictures."></button>
-  </div>
-  <div class="grp off" id="gPic"><label>Picture / plan</label>
-    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
-    <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
-    <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
-    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background); line thickness of a PDF plan"></button>
-    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture; a plan fades towards white (also in exports)">
+    <button id="btnPin" title="Lock: the selection can no longer be moved, resized or turned by accident. Click it to select it, click Lock again to unlock."></button>
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">
@@ -92,7 +87,6 @@
       <button id="btnMirrorV" title="Mirror top - bottom (Shift+V). Text stays readable."></button>
     </div>
     <div class="btns">
-      <button id="btnPin" title="Lock: the selection can no longer be moved, resized or turned by accident. Click it to select it, click Lock again to unlock."></button>
       <button id="btnGroup" title="Group: the selected shapes move, resize and turn together (Ctrl+G)"></button>
       <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
@@ -101,6 +95,18 @@
   </div>
   <div class="grp">
     <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
+  </div>
+  <div class="brk"></div><!-- third row: fixing plans and screenshots -->
+  <div class="grp" id="gFix">
+    <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
+    <button id="btnStraighten" class="ico" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and pictures."></button>
+  </div>
+  <div class="grp off" id="gPic"><label>Picture / plan</label>
+    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
+    <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
+    <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
+    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background); line thickness of a PDF plan"></button>
+    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture; a plan fades towards white (also in exports)">
   </div>
 </div>
 

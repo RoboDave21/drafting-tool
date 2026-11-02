@@ -155,7 +155,8 @@
   $('textHSel').add(new Option('', ''));
   $('textHSel').options[0].hidden = true;
   for (const f of TEXT_HEIGHTS) $('textHSel').add(new Option(f + ' mm', f));
-  $('btnLock').innerHTML = svg('<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>', 16);
+  // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
+  $('btnLock').innerHTML = svg('<path d="M8.5 11.5l3-3"/><path d="M9.6 6.2l1.6-1.6a3 3 0 0 1 4.2 4.2l-1.6 1.6"/><path d="M10.4 13.8l-1.6 1.6a3 3 0 0 1-4.2-4.2l1.6-1.6"/>', 16);
 
   function setCustom(c) {
     custom = c.toLowerCase();
@@ -487,7 +488,7 @@
     });
   });
   popup($('btnRealSize'), $('resizePop'));
-  $('btnStraighten').innerHTML = svg(ICON.straighten, 16); // icon only: keeps the second row of the style bar as wide as the first
+  $('btnStraighten').innerHTML = svg(ICON.straighten, 16) + 'Straighten';
   $('btnStraighten').onclick = function () { if (DT.tool === 'straighten') DT.setTool('select'); else DT.startStraighten(); };
   $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
   $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
@@ -674,7 +675,7 @@
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     const locked = sel.some(function (x) { return x.locked; });
-    $('gGeo').classList.toggle('off', !sel.length);
+    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length);
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
     h.disabled = !many && !boxLike && !pointShape;
@@ -714,7 +715,7 @@
     } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
     cutBtn.disabled = !DT.hasPlans();
-    $('geoUnit').textContent = DT.doc.unit;
+    $('geoUnit').textContent = $('posUnit').textContent = DT.doc.unit;
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
       setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
