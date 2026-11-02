@@ -117,17 +117,21 @@
   };
   // The 12 places of every colour row (round 20). Each user (per PC and browser) can change a place by
   // right-clicking it ("Edit colour…"); nothing else ever changes them. Kept in the browser like the own colour.
-  // Defaults (round 20b, his wish): black, grey and white as before, then red, orange, gold, green, teal, blue,
-  // purple, pink and brown, chosen for a white screen background: each at least 3:1 against white (the old
-  // yellow had 1.5:1), not neon (CIELab chroma at most about 77), and every two of them at least 21.8 apart
-  // in CIEDE2000 (the old red and orange were 14.4 apart).
-  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'];
-  const PALETTE_OLD = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9']; // round 20
+  // Defaults (round 20c, his wish: OKLCH, a bit more colour, red not so dark): black, grey and white as before, then
+  // red, orange, gold, green, teal, blue, purple, pink and brown made in OKLCH: lightness 0.55-0.60 for most of them
+  // (orange and gold a little lighter, else they turn brown and olive; brown darker, else it is orange), chroma
+  // raised (gold, orange and teal at the most a screen can show at their lightness). Checked: APCA (the newer
+  // contrast method meant for WCAG 3) against white Lc 59 to 85, WCAG 2 at least 3.2:1, and every two of them at
+  // least 20.3 apart in CIEDE2000.
+  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'];
+  const PALETTE_OLD = [ // the defaults of round 20 and 20b: places still on them get the new defaults
+    ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'],
+    ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520']];
   let palette = PALETTE_DEFAULT.slice();
   try {
     const p = JSON.parse(localStorage.getItem('dt.palette') || 'null');
     if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
-      palette = p.map(function (c, i) { return c === PALETTE_OLD[i] ? PALETTE_DEFAULT[i] : c; }); // places he set himself stay
+      palette = p.map(function (c, i) { return PALETTE_OLD.some(function (o) { return o[i] === c; }) ? PALETTE_DEFAULT[i] : c; }); // places he set himself stay
     }
   } catch (e) { /* storage not available or damaged: the defaults */ }
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
