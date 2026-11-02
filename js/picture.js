@@ -238,4 +238,46 @@
     if (item) return pasteImageFile(item.getAsFile());
     DT.paste(); // whatever was copied inside the tool last
   });
+
+  // ---------- Cut, Copy and Paste in the right-click menu (round 18) ----------
+  // Copy and Cut fire the same copy and cut events as Ctrl+C / Ctrl+X (allowed right after a click), so
+  // the system clipboard gets the shapes too; if the browser refuses, only the tool keeps them.
+  DT.menuCopy = function (cut) {
+    let done = false;
+    try { done = document.execCommand(cut ? 'cut' : 'copy'); } catch (e) { done = false; }
+    if (!done) { DT.copy(); if (cut) DT.deleteSel(); }
+  };
+  // The browser lets a page read the system clipboard only through Ctrl+V, or with the user's permission
+  // (Edge asks once: "See text and images copied to the clipboard"). Paste in the menu tries that to get a
+  // screenshot; shapes copied in the tool come from the tool's own copy. sp: the screen point that
+  // becomes the middle of what is pasted.
+  DT.clipReadable = function () {
+    if (!(navigator.clipboard && navigator.clipboard.read)) return Promise.resolve(false);
+    if (!(navigator.permissions && navigator.permissions.query)) return Promise.resolve(true);
+    return navigator.permissions.query({ name: 'clipboard-read' }).then(function (p) { return p.state !== 'denied'; }, function () { return true; });
+  };
+  DT.menuPaste = async function (sp) {
+    const at = DT.fromScreen(sp);
+    let image = null, ours = false, failed = false;
+    if (await DT.clipReadable()) {
+      try {
+        for (const item of await navigator.clipboard.read()) {
+          if (item.types.indexOf('text/plain') >= 0) {
+            const t = await (await item.getType('text/plain')).text();
+            if (/from the Drafting Tool$/.test(t)) ours = true; // shapes copied in the tool (its own format cannot be read here)
+          }
+          const type = item.types.find(function (x) { return /^image\//.test(x); });
+          if (type && !ours) image = await item.getType(type);
+        }
+      } catch (e) { failed = true; }
+    } else failed = true;
+    if (image) {
+      return DT.addPictureFile(new File([image], 'screenshot.png', { type: image.type }), sp).then(function () {
+        DT.toast('Picture pasted. Use "Resize" to bring it to its real size.', 6000);
+      }, function (e) { DT.toast(e.message); });
+    }
+    if (DT.canPaste()) return DT.paste(null, at);
+    DT.toast(failed ? 'The browser did not allow reading the clipboard here. Press Ctrl+V to paste a screenshot.' : ours
+      ? 'These shapes were copied in another window. Press Ctrl+V to paste them.' : 'There is nothing to paste.', 7000);
+  };
 })();

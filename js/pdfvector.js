@@ -38,6 +38,7 @@
     let path = [], cur = null, start = null, alpha = -1;
     const stack = [];
     const ctx = {
+      isPdf: true, // shadows: hard ones as vectors, soft ones as pictures (render.js DT.drawShadow)
       strokeStyle: '#000000', fillStyle: '#000000', lineWidth: 1, lineCap: 'butt', lineJoin: 'miter',
       globalAlpha: 1, font: '10px ' + DT.FONT, textAlign: 'left', textBaseline: 'alphabetic', imageSmoothingQuality: 'low'
     };

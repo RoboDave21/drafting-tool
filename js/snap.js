@@ -58,6 +58,8 @@
       const poly = DT.localPoly(s).map(function (q) { return DT.toWorld(s, q); });
       if (s.type === 'box' && s.kind === 'ellipse') {
         for (const i of [0, 10, 20, 30]) P(poly[i], 'end'); // right, bottom, left, top
+      } else if (s.type === 'box' && s.kind === 'cloud') { // the corners where two arcs meet
+        for (const c of DT.cloudArcs(s).corners) P(DT.toWorld(s, { x: c[0], y: c[1] }), 'corner');
       } else {
         const corners = s.type === 'box' && (s.kind === 'triangle' || s.kind === 'diamond') ? poly : DT.frame(s);
         for (let i = 0; i < corners.length; i++) {

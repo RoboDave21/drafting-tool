@@ -169,6 +169,11 @@
           loc.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]);
         }
       });
+    } else if (s.kind === 'cloud') { // the bumpy outline, each arc as finely as an ellipse
+      for (const A of DT.cloudArcs(s)) {
+        const n = Math.max(2, Math.ceil((arcSteps(A.r) * (A.a1 - A.a0)) / (Math.PI * 2)));
+        for (let i = 0; i < n; i++) { const t = A.a0 + ((A.a1 - A.a0) * i) / n; loc.push([A.cx + A.r * Math.cos(t), A.cy + A.r * Math.sin(t)]); }
+      }
     } else loc = DT.localPoly(s).map(function (p) { return [p.x, p.y]; });
     return [loc.map(function (p) { const q = DT.toWorld(s, { x: p[0], y: p[1] }); return [q.x, q.y]; })];
   };
@@ -193,6 +198,17 @@
   // shape until it changes: the status bar asks on every redraw, also while dragging.
   const areas = new WeakMap();
   DT.shapeArea = function (s) {
+    if (s.type === 'box' && s.kind === 'cloud') { // the rectangle inside plus a circle segment per bump
+      const d = DT.cloudArcs(s);
+      let a = 0;
+      for (let i = 0; i < d.length; i++) { // polygon of the arc ends (shoelace), then the segments
+        const p = d[i], q = d[(i + 1) % d.length];
+        const x0 = p.cx + p.r * Math.cos(p.a0), y0 = p.cy + p.r * Math.sin(p.a0), x1 = q.cx + q.r * Math.cos(q.a0), y1 = q.cy + q.r * Math.sin(q.a0);
+        const t = p.a1 - p.a0;
+        a += (x0 * y1 - x1 * y0) / 2 + (p.r * p.r * (t - Math.sin(t))) / 2;
+      }
+      return Math.abs(a);
+    }
     if (s.type === 'box') { // exact for the box forms (rounded corners as in boxPath)
       const w = s.w, h = s.h, r = DT.cornerR(s);
       return s.kind === 'ellipse' ? (Math.PI * w * h) / 4 : s.kind === 'round' ? w * h - (4 - Math.PI) * r * r :
@@ -205,6 +221,20 @@
     a = Math.abs(a) / (S * S);
     areas.set(s, { key: key, a: a });
     return a;
+  };
+  // Hard shadows in the PDF (round 18): a filled closed shape (or a text block with a background) as one
+  // area, its outline grown by half its line width, in world units. null for shapes without a fill.
+  DT.silhouetteRings = function (s) {
+    if (!s.fill || s.fill === 'none' || !(DT.isClosed(s) || s.type === 'text')) return null;
+    const C = ClipperLib, rings = s.type === 'text' ? [DT.frame(s).map(function (p) { return [p.x, p.y]; })] : null;
+    let paths = rings ? toClip(rings) : areaOf(s);
+    if (s.stroke && s.stroke !== 'none' && s.strokeWidth > 0) {
+      const co = new C.ClipperOffset(2, 0.25 * S * 0.005), out = new C.Paths();
+      co.AddPaths(paths, s.kind === 'cloud' || s.type === 'free' ? C.JoinType.jtRound : C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+      co.Execute(out, (s.strokeWidth / 2) * S);
+      paths = out;
+    }
+    return fromClip(paths);
   };
   // Splits an area into its separate islands, each an outer ring with its holes.
   function islands(paths) {
@@ -265,10 +295,11 @@
     if (!pieces.length) return DT.toast(op === 'intersect' ? 'These shapes do not overlap, so nothing would be left.' : 'Nothing would be left of these shapes.');
 
     const made = pieces.map(function (p) {
-      const f = p.from;
-      return { id: DT.newId(), type: 'path', rings: fromClip(p.paths),
+      const f = p.from, m = { id: DT.newId(), type: 'path', rings: fromClip(p.paths),
         stroke: f.stroke || '#111827', strokeWidth: f.strokeWidth, dash: f.dash || 'solid',
         fill: f.fill || 'none', fillOpacity: f.fillOpacity == null ? 1 : f.fillOpacity };
+      if (f.shadow) { m.shadow = f.shadow; m.shadowColor = f.shadowColor; m.shadowDist = f.shadowDist; }
+      return m;
     });
     if (made.length > 1) { const gid = 'g' + DT.newId(); for (const m of made) m.group = gid; } // the pieces of "divide"
     // the result takes the place of the top shape

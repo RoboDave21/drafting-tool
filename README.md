@@ -67,16 +67,34 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 
 ## How to use it
 
-**Draw.** Pick a shape on the left (or press R, C, L, A, B, P, T), then drag on the canvas. A single click places a shape of a default size. Hold Shift for a square, a circle, or lines in 15° steps.
+**Draw.** Pick a shape on the left (or press R, C, K, L, A, B, P, T), then drag on the canvas. A single click places a shape of a default size. Hold Shift for a square, a circle, or lines in 15° steps.
 
-**Style.** The bar at the top is always there, and its buttons never change place: the first row has the style (shape, line, fill, width, text) and `Copy style`, which copies exactly these settings; the second row where and how big the selection is and how it lies among the others (`Size`, `Position` with angle and `Lock`, `Arrange`, its buttons split by thin lines into order, mirror, and group / align / combine); the third row the tools for plans and screenshots (`Resize`, `Straighten`, `Picture / plan`). A narrow window wraps the rows further. Groups that do not fit the selection are greyed out instead of hidden (for example `Picture` when no picture is selected). Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
-- `Shape` turns the selected shape into another form (rectangle, rounded, circle, triangle, diamond).
+**Style.** The bar at the top is always there, and its buttons never change place: the first row has the style (line, fill, width, line style, ends, text, shadow) and `Copy style`, which copies exactly these settings; the second row where and how big the selection is and how it lies among the others (`Size`, `Position` with angle and `Lock`, `Arrange`, its buttons split by thin lines into order, mirror, and group / align / combine); the third row the tools for plans and screenshots (`Resize`, `Straighten`, `Picture / plan`). A narrow window wraps the rows further. Groups that do not fit the selection are greyed out instead of hidden (for example `Picture` when no picture is selected). Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
+- To turn a shape into another form (rectangle, rounded, circle, triangle, diamond, revision cloud), right-click it and choose `Shape` (see "Right-click menu" below).
+- `Shadow` (small menu) gives the selection a shadow; see "Shadow" below.
 - `Ends` adds or removes arrowheads on a selected line.
 - `Copy style` copies the style of the selected shape; then click the shape that should get it.
 - Each colour row ends with one colour of your own. The small picker next to it changes that colour; it is shared by line, fill and text and is remembered.
 - The `A` button opens a small menu for the text: **B** bold, *I* italic, U underline (combine them as you like), the three buttons next to them align it left, centred or right, the three buttons below put a label at the top, middle or bottom of its shape (together: any corner), and below them is the text colour. It works for labels inside shapes, text blocks and dimensions (dimensions: bold, italic, underline and colour). Text blocks start left-aligned, labels centred.
 - Text size in **mm on paper, like in CAD**: the height of a capital letter (ISO sizes 1.8 / 2.5 / 3.5 / 5 / 7 / 10 / 14 / 20 mm in the small list behind the arrow inside the field, or type any size). It stays the same on paper whatever the drawing scale, like line widths. Drawings made before (with sizes in pt) are converted when opened and look exactly as before; for example 10 pt became 2.53 mm and 12 pt 3.03 mm.
 - Text blocks can have a background (`Fill`) and a border (`Line`), like shapes.
+
+**Revision cloud.** Press K (or the cloud button on the left, after the diamond) and drag, like a rectangle: Shift makes it square, a single click places a default size. The outline is made of bumps that point outwards, spread evenly so that every corner has a bump ending in it. Everything a rectangle can do works for a cloud too: fill, line colour, width, dashes, a label inside (double-click), the size, position and angle fields, turning, resizing, snapping, copying, mirroring, combining, PNG and PDF.
+- **Bump size:** rest the mouse on the cloud button; a small panel shows `Small`, `Medium` and `Large` (3, 6 and 10 mm on paper). With clouds selected it changes them; with nothing selected it sets the next clouds. The bumps stay the same size on paper whatever the size of the cloud and the scale of the drawing, like a line width: a bigger cloud gets more bumps, not bigger ones. `Copy style` copies the bump size from one cloud to another.
+- A rectangle (or any other form) becomes a cloud through the right-click menu, `Shape` → `Revision cloud`, and back the same way.
+- `Combine` uses the bumpy outline, and the bottom bar shows the area inside the bumps.
+
+**Shadow.** The `Shadow` button in the first row of the style bar opens a small menu:
+- `None`, `Soft` (a blurred shadow to the bottom right, like PowerPoint's), `Hard` (a sharp copy of the outline to the bottom right), `Glow` (a soft glow all around).
+- `Colour`: the shadow colour (the usual colours and your own colour); dark grey by default. The shadow is always a little see-through, so the plan shows through it.
+- `Distance` `Small` / `Medium` / `Large` (0.5, 1 and 2 mm on paper; for a glow: how wide it is). Colour and distance are greyed out while `None` is chosen.
+
+Like the other style buttons it changes the selected objects at once, or, with nothing selected, the next shapes you draw. It works on shapes, clouds, lines, arrows, bent and freehand lines, combined shapes, text blocks, dimensions and pictures; plans have no shadow (the button is greyed out when only a plan is selected). `Copy style` copies the shadow (also "no shadow"). Each change is one step for Undo. Shadows are saved in the drawing and appear in PNG and PDF exports: in the PDF a hard shadow is sharp vector lines, a soft shadow and a glow are a picture underneath the sharp lines. A shadow falls on what lies below the object, never on top of it. A shape without a fill casts only the shadow of its outline (and of its label).
+
+**Right-click menu.** Right-click an object for a menu with `Cut`, `Copy`, `Paste`, `Duplicate`, `Delete`, `Shape` ▸ (other form; only when boxes are selected) and `Copy style`. If the object was not selected yet, it is selected first (the whole group, as with a left click). Right-click on an empty spot for `Paste` and `Select all`. Each entry shows its keyboard shortcut on the right; entries that do not apply are greyed out. Esc or a click elsewhere closes the menu.
+- `Paste` from the menu puts the copy **where you right-clicked** (its middle at that point). Ctrl+V still pastes as before.
+- Shapes copied in the tool are pasted from the tool's own copy. To paste a screenshot from the menu the browser must be allowed to read the clipboard: the first time, Edge asks "This file wants to see text and images copied to the clipboard" (`Allow` / `Block`). If you choose `Block`, `Paste` in the menu only pastes what you copied in the tool, and is greyed out while there is nothing; Ctrl+V always works for screenshots.
+- While you type a text, the right-click inside the text keeps Edge's own menu with the spelling suggestions; a right-click elsewhere then does nothing, so the text stays open.
 
 **Exact sizes.** With one shape selected, type its width, height (or line length) and angle into the `Size` fields. Comma or point both work (`12,5` or `12.5`). You can add a unit (`3500 mm`). With several shapes or a group selected, `W` and `H` show and change the size of all of them together.
 - The number fields look like in Figma: a soft grey box with its letter (or a small icon) on the left and the unit on the right, so it is always clear which value belongs to which letter. A click into a field selects its whole value, so what you type replaces it.
@@ -215,6 +233,8 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Drawings saved with this version (November 2026, text size in mm) show their text at the wrong size in an older copy of the tool. Update the tool folder on every PC you use.
 - Black and white is a hard cut: a line whose grey is close to the slider's level can look broken. Move the slider to the right until it is solid.
 - X and Y are measured from the zero point; moving or straightening a plan does not move the zero point with it (set it again with the cross button next to `Axes`).
+- Shadows on the screen are pictures that are made again after you zoom; right after a zoom step a soft shadow can look a little blurred for a moment. A very large object with a soft shadow, zoomed in far, has a softer shadow edge than at normal zoom.
+- In the PDF, the shadow of a text label inside a filled shape that has a hard shadow is a little darker than the rest of the shadow where they overlap (mostly hidden under the shape itself). Pictures cast the shadow of their whole rectangle in the PDF (hard shadow), also where they are see-through.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

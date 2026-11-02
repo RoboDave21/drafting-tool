@@ -13,7 +13,12 @@
   // Text height as in CAD (ISO 3098): the height of a capital letter, in mm on paper. A capital
   // of Arial (and of the PDF's Helvetica) is 0.716 of the font size.
   DT.CAP = 0.716;
-  DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'diamond'];
+  DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud'];
+  // revision cloud (round 18): size of its bumps in mm on paper, like a line width (small, medium, large)
+  DT.BUMPS = [3, 6, 10];
+  DT.BUMP = 6;
+  // shadow (round 18): distance (soft, hard) or size (glow) in mm on paper: small, medium, large
+  DT.SHADOW_DISTS = [0.5, 1, 2];
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
   DT.newDoc = function () {
@@ -37,7 +42,8 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null };
+  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
+    bump: DT.BUMP, shadow: '', shadowColor: '#111827', shadowDist: 1 };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -194,6 +200,55 @@
     if (s.type !== 'box' || s.kind !== 'round') return 0;
     const m = Math.min(s.w, s.h);
     return Math.max(0, Math.min(s.radius != null ? s.radius : m * 0.2, m / 2));
+  };
+  // Revision cloud (round 18, like AutoCAD's REVCLOUD): a rectangle a little inside the frame, each side
+  // split into pieces about "bump" mm (on paper) long, each piece an arc bulging outwards that just
+  // touches the frame. The pieces start at the corners, so every corner is a meeting point of two arcs.
+  // Arcs in the shape's own coordinates, clockwise on the screen, angles growing (as render.js draws them).
+  DT.cloudArcs = function (s) {
+    const per = 2 * (s.w + s.h);
+    let step = Math.max(s.bump || DT.BUMP, 0.01);
+    if (per / step > 2000) step = per / 2000; // at most about 2000 arcs
+    const d = Math.min(0.35 * step, Math.min(s.w, s.h) / 4), iw = s.w / 2 - d, ih = s.h / 2 - d;
+    const cs = [[-iw, -ih], [iw, -ih], [iw, ih], [-iw, ih]], arcs = [];
+    for (let i = 0; i < 4; i++) {
+      const a = cs[i], b = cs[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (!(L > 0)) continue;
+      const n = Math.max(1, Math.round(L / step)), c = L / n, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const h = Math.min(d, c / 2), r = (c * c / 4 + h * h) / (2 * h), ox = uy, oy = -ux; // outwards
+      for (let k = 0; k < n; k++) {
+        const px = a[0] + ux * c * k, py = a[1] + uy * c * k, mx = px + ux * c / 2, my = py + uy * c / 2;
+        const cx = mx - ox * (r - h), cy = my - oy * (r - h);
+        const a0 = Math.atan2(py - cy, px - cx);
+        let a1 = Math.atan2(py + uy * c - cy, px + ux * c - cx);
+        while (a1 < a0) a1 += Math.PI * 2;
+        arcs.push({ cx: cx, cy: cy, r: r, a0: a0, a1: a1 });
+      }
+    }
+    arcs.corners = cs; // where two arcs meet at a corner (snap points)
+    return arcs;
+  };
+  // the cloud's outline as points, steps points per arc
+  function cloudPoly(s, steps) {
+    const out = [];
+    for (const A of DT.cloudArcs(s)) {
+      for (let i = 0; i < steps; i++) { const t = A.a0 + ((A.a1 - A.a0) * i) / steps; out.push({ x: A.cx + A.r * Math.cos(t), y: A.cy + A.r * Math.sin(t) }); }
+    }
+    return out;
+  }
+  DT.cloudPoly = cloudPoly;
+  // Shadow of a shape (round 18): '' (none), 'soft', 'hard' or 'glow'; plans have none.
+  DT.shadowOf = function (s) { return s && s.type !== 'plan' && s.shadow ? s.shadow : ''; };
+  // offset (soft, hard: to the bottom right), blur (standard deviation) and growth (glow) in world units
+  DT.shadowGeom = function (s) {
+    const d = s.shadowDist || 1, k = DT.shadowOf(s);
+    return { dx: k === 'glow' ? 0 : d, dy: k === 'glow' ? 0 : d, blur: k === 'soft' ? d * 0.6 : k === 'glow' ? d * 0.5 : 0, grow: k === 'glow' ? d * 0.5 : 0 };
+  };
+  // how far a shadow can reach beyond its shape
+  DT.shadowPad = function (s) {
+    if (!DT.shadowOf(s)) return 0;
+    const g = DT.shadowGeom(s);
+    return Math.max(g.dx, g.dy) + g.grow + g.blur * 3;
   };
   // Freehand lines and combined shapes store their points directly (no x, y, w, h, rot).
   DT.isPointShape = function (s) { return s.type === 'free' || s.type === 'path'; };
@@ -415,6 +470,7 @@
       return [{ x: 0, y: -t }, { x: w, y: t }, { x: -w, y: t }];
     }
     if (s.type === 'box' && s.kind === 'diamond') return [{ x: 0, y: -h }, { x: w, y: 0 }, { x: 0, y: h }, { x: -w, y: 0 }];
+    if (s.type === 'box' && s.kind === 'cloud') return cloudPoly(s, 8);
     return [{ x: -w, y: -h }, { x: w, y: -h }, { x: w, y: h }, { x: -w, y: h }];
   };
   // the four corners of the (rotated) bounding frame in world coordinates
@@ -603,7 +659,7 @@
       x0 = Math.min(x0, b.x - pad); y0 = Math.min(y0, b.y - pad);
       x1 = Math.max(x1, b.x + b.w + pad); y1 = Math.max(y1, b.y + b.h + pad);
     };
-    for (const s of shapes) add(DT.aabb(s), s.type === 'plan' ? 0 : 5 + (s.strokeWidth || 0));
+    for (const s of shapes) add(DT.aabb(s), s.type === 'plan' ? 0 : 5 + (s.strokeWidth || 0) + DT.shadowPad(s));
     if (x0 === Infinity) return null;
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };

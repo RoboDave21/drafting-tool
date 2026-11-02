@@ -29,7 +29,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -51,16 +51,24 @@
   // Apply style values to one shape; values that make no sense for its type are skipped.
   // For dimensions "fill" is the background behind the text; for freehand lines it only shows
   // when the line is closed.
+  const SHADOW = ['shadow', 'shadowColor', 'shadowDist']; // every type except plans (round 18)
   const ACCEPTS = {
-    box: ['kind', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'],
-    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'],
-    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'],
-    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'],
-    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'],
-    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'],
-    image: ['opacity', 'whiteKey', 'colors', 'bwLevel'],
+    box: ['kind', 'bump', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
+    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
+    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'].concat(SHADOW),
+    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
+    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW),
+    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW),
+    image: ['opacity', 'whiteKey', 'colors', 'bwLevel'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'lineW']
   };
+  DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
+  // the shadow of the style for the next shape (none: nothing stored)
+  function withShadow(s) {
+    const st = DT.style;
+    if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
+    return s;
+  }
   DT.applyTo = function (s, p) {
     const ok = ACCEPTS[s.type] || [];
     for (const k in p) {
@@ -77,22 +85,24 @@
     const stroke = st.stroke === 'none' ? '#111827' : st.stroke;
     if (tool === 'line' || tool === 'arrow') {
       if (shift) b = snapAngle(a, b);
-      return { type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: stroke,
-        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: tool === 'arrow' };
+      return withShadow({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: stroke,
+        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: tool === 'arrow' });
     }
     let w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
     if (shift) w = h = Math.max(w, h);
-    return { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
+    const s = { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
       fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' };
+    if (tool === 'cloud') s.bump = st.bump; // size of the bumps in mm on paper
+    return withShadow(s);
   }
 
   function makeDim(a, b) {
     const st = DT.style;
-    return { type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
+    return withShadow({ type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
       fill: st.dimFill, fillOpacity: st.dimFillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline,
-      decimals: st.decimals };
+      decimals: st.decimals });
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {
@@ -101,7 +111,7 @@
       stroke: st.stroke === 'none' ? '#111827' : st.stroke,
       strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity };
     s.pts = DT.smoothPts(raw, s.smooth, sample, s.closed);
-    return s;
+    return withShadow(s);
   }
   // bend of line s so that its middle goes to p; within 4 screen pixels of straight it is straight
   function setBend(s, p) {
@@ -130,7 +140,11 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW', 'decimals']) if (s[k] != null) brushStyle[k] = s[k];
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'lineW', 'decimals', 'bump']) if (s[k] != null) brushStyle[k] = s[k];
+    if (DT.accepts(s, 'shadow')) { // also "no shadow" is copied
+      brushStyle.shadow = s.shadow || '';
+      if (s.shadow) { brushStyle.shadowColor = s.shadowColor; brushStyle.shadowDist = s.shadowDist; }
+    }
     DT.setTool('brush');
   };
 
@@ -340,10 +354,26 @@
     return q.x >= f.x && q.x <= f.x + f.w && q.y >= f.y && q.y <= f.y + f.h;
   }
 
-  canvas.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); });
-  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // middle button: no browser scrolling; right button while a text is edited: the editor keeps the focus
+  canvas.addEventListener('mousedown', function (e) { if (e.button === 1 || (e.button === 2 && DT.editingId)) e.preventDefault(); });
+  // Right-click (round 18): a menu with Cut, Copy, Paste ... (ui.js). On an object that is not selected yet it
+  // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
+  // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
+  // dimension, a measurement, Resize, Straighten, cropping and the like.
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut']);
+  canvas.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    const sp = pos(e), hit = pick(DT.fromScreen(sp));
+    if (DT.tool !== 'select') DT.setTool('select');
+    DT.overlay.snap = null;
+    if (hit && !DT.sel.has(hit.id)) DT.sel = new Set(DT.groupOf(hit));
+    DT.refresh();
+    DT.ui.contextMenu(e.clientX, e.clientY, sp, !!hit);
+  });
 
   canvas.addEventListener('pointerdown', function (e) {
+    if (e.button === 2) return; // right button: the menu above (and a text being edited stays open)
     if (DT.editingId) ta.blur();
     const sp = pos(e), wp = DT.fromScreen(sp), t = DT.tool;
     if (e.button === 1 || (e.button === 0 && (DT.spaceDown || t === 'pan'))) {
@@ -689,6 +719,7 @@
       const s = { id: DT.newId(), type: 'text', x: d.a.x, y: d.a.y, rot: 0, text: '',
         textColor: st.textColor, textH: st.textH, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, // a new text block starts without border and background
         stroke: 'none', strokeWidth: st.strokeWidth, dash: st.dash, fill: 'none', fillOpacity: 1 };
+      withShadow(s);
       DT.doc.shapes.push(s);
       DT.setTool('select');
       DT.sel = new Set([s.id]);
@@ -743,7 +774,8 @@
   // ---------- edit commands ----------
   // clip = { shapes, images and plans (files by id), mmPerUnit (scale of the drawing they come from), key }
   let clipboard = null, pasteN = 0;
-  function addCopies(clip, n) {
+  // at: world point where the middle of the copies goes (Paste in the right-click menu)
+  function addCopies(clip, n, at) {
     for (const id in clip.images || {}) if (!DT.doc.images[id]) DT.doc.images[id] = clip.images[id];
     for (const id in clip.plans || {}) if (!DT.doc.plans[id]) DT.doc.plans[id] = clip.plans[id];
     const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
@@ -762,7 +794,8 @@
     }
     let dx = (12 * n) / DT.view.zoom, dy = dx;
     const v0 = DT.fromScreen({ x: 0, y: 0 }), v1 = DT.fromScreen({ x: canvas.clientWidth, y: canvas.clientHeight });
-    if (b.x > v1.x || b.x + b.w < v0.x || b.y > v1.y || b.y + b.h < v0.y) { // not in view (another drawing): to the middle
+    if (at) { dx = at.x - (b.x + b.w / 2); dy = at.y - (b.y + b.h / 2); }
+    else if (b.x > v1.x || b.x + b.w < v0.x || b.y > v1.y || b.y + b.h < v0.y) { // not in view (another drawing): to the middle
       dx = (v0.x + v1.x) / 2 - (b.x + b.w / 2); dy = (v0.y + v1.y) / 2 - (b.y + b.h / 2);
     }
     for (const s of copies) {
@@ -781,11 +814,13 @@
     pasteN = 0;
     return clipboard;
   };
-  // clip: shapes from the system clipboard (see picture.js); without it the last copy in this tab
-  DT.paste = function (clip) {
+  // clip: shapes from the system clipboard (see picture.js); without it the last copy in this window.
+  // at: world point for the middle of the copies (right-click menu), otherwise a little beside the last ones
+  DT.paste = function (clip, at) {
     if (clip && (!clipboard || clip.key !== clipboard.key)) { clipboard = clip; pasteN = 0; }
-    if (clipboard && clipboard.shapes.length) addCopies(clipboard, ++pasteN);
+    if (clipboard && clipboard.shapes.length) addCopies(clipboard, ++pasteN, at);
   };
+  DT.canPaste = function () { return !!(clipboard && clipboard.shapes.length); };
   DT.duplicate = function () { if (DT.sel.size) addCopies({ shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
   DT.deleteSel = function () {
     if (!DT.sel.size) return;

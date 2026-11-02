@@ -269,7 +269,7 @@
     for (const s of DT.doc.shapes) if (DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, transparent, 80e6);
     if (planOnly) return c;
     await DT.imagesReady();
-    for (const s of DT.doc.shapes) DT.drawShape(cx, s, 0);
+    for (const s of DT.doc.shapes) { DT.drawShadow(cx, s, 0, p.pxPerUnit, p.area); DT.drawShape(cx, s, 0); }
     return c;
   }
 
@@ -286,7 +286,7 @@
     const v = DT.pdfCanvas(doc), a = p.area;
     v.translate(p.ix, p.iy); v.scale(p.f, p.f); v.translate(-a.x, -a.y);
     v.beginPath(); v.rect(a.x, a.y, a.w, a.h); v.clip(); // nothing outside the exported area
-    for (const s of DT.doc.shapes) DT.drawShape(v, s, 0);
+    for (const s of DT.doc.shapes) { DT.drawShadow(v, s, 0, p.pxPerUnit, a); DT.drawShape(v, s, 0); }
     v.endClip();
     return doc;
   }

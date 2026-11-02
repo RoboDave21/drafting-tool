@@ -41,6 +41,9 @@
       c.moveTo(0, -t); c.lineTo(x + w, t); c.lineTo(x, t); c.closePath();
     } else if (s.kind === 'diamond') {
       c.moveTo(0, y); c.lineTo(x + w, 0); c.lineTo(0, y + h); c.lineTo(x, 0); c.closePath();
+    } else if (s.kind === 'cloud') { // revision cloud: arcs bulging outwards (DT.cloudArcs)
+      for (const A of DT.cloudArcs(s)) c.arc(A.cx, A.cy, A.r, A.a0, A.a1);
+      c.closePath();
     } else {
       c.rect(x, y, w, h);
     }
@@ -264,7 +267,11 @@
         c.fill();
         c.globalAlpha = 1;
       }
-      if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
+      if (s.stroke && s.stroke !== 'none') {
+        setStroke(c, s, minW);
+        if (s.kind === 'cloud') c.lineJoin = 'round'; // the arcs meet in sharp points: no long mitre spikes
+        c.stroke();
+      }
       if (s.text && s.id !== DT.editingId) { // text blocks align within the text, labels within the box
         drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.fontMm(s) * 0.3),
           s.type === 'box' ? DT.labelOffset(s) : 0);
@@ -272,6 +279,173 @@
     }
     c.restore();
   };
+
+  // ---------- shadows (round 18) ----------
+  // Soft (blurred, to the bottom right), hard (a sharp copy of the outline, to the bottom right) and glow
+  // (soft, all around). A shadow is drawn just before its shape, as a picture: the shape is drawn as it
+  // is, turned into the shadow colour (so a fill and its outline do not darken each other), grown
+  // (glow), blurred and faded. On the screen these pictures are kept per shape and only made again
+  // when the shape changes (not when it is only moved) or the zoom changes by a step, so moving
+  // around stays as fast as without shadows. The PDF gets hard shadows as vector shapes.
+  const SHADOW_ALPHA = { soft: 0.4, hard: 0.35, glow: 0.65 };
+  // how far the drawn shape can reach beyond its bounding box (line width, arrowheads, labels)
+  function inkPad(s) { return (s.strokeWidth || 0) * 2 + 2 + (s.text ? DT.fontMm(s) : 0); }
+  function freeCanvas(c) { if (c.close) c.close(); else c.width = c.height = 0; }
+  // The shadow of s as a picture { canvas, x, y, w, h (its place in world units), px }, at ppu pixels per
+  // world unit (fewer if it would have more than maxPx pixels), only the part inside the world
+  // rectangle clip (null = all). null if nothing is left. bitmap: an ImageBitmap for the screen (drawn
+  // without being copied to the graphics card again in every frame; small canvases are).
+  function shadowPicture(s, ppu, clip, maxPx, minW, bitmap) {
+    const k = DT.shadowOf(s), g = DT.shadowGeom(s), b = DT.aabb(s), e = inkPad(s) + g.grow + g.blur * 3;
+    let x0 = b.x + g.dx - e, y0 = b.y + g.dy - e, x1 = b.x + b.w + g.dx + e, y1 = b.y + b.h + g.dy + e;
+    if (clip) { x0 = Math.max(x0, clip.x); y0 = Math.max(y0, clip.y); x1 = Math.min(x1, clip.x + clip.w); y1 = Math.min(y1, clip.y + clip.h); }
+    if (!(x1 > x0 && y1 > y0)) return null;
+    ppu = Math.min(ppu, Math.sqrt(maxPx / ((x1 - x0) * (y1 - y0))));
+    const W = Math.max(1, Math.ceil((x1 - x0) * ppu)), H = Math.max(1, Math.ceil((y1 - y0) * ppu));
+    const a = document.createElement('canvas');
+    a.width = W; a.height = H;
+    const ac = a.getContext('2d');
+    ac.setTransform(ppu, 0, 0, ppu, (g.dx - x0) * ppu, (g.dy - y0) * ppu);
+    DT.drawShape(ac, s, minW);
+    ac.setTransform(1, 0, 0, 1, 0, 0);
+    ac.globalCompositeOperation = 'source-in'; // everything drawn, in one colour
+    ac.fillStyle = s.shadowColor || '#111827';
+    ac.fillRect(0, 0, W, H);
+    let src = a;
+    if (g.grow) { // glow: the silhouette grown on all sides (copies around it), then blurred
+      const m = document.createElement('canvas');
+      m.width = W; m.height = H;
+      const mc = m.getContext('2d'), gr = g.grow * ppu, rings = Math.max(1, Math.min(6, Math.ceil(gr / 3)));
+      mc.drawImage(a, 0, 0);
+      for (let j = 1; j <= rings; j++) {
+        for (let i = 0; i < 16; i++) { const t = ((i + (j % 2) / 2) / 16) * Math.PI * 2; mc.drawImage(a, (Math.cos(t) * gr * j) / rings, (Math.sin(t) * gr * j) / rings); }
+      }
+      freeCanvas(a);
+      src = m;
+    }
+    bitmap = bitmap && typeof OffscreenCanvas !== 'undefined';
+    const o = bitmap ? new OffscreenCanvas(W, H) : document.createElement('canvas');
+    if (!bitmap) { o.width = W; o.height = H; }
+    const oc = o.getContext('2d');
+    oc.globalAlpha = SHADOW_ALPHA[k] || 0.4;
+    if (g.blur) oc.filter = 'blur(' + g.blur * ppu + 'px)';
+    oc.drawImage(src, 0, 0);
+    freeCanvas(src);
+    return { canvas: bitmap ? o.transferToImageBitmap() : o, x: x0, y: y0, w: W / ppu, h: H / ppu, px: W * H };
+  }
+  function rgba(c, a) {
+    const n = parseInt(String(c || '#111827').slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  // Hard shadow in the PDF as vector shapes: the shape again in the shadow colour, moved. A filled
+  // closed shape becomes one area (its outline grown by half the line width), so the fill and the
+  // outline do not darken each other where they overlap.
+  function vectorShadow(c, s) {
+    const g = DT.shadowGeom(s), col = rgba(s.shadowColor, SHADOW_ALPHA.hard), none = function (v) { return !v || v === 'none'; };
+    const t = Object.assign({}, s, { textColor: col, fillOpacity: 1 });
+    if (!none(s.stroke)) t.stroke = col;
+    if (!none(s.fill)) t.fill = col;
+    c.save();
+    c.translate(g.dx, g.dy);
+    const rings = s.type === 'image' ? [DT.frame(s).map(function (p) { return [p.x, p.y]; })] : DT.silhouetteRings(s);
+    if (rings) {
+      c.beginPath();
+      for (const r of rings) { r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); }
+      c.fillStyle = col;
+      c.fill();
+      t.fill = t.stroke = 'none'; // only a label is left to draw
+    }
+    if (s.type !== 'image') DT.drawShape(c, t, 0);
+    c.restore();
+  }
+  // The shadow of s for an export: into the PNG canvas or the PDF (c.isPdf), ppu = pixels per world
+  // unit of the export, clip = the exported area in world units.
+  DT.drawShadow = function (c, s, minW, ppu, clip) {
+    const k = DT.shadowOf(s);
+    if (!k) return;
+    if (c.isPdf && k === 'hard') return vectorShadow(c, s);
+    const p = shadowPicture(s, c.isPdf ? Math.min(ppu, 12) : ppu, clip, c.isPdf ? 8e6 : 24e6, minW); // PDF: at most about 300 DPI
+    if (!p) return;
+    c.save();
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(p.canvas, p.x, p.y, p.w, p.h);
+    c.restore();
+    freeCanvas(p.canvas);
+  };
+
+  // Shadow pictures of the screen, per shape id: { sig, norm, bx, by, step, clip, pic, used }.
+  const shadowCache = new Map();
+  let shadowPx = 0, shadowEnd = 0, shadowLate = false;
+  const SHADOW_PX = 4e6, SHADOW_CLIP_PX = 8e6, SHADOW_BUDGET = 64e6;
+  // a quick fingerprint of a shape (freehand lines and combined shapes: without all their points)
+  function sigOf(s) {
+    let j;
+    if (DT.isPointShape(s)) {
+      const p = s.type === 'path' ? s.rings[0] : s.pts, b = DT.aabb(s), m = p[p.length >> 1];
+      j = JSON.stringify(Object.assign({}, s, { pts: 0, raw: 0, rings: s.type === 'path' ? s.rings.length : 0 })) + [b.x, b.y, b.w, b.h, p.length, p[0], m].join();
+    } else j = JSON.stringify(s);
+    return j + '|' + (DT.editingId === s.id) + '|' + (s.type !== 'image' || !!DT.imageSource(s));
+  }
+  function normOf(s, b) { // the same shape moved to 0,0: equal when only its place changed
+    const t = DT.clone(s);
+    DT.moveFrom(t, s, -b.x, -b.y);
+    delete t.id;
+    return sigOf(t) + (DT.editingId === s.id);
+  }
+  function dropShadow(id) {
+    const e = shadowCache.get(id);
+    if (!e) return;
+    shadowPx -= e.pic.px;
+    freeCanvas(e.pic.canvas);
+    shadowCache.delete(id);
+  }
+  function screenShadow(s, view, need, minW, now) {
+    const b = DT.aabb(s), pad = DT.shadowPad(s) + inkPad(s);
+    if (b.x - pad > view.x + view.w || b.x + b.w + pad < view.x || b.y - pad > view.y + view.h || b.y + b.h + pad < view.y) return;
+    const id = s.id || '#draft', sig = sigOf(s);
+    let e = shadowCache.get(id);
+    if (e && e.sig !== sig) {
+      const norm = normOf(s, b);
+      if (norm === e.norm) { // only moved: the same picture at the new place
+        const dx = b.x - e.bx, dy = b.y - e.by;
+        e.pic.x += dx; e.pic.y += dy;
+        if (e.clip) { e.clip.x += dx; e.clip.y += dy; }
+        e.bx = b.x; e.by = b.y; e.sig = sig;
+      } else { dropShadow(id); e = null; }
+    }
+    const step = Math.pow(2, Math.ceil(Math.log2(need) * 2 - 1e-9) / 2); // in steps of √2, like the plans
+    let fits = !!e;
+    if (e && e.clip) { // a picture of only a part of a large shadow: does it cover what is in view?
+      const vx0 = Math.max(view.x, b.x - pad), vy0 = Math.max(view.y, b.y - pad);
+      const vx1 = Math.min(view.x + view.w, b.x + b.w + pad), vy1 = Math.min(view.y + view.h, b.y + b.h + pad);
+      fits = e.clip.x <= vx0 && e.clip.y <= vy0 && e.clip.x + e.clip.w >= vx1 && e.clip.y + e.clip.h >= vy1;
+    }
+    if (!fits || (e.step !== step && !DT.moving())) {
+      if (fits && performance.now() > shadowEnd) shadowLate = true; // enough work for this frame: the old one for now
+      else {
+        const big = (b.w + 2 * pad) * (b.h + 2 * pad) * step * step > SHADOW_PX;
+        const clip = big ? { x: view.x - view.w / 4, y: view.y - view.h / 4, w: view.w * 1.5, h: view.h * 1.5 } : null;
+        const norm = e ? e.norm : normOf(s, b);
+        dropShadow(id);
+        const pic = shadowPicture(s, step, clip, big ? SHADOW_CLIP_PX : SHADOW_PX, minW, true);
+        if (!pic) return;
+        e = { sig: sig, norm: norm, bx: b.x, by: b.y, step: step, clip: clip, pic: pic };
+        shadowCache.set(id, e);
+        shadowPx += pic.px;
+      }
+    }
+    e.used = now;
+    ctx.imageSmoothingQuality = 'low';
+    ctx.drawImage(e.pic.canvas, e.pic.x, e.pic.y, e.pic.w, e.pic.h);
+  }
+  // after a frame: give back the memory of the least recently used shadow pictures over the budget
+  function trimShadows(now) {
+    if (shadowPx <= SHADOW_BUDGET) return;
+    const list = Array.from(shadowCache.entries()).filter(function (x) { return x[1].used !== now; });
+    list.sort(function (a, b) { return a[1].used - b[1].used; });
+    for (const x of list) { if (shadowPx <= SHADOW_BUDGET * 0.75) break; dropShadow(x[0]); }
+  }
+  DT.shadowCacheInfo = function () { return { count: shadowCache.size, px: shadowPx }; }; // for tests
 
   // Handles of a single selected shape, in screen pixels. Used for drawing and for clicking.
   DT.handles = function (s) {
@@ -611,6 +785,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const key = [v.zoom, v.ox, v.oy, W, H].join();
     if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
+    if (!DT.isPlan) return; // a frame before plan.js has loaded (slow reload); the start of the app draws again
     const plans = DT.doc.shapes.filter(DT.isPlan);
     ctx.fillStyle = plans.length ? '#d1d5db' : '#ffffff';
     ctx.fillRect(0, 0, W, H);
@@ -626,12 +801,38 @@
       if (DT.axesOn) drawAxes(ctx, W, H);
       ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
-    const minW = 1 / v.zoom;
-    for (const s of DT.doc.shapes) {
-      if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
-      DT.drawShape(ctx, s, minW);
+    const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
+    shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
+    const list = DT.draft ? DT.doc.shapes.concat([DT.draft]) : DT.doc.shapes;
+    // Shadows are drawn in batches: the shadows of a run of shapes first, then the shapes. The graphics
+    // card is much slower when pictures and lines take turns (measured: 600 shapes with shadows 41 ms per
+    // frame one by one, 24 ms in one batch, 21 ms without shadows). A shape starts a new run when its
+    // shadow would fall on a shape of the run below it, so what lies on top of what is unchanged.
+    let batch = [], under = [];
+    const flush = function () {
+      for (const s of batch) if (DT.shadowOf(s)) screenShadow(s, view, v.zoom * dpr, minW, now);
+      for (const s of batch) {
+        if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
+        DT.drawShape(ctx, s, minW);
+      }
+      batch = []; under = [];
+    };
+    const shadows = list.some(DT.shadowOf);
+    for (const s of list) {
+      if (!shadows) { batch.push(s); continue; }
+      // tighter than inkPad: half the line (lines: their arrowheads), a blur fades out within 2.5 sigma
+      const b = DT.aabb(s), e = (s.strokeWidth || 0) * (s.type === 'line' ? 2 : 0.5) + (s.type === 'line' ? 1.5 : 0);
+      if (DT.shadowOf(s) && under.length) {
+        const g = DT.shadowGeom(s), p = e + g.grow + g.blur * 2.5;
+        const x0 = b.x + g.dx - p, y0 = b.y + g.dy - p, x1 = b.x + b.w + g.dx + p, y1 = b.y + b.h + g.dy + p;
+        for (const r of under) if (r[0] < x1 && r[2] > x0 && r[1] < y1 && r[3] > y0) { flush(); break; }
+      }
+      batch.push(s);
+      under.push([b.x - e, b.y - e, b.x + b.w + e, b.y + b.h + e]);
     }
-    if (DT.draft) DT.drawShape(ctx, DT.draft, minW);
+    flush();
+    trimShadows(now);
+    if (shadowLate) DT.requestRender();
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawSelection(ctx);

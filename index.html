@@ -47,7 +47,6 @@
 
 <!-- Style bar: always visible, one click changes the selected shapes -->
 <div id="stylebar">
-  <div class="grp" id="gKind"><label>Shape</label><div class="btns" id="kindBtns"></div></div>
   <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div></div>
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
     <input type="range" id="fillOpacity" min="0.1" max="1" step="0.05" value="1" title="Fill transparency">
@@ -60,6 +59,9 @@
   <div class="grp"><label>Text</label>
     <button id="btnTextColor" title="Text colour, bold and alignment"><span id="textColorA">A</span></button>
     <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD"><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Common text heights (ISO)"></button></label>
+  </div>
+  <div class="grp" id="gShadow">
+    <button id="btnShadow" class="ico menuBtn" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or for the next shapes when nothing is selected."></button>
   </div>
   <div class="grp">
     <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
@@ -163,6 +165,25 @@
   <input type="range" id="smoothIn" min="0" max="10" step="1" value="5" title="0 = as drawn, 10 = very smooth">
   <div class="popScale"><span>as drawn</span><span>very smooth</span></div>
 </div>
+
+<!-- Revision cloud options: appear next to the cloud tool -->
+<div id="cloudPop" class="pop side">
+  <div class="popHead"><span>Bump size</span></div>
+  <div class="btns" id="bumpBtns"></div>
+  <div id="bumpNote" class="popExample"></div>
+</div>
+
+<!-- Shadow menu, under the Shadow button -->
+<div id="shadowPop" class="pop">
+  <div class="popHead"><span>Shadow</span><span id="shadowNote" class="muted"></span></div>
+  <div class="btns" id="shadowKindBtns"></div>
+  <div class="shRow" id="shadowColRow"><div class="popHead"><span>Colour</span></div><div class="sw" id="shadowSw"></div></div>
+  <div class="shRow" id="shadowDistRow"><div class="popHead"><span id="shadowDistHead">Distance</span></div><div class="btns" id="shadowDistBtns"></div></div>
+</div>
+
+<!-- Right-click menu on the canvas, and its submenu with the forms of a shape -->
+<div id="ctxPop" class="pop ctx"><div class="menu ctxMenu" id="ctxBtns"></div></div>
+<div id="ctxSub" class="pop ctx"><div class="menu ctxMenu" id="ctxSubBtns"></div></div>
 
 <!-- Dimension options: appear next to the dimension tool -->
 <div id="dimPop" class="pop side">
@@ -312,7 +333,7 @@
       <tr><td>R</td><td>Rectangle</td><td>Mouse wheel</td><td>Zoom</td></tr>
       <tr><td>C</td><td>Circle / ellipse</td><td>Middle mouse button</td><td>Move the view</td></tr>
       <tr><td>L</td><td>Line</td><td>F</td><td>Fit everything</td></tr>
-      <tr><td>B</td><td>Bent line (bow)</td><td></td><td></td></tr>
+      <tr><td>B</td><td>Bent line (bow)</td><td>K</td><td>Revision cloud</td></tr>
       <tr><td>A</td><td>Arrow</td><td>Shift while drawing</td><td>Square, circle, 15&deg; steps</td></tr>
       <tr><td>D</td><td>Dimension</td><td>P</td><td>Freehand line</td></tr>
       <tr><td>M</td><td>Measure a distance</td><td>Esc</td><td>Back to Select</td></tr>
@@ -331,6 +352,7 @@
       <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>
       <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
       <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>
+      <tr><td>Right-click</td><td>Menu: cut, copy, paste, shape &hellip;</td><td>Esc</td><td>Close the menu</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

@@ -22,7 +22,11 @@ Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greensho
 to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
 For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
 
-**State at the end of the last session (2026-11-02).** Round 17 (2026-11-02, agreed with him in
+**State at the end of the last session (2026-11-02).** Round 18 (same day, agreed with him in plain
+language by another session, built and tested in a side session; waiting for his feedback): a
+revision cloud (new box form, tool K, bump size panel), shadows (`Shadow` menu in the first row:
+soft, hard, glow, colour, distance) and a right-click menu (cut, copy, paste at the mouse, duplicate,
+delete, `Shape ▸`, copy style; the `Shape` group left the style bar). Round 17 (2026-11-02, agreed with him in
 plain language by another session, built and tested in a side session; waiting for his feedback):
 dimensions can be copied right after drawing them (the new dimension is now selected), `Straighten`
 (two points make a line exactly horizontal or vertical), a coordinate system like Inventor (red/green
@@ -55,7 +59,7 @@ were found and removed (see History). Round 16 (same day): plan lines default 0.
 
 **What to do first in a new session.**
 1. Read this file completely, then `README.md`.
-2. Ask how round 17 works for him (section 5, first item), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
+2. Ask how round 18 and round 17 work for him (section 5, first items), then rounds 13 to 16, whether the round 8 changes look right to him, and how the Windows setup went on his work PC
    (section 5, "Waiting for the user's feedback").
 3. Then agree with him how the template library should look (section 5, "Planned next") and build it.
 
@@ -111,7 +115,7 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Mirror (round 13) | Two buttons in Arrange and Shift+H / Shift+V (as in Figma; Shift was free, H and V alone are tools). Around the middle of the whole selection. AutoCAD's MIRRTEXT 0: text keeps reading direction; text blocks keep their alignment; a label in a box swaps left/right or top/bottom so it stays in the mirrored corner. Boxes and text get angle -a; triangles get `flipY` for top-bottom; pictures get `flip` (left-right in their own x; top-bottom = flip + 180°, as AutoCAD shows a mirrored block); dimensions change the sign of `offset`. Locked objects: a message, nothing changes. |
 | Colours (round 13, user: black and white essential) | Pictures and plans: Original, Grey (luminance 0.299/0.587/0.114), Black and white (hard threshold `bwLevel`, default 0.5, slider "less black / more black"), Invert (HSL lightness inverted: every channel + 255 - max - min, so hues stay; meant for AutoCAD screenshots with a black background, followed by White see-through). Never changes the stored image. A menu button in the Picture / plan group; slider live for pictures, for plans on release (a plan is drawn again; undoable since round 14, the older look is kept for a quick undo). Pieces cut out of a plan take its colour setting. Rejected: canvas `filter` at draw time (cost per frame on huge plans, and no exact threshold or hue-keeping invert). |
 | Own window (2026-11-01, step 1 of 2) | The helper starts Edge with `--app=<url>`: own window without tabs or address bar, own taskbar button with the favicon (`windows/drafting-tool.ico`). Setup adds "Drafting Tool" shortcuts (desktop, Start menu) to the helper without a file. Always Edge, not the default browser: Firefox has no File System Access API (Save would only download), and app windows need a Chromium browser. Step 2, only if the user wants it later: Electron (real file access, Ctrl+S into the double-clicked file, an installer; costs: build per change, 100-150 MB, Electron updates every ~8 weeks, update channel for a private repo). The user chose to try step 1 first. |
-| Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Shape to Text, then Copy style (round 17d, his reasoning: these are what gets copied); a forced break (`.brk`); row 2: Size (W, chain link, H), Position (X, Y, angle, Lock; a thin divider line before it), Arrange (thin lines between order, mirror, and group/align/combine; round 17d); another forced break; row 3: Resize, Straighten, Picture / plan (round 17c, the user's order: "position and then degrees and then I lock it", tools for plans and screenshots together at the bottom; costs one bar row on a wide screen). The proportion lock became a chain link so it is not mistaken for the Lock padlock. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further (row 1 needs about 1700 px; a 1536 px wide window, full HD at 125 %, puts `Text` on a line of its own, as before). |
+| Style bar layout (2026-11-01) | Buttons never change place with the selection (user's wish: his eyes should not have to search). Row 1: Line to Text, Shadow (round 18; the Shape group left the bar for the right-click menu), then Copy style (round 17d, his reasoning: these are what gets copied); a forced break (`.brk`); row 2: Size (W, chain link, H), Position (X, Y, angle, Lock; a thin divider line before it), Arrange (thin lines between order, mirror, and group/align/combine; round 17d); another forced break; row 3: Resize, Straighten, Picture / plan (round 17c, the user's order: "position and then degrees and then I lock it", tools for plans and screenshots together at the bottom; costs one bar row on a wide screen). The proportion lock became a chain link so it is not mistaken for the Lock padlock. Groups that do not apply are greyed out (`.off`), never hidden. Only a narrow window wraps further (row 1 needs about 1700 px; a 1536 px wide window, full HD at 125 %, puts `Text` on a line of its own, as before). |
 | Plan fade | The transparency slider of the Picture / plan group (10 to 100 %), saved per plan (`opacity`), used in PNG and PDF exports too (user's choice). Undoable since round 14. On screen the plan is drawn opaque and then covered with white at 1 − opacity (round 11): drawing each layer see-through let the soft whole-page picture show beside the sharp lines as a "shadow". |
 | Moving a large PDF (round 11, agreed 2026-11-01) | pdf.js pauses while the user moves or zooms and goes on after 250 ms of stillness; sharp pictures are kept within a memory budget (about 1 GB, less with little memory) instead of only 2; sharpness in fixed √2 steps like map zoom levels; still few large pictures, not tiles (a small part of a dense PDF costs almost as much as a large part). While moving, plans are drawn with cheap smoothing from halved copies (measured: 'high' smoothing of a 40 MP picture cost about 0.2 s per frame). Since round 14 per plan: pictures are kept per look (file + colours), so copies of a plan share them; with several plans in view the one filling most of the screen gets its sharp picture first, the others follow one by one. |
 | Plan lines (round 15, agreed 2026-11-01) | CAD PDFs often draw every line with width 0 ("hairline": one device pixel at any zoom), so a sharp picture drawn for a deep zoom had much thinner lines on paper than the whole-page picture; lines looked patchy (pixel-aligned crisp, others pale) and faded when such a picture was shown smaller. Every stroke of a PDF plan thinner than `lineW` (mm on the drawing's paper, default `DT.PLAN_LINE` 0.10 (0.13 at first; the user chose 0.10 after trying it), slider steps `DT.PLAN_LINES` 0.05-0.5) is drawn that wide: screen pictures of every sharpness, whole page, scissors, PNG and PDF export. Thicker lines unchanged; no floor of 1 pixel (the whole page at ~6 px/mm draws 0.13 mm as 0.8 px, the same darkness as the sharp pictures). In paper mm of the drawing (not of the PDF page), so a resized plan keeps its line thickness on paper and plans at different scales match. The slider is in the existing Colours menu of the Picture / plan group (user: no new controls on the bars), applies on release, undoable. Picture plans: no effect. |
@@ -143,6 +147,9 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 | Typed values (round 17, agreed) | `DT.parseEntry`: `30` = 30, `+30` = 30 more, `-30` = 30 less, `=-30` = exactly −30; in X, Y, W, H, L and the angle field (so a plain `-30` in the angle field now turns 30° back instead of setting −30°). Units and comma as before (`DT.parseLen`). |
 | Typing into size fields (round 17b, his report "this feature doesn't work") | Cause: the size fields are right-aligned, so a click put the cursor IN FRONT of the shown number: `+3` into "4" became `+34` (moved 34), and a click at the right end gave `4+3`, which was no number (nothing happened). The AI's first test had selected the text with Ctrl+A first. Now (AI's choice, as in PowerPoint and Fusion) a click into W, H, X, Y or the angle selects the whole value, so typing replaces it and the agreed rules apply. If the shown value is edited instead (a second click places the cursor), the whole text is worked out as a calculation (`4+3` = 7, `-26+30` = 4); an emptied field counts as replaced. `DT.calc` understands + − × / (`*`, `/`), brackets, comma or point and a unit per number (`2 m + 50 cm`); `DT.parseLen` and `DT.parseAngle` use it, so every length field (also the grid spacing) accepts calculations. |
 | Enter in dialogs (round 17, his report) | Enter in any input or select of a dialog clicks its `button.primary` (OK, Export), handled explicitly in ui.js. Before, Enter in the plan scale question pressed the first submit button, "Two points on the plan". In the drawing scale dialog Enter worked in the AI's test Edge, so his report could not be reproduced; the explicit handling makes it independent of the browser. After a dialog closes, the button that opened it loses the focus again. |
+| Revision cloud (round 18, agreed) | A box form `kind: 'cloud'` (like AutoCAD's REVCLOUD), so everything a rectangle does works (fill, line, dashes, label, W/H/X/Y/angle, turn, resize, snap, copy, mirror, PNG, PDF). Geometry `DT.cloudArcs` (core.js): a rectangle `d` = min(0.35 × bump, shorter side / 4) inside the frame, each side split into round(length / bump) equal pieces starting at the corners, each piece an arc bulging outwards whose top touches the frame (sagitta `d`, at most half the chord, about 140°); drawn with round line joins (the arcs meet in sharp points, mitres would spike). `bump` in mm on paper (`DT.BUMPS` 3 / 6 / 10 = Small / Medium / Large, default 6, missing = 6); fixed on paper like a line width, never scaled with the cloud, Resize or pasting at another scale. At most about 2000 arcs (bigger bumps beyond that). Own tool button after the diamond, key K (free; AI's choice), drawn like a rectangle. Bump panel on hover over the tool button like the dimension decimals panel: changes selected clouds, else the next ones (`DT.style.bump`). Copy style carries `bump`. Combine uses the bumpy outline (`outlineRings`, arcs as fine as ellipses); area exact (inner polygon + circle segments); snap corners = the four inner corners where arcs meet. A box turned into a cloud through `Shape ▸` gets the bump size of the style. |
+| Shadow (round 18, agreed) | Per shape `shadow` ('' / 'soft' / 'hard' / 'glow'), `shadowColor` (#rrggbb, default '#111827'), `shadowDist` (mm on paper: `DT.SHADOW_DISTS` 0.5 / 1 / 2, default 1). Every type except plans (ACCEPTS). Geometry `DT.shadowGeom`: soft = offset (d, d) to the bottom right, blur σ 0.6 d; hard = offset (d, d), no blur; glow = no offset, grown by d / 2 and blurred σ d / 2. Fixed opacity per kind (render.js `SHADOW_ALPHA`: soft 0.4, hard 0.35, glow 0.65; AI's choice, colour rows have no transparency). A shadow is drawn just before its shape as a picture: the shape drawn normally, turned into one colour with `source-in` (so a fill and its outline do not darken each other), grown (16 copies on up to 6 rings), blurred (`ctx.filter`), faded. Screen: kept per shape id in a cache (`sigOf` fingerprint; a shape that only moved keeps its picture, `normOf`), in √2 zoom steps like the plans, the old step reused while moving, at most ~12 ms per frame of remaking after a zoom, pictures over 4 MP made only for the view (+25 % around), 64 MP budget, `ImageBitmap`s. Drawing order (measured): pictures and lines taking turns cost the GPU a lot (600 shadowed shapes: 41 ms per frame one by one, 24 ms batched, 21 ms without shadows), so shapes are drawn in runs: the shadows of a run first, then its shapes; a shape whose shadow would fall on a shape of the run starts a new run, so stacking stays exact. PNG: the same pictures at export resolution, cut to the area (24 MP each at most). PDF: hard shadows as vectors (a filled closed shape or text block as ONE area, its outline grown by half the line width with Clipper, `DT.silhouetteRings`, so no darker band where fill and outline overlap; lines and outlines as strokes; pictures as their rectangle), soft and glow as a picture (at most ~300 DPI, 8 MP) underneath the vector lines. Like the other style buttons: selection, or the next shapes (`DT.style.shadow` …); the colour and distance rows are greyed out while None. Copy style carries it, also "no shadow" (from a source that can have one). Combine results take the shadow of the back shape. `contentBounds` (Fit, export area) includes the shadow. |
+| Right-click menu (round 18, agreed) | `contextmenu` on the canvas (tools.js decides, ui.js `contextMenu` builds `#ctxPop`): on an object Cut, Copy, Paste, Duplicate, Delete, `Shape ▸` (submenu `#ctxSub` with the six forms, current one marked; only when boxes are selected; opens to the left when there is no room), Copy style; on empty canvas Paste, Select all. An object not yet selected becomes the selection first (`DT.groupOf`, as a left click; locked ones too); the selection stays on an empty-canvas right-click. Keys shown on the right; entries that do not apply are disabled. Closes on Esc (only the menu), a click outside, the wheel, window blur or resize. Only in Select and the plain drawing tools without a job in progress (it then switches to Select); never while a text is edited (a right mouse-down on the canvas is prevented then, so the editor keeps the focus and its spelling menu), during a drag or pan, with Space held, halfway through a dimension, bent line, measurement, Resize, Straighten, calibration, zero point, Copy style or in crop mode. Cut / Copy run `document.execCommand('cut' / 'copy')`, which fires the same events as Ctrl+X / Ctrl+C (tested: the event gets clipboard data); fallback the tool's own copy. Paste (`DT.menuPaste`) puts the middle of the copies at the right-clicked point (`DT.paste(clip, at)`); it tries `navigator.clipboard.read()` for a screenshot: on `file://` in Edge the permission is "prompt", the first use shows Edge's question (seen: "Diese Datei möchte Text und Bilder in der Zwischenablage anzeigen", Blockieren / Zulassen); a screenshot on the clipboard becomes a picture centred at the point; the marker text "… from the Drafting Tool" means shapes of the tool (the own format cannot be read this way) → the tool's own copy; refused or blocked → the tool's own copy or a hint to use Ctrl+V. Paste is greyed out when the tool holds nothing and reading is blocked. Ctrl+V unchanged. |
 | Clipboard | Ctrl+C/X/V use the browser's copy/cut/paste events, not the keydown: only then can Ctrl+V read a screenshot, and Ctrl+C replaces an old screenshot on the system clipboard (otherwise the next Ctrl+V would paste that instead of the copied shapes). Shapes go on the clipboard in an own format `application/x-drafting-tool` (JSON with shapes, images, scale), plus a short text for other programs. |
 
 ---
@@ -151,7 +158,8 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 
 **Tools** (left toolbar, keyboard key in brackets)
 - Select (V), Move view (H or hold Space, or middle mouse button)
-- Rectangle (R), rounded rectangle, circle/ellipse (C or O), triangle, diamond
+- Rectangle (R), rounded rectangle, circle/ellipse (C or O), triangle, diamond, revision cloud (K, round 18;
+  bump size panel on hover: small / medium / large)
 - Line (L), arrow (A), bent line / bow (B), freehand line (P)
 - Text (T)
 - Dimension (D), measure (M)
@@ -161,12 +169,12 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
   `straighten` (Straighten button), `origin` (Set zero point); `setTool` keeps the selection for
   `realsize`, `straighten`, `crop` and `origin`
 
-After drawing a rectangle, ellipse, triangle, diamond, line, arrow or text, the tool switches back to
+After drawing a rectangle, ellipse, triangle, diamond, cloud, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension and measure stay active for the next one.
 A single click with a shape tool places a shape of a default size. Shift: square/circle, 15° steps.
 
 **Style bar** (always visible; applies to the selection and becomes the style for the next shape)
-- Shape form switch (rectangle, rounded, circle, triangle, diamond) for selected boxes
+- `Shadow` menu (round 18): none, soft, hard, glow; colour; distance small / medium / large
 - Line colour, fill colour (each row: none, 11 fixed colours, one own colour + picker), fill transparency
 - Line width (5 presets + typed value in mm), line style (solid, dashed, dotted)
 - Arrowheads for lines (none, end, both)
@@ -268,6 +276,9 @@ bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 - Pictures dropped on the tool become picture objects at the drop point
 - Lock: locked objects keep their place (see Decisions)
 
+**Right-click menu** (round 18): Cut, Copy, Paste (at the mouse), Duplicate, Delete, `Shape ▸` (the six box
+forms; replaced the Shape group of the style bar), Copy style; on empty canvas Paste, Select all
+
 **Editing and view**
 - Multi-select (Shift+click, marquee; both take whole groups), copy/cut/paste (pasted groups get
   a new group id), duplicate, delete, nudge with arrow keys (Shift = 10 px), bring to front/back,
@@ -286,18 +297,28 @@ bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
   filling most of the view) or selection.
   PDF: shapes and text as vectors, plan as a picture underneath
 
-**Keyboard** (also in the `?` dialog): V, H, R, C/O, L, A, B, P, T, D, M tools; F fit; Esc back to Select;
+**Keyboard** (also in the `?` dialog): V, H, R, C/O, K, L, A, B, P, T, D, M tools; F fit; Esc back to Select;
 Delete/Backspace; arrows nudge; PageUp/PageDown one step forward/back, Home/End to the very front/back; Ctrl+Z / Ctrl+Y or Ctrl+Shift+Z;
 Ctrl+C/V/X/D/A; Ctrl+S, Ctrl+Shift+S, Ctrl+O, Ctrl+E; Ctrl+G group, Ctrl+Shift+G ungroup;
 Ctrl+click one shape in a group; Shift+H / Shift+V mirror; Alt while drawing/dragging = no snapping; Enter finishes text,
 Shift+Enter new line; Ctrl+V with a screenshot pastes a picture; double-click a picture = crop;
-Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter in a dialog = OK.
+Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter in a dialog = OK;
+right-click = menu, Esc closes it.
 
 ---
 
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 18 (revision cloud, shadows, right-click menu): built as agreed. Ask: do the cloud bumps look
+  right (arcs touching the frame, about 140°; sizes 3 / 6 / 10 mm on paper), is K a good key? Do the
+  shadow strengths fit (fixed see-through: soft 40 %, hard 35 %, glow 65 %; distances 0.5 / 1 / 2 mm)?
+  Should picking a colour or distance also switch a shadow on (now they are greyed out while None)? Is
+  the `Shape ▸` submenu in the right-click menu enough, now that the Shape group is gone from the bar?
+  Did Edge's clipboard question appear on the first menu Paste, and is it remembered on his PC?
+  AI's choices not asked: Copy style also copies "no shadow"; an unfilled shape casts only the shadow of
+  its outline; a right-click on empty canvas keeps the selection; a right-click in a drawing tool
+  switches to Select.
 - Round 17f: letters and values aligned, own text height list: right now?
 - Round 17e (Figma-like fields, dividers between all groups, corner radius field): do the fields and
   spacing look balanced to him now? Is the unit inside each field right (Figma shows none)? Should the
@@ -357,6 +378,10 @@ Enter/Esc end cropping; Esc cancels Resize, Straighten and Set zero point; Enter
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 18: his own Edge profile; whether Edge remembers "Allow" for the clipboard on `file://` (only the
+question itself was seen; reading a screenshot through the menu was tested with a simulated clipboard,
+because writing the real one would have overwritten his clipboard); a PDF with shadows in Acrobat
+(rendered back with pdf.js only); shadows on his real A0 plans (tested with a generated 40,000-line A0).
 Round 17: his own Edge and the Edge app window on `file://` (tested in a separate Edge app window on
 the test server; nothing new loads files), a real hardware Ctrl+C in his window (the test sent key
 presses with Chrome's copy/paste editing commands through the DevTools protocol, which fire the real
@@ -421,6 +446,13 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - pdf.js in a real background worker (only if redrawing is still too slow).
 
 ### Known limitations
+- Shadows on screen are cached pictures in √2 zoom steps; right after a zoom a soft shadow can look
+  slightly soft until it is remade (a few frames). A huge shadowed object zoomed in far gets a
+  lower-resolution shadow picture (at most 8 MP for the visible part).
+- PDF hard shadows: a label's shadow over the fill's shadow is darker where they overlap (mostly under
+  the shape); arrowheads slightly overlap their line; pictures cast their whole rectangle.
+- Many shadowed shapes that overlap each other split the drawing into many runs, which costs speed
+  again (600 densely packed shadowed shapes: 34 ms per frame instead of 27 ms).
 - Drawings saved since round 13 (`textH`) show their text at the default size in older copies of the
   tool (they only know `fontSize`). Not written for backwards compatibility on purpose.
 - Black and white is a hard threshold: anti-aliased lines whose grey is near the level can look
@@ -760,13 +792,35 @@ the field. Tested in the Edge test window: a close-up screenshot at 3× of the s
 fields, the list (opens lined up with the field, 3.5 marked), choosing 7 mm (text height 7, list
 closes, undo step), typing 4,2 (no preset marked).
 
+**Round 18, same day: revision cloud, shadows, right-click menu.** Agreed with him in plain language by
+another session, built in a side session (Decisions). Tested in the browser pane (real right-clicks,
+clicks and hovers through the pane's mouse tool, synthetic pointer events for drawing): drawing a cloud,
+area against the outline polygon (0.007 % apart), bump panel Small / Medium / Large on a selected cloud
+with undo/redo, the cloud at 8× zoom, rect → cloud through `Shape ▸` (turned, label and shadow kept),
+mirror, combine (bumpy outline), snap corners; all four shadow kinds on boxes, clouds, lines with
+arrows, text blocks, dimensions, freehand lines, combined shapes and pictures; next shapes from the
+style; Copy style (shadow, bump, also "no shadow"); one undo step per change; plans greyed out; save and
+reopen, reload, an old drawing without shadows; PNG against the PDF rendered back with pdf.js (0.6 % of
+pixels differ by more than 24 levels: anti-aliasing and Helvetica; hard shadows are vectors, soft ones
+pictures); speed (pane in front, frames of about 21-26 ms are the floor there): 600 shadowed shapes
+panning 25 ms vs 21 ms without (spaced) and 34 vs 27 ms (densely packed); an A0 PDF with 40,000 lines
+plus 300 shadowed shapes 22-24 ms vs 21 ms, zoomed in alike; the right-click menu on objects and on empty
+canvas, Esc, Cut and Copy firing the real clipboard events, Paste at the right-clicked point (own shapes,
+a simulated screenshot, refused reading), Duplicate, Delete, Copy style, Select all, no menu in crop
+mode, while panning with the middle button, with Space, halfway through a dimension; a right-click on
+the canvas while a text is edited keeps the editor open and focused (first version closed it; fixed); a
+right-click inside the editor leaves the browser's own menu. In a separate Edge app window on `file://`
+(own test profile, DevTools protocol): cloud, shadows, PDF and PNG export without errors; clipboard
+permission "prompt" and Edge's question on the first menu Paste (screenshot). Not tested: see "Never
+tested by the AI".
+
 ---
 
 ## 7. Files
 
 | File | Content |
 |---|---|
-| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing). Loads all scripts in order. |
+| `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, shadow, right-click menu and its Shape submenu). Loads all scripts in order. |
 | `css/style.css` | All styling. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
@@ -832,8 +886,9 @@ offset (`DT.view.ox`, `DT.view.oy`).
 `group: "g<id>"`; shapes with the same value form a group (one level, no nesting).
 
 ```
-box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
+box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond"|"cloud",
         radius,          // optional (round 17e), kind "round": corner radius in world units (DT.cornerR)
+        bump,            // optional (round 18), kind "cloud": bump size in mm on paper (missing = DT.BUMP 6)
         x, y,            // centre
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
@@ -843,6 +898,8 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"diamond",
         flipY,           // optional, triangle only: true = mirrored top-bottom (points down)
         lockAspect }     // optional, true keeps w:h fixed
                          // every shape may have locked: true (Lock); copies drop it
+                         // every shape except plans may have (round 18) shadow: ''|'soft'|'hard'|'glow',
+                         // shadowColor: '#rrggbb', shadowDist: mm on paper (missing = no shadow)
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd,
         bend }           // optional (round 16): circular arc; distance of its middle from the middle of
                          // p1-p2 along the left normal (as dim offset); missing/0 = straight (DT.arcOf)
@@ -941,7 +998,8 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
   `resmooth`, `fmt` (world length to text), `parseLen`
   (typed text to world length, accepts `12,5` and units), `boundsOf`, `contentBounds`, `migrate`,
-  `migrateShape`; round 17e: `cornerR(s)`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
+  `migrateShape`; round 18: `BUMPS`, `BUMP`, `cloudArcs(s)` (arcs in the shape's coordinates, `.corners`),
+  `cloudPoly`, `SHADOW_DISTS`, `shadowOf`, `shadowGeom`, `shadowPad`; round 17e: `cornerR(s)`; round 17b: `calc(text, unitK)` (typed calculations), `parseAngle`; round 17:
   `parseEntry(text, now, parse)` (`+`/`-`/`=` typing), `originOf`,
   `coordOf(p)` (world point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X/Y show),
   `firstOrigin(s)`; round 16: `fmt(len, withUnit, decimals)`, `fmtArea`, bent lines `arcOf` (centre,
@@ -949,22 +1007,25 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   3° steps, used by aabb, hit, snap, lock mark), `lineLen`, `lineMid`, `bendTo(s, p)`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking),
   `multiHandles` (around several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`,
-  `moving`, `lastMove`, `STILL_MS`, `axesOn`, `setAxes(on)` (round 17).
+  `moving`, `lastMove`, `STILL_MS`, `axesOn`, `setAxes(on)` (round 17), `drawShadow(c, s, minW, ppu, clip)`
+  (exports; round 18), `shadowCacheInfo()` (tests). Private (round 18): `shadowPicture`, `vectorShadow`,
+  `screenShadow`, `sigOf`, `normOf`, `trimShadows`; `render()` draws the shapes in runs (shadows first).
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead`, `drawDim`, `drawFree`,
   `drawPath`, `boxHandles`, `drawSelection`, `drawGrid` (through the zero point), `drawAxes`, `drawSnap`, `drawOverlay`, `drawPlan`,
   `drawBgPic`, `level`, `moved`.
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`,
   `snapMove`.
 - **arrange.js:** `groupOf`, `expandGroups`, `units`, `alignUnits`, `groupSel`, `ungroupSel`, `align`,
-  `distribute`, `mirror(horiz)` (private `mirrorShape`), `outlineRings`, `combine`.
+  `distribute`, `mirror(horiz)` (private `mirrorShape`), `outlineRings`, `combine`, `silhouetteRings` (round 18).
 - **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush`, `startRealSize`, `startStraighten`,
   `startOrigin` (round 17), `copy`
   (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
-  (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`.
+  (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`; round 18: `accepts(s, key)`,
+  `canPaste()`, `paste(clip, at)`; the canvas `contextmenu` handler (`MENU_TOOLS`).
   Private: `makeShape`, `makeDim`, `makeFree`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is
   off or Alt is held), `SNAP_TOOLS`, `finishReal`, `levelTurn`, `finishStraight`, `insideFull`, `addCopies` (paste: adds missing
   images, rescales by the clip's `mmPerUnit`, moves into view).
-- **picture.js:** `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
+- **picture.js:** round 18: `menuCopy(cut)`, `menuPaste(sp)`, `clipReadable()`; `addImage`, `usedImages`, `docForSave`, `clearImageCache`, `imageSource` (what to
   draw, null while loading), `imagesReady` (promise, used before export), `addPicture`,
   `addPictureFile(file, sp)` (promise; screen size, centred on sp or the view), `fullFrame`,
   `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`, `bwLevelOf`, `recolorCanvas(c, colors,
@@ -984,7 +1045,8 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   `docs()`, `render()` (called by `DT.ui.refresh`), `join()` (new window takes over an open one),
   `active()`, `anyDirty()`. `DT.busy` counts running file dialogs and saves (io.js `busy()` wrapper).
   core.js: `DT.getHistory`, `setHistory`, `newHistory` (each tab has its own undo history object).
-- **ui.js:** `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
+- **ui.js:** `DT.ui.contextMenu(clientX, clientY, sp, onObject)` (round 18; private `ctxItem`, `shapeSub`,
+  `closeCtx`, `refreshShadow`, `refreshCloudPop`, `cloudIcon`), `DT.ui.refresh` (also places the freehand panel via `refreshFreePop`), `DT.ui.openDialog`, `DT.ui.scaleDialog`, `DT.ui.askCalibration`, `DT.ui.askRealSize`, `DT.toast`.
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the
   backup), `importFile(file, asPlan, sp)` (resolves with the new picture if one was added),
   `importPlan()` (file dialog), `planScale(s)` (Resize > Plan scale), `exportDialog`, `ready` (promise: a file handed over from Windows is
@@ -1070,7 +1132,8 @@ Esc cancels. An empty text block is deleted. Works for boxes (label), text block
 
 ### Recipes
 - **New box form:** add it to `DT.KINDS` and `DT.localPoly` (core.js), `boxPath` (render.js),
-  `ICON` and `TOOLS` (ui.js).
+  `ICON` and `TOOLS` (ui.js), the `Shape ▸` list in `shapeSub` (ui.js), `outlineRings` and `shapeArea`
+  (arrange.js) if it is not a polygon.
 - **New shape type** (pictures, round 6, are an example of one that behaves like a box)**:** `DT.aabb`, `DT.hit`, `DT.size`, `DT.moveFrom`, `DT.scaleShape`,
   `DT.rotateShape` (core.js); `DT.drawShape`, `DT.handles`, `drawSelection` (render.js);
   `DT.snapGeom` (snap.js); `DT.isClosed` and `DT.outlineRings` if it can be combined (arrange.js);
@@ -1336,6 +1399,13 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   `--app=file:///.../index.html` (plus `?inbox=t1` for the second window, with `inbox/t1.js` written
   by hand), read `http://127.0.0.1:9333/json/list` for the windows and use `Runtime.evaluate` on
   each; `Browser.close` at the end. The user's own Edge and windows are not touched.
+- Round 18: when the browser pane is hidden, `requestAnimationFrame` stops and frame timings are
+  meaningless (a script awaiting it hangs). Bring it to the front (`show_pane` "preview") first.
+  The pane denies `clipboard-read` (state "denied"); Edge on `file://` reports "prompt". To test the
+  menu Paste without touching the real clipboard, replace `navigator.clipboard.read` with a function
+  returning fake items `{ types, getType }`. The menu is built after a promise: wait ~50 ms after a
+  synthetic `contextmenu` before reading `#ctxBtns`. Measure GPU-side cost by frame times, not by the
+  time spent in `render()` (5 ms of JavaScript became 50 ms frames when pictures and lines took turns).
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).

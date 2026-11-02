@@ -11,6 +11,11 @@
     return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
   };
 
+  // a revision cloud drawn by the same code as the shape (DT.cloudArcs), w x h around the middle of the icon
+  function cloudIcon(w, h, bump) {
+    const A = DT.cloudArcs({ w: w, h: h, bump: bump }), at = function (a, t) { return (10 + a.cx + a.r * Math.cos(t)).toFixed(2) + ' ' + (10 + a.cy + a.r * Math.sin(t)).toFixed(2); };
+    return '<path d="M' + at(A[0], A[0].a0) + A.map(function (a) { return 'A' + a.r.toFixed(2) + ' ' + a.r.toFixed(2) + ' 0 0 1 ' + at(a, a.a1); }).join('') + 'z"/>';
+  }
   const ICON = {
     select: '<path d="M5 3l10 7-4.5 1 2.5 5-2 1-2.5-5L5 15z"/>',
     pan: '<path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
@@ -19,6 +24,8 @@
     ellipse: '<circle cx="10" cy="10" r="7"/>',
     triangle: '<path d="M10 3l7 13H3z"/>',
     diamond: '<path d="M10 2l7 8-7 8-7-8z"/>',
+    cloud: cloudIcon(16, 13, 5.6),
+    shadow: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
     line: '<path d="M3 17L17 3"/>',
     arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
     arc: '<path d="M3 16C3 8 8 4 17 4"/>',
@@ -72,7 +79,7 @@
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
-    ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], null,
+    ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'], null,
@@ -94,7 +101,8 @@
     straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
-    bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.'
+    bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
+    cloud: 'Drag to draw a revision cloud. Hold Shift for a square. A single click places a default size. Bump size: rest the mouse on the cloud button.'
   };
   const PALETTE = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e'];
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
@@ -142,7 +150,6 @@
     parent.appendChild(b);
     return b;
   }
-  for (const k of DT.KINDS) addBtn($('kindBtns'), svg(ICON[k], 16), 'Change the selected shape to this form', k, function () { apply({ kind: k }); });
   WIDTHS.forEach(function (w, i) {
     addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 1.6, 2.6, 4, 6][i] + '" stroke-linecap="butt" d="M2 10h16"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w }); });
   });
@@ -371,6 +378,135 @@
     $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
       DT.fmt(dims.length ? DT.dimGeom(dims[0]).len : 12345.678 / DT.doc.mmPerUnit, true, auto ? null : v);
   }
+  // ---------- revision cloud: size of the bumps, in a panel next to the cloud tool (round 18) ----------
+  // Like the dimension panel: shows while the mouse rests on the tool button or the panel; with clouds
+  // selected it changes them, otherwise it sets the next clouds. Size in mm on paper, like line widths.
+  const cloudPop = $('cloudPop'), cloudBtn = document.querySelector('#toolbar [data-tool=cloud]');
+  let cloudHover = false, cloudHoverTimer = 0;
+  function cloudHoverOn() { clearTimeout(cloudHoverTimer); cloudHover = true; refreshCloudPop(); }
+  function cloudHoverOff() { cloudHoverTimer = setTimeout(function () { cloudHover = false; refreshCloudPop(); }, 350); }
+  for (const el of [cloudBtn, cloudPop]) { el.addEventListener('mouseenter', cloudHoverOn); el.addEventListener('mouseleave', cloudHoverOff); }
+  [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
+    const b = DT.BUMPS[i];
+    addBtn($('bumpBtns'), svg(cloudIcon(17, 12, [2.6, 4, 6.5][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { apply({ bump: b }); });
+  });
+  function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
+  function refreshCloudPop() {
+    cloudPop.classList.toggle('open', cloudHover);
+    if (!cloudHover) return;
+    const r = cloudBtn.getBoundingClientRect();
+    cloudPop.style.left = r.right + 10 + 'px';
+    cloudPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - cloudPop.offsetHeight - 4)) + 'px';
+    const cl = cloudsOf(DT.selected());
+    mark($('bumpBtns'), cl.length ? cl[0].bump || DT.BUMP : DT.style.bump);
+    $('bumpNote').textContent = cl.length ? 'Changes the selected cloud' + (cl.length > 1 ? 's' : '') : 'For the next clouds';
+  }
+
+  // ---------- shadow: a menu in the first row of the style bar (round 18) ----------
+  // None, soft, hard, glow; its colour (one own colour, like the other colour rows) and its distance (glow:
+  // size) in mm on paper. Changes the selection, or the next shapes when nothing is selected. Not for plans.
+  const SHADOWS = [['', 'None', 'No shadow'], ['soft', 'Soft', 'A soft shadow to the bottom right'],
+    ['hard', 'Hard', 'A sharp copy of the outline to the bottom right'], ['glow', 'Glow', 'A soft glow all around']];
+  const SHADOW_ICON = {
+    '': '<rect x="4" y="4" width="12" height="12" rx="1"/>',
+    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".5" stroke="none" filter="url(#shSoft)"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
+    hard: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".4" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
+    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="4.5" y="4.5" width="11" height="11" rx="1" fill="#fff"/>'
+  };
+  $('btnShadow').innerHTML = svg(ICON.shadow, 16) + 'Shadow';
+  SHADOWS.forEach(function (k) {
+    addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', k[2], k[0], function () { apply({ shadow: k[0] }); });
+  });
+  buildSwatches($('shadowSw'), 'shadowColor', false);
+  ['Small', 'Medium', 'Large'].forEach(function (t, i) {
+    addBtn($('shadowDistBtns'), t, t + ' (' + DT.SHADOW_DISTS[i] + ' mm on paper)', DT.SHADOW_DISTS[i], function () { apply({ shadowDist: DT.SHADOW_DISTS[i] }); });
+  });
+  popup($('btnShadow'), $('shadowPop'));
+  function refreshShadow(sel) {
+    const own = sel.filter(function (x) { return DT.accepts(x, 'shadow'); }), s = own[0];
+    const kind = s ? s.shadow || '' : DT.style.shadow, col = s ? s.shadowColor || DT.style.shadowColor : DT.style.shadowColor;
+    const dist = s ? s.shadowDist || DT.style.shadowDist : DT.style.shadowDist;
+    $('btnShadow').disabled = sel.length > 0 && !own.length; // only plans selected
+    if ($('btnShadow').disabled) $('shadowPop').classList.remove('open');
+    $('btnShadow').classList.toggle('active', !!kind);
+    mark($('shadowKindBtns'), kind);
+    mark($('shadowSw'), String(col).toLowerCase());
+    mark($('shadowDistBtns'), dist);
+    $('shadowColRow').classList.toggle('off', !kind);
+    $('shadowDistRow').classList.toggle('off', !kind);
+    $('shadowDistHead').textContent = kind === 'glow' ? 'Size of the glow' : 'Distance';
+    $('shadowNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : 'For the next shapes';
+  }
+
+  // ---------- right-click menu (round 18) ----------
+  // On objects: Cut, Copy, Paste, Duplicate, Delete, Shape (other form), Copy style; on empty canvas: Paste,
+  // Select all. Each entry shows its key; entries that do not apply are greyed out. Esc or a click
+  // outside closes it. tools.js decides when it may open and selects the object under the mouse first.
+  const ctxPop = $('ctxPop'), ctxSub = $('ctxSub');
+  function closeCtx() { ctxPop.classList.remove('open'); ctxSub.classList.remove('open'); }
+  function ctxItem(box, html, key, enabled, run, sub) {
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="ck">' + html + '</span><span class="kb">' + key + '</span>';
+    b.disabled = !enabled;
+    if (sub) b.classList.add('hasSub');
+    b.onmouseenter = function () { if (sub) sub(b); else if (!ctxSub.contains(box)) ctxSub.classList.remove('open'); }; // an entry of the main menu closes the submenu
+    b.onclick = function () {
+      if (sub) return sub(b);
+      closeCtx();
+      run();
+    };
+    box.appendChild(b);
+    return b;
+  }
+  function placePop(pop, x, y, alt) { // inside the window; alt: x where it goes if there is no room on the right
+    pop.classList.add('open');
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(4, x + w > window.innerWidth - 4 ? (alt != null ? alt - w : window.innerWidth - 4 - w) : x) + 'px';
+    pop.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px';
+  }
+  function shapeSub(btn) { // the forms of the selected boxes
+    const box = $('ctxSubBtns'), boxes = DT.selected().filter(function (x) { return x.type === 'box'; });
+    box.innerHTML = '';
+    [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / ellipse'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['cloud', 'Revision cloud']].forEach(function (k) {
+      const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
+        for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.style.bump;
+        apply({ kind: k[0] });
+      });
+      b.classList.toggle('active', boxes.length > 0 && boxes.every(function (x) { return x.kind === k[0]; }));
+    });
+    const r = btn.getBoundingClientRect();
+    placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
+  }
+  function contextMenu(cx, cy, sp, onObject) {
+    closePops();
+    closeCtx();
+    const box = $('ctxBtns'), sel = DT.selected(), any = sel.length > 0;
+    DT.clipReadable().then(function (readable) {
+      const pasteOk = DT.canPaste() || readable;
+      box.innerHTML = '';
+      if (onObject) {
+        ctxItem(box, 'Cut', 'Ctrl+X', any, function () { DT.menuCopy(true); });
+        ctxItem(box, 'Copy', 'Ctrl+C', any, function () { DT.menuCopy(false); });
+        ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
+        ctxItem(box, 'Duplicate', 'Ctrl+D', any, function () { DT.duplicate(); });
+        ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
+        box.appendChild(document.createElement('hr'));
+        if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
+        ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
+      } else {
+        ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
+        ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
+      }
+      placePop(ctxPop, cx + 2, cy + 2);
+    });
+  }
+  document.addEventListener('mousedown', function (e) {
+    if (!ctxPop.contains(e.target) && !ctxSub.contains(e.target)) closeCtx();
+  }, true);
+  window.addEventListener('blur', closeCtx);
+  window.addEventListener('resize', closeCtx);
+  DT.canvas.addEventListener('wheel', closeCtx, { passive: true });
+
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
   $('btnTextH').innerHTML = svg('<path d="M5.5 8l4.5 4.5L14.5 8"/>', 14);
   for (const f of TEXT_HEIGHTS) {
@@ -684,13 +820,12 @@
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
 
-    const hasBox = sel.some(function (x) { return x.type === 'box'; });
     const line = sel.find(function (x) { return x.type === 'line'; });
-    $('gKind').classList.toggle('off', !hasBox);
-    mark($('kindBtns'), s && s.type === 'box' ? s.kind : '');
     $('gEnds').classList.toggle('off', !line);
     refreshFreePop();
     refreshDimPop();
+    refreshCloudPop();
+    refreshShadow(sel);
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
@@ -828,7 +963,7 @@
   new ResizeObserver(markRowStarts).observe($('stylebar'));
   markRowStarts();
 
-  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog };
+  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
@@ -837,9 +972,13 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim' };
+  const TOOL_KEYS = { v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
+    if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
+      closeCtx();
+      if (e.key === 'Escape') { e.preventDefault(); return; }
+    }
     const t = e.target, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey;
     if (t.tagName === 'TEXTAREA') return;
     if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type === 'text')) {

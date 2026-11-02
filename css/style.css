@@ -107,7 +107,7 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 #freePop { width: 174px; }
 #dimPop .btns button { min-width: 0; padding: 2px 7px; font-size: 12px; }
 .popExample { margin-top: 6px; font-size: 12px; color: #4b5563; }
-#freePop::before, #dimPop::before { /* little arrow pointing at the tool button */
+#freePop::before, #dimPop::before, #cloudPop::before { /* little arrow pointing at the tool button */
   content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
   background: #fff; border-left: 1px solid #d1d5db; border-bottom: 1px solid #d1d5db; transform: rotate(45deg);
 }
@@ -115,6 +115,27 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 #smoothPreview { display: block; width: 150px; height: 44px; background: #f9fafb; border-radius: 4px; }
 #smoothIn { width: 150px; margin: 6px 0 0; }
 .popScale { display: flex; justify-content: space-between; font-size: 10px; color: #9ca3af; width: 150px; }
+
+/* revision cloud: bump size next to the cloud tool (round 18) */
+#bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
+/* shadow menu (round 18) */
+#shadowPop { width: 336px; }
+#shadowPop .popHead .muted { font-size: 11px; }
+#shadowKindBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+#shadowKindBtns button { flex-direction: column; height: auto; padding: 5px 2px 3px; font-size: 11px; gap: 2px; }
+.shRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e5e7eb; }
+.shRow.off { opacity: .4; pointer-events: none; }
+#shadowPop .sw { width: auto; flex-wrap: wrap; }
+#shadowDistBtns button { flex: 1; font-size: 12px; }
+/* right-click menu (round 18) */
+.pop.ctx { padding: 4px; z-index: 30; }
+.ctxMenu { width: auto; min-width: 196px; }
+.ctxMenu button { height: 28px; padding: 0 10px; border-radius: 4px; justify-content: space-between; gap: 24px; }
+.ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
+.ctxMenu button .kb { color: #9ca3af; font-size: 12px; }
+.ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: #eff6ff; }
+.ctxMenu button.active { background: #dbeafe; }
+.ctxMenu hr { border: 0; border-top: 1px solid #e5e7eb; margin: 3px 4px; }
 
 /* ---------- main area ---------- */
 #main { flex: 1; display: flex; min-height: 0; }
