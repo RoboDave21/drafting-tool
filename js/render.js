@@ -632,12 +632,9 @@
       c.beginPath(); c.moveTo(seg[0].x, seg[0].y); c.lineTo(seg[1].x, seg[1].y); c.stroke();
       c.setLineDash([]);
       c.beginPath(); c.arc(a.x, a.y, on ? 3.5 : 2.5, 0, Math.PI * 2); c.fill();
-      const p = DT.toScreen(DT.xlineB(x)); // the second point: a small ring
-      c.fillStyle = '#fff'; c.lineWidth = 1.2;
-      c.beginPath(); c.arc(p.x, p.y, 2.8, 0, Math.PI * 2); c.fill(); c.stroke();
-      if (on) { // selected: both points are handles (drag one, the line turns around the other)
-        c.strokeStyle = '#2563eb'; c.lineWidth = 1;
-        for (const q of [a, p]) { c.beginPath(); c.arc(q.x, q.y, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+      if (on) { // selected: two round turning handles, one on each side of the point (round 19d)
+        c.fillStyle = '#fff'; c.strokeStyle = '#2563eb'; c.lineWidth = 1.5;
+        for (const h of DT.xlineHandles(x)) { const q = DT.toScreen(h); c.beginPath(); c.arc(q.x, q.y, 5, 0, Math.PI * 2); c.fill(); c.stroke(); }
       }
     }
   }

@@ -247,13 +247,16 @@
   function xlineHandle(sp) {
     const x = !DT.sel.size && DT.xsel && DT.xlineById(DT.xsel);
     if (!x) return null;
-    const a = DT.toScreen(x), b = DT.toScreen(DT.xlineB(x));
-    return Math.hypot(a.x - sp.x, a.y - sp.y) <= 8 ? { x: x, which: 'a' } : Math.hypot(b.x - sp.x, b.y - sp.y) <= 8 ? { x: x, which: 'b' } : null;
+    const a = DT.toScreen(x);
+    if (Math.hypot(a.x - sp.x, a.y - sp.y) <= 8) return { x: x, which: 'point' };
+    const h = DT.xlineHandles(x).find(function (h) { const q = DT.toScreen(h); return Math.hypot(q.x - sp.x, q.y - sp.y) <= 8; });
+    return h ? { x: x, which: 'turn', side: h.side } : null;
   }
   function downSelect(e, sp, wp) {
     const sel = DT.selected(), xh = xlineHandle(sp);
-    if (xh) { // turn the construction line around its other point (round 19b)
-      drag = { mode: 'xturn', x: xh.x, which: xh.which, pivot: xh.which === 'a' ? DT.xlineB(xh.x) : { x: xh.x.x, y: xh.x.y } };
+    if (xh) { // the selected construction line: its point moves it, a handle turns it around the point (round 19d)
+      drag = xh.which === 'point' ? { mode: 'xmove', x: xh.x, o: { x: xh.x.x, y: xh.x.y }, a: { x: xh.x.x, y: xh.x.y }, sp: sp, moved: false }
+        : { mode: 'xturn', x: xh.x, side: xh.side, pivot: { x: xh.x.x, y: xh.x.y } };
       return;
     }
     DT.xsel = null;
@@ -590,7 +593,8 @@
     if (!drag) {
       if (DT.tool === 'select' && !DT.spaceDown) {
         const h = pick(wp);
-        canvas.style.cursor = xlineHandle(sp) ? ROTATE_CURSOR : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
+        const xh = xlineHandle(sp);
+        canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
       }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
@@ -739,14 +743,13 @@
       delete d.x.x2; delete d.x.y2;
       const c = DT.coordOf(p);
       DT.overlay.label = { text: 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y), x: sp.x, y: sp.y };
-    } else if (d.mode === 'xturn') { // a construction line turns around its other point; the line goes through the (snapped) mouse
+    } else if (d.mode === 'xturn') { // a construction line turns around its point; the line goes through the (snapped) mouse
       const m = e.shiftKey ? snapAngle(d.pivot, wp) : snapPt(e, wp, [d.x.id]);
       let ux = m.x - d.pivot.x, uy = m.y - d.pivot.y;
       const l = Math.hypot(ux, uy);
       if (l * DT.view.zoom < 2) return;
       ux /= l; uy /= l;
-      if (d.which === 'a') { ux = -ux; uy = -uy; d.x.x = d.pivot.x - ux * DT.XLINE_ARM; d.x.y = d.pivot.y - uy * DT.XLINE_ARM; } // the direction runs from the first point to the second
-      d.x.dx = ux; d.x.dy = uy;
+      d.x.dx = ux * d.side; d.x.dy = uy * d.side; // the handle stays on its side of the point
       delete d.x.x2; delete d.x.y2;
       d.moved = true;
       DT.overlay.label = { text: parseFloat((((Math.atan2(-uy, ux) * 180) / Math.PI + 360) % 180).toFixed(1)) + '°', x: sp.x, y: sp.y };

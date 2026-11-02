@@ -573,11 +573,14 @@
   // snap point of its own, and the X / Y fields move the line by it (the second click only gives the
   // direction; lines from round 19 may still hold it as x2, y2, which is ignored).
   DT.xlineById = function (id) { return (DT.doc.xlines || []).find(function (x) { return x.id === id; }); };
-  // Its second point (round 19b, his wish): always XLINE_ARM mm on paper from the first one along the
-  // line. Not a snap point; with the line selected, dragging one of the two points turns the line around
-  // the other one.
-  DT.XLINE_ARM = 20;
-  DT.xlineB = function (x) { return { x: x.x + x.dx * DT.XLINE_ARM, y: x.y + x.dy * DT.XLINE_ARM }; };
+  // Its two turning handles (round 19d, his wish): only while it is selected, one on each side of its
+  // point, XLINE_HANDLE screen pixels away (so they can be reached at every zoom). Not snap points;
+  // dragging one turns the line around its point, dragging the point moves the line.
+  DT.XLINE_HANDLE = 60;
+  DT.xlineHandles = function (x) {
+    const k = DT.XLINE_HANDLE / DT.view.zoom;
+    return [{ x: x.x + x.dx * k, y: x.y + x.dy * k, side: 1 }, { x: x.x - x.dx * k, y: x.y - x.dy * k, side: -1 }];
+  };
   // through a towards b (without id)
   DT.makeXline = function (a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
