@@ -115,14 +115,20 @@
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
-  // The 12 places of every colour row (round 20): the 11 colours of before plus the old default own colour.
-  // Each user (per PC and browser) can change a place by right-clicking it ("Edit colour…"); nothing else
-  // ever changes them. Kept in the browser like the own colour.
-  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'];
+  // The 12 places of every colour row (round 20). Each user (per PC and browser) can change a place by
+  // right-clicking it ("Edit colour…"); nothing else ever changes them. Kept in the browser like the own colour.
+  // Defaults (round 20b, his wish): black, grey and white as before, then red, orange, gold, green, teal, blue,
+  // purple, pink and brown, chosen for a white screen background: each at least 3:1 against white (the old
+  // yellow had 1.5:1), not neon (CIELab chroma at most about 77), and every two of them at least 21.8 apart
+  // in CIEDE2000 (the old red and orange were 14.4 apart).
+  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'];
+  const PALETTE_OLD = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9']; // round 20
   let palette = PALETTE_DEFAULT.slice();
   try {
     const p = JSON.parse(localStorage.getItem('dt.palette') || 'null');
-    if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) palette = p;
+    if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
+      palette = p.map(function (c, i) { return c === PALETTE_OLD[i] ? PALETTE_DEFAULT[i] : c; }); // places he set himself stay
+    }
   } catch (e) { /* storage not available or damaged: the defaults */ }
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
   const TEXT_HEIGHTS = [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098
@@ -241,7 +247,7 @@
       const b = document.createElement('button');
       b.dataset.v = c;
       if (c === 'none') { b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line'); } else { b.style.background = c; b.title = c; }
-      b.onclick = function () { const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
+      b.onclick = function () { box.last = b; const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
       b.oncontextmenu = function (e) { swatchMenu(e, b); };
       box.appendChild(b);
       return b;
@@ -253,8 +259,9 @@
     own.title = 'Your own colour. Change it with the colour picker next to it.';
     const inp = document.createElement('input');
     inp.type = 'color'; inp.value = custom; inp.title = 'Choose your own colour';
-    inp.oninput = function () { setCustom(inp.value); if (late) return; const p = {}; p[key] = custom; apply(p, false); };
+    inp.oninput = function () { box.last = own; setCustom(inp.value); if (late) return; const p = {}; p[key] = custom; apply(p, false); };
     inp.onchange = function () {
+      box.last = own; // the own colour is the one marked, also when a place has the same colour
       setCustom(inp.value);
       try { localStorage.setItem('dt.custom', custom); } catch (e) { /* ignore */ }
       const p = {}; p[key] = custom; apply(p);
@@ -909,8 +916,16 @@
 
   // ---------- keep all controls in sync ----------
   function setVal(el, v) { if (document.activeElement !== el) el.value = v; }
+  // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
+  // report: a palette place and the own colour with the same colour lit up together and looked like one button).
   function mark(box, v) {
-    box.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === String(v)); });
+    const sw = box.classList.contains('sw'), last = sw && box.last && box.last.dataset.v === String(v) ? box.last : null;
+    let one = false;
+    box.querySelectorAll('button').forEach(function (b) {
+      const on = last ? b === last : b.dataset.v === String(v) && !(one && sw);
+      if (on) one = true;
+      b.classList.toggle('active', on);
+    });
   }
   function refresh() {
     const sel = DT.selected(), s = sel[0] || null, one = sel.length === 1 ? s : null;
