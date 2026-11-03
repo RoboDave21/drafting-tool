@@ -118,7 +118,9 @@
     ellipse: '<circle cx="10" cy="10" r="7"/>',
     triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
     diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
-    cloud: cloudIcon(16, 13, 5.6, 10),
+    // round 29 (his wish): like the medium cloud of the bump panel, more and smaller bumps (four across, three down) instead
+    // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
+    cloud: cloudIcon(15, 11, 3, 10),
     line: '<path d="M3.5 16.5l13-13"/>',
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
@@ -477,6 +479,14 @@
     const v = opacityTyped(this);
     if (!isNaN(v)) apply({ fillOpacity: v }); else DT.refresh();
   };
+  // Hover panels of the left toolbar in one step (round 29, his report: after picking a bump size he still had to click the
+  // cloud tool before he could draw). Picking an option with no matching object selected also takes the tool, so the next
+  // click or drag on the canvas draws with it. With matching objects selected the option changes them and the tool stays
+  // (Select), so several options can be tried on the same object; the next ones get the option as well.
+  function panelTool(tool, matching) {
+    if (!matching && DT.tool !== tool) DT.setTool(tool);
+  }
+
   // ---------- freehand options: a small panel next to the freehand tool ----------
   // It shows only while the mouse rests on the tool button or on the panel itself (the user found a
   // panel that stays open distracting). With a freehand line selected it shows and changes that line.
@@ -529,9 +539,11 @@
     const v = parseFloat(this.value);
     $('smoothVal').textContent = v;
     drawSmoothPreview(v);
+    panelTool('free', freeSel());
     apply({ smooth: v }, false);
   };
-  $('smoothIn').onchange = function () { apply({ smooth: parseFloat(this.value) }); this.blur(); };
+  $('smoothIn').onchange = function () { panelTool('free', freeSel()); apply({ smooth: parseFloat(this.value) }); this.blur(); };
+  function freeSel() { return DT.selected().some(function (x) { return x.type === 'free'; }); }
 
   // ---------- dimension options: decimal places, in a panel next to the dimension tool ----------
   // Like the freehand panel: shows while the mouse rests on the tool button or the panel; with
@@ -543,7 +555,10 @@
   for (const el of [dimBtn, dimPop]) { el.addEventListener('mouseenter', dimHoverOn); el.addEventListener('mouseleave', dimHoverOff); }
   [['auto', 'Auto', 'As many places as needed (at most 3 in m, 2 in cm, 1 in mm)'], ['0', '0', 'No decimal places'],
     ['1', '1', 'One decimal place'], ['2', '2', 'Two decimal places'], ['3', '3', 'Three decimal places']].forEach(function (d) {
-    addBtn($('decBtns'), d[1], d[2], d[0], function () { apply({ decimals: d[0] === 'auto' ? null : +d[0] }); });
+    addBtn($('decBtns'), d[1], d[2], d[0], function () {
+      panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
+      apply({ decimals: d[0] === 'auto' ? null : +d[0] });
+    });
   });
   function refreshDimPop() {
     dimPop.classList.toggle('open', dimHover);
@@ -568,7 +583,7 @@
   for (const el of [cloudBtn, cloudPop]) { el.addEventListener('mouseenter', cloudHoverOn); el.addEventListener('mouseleave', cloudHoverOff); }
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
-    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { apply({ bump: b }); });
+    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
   });
   function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
   function refreshCloudPop() {
@@ -594,7 +609,7 @@
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
-    addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', d[2], d[0], function () { apply({ arrowType: d[0] }); });
+    addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', d[2], d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
   });
   function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed); }); }
   function refreshArrowPop() {
