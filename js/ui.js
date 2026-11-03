@@ -263,6 +263,8 @@
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
   $('geoRLabel').innerHTML = svg('<path d="M2.5 11.5V6.5a4 4 0 0 1 4-4h5"/>', 13, 13);
+  // opacity (round 27b, his wish "like Figma"): a rounded square, its lower right half see-through (a dot pattern)
+  document.querySelectorAll('.opk').forEach(function (k) { k.innerHTML = svg('<rect x="1.5" y="1.5" width="10" height="10" rx="2"/><g fill="currentColor" stroke="none"><rect x="9" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="3" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/></g>', 13, 13); });
   $('geoALabel').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
   $('btnLock').innerHTML = svg('<path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/>', 16);
 
@@ -463,7 +465,7 @@
     const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
     if (!isFinite(v)) return NaN;
     const p = Math.min(100, Math.max(10, v));
-    el.value = el.dataset.now = p; // shows what counts (150 = 100); the next "+5" adds to it
+    el.value = el.dataset.now = p + '%'; // shows what counts (150 = 100); the next "+5" adds to it
     return p / 100;
   }
   $('fillOpacity').onchange = function () {
@@ -948,7 +950,7 @@
       burst.t = setTimeout(endBurst, 800);
     };
     if (burst && burst.el !== el) endBurst();
-    if (!/^\s*-?(\d+([.,]\d*)?|[.,]\d+)\s*$/.test(el.value)) { run(el); later(); } // a typed entry ("+3", "4+3") counts first
+    if (!/^\s*-?(\d+([.,]\d*)?|[.,]\d+)\s*%?\s*$/.test(el.value)) { run(el); later(); } // a typed entry ("+3", "4+3") counts first; "100%" is a plain value
     const v = DT.parseNum(el.value);
     if (!isFinite(v)) return;
     const n = nextValue(spec, v, dir, shift);
@@ -1244,7 +1246,7 @@
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
-    setVal($('fillOpacity'), Math.round(val('fillOpacity') * 100));
+    setVal($('fillOpacity'), Math.round(val('fillOpacity') * 100) + '%');
     mark($('widthBtns'), val('strokeWidth'));
     setVal($('widthIn'), val('strokeWidth'));
     mark($('dashBtns'), val('dash'));
@@ -1301,7 +1303,7 @@
       $('btnCropReset').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
       $('btnWhite').disabled = !images.length; // a plan is a white page
       $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
-      setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100));
+      setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100) + '%');
       $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
       showColorPanel($('picColors'), pics[0]);
       showPlanLine(pics);

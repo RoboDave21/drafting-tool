@@ -164,7 +164,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   font-variant-numeric: tabular-nums;
 }
 .fld input[type=text].s { width: 38px; }
-.fld input[type=text].pct { width: 29.85px; } /* opacity in % (round 27): the field as wide as the slider it replaced, 60 px */
+.fld input[type=text].pct { width: 34px; } /* opacity, like Figma's (round 27b): its icon, then "100%" */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
