@@ -633,14 +633,14 @@
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
-        // all dimensions (round 24), only when a dimension is selected (round 24b, his wish: like `Shape` only for boxes);
-        // the style comes from the right-clicked dimension, else the first selected one; also inside groups and locked ones
-        const dim = hit && hit.type === 'dim' ? hit : sel.find(function (x) { return x.type === 'dim'; });
-        if (dim) {
-          box.appendChild(document.createElement('hr'));
-          ctxItem(box, 'Select all dimensions', '', true, function () { DT.selectKind(dim); });
-          ctxItem(box, 'Apply this style to all dimensions', '', DT.countKind(dim) > 1, function () { DT.styleToKind(dim); });
-        }
+        // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,
+        // also inside groups and locked ones); the style of a dimension onto all dimensions only when a dimension is
+        // selected (round 24b: like `Shape` only for boxes), from the right-clicked one, else the first selected one
+        const kind = hit || sel[0], dim = hit && hit.type === 'dim' ? hit : sel.find(function (x) { return x.type === 'dim'; });
+        box.appendChild(document.createElement('hr'));
+        ctxItem(box, 'Select all', 'Ctrl+A', true, function () { DT.selectAll(); });
+        if (kind) ctxItem(box, 'Select all ' + DT.kindOf(kind).name, '', true, function () { DT.selectKind(kind); });
+        if (dim) ctxItem(box, 'Apply this style to all dimensions', '', DT.countKind(dim) > 1, function () { DT.styleToKind(dim); });
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
