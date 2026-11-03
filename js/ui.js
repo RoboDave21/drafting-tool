@@ -1154,7 +1154,7 @@
   document.querySelectorAll('dialog').forEach(function (dlg) {
     dlg.addEventListener('keydown', function (e) {
       const t = e.target;
-      if (e.key !== 'Enter' || e.isComposing || !(t.tagName === 'INPUT' || t.tagName === 'SELECT')) return;
+      if (e.key !== 'Enter' || e.isComposing || !(t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.classList.contains('selBtn'))) return;
       const ok = dlg.querySelector('button.primary');
       if (!ok || ok.disabled || !ok.offsetParent) return; // no OK here (a picture plan has none)
       e.preventDefault();
@@ -1166,6 +1166,65 @@
       if (a && a.tagName === 'BUTTON' && !a.closest('dialog')) a.blur();
     });
   });
+
+  // The dropdowns of the dialogs (round 29e, his wish: like the other menus): a menu button with a small list like the unit
+  // menu instead of the browser's own dropdown. The <select> stays, hidden, and holds the value, so the dialogs read and set
+  // it as before; setting its value (or selectedIndex) updates the button, a pick sets it and sends `change`. The list sits
+  // inside the dialog (a modal dialog is drawn above everything else). The button holds every choice in one grid cell, only
+  // the chosen one visible, so it is as wide as the longest and never changes size. Up / Down on the button step the choice,
+  // Enter is OK (as on the dropdown before), Esc closes an open list first.
+  function dressSelect(sel) {
+    const dlg = sel.closest('dialog'), btn = document.createElement('button'), pop = document.createElement('div'), list = document.createElement('div');
+    btn.type = 'button'; btn.className = 'menuBtn selBtn'; btn.title = sel.title;
+    pop.className = 'pop selPop'; list.className = 'sizeList';
+    pop.appendChild(list); dlg.appendChild(pop);
+    sel.classList.add('dressed');
+    sel.after(btn);
+    const proto = HTMLSelectElement.prototype;
+    for (const k of ['value', 'selectedIndex']) {
+      const d = Object.getOwnPropertyDescriptor(proto, k);
+      Object.defineProperty(sel, k, { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { d.set.call(this, v); show(); } });
+    }
+    function show() {
+      btn.innerHTML = '<span class="selLbls">' + Array.from(sel.options).map(function (o) {
+        return '<span' + (o.selected ? '' : ' class="off"') + '></span>';
+      }).join('') + '</span>';
+      btn.querySelectorAll('.selLbls span').forEach(function (s, i) { s.textContent = sel.options[i].text; });
+    }
+    function pick(v) {
+      if (sel.value === v) return;
+      sel.value = v;
+      sel.dispatchEvent(new Event('input', { bubbles: true }));
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    function close() { pop.classList.remove('open'); }
+    btn.onclick = function () {
+      if (pop.classList.contains('open')) return close();
+      list.textContent = '';
+      for (const o of sel.options) {
+        const b = addBtn(list, '', '', o.value, function () { close(); btn.focus(); pick(o.value); });
+        b.type = 'button'; b.textContent = o.text; b.disabled = o.disabled;
+        b.classList.toggle('active', o.selected);
+      }
+      pop.classList.add('open');
+      const r = btn.getBoundingClientRect();
+      pop.style.minWidth = r.width + 'px';
+      pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
+      pop.style.top = (r.bottom + 4 + pop.offsetHeight > window.innerHeight - 4 ? r.top - 4 - pop.offsetHeight : r.bottom + 4) + 'px';
+    };
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const os = Array.from(sel.options).filter(function (o) { return !o.disabled; }), i = os.indexOf(sel.selectedOptions[0]);
+      const o = os[Math.max(0, Math.min(os.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+      if (o) pick(o.value);
+    });
+    dlg.addEventListener('mousedown', function (e) { if (!pop.contains(e.target) && !btn.contains(e.target)) close(); });
+    dlg.addEventListener('cancel', function (e) { if (pop.classList.contains('open')) { e.preventDefault(); close(); } });
+    dlg.addEventListener('close', close);
+    show();
+  }
+  document.querySelectorAll('dialog select').forEach(dressSelect);
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
   function scaleDialog() {
