@@ -645,6 +645,12 @@
         c.fill(); c.stroke();
       }
     }
+    const rd = DT.radiusHandles && DT.radiusHandles(); // the corner radius dots of a rectangle under the mouse (round 28)
+    if (rd) {
+      c.fillStyle = '#fff'; c.strokeStyle = '#2563eb'; c.lineWidth = 1.5;
+      for (const p of rd) { c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); c.stroke(); }
+      c.lineWidth = 1;
+    }
     if (sel.length > 1) {
       for (const s of sel) {
         if (s.type !== 'line' && s.type !== 'dim') continue;
@@ -1043,6 +1049,7 @@
     drawSnapPts(ctx, list, W, H);
     drawSelection(ctx);
     drawOverlay(ctx);
+    if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)
   }
 
   let queued = false;

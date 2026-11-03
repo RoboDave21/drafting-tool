@@ -946,7 +946,7 @@
     return n;
   }
   function stepField(el, spec, dir, shift) {
-    if (el.disabled || document.activeElement !== el) return;
+    if (el.disabled || el.readOnly || document.activeElement !== el) return; // read-only: the size of a shape being drawn
     const run = spec.run || runLive, live = spec.commit !== false;
     const later = function () { // the undo step comes when the steps stop (or the field loses the focus)
       if (!live) return;
@@ -1271,17 +1271,20 @@
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     const locked = sel.some(function (x) { return x.locked; });
     const xs = selXline(); // a selected construction line: only Position (X, Y, angle) applies
-    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos'));
+    const drawn = !sel.length && DT.typeIn.size(); // a shape being drawn (round 28): its size shows in W / H (only shown)
+    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos') && !(drawn && g === 'gGeo'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim' || tp === 'snap');
     h.disabled = !many && (!boxLike && !pointShape || openPoly(one));
     a.disabled = !one || tp === 'dim' || tp === 'snap' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
+    w.readOnly = h.readOnly = !!drawn;
+    if (drawn) { w.disabled = false; h.disabled = drawn.h == null; }
     if (xs) a.disabled = false;
     const corners = cornerBoxes(), r = $('geoR');
     r.disabled = !corners.length || corners.some(function (x) { return x.locked; });
     if (corners.length) setVal(r, DT.fmt(DT.cornerR(corners[0]), false)); else r.value = '';
-    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' || openPoly(one) ? 'L' : 'W';
+    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' || openPoly(one) || (drawn && drawn.l != null) ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
@@ -1319,7 +1322,11 @@
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
       setVal(w, DT.fmt(b.w, false)); setVal(h, DT.fmt(b.h, false)); a.value = '';
-    } else if (!one) { w.value = h.value = a.value = ''; if (xs) setVal(a, parseFloat(xlineAng(xs).toFixed(2))); }
+    } else if (!one) {
+      w.value = h.value = a.value = '';
+      if (xs) setVal(a, parseFloat(xlineAng(xs).toFixed(2)));
+      if (drawn) { setVal(w, DT.fmt(drawn.l != null ? drawn.l : drawn.w, false)); if (drawn.h != null) setVal(h, DT.fmt(drawn.h, false)); }
+    }
     else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
@@ -1522,6 +1529,7 @@
       return;
     }
     if (DT.array.active() && DT.array.key(e)) return; // the array panel is open (round 22): Enter, Esc; the view still moves
+    if (DT.typeIn.key(e)) { e.preventDefault(); return; } // a size typed while drawing (round 28): digits, Tab, Enter, Backspace
     if (DT.tool === 'exwin' && k !== ' ' && k !== 'f' && k !== 'Escape' && k !== 'Alt' && k !== 'Shift') { e.preventDefault(); return; } // drawing the export window: only the view and Esc (round 24)
     let used = true;
     if (ctrl) {

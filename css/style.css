@@ -290,6 +290,24 @@ button.dir svg { display: block; }
   background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arial */
   resize: none; overflow: hidden; white-space: pre; text-align: center;
 }
+/* typed sizes while drawing (round 28): two small fields on the shape (W / H, or length / angle), placed by tools.js.
+   Interface tokens, so they read in light and dark; the mouse goes through them to the canvas. The box that takes the
+   typing has the blue frame of a field being typed in; a value from the mouse is shown highlighted (typing replaces it),
+   a typed value stronger, with the cursor after it. */
+.typein {
+  display: none; position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+  align-items: baseline; gap: 4px; height: 22px; padding: 0 6px; font-size: 12px; line-height: 20px; color: var(--text);
+  background: var(--pop); border: 1px solid var(--field-hover); border-radius: 4px; box-shadow: var(--pop-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.typein.show { display: inline-flex; }
+.typein.on { border-color: var(--accent-line); }
+.typein .k, .typein .u { color: var(--text-4); }
+.typein .v { padding: 0 1px; border-radius: 2px; }
+.typein.on .v.mouse { background: var(--sel-bg); }
+.typein .v.typed { font-weight: 600; }
+.typein.on .v.typed::after { content: ''; display: inline-block; width: 1px; height: 13px; margin-left: 1px; vertical-align: -2px; background: var(--text); animation: typeinCaret 1.06s steps(1) infinite; }
+@keyframes typeinCaret { 50% { opacity: 0; } }
 #toast {
   display: none; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
   background: #1f2937; color: #fff; padding: 7px 14px; border-radius: 6px; max-width: 80%;

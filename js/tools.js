@@ -381,6 +381,12 @@
         else drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0 };
         return;
       }
+      const rd = radiusDotAt(sp); // a corner dot of the rectangle (round 28): rounds all four corners (Shift held: whole units)
+      if (rd) {
+        const o = DT.clone(s);
+        drag = { mode: 'radius', s: s, o: o, cx: rd.cx, cy: rd.cy, r0: DT.cornerR(s), in0: cornerIn(o, DT.toLocal(o, wp), rd.cx, rd.cy) };
+        return;
+      }
     }
     const hit = pick(wp);
     const xl = (!hit || DT.isPlan(hit)) && pickX(wp);
@@ -643,7 +649,8 @@
       return;
     }
     if (t === 'pline') { // point after point (a drag draws a piece from where it was pressed); Shift: 15° from the last point
-      const p = pl && e.shiftKey ? snapAngle(plLast(), wp) : sw;
+      let p = pl && e.shiftKey ? snapAngle(plLast(), wp) : sw;
+      if (pl) { tiMouse(e, wp, sw); p = lineEnd(plLast(), p); } // a typed length / angle of this piece (round 28)
       if (!pl) { pl = { nodes: [{ x: p.x, y: p.y }], src: null, base: 0, rubber: null }; plShow(); }
       else addPlPt(p);
       if (pl) drag = { mode: 'plpt', sp: sp };
@@ -657,14 +664,11 @@
       return;
     }
     if (t === 'text') { drag = { mode: 'text', a: sw }; return; }
-    if (drawA) { // second click of a shape started with a click
-      const s = makeShape(t, drawA, (t === 'line' || t === 'arrow') && e.shiftKey ? wp : sw, e.shiftKey);
+    if (drawA) { // second click of a shape started with a click; typed sizes (round 28) count, the mouse gives the rest
+      tiMouse(e, wp, sw);
+      const s = typedShape();
       if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.max(s.w, s.h) * DT.view.zoom < 1) return; // the same point: wait for another one
-      s.id = DT.newId();
-      DT.doc.shapes.push(s);
-      DT.setTool('select');
-      DT.sel = new Set([s.id]);
-      DT.commit();
+      finishDrawA(s);
       return;
     }
     drag = { mode: 'draw', a: sw, sp: sp, moved: false };
@@ -724,18 +728,18 @@
       return;
     }
     if (drawA) { // a shape started with a click: its other corner (or end) follows the mouse until the next click
-      const line = DT.tool === 'line' || DT.tool === 'arrow';
-      DT.draft = makeShape(DT.tool, drawA, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
-      DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
-      DT.requestRender();
+      // its sizes show in the two boxes on the shape (round 28; they replaced the label at the mouse), typed ones stay
+      tiMouse(e, wp, snapPt(e, wp));
+      DT.draft = typedShape();
+      DT.refresh(); // the W / H fields of the bar show the size too
       return;
     }
-    if (pl) { // a polyline: the next piece follows the mouse (also while a piece is dragged)
+    if (pl) { // a polyline: the next piece follows the mouse (also while a piece is dragged); a typed length / angle stays
       const a = plLast(), b = e.shiftKey ? snapAngle(a, wp) : snapPt(e, wp);
       if (e.shiftKey) DT.overlay.snap = null;
-      pl.rubber = b;
+      tiMouse(e, wp, b);
+      pl.rubber = lineEnd(a, b);
       plShow();
-      DT.overlay.label = { text: sizeLabel({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y }), x: sp.x, y: sp.y };
       DT.refresh();
       return;
     }
@@ -750,8 +754,13 @@
       if (DT.tool === 'select' && !DT.spaceDown) {
         const h = pick(wp);
         const xh = xlineHandle(sp);
-        canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
+        radiusHover(wp);
+        const rd = !handleCursor(sp) && radiusDotAt(sp); // a corner dot (round 28): the cursor along its diagonal
+        canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (rd ? radiusCursor(rd) : h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
         if (DT.contHover(sp)) canvas.style.cursor = 'pointer'; // the + at an end of the selected line (round 21)
+        const tip = rd ? 'Corner radius' : '', was = DT.overlay.label && DT.overlay.label.text === 'Corner radius';
+        if (tip) DT.overlay.label = { text: tip, x: sp.x, y: sp.y }; else if (was) DT.overlay.label = null;
+        if (tip || was) DT.requestRender();
         hoverSeg(wp);
       }
       else if (DT.tool === 'brush' && !DT.spaceDown) { // Copy style (round 24b): the object a click would give the style to
@@ -816,6 +825,9 @@
       s.x = d.anchor.x + c.x; s.y = d.anchor.y + c.y;
       s.w = Math.max(nw, 0.01); s.h = Math.max(nh, 0.01);
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
+    } else if (d.mode === 'radius') { // a corner dot: all four corners (round 28)
+      const r = dragRadius(d, s, wp, e.shiftKey);
+      DT.overlay.label = { text: 'R ' + DT.fmt(r), x: sp.x, y: sp.y };
     } else if (d.mode === 'rotate') {
       let a = (Math.atan2(wp.y - s.y, wp.x - s.x) * 180) / Math.PI + 90;
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a * 10) / 10;
@@ -1034,6 +1046,7 @@
     if (DT.hoverSeg) { DT.hoverSeg = null; DT.refresh(); }
     if (DT.tool === 'node') DT.points.leave();
     if (DT.brushHover) { DT.brushHover = null; DT.requestRender(); }
+    if (rdHover && !drag) { rdHover = null; if (DT.overlay.label && DT.overlay.label.text === 'Corner radius') DT.overlay.label = null; DT.requestRender(); }
   });
 
   canvas.addEventListener('dblclick', function (e) {
@@ -1219,6 +1232,240 @@
     if (k === (DT.hoverSeg ? DT.hoverSeg.key : '')) return;
     DT.hoverSeg = h ? { key: k, id: s.id, c: h.c, k: h.k } : null;
     DT.refresh();
+  }
+
+  // ---------- typed sizes while drawing (round 28, like AutoCAD's dynamic input) ----------
+  // After the first click of a shape two small boxes sit on it: width and height for the box forms, length and angle for
+  // a line, an arrow and each piece of a polyline. A digit (or . , -) goes into the first box without a click; Tab
+  // moves to the other box, Enter finishes the shape (a polyline: places the piece), Backspace edits, Esc as before.
+  // A typed value stays; the mouse gives what is not typed, and its side of the first point the direction. Angles: 0°
+  // to the right, counter-clockwise positive (Y up, like AutoCAD). Values in the drawing's unit (DT.parseLen: units and
+  // calculations; a negative size grows the other way).
+  const TYPE_BOX = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud']);
+  let ti = null; // { owner, text: [first box, second box], at: the box that takes the typing, m: mouse point, shift }
+  function tiKind() {
+    if (DT.editingId) return null;
+    if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
+    if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && DT.tool === 'pline')) return 'line';
+    return null;
+  }
+  // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline
+  function tiState() {
+    if (!tiKind()) return null;
+    const owner = drawA || plLast();
+    if (!ti || ti.owner !== owner) ti = { owner: owner, text: ['', ''], at: 0, m: null, shift: false };
+    return ti;
+  }
+  // the mouse while drawing: sw = the point after snapping; Shift on a line = 15° steps from its start
+  function tiMouse(e, wp, sw) {
+    const t = tiState();
+    if (!t) return;
+    const line = tiKind() === 'line';
+    if (line && e.shiftKey && !pl) { t.m = snapAngle(drawA, wp); DT.overlay.snap = null; } else t.m = sw;
+    t.shift = e.shiftKey;
+  }
+  // the typed value of box i in world units (the angle in degrees), or null while the mouse decides it
+  function typedVal(i) {
+    const t = tiState(), txt = t && t.text[i];
+    if (!txt) return null;
+    const ang = tiKind() === 'line' && i === 1, v = ang ? DT.parseAngle(txt) : DT.parseLen(txt);
+    return isFinite(v) && (ang || v !== 0) ? v : null;
+  }
+  // the opposite corner of a box from a with the typed sizes; m is the mouse
+  function boxEnd(a, m, shift) {
+    const tw = typedVal(0), th = typedVal(1);
+    let w = tw != null ? Math.abs(tw) : Math.abs(m.x - a.x), h = th != null ? Math.abs(th) : Math.abs(m.y - a.y);
+    if (shift) { // square / circle: an untyped side takes the typed one
+      if (tw != null && th == null) h = w;
+      else if (th != null && tw == null) w = h;
+      else if (tw == null) w = h = Math.max(w, h);
+    }
+    const sx = (Math.sign(m.x - a.x) || 1) * (tw < 0 ? -1 : 1), sy = (Math.sign(m.y - a.y) || 1) * (th < 0 ? -1 : 1);
+    return { x: a.x + sx * w, y: a.y + sy * h };
+  }
+  // the end of a line from a with the typed length and angle; m is the mouse (already snapped or at 15° steps)
+  function lineEnd(a, m) {
+    if (!tiKind()) return m;
+    const tl = typedVal(0), ta = typedVal(1);
+    if (tl == null && ta == null) return m;
+    let ang = Math.atan2(m.y - a.y, m.x - a.x), len = Math.hypot(m.x - a.x, m.y - a.y);
+    if (ta != null) { // the angle typed: the mouse only gives the length, along that direction
+      ang = (-ta * Math.PI) / 180;
+      len = Math.max(0, (m.x - a.x) * Math.cos(ang) + (m.y - a.y) * Math.sin(ang));
+    }
+    if (tl != null) len = tl; // a negative length points the other way
+    return { x: a.x + Math.cos(ang) * len, y: a.y + Math.sin(ang) * len };
+  }
+  // the shape being drawn with two clicks, from the mouse and the typed sizes
+  function typedShape() {
+    const t = tiState(), m = (t && t.m) || drawA;
+    if (TYPE_BOX.has(DT.tool)) return makeShape(DT.tool, drawA, t ? boxEnd(drawA, m, t.shift) : m, false);
+    return makeShape(DT.tool, drawA, lineEnd(drawA, m), false);
+  }
+  function finishDrawA(s) {
+    s.id = DT.newId();
+    DT.doc.shapes.push(s);
+    DT.setTool('select');
+    DT.sel = new Set([s.id]);
+    DT.commit();
+  }
+  // after typing: the shape (or the polyline's next piece) follows the typed values at once
+  function tiUpdate() {
+    const t = tiState();
+    if (drawA) DT.draft = typedShape();
+    else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
+    const both = typedVal(0) != null && (typedVal(1) != null || (t && t.shift && TYPE_BOX.has(DT.tool)));
+    if (both) DT.overlay.snap = null; // the mouse no longer places the corner
+    DT.refresh();
+  }
+  // Enter: finishes the shape; in a polyline it places the typed piece (with nothing typed the polyline ends as before)
+  function tiEnter() {
+    const t = tiState();
+    if (pl) {
+      if (!t.text[0] && !t.text[1]) return false;
+      const a = plLast(), p = lineEnd(a, t.m || a);
+      if (Math.hypot(p.x - a.x, p.y - a.y) * DT.view.zoom < 3) { DT.toast('Type the length of this piece, or move the mouse along the angle.'); return true; }
+      addPlPt(p);
+      DT.refresh();
+      return true;
+    }
+    const s = typedShape();
+    if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.min(s.w, s.h) * DT.view.zoom < 1) {
+      DT.toast(s.type === 'line' ? 'Type the length (and Tab, the angle), or move the mouse to where the line goes.' : 'Type the other size too (Tab), or move the mouse to the side the shape should grow.');
+      return true;
+    }
+    finishDrawA(s);
+    return true;
+  }
+  DT.typeIn = {
+    // a key while a shape is drawn with clicks (ui.js asks first); true = used (no tool shortcut)
+    key: function (e) {
+      const t = tiState();
+      if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
+      const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
+      if (k === 'Tab') { t.at = 1 - t.at; DT.requestRender(); return true; }
+      if (k === 'Enter') return tiEnter();
+      if (k === 'Backspace') {
+        if (!cur) return any; // the polyline's last point goes back only when nothing is typed
+        t.text[t.at] = cur.slice(0, -1);
+        tiUpdate();
+        return true;
+      }
+      if (k.length !== 1 || k === ' ') return false; // Space still moves the view (and finishes a polyline)
+      if (cur ? /[0-9.,+\-*/()mc]/i.test(k) : /[0-9.,-]/.test(k)) {
+        t.text[t.at] = cur + k.toLowerCase();
+        tiUpdate();
+        return true;
+      }
+      return any; // while a size is typed, letters do not switch the tool
+    },
+    // what the W / H fields of the bar show while drawing: { w, h } of a box, { l } of a line or polyline piece
+    size: function () {
+      const d = DT.draft;
+      if (!d || !(drawA || pl || (drag && drag.mode === 'draw'))) return null;
+      if (pl) { const a = plLast(), b = pl.rubber || a; return { l: Math.hypot(b.x - a.x, b.y - a.y) }; }
+      if (d.type === 'box') return { w: d.w, h: d.h };
+      if (d.type === 'line') return { l: Math.hypot(d.x2 - d.x1, d.y2 - d.y1) };
+      return null;
+    }
+  };
+  // Places the two boxes on the shape (render.js calls it after every frame): width under the bottom edge, height beside
+  // the side edge towards the mouse; length beside the middle of the line, the angle on its other side.
+  const tiEls = [document.getElementById('typeIn0'), document.getElementById('typeIn1')];
+  DT.placeTypeIn = function () {
+    const kind = tiKind(), t = kind && tiState(), d = DT.draft;
+    if (!t || !d) { for (const el of tiEls) el.classList.remove('show'); return; }
+    let vals, a, b;
+    if (kind === 'box') {
+      vals = [d.w, d.h];
+    } else {
+      a = pl ? plLast() : { x: d.x1, y: d.y1 };
+      b = pl ? pl.rubber || a : { x: d.x2, y: d.y2 };
+      vals = [Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(b.x - a.x, b.y - a.y) > 0 ? (Math.atan2(-(b.y - a.y), b.x - a.x) * 180) / Math.PI : 0];
+    }
+    const keys = kind === 'box' ? ['W', 'H'] : ['L', '∠'];
+    tiEls.forEach(function (el, i) {
+      const txt = t.text[i], ang = kind === 'line' && i === 1;
+      const v = txt || (ang ? String(parseFloat(vals[1].toFixed(1))) : DT.fmt(vals[i], false));
+      const html = '<span class="k">' + keys[i] + '</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">' + (ang ? '°' : DT.doc.unit) + '</span>';
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      el.querySelector('.v').textContent = v;
+      el.classList.toggle('on', t.at === i);
+      el.classList.add('show');
+    });
+    const W = canvas.clientWidth, H = canvas.clientHeight, gap = 6;
+    const put = function (el, cx, cy) { // centre at cx, cy, kept inside the canvas
+      const w = el.offsetWidth, h = el.offsetHeight;
+      el.style.left = Math.round(Math.max(4, Math.min(W - w - 4, cx - w / 2))) + 'px';
+      el.style.top = Math.round(Math.max(4, Math.min(H - h - 4, cy - h / 2))) + 'px';
+    };
+    const e0 = tiEls[0], e1 = tiEls[1];
+    if (kind === 'box') {
+      const p = DT.toScreen({ x: d.x - d.w / 2, y: d.y - d.h / 2 }), q = DT.toScreen({ x: d.x + d.w / 2, y: d.y + d.h / 2 });
+      const m = t.m || drawA, right = m.x >= drawA.x;
+      put(e0, (p.x + q.x) / 2, q.y + gap + e0.offsetHeight / 2);
+      put(e1, right ? q.x + gap + e1.offsetWidth / 2 : p.x - gap - e1.offsetWidth / 2, (p.y + q.y) / 2);
+    } else {
+      const sa = DT.toScreen(a), sb = DT.toScreen(b), l = Math.hypot(sb.x - sa.x, sb.y - sa.y);
+      let nx = 0, ny = -1; // the side of the length box: above the line (left of a vertical one)
+      if (l > 0.5) { nx = -(sb.y - sa.y) / l; ny = (sb.x - sa.x) / l; if (ny > 0.01 || (Math.abs(ny) <= 0.01 && nx > 0)) { nx = -nx; ny = -ny; } }
+      const mx = (sa.x + sb.x) / 2, my = (sa.y + sb.y) / 2;
+      const off = function (el) { return gap + Math.abs(nx) * el.offsetWidth / 2 + Math.abs(ny) * el.offsetHeight / 2; };
+      put(e0, mx + nx * off(e0), my + ny * off(e0));
+      put(e1, mx - nx * off(e1), my - ny * off(e1));
+    }
+  };
+
+  // ---------- corner radius dots (round 28, like Figma) ----------
+  // A selected rectangle (sharp or rounded, not locked) shows a small dot near each corner while the mouse is over it.
+  // Dragging a dot towards the middle rounds all four corners together, back to the corner makes them sharp again
+  // (rect <-> round); at most half the shorter side. Shift: whole units of the drawing. One drag, one undo step.
+  // Shown only when the rectangle is big enough on the screen for the dots to stay clear of the handles.
+  const RDOT_IN = 12, RDOT_SIDE = 60; // screen px: the dots' least distance from the corner; the shorter side they need
+  let rdHover = null; // id of the rectangle under the mouse
+  function radiusBox() {
+    if (DT.tool !== 'select' || DT.sel.size !== 1 || DT.editingId) return null;
+    const s = DT.selected()[0];
+    if (!s || s.type !== 'box' || (s.kind !== 'rect' && s.kind !== 'round') || s.locked) return null;
+    return Math.min(s.w, s.h) * DT.view.zoom >= RDOT_SIDE ? s : null;
+  }
+  // the four dots in screen pixels: at the centre of the corner's arc (Figma), at least RDOT_IN from the corner and
+  // 10 px from the middle, so the four never meet
+  function radiusDots(s) {
+    const z = DT.view.zoom, d = Math.max(RDOT_IN, Math.min(DT.cornerR(s) * z, (Math.min(s.w, s.h) * z) / 2 - 10)) / z;
+    return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) {
+      const p = DT.toScreen(DT.toWorld(s, { x: c[0] * (s.w / 2 - d), y: c[1] * (s.h / 2 - d) }));
+      return { x: p.x, y: p.y, cx: c[0], cy: c[1] };
+    });
+  }
+  // the dots to draw (render.js): while the mouse is over the selected rectangle, or one of them is dragged
+  DT.radiusHandles = function () {
+    const s = radiusBox();
+    return s && (rdHover === s.id || (drag && drag.mode === 'radius')) ? radiusDots(s) : null;
+  };
+  function radiusCursor(rd) { const v = DT.rot(rd.cx, rd.cy, rd.s.rot || 0); return resizeCursor(v.x, v.y); }
+  function radiusDotAt(sp) {
+    const s = radiusBox();
+    if (!s || rdHover !== s.id) return null;
+    const p = radiusDots(s).find(function (p) { return Math.hypot(p.x - sp.x, p.y - sp.y) <= 7; });
+    return p ? { s: s, cx: p.cx, cy: p.cy } : null;
+  }
+  // the mouse over the selected rectangle shows its dots (4 px beyond its edges still counts)
+  function radiusHover(wp) {
+    const s = radiusBox(), q = s && DT.toLocal(s, wp), m = 4 / DT.view.zoom;
+    const id = q && Math.abs(q.x) <= s.w / 2 + m && Math.abs(q.y) <= s.h / 2 + m ? s.id : null;
+    if (id !== rdHover) { rdHover = id; DT.requestRender(); }
+  }
+  // how far local point q is inside the corner cx, cy of box o: the mean of both directions
+  function cornerIn(o, q, cx, cy) { return (o.w / 2 - cx * q.x + (o.h / 2 - cy * q.y)) / 2; }
+  // dragging a dot: the radius changes by how far the mouse goes in from where it was pressed
+  function dragRadius(d, s, wp, shift) {
+    let r = Math.max(0, d.r0 + cornerIn(d.o, DT.toLocal(d.o, wp), d.cx, d.cy) - d.in0);
+    if (shift) { const k = DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit]; r = Math.round(r * k) / k; }
+    r = Math.min(r, Math.min(s.w, s.h) / 2);
+    if (r * DT.view.zoom < 0.5) r = 0;
+    if (r > 0) { s.kind = 'round'; s.radius = r; } else { s.kind = 'rect'; delete s.radius; }
+    return r;
   }
 
   // ---------- edit commands ----------

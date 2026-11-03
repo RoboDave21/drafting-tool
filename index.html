@@ -130,6 +130,9 @@
     <canvas id="canvas"></canvas>
     <textarea id="textedit" spellcheck="true"></textarea>
     <div id="toast"></div>
+    <!-- typed sizes while drawing (round 28): two small boxes on the shape, filled by typing (tools.js) -->
+    <div id="typeIn0" class="typein"></div>
+    <div id="typeIn1" class="typein"></div>
   </div>
 </div>
 
@@ -470,6 +473,8 @@
       <tr><td>Space (short tap)</td><td>Repeat the last tool or command</td><td>Space (while drawing a polyline)</td><td>Finish it, like Enter</td></tr>
       <tr><td>Right-click a dimension</td><td>Select all dimensions / apply its style to all</td><td>Esc (drawing the export window)</td><td>Back to Export without a change</td></tr>
       <tr><td>Up / Down or wheel in a number field</td><td>One step more / less (Shift: 10 steps)</td><td>Rest the mouse on the arrow tool</td><td>Arrowheads: filled, open, dot</td></tr>
+      <tr><td>Type a number after the first click</td><td>Exact size (W / H, or length / angle)</td><td>Tab / Enter (while typing a size)</td><td>Next box / finish the shape</td></tr>
+      <tr><td>Drag a dot inside a selected rectangle</td><td>Round all four corners</td><td>Shift (dragging a corner dot)</td><td>Whole units</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
