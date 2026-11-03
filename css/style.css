@@ -109,8 +109,9 @@ body {
 #tabbar .tab:not(.active)::after, #tabNew::before { /* the divider on the left side */
   content: ""; position: absolute; left: 0; top: 7px; height: 13px; width: 1px; background: var(--tab-line);
 }
-#tabbar .tab:first-child::after, #tabbar .tab.active + .tab::after, #tabbar .tab:hover + .tab::after, #tabbar .tab:hover::after,
-#tabbar .tab.active + #tabNew::before, #tabbar .tab:hover + #tabNew::before { display: none; }
+/* only the dividers (inactive tabs): the active tab's ::after is its right foot and must always show (round 29b, his report) */
+#tabbar .tab:not(.active):first-child::after, #tabbar .tab.active + .tab::after, #tabbar .tab:hover + .tab:not(.active)::after,
+#tabbar .tab:not(.active):hover::after, #tabbar .tab.active + #tabNew::before, #tabbar .tab:hover + #tabNew::before { display: none; }
 #tabbar .tab.active { z-index: 1; background: var(--bar); color: var(--text-strong); font-weight: 600; }
 #tabbar .tab.active::before, #tabbar .tab.active::after { /* the feet: the bar's colour curving out into the tab row */
   content: ""; position: absolute; bottom: 0; width: 7px; height: 7px;
