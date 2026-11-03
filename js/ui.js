@@ -127,28 +127,41 @@
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
-  // The 12 places of every colour row (round 20). Each user (per PC and browser) can change a place by
-  // right-clicking it ("Edit colour…"); nothing else ever changes them. Kept in the browser like the own colour.
-  // Defaults (round 20d, his own hex codes, made in OKLCH): black, grey and white as before, then red, orange,
-  // yellow, green, cyan, blue, purple, pink and brown. APCA against white Lc 46 (yellow) to 85.
-  const PALETTE_DEFAULT = ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29'];
-  const PALETTE_OLD = [ // the defaults of rounds 20, 20b and 20c: places still on them get the new defaults
+  // Two palettes (round 25, his wish): the shape palette for Line, Fill and Shadow (brighter), the text palette for
+  // the Text colour and the line colour of pictures and plans (more contrast: text must be legible, and the thinnest
+  // plan lines must stay visible on white). The same hue per colour in both, so a red line and red text belong
+  // together. Each has 12 places and one own colour; a place changes only by right-clicking it ("Edit colour…").
+  // Kept in the browser (per PC and browser). Defaults: his own hex codes, made in OKLCH and checked with APCA:
+  // black, grey and white as before, then red, orange, yellow, green, cyan, blue, purple, pink and brown.
+  const PALETTES = {
+    shape: { name: 'shape palette', rows: 'Line, Fill and Shadow', key: 'dt.palette', ownKey: 'dt.custom',
+      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#e06d00', '#d9ad09', '#2f9f3d', '#00a7c2', '#306ce2', '#914fd6', '#d44996', '#844f27'] },
+    text: { name: 'text palette', rows: 'Text and the line colour of pictures and plans', key: 'dt.paletteText', ownKey: 'dt.customText',
+      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826'] }
+  };
+  const PALETTE_OLD = [ // the defaults of the one palette of rounds 20, 20b, 20c and 20d: places still on them get the new defaults
     ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'],
     ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'],
-    ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917']];
-  let palette = PALETTE_DEFAULT.slice();
-  try {
-    const p = JSON.parse(localStorage.getItem('dt.palette') || 'null');
-    if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
-      palette = p.map(function (c, i) { return PALETTE_OLD.some(function (o) { return o[i] === c; }) ? PALETTE_DEFAULT[i] : c; }); // places he set himself stay
-    }
-  } catch (e) { /* storage not available or damaged: the defaults */ }
+    ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'],
+    ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29']];
+  // Places he set himself in the one palette stay in the shape palette (it keeps its storage key); the text palette
+  // starts with its defaults, its own colour with the own colour he had.
+  for (const id in PALETTES) {
+    const P = PALETTES[id];
+    P.cur = P.def.slice();
+    P.own = '#0ea5e9';
+    try {
+      const p = JSON.parse(localStorage.getItem(P.key) || 'null');
+      if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
+        P.cur = p.map(function (c, i) { return PALETTE_OLD.some(function (o) { return o[i] === c; }) ? P.def[i] : c; });
+      }
+      P.own = localStorage.getItem(P.ownKey) || localStorage.getItem('dt.custom') || P.own;
+    } catch (e) { /* storage not available or damaged: the defaults */ }
+  }
+  // which palette a colour row uses
+  const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text' };
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
   const TEXT_HEIGHTS = [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098
-
-  // One colour of the user's own choice, shared by the line, fill and text colour rows.
-  let custom = '#0ea5e9';
-  try { custom = localStorage.getItem('dt.custom') || custom; } catch (e) { /* storage not available */ }
 
   // Change the style: applies to the selection and becomes the style of the next shape.
   // Dimensions keep their own text background (dimFill), so a box fill never lands behind their text.
@@ -207,59 +220,65 @@
   $('geoALabel').innerHTML = svg('<path d="M3 16h14M3 16L13 5"/><path d="M9.5 16a6.5 6.5 0 0 0-2-4.6"/>', 13);
   $('btnLock').innerHTML = svg('<path d="M8.5 11.5l3-3"/><path d="M9.6 6.2l1.6-1.6a3 3 0 0 1 4.2 4.2l-1.6 1.6"/><path d="M10.4 13.8l-1.6 1.6a3 3 0 0 1-4.2-4.2l1.6-1.6"/>', 16);
 
-  function setCustom(c) {
-    custom = c.toLowerCase();
-    document.querySelectorAll('.sw button.custom').forEach(function (b) { b.dataset.v = custom; b.style.background = custom; });
-    document.querySelectorAll('.sw input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = custom; });
+  // the own colour of one palette, in all its rows
+  function setCustom(id, c) {
+    const P = PALETTES[id];
+    P.own = c.toLowerCase();
+    document.querySelectorAll('.sw[data-pal=' + id + '] button.custom').forEach(function (b) { b.dataset.v = P.own; b.style.background = P.own; });
+    document.querySelectorAll('.sw[data-pal=' + id + '] input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = P.own; });
   }
-  // the 12 places in every colour row at once (shapes already drawn keep their colours)
-  const PLACE_TIP = '. Right-click to change this place of the palette.';
+  // the 12 places in every colour row of their palette at once (shapes already drawn keep their colours)
+  function placeTip(id, c) { return c + '. Right-click to change this place of the ' + PALETTES[id].name + '.'; }
   function showPalette() {
     document.querySelectorAll('.sw button.place').forEach(function (b) {
-      const c = palette[+b.dataset.i];
-      b.dataset.v = c; b.style.background = c; b.title = c + PLACE_TIP;
+      const id = b.parentNode.dataset.pal, c = PALETTES[id].cur[+b.dataset.i];
+      b.dataset.v = c; b.style.background = c; b.title = placeTip(id, c);
     });
     DT.refresh();
   }
-  function savePalette() {
-    try { localStorage.setItem('dt.palette', JSON.stringify(palette)); } catch (e) { /* ignore */ }
+  function savePalette(id) {
+    try { localStorage.setItem(PALETTES[id].key, JSON.stringify(PALETTES[id].cur)); } catch (e) { /* ignore */ }
     showPalette();
   }
   // Right-click on a swatch: "Edit colour…" for one of the 12 places (opens the colour picker for it), and
-  // "Reset to default colours" (asks first). The own colour keeps its own picker.
+  // "Reset to default colours" of that row's palette (asks first). The own colour keeps its own picker.
   const palPick = document.createElement('input');
   palPick.type = 'color';
   palPick.className = 'palPick';
   document.body.appendChild(palPick);
-  let palIndex = -1;
+  let palIndex = -1, palId = 'shape';
   palPick.onchange = function () {
     if (palIndex < 0) return;
-    palette[palIndex] = palPick.value.toLowerCase();
-    savePalette();
+    PALETTES[palId].cur[palIndex] = palPick.value.toLowerCase();
+    savePalette(palId);
   };
   function swatchMenu(e, b) {
     e.preventDefault();
     closePops();
-    const i = b.classList.contains('place') ? +b.dataset.i : -1;
+    const i = b.classList.contains('place') ? +b.dataset.i : -1, id = b.parentNode.dataset.pal, P = PALETTES[id];
     menu(e.clientX, e.clientY, [
       ['Edit colour…', '', i >= 0, function () {
-        palIndex = i;
-        palPick.value = palette[i];
+        palIndex = i; palId = id;
+        palPick.value = P.cur[i];
         const r = b.getBoundingClientRect(); // the browser opens its colour window at the input
         palPick.style.left = r.left + 'px'; palPick.style.top = r.bottom + 'px';
         if (palPick.showPicker) { try { palPick.showPicker(); return; } catch (err) { /* fall back to a click */ } }
         palPick.click();
       }],
-      ['Reset to default colours', '', palette.join() !== PALETTE_DEFAULT.join(), function () {
-        openDialog($('dlgPalReset')).then(function (r) { if (r === 'ok') { palette = PALETTE_DEFAULT.slice(); savePalette(); } });
+      ['Reset to default colours', '', P.cur.join() !== P.def.join(), function () {
+        $('palResetName').textContent = P.name;
+        $('palResetRows').textContent = P.rows;
+        openDialog($('dlgPalReset')).then(function (r) { if (r === 'ok') { P.cur = P.def.slice(); savePalette(id); } });
       }]
     ]);
   }
 
-  // A row of colour buttons: optional "none", the 12 places of the palette, the own colour and its picker.
+  // A row of colour buttons: optional "none", the 12 places of its palette (PAL_OF), the own colour and its picker.
   // noneTitle: the tip of "none"; late: the picker applies its colour only when it is closed (a plan is
   // drawn again for every colour, so not while the colour is still being chosen)
   function buildSwatches(box, key, allowNone, onPick, noneTitle, late) {
+    const id = PAL_OF[key], P = PALETTES[id];
+    box.dataset.pal = id;
     const mk = function (c) {
       const b = document.createElement('button');
       b.dataset.v = c;
@@ -270,18 +289,18 @@
       return b;
     };
     if (allowNone) mk('none');
-    palette.forEach(function (c, i) { const b = mk(c); b.classList.add('place'); b.dataset.i = i; b.title = c + PLACE_TIP; });
-    const own = mk(custom);
+    P.cur.forEach(function (c, i) { const b = mk(c); b.classList.add('place'); b.dataset.i = i; b.title = placeTip(id, c); });
+    const own = mk(P.own);
     own.classList.add('custom');
-    own.title = 'Your own colour. Change it with the colour picker next to it.';
+    own.title = 'Your own colour of the ' + P.name + '. Change it with the colour picker next to it.';
     const inp = document.createElement('input');
-    inp.type = 'color'; inp.value = custom; inp.title = 'Choose your own colour';
-    inp.oninput = function () { box.last = own; setCustom(inp.value); if (late) return; const p = {}; p[key] = custom; apply(p, false); };
+    inp.type = 'color'; inp.value = P.own; inp.title = 'Choose your own colour';
+    inp.oninput = function () { box.last = own; setCustom(id, inp.value); if (late) return; const p = {}; p[key] = P.own; apply(p, false); };
     inp.onchange = function () {
       box.last = own; // the own colour is the one marked, also when a place has the same colour
-      setCustom(inp.value);
-      try { localStorage.setItem('dt.custom', custom); } catch (e) { /* ignore */ }
-      const p = {}; p[key] = custom; apply(p);
+      setCustom(id, inp.value);
+      try { localStorage.setItem(P.ownKey, P.own); } catch (e) { /* ignore */ }
+      const p = {}; p[key] = P.own; apply(p);
     };
     box.appendChild(inp);
   }
