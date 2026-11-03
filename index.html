@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" href="windows/drafting-tool.ico">
+<meta name="theme-color" content="#e5e7eb">
+<script>
+  // Light or dark interface (round 26): the choice of the sun / moon button, else the Windows setting. Set here,
+  // before the page is first drawn, so it never flashes light; ui.js keeps it up to date.
+  (function () {
+    let t = null;
+    try { t = localStorage.getItem('dt.theme'); } catch (e) { /* storage not available */ }
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 </head>
 <body>
 
@@ -42,6 +53,7 @@
   <button id="btnAxes" class="ico" title="Show the coordinate axes through the zero point: X (red) to the right, Y (green) up. Only on the screen, never in exports."></button>
   <button id="btnOrigin" class="ico" title="Set the zero point: click a point (it snaps) that should become X 0, Y 0. Undo brings the old one back." aria-label="Set zero point"></button>
   <span class="grow"></span>
+  <button id="btnTheme" class="ico" aria-label="Light or dark mode"></button>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
 </header>
 

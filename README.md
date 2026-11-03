@@ -120,6 +120,8 @@ Like the other style buttons it changes the selected objects at once, or, with n
 - Type to move it: `30` puts it at 30, `+30` moves it 30 further (right for X, up for Y), `-30` moves it 30 back, `=-30` puts it at -30. Locked objects stay where they are.
 - The bottom bar shows the mouse position in the same way (bottom right).
 
+**Light or dark.** The button with the moon (or the sun), at the top right next to `?`, switches the buttons, bars, menus and dialogs between light and dark colours. It changes at once in every tab and every window of the tool, and the tool remembers it in this browser. Until you click it the first time, the tool follows the Windows setting (Settings → Personalisation → Colours). Only the tool around the drawing turns dark: the drawing itself, the plans and all PNG and PDF exports stay exactly as they are, on white paper, because the colours are made for white.
+
 **Coordinate axes and zero point.** A faint red line (X axis) and a faint green line (Y axis) cross at the zero point (X 0, Y 0), like in Inventor. They are only on the screen, never in PNG or PDF exports. `Axes` in the top bar shows or hides them (remembered in the browser). While they are shown, the zero point is a snap point.
 - In a new, empty drawing the first plan (`Import`, a dropped PDF) or the first picture (Ctrl+V screenshot, dropped picture, Greenshot) puts the zero point at its bottom left corner.
 - The small cross button next to `Axes` sets the zero point: click it, then click any point (it snaps to corners and ends; Alt = freely; Esc = cancel). Undo brings the old zero point back. Each drawing keeps its own zero point in its file.
@@ -329,6 +331,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - A revision cloud turned into a free shape keeps its bumps exactly, but its label then keeps the normal margin of a rectangle, not the extra margin inside the bumps.
 - Drawings with snap points (November 2026) cannot be shown by an older copy of the tool: update the tool folder on every PC you use.
 - An array that was turned as a whole and is then changed with `Edit array…` (rectangular arrays only) is laid out straight again, along X and Y. A polar array turned as a whole keeps its circle.
+- The small tips that appear when the mouse rests on a button come from Windows; they follow the Windows colours, not the tool's light or dark setting.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 
 ## Continuing the project

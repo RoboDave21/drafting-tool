@@ -19,7 +19,7 @@
   const ICON = {
     select: '<path d="M5 3l10 7-4.5 1 2.5 5-2 1-2.5-5L5 15z"/>',
     // Edit points (round 20): a curve with its points, and the pointer
-    node: '<path d="M3 15.5C3.5 8 8 4 15.5 3.5"/><rect x="1.3" y="13.8" width="3.4" height="3.4" fill="#fff"/><rect x="13.8" y="1.8" width="3.4" height="3.4" fill="#fff"/>' +
+    node: '<path d="M3 15.5C3.5 8 8 4 15.5 3.5"/><rect x="1.3" y="13.8" width="3.4" height="3.4" class="ifill"/><rect x="13.8" y="1.8" width="3.4" height="3.4" class="ifill"/>' +
       '<path d="M9.5 9l7.5 5.2-3.4.7 1.9 3.6-1.5.8-1.9-3.6-2.6 2.3z" fill="currentColor" stroke-width="1"/>',
     pan: '<path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
     rect: '<rect x="3" y="5" width="14" height="10"/>',
@@ -28,10 +28,10 @@
     triangle: '<path d="M10 3l7 13H3z"/>',
     diamond: '<path d="M10 2l7 8-7 8-7-8z"/>',
     cloud: cloudIcon(16, 13, 5.6),
-    shadow: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
+    shadow: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
     line: '<path d="M3 17L17 3"/>',
     // polyline (round 21): straight pieces through clicked points
-    pline: '<path d="M2.5 16L7 6.5l5.5 7L17.5 4"/><rect x="5.6" y="5.1" width="2.8" height="2.8" fill="#fff" stroke-width="1.2"/><rect x="11.1" y="12.1" width="2.8" height="2.8" fill="#fff" stroke-width="1.2"/>',
+    pline: '<path d="M2.5 16L7 6.5l5.5 7L17.5 4"/><rect x="5.6" y="5.1" width="2.8" height="2.8" class="ifill" stroke-width="1.2"/><rect x="11.1" y="12.1" width="2.8" height="2.8" class="ifill" stroke-width="1.2"/>',
     join: '<path d="M2.5 15.5L7.5 8.5h3" /><path d="M10.5 8.5h2.5l4.5-5" /><circle cx="10.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><path d="M5 18.5h10" stroke-dasharray="2 1.8" stroke-width="1.1"/>',
     arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
     arc: '<path d="M3 16C3 8 8 4 17 4"/>',
@@ -63,7 +63,7 @@
     crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
     realsize: '<rect x="2.5" y="10.5" width="7" height="7"/><path d="M2.5 7V2.5h15v15H13" stroke-dasharray="2 1.8"/><path d="M9.5 10.5L15 5M15 5h-4.5M15 5v4.5"/>',
     straighten: '<path d="M2.5 13.5L17.5 6" stroke-dasharray="2 1.8"/><path d="M2.5 13.5h15"/><path d="M12.5 8.2a5.5 5.5 0 0 1 .8 5.3"/><circle cx="2.5" cy="13.5" r="1.2" fill="currentColor"/>',
-    axes: '<path d="M4 16h13M17 16l-2.5-2M17 16l-2.5 2" stroke="#dc2626"/><path d="M4 16V3M4 3L1.8 5.5M4 3l2.2 2.5" stroke="#16a34a"/>',
+    axes: '<path d="M4 16h13M17 16l-2.5-2M17 16l-2.5 2" class="ired"/><path d="M4 16V3M4 3L1.8 5.5M4 3l2.2 2.5" class="igreen"/>',
     origin: '<circle cx="10" cy="10" r="3.2"/><path d="M10 2v4.5M10 13.5V18M2 10h4.5M13.5 10H18"/>',
     planScale: '<rect x="2.5" y="8.5" width="15" height="4"/><path d="M6.25 8.5v4M10 8.5v4M13.75 8.5v4M2.5 15.5v2M17.5 15.5v2M2.5 16.5h15"/>',
     alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
@@ -83,10 +83,13 @@
     pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
     white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>',
     // construction lines (round 19): endless lines through the clicked point (red since round 19b)
-    xline: '<path d="M1 16.5L19 3.5" stroke="#dc2626"/><circle cx="7.5" cy="11.8" r="2" fill="currentColor" stroke="none"/>',
-    xcross: '<path d="M1 10h18M10 1v18" stroke="#dc2626"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
+    xline: '<path d="M1 16.5L19 3.5" class="ired"/><circle cx="7.5" cy="11.8" r="2" fill="currentColor" stroke="none"/>',
+    xcross: '<path d="M1 10h18M10 1v18" class="ired"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
     // snap point (round 23): a cross in a small circle on the corner of a shape
-    snappt: '<path d="M2 18V9.5h7.5" stroke-opacity=".5"/><circle cx="11.5" cy="8.5" r="3.6" stroke="#c026d3"/><path d="M11.5 2.5v12M5.5 8.5h12" stroke="#c026d3"/>',
+    snappt: '<path d="M2 18V9.5h7.5" stroke-opacity=".5"/><circle cx="11.5" cy="8.5" r="3.6" class="ipink"/><path d="M11.5 2.5v12M5.5 8.5h12" class="ipink"/>',
+    // light or dark interface (round 26): the button shows the mode a click switches to
+    moon: '<path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/>',
+    sun: '<circle cx="10" cy="10" r="3.5"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/>',
     trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
   };
   const TOOLS = [
@@ -552,9 +555,9 @@
     ['hard', 'Hard', 'A sharp copy of the outline to the bottom right'], ['glow', 'Glow', 'A soft glow all around']];
   const SHADOW_ICON = {
     '': '<rect x="4" y="4" width="12" height="12" rx="1"/>',
-    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".5" stroke="none" filter="url(#shSoft)"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
-    hard: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".4" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
-    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="4.5" y="4.5" width="11" height="11" rx="1" fill="#fff"/>'
+    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".5" stroke="none" filter="url(#shSoft)"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
+    hard: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".4" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
+    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="4.5" y="4.5" width="11" height="11" rx="1" class="ifill"/>'
   };
   $('btnShadow').innerHTML = svg(ICON.shadow, 16) + 'Shadow';
   SHADOWS.forEach(function (k) {
@@ -902,6 +905,35 @@
   $('btnRedo').onclick = function () { DT.redo(); };
   $('btnFit').onclick = function () { DT.fit(); };
   $('btnHelp').onclick = function () { $('dlgHelp').showModal(); };
+
+  // ---------- light or dark interface (round 26) ----------
+  // The choice of the sun / moon button is kept in the browser (dt.theme); without one the Windows setting is
+  // followed, also when it changes. index.html sets the mode before the page is first drawn; every window of the
+  // tool follows a change made in another one (storage event). Only the interface changes: the drawing, plans,
+  // exports and the colour palettes stay as they are (white paper).
+  const darkOS = window.matchMedia('(prefers-color-scheme: dark)');
+  function storedTheme() {
+    try { const t = localStorage.getItem('dt.theme'); return t === 'dark' || t === 'light' ? t : null; } catch (e) { return null; }
+  }
+  let chosenTheme = storedTheme();
+  function showTheme() {
+    const t = chosenTheme || (darkOS.matches ? 'dark' : 'light'), dark = t === 'dark', b = $('btnTheme');
+    document.documentElement.dataset.theme = t;
+    b.innerHTML = svg(dark ? ICON.sun : ICON.moon, 16);
+    b.title = dark ? 'Light mode: switch the buttons and menus back to light colours. The drawing always stays on white paper.'
+      : 'Dark mode: switch the buttons and menus to dark colours. The drawing stays on white paper, exports do not change.';
+    const meta = document.querySelector('meta[name=theme-color]'); // the colour of the window's title bar
+    if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--app').trim();
+  }
+  $('btnTheme').onclick = function () {
+    chosenTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('dt.theme', chosenTheme); } catch (e) { /* storage not available: this window only */ }
+    showTheme();
+    this.blur(); // the new icon replaced the clicked one, so the general blur below cannot find this button
+  };
+  darkOS.addEventListener('change', showTheme);
+  window.addEventListener('storage', function (e) { if (e.key === 'dt.theme' || e.key === null) { chosenTheme = storedTheme(); showTheme(); } });
+  showTheme();
   $('unitSel').onchange = function () { DT.doc.unit = this.value; this.blur(); DT.commit(); };
 
   // ---------- dialogs ----------
@@ -1028,7 +1060,7 @@
     for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill'], ['textSw', 'textColor']]) {
       const c = String(val(pair[1])).toLowerCase();
       mark($(pair[0]), c);
-      if (pair[1] === 'textColor') $('textColorA').style.borderBottomColor = c;
+      if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
     }
     const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && x.closed); });
     $('textFmtBtns').querySelectorAll('button').forEach(function (b) {
