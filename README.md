@@ -67,7 +67,7 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 
 ## How to use it
 
-**Draw.** Pick a shape on the left (or press R, C, K, L, A, B, P, T; Shift+L for a polyline, X for construction lines, E to edit the points of a shape, see below), then either drag on the canvas, or click once for the first corner (or the start of a line), move the mouse (the shape follows it, with its size shown) and click again for the opposite corner (or the end). Both ways snap. Esc before the second click cancels. Hold Shift for a square, a circle, or lines in 15° steps.
+**Draw.** Pick a shape on the left (or press R, C, K, L, A, B, P, T; Shift+L for a polyline, X for construction lines, S for a snap point, E to edit the points of a shape, see below), then either drag on the canvas, or click once for the first corner (or the start of a line), move the mouse (the shape follows it, with its size shown) and click again for the opposite corner (or the end). Both ways snap. Esc before the second click cancels. Hold Shift for a square, a circle, or lines in 15° steps.
 
 **Style.** The bar at the top is always there, and its buttons never change place: the first row has the style (line, fill, width, line style, ends, text, shadow) and `Copy style`, which copies exactly these settings; the second row where and how big the selection is and how it lies among the others (`Size`, `Position` with angle and `Lock`, `Arrange`, its buttons split by thin lines into order, mirror, and group / align / combine); the third row the tools for plans and screenshots (`Resize`, `Straighten`, `Picture / plan`). A narrow window wraps the rows further. Groups that do not fit the selection are greyed out instead of hidden (for example `Picture` when no picture is selected). Select a shape and click a colour, line width, line style or fill: it changes at once. If nothing is selected, your click sets the style for the next shape you draw.
 - To turn a shape into another form (rectangle, rounded, circle, triangle, diamond, revision cloud), right-click it and choose `Shape` (see "Right-click menu" below).
@@ -122,7 +122,7 @@ Like the other style buttons it changes the selected objects at once, or, with n
 
 The chain link between `W` and `H` keeps the proportions of the selected shape: change one value and the other follows, also when dragging a handle. Use it on a circle to set only the diameter.
 
-**Snap.** While you draw, place points or drag shapes, they jump to nearby corners, ends, midpoints, centres and outlines of other shapes and of the plans, and to construction lines and their crossings. A small pink mark shows what was hit: square = corner or end, triangle = middle, circle = centre, cross = on an outline or the grid. A dashed pink line means the point is in line with a point of another shape. This works for shapes, lines, dimensions, the measuring tool, calibration, dragging ends and handles, and moving shapes.
+**Snap.** While you draw, place points or drag shapes, they jump to nearby corners, ends, midpoints, centres and outlines of other shapes and of the plans, to construction lines and their crossings, and to your own snap points (see "Snap point" below). A small pink mark shows what was hit: square = corner or end, triangle = middle, circle = centre, cross = on an outline or the grid, a ring = one of your snap points (with its name). A dashed pink line means the point is in line with a point of another shape. This works for shapes, lines, dimensions, the measuring tool, calibration, dragging ends and handles, and moving shapes.
 - `Snap` in the top bar turns it on and off. Hold **Alt** to place one point freely.
 - `Grid` shows a grid; while it is shown, points also snap to it. Type the spacing in the field next to it (real size, in the unit of the drawing). When you zoom out, only every 5th or 10th line is shown, and snapping uses the lines you see.
 
@@ -157,6 +157,7 @@ The chain link between `W` and `H` keeps the proportions of the selected shape: 
 All fields take units and calculations like the size fields (`2 m + 50 cm`), and `+1` / `-1` add or take away; a spacing that becomes negative turns the direction round.
 
 The result is one group: a click selects the whole array, and it moves, turns and resizes as one. The copies are normal objects (a copy of a locked object is not locked) with the same colours, shadows, labels and dimension texts; snapping works on them. Ctrl + click picks one copy.
+- **Centre point:** a polar array gets a snap point named `Centre` at its centre (it belongs to the array group, is not copied, and `Edit array…` puts it at the new centre). Pipes and dimensions snap to it; rename it by double-clicking it. A rectangular array has none.
 - **Change an array later:** right-click it → `Edit array…` (or select it and press Shift+A). The panel opens with its numbers; OK lays the copies out again from the original (the first one), so a changed colour of the original goes to all copies, and copies you deleted or moved come back. After moving, resizing or turning the whole array, Edit array keeps it where it is.
 - **Ungroup** turns an array into separate copies; it can no longer be edited as an array. Grouping an array together with other objects also makes it a plain group (groups have only one level).
 - At most 1000 copies, and 5000 copied objects in one array; the panel says so when you type more.
@@ -251,9 +252,25 @@ Drawings made before November 2026 with a background open with that background a
 - Ctrl+A and selection frames never pick them up, so they do not get in the way. A click on a shape that a construction line crosses selects the shape; click the line somewhere else to select it (it is endless). Pressing on a line and dragging moves it; to draw a selection frame, start it beside the line.
 - They are saved in the drawing (and come back after a reload and in other tabs) and are part of Undo. They are not copied with Ctrl+C.
 
+**Snap point.** A point of your own that everything snaps to, for example the entry point of a tank, so a pipe can be drawn exactly up to it.
+- Press **S** (or the button with the small crossed circle on the left, under the construction lines) and click: a small purple cross in a circle appears there. It snaps like everything else, so it sits exactly on a corner, an end, an edge or a centre (Alt = freely). The tool stays on for the next point.
+- **Group it with its object:** right after placing it, press Esc (the new point stays selected), Shift + click the tank and press Ctrl+G. From then on the point moves, turns, mirrors and resizes with the tank and always stays at the same spot on it; copies of the tank have their own snap point.
+- **Name:** double-click the point (or right-click → `Name…`) and type a short name such as `Entry`. The name shows beside the point and in the snap hint while the mouse snaps to it. Leave it empty for no name.
+- **Snapping:** snap points are stronger than other points: when one is near, the mouse takes it, even if a corner is a little nearer. Lines, polylines (start, next points, end), dimensions, measuring, shapes, Edit points, Resize, Straighten and the array's `Pick centre` all snap to it. When you drag an object, its own snap points snap too: drag a grouped tank and its entry point clicks onto the end of a pipe.
+- It is a normal object: click to select it (the bottom bar shows "Snap point" and its name), drag it, type `X` / `Y`, the arrow keys, copy, paste, delete, lock, Undo. It has no size, colour or style.
+- **Screen only:** snap points are never in PNG or PDF exports, like construction lines. They are saved in the drawing.
+- A polar array gets a snap point named `Centre` at its centre by itself (see "Array" above).
+
+**Repeat with Space.** A short tap on **Space** starts the last tool or command again, like in AutoCAD; the bottom bar says what was repeated ("Repeat: Polyline").
+- It repeats the drawing tools (rectangle and the other forms, cloud, line, polyline, arrow, bent line, freehand line, text, dimension, measure, construction line or cross, snap point, Edit points, cutting out of a plan) and these commands: `Array…` (with the numbers of the last array you made), `Straighten`, `Resize` with two points, `Copy style`, `Join lines`, mirror, group, ungroup, the Combine and Align commands. Commands work on what is selected at that moment, so: select the next object, tap Space.
+- Never Undo, Redo, Delete, Save, Open or Export.
+- **Holding Space and dragging still moves the view**, exactly as before. The tap only counts when you did not press a mouse button or turn the wheel while Space was down, and let go within about half a second.
+- While you draw a **polyline**, Space finishes it like Enter (as in AutoCAD); in Edit points and while cropping it finishes as well. Halfway through something else (after the first click of a rectangle, a dimension, Resize, Straighten…) Space does nothing.
+- In a text, a field or a dialog, Space is just a space. While the array panel is open Space only moves the view.
+
 **Bottom bar.** With a shape selected, the bar at the very bottom right shows its size, the length of a line (of a bent line: along the curve, plus its radius; of a polyline or an open freehand line: along it), with several lines selected their total length, and, for closed shapes (rectangles, circles, triangles, diamonds, closed freehand lines, combined shapes), its **area** in the unit of the drawing squared (m², cm² or mm²); holes of combined shapes are taken off. With several shapes selected it adds up the areas of the closed ones.
 
-**Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view. `Fit` shows everything.
+**Move around.** Mouse wheel zooms. Hold Space and drag, or drag with the middle mouse button, to move the view (a short tap on Space without dragging repeats the last tool, see "Repeat with Space"). `Fit` shows everything.
 - A detailed PDF plan is drawn again sharply after you zoom in. While you move or zoom, that drawing pauses, so moving stays smooth; it goes on as soon as you hold still for a moment, and a finished sharp picture only appears while you hold still. The plan may look slightly rougher while you move and turns smooth when you stop. With a very detailed A0 plan the sharp picture can take a few seconds; meanwhile you can keep moving without the screen stopping.
 - With several plans on the screen, the one that fills most of it turns sharp first, the others follow a moment later.
 - Sharp pictures of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
@@ -301,6 +318,7 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Where a construction line crosses a circle, an ellipse or a curve, the snap point is on the outline as the tool works with it inside (a circle as 40 short straight pieces), so it can lie up to 0.3 % of the radius inside the true circle (3 cm on a circle of 10 m radius). Crossings with straight edges are exact. Only crossings in view are found.
 - Drawings with free shapes (made with Edit points, from November 2026) cannot be shown by an older copy of the tool: update the tool folder on every PC you use.
 - A revision cloud turned into a free shape keeps its bumps exactly, but its label then keeps the normal margin of a rectangle, not the extra margin inside the bumps.
+- Drawings with snap points (November 2026) cannot be shown by an older copy of the tool: update the tool folder on every PC you use.
 - An array that was turned as a whole and is then changed with `Edit array…` (rectangular arrays only) is laid out straight again, along X and Y. A polar array turned as a whole keeps its circle.
 - No layers or template library yet. See `PROJECT.md` for the plan.
 

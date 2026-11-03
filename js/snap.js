@@ -8,6 +8,7 @@
 (function () {
   const DT = window.DT;
   const RADIUS = 8; // screen pixels
+  const STRONG = 12; // snap points (round 23) win within this many screen pixels over everything else
 
   DT.snapOn = true;
   try { DT.snapOn = localStorage.getItem('dt.snap') !== '0'; } catch (e) { /* storage not available */ }
@@ -26,12 +27,15 @@
     return st;
   };
 
-  // Points (k = kind: corner, mid, center, end) and outline pieces of a shape that others snap to.
+  // Points (k = kind: corner, mid, center, end; snap = a snap point of its own, round 23) and outline pieces
+  // of a shape that others snap to.
   DT.snapGeom = function (s) {
     const pts = [], segs = [];
     const P = function (p, k) { pts.push({ x: p.x, y: p.y, k: k }); };
     const ring = function (poly) { for (let i = 0; i < poly.length; i++) segs.push([poly[i], poly[(i + 1) % poly.length]]); };
-    if (s.type === 'line') {
+    if (s.type === 'snap') {
+      pts.push({ x: s.x, y: s.y, k: 'snap', name: s.name || '' });
+    } else if (s.type === 'line') {
       const q = DT.linePts(s), A = DT.arcOf(s);
       P(q[0], 'end'); P(q[q.length - 1], 'end'); P(DT.lineMid(s), 'mid');
       if (A) P({ x: A.cx, y: A.cy }, 'center'); // centre of a bent line
@@ -114,13 +118,18 @@
     return { x: a.x + t * dx, y: a.y + t * dy };
   }
 
-  // Snaps one point. Order: onto a point, onto an outline, then for x and y separately: in line
-  // with a point (guide line), otherwise onto the grid (if shown).
+  // Snaps one point. Order: onto a snap point (round 23: a little further away and before any other point),
+  // onto a point, onto an outline, then for x and y separately: in line with a point (guide line), otherwise
+  // onto the grid (if shown).
   DT.snapPoint = function (p, exclude) {
     const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom;
-    let best = null, bd = r;
-    for (const t of T.pts) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
-    if (best) { DT.overlay.snap = { mark: { x: best.x, y: best.y, k: best.k } }; return { x: best.x, y: best.y }; }
+    let best = null, bd = STRONG / DT.view.zoom;
+    for (const t of T.pts) { if (t.k !== 'snap') continue; const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
+    if (!best) {
+      bd = r;
+      for (const t of T.pts) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
+    }
+    if (best) { DT.overlay.snap = { mark: { x: best.x, y: best.y, k: best.k, name: best.name } }; return { x: best.x, y: best.y }; }
     let on = null;
     bd = r;
     for (const sg of T.segs) {
@@ -152,18 +161,27 @@
       d.snapT = DT.snapTargets(d.origs.map(function (o) { return o.id; }));
       const bb = DT.boundsOf(d.origs), M = [];
       for (const fx of [0, 0.5, 1]) for (const fy of [0, 0.5, 1]) M.push({ x: bb.x + fx * bb.w, y: bb.y + fy * bb.h });
-      for (const o of d.origs) for (const p of DT.snapGeom(o).pts) { if (M.length < 300) M.push(p); }
+      for (const o of d.origs) if (o.type === 'snap') M.push({ x: o.x, y: o.y, k: 'snap', name: o.name || '' }); // its snap points first (round 23)
+      for (const o of d.origs) if (o.type !== 'snap') for (const p of DT.snapGeom(o).pts) { if (M.length < 300) M.push(p); }
       d.snapM = M; // M[0] is the top left corner of the selection
     }
     const T = d.snapT.pts, M = d.snapM, r = RADIUS / DT.view.zoom;
-    if (!fixed) { // a point of the moved shapes onto a point of another shape
-      let best = null, bd = r;
+    if (!fixed) { // a point of the moved shapes onto a point of another shape; a snap point (moved or not) first and from further away
+      let best = null, bd = STRONG / DT.view.zoom;
       for (const m of M) {
         const x = m.x + dx, y = m.y + dy;
-        for (const t of T) { const dd = Math.hypot(t.x - x, t.y - y); if (dd <= bd) { bd = dd; best = [m, t]; } }
+        for (const t of T) { if (m.k !== 'snap' && t.k !== 'snap') continue; const dd = Math.hypot(t.x - x, t.y - y); if (dd <= bd) { bd = dd; best = [m, t]; } }
+      }
+      if (!best) {
+        bd = r;
+        for (const m of M) {
+          const x = m.x + dx, y = m.y + dy;
+          for (const t of T) { const dd = Math.hypot(t.x - x, t.y - y); if (dd <= bd) { bd = dd; best = [m, t]; } }
+        }
       }
       if (best) {
-        DT.overlay.snap = { mark: { x: best[1].x, y: best[1].y, k: best[1].k } };
+        const sn = best[0].k === 'snap' ? best[0] : best[1];
+        DT.overlay.snap = { mark: { x: best[1].x, y: best[1].y, k: sn.k === 'snap' ? 'snap' : best[1].k, name: sn.name } };
         return { dx: best[1].x - best[0].x, dy: best[1].y - best[0].y };
       }
     }

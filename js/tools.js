@@ -50,7 +50,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -83,7 +83,8 @@
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
     poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint'].concat(SHADOW),
-    plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW']
+    plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
+    snap: [] // a snap point (round 23) has no style
   };
   DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
@@ -449,7 +450,7 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
@@ -515,6 +516,14 @@
       } else if (!xA) { xA = DT.xlineFirst = sw; drag = { mode: 'xpt', sp: sp }; } // click both points, or drag from one to the other
       else finishXline(e.shiftKey ? snapAngle(xA, wp) : sw);
       DT.refresh();
+      return;
+    }
+    if (t === 'snappt') { // a snap point (round 23) where it snapped; the tool stays, the new point is selected (Esc keeps it, for Ctrl+G)
+      const s = { id: DT.newId(), type: 'snap', x: sw.x, y: sw.y };
+      DT.doc.shapes.push(s);
+      DT.sel = new Set([s.id]);
+      DT.overlay.snap = null;
+      DT.commit();
       return;
     }
     if (t === 'crop') { // handles crop, dragging on the picture moves the frame over it
@@ -950,6 +959,7 @@
     if (DT.tool === 'pline') { if (pl) DT.setTool('select'); return; } // the polyline is finished (its last click added the last point)
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
+    if (s && s.type === 'snap') { DT.sel = new Set([s.id]); DT.refresh(); return DT.ui.nameSnap(s); } // round 23: its name
     if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCrop(s); } }
     else if (s && (s.type === 'poly' ? s.closed : s.type !== 'line' && !DT.isPointShape(s))) { DT.sel = new Set([s.id]); DT.startTextEdit(s); } // closed free shapes have a label too
   });
@@ -1052,6 +1062,9 @@
     if (src) { DT.setTool('select'); DT.sel = new Set([src]); }
     DT.refresh();
   }
+  // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
+  // Resize, Straighten ...): Space does not repeat the last tool then (round 23)
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.editingId); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }

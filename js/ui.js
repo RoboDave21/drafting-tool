@@ -85,6 +85,8 @@
     // construction lines (round 19): endless lines through the clicked point (red since round 19b)
     xline: '<path d="M1 16.5L19 3.5" stroke="#dc2626"/><circle cx="7.5" cy="11.8" r="2" fill="currentColor" stroke="none"/>',
     xcross: '<path d="M1 10h18M10 1v18" stroke="#dc2626"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
+    // snap point (round 23): a cross in a small circle on the corner of a shape
+    snappt: '<path d="M2 18V9.5h7.5" stroke-opacity=".5"/><circle cx="11.5" cy="8.5" r="3.6" stroke="#c026d3"/><path d="M11.5 2.5v12M5.5 8.5h12" stroke="#c026d3"/>',
     trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
   };
   const TOOLS = [
@@ -94,7 +96,8 @@
     ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
-    ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'], null,
+    ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
+    ['snappt', 'Snap point (S): click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
     ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
   ];
   const HINTS = {
@@ -117,6 +120,7 @@
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
+    snappt: 'Click to place a snap point (it snaps to corners, ends, edges; Alt: freely). Esc keeps the new point selected: Shift + click the object and Ctrl+G to group them.',
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     array: 'Array: set the numbers in the panel, the copies show at once. Enter or OK: make them, Esc: cancel. Wheel, middle mouse or Space: zoom and move the view.',
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
@@ -621,6 +625,7 @@
         else ctxItem(box, 'Array…', 'Shift+A', any && !sel.some(DT.isPlan), function () { DT.array.start(); });
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
+        if (hit && hit.type === 'snap') ctxItem(box, 'Name…', '', true, function () { nameSnap(hit); }); // round 23
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
         if (hit && DT.joinable(hit)) { // round 21: from the end nearer to where it was right-clicked
           const wp = DT.fromScreen(sp), ends = DT.lineEnds(hit), d = function (q) { return Math.hypot(q.x - wp.x, q.y - wp.y); };
@@ -938,6 +943,19 @@
     });
   }
 
+  // the name of a snap point (round 23): shown beside it and in the snap hint; empty = none
+  function nameSnap(sp) {
+    $('snapNameIn').value = sp.name || '';
+    const done = openDialog($('dlgSnapName')).then(function (r) {
+      const v = $('snapNameIn').value.trim();
+      if (r !== 'ok' || v === (sp.name || '') || !DT.byId(sp.id)) return;
+      if (v) sp.name = v; else delete sp.name;
+      DT.commit();
+    });
+    $('snapNameIn').select();
+    return done;
+  }
+
   let toastTimer = 0;
   DT.toast = function (msg, ms) {
     const t = $('toast');
@@ -946,6 +964,8 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.style.display = 'none'; }, ms || 4000);
   };
+
+  let repeatNote = ''; // "Repeat: Polyline" in the status bar for a moment (round 23, Space)
 
   // ---------- keep all controls in sync ----------
   function setVal(el, v) { if (document.activeElement !== el) el.value = v; }
@@ -1012,9 +1032,9 @@
     const xs = selXline(); // a selected construction line: only Position (X, Y, angle) applies
     for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
-    w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
+    w.disabled = !many && (!one || tp === 'text' || tp === 'dim' || tp === 'snap');
     h.disabled = !many && (!boxLike && !pointShape || openPoly(one));
-    a.disabled = !one || tp === 'dim' || pointShape;
+    a.disabled = !one || tp === 'dim' || tp === 'snap' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
     if (xs) a.disabled = false;
     const corners = cornerBoxes(), r = $('geoR');
@@ -1062,6 +1082,7 @@
     else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
+    } else if (tp === 'snap') { w.value = h.value = a.value = ''; // a snap point: only X and Y
     } else if (openPoly(one)) { // a polyline: its length along all its pieces (round 21)
       setVal(w, DT.fmt(DT.pathLen(one), false)); h.value = a.value = '';
     } else if (pointShape) {
@@ -1100,7 +1121,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] ||'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.';
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -1111,6 +1132,7 @@
       info = (one.closed ? 'Outline ' : 'Polyline, length ') + DT.fmt(DT.pathLen(one)) + ', ' + n + (n === 1 ? ' segment' : ' segments') +
         (piece ? ' (this one ' + DT.fmt(DT.segLen(piece)) + ')' : '') + (one.closed ? ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h) : '');
     }
+    else if (one && tp === 'snap') info = 'Snap point' + (one.name ? ' "' + one.name + '"' : '') + (one.arr === -1 ? ' at the centre of the array' : '') + '. Double-click: name.';
     else if (one && tp === 'free' && !one.closed) { const z = DT.size(one); info = 'Length ' + DT.fmt(DT.pathLen(one)) + ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
@@ -1168,7 +1190,7 @@
   window.addEventListener('resize', markRowStarts);
   markRowStarts();
 
-  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu };
+  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
@@ -1177,7 +1199,65 @@
     if (b && !b.closest('dialog')) b.blur();
   });
 
-  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline' };
+  // ---------- Space = repeat the last tool or command (round 23, like AutoCAD) ----------
+  // A short tap on Space (no mouse button and no wheel while it was down) starts the last drawing tool or
+  // command again. Held with a drag it still moves the view. Never Undo / Redo, files, export or Delete.
+  let last = null, noteTimer = 0;
+  function remember(name, run) { last = { name: name, run: run }; }
+  DT.remember = remember; // array.js
+  function note(text) {
+    repeatNote = text;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { repeatNote = ''; refresh(); }, 3000);
+    refresh();
+  }
+  const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', ellipse: 'Circle / ellipse', triangle: 'Triangle', diamond: 'Diamond',
+    cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
+    dim: 'Dimension', measure: 'Measure', snappt: 'Snap point', node: 'Edit points', bgcut: 'Cut out of a plan' };
+  const setTool0 = DT.setTool;
+  DT.setTool = function (t) {
+    setTool0(t);
+    if (REPEAT_TOOLS[t]) remember(REPEAT_TOOLS[t], function () { DT.setTool(t); });
+    else if (t === 'xline') { const k = DT.xlineKind; remember(k === 'cross' ? 'Construction cross' : 'Construction line', function () { DT.setXlineKind(k); }); }
+  };
+  // commands: remembered when they are used (with what they were used with)
+  const repeatable = function (fn, name, noArg) {
+    const f0 = DT[fn];
+    DT[fn] = function (arg) {
+      const r = f0.apply(this, arguments), a = noArg ? undefined : arg;
+      remember(typeof name === 'function' ? name(a) : name, function () { DT[fn](a); });
+      return r;
+    };
+  };
+  repeatable('startStraighten', 'Straighten');
+  repeatable('startRealSize', 'Resize with two points', true); // never "also locked" (a plan's scale question)
+  repeatable('startBrush', 'Copy style');
+  repeatable('joinLines', 'Join lines');
+  repeatable('groupSel', 'Group');
+  repeatable('ungroupSel', 'Ungroup');
+  repeatable('mirror', function (h) { return h ? 'Mirror left - right' : 'Mirror top - bottom'; });
+  repeatable('combine', function (op) { return { unite: 'Unite', minus: 'Minus front', intersect: 'Intersect', exclude: 'Exclude', divide: 'Divide' }[op] || 'Combine'; });
+  repeatable('align', function (how) { return 'Align ' + how; });
+  repeatable('distribute', function (ax) { return ax === 'x' ? 'Distribute left to right' : 'Distribute top to bottom'; });
+  let spaceAt = 0, spaceUsed = false;
+  // the mouse pressed or the wheel turned while Space is down: that was moving the view, not a tap
+  window.addEventListener('pointerdown', function () { if (DT.spaceDown) spaceUsed = true; }, true);
+  window.addEventListener('wheel', function () { if (DT.spaceDown) spaceUsed = true; }, { capture: true, passive: true });
+  function spaceTap() {
+    if (DT.array.active() || document.querySelector('dialog[open]')) return; // the array panel: Space only moves the view
+    if (DT.pline.active() || DT.tool === 'node' || DT.tool === 'crop') { // like Enter (AutoCAD): finishes the polyline, Edit points, cropping
+      const t = DT.tool;
+      DT.setTool('select');
+      return note(t === 'pline' ? 'Polyline finished.' : t === 'node' ? 'Edit points finished.' : 'Cropping finished.');
+    }
+    if (DT.midAction() || ['brush', 'realsize', 'straighten', 'origin', 'calibrate'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
+    if (!last) return note('Space: nothing to repeat yet.');
+    const l = last;
+    l.run();
+    note('Repeat: ' + l.name);
+  }
+
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
@@ -1204,7 +1284,7 @@
       else if (k === 'g') { if (e.shiftKey) DT.ungroupSel(); else DT.groupSel(); }
       else used = false;
     } else if (k === ' ') {
-      if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
+      if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; spaceAt = performance.now(); spaceUsed = e.repeat; }
     } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
     else if (e.shiftKey && k === 'x') DT.clearXlines();
     else if (e.shiftKey && k === 'a') DT.array.start(); // array (round 22): A for arrow, Shift+A for an array of the selection
@@ -1216,7 +1296,7 @@
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'snappt'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();
@@ -1239,6 +1319,7 @@
       DT.spaceDown = false;
       DT.canvas.style.cursor = DT.tool === 'pan' ? 'grab' : DT.tool === 'select' ? 'default' : 'crosshair';
       e.preventDefault();
+      if (!spaceUsed && performance.now() - spaceAt < 600) spaceTap(); // a short tap: repeat (round 23)
     }
   });
   window.addEventListener('beforeunload', function (e) {

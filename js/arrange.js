@@ -103,6 +103,7 @@
   const turn = function (a) { return Math.round(((((a % 360) + 540) % 360) - 180) * 10) / 10; };
   const SWAP = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
   function mirrorShape(s, m, horiz) {
+    if (s.type === 'snap') { const c = m(s.x, s.y); s.x = c[0]; s.y = c[1]; return; } // a snap point (round 23): only its place
     if (s.type === 'line' || s.type === 'dim') {
       const a = m(s.x1, s.y1), b = m(s.x2, s.y2);
       s.x1 = a[0]; s.y1 = a[1]; s.x2 = b[0]; s.y2 = b[1];

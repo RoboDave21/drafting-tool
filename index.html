@@ -314,6 +314,19 @@
   </form>
 </dialog>
 
+<!-- Name of a snap point (round 23): double-click it, or right-click > Name... -->
+<dialog id="dlgSnapName">
+  <form method="dialog">
+    <h3>Name of the snap point</h3>
+    <p>A short name, for example <i>Entry</i> or <i>Outlet DN 150</i>. It shows beside the point and when a point snaps to it. Leave it empty for no name.</p>
+    <p class="row"><input type="text" id="snapNameIn" maxlength="40" style="width: 260px"></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Crash backup: offered on start -->
 <dialog id="dlgRestore">
   <form method="dialog">
@@ -428,6 +441,8 @@
       <tr><td>Backspace (polyline)</td><td>Take the last point back</td><td>J</td><td>Join the selected lines into one</td></tr>
       <tr><td>+ at an end of a selected line</td><td>Continue the line from there</td><td>Right-click a point (Edit points)</td><td>Split line here</td></tr>
       <tr><td>Shift+A</td><td>Array of the selection (or change the selected array)</td><td>Enter / Esc (array panel)</td><td>Make the copies / cancel</td></tr>
+      <tr><td>S</td><td>Snap point (Esc keeps the new one selected)</td><td>Double-click a snap point</td><td>Give it a name</td></tr>
+      <tr><td>Space (short tap)</td><td>Repeat the last tool or command</td><td>Space (while drawing a polyline)</td><td>Finish it, like Enter</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

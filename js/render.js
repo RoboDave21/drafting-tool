@@ -295,7 +295,7 @@
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
   // Plans are drawn by drawPlan (screen) and DT.drawPlanExport (plan.js), not here.
   DT.drawShape = function (c, s, minW) {
-    if (s.type === 'plan') return;
+    if (s.type === 'plan' || s.type === 'snap') return; // snap points (round 23): only on the screen, drawn by render()
     c.save();
     if (s.type === 'image') {
       c.translate(s.x, s.y);
@@ -510,7 +510,7 @@
   // Handles of a single selected shape, in screen pixels. Used for drawing and for clicking.
   DT.handles = function (s) {
     const out = [];
-    if (s.locked) return out; // locked: no moving, resizing or turning
+    if (s.locked || s.type === 'snap') return out; // locked: no moving, resizing or turning; a snap point is only moved
     const hs = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
     if (s.type === 'line' || s.type === 'dim') {
       const a = DT.toScreen({ x: s.x1, y: s.y1 }), b = DT.toScreen({ x: s.x2, y: s.y2 });
@@ -583,7 +583,7 @@
     c.lineWidth = 1;
     for (const s of sel) {
       if (s.locked) drawLock(c, s);
-      if (s.type === 'line' || s.type === 'dim') continue;
+      if (s.type === 'line' || s.type === 'dim' || s.type === 'snap') continue; // a selected snap point is drawn blue
       let f;
       if (DT.isPointShape(s)) {
         const b = DT.aabb(s);
@@ -701,8 +701,36 @@
     }
   }
 
+  // Snap points (round 23): a cross in a small circle, the same size at every zoom, with a white edge so it shows
+  // on plans and shapes, and its name beside it; selected ones blue. Only on the screen, above the shapes.
+  function snapMark(c, p, col, r) {
+    c.lineWidth = 3.5; c.strokeStyle = 'rgba(255,255,255,.9)';
+    c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
+    c.lineWidth = 1.5; c.strokeStyle = col;
+    c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
+  }
+  function snapName(c, p, text, col) {
+    c.font = '12px "Segoe UI", Arial, sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineJoin = 'round';
+    c.strokeText(text, p.x + DT.SNAP_R + 4, p.y - 3);
+    c.fillStyle = col;
+    c.fillText(text, p.x + DT.SNAP_R + 4, p.y - 3);
+    c.lineJoin = 'miter';
+  }
+  function drawSnapPts(c, list, W, H) {
+    c.setLineDash([]);
+    for (const s of list) {
+      if (s.type !== 'snap') continue;
+      const p = DT.toScreen(s);
+      if (p.x < -60 || p.y < -30 || p.x > W + 20 || p.y > H + 30) continue;
+      const col = DT.sel.has(s.id) && DT.tool !== 'array' ? '#2563eb' : DT.SNAP_COLOR;
+      snapMark(c, p, col, DT.SNAP_R);
+      if (s.name) snapName(c, p, s.name, col);
+    }
+  }
+
   // what a point snapped to: a small mark (square = corner or end, triangle = middle,
-  // circle = centre, cross = on an outline or the grid) and guide lines
+  // circle = centre, cross = on an outline or the grid; a snap point: a larger circle and its name) and guide lines
   function drawSnap(c, sn) {
     c.strokeStyle = '#db2777'; c.lineWidth = 1;
     c.setLineDash([4, 3]);
@@ -718,7 +746,16 @@
     if (k === 'corner' || k === 'end') c.rect(p.x - 5, p.y - 5, 10, 10);
     else if (k === 'mid') { c.moveTo(p.x, p.y - 6); c.lineTo(p.x + 6, p.y + 4); c.lineTo(p.x - 6, p.y + 4); c.closePath(); }
     else if (k === 'center') c.arc(p.x, p.y, 5, 0, Math.PI * 2);
-    else { c.moveTo(p.x - 5, p.y - 5); c.lineTo(p.x + 5, p.y + 5); c.moveTo(p.x + 5, p.y - 5); c.lineTo(p.x - 5, p.y + 5); }
+    else if (k === 'snap') { // a snap point (round 23): a ring around its mark, and its name
+      c.lineWidth = 2; c.arc(p.x, p.y, DT.SNAP_R + 4, 0, Math.PI * 2); c.stroke();
+      if (sn.mark.name) { // its name in a small dark box above, clear of the size label at the mouse
+        c.font = '12px "Segoe UI", Arial, sans-serif';
+        const w = c.measureText(sn.mark.name).width + 12, x = Math.min(p.x + 12, canvas.clientWidth - w - 4), y = Math.max(2, p.y - 34);
+        c.fillStyle = 'rgba(31,41,55,.92)'; c.fillRect(x, y, w, 20);
+        c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(sn.mark.name, x + 6, y + 10);
+      }
+      return;
+    } else { c.moveTo(p.x - 5, p.y - 5); c.lineTo(p.x + 5, p.y + 5); c.moveTo(p.x + 5, p.y - 5); c.lineTo(p.x - 5, p.y + 5); }
     c.stroke();
   }
 
@@ -953,6 +990,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (DT.doc.xlines && DT.doc.xlines.length) drawXlines(ctx, W, H, DT.doc.xlines);
     if (DT.overlay.xline) drawXlines(ctx, W, H, DT.overlay.xline, true);
+    drawSnapPts(ctx, list, W, H);
     drawSelection(ctx);
     drawOverlay(ctx);
   }

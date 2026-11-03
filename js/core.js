@@ -277,6 +277,7 @@
   DT.isClosed = function (s) { return s.type === 'box' || s.type === 'path' || ((s.type === 'free' || s.type === 'poly') && !!s.closed); };
   DT.size = function (s) {
     if (s.type === 'text') return DT.measureText(s);
+    if (s.type === 'snap') return { w: 0, h: 0 }; // a snap point (round 23) is only a point
     if (DT.isPointShape(s) || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
     return { w: s.w, h: s.h };
   };
@@ -419,7 +420,7 @@
     } else {
       const q = f(o.x, o.y);
       t.x = q.x; t.y = q.y;
-      t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Straighten
+      if (o.type !== 'snap') t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Straighten
     }
   };
 
@@ -851,6 +852,7 @@
   // axis-aligned bounding box in world coordinates
   DT.aabb = function (s) {
     if (s.type === 'poly') return DT.polyBox(s);
+    if (s.type === 'snap') return { x: s.x, y: s.y, w: 0, h: 0 };
     let pts;
     if (s.type === 'line') pts = DT.linePts(s);
     else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
@@ -885,6 +887,7 @@
   // Is world point p on shape s? tol is the click tolerance in world units.
   // Unfilled shapes without a label can only be clicked on their outline.
   DT.hit = function (s, p, tol) {
+    if (s.type === 'snap') return Math.hypot(p.x - s.x, p.y - s.y) <= DT.SNAP_R / DT.view.zoom + tol; // its mark, the same size at every zoom
     const sw = (s.strokeWidth || 0) / 2;
     if (s.type === 'line') {
       const q = DT.linePts(s);
@@ -929,6 +932,13 @@
     if (edge <= tol + sw) return true;
     return (s.fill !== 'none' || !!s.text) && inPoly(l, poly);
   };
+
+  // ---------- snap points (round 23) ----------
+  // { id, type: 'snap', x, y, name } : a point of its own that everything snaps to, for example the entry of a
+  // tank grouped with the tank. Drawn on the screen only (render.js), never exported; its mark is SNAP_R
+  // screen pixels at every zoom. name: optional, shown beside the mark and in the snap hint.
+  DT.SNAP_R = 6;
+  DT.SNAP_COLOR = '#c026d3';
 
   // ---------- construction lines (round 19) ----------
   // Endless helper lines like AutoCAD's XLINE: { id, x, y, dx, dy } through the first clicked point
@@ -1074,7 +1084,7 @@
       x0 = Math.min(x0, b.x - pad); y0 = Math.min(y0, b.y - pad);
       x1 = Math.max(x1, b.x + b.w + pad); y1 = Math.max(y1, b.y + b.h + pad);
     };
-    for (const s of shapes) add(DT.aabb(s), s.type === 'plan' ? 0 : 5 + (s.strokeWidth || 0) + DT.shadowPad(s));
+    for (const s of shapes) if (s.type !== 'snap') add(DT.aabb(s), s.type === 'plan' ? 0 : 5 + (s.strokeWidth || 0) + DT.shadowPad(s)); // snap points are only on the screen
     if (x0 === Infinity) return null;
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };

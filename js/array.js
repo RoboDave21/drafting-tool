@@ -17,6 +17,7 @@
   // (kept when a spacing is 0), picking: "Pick centre" is on, sig / copies: the preview }
   let job = null;
   let where = null; // where the panel was dragged to (kept while the window is open)
+  let lastSet = null; // the settings of the last array made: Space (repeat, round 23) starts the next one with them
 
   // ---------- settings ----------
   // kind 'rect': cols, rows, dx, dy (world, signed; dy < 0 = rows go up), gap (fields show the gap
@@ -87,11 +88,13 @@
 
   // ---------- arrays in the drawing ----------
   // The members of the array s belongs to (its group), or null when s is not in an array (any more):
-  // every member must still know its item number and an original must hold the settings.
+  // every member must still know its item number and an original must hold the settings. A polar array
+  // also has a snap point at its centre (round 23, arr: -1), made and placed by OK, never copied.
+  const member = function (t) { return t.arr >= 0 || t.arr === -1; };
   DT.arrayOf = function (s) {
-    if (!s || !s.group || !(s.arr >= 0)) return null;
+    if (!s || !s.group || !member(s)) return null;
     const m = DT.doc.shapes.filter(function (t) { return t.group === s.group; });
-    if (!m.every(function (t) { return t.arr >= 0; }) || !m.some(function (t) { return t.arr === 0 && t.array; })) return null;
+    if (!m.every(member) || !m.some(function (t) { return t.arr === 0 && t.array; })) return null;
     return m;
   };
   // a point that turns with the shape (for finding the centre of a polar array again)
@@ -138,21 +141,24 @@
   // ---------- starting and ending ----------
   // The Array button, Shift+A, the right-click menu: a new array of the selection, or, when the selection is
   // exactly one array, that array again.
-  function start() {
+  // again: Space (round 23): a new array starts with the settings of the last one made
+  function start(again) {
     if (job) return;
+    if (DT.remember) DT.remember('Array', function () { start(true); });
     const sel = DT.selected();
     if (!sel.length) return DT.toast('Select what you want to copy first, then choose Array.');
     const m = DT.arrayOf(sel[0]);
     if (m && m.length === sel.length && m.every(function (s) { return DT.sel.has(s.id); })) return edit(sel[0]);
-    begin(sel, null, [], null);
+    begin(sel, null, [], again === true && lastSet ? DT.clone(lastSet) : null);
   }
   function edit(s) {
+    if (DT.remember) DT.remember('Array', function () { start(true); });
     const m = DT.arrayOf(s);
     if (!m) return start();
     const src = m.filter(function (t) { return t.arr === 0; });
     const st = Object.assign(defaults(src), DT.clone(src.find(function (t) { return t.array; }).array));
     measure(st, src, m);
-    begin(src, s.group, m.filter(function (t) { return t.arr > 0; }).map(function (t) { return t.id; }), st);
+    begin(src, s.group, m.filter(function (t) { return t.arr !== 0; }).map(function (t) { return t.id; }), st); // the copies and the centre point
   }
   function begin(src, gid, old, st) {
     if (src.some(DT.isPlan)) return DT.toast('Plans cannot be put into an array. Copy a plan with Ctrl+D.');
@@ -197,11 +203,16 @@
     if (!src.length) return cancel();
     if (problem(st, src.length) || (!job.gid && items(st) < 2)) return;
     const gid = job.gid || 'g' + DT.newId(), copies = build(src, st);
+    if (st.kind === 'polar') { // a snap point at the centre (round 23); an edited array keeps its point (id, name)
+      const was = Array.from(job.old).map(DT.byId).find(function (t) { return t && t.arr === -1; }), C = centreOf(st, src);
+      copies.push({ id: was ? was.id : DT.newId(), type: 'snap', x: C.x, y: C.y, name: was ? was.name || '' : 'Centre', arr: -1 });
+    }
     const mine = new Set(job.src.concat(Array.from(job.old)));
     const sh = DT.doc.shapes, top = Math.max.apply(null, src.map(function (s) { return sh.indexOf(s); }));
     const rest = sh.filter(function (s) { return !mine.has(s.id); });
     const before = sh.slice(0, top).filter(function (s) { return !mine.has(s.id); }).length; // where the top original was, like grouping
     const saved = DT.clone(st);
+    lastSet = DT.clone(st);
     for (const s of src) { s.group = gid; s.arr = 0; s.array = DT.clone(saved); }
     for (const s of copies) s.group = gid;
     DT.doc.shapes = rest.slice(0, before).concat(src, copies, rest.slice(before));
