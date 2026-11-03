@@ -78,45 +78,58 @@
     if (A) return drawArc(c, s, A, minW);
     const w = setStroke(c, s, minW);
     const ux = dx / len, uy = dy / len;
-    const head = Math.min(len * 0.5, w * 4 + 1.5), half = head * 0.36;
+    const head = Math.min(len * 0.5, w * 4 + 1.5), cut = headCut(s, head, w);
     let ax = s.x1, ay = s.y1, bx = s.x2, by = s.y2;
-    if (s.arrowStart) { ax += ux * head * 0.9; ay += uy * head * 0.9; }
-    if (s.arrowEnd) { bx -= ux * head * 0.9; by -= uy * head * 0.9; }
+    if (s.arrowStart) { ax += ux * cut; ay += uy * cut; }
+    if (s.arrowEnd) { bx -= ux * cut; by -= uy * cut; }
     c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
-    c.fillStyle = s.stroke;
-    const tip = function (px, py, dir) {
-      const qx = px - ux * head * dir, qy = py - uy * head * dir;
-      c.beginPath();
-      c.moveTo(px, py);
-      c.lineTo(qx - uy * half, qy + ux * half);
-      c.lineTo(qx + uy * half, qy - ux * half);
-      c.closePath(); c.fill();
-    };
-    if (s.arrowEnd) tip(s.x2, s.y2, 1);
-    if (s.arrowStart) tip(s.x1, s.y1, -1);
+    if (s.arrowEnd) lineHead(c, s, s.x2, s.y2, ux, uy, head, w);
+    if (s.arrowStart) lineHead(c, s, s.x1, s.y1, -ux, -uy, head, w);
   }
 
   // A bent line: the arc, shortened under the arrowheads, which point along the curve. Always drawn
   // with growing angles (pdfvector.js knows no "anticlockwise").
   function drawArc(c, s, A, minW) {
     const w = setStroke(c, s, minW);
-    const head = Math.min(A.len * 0.5, w * 4 + 1.5), da = (head * 0.9) / A.r, hd = head / A.r;
+    const head = Math.min(A.len * 0.5, w * 4 + 1.5), da = headCut(s, head, w) / A.r, hd = head / A.r;
     let b1 = A.a1, b2 = A.a1 + A.dir * A.sweep;
     if (s.arrowStart) b1 += A.dir * da;
     if (s.arrowEnd) b2 -= A.dir * da;
     c.beginPath();
     if (A.dir > 0) c.arc(A.cx, A.cy, A.r, b1, b2); else c.arc(A.cx, A.cy, A.r, b2, b1);
     c.stroke();
-    c.fillStyle = s.stroke;
     const at = function (a) { return { x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }; };
     const tip = function (p, back) { // pointing from the point one head length back on the arc to the tip
       const dx = p.x - back.x, dy = p.y - back.y, l = Math.hypot(dx, dy) || 1;
-      arrowHead(c, p.x, p.y, dx / l, dy / l, head);
+      lineHead(c, s, p.x, p.y, dx / l, dy / l, head, w);
     };
     if (s.arrowEnd) tip({ x: s.x2, y: s.y2 }, at(A.a1 + A.dir * (A.sweep - hd)));
     if (s.arrowStart) tip({ x: s.x1, y: s.y1 }, at(A.a1 + A.dir * hd));
   }
 
+  // The arrowheads of lines, bent lines and polylines (round 27): s.arrowType 'filled' (missing, the triangle of
+  // before), 'open' (a V of two strokes, like a hand-drawn arrow) or 'dot' (a round dot on the end point).
+  // Dimensions keep the filled triangle (arrowHead). How far the line stops short of its end under the head:
+  function headCut(s, head, w) {
+    return s.arrowType === 'open' ? w / 2 : s.arrowType === 'dot' ? 0 : head * 0.9;
+  }
+  // the head of line s with its tip at (px, py), pointing in direction (ux, uy); w = the drawn line width
+  function lineHead(c, s, px, py, ux, uy, head, w) {
+    c.fillStyle = s.stroke;
+    if (s.arrowType === 'dot') {
+      c.beginPath(); c.arc(px, py, head * 0.32, 0, Math.PI * 2); c.fill();
+    } else if (s.arrowType === 'open') { // the round join reaches w / 2 beyond its corner, so the corner sits that far back
+      const tx = px - ux * w / 2, ty = py - uy * w / 2, qx = tx - ux * head * 0.85, qy = ty - uy * head * 0.85, half = head * 0.42;
+      c.save();
+      c.setLineDash([]); c.lineCap = c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(qx - uy * half, qy + ux * half);
+      c.lineTo(tx, ty);
+      c.lineTo(qx + uy * half, qy - ux * half);
+      c.stroke();
+      c.restore();
+    } else arrowHead(c, px, py, ux, uy, head);
+  }
   // filled arrowhead with its tip at (px, py), pointing in direction (ux, uy)
   function arrowHead(c, px, py, ux, uy, head) {
     const half = head * 0.36, qx = px - ux * head, qy = py - uy * head;
@@ -238,8 +251,9 @@
         const q = cutEnd(g, head).b, dx = g.b.x - q.x, dy = g.b.y - q.y, l = Math.hypot(dx, dy) || 1;
         return { x: g.b.x, y: g.b.y, ux: dx / l, uy: dy / l };
       };
-      if (s.arrowEnd) { const k = segs.length - 1; tips.push(tip(segs[k])); segs[k] = cutEnd(segs[k], head * 0.9); }
-      if (s.arrowStart) { tips.push(tip(flip(segs[0]))); segs[0] = flip(cutEnd(flip(segs[0]), head * 0.9)); }
+      const cut = headCut(s, head, w);
+      if (s.arrowEnd) { const k = segs.length - 1; tips.push(tip(segs[k])); if (cut) segs[k] = cutEnd(segs[k], cut); }
+      if (s.arrowStart) { tips.push(tip(flip(segs[0]))); if (cut) segs[0] = flip(cutEnd(flip(segs[0]), cut)); }
     }
     c.beginPath();
     for (const segs of cons) {
@@ -255,10 +269,9 @@
       c.globalAlpha = 1;
     }
     if (stroke) {
-      setStroke(c, s, minW);
+      const w = setStroke(c, s, minW);
       c.stroke();
-      c.fillStyle = s.stroke;
-      for (const t of tips) arrowHead(c, t.x, t.y, t.ux, t.uy, head);
+      for (const t of tips) lineHead(c, s, t.x, t.y, t.ux, t.uy, head, w);
     }
     if (s.closed && s.text && s.id !== DT.editingId) {
       const lb = DT.labelBox(s);
@@ -1004,8 +1017,10 @@
     const shadows = list.some(DT.shadowOf);
     for (const s of list) {
       if (!shadows) { batch.push(s); continue; }
-      // tighter than inkPad: half the line (lines: their arrowheads), a blur fades out within 2.5 sigma
-      const b = DT.aabb(s), e = (s.strokeWidth || 0) * (s.type === 'line' ? 2 : 0.5) + (s.type === 'line' ? 1.5 : 0);
+      // tighter than inkPad: half the line (lines and open polylines: their arrowheads, also a dot around the end), a blur
+      // fades out within 2.5 sigma
+      const heads = s.type === 'line' || (s.type === 'poly' && !s.closed && (s.arrowStart || s.arrowEnd));
+      const b = DT.aabb(s), e = (s.strokeWidth || 0) * (heads ? 2 : 0.5) + (heads ? 1.5 : 0);
       if (DT.shadowOf(s) && under.length) {
         const g = DT.shadowGeom(s), p = e + g.grow + g.blur * 2.5;
         const x0 = b.x + g.dx - p, y0 = b.y + g.dy - p, x1 = b.x + b.w + g.dx + p, y1 = b.y + b.h + g.dy + p;

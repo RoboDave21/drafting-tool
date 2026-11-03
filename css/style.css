@@ -164,6 +164,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   font-variant-numeric: tabular-nums;
 }
 .fld input[type=text].s { width: 38px; }
+.fld input[type=text].pct { width: 29.85px; } /* opacity in % (round 27): the field as wide as the slider it replaced, 60 px */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
@@ -175,7 +176,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .sizeList button.active { background: var(--sel-bg); }
 .grp.hide { display: none; }
 #stylebar .brk { flex-basis: 100%; height: 0; }
-#picOpacity { width: 60px; }
 #stylebar input[type=range] { margin: 0; } /* the browser's own margin made the gaps around sliders uneven (round 18b) */
 .btns { display: flex; gap: 2px; }
 .btns button { padding: 2px 5px; min-width: 28px; display: flex; align-items: center; justify-content: center; }
@@ -192,7 +192,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .sw input[type=color].active { outline: 2px solid var(--accent-line); outline-offset: 1px; }
 /* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
 .palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-#fillOpacity { width: 60px; }
 #freePop { width: 174px; }
 #dimPop .btns button { min-width: 0; padding: 2px 7px; font-size: 12px; }
 .popExample { margin-top: 6px; font-size: 12px; color: var(--text-2); }
@@ -201,7 +200,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #xlineClear { width: auto; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 #xlineClear button { font-size: 12px; padding: 4px 6px; }
 #xlineClear button:disabled { opacity: var(--dis); }
-#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before { /* little arrow pointing at the tool button */
+#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before { /* little arrow pointing at the tool button */
   content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
   background: var(--pop); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
 }
@@ -212,6 +211,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* revision cloud: bump size next to the cloud tool (round 18) */
 #bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
+/* arrowheads: filled, open, dot next to the arrow tool (round 27) */
+#headBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
 /* shadow menu (round 18) */
 #shadowPop { width: 336px; }
 #shadowPop .popHead .muted { font-size: 11px; }

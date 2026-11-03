@@ -342,6 +342,10 @@
       get: function (st) { return DT.coordOf(centreOf(st, srcShapes())).y; },
       set: function (st, v) { st.cy = DT.originOf().y - v - middle(srcShapes()).y; } }
   };
+  // how the fields step (DT.ui.stepper): spacing and gap not below 0 (typing a negative value still turns them round)
+  const STEPS = { arrCols: { step: 1, min: 1 }, arrRows: { step: 1, min: 1 }, arrCount: { step: 1, min: 1 },
+    arrDx: { step: 1, min: 0 }, arrDy: { step: 1, min: 0 }, arrFill: { step: 1, min: 1, max: 360 },
+    arrDiam: { step: 1, pos: true }, arrCx: { step: 1 }, arrCy: { step: 1 } };
   function text(f, v) {
     if (f.len) return DT.fmt(v, false);
     if (f.angle) return String(Math.round(v * 1e4) / 1e4);
@@ -395,12 +399,13 @@
     });
     el.addEventListener('change', function () { if (job) { show(); el.value = text(FIELDS[id], FIELDS[id].get(job.set)); mark(el); } }); // an entry that did not count shows the value again
     el.addEventListener('blur', function () { delete el.dataset.base; }); // the next typing starts from what it shows then
-    el.addEventListener('keydown', function (e) { // arrow keys count up and down in Columns, Rows and Count
-      if (!job || FIELDS[id].parse !== count || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-      e.preventDefault();
-      const v = FIELDS[id].get(job.set) + (e.key === 'ArrowUp' ? 1 : -1);
-      if (FIELDS[id].set(job.set, v) !== false) { show(); el.value = v; mark(el); el.dataset.fresh = ''; el.select(); }
-    });
+    // Up / Down and the mouse wheel step the value (round 27, as in the style bar): counts by 1, lengths by 1 unit of
+    // the drawing, the angle by 1°; Shift 10 times. The preview follows; nothing is in the drawing before OK.
+    DT.ui.stepper(el, Object.assign({ commit: false, run: function () {
+      if (!job) return;
+      el.dispatchEvent(new Event('input'));
+      el.dispatchEvent(new Event('change'));
+    } }, STEPS[id]));
   });
   const ICON_DIR = { // 16 px grid with 1 px lines, like the icons in ui.js (round 26c)
     right: '<path d="M2.5 8.5h11M10 5l3.5 3.5L10 12"/>', left: '<path d="M13.5 8.5h-11M6 5L2.5 8.5 6 12"/>',

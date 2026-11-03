@@ -15,6 +15,7 @@
     return '<svg width="' + size + '" height="' + size + '" viewBox="' + o + ' ' + o + ' ' + size + ' ' + size + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
   };
 
+  let stepEl = null; // the number field being stepped with the wheel or Up / Down (round 27): refresh shows its new value
   // a revision cloud drawn by the same code as the shape (DT.cloudArcs), w x h around the middle c of the icon (16 px grid: 8)
   function cloudIcon(w, h, bump, c) {
     c = c || 8;
@@ -456,8 +457,19 @@
     const v = DT.parseNum(this.value);
     if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, v)) }); else DT.refresh();
   };
-  $('fillOpacity').oninput = function () { apply({ fillOpacity: parseFloat(this.value) }, false); };
-  $('fillOpacity').onchange = function () { apply({ fillOpacity: parseFloat(this.value) }); this.blur(); };
+  // opacity fields in % (round 27, they were sliders): typed, or stepped 5 % with Up / Down and the wheel; stored 0.1 to 1
+  const pctOf = function (t) { return DT.calc(String(t).replace(/%/g, ''), function (u) { return u ? NaN : 1; }); };
+  function opacityTyped(el) {
+    const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
+    if (!isFinite(v)) return NaN;
+    const p = Math.min(100, Math.max(10, v));
+    el.value = el.dataset.now = p; // shows what counts (150 = 100); the next "+5" adds to it
+    return p / 100;
+  }
+  $('fillOpacity').onchange = function () {
+    const v = opacityTyped(this);
+    if (!isNaN(v)) apply({ fillOpacity: v }); else DT.refresh();
+  };
   // ---------- freehand options: a small panel next to the freehand tool ----------
   // It shows only while the mouse rests on the tool button or on the panel itself (the user found a
   // panel that stays open distracting). With a freehand line selected it shows and changes that line.
@@ -561,6 +573,33 @@
     const cl = cloudsOf(DT.selected());
     mark($('bumpBtns'), cl.length ? cl[0].bump || DT.BUMP : DT.style.bump);
     $('bumpNote').textContent = cl.length ? 'Changes the selected cloud' + (cl.length > 1 ? 's' : '') : 'For the next clouds';
+  }
+
+  // ---------- arrowheads: filled, open or a dot, in a panel next to the arrow tool (round 27) ----------
+  // Like the cloud panel: shows while the mouse rests on the tool button or the panel; with lines or polylines
+  // selected it changes them (both ends get the same head), and it always becomes the head of the next arrows.
+  // Whether a line has heads at all stays with Ends in the style bar. Dimensions keep their filled heads.
+  const arrowPop = $('arrowPop'), arrowBtn = document.querySelector('#toolbar [data-tool=arrow]');
+  let arrowHover = false, arrowHoverTimer = 0;
+  function arrowHoverOn() { clearTimeout(arrowHoverTimer); arrowHover = true; refreshArrowPop(); }
+  function arrowHoverOff() { arrowHoverTimer = setTimeout(function () { arrowHover = false; refreshArrowPop(); }, 350); }
+  for (const el of [arrowBtn, arrowPop]) { el.addEventListener('mouseenter', arrowHoverOn); el.addEventListener('mouseleave', arrowHoverOff); }
+  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
+    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+    addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', d[2], d[0], function () { apply({ arrowType: d[0] }); });
+  });
+  function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed); }); }
+  function refreshArrowPop() {
+    arrowPop.classList.toggle('open', arrowHover);
+    if (!arrowHover) return;
+    const r = arrowBtn.getBoundingClientRect();
+    arrowPop.style.left = r.right + 10 + 'px';
+    arrowPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - arrowPop.offsetHeight - 4)) + 'px';
+    const ls = headLines(DT.selected()), withHeads = ls.filter(function (x) { return x.arrowStart || x.arrowEnd; }), l = withHeads[0] || ls[0];
+    mark($('headBtns'), l ? l.arrowType || 'filled' : DT.style.arrowType);
+    $('headNote').textContent = withHeads.length ? 'Changes the selected arrow' + (withHeads.length > 1 ? 's' : '')
+      : ls.length ? 'For the selected line' + (ls.length > 1 ? 's' : '') + ' (Ends in the bar shows the heads)' : 'For the next arrows';
   }
 
   // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
@@ -746,12 +785,12 @@
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
-  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize'].forEach(function (id) {
+  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity'].forEach(function (id) {
     const el = $(id);
     let focusing = false;
     el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
     el.addEventListener('mouseup', function (e) { if (focusing) { e.preventDefault(); el.select(); } focusing = false; });
-    el.addEventListener('focus', function () { el.select(); el.dataset.fresh = ''; });
+    el.addEventListener('focus', function () { el.select(); el.dataset.fresh = ''; el.dataset.now = el.value; });
     el.addEventListener('beforeinput', function () {
       if (el.dataset.fresh === '') el.dataset.fresh = el.selectionStart === 0 && el.selectionEnd === el.value.length ? '1' : '0';
     });
@@ -867,6 +906,98 @@
   $('geoX').onchange = function () { moveSelTo('x', this); };
   $('geoY').onchange = function () { moveSelTo('y', this); };
 
+  // ---------- up / down keys and the mouse wheel in number fields (round 27) ----------
+  // Once a field has the focus, Up / Down and the wheel over it step its value (Shift: bigger steps); the wheel over a
+  // field without the focus does nothing, over the drawing it zooms as always. A step works from the number the field
+  // shows, so 2.35 m + 1 = 3.35 m and back exactly 2.35 m (rounded to 9 places against floating-point noise). spec:
+  // step, big (the step with Shift, default 10 steps), min, max (numbers or functions; a step beyond them stops there),
+  // pos (only more than 0), list (step through these values instead), run(el) (applies the field's text; default its
+  // change handler, live: one undo step for a burst of steps), commit (false: no undo step, the array panel).
+  let burst = null; // { el, t }: steps in a row on one field, one undo step when they end
+  function endBurst() {
+    if (!burst) return;
+    clearTimeout(burst.t); burst = null;
+    DT.commit();
+  }
+  function runLive(el) { // the field's change handler with the drawing redrawn but no undo step yet
+    const c = DT.commit;
+    stepEl = el; DT.commit = DT.refresh;
+    try { el.onchange(); } finally { DT.commit = c; stepEl = null; }
+    el.dataset.now = el.value; // "+5" typed next adds to the new value
+  }
+  function limit(v) { return typeof v === 'function' ? v() : v; }
+  function nextValue(spec, v, dir, shift) {
+    if (spec.list) {
+      const l = spec.list.filter(function (x) { return dir > 0 ? x > v + 1e-9 : x < v - 1e-9; });
+      return l.length ? l[dir > 0 ? 0 : l.length - 1] : null;
+    }
+    const min = limit(spec.min), max = limit(spec.max);
+    let n = Math.round((v + dir * (shift ? spec.big || spec.step * 10 : spec.step)) * 1e9) / 1e9;
+    if (max != null && n > max) { if (v >= max) return null; n = max; }
+    if (min != null && n < min) { if (v <= min) return null; n = min; }
+    if (spec.pos && n <= 0) return null;
+    return n;
+  }
+  function stepField(el, spec, dir, shift) {
+    if (el.disabled || document.activeElement !== el) return;
+    const run = spec.run || runLive, live = spec.commit !== false;
+    const later = function () { // the undo step comes when the steps stop (or the field loses the focus)
+      if (!live) return;
+      if (!burst) burst = { el: el, t: 0 };
+      clearTimeout(burst.t);
+      burst.t = setTimeout(endBurst, 800);
+    };
+    if (burst && burst.el !== el) endBurst();
+    if (!/^\s*-?(\d+([.,]\d*)?|[.,]\d+)\s*$/.test(el.value)) { run(el); later(); } // a typed entry ("+3", "4+3") counts first
+    const v = DT.parseNum(el.value);
+    if (!isFinite(v)) return;
+    const n = nextValue(spec, v, dir, shift);
+    if (n === null || n === v) return;
+    el.value = String(n);
+    el.dataset.fresh = '0'; // the plain number, not "+n"
+    run(el);
+    el.dataset.fresh = '';
+    el.select(); // typing still replaces the value
+    later();
+  }
+  function stepper(el, spec) {
+    let acc = 0;
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault(); // no cursor move, no nudging
+      stepField(el, spec, e.key === 'ArrowUp' ? 1 : -1, e.shiftKey);
+    });
+    el.addEventListener('blur', endBurst);
+    // the wheel over the whole field box (letter and unit too); Shift turns a wheel sideways in Windows (deltaX)
+    (el.closest('.fld') || el).addEventListener('wheel', function (e) {
+      if (document.activeElement !== el || el.disabled) return;
+      e.preventDefault();
+      const d = e.deltaY || e.deltaX;
+      if (!d) return;
+      if (e.deltaMode || Math.abs(d) >= 50) acc = d; // a mouse: one step per notch
+      else { acc += d; if (Math.abs(acc) < 50) return; } // a touchpad: small amounts add up
+      const dir = acc < 0 ? 1 : -1; // wheel up = more
+      acc = 0;
+      stepField(el, spec, dir, e.shiftKey);
+    }, { passive: false });
+  }
+  // the drawing's unit: 1 m, 1 cm or 1 mm per step; the corner radius at most half the shorter side
+  const UNIT_STEP = { step: 1 };
+  stepper($('geoW'), { step: 1, pos: true });
+  stepper($('geoH'), { step: 1, pos: true });
+  stepper($('geoR'), { step: 1, min: 0, max: function () {
+    const b = cornerBoxes();
+    return b.length ? (Math.min.apply(null, b.map(function (x) { return Math.min(x.w, x.h); })) / 2) * DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit] : null;
+  } });
+  stepper($('geoX'), UNIT_STEP);
+  stepper($('geoY'), UNIT_STEP);
+  stepper($('geoA'), { step: 1 });
+  stepper($('widthIn'), { step: 0.1, big: 1, min: 0.05, max: 20 });
+  stepper($('textHIn'), { list: TEXT_HEIGHTS });
+  stepper($('gridSize'), { step: 1, pos: true });
+  stepper($('fillOpacity'), { step: 5, big: 25, min: 10, max: 100 });
+  stepper($('picOpacity'), { step: 5, big: 25, min: 10, max: 100 });
+
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Resize';
@@ -891,8 +1022,10 @@
   $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
   $('btnWhite').innerHTML = svg(ICON.white, 16) + 'White see-through';
   $('btnWhite').onclick = function () { const p = pictures(); apply({ whiteKey: !(p.length && p.every(function (x) { return x.whiteKey; })) }); };
-  $('picOpacity').oninput = function () { apply({ opacity: parseFloat(this.value) }, false); };
-  $('picOpacity').onchange = function () { apply({ opacity: parseFloat(this.value) }); this.blur(); };
+  $('picOpacity').onchange = function () {
+    const v = opacityTyped(this);
+    if (!isNaN(v)) apply({ opacity: v }); else DT.refresh();
+  };
 
   // ---------- colours of the selected pictures and plans ----------
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
@@ -1068,7 +1201,7 @@
   let repeatNote = ''; // "Repeat: Polyline" in the status bar for a moment (round 23, Space)
 
   // ---------- keep all controls in sync ----------
-  function setVal(el, v) { if (document.activeElement !== el) el.value = v; }
+  function setVal(el, v) { if (document.activeElement !== el || el === stepEl) el.value = v; }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
   // report: a palette place and the own colour with the same colour lit up together and looked like one button).
   function mark(box, v) {
@@ -1111,7 +1244,7 @@
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
-    setVal($('fillOpacity'), val('fillOpacity'));
+    setVal($('fillOpacity'), Math.round(val('fillOpacity') * 100));
     mark($('widthBtns'), val('strokeWidth'));
     setVal($('widthIn'), val('strokeWidth'));
     mark($('dashBtns'), val('dash'));
@@ -1123,6 +1256,7 @@
     refreshFreePop();
     refreshDimPop();
     refreshCloudPop();
+    refreshArrowPop();
     refreshXlinePop();
     refreshShadow(sel);
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
@@ -1167,7 +1301,7 @@
       $('btnCropReset').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
       $('btnWhite').disabled = !images.length; // a plan is a white page
       $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
-      setVal($('picOpacity'), pics[0].opacity == null ? 1 : pics[0].opacity);
+      setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100));
       $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
       showColorPanel($('picColors'), pics[0]);
       showPlanLine(pics);
@@ -1316,7 +1450,7 @@
   window.addEventListener('resize', queueSnap);
   queueSnap();
 
-  DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
+  DT.ui = { stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.

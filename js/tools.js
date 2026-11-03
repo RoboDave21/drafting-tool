@@ -77,12 +77,12 @@
   const ACCEPTS = {
     box: ['kind', 'bump', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
-    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd'].concat(SHADOW),
+    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
     dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
     free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW),
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW),
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
-    poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
+    poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
     snap: [] // a snap point (round 23) has no style
@@ -90,7 +90,7 @@
   DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
   const DRAWN = { fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
-    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '' };
+    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled' };
   // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
   // nothing is stored. Undefined when s does not take k or does not show it (the fill of a line or an open
   // polyline, the bumps of a box that is no cloud, the shadow colour and distance while it has no shadow).
@@ -99,6 +99,7 @@
     if (!DT.accepts(s, k)) return undefined;
     if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim') return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
+    if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
     if (s[k] != null) return s[k];
     if (k === 'textColor') return DT.textColorOf(s);
@@ -136,7 +137,7 @@
     if (tool === 'line' || tool === 'arrow') {
       if (shift) b = snapAngle(a, b);
       return withShadow({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: stroke,
-        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: tool === 'arrow' });
+        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: tool === 'arrow', arrowType: st.arrowType });
     }
     let w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
     if (shift) w = h = Math.max(w, h);
@@ -167,7 +168,7 @@
   function makePline(nodes, closed) {
     const st = DT.style;
     const s = { type: 'poly', contours: [nodes], closed: !!closed, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
-      strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: false };
+      strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: false, arrowType: st.arrowType };
     if (closed) Object.assign(s, { fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold,
       italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' });
     return withShadow(s);
@@ -200,7 +201,7 @@
   };
 
   const BRUSH_KEYS = ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
-    'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist'];
+    'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType'];
   DT.startBrush = function () {
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');

@@ -61,7 +61,7 @@
 <div id="stylebar">
   <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div></div>
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
-    <input type="range" id="fillOpacity" min="0.1" max="1" step="0.05" value="1" title="Fill transparency">
+    <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100)"><input type="text" id="fillOpacity" class="pct"><span class="u">%</span></label>
   </div>
   <div class="grp"><label>Width</label><div class="btns" id="widthBtns"></div>
     <label class="fld" title="Line width in mm on paper"><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
@@ -120,7 +120,7 @@
     <button id="btnCropReset" title="Show the whole picture again">Reset crop</button>
     <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
     <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background); line thickness of a PDF plan"></button>
-    <input type="range" id="picOpacity" min="0.1" max="1" step="0.05" value="1" title="Transparency of the picture; a plan fades towards white (also in exports)">
+    <label class="fld" title="Opacity of the picture in % (10 to 100); a plan fades towards white (also in exports)"><input type="text" id="picOpacity" class="pct"><span class="u">%</span></label>
   </div>
 </div>
 
@@ -202,6 +202,13 @@
 <div id="ctxPop" class="pop ctx"><div class="menu ctxMenu" id="ctxBtns"></div></div>
 <div id="ctxSub" class="pop ctx"><div class="menu ctxMenu" id="ctxSubBtns"></div></div>
 
+<!-- Arrowhead options: appear next to the arrow tool (round 27) -->
+<div id="arrowPop" class="pop side">
+  <div class="popHead"><span>Arrowheads</span></div>
+  <div class="btns" id="headBtns"></div>
+  <div id="headNote" class="popExample"></div>
+</div>
+
 <!-- Dimension options: appear next to the dimension tool -->
 <div id="dimPop" class="pop side">
   <div class="popHead"><span>Decimal places</span><b id="decVal">auto</b></div>
@@ -223,8 +230,8 @@
   <div class="seg" id="arrTabs"><button type="button" data-v="rect">Rectangular</button><button type="button" data-v="polar">Polar</button></div>
   <div id="arrRect">
     <div class="arrRow">
-      <label class="fld" title="Number of columns, the original included. Arrow keys: one more or less."><span class="k">Columns</span><input type="text" id="arrCols" class="s"></label>
-      <label class="fld" title="Number of rows, the original included. Arrow keys: one more or less."><span class="k">Rows</span><input type="text" id="arrRows" class="s"></label>
+      <label class="fld" title="Number of columns, the original included. Up / Down or the mouse wheel: one more or less."><span class="k">Columns</span><input type="text" id="arrCols" class="s"></label>
+      <label class="fld" title="Number of rows, the original included. Up / Down or the mouse wheel: one more or less."><span class="k">Rows</span><input type="text" id="arrRows" class="s"></label>
     </div>
     <div class="arrRow"><div class="seg small" id="arrGapSeg" title="Spacing: from one copy to the same point of the next. Gap: the free space between two copies.">
       <button type="button" data-v="0">Spacing</button><button type="button" data-v="1">Gap</button></div></div>
@@ -237,7 +244,7 @@
   </div>
   <div id="arrPolar">
     <div class="arrRow">
-      <label class="fld" title="Number of items around the centre, the original included. Arrow keys: one more or less."><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
+      <label class="fld" title="Number of items around the centre, the original included. Up / Down or the mouse wheel: one more or less."><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
       <label class="fld" title="Angle to fill: 360 = a full circle, less = an arc with a copy at both ends"><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
       <button type="button" id="arrDirA" class="dir"></button>
     </div>
@@ -462,6 +469,7 @@
       <tr><td>S</td><td>Snap point (Esc keeps the new one selected)</td><td>Double-click a snap point</td><td>Give it a name</td></tr>
       <tr><td>Space (short tap)</td><td>Repeat the last tool or command</td><td>Space (while drawing a polyline)</td><td>Finish it, like Enter</td></tr>
       <tr><td>Right-click a dimension</td><td>Select all dimensions / apply its style to all</td><td>Esc (drawing the export window)</td><td>Back to Export without a change</td></tr>
+      <tr><td>Up / Down or wheel in a number field</td><td>One step more / less (Shift: 10 steps)</td><td>Rest the mouse on the arrow tool</td><td>Arrowheads: filled, open, dot</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

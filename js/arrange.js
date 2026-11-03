@@ -169,6 +169,7 @@
     const pieces = lines.map(function (s) { return { s: s, nodes: DT.toPoly(s).contours[0], a0: !!s.arrowStart, a1: !!s.arrowEnd }; });
     const first = pieces[0], used = new Set([first]);
     let chain = first.nodes.map(DT.clone), aS = first.a0, aE = first.a1, grew = true;
+    let tS = first.s.arrowType, tE = tS; // the look of the heads kept at the two ends (round 27)
     while (grew) {
       grew = false;
       for (const pc of pieces) {
@@ -181,8 +182,8 @@
         else if (near(S, A)) { add = DT.reverseNodes(pc.nodes); atEnd = false; arrow = pc.a1; }
         if (!add) continue;
         add = add.map(DT.clone);
-        if (atEnd) { chain = chain.slice(0, -1).concat([joinNode(E, add[0], E)], add.slice(1)); aE = arrow; }
-        else { chain = add.slice(0, -1).concat([joinNode(add[add.length - 1], S, S)], chain.slice(1)); aS = arrow; }
+        if (atEnd) { chain = chain.slice(0, -1).concat([joinNode(E, add[0], E)], add.slice(1)); aE = arrow; tE = pc.s.arrowType; }
+        else { chain = add.slice(0, -1).concat([joinNode(add[add.length - 1], S, S)], chain.slice(1)); aS = arrow; tS = pc.s.arrowType; }
         used.add(pc);
         grew = true;
       }
@@ -196,6 +197,7 @@
     res.contours = [chain];
     res.closed = closed;
     res.arrowStart = !closed && aS; res.arrowEnd = !closed && aE;
+    if (res.arrowEnd || res.arrowStart) res.arrowType = (res.arrowEnd ? tE : tS) || 'filled'; // one look for both ends: that of a kept head
     const gone = new Set(), left = [];
     for (const pc of pieces) { if (pc !== first && used.has(pc)) gone.add(pc.s.id); else if (!used.has(pc)) left.push(pc.s.id); }
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !gone.has(s.id); });

@@ -48,7 +48,7 @@
 
   // Style used for the next shape that is drawn
   DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
-    bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST };
+    bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled' };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -633,7 +633,7 @@
   }
   // keys a shape keeps when it becomes a free shape (or a line again)
   const KEEP = ['group', 'locked', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
-    'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd'];
+    'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType'];
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4
   // smooth points, rounded corners and bent lines as curves, freehand lines and combined shapes as a
   // few curves through their outline. Same id; not yet in the drawing.
