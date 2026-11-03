@@ -123,6 +123,7 @@
     snappt: 'Click to place a snap point (it snaps to corners, ends, edges; Alt: freely). Esc keeps the new point selected: Shift + click the object and Ctrl+G to group them.',
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     array: 'Array: set the numbers in the panel, the copies show at once. Enter or OK: make them, Esc: cancel. Wheel, middle mouse or Space: zoom and move the view.',
+    exwin: 'Export window: click one corner and then the opposite corner, or drag. Points snap; Alt: no snapping. Wheel, middle mouse or Space: zoom and move the view. Esc: back to Export without a change.',
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
@@ -634,6 +635,12 @@
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
+        if (hit) { // round 24: every object of this kind (all dimensions, all texts ...), also inside groups and locked ones
+          const kind = DT.kindOf(hit).name;
+          box.appendChild(document.createElement('hr'));
+          ctxItem(box, 'Select all ' + kind, '', true, function () { DT.selectKind(hit); });
+          if (hit.type !== 'snap') ctxItem(box, 'Apply this style to all ' + kind, '', DT.countKind(hit) > 1, function () { DT.styleToKind(hit); });
+        }
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
@@ -1140,8 +1147,9 @@
       let len = 0;
       for (const x of runs) len += DT.pathLen(x);
       const total = runs.length + (runs.length === 1 ? ' line: ' : ' lines: ') + DT.fmt(len);
+      const k0 = DT.kindOf(s).key, same = sel.every(function (x) { return DT.kindOf(x).key === k0; }); // round 24: "12 dimensions selected"
       info = runs.length === sel.length ? (units === 1 ? 'Group, total length of ' : 'Total length of ') + total :
-        (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h) + (runs.length ? ', total length of ' + total : '');
+        (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + (same ? ' ' + DT.kindOf(s).name : ' shapes') + ' selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h) + (runs.length ? ', total length of ' + total : '');
     }
     // area of the closed shapes (several: added up)
     const areas = sel.filter(DT.isClosed);
@@ -1156,7 +1164,8 @@
       info = 'Distance ' + DT.fmt(Math.hypot(dx, dy)) + '   horizontal ' + DT.fmt(Math.abs(dx)) + '   vertical ' + DT.fmt(Math.abs(dy)) +
         '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
     }
-    if (locked && !me) info += (info ? ', ' : '') + 'locked';
+    const nLocked = sel.filter(function (x) { return x.locked; }).length;
+    if (locked && !me) info += (info ? ', ' : '') + (nLocked < sel.length ? nLocked + ' locked' : 'locked'); // round 24: "4 dimensions selected, …, 1 locked"
     if (DT.tool === 'node' && !me) info = DT.points.info();
     if (DT.tool === 'pline' && !me) info = DT.plineInfo();
     if (xs && !me) info = 'Construction line, ' + parseFloat(xlineAng(xs).toFixed(2)) + '°. Move it with X and Y or the arrow keys; Delete removes it.';
@@ -1250,7 +1259,7 @@
       DT.setTool('select');
       return note(t === 'pline' ? 'Polyline finished.' : t === 'node' ? 'Edit points finished.' : 'Cropping finished.');
     }
-    if (DT.midAction() || ['brush', 'realsize', 'straighten', 'origin', 'calibrate'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
+    if (DT.midAction() || ['brush', 'realsize', 'straighten', 'origin', 'calibrate', 'exwin'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
     if (!last) return note('Space: nothing to repeat yet.');
     const l = last;
     l.run();
@@ -1271,6 +1280,7 @@
       return;
     }
     if (DT.array.active() && DT.array.key(e)) return; // the array panel is open (round 22): Enter, Esc; the view still moves
+    if (DT.tool === 'exwin' && k !== ' ' && k !== 'f' && k !== 'Escape' && k !== 'Alt' && k !== 'Shift') { e.preventDefault(); return; } // drawing the export window: only the view and Esc (round 24)
     let used = true;
     if (ctrl) {
       if (k === 'z') { if (e.shiftKey) DT.redo(); else DT.undo(); }
@@ -1296,7 +1306,7 @@
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'snappt'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();

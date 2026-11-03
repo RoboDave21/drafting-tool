@@ -759,8 +759,19 @@
     c.stroke();
   }
 
+  // The export area (round 24): the window being drawn (filled lightly), or while the Export dialog is open the
+  // area it exports (DT.exportFrame, set by io.js), as a blue dashed frame
+  function exportFrame(c, r, drawing) {
+    const a = DT.toScreen(r), w = r.w * DT.view.zoom, h = r.h * DT.view.zoom;
+    c.setLineDash([7, 4]); c.lineWidth = 1.5;
+    if (drawing) { c.fillStyle = 'rgba(37,99,235,.07)'; c.fillRect(a.x, a.y, w, h); }
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineDashOffset = 0; c.lineWidth = 3.5; c.strokeRect(a.x, a.y, w, h); // a white edge, visible on dark plans
+    c.strokeStyle = '#2563eb'; c.lineWidth = 1.5; c.strokeRect(a.x, a.y, w, h);
+    c.setLineDash([]);
+  }
   function drawOverlay(c) {
     const o = DT.overlay;
+    if (DT.exportFrame) exportFrame(c, DT.exportFrame, false);
     const piece = DT.hoverPiece && DT.hoverPiece();
     if (piece) { // the piece of the selected polyline whose length the bottom bar shows (round 21)
       const q = DT.flatSeg(piece, Math.min(0.02, 0.3 / DT.view.zoom), [piece.a]).map(DT.toScreen);
@@ -817,6 +828,7 @@
       c.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
       c.setLineDash([]);
     }
+    if (o.exwin) exportFrame(c, { x: Math.min(o.exwin.a.x, o.exwin.b.x), y: Math.min(o.exwin.a.y, o.exwin.b.y), w: Math.abs(o.exwin.b.x - o.exwin.a.x), h: Math.abs(o.exwin.b.y - o.exwin.a.y) }, true);
     if (o.measure) { // measuring tool: line with end marks and the distance in the middle
       const a = DT.toScreen(o.measure.a), b = DT.toScreen(o.measure.b);
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (-(b.y - a.y) / len) * 7, ny = ((b.x - a.x) / len) * 7;

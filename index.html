@@ -380,7 +380,13 @@
         <option value="all">Whole drawing</option>
         <option value="page">Plan (the selected one, or the one in view)</option>
         <option value="selection">Selected shapes</option>
+        <option value="window">Window (drawn on the drawing)</option>
       </select></p>
+    <p class="row"><label></label>
+      <button type="button" id="exDrawWin" title="The dialog steps aside: click two corners of the part to export (or drag). Esc brings the dialog back without a change.">Draw window…</button>
+      <span id="exWinSize" class="muted"></span></p>
+    <p class="row"><label>Include</label>
+      <label class="check"><input type="checkbox" id="exDims" checked> Dimensions</label></p>
     <p class="row pdfOnly"><label>Paper</label>
       <select id="exPaper">
         <option value="area">Same as area (true scale)</option>
@@ -443,6 +449,7 @@
       <tr><td>Shift+A</td><td>Array of the selection (or change the selected array)</td><td>Enter / Esc (array panel)</td><td>Make the copies / cancel</td></tr>
       <tr><td>S</td><td>Snap point (Esc keeps the new one selected)</td><td>Double-click a snap point</td><td>Give it a name</td></tr>
       <tr><td>Space (short tap)</td><td>Repeat the last tool or command</td><td>Space (while drawing a polyline)</td><td>Finish it, like Enter</td></tr>
+      <tr><td>Right-click a dimension</td><td>Select all dimensions / apply its style to all</td><td>Esc (drawing the export window)</td><td>Back to Export without a change</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

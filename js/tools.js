@@ -3,7 +3,7 @@
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
  * "Resize" (to a known length), "Straighten" (turn level with two points), setting the zero point, cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
- * plus the edit commands (copy, paste, delete, order).
+ * the export window (round 24), plus the edit commands (copy, paste, delete, order, all of one kind).
  */
 (function () {
   const DT = window.DT;
@@ -19,6 +19,7 @@
   let brushStyle = null; // style picked up by "Copy style"
   let xA = null; // first point of a construction line being placed
   let drawA = null; // first corner (or end) of a shape or line placed with a click: the next click finishes it (round 19b)
+  let winA = null, winJob = null; // the export window (round 24): its first corner, and what gets the finished window
   // polyline being drawn (round 21): { nodes: its points so far, src: id of the line it continues (null: a new
   // one), poly: that line as a free shape, back: continued from its start, base: how many points it had,
   // rubber: the mouse point the next piece goes to, closed: ended on its first point }
@@ -50,7 +51,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -186,29 +187,68 @@
     if (DT.editingId) ta.blur();
     if (pl) { const j = pl; pl = null; savePline(j); } // a polyline being drawn is kept (Enter, Esc, another tool)
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
+    if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     DT.tool = t;
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array') DT.sel = new Set();
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin') DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
   };
 
+  const BRUSH_KEYS = ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
+    'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist'];
   DT.startBrush = function () {
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
     // the style as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow" are copied too; a
     // fill that does not show (an open line) is not
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
-      'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist']) {
+    for (const k of BRUSH_KEYS) {
       const v = DT.drawnStyle(s, k);
       if (v !== undefined) brushStyle[k] = v;
     }
     DT.setTool('brush');
+  };
+
+  // ---------- all objects of one kind (round 24): select them, or give them the style of one ----------
+  // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
+  // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
+  const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ellipses', triangle: 'triangles',
+    diamond: 'diamonds', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines',
+    poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'pictures',
+    plan: 'plans', snap: 'snap points' };
+  DT.kindOf = function (s) {
+    const k = s.type === 'box' ? s.kind : s.type === 'line' ? (DT.arcOf(s) ? 'arc' : s.arrowStart || s.arrowEnd ? 'arrow' : 'line')
+      : s.type === 'poly' ? (s.closed ? 'poly' : 'pline') : s.type;
+    return { key: k, name: KIND_NAMES[k] || 'objects' };
+  };
+  function allOfKind(s) {
+    const k = DT.kindOf(s).key;
+    return DT.doc.shapes.filter(function (x) { return DT.kindOf(x).key === k; });
+  }
+  DT.countKind = function (s) { return allOfKind(s).length; };
+  DT.selectKind = function (s) {
+    DT.sel = new Set(allOfKind(s).map(function (x) { return x.id; }));
+    DT.refresh();
+  };
+  // the style of s as Copy style takes it (not its text, size, place or points) onto all objects of its kind,
+  // in one undo step; it also becomes the style of the next ones
+  DT.styleToKind = function (s) {
+    const p = {};
+    for (const k of BRUSH_KEYS) { const v = DT.drawnStyle(s, k); if (v !== undefined) p[k] = v; }
+    const all = allOfKind(s);
+    for (const x of all) if (x !== s) DT.applyTo(x, p);
+    for (const k in p) {
+      if (s.type === 'dim' && (k === 'fill' || k === 'fillOpacity')) continue; // a dimension's background is its own style value
+      if (k in DT.style) DT.style[k] = p[k];
+    }
+    if (s.type === 'dim') { DT.style.dimFill = p.fill; DT.style.dimFillOpacity = p.fillOpacity; }
+    DT.commit();
+    DT.toast('All ' + all.length + ' ' + DT.kindOf(s).name + ' have this style now, and the next ones get it too. Undo brings the old styles back.', 5000);
   };
 
   // ---------- text editing ----------
@@ -439,6 +479,23 @@
     DT.setTool('origin');
     DT.toast('Click the point that should become the zero point (X 0, Y 0). Esc: cancel.', 6000);
   };
+  // The export window (round 24): the Export dialog steps aside and the user clicks two corners (or drags);
+  // resolves with the rectangle in world units, or null (Esc, another tool). Zoom and pan work in between.
+  DT.drawExportWin = function () {
+    DT.setTool('exwin');
+    return new Promise(function (resolve) { winJob = resolve; });
+  };
+  function winRect(a, b) { return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) }; }
+  function finishWin(b) {
+    const r = winRect(winA, b);
+    winA = null; drag = null; DT.overlay.exwin = null; DT.overlay.label = null; DT.overlay.snap = null;
+    if (Math.min(r.w, r.h) * DT.view.zoom < 4) { DT.toast('Click one corner and then the opposite corner of the part you want to export.'); return DT.refresh(); }
+    const j = winJob;
+    winJob = null;
+    DT.setTool('select');
+    if (j) j(r);
+  }
+  function winLabel(r) { return DT.fmt(r.w, false) + ' × ' + DT.fmt(r.h); }
   function insideFull(s, wp) { // on the whole image of a picture, also the cropped-away part
     const f = DT.fullFrame(s), q = DT.toLocal(s, wp);
     return q.x >= f.x && q.x <= f.x + f.w && q.y >= f.y && q.y <= f.y + f.h;
@@ -480,6 +537,11 @@
     if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
     if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
     const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
+    if (t === 'exwin') { // the export window: click both corners, or drag from one to the other
+      if (!winA) { winA = sw; DT.overlay.exwin = { a: sw, b: sw }; drag = { mode: 'exwin', sp: sp }; }
+      else finishWin(sw);
+      return;
+    }
     if (t === 'brush') {
       const hit = pick(wp);
       if (hit && brushStyle) { DT.applyTo(hit, brushStyle); DT.sel = new Set([hit.id]); DT.commit(); }
@@ -641,6 +703,12 @@
       DT.overlay.real = { a: straA, b: wp };
       const deg = Math.abs(levelTurn(straA, wp));
       DT.overlay.label = { text: deg < 0.05 ? 'Straight' : 'Turns ' + deg.toFixed(1) + '°', x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
+    if (winA) { // the export window follows the mouse
+      DT.overlay.exwin = { a: winA, b: snapPt(e, wp) };
+      DT.overlay.label = { text: winLabel(winRect(winA, DT.overlay.exwin.b)), x: sp.x, y: sp.y };
       DT.requestRender();
       return;
     }
@@ -893,6 +961,9 @@
     } else if (d.mode === 'real') {
       if (realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
+    } else if (d.mode === 'exwin') {
+      if (winA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishWin(snapPt(e, wp));
+      else DT.overlay.snap = snapMark; // waiting for the second click
     } else if (d.mode === 'straight') {
       if (straA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishStraight(e.shiftKey ? snapAngle(straA, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
@@ -1064,7 +1135,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Straighten ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.editingId); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }

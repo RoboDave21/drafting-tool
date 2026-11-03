@@ -196,10 +196,20 @@
     }
     return best ? [best] : [];
   }
+  // Round 24: "Window" is a rectangle drawn on the drawing (DT.doc.exportWin, saved with it), exported exactly,
+  // without a margin. Without dimensions (DT.doc.exportDims false, also saved with the drawing) the whole
+  // drawing and the selection are measured without them, so no empty strip is left where they were.
+  function exportWin() {
+    const w = DT.doc.exportWin;
+    return w && w.w > 0 && w.h > 0 ? { x: w.x, y: w.y, w: w.w, h: w.h } : null;
+  }
+  function withDims() { return $('exDims').checked; }
+  function exported(s) { return withDims() || s.type !== 'dim'; }
   function exportArea(mode) {
     if (mode === 'page') return DT.boundsOf(exportPlans());
-    if (mode === 'selection') return DT.contentBounds(DT.selected());
-    return DT.contentBounds(DT.doc.shapes);
+    if (mode === 'window') return exportWin();
+    if (mode === 'selection') return DT.contentBounds(DT.selected().filter(exported));
+    return DT.contentBounds(DT.doc.shapes.filter(exported));
   }
 
   // Works out sizes from the dialog settings. Returns null if there is nothing to export.
@@ -209,7 +219,7 @@
     const format = $('exFormat').value;
     let dpi = DT.parseNum($('exDpi').value);
     if (!(dpi > 0)) dpi = 300;
-    const p = { format: format, area: area, f: 1, note: '' };
+    const p = { format: format, area: area, f: 1, note: '', dims: withDims() };
     if (format === 'pdf') {
       const paper = $('exPaper').value;
       if (paper === 'area') { p.pw = area.w; p.ph = area.h; }
@@ -241,19 +251,36 @@
     document.querySelectorAll('#dlgExport .pdfOnly').forEach(function (el) { el.style.display = pdf ? '' : 'none'; });
     document.querySelectorAll('#dlgExport .pngOnly').forEach(function (el) { el.style.display = pdf ? 'none' : ''; });
     if (pdf && $('exPaper').value === 'area') $('exFitRow').style.display = 'none';
+    const win = exportWin();
+    $('exWinSize').textContent = win ? 'Window ' + DT.fmt(win.w, false) + ' × ' + DT.fmt(win.h) : 'No window drawn yet';
     const p = exportPlan();
+    DT.exportFrame = p && $('dlgExport').open ? p.area : null; // the area as a dashed frame on the drawing
+    DT.requestRender();
     if (!p) { $('exInfo').textContent = 'There is nothing to export in this area.'; return; }
     if (!pdf && document.activeElement !== $('exPx')) $('exPx').value = p.W;
     const r = function (v) { return Math.round(v); };
+    const dims = p.dims ? '' : ' Without dimensions.';
     $('exInfo').textContent = pdf
       ? 'Page ' + r(p.pw) + ' × ' + r(p.ph) + ' mm, drawing scale on paper 1:' + parseFloat((DT.doc.mmPerUnit / p.f).toFixed(1)) + '.' +
-        ' Shapes and text stay sharp at any zoom; the resolution applies to the plans.' + p.note
-      : 'Image size ' + p.W + ' × ' + p.H + ' pixels.' + p.note;
+        ' Shapes and text stay sharp at any zoom; the resolution applies to the plans.' + dims + p.note
+      : 'Image size ' + p.W + ' × ' + p.H + ' pixels.' + dims + p.note;
   }
-  for (const id of ['exFormat', 'exArea', 'exPaper', 'exFit', 'exDpi']) {
+  for (const id of ['exFormat', 'exArea', 'exPaper', 'exFit', 'exDpi', 'exDims']) {
     $(id).addEventListener('input', updateExportInfo);
     $(id).addEventListener('change', updateExportInfo);
   }
+  // "Window" chosen with none drawn yet, or "Draw window…": the dialog steps aside for drawing it (exportDialog)
+  $('exArea').addEventListener('change', function () {
+    if (this.value === 'window' && !exportWin()) $('dlgExport').close('window');
+    else if (this.value !== 'window') lastArea = this.value;
+  });
+  $('exDrawWin').onclick = function () { $('dlgExport').close('window'); };
+  $('exDims').addEventListener('change', function () { // remembered per drawing (saved with it)
+    if (this.checked) delete DT.doc.exportDims; else DT.doc.exportDims = false;
+    DT.dirty = true;
+  });
+  let lastArea = 'all'; // the area to go back to when drawing the first window is cancelled
+  const areaOf = new WeakMap(); // drawing -> the export area last chosen for it (while the tool is open)
   $('exPx').addEventListener('input', function () { // typing a pixel width sets the DPI
     const area = exportArea($('exArea').value), px = DT.parseNum(this.value);
     if (area && px > 0) $('exDpi').value = parseFloat(((px / area.w) * 25.4).toFixed(2));
@@ -272,7 +299,10 @@
     for (const s of DT.doc.shapes) if (DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, transparent, 80e6);
     if (planOnly) return c;
     await DT.imagesReady();
-    for (const s of DT.doc.shapes) { DT.drawShadow(cx, s, 0, p.pxPerUnit, p.area); DT.drawShape(cx, s, 0); }
+    for (const s of DT.doc.shapes) {
+      if (p.dims === false && s.type === 'dim') continue; // exported without dimensions (round 24)
+      DT.drawShadow(cx, s, 0, p.pxPerUnit, p.area); DT.drawShape(cx, s, 0);
+    }
     return c;
   }
 
@@ -289,7 +319,10 @@
     const v = DT.pdfCanvas(doc), a = p.area;
     v.translate(p.ix, p.iy); v.scale(p.f, p.f); v.translate(-a.x, -a.y);
     v.beginPath(); v.rect(a.x, a.y, a.w, a.h); v.clip(); // nothing outside the exported area
-    for (const s of DT.doc.shapes) { DT.drawShadow(v, s, 0, p.pxPerUnit, a); DT.drawShape(v, s, 0); }
+    for (const s of DT.doc.shapes) {
+      if (p.dims === false && s.type === 'dim') continue;
+      DT.drawShadow(v, s, 0, p.pxPerUnit, a); DT.drawShape(v, s, 0);
+    }
     v.endClip();
     return doc;
   }
@@ -299,11 +332,29 @@
       const bg = DT.hasPlans(), area = $('exArea');
       area.querySelector('[value=page]').disabled = !bg;
       area.querySelector('[value=selection]').disabled = !DT.sel.size;
-      if (area.selectedOptions[0].disabled) area.value = 'all';
-      if (bg && !exportDialog.used) area.value = 'page';
-      exportDialog.used = true;
-      updateExportInfo();
-      if ((await DT.ui.openDialog($('dlgExport'))) !== 'ok') return;
+      // the area last used for this drawing; at first its window if it has one, else the plan, else everything
+      area.value = areaOf.get(DT.doc) || (exportWin() ? 'window' : bg ? 'page' : 'all');
+      lastArea = area.value === 'window' ? (bg ? 'page' : 'all') : area.value;
+      const back = function () { return area.querySelector('[value=' + lastArea + ']').disabled ? (bg ? 'page' : 'all') : lastArea; };
+      if (area.selectedOptions[0].disabled || (area.value === 'window' && !exportWin())) area.value = back();
+      $('exDims').checked = DT.doc.exportDims !== false; // per drawing
+      // "Window": the dialog steps aside while it is drawn on the drawing, then comes back with it (round 24)
+      let r;
+      for (;;) {
+        const shown = DT.ui.openDialog($('dlgExport'));
+        updateExportInfo(); // once it is open: also the dashed frame of the area
+        r = await shown;
+        DT.exportFrame = null;
+        DT.requestRender();
+        if (r !== 'window') break;
+        const sel = new Set(DT.sel), win = await DT.drawExportWin();
+        if (win) { DT.doc.exportWin = win; DT.dirty = true; }
+        DT.sel = new Set(Array.from(sel).filter(DT.byId)); // "Selected shapes" still means what was selected
+        DT.refresh();
+        area.value = exportWin() ? 'window' : back();
+      }
+      areaOf.set(DT.doc, area.value);
+      if (r !== 'ok') return;
       const p = exportPlan();
       if (!p) return DT.toast('There is nothing to export.');
       const pdf = p.format === 'pdf', name = DT.fileName + (pdf ? '.pdf' : '.png');
