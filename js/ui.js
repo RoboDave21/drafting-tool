@@ -622,8 +622,6 @@
         ctxItem(box, 'Copy', 'Ctrl+C', any, function () { DT.menuCopy(false); });
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Duplicate', 'Ctrl+D', any, function () { DT.duplicate(); });
-        if (hit && DT.arrayOf(hit)) ctxItem(box, 'Edit array…', 'Shift+A', true, function () { DT.array.edit(hit); }); // round 22
-        else ctxItem(box, 'Array…', 'Shift+A', any && !sel.some(DT.isPlan), function () { DT.array.start(); });
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
         if (hit && hit.type === 'snap') ctxItem(box, 'Name…', '', true, function () { nameSnap(hit); }); // round 23
@@ -635,11 +633,13 @@
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
-        if (hit) { // round 24: every object of this kind (all dimensions, all texts ...), also inside groups and locked ones
-          const kind = DT.kindOf(hit).name;
+        // all dimensions (round 24), only when a dimension is selected (round 24b, his wish: like `Shape` only for boxes);
+        // the style comes from the right-clicked dimension, else the first selected one; also inside groups and locked ones
+        const dim = hit && hit.type === 'dim' ? hit : sel.find(function (x) { return x.type === 'dim'; });
+        if (dim) {
           box.appendChild(document.createElement('hr'));
-          ctxItem(box, 'Select all ' + kind, '', true, function () { DT.selectKind(hit); });
-          if (hit.type !== 'snap') ctxItem(box, 'Apply this style to all ' + kind, '', DT.countKind(hit) > 1, function () { DT.styleToKind(hit); });
+          ctxItem(box, 'Select all dimensions', '', true, function () { DT.selectKind(dim); });
+          ctxItem(box, 'Apply this style to all dimensions', '', DT.countKind(dim) > 1, function () { DT.styleToKind(dim); });
         }
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });

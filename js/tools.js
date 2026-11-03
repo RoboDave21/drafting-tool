@@ -190,7 +190,7 @@
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     DT.tool = t;
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
-    DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
+    DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin') DT.sel = new Set();
@@ -311,7 +311,12 @@
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
     '<g stroke="#fff" stroke-width="4"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g>' +
     '<g stroke="#111" stroke-width="1.8"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g></svg>') + '") 12 12, crosshair';
-  const RESIZE_CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
+  // Copy style (round 24b): a paint brush over the object that would get the style, its tip is the click point
+  const BRUSH_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<g stroke="#fff" stroke-width="4"><path d="M21 3l-8.5 8.5"/><path d="M11.5 11.5c-2.5-.8-5 .5-5.5 3.5-.3 2-1.5 3.5-3 4 3.5 1.5 8 .5 9.5-2.5.8-1.6.6-3.7-1-5z"/></g>' +
+    '<path d="M21 3l-8.5 8.5" stroke="#111" stroke-width="2.2"/><path d="M11.5 11.5c-2.5-.8-5 .5-5.5 3.5-.3 2-1.5 3.5-3 4 3.5 1.5 8 .5 9.5-2.5.8-1.6.6-3.7-1-5z" fill="#2563eb" stroke="#111" stroke-width="1.3"/></svg>') + '") 3 19, pointer';
+  const RESIZE_CURSORS =['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
   function resizeCursor(dx, dy) { // dx, dy: direction in which the handle pulls
     const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 180;
     return RESIZE_CURSORS[Math.round(a / 45) % 4];
@@ -545,7 +550,7 @@
     if (t === 'brush') {
       const hit = pick(wp);
       if (hit && brushStyle) { DT.applyTo(hit, brushStyle); DT.sel = new Set([hit.id]); DT.commit(); }
-      DT.tool = 'select'; canvas.style.cursor = 'default'; DT.refresh();
+      DT.tool = 'select'; DT.brushHover = null; canvas.style.cursor = 'default'; DT.refresh();
       return;
     }
     if (t === 'calibrate') {
@@ -747,6 +752,11 @@
         canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
         if (DT.contHover(sp)) canvas.style.cursor = 'pointer'; // the + at an end of the selected line (round 21)
         hoverSeg(wp);
+      }
+      else if (DT.tool === 'brush' && !DT.spaceDown) { // Copy style (round 24b): the object a click would give the style to
+        const h = pick(wp), ok = h && brushStyle && Object.keys(brushStyle).some(function (k) { return DT.accepts(h, k); }) ? h.id : null;
+        canvas.style.cursor = ok ? BRUSH_CURSOR : 'default';
+        if (ok !== DT.brushHover) { DT.brushHover = ok; DT.requestRender(); }
       }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
@@ -1022,6 +1032,7 @@
     if (DT.overlay.cont) { DT.overlay.cont = null; DT.overlay.label = null; DT.requestRender(); }
     if (DT.hoverSeg) { DT.hoverSeg = null; DT.refresh(); }
     if (DT.tool === 'node') DT.points.leave();
+    if (DT.brushHover) { DT.brushHover = null; DT.requestRender(); }
   });
 
   canvas.addEventListener('dblclick', function (e) {

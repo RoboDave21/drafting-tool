@@ -937,6 +937,25 @@
     ctx.restore();
   }
 
+  // Copy style (round 24b, his wish): the object a click would give the style to (tools.js DT.brushHover) is drawn
+  // over in see-through blue: its own lines thickened (no fill, no label), text, pictures and plans as their frame
+  function drawBrushHover(c, z) {
+    const s = DT.brushHover && DT.byId(DT.brushHover);
+    if (!s) return;
+    c.save();
+    c.globalAlpha = 0.55;
+    if (s.type === 'text' || DT.isPic(s)) {
+      c.strokeStyle = '#2563eb'; c.lineWidth = 3 / z; c.setLineDash([]);
+      c.beginPath();
+      DT.frame(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.closePath(); c.stroke();
+    } else {
+      DT.drawShape(c, Object.assign(DT.clone(s), { stroke: '#2563eb', textColor: '#2563eb', fill: 'none', dash: 'solid', shadow: '',
+        text: s.type === 'dim' ? s.text : '', strokeWidth: (s.strokeWidth || 0) + 3 / z }), 1 / z);
+    }
+    c.restore();
+  }
+
   let viewKey = '';
   function render() {
     const dpr = window.devicePixelRatio || 1, v = DT.view;
@@ -996,6 +1015,7 @@
       under.push([b.x - e, b.y - e, b.x + b.w + e, b.y + b.h + e]);
     }
     flush();
+    drawBrushHover(ctx, v.zoom);
     trimShadows(now);
     if (shadowLate) DT.requestRender();
 
