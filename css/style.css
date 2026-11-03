@@ -191,11 +191,22 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 3px; border: 1px solid var(--sw-line);
 }
 .sw button.active { outline: 2px solid var(--accent-line); outline-offset: 1px; }
-.sw button.none {
-  background: linear-gradient(to top right, #fff 45%, #dc2626 45%, #dc2626 55%, #fff 55%);
+.sw button svg { display: block; }
+/* "none" (round 27f, his wish: the red diagonal looked odd): an empty swatch with the sign for "none", a circle with a slash */
+.sw button.none { background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center; }
+.sw button.none:hover { color: var(--text); }
+/* the own colour's picker (round 27f, his wish: the browser's grey colour box looked out of place and unclear): a small
+   colour wheel, the sign for "any colour" (Office's "More colours"); a click opens the colour window, the square before it
+   is the own colour itself */
+.sw input[type=color] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.sw input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
+.sw input[type=color]::-webkit-color-swatch {
+  border: 1px solid var(--sw-line); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)),
+    conic-gradient(#e5484d, #e5a93b, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #d8489b, #e5484d) !important;
 }
-.sw input[type=color] { width: 26px; height: 22px; padding: 0; border: 1px solid var(--sw-line); border-radius: 3px; background: var(--btn); cursor: pointer; }
-.sw input[type=color].active { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.sw input[type=color]::-moz-color-swatch { border: 1px solid var(--sw-line); border-radius: 50%; background: conic-gradient(#e5484d, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #e5484d) !important; }
+.sw input[type=color]:hover::-webkit-color-swatch { border-color: var(--text-3); }
 /* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
 .palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 #freePop { width: 174px; }

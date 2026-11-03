@@ -330,7 +330,10 @@
     const mk = function (c) {
       const b = document.createElement('button');
       b.dataset.v = c;
-      if (c === 'none') { b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line'); } else { b.style.background = c; b.title = c; }
+      if (c === 'none') { // round 27f: the sign for "none" (a circle with a slash) on an empty swatch, 1 px lines on the 18 px inside
+        b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line');
+        b.innerHTML = svg('<circle cx="9" cy="9" r="5.5"/><path d="M5.2 12.8l7.6-7.6"/>', 18, 18);
+      } else { b.style.background = c; b.title = c; }
       b.onclick = function () { box.last = b; const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
       b.oncontextmenu = function (e) { swatchMenu(e, b); };
       box.appendChild(b);
@@ -340,9 +343,9 @@
     P.cur.forEach(function (c, i) { const b = mk(c); b.classList.add('place'); b.dataset.i = i; b.title = placeTip(id, c); });
     const own = mk(P.own);
     own.classList.add('custom');
-    own.title = 'Your own colour of the ' + P.name + '. Change it with the colour picker next to it.';
+    own.title = 'Your own colour of the ' + P.name + '. Change it with the colour wheel next to it.';
     const inp = document.createElement('input');
-    inp.type = 'color'; inp.value = P.own; inp.title = 'Choose your own colour';
+    inp.type = 'color'; inp.value = P.own; inp.title = 'Choose any colour: it becomes your own colour (the square before the wheel) and is used at once';
     inp.oninput = function () { box.last = own; setCustom(id, inp.value); if (late) return; const p = {}; p[key] = P.own; apply(p, false); };
     inp.onchange = function () {
       box.last = own; // the own colour is the one marked, also when a place has the same colour
