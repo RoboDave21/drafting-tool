@@ -94,7 +94,7 @@
       <button id="btnGroup" title="Group: the selected shapes move, resize and turn together (Ctrl+G)"></button>
       <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
-      <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide"></button>
+      <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide; join lines whose ends touch"></button>
     </div>
   </div>
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
@@ -382,6 +382,9 @@
       <tr><td>Click an edge (Edit points)</td><td>Add a point</td><td>Delete (Edit points)</td><td>Remove the selected points</td></tr>
       <tr><td>Shift + click a point</td><td>Add it to the selected points</td><td>Alt + drag a handle</td><td>Bend one side only</td></tr>
       <tr><td>Right-click a colour</td><td>Edit colour&hellip; (your palette)</td><td>Esc or Enter</td><td>Finish editing points</td></tr>
+      <tr><td>Shift+L</td><td>Polyline: click point after point</td><td>Enter, double-click or right-click</td><td>Finish the polyline</td></tr>
+      <tr><td>Backspace (polyline)</td><td>Take the last point back</td><td>J</td><td>Join the selected lines into one</td></tr>
+      <tr><td>+ at an end of a selected line</td><td>Continue the line from there</td><td>Right-click a point (Edit points)</td><td>Split line here</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

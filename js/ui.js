@@ -30,6 +30,9 @@
     cloud: cloudIcon(16, 13, 5.6),
     shadow: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" fill="#fff"/>',
     line: '<path d="M3 17L17 3"/>',
+    // polyline (round 21): straight pieces through clicked points
+    pline: '<path d="M2.5 16L7 6.5l5.5 7L17.5 4"/><rect x="5.6" y="5.1" width="2.8" height="2.8" fill="#fff" stroke-width="1.2"/><rect x="11.1" y="12.1" width="2.8" height="2.8" fill="#fff" stroke-width="1.2"/>',
+    join: '<path d="M2.5 15.5L7.5 8.5h3" /><path d="M10.5 8.5h2.5l4.5-5" /><circle cx="10.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><path d="M5 18.5h10" stroke-dasharray="2 1.8" stroke-width="1.1"/>',
     arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
     arc: '<path d="M3 16C3 8 8 4 17 4"/>',
     text: '<path d="M4 4h12M10 4v13"/>',
@@ -87,7 +90,7 @@
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
-    ['line', 'Line (L)', 'l'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
+    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'], null,
@@ -100,6 +103,7 @@
     text: 'Click where the text should go.',
     line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     arrow: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
+    pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',
     arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
@@ -342,6 +346,11 @@
       $('combinePop').classList.remove('open');
       DT.combine(c[0]);
     });
+  });
+  $('combineBtns').appendChild(document.createElement('hr'));
+  addBtn($('combineBtns'), svg(ICON.join, 20) + '<div><b>Join lines</b><span>Make one line of lines whose ends touch (J)</span></div>', 'Lines, arrows, bent lines and polylines whose ends touch become one polyline', 'join', function () {
+    $('combinePop').classList.remove('open');
+    DT.joinLines();
   });
   popup($('btnCombine'), $('combinePop'));
 
@@ -601,6 +610,11 @@
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
+        if (hit && DT.joinable(hit)) { // round 21: from the end nearer to where it was right-clicked
+          const wp = DT.fromScreen(sp), ends = DT.lineEnds(hit), d = function (q) { return Math.hypot(q.x - wp.x, q.y - wp.y); };
+          ctxItem(box, 'Continue line', '', !hit.locked, function () { DT.continueLine(hit, d(ends[0]) < d(ends[1]) ? 'start' : 'end'); });
+        }
+        if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
       } else {
@@ -658,9 +672,11 @@
   function typed(el, now, parse) {
     return el.dataset.fresh === '0' ? parse(el.value) : DT.parseEntry(el.value, now, parse);
   }
+  // an open polyline (round 21): its size field is L, the length along it
+  function openPoly(s) { return !!s && s.type === 'poly' && !s.closed; }
   function selWidth(s) {
     if (!s) return DT.sel.size > 1 ? DT.boundsOf(DT.selected()).w : 0;
-    return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' ? lineLen(s) : DT.size(s).w;
+    return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' ? lineLen(s) : openPoly(s) ? DT.pathLen(s) : DT.size(s).w;
   }
   function selHeight(s) { return s ? DT.size(s).h : DT.sel.size > 1 ? DT.boundsOf(DT.selected()).h : 0; }
   $('geoW').onchange = function () {
@@ -669,6 +685,10 @@
     if (s && v > 0) {
       if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
       else if (s.type === 'line') setLine(s, v, lineAng(s));
+      else if (openPoly(s)) { // the whole polyline larger or smaller around its first point, every piece by the same factor
+        const k = v / (DT.pathLen(s) || v), n = s.contours[0][0];
+        DT.scalePts(s, DT.clone(s), n.x, n.y, k, k);
+      }
       else if (s.type === 'box' || DT.isPic(s)) { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
       else if (DT.isPointShape(s)) scaleFree(s, v, null);
     }
@@ -978,14 +998,14 @@
     for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim');
-    h.disabled = !many && !boxLike && !pointShape;
+    h.disabled = !many && (!boxLike && !pointShape || openPoly(one));
     a.disabled = !one || tp === 'dim' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
     if (xs) a.disabled = false;
     const corners = cornerBoxes(), r = $('geoR');
     r.disabled = !corners.length || corners.some(function (x) { return x.locked; });
     if (corners.length) setVal(r, DT.fmt(DT.cornerR(corners[0]), false)); else r.value = '';
-    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' ? 'L' : 'W';
+    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' || openPoly(one) ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
@@ -1027,6 +1047,8 @@
     else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
+    } else if (openPoly(one)) { // a polyline: its length along all its pieces (round 21)
+      setVal(w, DT.fmt(DT.pathLen(one), false)); h.value = a.value = '';
     } else if (pointShape) {
       const z = DT.size(one);
       setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false)); a.value = '';
@@ -1051,7 +1073,7 @@
     const aligned = DT.alignUnits(sel).length;
     $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 2; });
     $('distBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 3; });
-    $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = closed < 2 || locked; });
+    $('combineBtns').querySelectorAll('button').forEach(function (b) { b.disabled = (b.dataset.v === 'join' ? sel.filter(DT.joinable).length < 2 : closed < 2) || locked; });
     for (const id of ['btnToFront', 'btnForward', 'btnBackward', 'btnToBack', 'btnPin']) $(id).disabled = !sel.length;
     $('btnMirrorH').disabled = $('btnMirrorV').disabled = !sel.length || locked;
     $('btnPin').classList.toggle('active', sel.length > 0 && sel.every(function (x) { return x.locked; }));
@@ -1067,10 +1089,20 @@
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
     else if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one), true, one.decimals);
+    else if (one && tp === 'poly') { // round 21: the length along it, its segments; the one under the mouse
+      const n = DT.segCount(one), z = DT.size(one), piece = DT.hoverPiece();
+      info = (one.closed ? 'Outline ' : 'Polyline, length ') + DT.fmt(DT.pathLen(one)) + ', ' + n + (n === 1 ? ' segment' : ' segments') +
+        (piece ? ' (this one ' + DT.fmt(DT.segLen(piece)) + ')' : '') + (one.closed ? ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h) : '');
+    }
+    else if (one && tp === 'free' && !one.closed) { const z = DT.size(one); info = 'Length ' + DT.fmt(DT.pathLen(one)) + ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
-      const b = DT.boundsOf(sel);
-      info = (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h);
+      const b = DT.boundsOf(sel), runs = sel.filter(DT.isOpenLine); // round 21: lines added up, for pipe runs
+      let len = 0;
+      for (const x of runs) len += DT.pathLen(x);
+      const total = runs.length + (runs.length === 1 ? ' line: ' : ' lines: ') + DT.fmt(len);
+      info = runs.length === sel.length ? (units === 1 ? 'Group, total length of ' : 'Total length of ') + total :
+        (units === 1 ? 'Group of ' + sel.length + ' shapes' : sel.length + ' shapes selected') + ', ' + DT.fmt(b.w, false) + ' × ' + DT.fmt(b.h) + (runs.length ? ', total length of ' + total : '');
     }
     // area of the closed shapes (several: added up)
     const areas = sel.filter(DT.isClosed);
@@ -1087,6 +1119,7 @@
     }
     if (locked && !me) info += (info ? ', ' : '') + 'locked';
     if (DT.tool === 'node' && !me) info = DT.points.info();
+    if (DT.tool === 'pline' && !me) info = DT.plineInfo();
     if (xs && !me) info = 'Construction line, ' + parseFloat(xlineAng(xs).toFixed(2)) + '°. Move it with X and Y or the arrow keys; Delete removes it.';
     $('selInfo').textContent = info;
   }
@@ -1156,16 +1189,19 @@
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
     } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
     else if (e.shiftKey && k === 'x') DT.clearXlines();
+    else if (e.shiftKey && k === 'l') DT.setTool('pline'); // polyline (round 21): L for line, Shift+L for a line of several pieces
+    else if (k === 'j') DT.joinLines(); // like AutoCAD's J (JOIN)
     else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
+    else if ((k === 'Delete' || k === 'Backspace') && DT.pline.active()) DT.pline.back(); // the last point of the polyline back
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();
-    } else if (k === 'Enter' && (DT.tool === 'crop' || DT.tool === 'node')) DT.setTool('select'); // ends cropping and Edit points
+    } else if (k === 'Enter' && (DT.tool === 'crop' || DT.tool === 'node' || DT.tool === 'pline')) DT.setTool('select'); // ends cropping, Edit points and a polyline
     else if (k === 'Enter' && DT.tool === 'select' && DT.sel.size === 1 && DT.canEditPoints(DT.selected()[0])) DT.editPoints(DT.selected()[0]); // like Figma
     else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
     else if (k === 'PageUp') DT.orderStep(true);

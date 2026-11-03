@@ -143,7 +143,7 @@ input:disabled { background: #f3f4f6; color: #9ca3af; }
 .ctxMenu button .kb { color: #9ca3af; font-size: 12px; }
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: #eff6ff; }
 .ctxMenu button.active { background: #dbeafe; }
-.ctxMenu hr { border: 0; border-top: 1px solid #e5e7eb; margin: 3px 4px; }
+.ctxMenu hr, #combineBtns hr { border: 0; border-top: 1px solid #e5e7eb; margin: 3px 4px; }
 
 /* ---------- main area ---------- */
 #main { flex: 1; display: flex; min-height: 0; }

@@ -688,6 +688,73 @@
     return s;
   };
 
+  // ---------- polylines (round 21) ----------
+  // A polyline is an open free shape: one contour of points joined by straight pieces (curves where a
+  // point has handles). The Polyline tool draws them; lines are continued and joined into them.
+  // length of piece g of a free shape, along the curve
+  DT.segLen = function (g) {
+    if (!g.curve) return Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y);
+    const q = DT.flatSeg(g, 5e-4, [g.a]);
+    let l = 0;
+    for (let i = 1; i < q.length; i++) l += Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y);
+    return l;
+  };
+  // a line, polyline or freehand line that is not closed (the bottom bar adds up their lengths)
+  DT.isOpenLine = function (s) { return s.type === 'line' || ((s.type === 'poly' || s.type === 'free') && !s.closed); };
+  // what Join lines and Continue line work on: lines, arrows, bent lines and polylines of one piece
+  DT.joinable = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1); };
+  // length along the line (curves along the curve); a closed shape: its outline; others 0
+  DT.pathLen = function (s) {
+    if (s.type === 'line') return DT.lineLen(s);
+    let l = 0;
+    if (s.type === 'poly') { for (const r of s.contours) for (const g of DT.polySegs(r, s.closed)) l += DT.segLen(g); return l; }
+    if (s.type !== 'free') return 0;
+    const r = DT.outlineRings(s)[0];
+    for (let i = 1; i < r.length; i++) l += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
+    if (s.closed && r.length > 1) l += Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]);
+    return l;
+  };
+  // how many pieces (segments) a free shape has
+  DT.segCount = function (s) {
+    let n = 0;
+    for (const r of s.contours) n += DT.polySegs(r, s.closed).length;
+    return n;
+  };
+  // the piece of free shape s under world point p (within tol): { c, k, g } or null
+  DT.segAt = function (s, p, tol) {
+    let best = null, bd = tol;
+    s.contours.forEach(function (r, c) {
+      DT.polySegs(r, s.closed).forEach(function (g, k) {
+        const q = DT.flatSeg(g, Math.min(0.02, 0.3 / DT.view.zoom), [g.a]);
+        for (let i = 1; i < q.length; i++) { const d = distSeg(p, q[i - 1], q[i]); if (d <= bd) { bd = d; best = { c: c, k: k, g: g }; } }
+      });
+    });
+    return best;
+  };
+  // the points of a polyline the other way round (its handles swap sides), so its start becomes its end
+  DT.reverseNodes = function (ring) {
+    return ring.slice().reverse().map(function (n) {
+      const m = { x: n.x, y: n.y };
+      if (n.o) m.i = n.o.slice();
+      if (n.i) m.o = n.i.slice();
+      if (n.smooth) m.smooth = true;
+      return m;
+    });
+  };
+  // The two free ends of a line or polyline: { which: 'start' | 'end', x, y, dx, dy }, (dx, dy) pointing out of
+  // the line along its last bit (where a "+" to continue it is shown).
+  DT.lineEnds = function (s) {
+    const q = s.type === 'line' ? DT.linePts(s) : DT.polyFlat(s)[0], n = q.length;
+    const out = function (p, k, step) {
+      let o = q[k];
+      for (let j = k; j >= 0 && j < n && Math.hypot(o.x - p.x, o.y - p.y) < 1e-9; j += step) o = q[j];
+      const dx = p.x - o.x, dy = p.y - o.y, l = Math.hypot(dx, dy);
+      return l ? { dx: dx / l, dy: dy / l } : { dx: step, dy: 0 };
+    };
+    const a = q[0], b = q[n - 1], da = out(a, 1, 1), db = out(b, n - 2, -1);
+    return [{ which: 'start', x: a.x, y: a.y, dx: da.dx, dy: da.dy }, { which: 'end', x: b.x, y: b.y, dx: db.dx, dy: db.dy }];
+  };
+
   // ---------- freehand smoothing ----------
   // A freehand line keeps the points as they were drawn (raw) and shows a smoothed copy (pts).
   // strength 0..10: width of the smoothing (gaussian sigma = 1.6 x strength points); sample is the point spacing in

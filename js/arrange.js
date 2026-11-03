@@ -139,6 +139,72 @@
     DT.commit();
   };
 
+  // ---------- join lines (round 21, like AutoCAD's JOIN) ----------
+  // Lines, arrows, bent lines and polylines whose ends touch (within 4 screen pixels) become one polyline:
+  // pieces are put in order and turned round where needed, curves are kept, the joined points lie where
+  // the line joined so far ends. Style, place in the drawing order and group come from the back-most piece;
+  // an arrowhead stays where it was at an outer end. Ends that meet again close the line. Pieces that do
+  // not touch stay as they are (shown for a moment). One undo step.
+  function joinNode(a, b, at) { // a ends one piece, b starts the next; the joined point goes to "at"
+    const n = { x: at.x, y: at.y };
+    if (a.i) n.i = [a.i[0] + at.x - a.x, a.i[1] + at.y - a.y];
+    if (b.o) n.o = [b.o[0] + at.x - b.x, b.o[1] + at.y - b.y];
+    if (n.i && n.o) { // smooth where the two curves run on in one line
+      const ax = n.x - n.i[0], ay = n.y - n.i[1], bx = n.o[0] - n.x, by = n.o[1] - n.y, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      if (la && lb && Math.abs(ax * by - ay * bx) < 1e-3 * la * lb && ax * bx + ay * by > 0) n.smooth = true;
+    }
+    return n;
+  }
+  let flashTimer = 0;
+  DT.joinLines = function () {
+    const sel = DT.selected(), lines = sel.filter(DT.joinable);
+    if (lines.length < 2) return DT.toast('Select two or more lines, arrows, bent lines or polylines whose ends touch. Join lines makes one line of them.', 6000);
+    if (lines.some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
+    if (DT.tool !== 'select') DT.setTool('select');
+    const tol = 4 / DT.view.zoom, near = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y) <= tol; };
+    const pieces = lines.map(function (s) { return { s: s, nodes: DT.toPoly(s).contours[0], a0: !!s.arrowStart, a1: !!s.arrowEnd }; });
+    const first = pieces[0], used = new Set([first]);
+    let chain = first.nodes.map(DT.clone), aS = first.a0, aE = first.a1, grew = true;
+    while (grew) {
+      grew = false;
+      for (const pc of pieces) {
+        if (used.has(pc)) continue;
+        const A = pc.nodes[0], B = pc.nodes[pc.nodes.length - 1], S = chain[0], E = chain[chain.length - 1];
+        let add = null, atEnd = true, arrow = false;
+        if (near(E, A)) { add = pc.nodes; arrow = pc.a1; }
+        else if (near(E, B)) { add = DT.reverseNodes(pc.nodes); arrow = pc.a0; }
+        else if (near(S, B)) { add = pc.nodes; atEnd = false; arrow = pc.a0; }
+        else if (near(S, A)) { add = DT.reverseNodes(pc.nodes); atEnd = false; arrow = pc.a1; }
+        if (!add) continue;
+        add = add.map(DT.clone);
+        if (atEnd) { chain = chain.slice(0, -1).concat([joinNode(E, add[0], E)], add.slice(1)); aE = arrow; }
+        else { chain = add.slice(0, -1).concat([joinNode(add[add.length - 1], S, S)], chain.slice(1)); aS = arrow; }
+        used.add(pc);
+        grew = true;
+      }
+    }
+    if (used.size < 2) return DT.toast('These lines do not touch at their ends, so nothing was joined. An end must lie on an end (snapping puts it there).', 6000);
+    const n = chain.length, curve = chain.some(function (x) { return x.i || x.o; });
+    const closed = near(chain[0], chain[n - 1]) && (n >= 4 || (n === 3 && curve)); // the ends meet again
+    if (closed) chain = [joinNode(chain[n - 1], chain[0], chain[0])].concat(chain.slice(1, -1));
+    const back = first.s, res = DT.toPoly(back);
+    delete res.rot;
+    res.contours = [chain];
+    res.closed = closed;
+    res.arrowStart = !closed && aS; res.arrowEnd = !closed && aE;
+    const gone = new Set(), left = [];
+    for (const pc of pieces) { if (pc !== first && used.has(pc)) gone.add(pc.s.id); else if (!used.has(pc)) left.push(pc.s.id); }
+    DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !gone.has(s.id); });
+    DT.doc.shapes[DT.doc.shapes.indexOf(back)] = res;
+    DT.sel = new Set([res.id]);
+    clearTimeout(flashTimer);
+    DT.overlay.flash = left.length ? left : null;
+    if (left.length) flashTimer = setTimeout(function () { DT.overlay.flash = null; DT.requestRender(); }, 5000);
+    DT.commit();
+    DT.toast(used.size + ' lines joined into one' + (closed ? ' closed shape' : ' polyline') + '.' + (left.length ? ' ' + left.length + (left.length === 1 ? ' line does' : ' lines do') +
+      ' not touch it at an end and stayed as ' + (left.length === 1 ? 'it was' : 'they were') + ' (marked orange for a moment).' : ''), left.length ? 8000 : 4000);
+  };
+
   // ---------- combining shapes ----------
   // Outline of a closed shape as rings of [x, y] points in world units. Curves become many
   // short straight pieces, at most 0.005 mm (on paper) away from the true curve.

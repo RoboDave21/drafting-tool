@@ -723,6 +723,35 @@
 
   function drawOverlay(c) {
     const o = DT.overlay;
+    const piece = DT.hoverPiece && DT.hoverPiece();
+    if (piece) { // the piece of the selected polyline whose length the bottom bar shows (round 21)
+      const q = DT.flatSeg(piece, Math.min(0.02, 0.3 / DT.view.zoom), [piece.a]).map(DT.toScreen);
+      c.strokeStyle = 'rgba(37,99,235,.45)'; c.lineWidth = 5; c.lineCap = 'round'; c.setLineDash([]);
+      c.beginPath();
+      q.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.stroke();
+      c.lineCap = 'butt';
+    }
+    if (o.pline) { // the points of a polyline being drawn
+      c.fillStyle = '#fff'; c.strokeStyle = '#2563eb'; c.lineWidth = 1; c.setLineDash([]);
+      for (const n of o.pline) { const p = DT.toScreen(n); c.beginPath(); c.rect(p.x - 3, p.y - 3, 6, 6); c.fill(); c.stroke(); }
+    }
+    if (o.cont) { // the + at an end of the selected line: continue it from there
+      const p = o.cont;
+      c.fillStyle = '#fff'; c.strokeStyle = '#2563eb'; c.lineWidth = 1.5; c.setLineDash([]);
+      c.beginPath(); c.arc(p.x, p.y, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(p.x - 3.5, p.y); c.lineTo(p.x + 3.5, p.y); c.moveTo(p.x, p.y - 3.5); c.lineTo(p.x, p.y + 3.5); c.stroke();
+    }
+    if (o.flash) { // lines left out by Join lines, for a moment (round 21)
+      c.strokeStyle = '#ea580c'; c.lineWidth = 2; c.setLineDash([6, 4]);
+      for (const id of o.flash) {
+        const s = DT.byId(id);
+        if (!s) continue;
+        const b = DT.aabb(s), a = DT.toScreen({ x: b.x, y: b.y }), z = DT.view.zoom;
+        c.strokeRect(a.x - 4, a.y - 4, b.w * z + 8, b.h * z + 8);
+      }
+      c.setLineDash([]);
+    }
     if (o.snap) drawSnap(c, o.snap);
     if (o.marquee) {
       const a = DT.toScreen(o.marquee.a), b = DT.toScreen(o.marquee.b);
@@ -887,7 +916,8 @@
     }
     const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
     shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
-    const list = DT.draft ? DT.doc.shapes.concat([DT.draft]) : DT.doc.shapes;
+    let list = DT.draft ? DT.doc.shapes.concat([DT.draft]) : DT.doc.shapes;
+    if (DT.plHide) list = list.filter(function (s) { return s.id !== DT.plHide || s === DT.draft; }); // a line being continued: only its draft (round 21)
     // Shadows are drawn in batches: the shadows of a run of shapes first, then the shapes. The graphics
     // card is much slower when pictures and lines take turns (measured: 600 shapes with shadows 41 ms per
     // frame one by one, 24 ms in one batch, 21 ms without shadows). A shape starts a new run when its

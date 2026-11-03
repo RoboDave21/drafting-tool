@@ -19,6 +19,10 @@
   let brushStyle = null; // style picked up by "Copy style"
   let xA = null; // first point of a construction line being placed
   let drawA = null; // first corner (or end) of a shape or line placed with a click: the next click finishes it (round 19b)
+  // polyline being drawn (round 21): { nodes: its points so far, src: id of the line it continues (null: a new
+  // one), poly: that line as a free shape, back: continued from its start, base: how many points it had,
+  // rubber: the mouse point the next piece goes to, closed: ended on its first point }
+  let pl = null;
   DT.spaceDown = false;
   // construction lines (round 19): 'line' = through two clicked points, 'cross' = one click, a horizontal
   // and a vertical line; remembered in the browser
@@ -46,7 +50,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -132,6 +136,15 @@
     s.pts = DT.smoothPts(raw, s.smooth, sample, s.closed);
     return withShadow(s);
   }
+  // a new polyline (round 21) through the points nodes, in the style for the next shape
+  function makePline(nodes, closed) {
+    const st = DT.style;
+    const s = { type: 'poly', contours: [nodes], closed: !!closed, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
+      strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: false };
+    if (closed) Object.assign(s, { fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold,
+      italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' });
+    return withShadow(s);
+  }
   // bend of line s so that its middle goes to p; within 4 screen pixels of straight it is straight
   function setBend(s, p) {
     const b = DT.bendTo(s, p);
@@ -145,6 +158,7 @@
 
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
+    if (pl) { const j = pl; pl = null; savePline(j); } // a polyline being drawn is kept (Enter, Esc, another tool)
     DT.tool = t;
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
@@ -257,6 +271,9 @@
     return h ? { x: x, which: 'turn', side: h.side } : null;
   }
   function downSelect(e, sp, wp) {
+    const cm = !e.shiftKey && DT.contAt(sp);
+    if (cm && cm.on) return DT.continueLine(cm.s, cm.which, sp); // the + at an end of the selected line (round 21)
+    DT.overlay.cont = null;
     const sel = DT.selected(), xh = xlineHandle(sp);
     if (xh) { // the selected construction line: its point moves it, a handle turns it around the point (round 19d)
       drag = xh.which === 'point' ? { mode: 'xmove', x: xh.x, o: { x: xh.x.x, y: xh.x.y }, a: { x: xh.x.x, y: xh.x.y }, sp: sp, moved: false }
@@ -404,9 +421,10 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
+    if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
     if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
@@ -518,6 +536,15 @@
       DT.refresh();
       return;
     }
+    if (t === 'pline') { // point after point (a drag draws a piece from where it was pressed); Shift: 15° from the last point
+      const p = pl && e.shiftKey ? snapAngle(plLast(), wp) : sw;
+      if (!pl) { pl = { nodes: [{ x: p.x, y: p.y }], src: null, base: 0, rubber: null }; plShow(); }
+      else addPlPt(p);
+      if (pl) drag = { mode: 'plpt', sp: sp };
+      DT.overlay.snap = null;
+      DT.refresh();
+      return;
+    }
     if (t === 'free') {
       drag = { mode: 'free', last: sp, pts: [[wp.x, wp.y]], sample: 1.5 / DT.view.zoom };
       DT.draft = makeFree(drag.pts, drag.sample, false);
@@ -590,6 +617,15 @@
       DT.requestRender();
       return;
     }
+    if (pl) { // a polyline: the next piece follows the mouse (also while a piece is dragged)
+      const a = plLast(), b = e.shiftKey ? snapAngle(a, wp) : snapPt(e, wp);
+      if (e.shiftKey) DT.overlay.snap = null;
+      pl.rubber = b;
+      plShow();
+      DT.overlay.label = { text: sizeLabel({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y }), x: sp.x, y: sp.y };
+      DT.refresh();
+      return;
+    }
     if (xA) { // second point of a construction line: the line follows the mouse
       const b = e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp);
       DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
@@ -602,6 +638,8 @@
         const h = pick(wp);
         const xh = xlineHandle(sp);
         canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
+        if (DT.contHover(sp)) canvas.style.cursor = 'pointer'; // the + at an end of the selected line (round 21)
+        hoverSeg(wp);
       }
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
@@ -803,6 +841,10 @@
         DT.doc.shapes.push(s);
         DT.commit();
       } else DT.refresh();
+    } else if (d.mode === 'plpt') { // a polyline: dragged from one point to the next
+      if (pl && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) addPlPt(e.shiftKey ? snapAngle(plLast(), wp) : snapPt(e, wp));
+      DT.overlay.snap = null;
+      DT.refresh();
     } else if (d.mode === 'xpt') { // dragged from the first point of a construction line to the second
       if (xA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishXline(e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
@@ -867,12 +909,15 @@
   canvas.addEventListener('pointerleave', function () {
     if (!drag && DT.overlay.snap) { DT.overlay.snap = null; DT.requestRender(); }
     if (!xA && DT.overlay.xline) { DT.overlay.xline = null; DT.requestRender(); } // the cross that followed the mouse
+    if (DT.overlay.cont) { DT.overlay.cont = null; DT.overlay.label = null; DT.requestRender(); }
+    if (DT.hoverSeg) { DT.hoverSeg = null; DT.refresh(); }
     if (DT.tool === 'node') DT.points.leave();
   });
 
   canvas.addEventListener('dblclick', function (e) {
     if (DT.tool === 'crop') return DT.setTool('select');
     if (DT.tool === 'node') return DT.points.dblclick(pos(e)); // a point: corner <-> smooth
+    if (DT.tool === 'pline') { if (pl) DT.setTool('select'); return; } // the polyline is finished (its last click added the last point)
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
     if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCrop(s); } }
@@ -913,6 +958,142 @@
     DT.commit();
     DT.toast(n + (n === 1 ? ' construction line' : ' construction lines') + ' deleted. Undo brings them back.');
   };
+
+  // ---------- polylines (round 21, like AutoCAD's PLINE) ----------
+  // Click point after point; each click adds a straight piece, a rubber band follows the mouse. Enter,
+  // double-click, right-click, Esc or another tool finish it (kept with at least 2 points); Backspace takes
+  // the last point back; a click on its first point closes it. A line or polyline can be continued from one
+  // of its ends: it is then drawn on (the same object), the original hidden meanwhile.
+  function plLast() { return pl.nodes[pl.nodes.length - 1]; }
+  // the polyline as it is so far (with the piece to the mouse, rubber), as a free shape
+  function plShape(rubber) {
+    const nodes = pl.nodes.concat(rubber ? [{ x: rubber.x, y: rubber.y }] : []);
+    if (!pl.src) return makePline(nodes, false);
+    const p = Object.assign({}, pl.poly, { contours: [nodes] });
+    if (pl.back) { p.arrowStart = pl.poly.arrowEnd; p.arrowEnd = pl.poly.arrowStart; } // drawn the other way round meanwhile
+    return p;
+  }
+  function plShow() {
+    DT.draft = plShape(pl.rubber);
+    DT.snapExtra = pl.nodes.map(function (n) { return { x: n.x, y: n.y, k: 'corner' }; }); // its own points are snap targets
+    DT.overlay.pline = pl.nodes;
+  }
+  // the next point p: ignored on the last point, closes the polyline on its first point
+  function addPlPt(p) {
+    const last = plLast(), first = pl.nodes[0], z = DT.view.zoom;
+    if (Math.hypot(p.x - last.x, p.y - last.y) * z < 3) return; // also the second click of a double-click
+    if (pl.nodes.length >= 2 && Math.hypot(p.x - first.x, p.y - first.y) * z <= 8) {
+      const curve = pl.nodes.some(function (n) { return n.i || n.o; });
+      if (pl.nodes.length >= 3 || curve) { pl.closed = true; DT.setTool('select'); return; }
+      return; // back onto the start of a single straight piece: nothing to close
+    }
+    pl.nodes.push({ x: p.x, y: p.y });
+    pl.rubber = null;
+    plShow();
+  }
+  // a finished polyline into the drawing (j: the job), selected
+  function savePline(j) {
+    DT.draft = null; DT.plHide = null; DT.snapExtra = null; DT.overlay.pline = null;
+    let nodes = j.nodes;
+    if (j.closed) { nodes = nodes.slice(); nodes[0] = Object.assign({}, nodes[0]); delete nodes[0].i; delete nodes[0].smooth; } // the closing piece is straight
+    if (j.src) {
+      const s = DT.byId(j.src);
+      if (!s) return;
+      DT.sel = new Set([s.id]);
+      if (nodes.length === j.base && !j.closed) return DT.refresh(); // nothing added
+      const p = DT.clone(j.poly);
+      p.contours = [j.back ? DT.reverseNodes(nodes) : nodes];
+      p.closed = !!j.closed;
+      DT.doc.shapes[DT.doc.shapes.indexOf(s)] = p;
+      return DT.commit();
+    }
+    if (nodes.length < 2) return;
+    const s = DT.polyTidy(Object.assign(makePline(nodes, j.closed), { id: DT.newId() })); // one straight piece is a line
+    DT.doc.shapes.push(s);
+    DT.sel = new Set([s.id]);
+    DT.commit();
+  }
+  // Backspace (and Undo) while drawing: the last point back; with none left the polyline is given up
+  function plBack() {
+    if (pl.nodes.length > Math.max(1, pl.base)) { pl.nodes.pop(); plShow(); return DT.refresh(); }
+    const src = pl.src;
+    pl = null;
+    DT.draft = null; DT.plHide = null; DT.snapExtra = null; DT.overlay.pline = null; DT.overlay.label = null;
+    if (src) { DT.setTool('select'); DT.sel = new Set([src]); }
+    DT.refresh();
+  }
+  DT.pline = {
+    active: function () { return !!pl; },
+    back: function () { if (pl) plBack(); }
+  };
+  const undo0 = DT.undo;
+  DT.undo = function () { if (pl) plBack(); else undo0(); }; // like AutoCAD's PLINE: Undo takes the last point back
+  // Continues line or polyline s from its end 'start' or 'end' with the polyline tool (the + at its end, the
+  // right-click menu). A line, arrow or bent line becomes a polyline with exactly its look. sp: pressed there
+  // (a drag from the + draws the first new piece).
+  DT.continueLine = function (s, which, sp) {
+    if (!DT.joinable(s) || s.locked) return;
+    const p = DT.toPoly(s);
+    if (!p) return;
+    DT.setTool('pline');
+    const nodes = which === 'start' ? DT.reverseNodes(p.contours[0]) : p.contours[0].map(DT.clone);
+    pl = { nodes: nodes, src: s.id, poly: p, back: which === 'start', base: nodes.length, rubber: null };
+    DT.plHide = s.id; // the original is hidden while it is drawn on
+    plShow();
+    drag = sp ? { mode: 'plpt', sp: sp } : null;
+    DT.refresh();
+  };
+  // the line whose ends show a "+" to continue it: the single selected line or polyline (Select), or the one
+  // whose points are edited (Edit points)
+  function contShape() {
+    const s = DT.tool === 'node' ? DT.byId(DT.points.editing()) : DT.tool === 'select' && DT.sel.size === 1 ? DT.selected()[0] : null;
+    return s && !s.locked && DT.joinable(s) ? s : null;
+  }
+  // The "+" near screen point sp: shown while the mouse is near an end; on = the mouse is on the + itself
+  // (a click there continues the line). { s, which, mark (screen point), on } or null.
+  DT.contAt = function (sp) {
+    const s = contShape();
+    if (!s || DT.editingId) return null;
+    let best = null;
+    for (const e of DT.lineEnds(s)) {
+      const a = DT.toScreen(e), m = { x: a.x + e.dx * 18, y: a.y + e.dy * 18 };
+      const dm = Math.hypot(m.x - sp.x, m.y - sp.y), de = Math.hypot(a.x - sp.x, a.y - sp.y);
+      if (dm > 9 && de > 24) continue;
+      const c = { s: s, which: e.which, mark: m, on: dm <= 9, d: Math.min(dm, de) };
+      if (!best || (c.on && !best.on) || (c.on === best.on && c.d < best.d)) best = c;
+    }
+    return best;
+  };
+  // shows (or hides) the + for screen point sp; true when the mouse is on it
+  DT.contHover = function (sp) {
+    const c = DT.contAt(sp), was = DT.overlay.cont;
+    DT.overlay.cont = c ? c.mark : null;
+    if (c && c.on) DT.overlay.label = { text: 'Continue the line', x: sp.x, y: sp.y };
+    else if (was && DT.overlay.label && DT.overlay.label.text === 'Continue the line') DT.overlay.label = null;
+    if (was || c) DT.requestRender();
+    return !!(c && c.on);
+  };
+  // the bottom bar while a polyline is drawn
+  DT.plineInfo = function () {
+    if (!pl) return 'Polyline: click the first point.';
+    const s = plShape(pl.rubber), n = DT.segCount(s);
+    let t = 'Polyline: ' + n + (n === 1 ? ' segment, ' : ' segments, ') + DT.fmt(DT.pathLen(s));
+    if (pl.rubber) t += ' (this segment ' + DT.fmt(Math.hypot(pl.rubber.x - plLast().x, pl.rubber.y - plLast().y)) + ')';
+    return t;
+  };
+  // the piece of the selected polyline under the mouse (its length goes into the bottom bar); null if none
+  DT.hoverPiece = function () {
+    const h = DT.hoverSeg, s = h && DT.tool === 'select' && DT.sel.size === 1 && DT.sel.has(h.id) && DT.byId(h.id);
+    const r = s && s.type === 'poly' && s.contours[h.c], g = r && DT.polySegs(r, s.closed)[h.k];
+    return g || null;
+  };
+  function hoverSeg(wp) {
+    const s = DT.tool === 'select' && DT.sel.size === 1 ? DT.selected()[0] : null;
+    const h = s && s.type === 'poly' ? DT.segAt(s, wp, 5 / DT.view.zoom) : null, k = h ? s.id + ':' + h.c + ':' + h.k : '';
+    if (k === (DT.hoverSeg ? DT.hoverSeg.key : '')) return;
+    DT.hoverSeg = h ? { key: k, id: s.id, c: h.c, k: h.k } : null;
+    DT.refresh();
+  }
 
   // ---------- edit commands ----------
   // clip = { shapes, images and plans (files by id), mmPerUnit (scale of the drawing they come from), key }

@@ -68,8 +68,9 @@
     if (sel.length === 1 && DT.canEditPoints(sel[0]) && !sel[0].locked) start(sel[0]);
     else DT.sel = new Set();
   };
-  DT.points.stop = function () { ed = null; pd = null; DT.snapExtra = null; };
+  DT.points.stop = function () { ed = null; pd = null; hoverK = null; DT.snapExtra = null; };
   DT.points.active = function () { return DT.tool === 'node' && !!ed && !!DT.byId(ed.id); };
+  DT.points.editing = function () { return DT.points.active() ? ed.id : null; }; // id of the shape whose points are shown
   DT.afterRestore = function () {
     if (!ed) return;
     if (!DT.byId(ed.id)) { ed = null; return; }
@@ -194,6 +195,35 @@
     }
     finish();
   }
+  // Split line here (round 21): a polyline becomes two at point k (both keep its style; the second part is a
+  // new object, selected afterwards); a closed shape is opened there instead (an open line from k round to k).
+  // One undo step, so lines joined by mistake can be taken apart again later without Undo.
+  function split(k) {
+    const p = real(), q = parse(k), r = p.contours[q.c];
+    if (p.contours.length !== 1 || !r) return;
+    const bare = function (n, side) { const m = DT.clone(n); delete m[side]; delete m.smooth; return m; }; // an end has a handle on one side only
+    if (p.closed) {
+      const ring = r.slice(q.i).concat(r.slice(0, q.i));
+      p.contours = [[bare(ring[0], 'i')].concat(ring.slice(1), [bare(r[q.i], 'o')])];
+      p.closed = false;
+      p.arrowStart = p.arrowEnd = false;
+      ed.sel = new Set([key(0, 0)]);
+      finish();
+      return DT.toast('The shape is open at this point now: its two ends lie on top of each other there.');
+    }
+    if (q.i <= 0 || q.i >= r.length - 1) return;
+    const t = DT.clone(p);
+    t.id = DT.newId();
+    p.contours = [r.slice(0, q.i).concat([bare(r[q.i], 'o')])];
+    t.contours = [[bare(r[q.i], 'i')].concat(r.slice(q.i + 1).map(DT.clone))];
+    p.arrowEnd = false; t.arrowStart = false; // an arrowhead stays at its own end
+    const sh = DT.doc.shapes, at = sh.indexOf(p);
+    sh.splice(at, 1, DT.polyTidy(p), DT.polyTidy(t)); // a part that is one straight piece is a line again
+    DT.setTool('select');
+    DT.sel = new Set([t.id]);
+    DT.commit();
+    DT.toast('Split into two lines. The second part is selected.');
+  }
   // moves the selected points (and their handles) of free shape p by dx, dy from their places in orig
   function shift(p, orig, keys, dx, dy) {
     for (const k of keys) {
@@ -226,13 +256,28 @@
     p.contours.forEach(function (r, c) { r.forEach(function (n, i) { ed.sel.add(key(c, i)); }); });
     DT.refresh();
   };
-  // the bottom bar
+  // the bottom bar: the points, the length of a line (round 21) and of the piece under the mouse or between two
+  // selected neighbours
+  let hoverK = null; // 'contour:piece' of the edge under the mouse
+  function pieceOf(p, k) { if (!k) return null; const q = parse(k), r = p.contours[q.c]; return r ? DT.polySegs(r, p.closed)[q.i] : null; }
   DT.points.info = function () {
     const p = DT.points.active() && view();
     if (!p) return 'Edit points: click a shape or line.';
     let n = 0;
     for (const r of p.contours) n += r.length;
-    return 'Edit points: ' + (ed.sel.size ? ed.sel.size + ' of ' + n + ' points selected' : n + ' points');
+    let t = 'Edit points: ' + (ed.sel.size ? ed.sel.size + ' of ' + n + ' points selected' : n + ' points');
+    if (!p.closed) t += ', length ' + DT.fmt(DT.pathLen(p));
+    let g = pieceOf(p, hoverK);
+    if (!g && ed.sel.size === 2) { // two neighbours selected: the piece between them
+      const ks = Array.from(ed.sel).map(parse), r = p.contours[ks[0].c], m = r ? r.length : 0;
+      if (ks[0].c === ks[1].c && m) {
+        const a = Math.min(ks[0].i, ks[1].i), b = Math.max(ks[0].i, ks[1].i);
+        if (b - a === 1) g = DT.polySegs(r, p.closed)[a];
+        else if (p.closed && a === 0 && b === m - 1) g = DT.polySegs(r, true)[m - 1];
+      }
+    }
+    if (g) t += ', this segment ' + DT.fmt(DT.segLen(g));
+    return t;
   };
 
   // ---------- mouse ----------
@@ -258,6 +303,9 @@
   }
   DT.points.down = function (e, sp, wp) {
     pd = null;
+    const cm = !e.shiftKey && DT.contAt(sp);
+    if (cm && cm.on) { hoverK = null; return DT.continueLine(cm.s, cm.which, sp); } // the + at an end: continue the line (round 21)
+    DT.overlay.cont = null;
     const p = DT.points.active() && view();
     if (p) {
       const h = handleAt(p, sp);
@@ -351,19 +399,23 @@
     if (DT.spaceDown) return;
     const p = DT.points.active() && view();
     let cur = 'default', add = null, over = null;
-    if (p && (handleAt(p, sp) || nodeAt(p, sp))) cur = 'move';
+    const cont = DT.contHover(sp); // the + at an end of a line: continue it (round 21)
+    if (cont) cur = 'pointer';
+    else if (p && (handleAt(p, sp) || nodeAt(p, sp))) cur = 'move';
     else if (p && (add = edgeAt(p, wp))) cur = 'crosshair';
     else {
       const h = pick(wp);
       if (h && (!ed || h.id !== ed.id) && DT.canEditPoints(h) && !h.locked) { over = h.id; cur = 'pointer'; }
     }
     canvas.style.cursor = cur;
-    const was = DT.overlay.nodeAdd, wasOver = DT.overlay.nodeHover;
+    const was = DT.overlay.nodeAdd, wasOver = DT.overlay.nodeHover, k = add ? key(add.c, add.k) : null;
     DT.overlay.nodeAdd = add && add.pt;
     DT.overlay.nodeHover = over;
-    if (was || add || wasOver !== over) DT.requestRender();
+    if (k !== hoverK) { hoverK = k; DT.refresh(); } // the bottom bar shows the length of that piece
+    else if (was || add || wasOver !== over) DT.requestRender();
   }
   DT.points.leave = function () {
+    if (hoverK) { hoverK = null; DT.refresh(); }
     if (DT.overlay.nodeAdd || DT.overlay.nodeHover) { DT.overlay.nodeAdd = DT.overlay.nodeHover = null; DT.requestRender(); }
   };
   DT.points.dblclick = function (sp) {
@@ -376,14 +428,18 @@
     const done = ['Finish editing points', 'Esc', true, function () { DT.setTool('select'); }];
     if (p) {
       const k = nodeAt(p, sp), g = !k && edgeAt(p, wp);
+      const one = p.contours.length === 1, q = k && parse(k), last = p.contours[0].length - 1;
       if (k) {
         if (!ed.sel.has(k)) ed.sel = new Set([k]);
         const n = nodeOf(p, k), many = ed.sel.size > 1;
         items.push([many ? 'Remove points' : 'Remove point', 'Del', true, remove]);
         items.push([n.i || n.o ? 'Make corner' : 'Make smooth', 'Double-click', !many, function () { toggle(k); }]);
+        if (one && p.closed) items.push(['Open the shape here', '', true, function () { split(k); }]); // round 21
+        else if (one) items.push(['Split line here', '', q.i > 0 && q.i < last, function () { split(k); }]);
         items.push(null);
       } else if (g) {
         items.push(['Add point here', 'Click', true, function () { const q = real(); ed.sel = new Set([insert(q, g)]); finish(); }]);
+        if (one && !p.closed) items.push(['Split line here', '', true, function () { split(insert(real(), g)); }]);
         items.push(null);
       }
     }
