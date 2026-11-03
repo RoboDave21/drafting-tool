@@ -134,16 +134,20 @@
   // Kept in the browser (per PC and browser). Defaults: his own hex codes, made in OKLCH and checked with APCA:
   // black, grey and white as before, then red, orange, yellow, green, cyan, blue, purple, pink and brown.
   const PALETTES = {
+    // round 25b: his new shape colours (lighter red, orange, green, blue, purple; a real yellow, APCA Lc 31 on purpose)
     shape: { name: 'shape palette', rows: 'Line, Fill and Shadow', key: 'dt.palette', ownKey: 'dt.custom',
-      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#e06d00', '#d9ad09', '#2f9f3d', '#00a7c2', '#306ce2', '#914fd6', '#d44996', '#844f27'] },
+      def: ['#111827', '#6b7280', '#ffffff', '#e32824', '#e47000', '#e3c300', '#33a340', '#00a7c2', '#3571e7', '#9554db', '#d64b98', '#844f27'],
+      old: [ // the defaults of the one palette of rounds 20, 20b, 20c and 20d and of the shape palette of round 25:
+        // places still on them get the new defaults
+        ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'],
+        ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'],
+        ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'],
+        ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29'],
+        ['#111827', '#6b7280', '#ffffff', '#d01d21', '#e06d00', '#d9ad09', '#2f9f3d', '#00a7c2', '#306ce2', '#914fd6', '#d44996', '#844f27']] },
     text: { name: 'text palette', rows: 'Text and the line colour of pictures and plans', key: 'dt.paletteText', ownKey: 'dt.customText',
-      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826'] }
+      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826'],
+      old: [] }
   };
-  const PALETTE_OLD = [ // the defaults of the one palette of rounds 20, 20b, 20c and 20d: places still on them get the new defaults
-    ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'],
-    ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'],
-    ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'],
-    ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29']];
   // Places he set himself in the one palette stay in the shape palette (it keeps its storage key); the text palette
   // starts with its defaults, its own colour with the own colour he had.
   for (const id in PALETTES) {
@@ -153,7 +157,7 @@
     try {
       const p = JSON.parse(localStorage.getItem(P.key) || 'null');
       if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
-        P.cur = p.map(function (c, i) { return PALETTE_OLD.some(function (o) { return o[i] === c; }) ? P.def[i] : c; });
+        P.cur = p.map(function (c, i) { return P.old.some(function (o) { return o[i] === c; }) ? P.def[i] : c; });
       }
       P.own = localStorage.getItem(P.ownKey) || localStorage.getItem('dt.custom') || P.own;
     } catch (e) { /* storage not available or damaged: the defaults */ }
