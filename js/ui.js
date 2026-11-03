@@ -1559,7 +1559,7 @@
       else if (k === 'g') { if (e.shiftKey) DT.ungroupSel(); else DT.groupSel(); }
       else used = false;
     } else if (k === ' ') {
-      if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; spaceAt = performance.now(); spaceUsed = e.repeat; }
+      if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = DT.PAN_CURSOR; spaceAt = performance.now(); spaceUsed = e.repeat; }
     } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
     else if (e.shiftKey && k === 'x') DT.clearXlines();
     else if (e.shiftKey && k === 'a') DT.array.start(); // array (round 22): A for arrow, Shift+A for an array of the selection
@@ -1592,7 +1592,7 @@
     if (e.key === 'Alt') e.preventDefault();
     if (e.key === ' ' && DT.spaceDown) {
       DT.spaceDown = false;
-      DT.canvas.style.cursor = DT.tool === 'pan' ? 'grab' : DT.tool === 'select' ? 'default' : 'crosshair';
+      DT.canvas.style.cursor = DT.tool === 'pan' ? DT.PAN_CURSOR : DT.tool === 'select' ? 'default' : 'crosshair';
       e.preventDefault();
       if (!spaceUsed && performance.now() - spaceAt < 600) spaceTap(); // a short tap: repeat (round 23)
     }
