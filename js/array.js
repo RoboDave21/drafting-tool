@@ -34,8 +34,9 @@
   function defaults(src) {
     const b = DT.boundsOf(src), size = Math.max(b.w, b.h), gap = niceGap(size / 4);
     const round = function (v) { return Math.ceil((v + gap) / gap - 1e-9) * gap; }; // at least that gap, a round spacing
+    const radius = Math.ceil((size * 1.2) / gap - 1e-9) * gap || gap; // a round diameter
     return { kind: 'rect', cols: 3, rows: 1, dx: round(b.w), dy: -round(b.h), gap: false, // side by side; rows go up (Y up)
-      count: 6, fill: 360, cx: 0, cy: Math.max(size * 1.2, gap), turn: true }; // centre below: the original at the top of the circle
+      count: 6, fill: 360, cx: 0, cy: radius, turn: true }; // centre below: the original at the top of the circle
   }
   function items(st) { return st.kind === 'rect' ? st.cols * st.rows : st.count; }
   // the angle between neighbours, counter-clockwise positive: a full circle shares it out, an arc has a copy at both ends
@@ -312,6 +313,15 @@
     arrFill: { parse: DT.parseAngle, angle: true, keys: ['fill'], dir: 'dirA',
       get: function (st) { return Math.abs(st.fill); },
       set: function (st, v) { if (!v) return false; if (v < 0) job.dirA = -job.dirA; st.fill = job.dirA * Math.min(360, Math.abs(v)); } },
+    // the circle through the middle of the originals (round 22b, his wish): typing it moves the centre towards or
+    // away from them along the same line; the originals stay where they are
+    arrDiam: { parse: len, len: true, keys: ['cx', 'cy'],
+      get: function (st) { return 2 * Math.hypot(st.cx, st.cy); },
+      set: function (st, v) {
+        if (!(v > 0)) return false;
+        const r = Math.hypot(st.cx, st.cy);
+        if (r < 1e-9) { st.cx = 0; st.cy = v / 2; } else { st.cx *= v / 2 / r; st.cy *= v / 2 / r; }
+      } },
     arrCx: { parse: len, len: true, keys: ['cx'],
       get: function (st) { return DT.coordOf(centreOf(st, srcShapes())).x; },
       set: function (st, v) { st.cx = DT.originOf().x + v - middle(srcShapes()).x; } },
@@ -370,7 +380,8 @@
       showDirs(job.set);
       DT.requestRender();
     });
-    el.addEventListener('change', function () { if (job) { show(); mark(el); } });
+    el.addEventListener('change', function () { if (job) { show(); el.value = text(FIELDS[id], FIELDS[id].get(job.set)); mark(el); } }); // an entry that did not count shows the value again
+    el.addEventListener('blur', function () { delete el.dataset.base; }); // the next typing starts from what it shows then
     el.addEventListener('keydown', function (e) { // arrow keys count up and down in Columns, Rows and Count
       if (!job || FIELDS[id].parse !== count || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
       e.preventDefault();
@@ -381,8 +392,9 @@
   const ICON_DIR = {
     right: '<path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5"/>', left: '<path d="M16.5 10h-12M9 5.5L4.5 10 9 14.5"/>',
     up: '<path d="M10 16.5v-12M5.5 9L10 4.5 14.5 9"/>', down: '<path d="M10 3.5v12M5.5 11l4.5 4.5 4.5-4.5"/>',
-    cw: '<path d="M15.5 12.5a6 6 0 1 1-1.3-7.2"/><path d="M14.8 1.8l-.4 3.7-3.7-.3"/>', // the arc runs clockwise, the arrow at its end
-    ccw: '<path d="M4.5 12.5a6 6 0 1 0 1.3-7.2"/><path d="M5.2 1.8l.4 3.7 3.7-.3"/>'
+    // round 22b (his feedback "looks a bit weird"): an arc over the top around a centre dot, a filled head at its end
+    cw: '<path d="M4 12.5A6 6 0 0 1 16 12.5"/><path d="M13.6 11.6h4.8L16 15.6z" fill="currentColor"/><circle cx="10" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>',
+    ccw: '<path d="M16 12.5A6 6 0 0 0 4 12.5"/><path d="M1.6 11.6h4.8L4 15.6z" fill="currentColor"/><circle cx="10" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>'
   };
   const icon = function (k) { return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON_DIR[k] + '</svg>'; };
   function setDir(id, k, title) { // only when it changes: a new icon under the mouse between press and release would lose the click
