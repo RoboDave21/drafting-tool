@@ -402,14 +402,14 @@
       if (FIELDS[id].set(job.set, v) !== false) { show(); el.value = v; mark(el); el.dataset.fresh = ''; el.select(); }
     });
   });
-  const ICON_DIR = {
-    right: '<path d="M3.5 10h12M11 5.5l4.5 4.5-4.5 4.5"/>', left: '<path d="M16.5 10h-12M9 5.5L4.5 10 9 14.5"/>',
-    up: '<path d="M10 16.5v-12M5.5 9L10 4.5 14.5 9"/>', down: '<path d="M10 3.5v12M5.5 11l4.5 4.5 4.5-4.5"/>',
+  const ICON_DIR = { // 16 px grid with 1 px lines, like the icons in ui.js (round 26c)
+    right: '<path d="M2.5 8.5h11M10 5l3.5 3.5L10 12"/>', left: '<path d="M13.5 8.5h-11M6 5L2.5 8.5 6 12"/>',
+    up: '<path d="M8.5 13.5v-11M5 6l3.5-3.5L12 6"/>', down: '<path d="M8.5 2.5v11M5 10l3.5 3.5L12 10"/>',
     // round 22b (his feedback "looks a bit weird"): an arc over the top around a centre dot, a filled head at its end
-    cw: '<path d="M4 12.5A6 6 0 0 1 16 12.5"/><path d="M13.6 11.6h4.8L16 15.6z" fill="currentColor"/><circle cx="10" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>',
-    ccw: '<path d="M16 12.5A6 6 0 0 0 4 12.5"/><path d="M1.6 11.6h4.8L4 15.6z" fill="currentColor"/><circle cx="10" cy="12.5" r="1.1" fill="currentColor" stroke="none"/>'
+    cw: '<path d="M3 10.5a5 5 0 0 1 10 0"/><path d="M11 9.5h4l-2 3z" fill="currentColor"/><circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>',
+    ccw: '<path d="M13 10.5a5 5 0 0 0-10 0"/><path d="M1 9.5h4l-2 3z" fill="currentColor"/><circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>'
   };
-  const icon = function (k) { return '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON_DIR[k] + '</svg>'; };
+  const icon = function (k) { return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + ICON_DIR[k] + '</svg>'; };
   function setDir(id, k, title) { // only when it changes: a new icon under the mouse between press and release would lose the click
     const b = $(id);
     if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = icon(k); }

@@ -22,7 +22,7 @@
   --accent: #2563eb; --accent-hover: #1d4ed8; --on-accent: #ffffff;
   --accent-line: #2563eb;  /* typing in a field, selected swatch, unsaved dot */
   --focus: #2563eb;        /* keyboard focus ring */
-  --sel-bg: #dde8fc; --sel-text: #1650c8; /* active tools, toggles and chosen buttons: a blue fill, blue icon */
+  --sel-bg: #d6e4fc;       /* active tools, toggles and chosen buttons: a blue fill, the icon keeps its colour (round 26c) */
   --hover-bg: #f0f0f0;     /* menu entry under the mouse */
   --danger: #b91c1c;
   --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
@@ -57,7 +57,7 @@
   --accent: #2563eb; --accent-hover: #1d4ed8; --on-accent: #ffffff;
   --accent-line: #5b95ff;
   --focus: #5b95ff;
-  --sel-bg: #2a4366; --sel-text: #a9c8ff;
+  --sel-bg: #2f4b75;
   --hover-bg: #3b3b3b;
   --danger: #ffa3a3;
   --sw-line: rgba(255, 255, 255, .24);
@@ -123,7 +123,7 @@ button:disabled { opacity: var(--dis); cursor: default; }
 button:disabled:hover { background: var(--btn); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-button.active { background: var(--sel-bg); color: var(--sel-text); }
+button.active { background: var(--sel-bg); }
 input.num { width: 44px; padding: 3px 4px; text-align: right; }
 input.num.wide { width: 68px; }
 input[type=text]:hover:not(:disabled) { border-color: var(--field-hover); }
@@ -170,7 +170,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .sizeList button { height: 26px; border: 0; background: transparent; border-radius: 4px; text-align: left; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .sizeList button span { color: var(--text-4); margin-left: 4px; }
 .sizeList button:hover { background: var(--hover-bg); }
-.sizeList button.active { background: var(--sel-bg); color: inherit; }
+.sizeList button.active { background: var(--sel-bg); }
 .grp.hide { display: none; }
 #stylebar .brk { flex-basis: 100%; height: 0; }
 #picOpacity { width: 60px; }
@@ -226,7 +226,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
 .ctxMenu button .kb { color: var(--text-4); font-size: 12px; }
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
-.ctxMenu button.active { background: var(--sel-bg); color: inherit; }
+.ctxMenu button.active { background: var(--sel-bg); }
 /* array panel (round 22) */
 #arrayPop { width: 348px; z-index: 25; }
 #arrHead { align-items: center; cursor: move; font-weight: 600; color: var(--text); font-size: 13px; }

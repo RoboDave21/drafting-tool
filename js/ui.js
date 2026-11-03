@@ -7,90 +7,128 @@
 (function () {
   const DT = window.DT;
   const $ = function (id) { return document.getElementById(id); };
-  const svg = function (inner, size) {
-    return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  // An icon drawn on a grid of 'grid' px (16 unless given), shown 1:1 at 'size' px: a bigger size only adds a margin
+  // around it, so its 1 px lines stay on the screen's pixels (round 26c: scaled icons looked blurry)
+  const svg = function (inner, size, grid) {
+    size = size || 20; grid = grid || 16;
+    const o = (grid - size) / 2;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="' + o + ' ' + o + ' ' + size + ' ' + size + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
   };
 
-  // a revision cloud drawn by the same code as the shape (DT.cloudArcs), w x h around the middle of the icon
-  function cloudIcon(w, h, bump) {
-    const A = DT.cloudArcs({ w: w, h: h, bump: bump }), at = function (a, t) { return (10 + a.cx + a.r * Math.cos(t)).toFixed(2) + ' ' + (10 + a.cy + a.r * Math.sin(t)).toFixed(2); };
+  // a revision cloud drawn by the same code as the shape (DT.cloudArcs), w x h around the middle c of the icon (16 px grid: 8)
+  function cloudIcon(w, h, bump, c) {
+    c = c || 8;
+    const A = DT.cloudArcs({ w: w, h: h, bump: bump }), at = function (a, t) { return (c + a.cx + a.r * Math.cos(t)).toFixed(2) + ' ' + (c + a.cy + a.r * Math.sin(t)).toFixed(2); };
     return '<path d="M' + at(A[0], A[0].a0) + A.map(function (a) { return 'A' + a.r.toFixed(2) + ' ' + a.r.toFixed(2) + ' 0 0 1 ' + at(a, a.a1); }).join('') + 'z"/>';
   }
+  // Icons (round 26c, his report: thick, blurry lines next to Figma's sharp ones): drawn on a 16 px grid with 1 px
+  // lines, like Figma's. Straight lines lie on half pixels (x.5), filled parts on whole pixels, so they fall exactly on
+  // the screen's pixels; svg() shows them at 1:1 (a bigger button only adds a margin, it never scales them).
+  // The selected or resulting object is solid, the others an outline (no half-grey fills).
   const ICON = {
-    select: '<path d="M5 3l10 7-4.5 1 2.5 5-2 1-2.5-5L5 15z"/>',
+    select: '<path d="M3.5 2.5V12.5L6 10.2L7.9 14.2L9.6 13.4L7.7 9.5H11.5Z"/>',
     // Edit points (round 20): a curve with its points, and the pointer
-    node: '<path d="M3 15.5C3.5 8 8 4 15.5 3.5"/><rect x="1.3" y="13.8" width="3.4" height="3.4" class="ifill"/><rect x="13.8" y="1.8" width="3.4" height="3.4" class="ifill"/>' +
-      '<path d="M9.5 9l7.5 5.2-3.4.7 1.9 3.6-1.5.8-1.9-3.6-2.6 2.3z" fill="currentColor" stroke-width="1"/>',
-    pan: '<path d="M10 2v16M2 10h16M10 2L7.5 4.5M10 2l2.5 2.5M10 18l-2.5-2.5M10 18l2.5-2.5M2 10l2.5-2.5M2 10l2.5 2.5M18 10l-2.5-2.5M18 10l-2.5 2.5"/>',
-    rect: '<rect x="3" y="5" width="14" height="10"/>',
-    round: '<rect x="3" y="5" width="14" height="10" rx="3.5"/>',
-    ellipse: '<circle cx="10" cy="10" r="7"/>',
-    triangle: '<path d="M10 3l7 13H3z"/>',
-    diamond: '<path d="M10 2l7 8-7 8-7-8z"/>',
-    cloud: cloudIcon(16, 13, 5.6),
-    shadow: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".35" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
-    line: '<path d="M3 17L17 3"/>',
+    node: '<path d="M3 13C3 7.5 7.5 3 13 3"/><rect x="1.5" y="11.5" width="3" height="3" class="ifill"/><rect x="11.5" y="1.5" width="3" height="3" class="ifill"/>' +
+      '<path d="M8 8l6.5 4.3-2.8.6 1.6 2.9-1.3.7-1.6-2.9-2.3 2z" fill="currentColor" stroke="none"/>',
+    pan: '<path d="M8.5 1.5v13M1.5 8.5h13M6.5 3.5l2-2 2 2M6.5 12.5l2 2 2-2M3.5 6.5l-2 2 2 2M12.5 6.5l2 2-2 2"/>',
+    rect: '<rect x="2.5" y="4.5" width="11" height="7"/>',
+    round: '<rect x="2.5" y="4.5" width="11" height="7" rx="2.5"/>',
+    ellipse: '<circle cx="8" cy="8" r="5.5"/>',
+    triangle: '<path d="M8 2.5l6 11H2z"/>',
+    diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
+    cloud: cloudIcon(13, 10.5, 4.5),
+    shadow: '<rect x="5" y="5" width="10" height="10" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" class="ifill"/>',
+    line: '<path d="M2.5 13.5l11-11"/>',
     // polyline (round 21): straight pieces through clicked points
-    pline: '<path d="M2.5 16L7 6.5l5.5 7L17.5 4"/><rect x="5.6" y="5.1" width="2.8" height="2.8" class="ifill" stroke-width="1.2"/><rect x="11.1" y="12.1" width="2.8" height="2.8" class="ifill" stroke-width="1.2"/>',
-    join: '<path d="M2.5 15.5L7.5 8.5h3" /><path d="M10.5 8.5h2.5l4.5-5" /><circle cx="10.5" cy="8.5" r="1.8" fill="currentColor" stroke="none"/><path d="M5 18.5h10" stroke-dasharray="2 1.8" stroke-width="1.1"/>',
-    arrow: '<path d="M3 17L17 3M17 3h-6M17 3v6"/>',
-    arc: '<path d="M3 16C3 8 8 4 17 4"/>',
-    text: '<path d="M4 4h12M10 4v13"/>',
-    free: '<path d="M3 15c2-6 4-8 6-5s3 4 5 0 2-6 3-6"/>',
-    dim: '<path d="M3 5v10M17 5v10M3 10h14M3 10l3-2M3 10l3 2M17 10l-3-2M17 10l-3 2"/>',
-    measure: '<path d="M2.5 13.5l11-11 4 4-11 11zM6 10l1.5 1.5M8.5 7.5l2 2M11 5l1.5 1.5"/>',
-    undo: '<path d="M7.5 4.5l-4 4 4 4"/><path d="M3.5 8.5H12a4.5 4.5 0 0 1 0 9H9"/>',
-    redo: '<path d="M16.8 3.5v4.8H12"/><path d="M16.2 12.6a6.6 6.6 0 1 1-1.6-6.9l2.2 2.6"/>',
-    snap: '<path d="M4.5 3.5v6.5a5.5 5.5 0 0 0 11 0V3.5h-3.5v6.5a2 2 0 0 1-4 0V3.5z"/><path d="M4.5 7h3.5M12 7h3.5"/>',
-    grid: '<rect x="3" y="3" width="14" height="14"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
-    group: '<rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2.2 2"/><rect x="5.5" y="5.5" width="5.5" height="5"/><circle cx="12.3" cy="12.3" r="2.8"/>',
-    array: '<rect x="2.5" y="2.5" width="5" height="5" fill="currentColor"/><rect x="12.5" y="2.5" width="5" height="5" stroke-dasharray="1.6 1.4"/><rect x="2.5" y="12.5" width="5" height="5" stroke-dasharray="1.6 1.4"/><rect x="12.5" y="12.5" width="5" height="5" stroke-dasharray="1.6 1.4"/>', // round 22
-    ungroup: '<rect x="2.5" y="2.5" width="6.5" height="6"/><circle cx="14" cy="14" r="3.3"/><path d="M12 3h5v5M8 17H3v-5" stroke-dasharray="1.6 1.6"/>',
-    left: '<path d="M3.5 2.5v15"/><rect x="6" y="5" width="10" height="3.5"/><rect x="6" y="11.5" width="6" height="3.5"/>',
-    center: '<path d="M10 2.5v15"/><rect x="4" y="5" width="12" height="3.5"/><rect x="6.5" y="11.5" width="7" height="3.5"/>',
-    right: '<path d="M16.5 2.5v15"/><rect x="4" y="5" width="10" height="3.5"/><rect x="8" y="11.5" width="6" height="3.5"/>',
-    top: '<path d="M2.5 3.5h15"/><rect x="5" y="6" width="3.5" height="10"/><rect x="11.5" y="6" width="3.5" height="6"/>',
-    middle: '<path d="M2.5 10h15"/><rect x="5" y="4" width="3.5" height="12"/><rect x="11.5" y="6.5" width="3.5" height="7"/>',
-    bottom: '<path d="M2.5 16.5h15"/><rect x="5" y="4" width="3.5" height="10"/><rect x="11.5" y="8" width="3.5" height="6"/>',
-    distx: '<rect x="2.5" y="6" width="3" height="8"/><rect x="8.5" y="6" width="3" height="8"/><rect x="14.5" y="6" width="3" height="8"/>',
-    disty: '<rect x="6" y="2.5" width="8" height="3"/><rect x="6" y="8.5" width="8" height="3"/><rect x="6" y="14.5" width="8" height="3"/>',
-    unite: '<path d="M3 3h9v5h5v9H8v-5H3z" fill="currentColor" fill-opacity=".3"/>',
-    minus: '<path d="M3 3h9v5H8v4H3z" fill="currentColor" fill-opacity=".3"/><path d="M8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/>',
-    intersect: '<path d="M3 3h9v9H3zM8 8h9v9H8z" stroke-dasharray="2 1.6" stroke-width="1.1"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".45"/>',
-    exclude: '<path d="M3 3h9v5H8v4H3zM12 8h5v9H8v-5h4z" fill="currentColor" fill-opacity=".3"/>',
-    divide: '<path d="M3 3h9v9H3zM8 8h9v9H8z"/><path d="M8 8h4v4H8z" fill="currentColor" fill-opacity=".3"/>',
-    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
-    crop: '<path d="M5.5 2v12.5H18M2 5.5h12.5V18"/>',
-    realsize: '<rect x="2.5" y="10.5" width="7" height="7"/><path d="M2.5 7V2.5h15v15H13" stroke-dasharray="2 1.8"/><path d="M9.5 10.5L15 5M15 5h-4.5M15 5v4.5"/>',
-    straighten: '<path d="M2.5 13.5L17.5 6" stroke-dasharray="2 1.8"/><path d="M2.5 13.5h15"/><path d="M12.5 8.2a5.5 5.5 0 0 1 .8 5.3"/><circle cx="2.5" cy="13.5" r="1.2" fill="currentColor"/>',
-    axes: '<path d="M4 16h13M17 16l-2.5-2M17 16l-2.5 2" class="ired"/><path d="M4 16V3M4 3L1.8 5.5M4 3l2.2 2.5" class="igreen"/>',
-    origin: '<circle cx="10" cy="10" r="3.2"/><path d="M10 2v4.5M10 13.5V18M2 10h4.5M13.5 10H18"/>',
-    planScale: '<rect x="2.5" y="8.5" width="15" height="4"/><path d="M6.25 8.5v4M10 8.5v4M13.75 8.5v4M2.5 15.5v2M17.5 15.5v2M2.5 16.5h15"/>',
-    alignL: '<path d="M3 4.5h14M3 8.5h9M3 12.5h14M3 16.5h9"/>',
-    alignC: '<path d="M3 4.5h14M5.5 8.5h9M3 12.5h14M5.5 16.5h9"/>',
-    alignR: '<path d="M3 4.5h14M8 8.5h9M3 12.5h14M8 16.5h9"/>',
-    alignT: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 6.5h7M6.5 9.5h7"/>',
-    alignM: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 8.5h7M6.5 11.5h7"/>',
-    alignB: '<rect x="3" y="3" width="14" height="14" rx="1.5" stroke-opacity=".45"/><path d="M6.5 10.5h7M6.5 13.5h7"/>',
-    // drawing order: the filled square is the selection
-    toFront: '<path d="M6 10.5H2.5v-8h8V6M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8" fill="currentColor" fill-opacity=".45"/>',
-    forward: '<path d="M7 13H3V3h10v4"/><rect x="7" y="7" width="10" height="10" fill="currentColor" fill-opacity=".45"/>',
-    backward: '<path d="M3 3h10v4H7v6H3z" fill="currentColor" fill-opacity=".45"/><rect x="7" y="7" width="10" height="10"/>',
-    toBack: '<path d="M2.5 2.5h8V6H6v4.5H2.5z" fill="currentColor" fill-opacity=".45"/><path d="M9.5 14H6V6h8v3.5"/><rect x="9.5" y="9.5" width="8" height="8"/>',
-    mirrorH: '<path d="M10 2v16" stroke-dasharray="2 1.8"/><path d="M7.5 5v10H2z" fill="currentColor" fill-opacity=".45"/><path d="M12.5 5v10H18z"/>',
-    mirrorV: '<path d="M2 10h16" stroke-dasharray="2 1.8"/><path d="M5 7.5h10V2z" fill="currentColor" fill-opacity=".45"/><path d="M5 12.5h10V18z"/>',
-    colors: '<circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>',
-    pin: '<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/>',
-    white: '<rect x="2.5" y="2.5" width="15" height="15" rx="1"/><path d="M2.5 17.5l15-15M7 17.5l10.5-10.5M11.5 17.5l6-6" stroke-width="1.1"/>',
+    pline: '<path d="M1.5 13.5l4-8 5 6 4-9"/><rect x="4.5" y="4.5" width="2" height="2" class="ifill"/><rect x="9.5" y="10.5" width="2" height="2" class="ifill"/>',
+    join: '<path d="M1.5 12.5l4-6H8M8 6.5h2.5l4-4"/><circle cx="8" cy="6.5" r="1.5" fill="currentColor" stroke="none"/><path d="M3.5 14.5h9" stroke-dasharray="1.5 1.5"/>',
+    arrow: '<path d="M2.5 13.5l11-11M13.5 2.5h-5M13.5 2.5v5"/>',
+    arc: '<path d="M2.5 13.5C2.5 7 7 2.5 13.5 2.5"/>',
+    text: '<path d="M3.5 2.5h10M8.5 2.5v11M6.5 13.5h4"/>',
+    free: '<path d="M2 12c1.8-5 3.6-7 5.4-4.4s2.7 3.6 4.5 0S13.7 2.5 14.5 2.5"/>',
+    dim: '<path d="M1.5 4.5v8M14.5 4.5v8M1.5 8.5h13M1.5 8.5l2.5-2M1.5 8.5l2.5 2M14.5 8.5l-2.5-2M14.5 8.5l-2.5 2"/>',
+    measure: '<path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M7 6l1 1M9.5 3.5l1.5 1.5"/>',
+    undo: '<path d="M5.5 3.5l-3 3 3 3"/><path d="M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7.5"/>',
+    redo: '<path d="M13.5 2.5v4h-4"/><path d="M13.2 10.2a5.5 5.5 0 1 1-1.5-5.5l1.8 1.8"/>',
+    snap: '<path d="M3.5 2.5v5.5a4.5 4.5 0 0 0 9 0V2.5h-3v5.5a1.5 1.5 0 0 1-3 0V2.5z"/><path d="M3.5 5.5h3M9.5 5.5h3"/>',
+    grid: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 6.5h11M2.5 9.5h11M6.5 2.5v11M9.5 2.5v11"/>',
+    group: '<rect x="1.5" y="1.5" width="13" height="13" stroke-dasharray="2 2"/><rect x="4.5" y="4.5" width="4" height="4"/><circle cx="10.5" cy="10.5" r="2"/>',
+    array: '<rect x="2" y="2" width="5" height="5" fill="currentColor" stroke="none"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', // round 22: the original solid, the copies outlined
+    ungroup: '<rect x="1.5" y="1.5" width="5" height="5"/><circle cx="11.5" cy="11.5" r="2.5"/><path d="M9.5 1.5h5v5M6.5 14.5h-5v-5" stroke-dasharray="1.5 1.5"/>',
+    // align the selection (a line and the shapes as solid bars)
+    left: '<path d="M2.5 1.5v13"/><rect x="4" y="3" width="10" height="4" fill="currentColor" stroke="none"/><rect x="4" y="9" width="6" height="4" fill="currentColor" stroke="none"/>',
+    center: '<path d="M8.5 1.5v13"/><rect x="3" y="3" width="11" height="4" fill="currentColor" stroke="none"/><rect x="5" y="9" width="7" height="4" fill="currentColor" stroke="none"/>',
+    right: '<path d="M13.5 1.5v13"/><rect x="2" y="3" width="10" height="4" fill="currentColor" stroke="none"/><rect x="6" y="9" width="6" height="4" fill="currentColor" stroke="none"/>',
+    top: '<path d="M1.5 2.5h13"/><rect x="3" y="4" width="4" height="10" fill="currentColor" stroke="none"/><rect x="9" y="4" width="4" height="6" fill="currentColor" stroke="none"/>',
+    middle: '<path d="M1.5 8.5h13"/><rect x="3" y="3" width="4" height="11" fill="currentColor" stroke="none"/><rect x="9" y="5" width="4" height="7" fill="currentColor" stroke="none"/>',
+    bottom: '<path d="M1.5 13.5h13"/><rect x="3" y="2" width="4" height="10" fill="currentColor" stroke="none"/><rect x="9" y="6" width="4" height="6" fill="currentColor" stroke="none"/>',
+    distx: '<rect x="2" y="3" width="2" height="10" fill="currentColor" stroke="none"/><rect x="7" y="3" width="2" height="10" fill="currentColor" stroke="none"/><rect x="12" y="3" width="2" height="10" fill="currentColor" stroke="none"/>',
+    disty: '<rect x="3" y="2" width="10" height="2" fill="currentColor" stroke="none"/><rect x="3" y="7" width="10" height="2" fill="currentColor" stroke="none"/><rect x="3" y="12" width="10" height="2" fill="currentColor" stroke="none"/>',
+    // combine: the result solid, what is taken away dashed
+    unite: '<path d="M2 2h8v4h4v8H6v-4H2z" fill="currentColor" stroke="none"/>',
+    minus: '<path d="M2 2h8v4H6v4H2z" fill="currentColor" stroke="none"/><path d="M6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/>',
+    intersect: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/><path d="M6 6h4v4H6z" fill="currentColor" stroke="none"/>',
+    exclude: '<path d="M2 2h8v4H6v4H2zM10 6h4v8H6v-4h4z" fill="currentColor" stroke="none"/>',
+    divide: '<path d="M2 2h7v4H6v3H2zM10 7h4v7H7v-4h3zM7 7h2v2H7z" fill="currentColor" stroke="none"/>',
+    bgcut: '<circle cx="4.5" cy="12" r="2"/><circle cx="11.5" cy="12" r="2"/><path d="M5.8 10.5L12 2M10.2 10.5L4 2"/>',
+    crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
+    realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
+    // straighten: a slanted edge turned down onto the level, around the first point
+    straighten: '<path d="M2.5 12.5l10-6" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><path d="M11 5.6a9.5 9.5 0 0 1 2 4.4"/><path d="M11 9.5l2 1.3.7-2.3"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
+    axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
+    origin: '<circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v4M8.5 11.5v4M1.5 8.5h4M11.5 8.5h4"/>',
+    planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
+    // text alignment (lines of text)
+    alignL: '<path d="M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7"/>',
+    alignC: '<path d="M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7"/>',
+    alignR: '<path d="M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7"/>',
+    alignT: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 4.5h7M4.5 6.5h7"/>',
+    alignM: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 7h7M4.5 9h7"/>',
+    alignB: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 9.5h7M4.5 11.5h7"/>',
+    // drawing order: the solid square is the selection, outlines are the others
+    toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7" y="7" width="8" height="8" fill="currentColor" stroke="none"/>',
+    forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6" y="6" width="8" height="8" fill="currentColor" stroke="none"/>',
+    backward: '<rect x="2" y="2" width="8" height="8" fill="currentColor" stroke="none"/><rect x="5.5" y="5.5" width="8" height="8" class="ifill"/>',
+    toBack: '<rect x="1" y="1" width="8" height="8" fill="currentColor" stroke="none"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="ifill"/>',
+    // mirror: the dashed axis, the shape (solid) and its mirror image (outline)
+    mirrorH: '<path d="M7.5 1.5v13" stroke-dasharray="2 1.5"/><path d="M6 4v9H1z" fill="currentColor" stroke="none"/><path d="M9.5 4.5v8h4z"/>',
+    mirrorV: '<path d="M1.5 7.5h13" stroke-dasharray="2 1.5"/><path d="M3 6h10V1z" fill="currentColor" stroke="none"/><path d="M3.5 9.5h9v4z"/>',
+    colors: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/>',
+    pin: '<rect x="3.5" y="7.5" width="9" height="7" rx="1"/><path d="M5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/>',
+    white: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M1.5 14.5l13-13M6 14.5l8.5-8.5M10.5 14.5l4-4"/>',
     // construction lines (round 19): endless lines through the clicked point (red since round 19b)
-    xline: '<path d="M1 16.5L19 3.5" class="ired"/><circle cx="7.5" cy="11.8" r="2" fill="currentColor" stroke="none"/>',
-    xcross: '<path d="M1 10h18M10 1v18" class="ired"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>',
+    xline: '<path d="M1 13.5L15 3" class="ired"/><circle cx="6" cy="9.7" r="1.75" fill="currentColor" stroke="none"/>',
+    xcross: '<path d="M1 8.5h14M8.5 1v14" class="ired"/><circle cx="8.5" cy="8.5" r="1.75" fill="currentColor" stroke="none"/>',
     // snap point (round 23): a cross in a small circle on the corner of a shape
-    snappt: '<path d="M2 18V9.5h7.5" stroke-opacity=".5"/><circle cx="11.5" cy="8.5" r="3.6" class="ipink"/><path d="M11.5 2.5v12M5.5 8.5h12" class="ipink"/>',
+    snappt: '<path d="M1.5 5.5H7M10.5 9v5.5"/><circle cx="10.5" cy="5.5" r="3" class="ipink"/><path d="M10.5 1.5v8M6.5 5.5h8" class="ipink"/>',
     // light or dark interface (round 26): the button shows the mode a click switches to
-    moon: '<path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/>',
-    sun: '<circle cx="10" cy="10" r="3.5"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5"/>',
-    trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l1 11h7l1-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'
+    moon: '<path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/>',
+    sun: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 1.5V3M8.5 14v1.5M1.5 8.5H3M14 8.5h1.5M3.5 3.5l1 1M12.5 12.5l1 1M3.5 13.5l1-1M12.5 4.5l1-1"/>',
+    trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>'
+  };
+  // The left toolbar's own icons (round 26c): on a 20 px grid, as large as before, with the same 1 px lines
+  const TOOL_ICON = {
+    select: '<path d="M5.5 3.5V15.5L8.6 12.6L10.9 17.4L12.9 16.5L10.6 11.7H15.2Z"/>',
+    node: '<path d="M4 16C4 9.5 9.5 4 16 4"/><rect x="2.5" y="14.5" width="3" height="3" class="ifill"/><rect x="14.5" y="2.5" width="3" height="3" class="ifill"/>' +
+      '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none"/>',
+    pan: '<path d="M10.5 2.5v16M2.5 10.5h16M8 5l2.5-2.5L13 5M8 16l2.5 2.5L13 16M5 8l-2.5 2.5L5 13M16 8l2.5 2.5L16 13"/>',
+    rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
+    round: '<rect x="3.5" y="5.5" width="13" height="9" rx="3"/>',
+    ellipse: '<circle cx="10" cy="10" r="7"/>',
+    triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
+    diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
+    cloud: cloudIcon(16, 13, 5.6, 10),
+    line: '<path d="M3.5 16.5l13-13"/>',
+    pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
+    arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
+    arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
+    free: '<path d="M3 15c2.2-6.2 4.5-8.8 6.8-5.5s3.4 4.5 5.6 0S17.2 3.5 18 3.5"/>',
+    text: '<path d="M4.5 3.5h12M10.5 3.5v13M8 16.5h5"/>',
+    dim: '<path d="M2.5 5.5v10M17.5 5.5v10M2.5 10.5h15M2.5 10.5l3-2.5M2.5 10.5l3 2.5M17.5 10.5l-3-2.5M17.5 10.5l-3 2.5"/>',
+    measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
+    xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',
+    snappt: '<path d="M2.5 7.5H9M13.5 12v6.5"/><circle cx="13.5" cy="7.5" r="3.5" class="ipink"/><path d="M13.5 2.5v10M8.5 7.5h10" class="ipink"/>',
+    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
@@ -201,7 +239,7 @@
   for (const t of TOOLS) {
     if (!t) { toolbar.appendChild(document.createElement('hr')); continue; }
     const b = document.createElement('button');
-    b.dataset.tool = t[0]; b.title = t[1]; b.innerHTML = svg(ICON[t[0]]);
+    b.dataset.tool = t[0]; b.title = t[1]; b.innerHTML = TOOL_ICON[t[0]] ? svg(TOOL_ICON[t[0]], 20, 20) : svg(ICON[t[0]]);
     b.onclick = function () { DT.setTool(t[0]); };
     toolbar.appendChild(b);
   }
@@ -213,19 +251,19 @@
     return b;
   }
   WIDTHS.forEach(function (w, i) {
-    addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 1.6, 2.6, 4, 6][i] + '" stroke-linecap="butt" d="M2 10h16"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w }); });
+    addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w }); });
   });
-  [['solid', ''], ['dash', '5 3'], ['dot', '0.1 3.5']].forEach(function (d) {
-    addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-dasharray="' + d[1] + '" d="M2 10h16"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
+  [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
+    addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
   });
-  addBtn($('endBtns'), svg('<path d="M3 10h14"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
-  addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
-  addBtn($('endBtns'), svg('<path d="M3 10h14M17 10l-4-3.5M17 10l-4 3.5M3 10l4-3.5M3 10l4 3.5"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
+  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
+  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
+  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
-  $('geoRLabel').innerHTML = svg('<path d="M4 17V10a6 6 0 0 1 6-6h7"/>', 13);
-  $('geoALabel').innerHTML = svg('<path d="M3 16h14M3 16L13 5"/><path d="M9.5 16a6.5 6.5 0 0 0-2-4.6"/>', 13);
-  $('btnLock').innerHTML = svg('<path d="M8.5 11.5l3-3"/><path d="M9.6 6.2l1.6-1.6a3 3 0 0 1 4.2 4.2l-1.6 1.6"/><path d="M10.4 13.8l-1.6 1.6a3 3 0 0 1-4.2-4.2l1.6-1.6"/>', 16);
+  $('geoRLabel').innerHTML = svg('<path d="M2.5 11.5V6.5a4 4 0 0 1 4-4h5"/>', 13, 13);
+  $('geoALabel').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
+  $('btnLock').innerHTML = svg('<path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/>', 16);
 
   // the own colour of one palette, in all its rows
   function setCustom(id, c) {
@@ -511,7 +549,7 @@
   for (const el of [cloudBtn, cloudPop]) { el.addEventListener('mouseenter', cloudHoverOn); el.addEventListener('mouseleave', cloudHoverOff); }
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
-    addBtn($('bumpBtns'), svg(cloudIcon(17, 12, [2.6, 4, 6.5][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { apply({ bump: b }); });
+    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { apply({ bump: b }); });
   });
   function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
   function refreshCloudPop() {
@@ -553,11 +591,11 @@
   // size) in mm on paper. Changes the selection, or the next shapes when nothing is selected. Not for plans.
   const SHADOWS = [['', 'None', 'No shadow'], ['soft', 'Soft', 'A soft shadow to the bottom right'],
     ['hard', 'Hard', 'A sharp copy of the outline to the bottom right'], ['glow', 'Glow', 'A soft glow all around']];
-  const SHADOW_ICON = {
-    '': '<rect x="4" y="4" width="12" height="12" rx="1"/>',
-    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".5" stroke="none" filter="url(#shSoft)"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
-    hard: '<rect x="6" y="6" width="11" height="11" rx="1" fill="currentColor" fill-opacity=".4" stroke="none"/><rect x="3" y="3" width="11" height="11" rx="1" class="ifill"/>',
-    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="4.5" y="4.5" width="11" height="11" rx="1" class="ifill"/>'
+  const SHADOW_ICON = { // 16 px grid like ICON; the shadow is grey on purpose (it is a shadow)
+    '': '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>',
+    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor" fill-opacity=".55" stroke="none" filter="url(#shSoft)"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" class="ifill"/>',
+    hard: '<rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" class="ifill"/>',
+    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" class="ifill"/>'
   };
   $('btnShadow').innerHTML = svg(ICON.shadow, 16) + 'Shadow';
   SHADOWS.forEach(function (k) {
@@ -657,7 +695,7 @@
           ctxItem(box, 'Continue line', '', !hit.locked, function () { DT.continueLine(hit, d(ends[0]) < d(ends[1]) ? 'start' : 'end'); });
         }
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
-        if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M8 5l5 5-5 5"/>', 14), true, null, shapeSub);
+        if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
         // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,
         // also inside groups and locked ones); the style of a dimension onto all dimensions only when a dimension is
@@ -683,7 +721,7 @@
   DT.canvas.addEventListener('wheel', closeCtx, { passive: true });
 
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
-  $('btnTextH').innerHTML = svg('<path d="M5.5 8l4.5 4.5L14.5 8"/>', 14);
+  $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
   for (const f of TEXT_HEIGHTS) {
     addBtn($('textHBtns'), f + '<span>mm</span>', 'Text height ' + f + ' mm', f, function () {
       $('textHPop').classList.remove('open');
@@ -1253,6 +1291,30 @@
   new ResizeObserver(markRowStarts).observe($('stylebar'));
   window.addEventListener('resize', markRowStarts);
   markRowStarts();
+
+  // Icons on whole screen pixels (round 26c, his report: blurry icons). Text widths put many buttons at half pixels,
+  // which would smear the 1 px lines of their icons over two pixels; each icon is moved by the fraction (less than a
+  // pixel, the buttons stay where they are). Worked out again after every change of the bars or a menu.
+  const statusbar = $('statusbar'), stage = $('stage');
+  let snapQueued = false;
+  function snapIcons() {
+    snapQueued = false;
+    const dpr = window.devicePixelRatio || 1;
+    document.querySelectorAll('#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg').forEach(function (g) {
+      const r = g.getBoundingClientRect(), ox = +g.dataset.ox || 0, oy = +g.dataset.oy || 0;
+      const x = r.left - ox, y = r.top - oy, dx = Math.round(x * dpr) / dpr - x, dy = Math.round(y * dpr) / dpr - y;
+      if (Math.abs(dx - ox) > 0.01 || Math.abs(dy - oy) > 0.01) {
+        g.dataset.ox = dx; g.dataset.oy = dy;
+        g.style.position = 'relative'; g.style.left = dx.toFixed(3) + 'px'; g.style.top = dy.toFixed(3) + 'px'; // a transform would be drawn blurred
+      }
+    });
+  }
+  function queueSnap() { if (!snapQueued) { snapQueued = true; requestAnimationFrame(snapIcons); } }
+  new MutationObserver(function (recs) { // not for the status bar and the canvas (they change with every mouse move) nor for the icons' own move
+    if (recs.some(function (r) { return !statusbar.contains(r.target) && !stage.contains(r.target) && r.target.nodeName !== 'svg'; })) queueSnap();
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  window.addEventListener('resize', queueSnap);
+  queueSnap();
 
   DT.ui = { refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
