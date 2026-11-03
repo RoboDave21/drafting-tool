@@ -24,7 +24,8 @@
   // Icons (round 26c, his report: thick, blurry lines next to Figma's sharp ones): drawn on a 16 px grid with 1 px
   // lines, like Figma's. Straight lines lie on half pixels (x.5), filled parts on whole pixels, so they fall exactly on
   // the screen's pixels; svg() shows them at 1:1 (a bigger button only adds a margin, it never scales them).
-  // The selected or resulting object is solid, the others an outline (no half-grey fills).
+  // The selected or resulting object has a grey inside (itone, like Figma's icons: a sharp outline and a soft fill, round 26d),
+  // the others are only an outline.
   const ICON = {
     select: '<path d="M3.5 2.5V12.5L6 10.2L7.9 14.2L9.6 13.4L7.7 9.5H11.5Z"/>',
     // Edit points (round 20): a curve with its points, and the pointer
@@ -53,28 +54,27 @@
     snap: '<path d="M3.5 2.5v5.5a4.5 4.5 0 0 0 9 0V2.5h-3v5.5a1.5 1.5 0 0 1-3 0V2.5z"/><path d="M3.5 5.5h3M9.5 5.5h3"/>',
     grid: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 6.5h11M2.5 9.5h11M6.5 2.5v11M9.5 2.5v11"/>',
     group: '<rect x="1.5" y="1.5" width="13" height="13" stroke-dasharray="2 2"/><rect x="4.5" y="4.5" width="4" height="4"/><circle cx="10.5" cy="10.5" r="2"/>',
-    array: '<rect x="2" y="2" width="5" height="5" fill="currentColor" stroke="none"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', // round 22: the original solid, the copies outlined
+    array: '<rect x="2.5" y="2.5" width="4" height="4" class="itone"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', // round 22: the original grey, the copies outlined
     ungroup: '<rect x="1.5" y="1.5" width="5" height="5"/><circle cx="11.5" cy="11.5" r="2.5"/><path d="M9.5 1.5h5v5M6.5 14.5h-5v-5" stroke-dasharray="1.5 1.5"/>',
-    // align the selection (a line and the shapes as solid bars)
-    left: '<path d="M2.5 1.5v13"/><rect x="4" y="3" width="10" height="4" fill="currentColor" stroke="none"/><rect x="4" y="9" width="6" height="4" fill="currentColor" stroke="none"/>',
-    center: '<path d="M8.5 1.5v13"/><rect x="3" y="3" width="11" height="4" fill="currentColor" stroke="none"/><rect x="5" y="9" width="7" height="4" fill="currentColor" stroke="none"/>',
-    right: '<path d="M13.5 1.5v13"/><rect x="2" y="3" width="10" height="4" fill="currentColor" stroke="none"/><rect x="6" y="9" width="6" height="4" fill="currentColor" stroke="none"/>',
-    top: '<path d="M1.5 2.5h13"/><rect x="3" y="4" width="4" height="10" fill="currentColor" stroke="none"/><rect x="9" y="4" width="4" height="6" fill="currentColor" stroke="none"/>',
-    middle: '<path d="M1.5 8.5h13"/><rect x="3" y="3" width="4" height="11" fill="currentColor" stroke="none"/><rect x="9" y="5" width="4" height="7" fill="currentColor" stroke="none"/>',
-    bottom: '<path d="M1.5 13.5h13"/><rect x="3" y="2" width="4" height="10" fill="currentColor" stroke="none"/><rect x="9" y="6" width="4" height="6" fill="currentColor" stroke="none"/>',
-    distx: '<rect x="2" y="3" width="2" height="10" fill="currentColor" stroke="none"/><rect x="7" y="3" width="2" height="10" fill="currentColor" stroke="none"/><rect x="12" y="3" width="2" height="10" fill="currentColor" stroke="none"/>',
-    disty: '<rect x="3" y="2" width="10" height="2" fill="currentColor" stroke="none"/><rect x="3" y="7" width="10" height="2" fill="currentColor" stroke="none"/><rect x="3" y="12" width="10" height="2" fill="currentColor" stroke="none"/>',
-    // combine: the result solid, what is taken away dashed
-    unite: '<path d="M2 2h8v4h4v8H6v-4H2z" fill="currentColor" stroke="none"/>',
-    minus: '<path d="M2 2h8v4H6v4H2z" fill="currentColor" stroke="none"/><path d="M6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/>',
-    intersect: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/><path d="M6 6h4v4H6z" fill="currentColor" stroke="none"/>',
-    exclude: '<path d="M2 2h8v4H6v4H2zM10 6h4v8H6v-4h4z" fill="currentColor" stroke="none"/>',
-    divide: '<path d="M2 2h7v4H6v3H2zM10 7h4v7H7v-4h3zM7 7h2v2H7z" fill="currentColor" stroke="none"/>',
+    // align the selection (a line and the shapes as grey bars)
+    left: '<rect x="4.5" y="3.5" width="9" height="3" class="itone"/><rect x="4.5" y="9.5" width="5" height="3" class="itone"/><path d="M2.5 1.5v13"/>',
+    center: '<rect x="3.5" y="3.5" width="10" height="3" class="itone"/><rect x="5.5" y="9.5" width="6" height="3" class="itone"/><path d="M8.5 1.5v13"/>',
+    right: '<rect x="2.5" y="3.5" width="9" height="3" class="itone"/><rect x="6.5" y="9.5" width="5" height="3" class="itone"/><path d="M13.5 1.5v13"/>',
+    top: '<rect x="3.5" y="4.5" width="3" height="9" class="itone"/><rect x="9.5" y="4.5" width="3" height="5" class="itone"/><path d="M1.5 2.5h13"/>',
+    middle: '<rect x="3.5" y="3.5" width="3" height="10" class="itone"/><rect x="9.5" y="5.5" width="3" height="6" class="itone"/><path d="M1.5 8.5h13"/>',
+    bottom: '<rect x="3.5" y="2.5" width="3" height="9" class="itone"/><rect x="9.5" y="6.5" width="3" height="5" class="itone"/><path d="M1.5 13.5h13"/>',
+    distx: '<rect x="1.5" y="3.5" width="2" height="9" class="itone"/><rect x="6.5" y="3.5" width="2" height="9" class="itone"/><rect x="11.5" y="3.5" width="2" height="9" class="itone"/>',
+    disty: '<rect x="3.5" y="1.5" width="9" height="2" class="itone"/><rect x="3.5" y="6.5" width="9" height="2" class="itone"/><rect x="3.5" y="11.5" width="9" height="2" class="itone"/>',
+    // combine: the result grey, what is taken away dashed
+    unite: '<path d="M2.5 2.5h7v4h4v7h-7v-4h-4z" class="itone"/>',
+    minus: '<path d="M2.5 2.5h7v4h-3v3h-4z" class="itone"/><path d="M6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/>',
+    intersect: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
+    exclude: '<path d="M2.5 2.5h7v4h-3v3h-4zM9.5 6.5h4v7h-7v-4h3z" class="itone"/>',
+    divide: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
     bgcut: '<circle cx="4.5" cy="12" r="2"/><circle cx="11.5" cy="12" r="2"/><path d="M5.8 10.5L12 2M10.2 10.5L4 2"/>',
     crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
-    // straighten: a slanted edge turned down onto the level, around the first point
-    straighten: '<path d="M2.5 12.5l10-6" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><path d="M11 5.6a9.5 9.5 0 0 1 2 4.4"/><path d="M11 9.5l2 1.3.7-2.3"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
+    straighten: '<path d="M2.5 12.5l10.5-7" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
     origin: '<circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v4M8.5 11.5v4M1.5 8.5h4M11.5 8.5h4"/>',
     planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
@@ -85,14 +85,14 @@
     alignT: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 4.5h7M4.5 6.5h7"/>',
     alignM: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 7h7M4.5 9h7"/>',
     alignB: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 9.5h7M4.5 11.5h7"/>',
-    // drawing order: the solid square is the selection, outlines are the others
-    toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7" y="7" width="8" height="8" fill="currentColor" stroke="none"/>',
-    forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6" y="6" width="8" height="8" fill="currentColor" stroke="none"/>',
-    backward: '<rect x="2" y="2" width="8" height="8" fill="currentColor" stroke="none"/><rect x="5.5" y="5.5" width="8" height="8" class="ifill"/>',
-    toBack: '<rect x="1" y="1" width="8" height="8" fill="currentColor" stroke="none"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="ifill"/>',
-    // mirror: the dashed axis, the shape (solid) and its mirror image (outline)
-    mirrorH: '<path d="M7.5 1.5v13" stroke-dasharray="2 1.5"/><path d="M6 4v9H1z" fill="currentColor" stroke="none"/><path d="M9.5 4.5v8h4z"/>',
-    mirrorV: '<path d="M1.5 7.5h13" stroke-dasharray="2 1.5"/><path d="M3 6h10V1z" fill="currentColor" stroke="none"/><path d="M3.5 9.5h9v4z"/>',
+    // drawing order: the grey square is the selection, the white ones are the others
+    toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="itone"/>',
+    forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6.5" y="6.5" width="7" height="7" class="itone"/>',
+    backward: '<rect x="2.5" y="2.5" width="7" height="7" class="itone"/><rect x="5.5" y="5.5" width="8" height="8" class="ifill"/>',
+    toBack: '<rect x="1.5" y="1.5" width="7" height="7" class="itone"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="ifill"/>',
+    // mirror: the dashed axis, the shape (grey) and its mirror image (outline)
+    mirrorH: '<path d="M7.5 1.5v13" stroke-dasharray="2 1.5"/><path d="M5.5 4.5v8h-4z" class="itone"/><path d="M9.5 4.5v8h4z"/>',
+    mirrorV: '<path d="M1.5 7.5h13" stroke-dasharray="2 1.5"/><path d="M3.5 5.5h9v-4z" class="itone"/><path d="M3.5 9.5h9v4z"/>',
     colors: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/>',
     pin: '<rect x="3.5" y="7.5" width="9" height="7" rx="1"/><path d="M5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5"/>',
     white: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M1.5 14.5l13-13M6 14.5l8.5-8.5M10.5 14.5l4-4"/>',

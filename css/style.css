@@ -28,6 +28,7 @@
   --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
   --sw-ring: rgba(0, 0, 0, .2);  /* thin ring around the text colour bar under A */
   --icon-fill: #ffffff;    /* inside of icons (the box in front of a shadow ...) */
+  --icon-tone: #b3b3b3;    /* the grey inside of the selected / resulting object in an icon (Figma #b2b2b2) */
   --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3;
   --off: .4;               /* greyed groups and rows */
   --off-word: .5;          /* the word of a greyed group (LINE, PICTURE / PLAN): a little stronger, it is small */
@@ -63,6 +64,7 @@
   --sw-line: rgba(255, 255, 255, .24);
   --sw-ring: rgba(255, 255, 255, .35);
   --icon-fill: #3b3b3b;
+  --icon-tone: #808080;    /* Figma #808080 */
   --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9;
   --off: .5;
   --off-word: .6;
@@ -353,6 +355,7 @@ button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-c
 
 /* icons (round 26): the inside of an icon and its coloured strokes follow the mode (ui.js ICON) */
 svg .ifill { fill: var(--icon-fill); }
+svg .itone { fill: var(--icon-tone); }
 svg .ired { stroke: var(--icon-red); }
 svg .igreen { stroke: var(--icon-green); }
 svg .ipink { stroke: var(--icon-pink); }
