@@ -1408,7 +1408,7 @@
   });
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
-  // thin lines between the groups of the style bar, but not at the start of a row (the rows wrap with
+  // space between the groups of the style bar (round 27c: no more lines), but not at the start of a row (the rows wrap with
   // the window width, so this is worked out after every change of the layout and of the window size;
   // a mark changes the width of its group, so it is worked out again until nothing changes, round 18b:
   // after the window got wider, old marks hid lines in the middle of a row)

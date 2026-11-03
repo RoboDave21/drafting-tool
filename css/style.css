@@ -111,7 +111,7 @@ body {
 #topbar button, #topbar span { white-space: nowrap; }
 #statusbar { border-bottom: 0; border-top: 1px solid var(--line); padding: 3px 8px; color: var(--text-3); font-size: 12px; }
 .brand { font-weight: 600; margin-right: 6px; }
-.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.sep { width: 1px; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space (21 px between clusters, 6 px inside) */
 .grow { flex: 1; }
 .muted { color: var(--text-3); }
 
@@ -140,9 +140,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .grp > label:not(.fld) { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
 .grp.off > * { opacity: var(--off); } /* the divider line before the group keeps its colour */
 .grp.off > label:not(.fld) { opacity: var(--off-word); }
-/* a thin line between the groups of the style bar; none at the start of a row (ui.js sets rowStart) */
-#stylebar > .grp { padding-left: 12px; border-left: 1px solid var(--line); min-height: 26px; }
-#stylebar > .grp.rowStart { padding-left: 0; border-left-color: transparent; }
+/* space between the groups of the style bar, none at the start of a row (ui.js sets rowStart). Round 27c (his wish: simpler):
+   the thin line between them is gone, the space stays (25 px between groups, 2-4 px inside; each group starts with its word) */
+#stylebar > .grp { padding-left: 12px; border-left: 1px solid transparent; min-height: 26px; }
+#stylebar > .grp.rowStart { padding-left: 0; }
 
 /* ---------- number fields like in Figma: a soft box with the letter (or icon) and the unit inside ---------- */
 .fld {
@@ -313,7 +314,7 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
 #btnOrigin { padding: 2px 5px; }
-#gArrange .btns + .btns { border-left: 1px solid var(--line-soft); padding-left: 8px; margin-left: 4px; } /* order | mirror | group, align, combine: 8 px on both sides of the line (4 gap + 4 margin) */
+#gArrange .btns + .btns { margin-left: 8px; } /* order, mirror, group / align / combine: 12 px apart (4 gap + 8), no line (round 27c) */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- snapping, grid, arrange menus ---------- */
