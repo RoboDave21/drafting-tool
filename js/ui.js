@@ -1435,6 +1435,7 @@
     if (recs.some(function (r) { return !statusbar.contains(r.target) && !stage.contains(r.target) && r.target.nodeName !== 'svg'; })) queueSnap();
   }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
   window.addEventListener('resize', queueSnap);
+  if (document.fonts) document.fonts.ready.then(queueSnap); // the interface font (round 27e) changes the text widths once loaded
   queueSnap();
 
   DT.ui = { stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };

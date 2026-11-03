@@ -5,6 +5,9 @@
  */
 (function () {
   const DT = window.DT;
+  // labels of the interface drawn on the canvas (sizes at the mouse, snap point names): the interface font (round 27e;
+  // a canvas knows no font-size-adjust, so they are 1 px smaller than before: as tall as Segoe UI's were)
+  const UI_FONT = '"Inter", "Segoe UI", Arial, sans-serif';
   const canvas = document.getElementById('canvas');
   const stage = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
@@ -723,7 +726,7 @@
     c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
   }
   function snapName(c, p, text, col) {
-    c.font = '12px "Segoe UI", Arial, sans-serif'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+    c.font = '11px ' + UI_FONT; c.textBaseline = 'bottom'; c.textAlign = 'left';
     c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineJoin = 'round';
     c.strokeText(text, p.x + DT.SNAP_R + 4, p.y - 3);
     c.fillStyle = col;
@@ -762,7 +765,7 @@
     else if (k === 'snap') { // a snap point (round 23): a ring around its mark, and its name
       c.lineWidth = 2; c.arc(p.x, p.y, DT.SNAP_R + 4, 0, Math.PI * 2); c.stroke();
       if (sn.mark.name) { // its name in a small dark box above, clear of the size label at the mouse
-        c.font = '12px "Segoe UI", Arial, sans-serif';
+        c.font = '11px ' + UI_FONT;
         const w = c.measureText(sn.mark.name).width + 12, x = Math.min(p.x + 12, canvas.clientWidth - w - 4), y = Math.max(2, p.y - 34);
         c.fillStyle = 'rgba(31,41,55,.92)'; c.fillRect(x, y, w, 20);
         c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(sn.mark.name, x + 6, y + 10);
@@ -852,7 +855,7 @@
       c.moveTo(b.x - nx, b.y - ny); c.lineTo(b.x + nx, b.y + ny);
       c.stroke();
       const text = DT.fmt(Math.hypot(o.measure.b.x - o.measure.a.x, o.measure.b.y - o.measure.a.y));
-      c.font = 'bold 13px "Segoe UI", Arial, sans-serif';
+      c.font = 'bold 12px ' + UI_FONT;
       const w = c.measureText(text).width + 14, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       c.fillStyle = '#dc2626';
       c.fillRect(mx - w / 2, my - 11, w, 22);
@@ -860,7 +863,7 @@
       c.fillText(text, mx, my);
     }
     if (o.label) {
-      c.font = '12px "Segoe UI", Arial, sans-serif';
+      c.font = '11px ' + UI_FONT;
       const w = c.measureText(o.label.text).width + 12;
       const x = Math.min(o.label.x + 14, canvas.clientWidth - w - 4), y = o.label.y + 14;
       c.fillStyle = 'rgba(31,41,55,.92)';

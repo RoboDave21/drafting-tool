@@ -75,11 +75,17 @@
   --veil: rgba(30, 30, 30, .96);
 }
 
+/* The interface font (round 27e, his choice): Inter, the font of Figma's interface, made for screens. Stored in lib/ (works
+   offline and from file://, nothing is asked from Google); Segoe UI if it cannot be read. One file holds every weight.
+   The text in the drawing stays Arial (screen, PNG) and Helvetica (PDF): DT.FONT. */
+@font-face { font-family: "Inter"; src: url("../lib/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
   display: flex; flex-direction: column;
-  font: 13px/1.3 "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--app);
+  font: 450 13px/1.3 "Inter", "Segoe UI", Arial, sans-serif; /* 450: a touch sturdier than 400 on Windows screens (Figma's interface does the same) */
+  font-feature-settings: "cv05", "cv08"; /* l with a tail and I with serifs, so I, l and 1 never look alike */
+  font-size-adjust: 0.5; /* Inter's small letters are taller: drawn as tall as Segoe UI's at the same size (13 px), so sizes and lengths stay */ color: var(--text); background: var(--app);
   overflow: hidden; user-select: none;
 }
 
@@ -160,11 +166,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld .k svg { display: block; }
 .fld .u { color: var(--text-4); font-size: 12px; line-height: 24px; }
 .fld input[type=text] {
-  width: 52px; height: 24px; line-height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
+  width: 57px; height: 24px; line-height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
   font-variant-numeric: tabular-nums;
 }
-.fld input[type=text].s { width: 38px; }
-.fld input[type=text].pct { width: 34px; } /* opacity, like Figma's (round 27b): its icon, then "100%" */
+.fld input[type=text].s { width: 42px; } /* round 27e: as many digits as before in Inter (52 / 38 px with Segoe UI) */
+.fld input[type=text].pct { width: 37px; } /* opacity, like Figma's (round 27b): its icon, then "100%" */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
@@ -243,8 +249,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .seg.small { margin: 0; }
 .seg.small button { height: 22px; font-size: 12px; padding: 0 10px; flex: none; }
 .arrRow { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-.arrRow .fld input[type=text] { width: 54px; }
-.arrRow .fld input[type=text].s { width: 40px; }
+.arrRow .fld input[type=text] { width: 59px; }
+.arrRow .fld input[type=text].s { width: 44px; }
 .arrRow .check { display: flex; align-items: center; gap: 5px; margin-left: 8px; font-size: 13px; }
 .arrLbl { font-size: 12px; color: var(--text-2); margin-right: 2px; }
 button.dir { flex: none; width: 26px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; margin-right: 6px; }
@@ -270,7 +276,7 @@ button.dir svg { display: block; }
 #textedit {
   display: none; position: absolute; transform: translate(-50%, -50%);
   min-width: 60px; padding: 2px 4px; border: 1px solid #2563eb; border-radius: 2px; outline: 0;
-  background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: Arial, sans-serif; line-height: 1.25; /* on the paper: never themed */
+  background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arial */
   resize: none; overflow: hidden; white-space: pre; text-align: center;
 }
 #toast {
@@ -302,7 +308,7 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 .pop .sw { flex-wrap: wrap; width: 158px; gap: 4px; }
 #textFmtBtns { margin-bottom: 4px; }
 #textVBtns { margin: 0 0 8px 98px; }
-#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; }
+#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; font-size-adjust: none; }
 #textFmtBtns button:first-child { font-weight: 700; }
 #textFmtBtns button:nth-child(3) { margin-right: 8px; }
 /* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
