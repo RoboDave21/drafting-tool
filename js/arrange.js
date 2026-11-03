@@ -36,7 +36,8 @@
     const sel = DT.selected();
     if (sel.length < 2) return DT.toast('Select at least two shapes to group them.');
     const gid = 'g' + DT.newId();
-    for (const s of sel) s.group = gid;
+    const plain = DT.units(sel).length > 1; // grouped with other shapes, an array becomes a plain group (round 22)
+    for (const s of sel) { s.group = gid; if (plain) { delete s.arr; delete s.array; } }
     // the group sits where its top shape was, so the members are next to each other
     const sh = DT.doc.shapes, top = sh.indexOf(sel[sel.length - 1]);
     const rest = function (a) { return a.filter(function (s) { return s.group !== gid; }); };
@@ -45,7 +46,7 @@
   };
   DT.ungroupSel = function () {
     let n = 0;
-    for (const s of DT.selected()) if (s.group) { delete s.group; n++; }
+    for (const s of DT.selected()) if (s.group) { delete s.group; delete s.arr; delete s.array; n++; } // an array becomes separate copies (round 22)
     if (n) DT.commit();
   };
 

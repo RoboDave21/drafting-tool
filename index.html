@@ -95,6 +95,7 @@
       <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
       <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide; join lines whose ends touch"></button>
+      <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre (Shift+A). With an array selected: change it."></button>
     </div>
   </div>
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
@@ -202,6 +203,44 @@
   <div class="btns" id="xlineKindBtns"></div>
   <div class="menu" id="xlineClear"></div>
   <div id="xlineNote" class="popExample"></div>
+</div>
+
+<!-- Array panel (round 22): copies in columns and rows or around a centre, with a live preview -->
+<div id="arrayPop" class="pop">
+  <div class="popHead" id="arrHead"><span id="arrTitle">Array</span><button type="button" id="arrClose" title="Cancel (Esc)">&times;</button></div>
+  <div class="seg" id="arrTabs"><button type="button" data-v="rect">Rectangular</button><button type="button" data-v="polar">Polar</button></div>
+  <div id="arrRect">
+    <div class="arrRow">
+      <label class="fld" title="Number of columns, the original included. Arrow keys: one more or less."><span class="k">Columns</span><input type="text" id="arrCols" class="s"></label>
+      <label class="fld" title="Number of rows, the original included. Arrow keys: one more or less."><span class="k">Rows</span><input type="text" id="arrRows" class="s"></label>
+    </div>
+    <div class="arrRow"><div class="seg small" id="arrGapSeg" title="Spacing: from one copy to the same point of the next. Gap: the free space between two copies.">
+      <button type="button" data-v="0">Spacing</button><button type="button" data-v="1">Gap</button></div></div>
+    <div class="arrRow">
+      <label class="fld" title="Across: real size in the drawing's unit. Type +1 or -1 to add or take away."><span class="k" id="arrDxK">X</span><input type="text" id="arrDx"><span class="u unitLen">m</span></label>
+      <button type="button" id="arrDirX" class="dir"></button>
+      <label class="fld" title="Up or down: real size in the drawing's unit. Type +1 or -1 to add or take away."><span class="k" id="arrDyK">Y</span><input type="text" id="arrDy"><span class="u unitLen">m</span></label>
+      <button type="button" id="arrDirY" class="dir"></button>
+    </div>
+  </div>
+  <div id="arrPolar">
+    <div class="arrRow">
+      <label class="fld" title="Number of items around the centre, the original included. Arrow keys: one more or less."><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
+      <label class="fld" title="Angle to fill: 360 = a full circle, less = an arc with a copy at both ends"><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
+      <button type="button" id="arrDirA" class="dir"></button>
+    </div>
+    <div class="arrRow">
+      <span class="arrLbl">Centre</span>
+      <label class="fld" title="Centre from the zero point"><span class="k">X</span><input type="text" id="arrCx"><span class="u unitLen">m</span></label>
+      <label class="fld" title="Centre from the zero point (Y up)"><span class="k">Y</span><input type="text" id="arrCy"><span class="u unitLen">m</span></label>
+    </div>
+    <div class="arrRow">
+      <button type="button" id="arrPick" title="Click the centre in the drawing (points snap; Alt: no snapping)">Pick centre</button>
+      <label class="check" title="On: the copies turn with the circle. Off: they keep their angle."><input type="checkbox" id="arrTurn"> Turn copies</label>
+    </div>
+  </div>
+  <div id="arrInfo" class="popExample"></div>
+  <div class="arrActions"><button type="button" id="arrCancel">Cancel</button><button type="button" id="arrOk" class="primary">OK</button></div>
 </div>
 
 <footer id="statusbar">
@@ -385,6 +424,7 @@
       <tr><td>Shift+L</td><td>Polyline: click point after point</td><td>Enter, double-click or right-click</td><td>Finish the polyline</td></tr>
       <tr><td>Backspace (polyline)</td><td>Take the last point back</td><td>J</td><td>Join the selected lines into one</td></tr>
       <tr><td>+ at an end of a selected line</td><td>Continue the line from there</td><td>Right-click a point (Edit points)</td><td>Split line here</td></tr>
+      <tr><td>Shift+A</td><td>Array of the selection (or change the selected array)</td><td>Enter / Esc (array panel)</td><td>Make the copies / cancel</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>
@@ -410,6 +450,7 @@
 <script src="js/plan.js"></script>
 <script src="js/pdfvector.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/array.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/io.js"></script>
 <script src="js/backup.js"></script>

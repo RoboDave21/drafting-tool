@@ -577,6 +577,7 @@
 
   function drawSelection(c) {
     if (DT.tool === 'node' && DT.points) return DT.points.draw(c); // Edit points (round 20): the points instead of the handles
+    if (DT.tool === 'array' && DT.array && DT.array.active()) return DT.array.draw(c); // the array panel (round 22): the originals and the centre
     const sel = DT.selected();
     c.strokeStyle = '#2563eb';
     c.lineWidth = 1;
@@ -916,7 +917,8 @@
     }
     const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
     shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
-    let list = DT.draft ? DT.doc.shapes.concat([DT.draft]) : DT.doc.shapes;
+    let list = DT.tool === 'array' && DT.array && DT.array.active() ? DT.array.list() : DT.doc.shapes; // the array panel: with its preview (round 22)
+    if (DT.draft) list = list.concat([DT.draft]);
     if (DT.plHide) list = list.filter(function (s) { return s.id !== DT.plHide || s === DT.draft; }); // a line being continued: only its draft (round 21)
     // Shadows are drawn in batches: the shadows of a run of shapes first, then the shapes. The graphics
     // card is much slower when pictures and lines take turns (measured: 600 shapes with shadows 41 ms per

@@ -184,13 +184,14 @@
   DT.setTool = function (t) {
     if (DT.editingId) ta.blur();
     if (pl) { const j = pl; pl = null; savePline(j); } // a polyline being drawn is kept (Enter, Esc, another tool)
+    if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
     DT.tool = t;
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null;
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node') DT.sel = new Set();
-    canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array') DT.sel = new Set();
+    canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? 'grab' : t === 'text' ? 'text' : 'crosshair';
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
   };
@@ -476,6 +477,7 @@
     canvas.setPointerCapture(e.pointerId);
     if (t === 'select') return downSelect(e, sp, wp);
     if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
+    if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
     const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
     if (t === 'brush') {
       const hit = pick(wp);
@@ -602,6 +604,7 @@
       return;
     }
     if (DT.tool === 'node' && !drag) return DT.points.move(e, sp, wp); // Edit points (points.js)
+    if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }

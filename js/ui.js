@@ -44,6 +44,7 @@
     snap: '<path d="M4.5 3.5v6.5a5.5 5.5 0 0 0 11 0V3.5h-3.5v6.5a2 2 0 0 1-4 0V3.5z"/><path d="M4.5 7h3.5M12 7h3.5"/>',
     grid: '<rect x="3" y="3" width="14" height="14"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
     group: '<rect x="2.5" y="2.5" width="15" height="15" rx="1" stroke-dasharray="2.2 2"/><rect x="5.5" y="5.5" width="5.5" height="5"/><circle cx="12.3" cy="12.3" r="2.8"/>',
+    array: '<rect x="2.5" y="2.5" width="5" height="5" fill="currentColor"/><rect x="12.5" y="2.5" width="5" height="5" stroke-dasharray="1.6 1.4"/><rect x="2.5" y="12.5" width="5" height="5" stroke-dasharray="1.6 1.4"/><rect x="12.5" y="12.5" width="5" height="5" stroke-dasharray="1.6 1.4"/>', // round 22
     ungroup: '<rect x="2.5" y="2.5" width="6.5" height="6"/><circle cx="14" cy="14" r="3.3"/><path d="M12 3h5v5M8 17H3v-5" stroke-dasharray="1.6 1.6"/>',
     left: '<path d="M3.5 2.5v15"/><rect x="6" y="5" width="10" height="3.5"/><rect x="6" y="11.5" width="6" height="3.5"/>',
     center: '<path d="M10 2.5v15"/><rect x="4" y="5" width="12" height="3.5"/><rect x="6.5" y="11.5" width="7" height="3.5"/>',
@@ -117,6 +118,8 @@
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
+    array: 'Array: set the numbers in the panel, the copies show at once. Enter or OK: make them, Esc: cancel. Wheel, middle mouse or Space: zoom and move the view.',
+    arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.'
   };
   // The 12 places of every colour row (round 20). Each user (per PC and browser) can change a place by
@@ -333,6 +336,8 @@
   $('btnAlign').innerHTML = svg(ICON.left, 16);
   $('btnCombine').innerHTML = svg(ICON.unite, 16);
   $('btnGroup').onclick = function () { DT.groupSel(); };
+  $('btnArray').innerHTML = svg(ICON.array, 16);
+  $('btnArray').onclick = function () { DT.array.start(); }; // round 22 (array.js)
   $('btnUngroup').onclick = function () { DT.ungroupSel(); };
   [['left', 'Align left edges'], ['center', 'Align centres (horizontally)'], ['right', 'Align right edges'],
     ['top', 'Align top edges'], ['middle', 'Align middles (vertically)'], ['bottom', 'Align bottom edges']].forEach(function (a) {
@@ -612,6 +617,8 @@
         ctxItem(box, 'Copy', 'Ctrl+C', any, function () { DT.menuCopy(false); });
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Duplicate', 'Ctrl+D', any, function () { DT.duplicate(); });
+        if (hit && DT.arrayOf(hit)) ctxItem(box, 'Edit array…', 'Shift+A', true, function () { DT.array.edit(hit); }); // round 22
+        else ctxItem(box, 'Array…', 'Shift+A', any && !sel.some(DT.isPlan), function () { DT.array.start(); });
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
@@ -1077,6 +1084,8 @@
 
     const units = DT.units(sel).length, closed = sel.filter(DT.isClosed).length;
     $('btnGroup').disabled = units < 2;
+    $('btnArray').disabled = !sel.length || DT.tool === 'array';
+    $('btnArray').classList.toggle('active', DT.tool === 'array');
     $('btnUngroup').disabled = !sel.some(function (x) { return x.group; });
     const aligned = DT.alignUnits(sel).length;
     $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 2; });
@@ -1091,7 +1100,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool] ||'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.';
+    $('hint').textContent = HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] ||'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.';
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -1181,6 +1190,7 @@
       if (k === 'Enter' || k === 'Escape') t.blur();
       return;
     }
+    if (DT.array.active() && DT.array.key(e)) return; // the array panel is open (round 22): Enter, Esc; the view still moves
     let used = true;
     if (ctrl) {
       if (k === 'z') { if (e.shiftKey) DT.redo(); else DT.undo(); }
@@ -1197,6 +1207,7 @@
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = 'grab'; }
     } else if (e.shiftKey && (k === 'h' || k === 'v')) DT.mirror(k === 'h');
     else if (e.shiftKey && k === 'x') DT.clearXlines();
+    else if (e.shiftKey && k === 'a') DT.array.start(); // array (round 22): A for arrow, Shift+A for an array of the selection
     else if (e.shiftKey && k === 'l') DT.setTool('pline'); // polyline (round 21): L for line, Shift+L for a line of several pieces
     else if (k === 'j') DT.joinLines(); // like AutoCAD's J (JOIN)
     else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
