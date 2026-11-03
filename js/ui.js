@@ -392,6 +392,8 @@
   });
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
   popup($('btnTextColor'), textPop);
+  // round 27d: an A on the 16 px grid with 1 px lines, centred (axis x = 8) over a bar of the text colour
+  $('textColorA').innerHTML = svg('<path d="M3.5 10.5L8 1.5l4.5 9M5 7.5h6"/><rect class="tcBar" x="2.5" y="12.5" width="11" height="3" rx=".5"/>', 16);
 
   // ---------- arrange: group, align, combine ----------
   [['btnToFront', 'toFront', function () { DT.order(true); }], ['btnForward', 'forward', function () { DT.orderStep(true); }],
@@ -1408,25 +1410,8 @@
   });
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
-  // space between the groups of the style bar (round 27c: no more lines), but not at the start of a row (the rows wrap with
-  // the window width, so this is worked out after every change of the layout and of the window size;
-  // a mark changes the width of its group, so it is worked out again until nothing changes, round 18b:
-  // after the window got wider, old marks hid lines in the middle of a row)
-  function markRowStarts() {
-    const gs = document.querySelectorAll('#stylebar > .grp');
-    for (let pass = 0; pass < 4; pass++) {
-      let top = -1e9, changed = false;
-      gs.forEach(function (g) {
-        const t = g.offsetTop, start = t > top + 8;
-        if (g.classList.contains('rowStart') !== start) { g.classList.toggle('rowStart', start); changed = true; }
-        top = Math.max(top, t);
-      });
-      if (!changed) break;
-    }
-  }
-  new ResizeObserver(markRowStarts).observe($('stylebar'));
-  window.addEventListener('resize', markRowStarts);
-  markRowStarts();
+  // the space between the groups of the style bar is the gap of the bar (round 27d), so a wrapped row starts without it
+  // (until round 27c ui.js marked the first group of each row, rowStart, to hide its line and padding)
 
   // Icons on whole screen pixels (round 26c, his report: blurry icons). Text widths put many buttons at half pixels,
   // which would smear the 1 px lines of their icons over two pixels; each icon is moved by the fraction (less than a

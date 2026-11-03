@@ -106,12 +106,12 @@ body {
   display: flex; align-items: center; gap: 6px;
   background: var(--bar); border-bottom: 1px solid var(--line); padding: 5px 8px;
 }
-#stylebar { flex-wrap: wrap; gap: 6px 12px; padding: 6px 10px; background: var(--bar2); }
+#stylebar { flex-wrap: wrap; gap: 6px 20px; padding: 6px 10px; background: var(--bar2); } /* 20 px between groups, like the clusters of the top bar (round 27d) */
 #topbar { flex-wrap: wrap; row-gap: 4px; }
 #topbar button, #topbar span { white-space: nowrap; }
 #statusbar { border-bottom: 0; border-top: 1px solid var(--line); padding: 3px 8px; color: var(--text-3); font-size: 12px; }
 .brand { font-weight: 600; margin-right: 6px; }
-.sep { width: 1px; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space (21 px between clusters, 6 px inside) */
+.sep { width: 0; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space; round 27d: 20 px between clusters (6 + 8 + 6), as between the groups of the style bar */
 .grow { flex: 1; }
 .muted { color: var(--text-3); }
 
@@ -137,13 +137,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* ---------- style bar groups ---------- */
 .grp { display: flex; align-items: center; gap: 4px; }
-.grp > label:not(.fld) { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
+.grp > label:not(.fld) { font-size: 12px; font-weight: 600; color: var(--text); margin-right: 2px; } /* the group words like Figma's section titles: normal case, semibold (round 27d; were small grey capitals) */
 .grp.off > * { opacity: var(--off); } /* the divider line before the group keeps its colour */
 .grp.off > label:not(.fld) { opacity: var(--off-word); }
-/* space between the groups of the style bar, none at the start of a row (ui.js sets rowStart). Round 27c (his wish: simpler):
-   the thin line between them is gone, the space stays (25 px between groups, 2-4 px inside; each group starts with its word) */
-#stylebar > .grp { padding-left: 12px; border-left: 1px solid transparent; min-height: 26px; }
-#stylebar > .grp.rowStart { padding-left: 0; }
+/* the groups of the style bar are told apart by space (the gap of #stylebar, 20 px; 2-4 px inside a group) and their words.
+   Round 27c (his wish: simpler) removed the thin line between them; round 27d made the space the same as in the top bar. */
+#stylebar > .grp { min-height: 26px; }
 
 /* ---------- number fields like in Figma: a soft box with the letter (or icon) and the unit inside ---------- */
 .fld {
@@ -306,10 +305,11 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; }
 #textFmtBtns button:first-child { font-weight: 700; }
 #textFmtBtns button:nth-child(3) { margin-right: 8px; }
-#btnTextColor { padding: 0 7px; }
-/* the bar under A shows the text colour (ui.js sets --tc); a thin ring keeps white and black visible in both modes */
-#textColorA { display: block; position: relative; font-weight: 700; line-height: 15px; padding-bottom: 4px; }
-#textColorA::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--tc, #111827); box-shadow: 0 0 0 1px var(--sw-ring); }
+/* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
+   (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
+#btnTextColor { padding: 2px 6px 2px 7px; }
+#textColorA { display: flex; }
+#textColorA .tcBar { fill: var(--tc, #111827); stroke: var(--sw-ring); }
 #btnLock { padding: 0 4px; min-width: 0; display: flex; align-items: center; background: transparent; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
