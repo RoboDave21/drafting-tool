@@ -46,7 +46,9 @@
   };
   DT.ungroupSel = function () {
     let n = 0;
-    for (const s of DT.selected()) if (s.group) { delete s.group; delete s.arr; delete s.array; n++; } // an array becomes separate copies (round 22)
+    const centres = new Set(); // the centre snap point of a polar array goes with the array (round 23b, his wish)
+    for (const s of DT.selected()) if (s.group) { if (s.arr === -1) centres.add(s.id); delete s.group; delete s.arr; delete s.array; n++; } // an array becomes separate copies (round 22)
+    if (centres.size) { DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !centres.has(s.id); }); for (const id of centres) DT.sel.delete(id); }
     if (n) DT.commit();
   };
 

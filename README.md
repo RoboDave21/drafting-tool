@@ -157,7 +157,7 @@ The chain link between `W` and `H` keeps the proportions of the selected shape: 
 All fields take units and calculations like the size fields (`2 m + 50 cm`), and `+1` / `-1` add or take away; a spacing that becomes negative turns the direction round.
 
 The result is one group: a click selects the whole array, and it moves, turns and resizes as one. The copies are normal objects (a copy of a locked object is not locked) with the same colours, shadows, labels and dimension texts; snapping works on them. Ctrl + click picks one copy.
-- **Centre point:** a polar array gets a snap point named `Centre` at its centre (it belongs to the array group, is not copied, and `Edit array…` puts it at the new centre). Pipes and dimensions snap to it; rename it by double-clicking it. A rectangular array has none.
+- **Centre point:** a polar array gets a snap point at its centre, without a name (it belongs to the array group, is not copied, and `Edit array…` puts it at the new centre). Pipes and dimensions snap to it; double-click it to give it a name if you want one. `Ungroup` deletes it together with the array. A rectangular array has none.
 - **Change an array later:** right-click it → `Edit array…` (or select it and press Shift+A). The panel opens with its numbers; OK lays the copies out again from the original (the first one), so a changed colour of the original goes to all copies, and copies you deleted or moved come back. After moving, resizing or turning the whole array, Edit array keeps it where it is.
 - **Ungroup** turns an array into separate copies; it can no longer be edited as an array. Grouping an array together with other objects also makes it a plain group (groups have only one level).
 - At most 1000 copies, and 5000 copied objects in one array; the panel says so when you type more.
@@ -259,7 +259,7 @@ Drawings made before November 2026 with a background open with that background a
 - **Snapping:** snap points are stronger than other points: when one is near, the mouse takes it, even if a corner is a little nearer. Lines, polylines (start, next points, end), dimensions, measuring, shapes, Edit points, Resize, Straighten and the array's `Pick centre` all snap to it. When you drag an object, its own snap points snap too: drag a grouped tank and its entry point clicks onto the end of a pipe.
 - It is a normal object: click to select it (the bottom bar shows "Snap point" and its name), drag it, type `X` / `Y`, the arrow keys, copy, paste, delete, lock, Undo. It has no size, colour or style.
 - **Screen only:** snap points are never in PNG or PDF exports, like construction lines. They are saved in the drawing.
-- A polar array gets a snap point named `Centre` at its centre by itself (see "Array" above).
+- A polar array gets a snap point at its centre by itself (see "Array" above); ungrouping the array deletes it.
 
 **Repeat with Space.** A short tap on **Space** starts the last tool or command again, like in AutoCAD; the bottom bar says what was repeated ("Repeat: Polyline").
 - It repeats the drawing tools (rectangle and the other forms, cloud, line, polyline, arrow, bent line, freehand line, text, dimension, measure, construction line or cross, snap point, Edit points, cutting out of a plan) and these commands: `Array…` (with the numbers of the last array you made), `Straighten`, `Resize` with two points, `Copy style`, `Join lines`, mirror, group, ungroup, the Combine and Align commands. Commands work on what is selected at that moment, so: select the next object, tap Space.

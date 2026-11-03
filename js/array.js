@@ -205,7 +205,9 @@
     const gid = job.gid || 'g' + DT.newId(), copies = build(src, st);
     if (st.kind === 'polar') { // a snap point at the centre (round 23); an edited array keeps its point (id, name)
       const was = Array.from(job.old).map(DT.byId).find(function (t) { return t && t.arr === -1; }), C = centreOf(st, src);
-      copies.push({ id: was ? was.id : DT.newId(), type: 'snap', x: C.x, y: C.y, name: was ? was.name || '' : 'Centre', arr: -1 });
+      const c = { id: was ? was.id : DT.newId(), type: 'snap', x: C.x, y: C.y, arr: -1 }; // no name (round 23b, his wish: it is clear what it is)
+      if (was && was.name) c.name = was.name;
+      copies.push(c);
     }
     const mine = new Set(job.src.concat(Array.from(job.old)));
     const sh = DT.doc.shapes, top = Math.max.apply(null, src.map(function (s) { return sh.indexOf(s); }));
