@@ -1,74 +1,76 @@
-/* ---------- colours (round 26): every colour of the interface is a token here, light first, dark below ----------
-   Measured with APCA (WCAG 3 draft) and WCAG 2.2; the levels are in PROJECT.md (Decisions, Light and dark mode).
-   The drawing itself stays on white paper in both modes: the canvas, plans, exports and the palettes are not
-   themed, and neither is anything that sits on the canvas (the text editor, the toast, the freehand example). */
+/* ---------- colours (round 26b): every colour of the interface is a token here, light first, dark below ----------
+   Flat, like Figma's interface (his wish, round 26b): neutral greys, soft filled fields and buttons without frames,
+   thin dividers only, subtle hover (a fill, or a faint frame on fields). Each Figma value one small step stronger.
+   Levels are in PROJECT.md (Decisions, Light and dark mode). The drawing itself stays on white paper in both
+   modes: the canvas, plans, exports and the palettes are not themed, and neither is anything that sits on the
+   canvas (the text editor, the toast, the freehand example). */
 :root {
   color-scheme: light;
-  --app: #e5e7eb;          /* behind everything: tab row, window colour (theme-color) */
-  --tab: #f3f4f6; --tab-hover: #f9fafb;
-  --bar: #ffffff;          /* top bar, toolbar, status bar, the active tab */
-  --bar2: #f3f4f6;         /* style bar (round 26: a little greyer, so white fields and buttons stand out) */
+  --app: #ebebeb;          /* behind everything: tab row, window colour (theme-color) */
+  --tab: transparent; --tab-hover: #e0e0e0;
+  --bar: #ffffff;          /* top bar, style bar, toolbar, status bar, the active tab */
+  --bar2: #ffffff;         /* style bar */
   --pop: #ffffff;          /* menus, panels, dialogs */
-  --btn: #ffffff; --btn-hover: #e8eaee;
-  --field: #ffffff; --field-line: #c8ccd2; --field-edge: #80868f; /* number fields: soft frame, a 3:1 bottom edge */
-  --text: #1f2937; --text-strong: #111827;
-  --text-2: #4b5563;       /* secondary: menu notes, dialog labels */
-  --text-3: #626975;       /* muted: group words, status bar */
-  --text-4: #626975;       /* letters and units in fields, shortcuts in menus */
-  --line: #c8ccd2;         /* borders of buttons, bars, menus, group dividers */
-  --line-soft: #e5e7eb;    /* dividers inside menus */
+  --btn: #f0f0f0; --btn-hover: #e5e5e5; /* buttons: a soft fill, no frame (Figma #f5f5f5) */
+  --field: #f0f0f0; --field-hover: #d9d9d9; /* number fields: the same fill; a faint frame only on hover (Figma #e6e6e6) */
+  --text: #1e1e1e; --text-strong: #000000;
+  --text-2: #4d4d4d;       /* secondary: menu notes, dialog labels */
+  --text-3: #6b6b6b;       /* muted: group words, status bar (Figma #7f7f7f) */
+  --text-4: #6b6b6b;       /* letters and units in fields, shortcuts in menus */
+  --line: #e3e3e3;         /* dividers between bars and groups, menu frames (Figma #e6e6e6) */
+  --line-soft: #ececec;    /* dividers inside menus and Arrange */
   --accent: #2563eb; --accent-hover: #1d4ed8; --on-accent: #ffffff;
-  --accent-line: #2563eb;  /* active tool border, selected swatch, unsaved dot */
+  --accent-line: #2563eb;  /* typing in a field, selected swatch, unsaved dot */
   --focus: #2563eb;        /* keyboard focus ring */
-  --sel-bg: #dbeafe; --sel-line: #93c5fd; /* active tools and toggles, chosen entries */
-  --hover-bg: #e8f0fe;     /* menu entry under the mouse */
+  --sel-bg: #dde8fc; --sel-text: #1650c8; /* active tools, toggles and chosen buttons: a blue fill, blue icon */
+  --hover-bg: #f0f0f0;     /* menu entry under the mouse */
   --danger: #b91c1c;
-  --sw-line: #80868f;      /* swatch border: white and black swatches both visible */
-  --sw-ring: rgba(0, 0, 0, .3); /* thin ring around the text colour bar under A */
+  --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
+  --sw-ring: rgba(0, 0, 0, .2);  /* thin ring around the text colour bar under A */
   --icon-fill: #ffffff;    /* inside of icons (the box in front of a shadow ...) */
   --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3;
-  --off: .45;              /* greyed groups and rows */
-  --off-word: .55;         /* the word of a greyed group (LINE, PICTURE / PLAN): a little stronger, it is small */
-  --dis: .45;              /* disabled buttons */
-  --fld-dis: .55;          /* disabled number fields */
-  --backdrop: rgba(0, 0, 0, .3);
-  --pop-shadow: 0 6px 20px rgba(0, 0, 0, .2); --dlg-shadow: 0 10px 40px rgba(0, 0, 0, .3);
-  --veil: rgba(229, 231, 235, .96);
-  --paper-soft: #f9fafb;   /* the freehand example sits on paper in both modes */
+  --off: .4;               /* greyed groups and rows */
+  --off-word: .5;          /* the word of a greyed group (LINE, PICTURE / PLAN): a little stronger, it is small */
+  --dis: .4;               /* disabled buttons */
+  --fld-dis: .5;           /* disabled number fields */
+  --backdrop: rgba(0, 0, 0, .25);
+  --pop-shadow: 0 4px 16px rgba(0, 0, 0, .12); --dlg-shadow: 0 10px 36px rgba(0, 0, 0, .22);
+  --veil: rgba(235, 235, 235, .96);
+  --paper-soft: #f7f7f7;   /* the freehand example sits on paper in both modes */
 }
-/* dark: the same tokens; APCA asks for lighter greys on dark, so muted text is lighter than a plain inversion */
+/* dark: Figma's dark greys (#2c2c2c panels, #383838 fields, #444 hover frame), a step stronger */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --app: #111214;
-  --tab: #1a1b1e; --tab-hover: #24262a;
-  --bar: #202226;
-  --bar2: #1a1c1f;
-  --pop: #26292d;
-  --btn: #2c2f34; --btn-hover: #3a3e45;
-  --field: #2a2d32; --field-line: #40444b; --field-edge: #8a919b;
-  --text: #e6e8eb; --text-strong: #f5f6f7;
-  --text-2: #c9ced4;
-  --text-3: #bec4cb;
-  --text-4: #bec4cb;
-  --line: #4a4f57;
-  --line-soft: #383c42;
+  --app: #1e1e1e;
+  --tab: transparent; --tab-hover: #282828;
+  --bar: #2c2c2c;
+  --bar2: #2c2c2c;
+  --pop: #2c2c2c;
+  --btn: #3b3b3b; --btn-hover: #474747;
+  --field: #3b3b3b; --field-hover: #555555;
+  --text: #f2f2f2; --text-strong: #ffffff;
+  --text-2: #d0d0d0;
+  --text-3: #c4c4c4;
+  --text-4: #bdbdbd;
+  --line: #404040;
+  --line-soft: #383838;
   --accent: #2563eb; --accent-hover: #1d4ed8; --on-accent: #ffffff;
-  --accent-line: #6ea1ff;
-  --focus: #6ea1ff;
-  --sel-bg: #1e3a6b; --sel-line: #4f7fd1;
-  --hover-bg: #2c3b57;
+  --accent-line: #5b95ff;
+  --focus: #5b95ff;
+  --sel-bg: #2a4366; --sel-text: #a9c8ff;
+  --hover-bg: #3b3b3b;
   --danger: #ffa3a3;
-  --sw-line: #8a919b;
-  --sw-ring: rgba(255, 255, 255, .45);
-  --icon-fill: #2c2f34;
+  --sw-line: rgba(255, 255, 255, .24);
+  --sw-ring: rgba(255, 255, 255, .35);
+  --icon-fill: #3b3b3b;
   --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9;
-  --off: .55;
-  --off-word: .65;
-  --dis: .6;
-  --fld-dis: .6;
-  --backdrop: rgba(0, 0, 0, .55);
-  --pop-shadow: 0 6px 20px rgba(0, 0, 0, .55); --dlg-shadow: 0 10px 40px rgba(0, 0, 0, .6);
-  --veil: rgba(17, 18, 20, .96);
+  --off: .5;
+  --off-word: .6;
+  --dis: .5;
+  --fld-dis: .5;
+  --backdrop: rgba(0, 0, 0, .5);
+  --pop-shadow: 0 6px 20px rgba(0, 0, 0, .5); --dlg-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+  --veil: rgba(30, 30, 30, .96);
 }
 
 * { box-sizing: border-box; }
@@ -86,11 +88,11 @@ body {
 }
 #tabbar .tab {
   display: flex; align-items: center; gap: 6px; flex: 0 1 200px; min-width: 70px; height: 26px;
-  padding: 0 3px 0 10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 6px 6px 0 0;
+  padding: 0 3px 0 10px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0;
   background: var(--tab); color: var(--text-2); cursor: default; white-space: nowrap;
 }
 #tabbar .tab:hover { background: var(--tab-hover); }
-#tabbar .tab.active { background: var(--bar); color: var(--text-strong); height: 27px; margin-bottom: -1px; font-weight: 600; }
+#tabbar .tab.active { background: var(--bar); border-color: var(--line); color: var(--text-strong); height: 27px; margin-bottom: -1px; font-weight: 600; }
 #tabbar .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #tabbar .dot { display: none; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-line); }
 #tabbar .dirty .dot { display: block; }
@@ -113,17 +115,20 @@ body {
 
 button, select, input[type=text] {
   font: inherit; color: inherit; background: var(--btn);
-  border: 1px solid var(--line); border-radius: 4px; padding: 3px 8px; height: 26px;
+  border: 1px solid transparent; border-radius: 4px; padding: 3px 8px; height: 26px;
 }
 button { cursor: pointer; }
 button:hover { background: var(--btn-hover); }
 button:disabled { opacity: var(--dis); cursor: default; }
+button:disabled:hover { background: var(--btn); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-button.active { background: var(--sel-bg); border-color: var(--accent-line); }
+button.active { background: var(--sel-bg); color: var(--sel-text); }
 input.num { width: 44px; padding: 3px 4px; text-align: right; }
 input.num.wide { width: 68px; }
-input:disabled { background: var(--bar2); color: var(--text); opacity: var(--fld-dis); }
+input[type=text]:hover:not(:disabled) { border-color: var(--field-hover); }
+input[type=text]:focus { border-color: var(--accent-line); outline: none; }
+input:disabled { color: var(--text); opacity: var(--fld-dis); }
 input[type=checkbox], input[type=range] { accent-color: var(--accent); }
 /* keyboard focus (round 26): one ring in the accent colour; clicks never show it (buttons lose the focus after a click) */
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -140,14 +145,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 /* ---------- number fields like in Figma: a soft box with the letter (or icon) and the unit inside ---------- */
 .fld {
   display: inline-flex; align-items: baseline; height: 26px; padding: 0 7px; gap: 5px; flex: none; font-size: 13px; color: var(--text);
-  background: var(--field); border: 1px solid var(--field-line); border-bottom-color: var(--field-edge); border-radius: 5px; cursor: text;
+  background: var(--field); border: 1px solid transparent; border-radius: 5px; cursor: text;
 }
-/* round 26 (his report: the grey box was hard to tell from the bar): a box of its own with a soft frame and a
-   darker bottom edge (3:1 against the bar, like Windows' own fields); stronger frame on hover, blue while typing */
-.fld:hover { border-color: var(--field-edge); }
-.fld:focus-within { border-color: var(--accent-line); box-shadow: inset 0 -1px 0 var(--accent-line); }
+/* round 26b (his wish: flat like Figma): a soft grey box on the white bar, no frame; a faint frame on hover, blue while typing */
+.fld:hover { border-color: var(--field-hover); }
+.fld:focus-within { border-color: var(--accent-line); }
 .fld:has(input:disabled) { opacity: var(--fld-dis); cursor: default; }
-.fld:has(input:disabled):hover { border-color: var(--field-line); border-bottom-color: var(--field-edge); }
+.fld:has(input:disabled):hover { border-color: transparent; }
 /* letter, number and unit sit on one text line (baseline); icons and the size button are centred */
 .fld .k { min-width: 12px; color: var(--text-4); font-size: 12px; line-height: 24px; text-align: center; }
 .fld .k:has(svg) { align-self: center; display: flex; justify-content: center; }
@@ -163,9 +167,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
 /* list of the common text heights under the chevron in the text height field */
 .sizeList { display: flex; flex-direction: column; gap: 1px; min-width: 96px; }
-.sizeList button { height: 26px; border: 0; border-radius: 4px; text-align: left; padding: 0 10px; font-variant-numeric: tabular-nums; }
+.sizeList button { height: 26px; border: 0; background: transparent; border-radius: 4px; text-align: left; padding: 0 10px; font-variant-numeric: tabular-nums; }
 .sizeList button span { color: var(--text-4); margin-left: 4px; }
-.sizeList button.active { background: var(--sel-bg); }
+.sizeList button:hover { background: var(--hover-bg); }
+.sizeList button.active { background: var(--sel-bg); color: inherit; }
 .grp.hide { display: none; }
 #stylebar .brk { flex-basis: 100%; height: 0; }
 #picOpacity { width: 60px; }
@@ -221,15 +226,15 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
 .ctxMenu button .kb { color: var(--text-4); font-size: 12px; }
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
-.ctxMenu button.active { background: var(--sel-bg); }
+.ctxMenu button.active { background: var(--sel-bg); color: inherit; }
 /* array panel (round 22) */
 #arrayPop { width: 348px; z-index: 25; }
 #arrHead { align-items: center; cursor: move; font-weight: 600; color: var(--text); font-size: 13px; }
 #arrClose { border: 0; height: 22px; width: 22px; padding: 0; font-size: 17px; line-height: 1; color: var(--text-3); background: transparent; }
 #arrClose:hover { background: var(--btn-hover); }
-.seg { display: flex; gap: 0; margin-bottom: 8px; }
-.seg button { flex: 1; border-radius: 0; margin-left: -1px; }
-.seg button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg { display: flex; gap: 2px; margin-bottom: 8px; }
+.seg button { flex: 1; border-radius: 0; }
+.seg button:first-child { border-radius: 4px 0 0 4px; }
 .seg button:last-child { border-radius: 0 4px 4px 0; }
 .seg button.active { position: relative; }
 .seg.small { margin: 0; }
@@ -253,7 +258,9 @@ button.dir svg { display: block; }
   display: flex; flex-direction: column; gap: 3px; padding: 6px 5px;
   background: var(--bar); border-right: 1px solid var(--line);
 }
-#toolbar button { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; }
+#toolbar button { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
+#toolbar button:hover:not(:disabled) { background: var(--btn); }
+#toolbar button.active { background: var(--sel-bg); }
 #toolbar hr { flex: none; width: auto; border: 0; border-top: 1px solid var(--line); margin: 6px 4px; } /* round 19b: groups clearly apart (3 px between buttons, 19 px between groups) */
 #stage { flex: 1; position: relative; overflow: hidden; background: var(--app); }
 #canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -299,9 +306,9 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 /* the bar under A shows the text colour (ui.js sets --tc); a thin ring keeps white and black visible in both modes */
 #textColorA { display: block; position: relative; font-weight: 700; line-height: 15px; padding-bottom: 4px; }
 #textColorA::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--tc, #111827); box-shadow: 0 0 0 1px var(--sw-ring); }
-#btnLock { padding: 0 4px; min-width: 0; display: flex; align-items: center; border-color: transparent; background: transparent; }
+#btnLock { padding: 0 4px; min-width: 0; display: flex; align-items: center; background: transparent; }
 #btnLock:hover { background: var(--btn-hover); }
-#btnLock.active { background: var(--sel-bg); border-color: var(--sel-line); }
+#btnLock.active { background: var(--sel-bg); }
 #btnOrigin { padding: 2px 5px; }
 #gArrange .btns + .btns { border-left: 1px solid var(--line-soft); padding-left: 8px; margin-left: 4px; } /* order | mirror | group, align, combine: 8 px on both sides of the line (4 gap + 4 margin) */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -314,7 +321,9 @@ button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-c
 #alignPop .btns { margin-bottom: 6px; }
 #alignPop .btns:last-child { margin-bottom: 0; }
 .menu { display: flex; flex-direction: column; gap: 1px; width: 270px; }
-.menu button { display: flex; align-items: center; gap: 9px; height: auto; padding: 5px 8px; border: 0; text-align: left; }
+.menu button { display: flex; align-items: center; gap: 9px; height: auto; padding: 5px 8px; border: 0; text-align: left; background: transparent; }
+.menu button:hover:not(:disabled) { background: var(--hover-bg); }
+.menu button:disabled:hover { background: transparent; }
 .menu button b { font-weight: 600; }
 .menu button span { display: block; font-size: 11px; color: var(--text-3); }
 .menu svg { flex: none; }
