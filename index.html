@@ -41,11 +41,7 @@
   <span id="zoomLabel" class="muted">100%</span>
   <span class="sep"></span>
   <button id="btnScale" title="Set the drawing scale or calibrate it from two points">Scale 1:100</button>
-  <select id="unitSel" title="Unit used for all sizes">
-    <option value="mm">mm</option>
-    <option value="cm">cm</option>
-    <option value="m">m</option>
-  </select>
+  <button id="btnUnit" class="menuBtn" title="Unit used for all sizes: mm, cm or m"></button>
   <span class="sep"></span>
   <button id="btnSnap" class="ico" title="Snapping: points jump to corners, ends, centres and edges of other shapes and line up with them. Hold Alt to place freely."></button>
   <button id="btnGrid" class="ico" title="Show the grid. While it is shown, points also snap to it."></button>
@@ -141,6 +137,7 @@
 
 <!-- Common text heights (ISO 3098), under the chevron of the text height field -->
 <div id="textHPop" class="pop"><div class="sizeList" id="textHBtns"></div></div>
+<div id="unitPop" class="pop"><div class="sizeList" id="unitBtns"></div></div>
 
 <!-- Colours of the selected pictures -->
 <div id="picColorPop" class="pop">

@@ -367,6 +367,7 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
 #btnOrigin { padding: 2px 5px; }
+#btnUnit { width: 58px; justify-content: space-between; padding: 3px 7px 3px 9px; } /* as wide as the dropdown it replaced (round 29d) */
 #gArrange .btns + .btns { margin-left: 8px; } /* order, mirror, group / align / combine: 12 px apart (4 gap + 8), no line (round 27c) */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 

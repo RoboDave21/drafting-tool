@@ -214,7 +214,7 @@ Which one to use when sizes do not fit:
 - **Set scale with two points** (`Scale` button): the plan or picture is right and the numbers are wrong. Use it when the plan came first and you sketched on it. It changes the sizes of the whole drawing at once; nothing moves on the screen.
 - **Resize** (third row of the style bar): your drawing is right and a plan or picture has the wrong size. Use it when you already drew at real sizes and add a plan or picture later. `Plan scale…` works on a locked PDF plan; for `With two points…` unlock a plan first.
 
-The drawing scale at the top (`Scale 1:…`) is the scale of the whole drawing: changing it changes the real size of everything together, plans included. From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
+The unit of all sizes (mm, cm or m) is chosen with the button right after `Scale 1:…`: click it and pick one from the small list. The drawing scale at the top (`Scale 1:…`) is the scale of the whole drawing: changing it changes the real size of everything together, plans included. From then on all sizes are shown in real millimetres, centimetres or metres (unit selector next to the scale).
 
 Drawings made before November 2026 with a background open with that background as one locked plan, with its fade and colours.
 

@@ -1127,7 +1127,15 @@
   darkOS.addEventListener('change', showTheme);
   window.addEventListener('storage', function (e) { if (e.key === 'dt.theme' || e.key === null) { chosenTheme = storedTheme(); showTheme(); } });
   showTheme();
-  $('unitSel').onchange = function () { DT.doc.unit = this.value; this.blur(); DT.commit(); };
+  // the unit of the drawing (round 29d, his report: the browser's own dropdown did not fit the look): a menu button like
+  // Shadow or Colours and a small list like the text heights; the button keeps the old dropdown's width, so nothing moves
+  [['mm', 'millimetres'], ['cm', 'centimetres'], ['m', 'metres']].forEach(function (u) {
+    addBtn($('unitBtns'), u[0] + '<span>' + u[1] + '</span>', 'All sizes in ' + u[1], u[0], function () {
+      $('unitPop').classList.remove('open');
+      if (DT.doc.unit !== u[0]) { DT.doc.unit = u[0]; DT.commit(); }
+    });
+  });
+  popup($('btnUnit'), $('unitPop'));
 
   // ---------- dialogs ----------
   // Opens a dialog and resolves with 'ok' or 'cancel' when it closes.
@@ -1361,7 +1369,8 @@
     $('btnRedo').disabled = !DT.canRedo();
     $('zoomLabel').textContent = Math.round((DT.view.zoom / (96 / 25.4)) * 100) + '%';
     $('btnScale').textContent = 'Scale 1:' + scaleText();
-    setVal($('unitSel'), DT.doc.unit);
+    $('btnUnit').textContent = DT.doc.unit;
+    mark($('unitBtns'), DT.doc.unit);
     if (DT.tabs) DT.tabs.render();
     document.title = DT.fileName + (DT.dirty ? ' * ' : ' ') + '– Drafting Tool';
     $('btnBrush').classList.toggle('active', DT.tool === 'brush');
