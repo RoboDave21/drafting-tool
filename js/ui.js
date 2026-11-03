@@ -152,6 +152,7 @@
   }
   function apply(patch, commit) {
     const sel = DT.selected();
+    if (patch.shadow && !DT.style.shadow) { DT.style.shadowColor = DT.SHADOW_COLOR; DT.style.shadowDist = DT.SHADOW_DIST; } // a new shadow: the standard one (round 21b)
     for (const k in patch) {
       if ((k === 'fill' || k === 'fillOpacity') && !otherStyle(sel)) continue;
       if (k in DT.style) DT.style[k] = patch[k];
@@ -161,6 +162,9 @@
       if ('fillOpacity' in patch) DT.style.dimFillOpacity = patch.fillOpacity;
     }
     for (const s of sel) DT.applyTo(s, patch);
+    // the next shapes get the shadow the menu now shows: that of the first selected object that can have one (round 21b)
+    const sh = ('shadow' in patch || 'shadowColor' in patch || 'shadowDist' in patch) && sel.find(function (s) { return DT.accepts(s, 'shadow'); });
+    if (sh && DT.shadowOf(sh)) Object.assign(DT.style, { shadow: sh.shadow, shadowColor: DT.drawnStyle(sh, 'shadowColor'), shadowDist: DT.drawnStyle(sh, 'shadowDist') });
     if (commit === false) DT.refresh(); else DT.commit();
   }
 
@@ -530,8 +534,9 @@
   popup($('btnShadow'), $('shadowPop'));
   function refreshShadow(sel) {
     const own = sel.filter(function (x) { return DT.accepts(x, 'shadow'); }), s = own[0];
-    const kind = s ? s.shadow || '' : DT.style.shadow, col = s ? s.shadowColor || DT.style.shadowColor : DT.style.shadowColor;
-    const dist = s ? s.shadowDist || DT.style.shadowDist : DT.style.shadowDist;
+    // what the object really has (round 21b: a shadow without stored values showed the style's colour and distance)
+    const kind = s ? DT.shadowOf(s) : DT.style.shadow, col = s ? DT.drawnStyle(s, 'shadowColor') || DT.SHADOW_COLOR : DT.style.shadowColor;
+    const dist = s ? DT.drawnStyle(s, 'shadowDist') || DT.SHADOW_DIST : DT.style.shadowDist;
     $('btnShadow').disabled = sel.length > 0 && !own.length; // only plans selected
     if ($('btnShadow').disabled) $('shadowPop').classList.remove('open');
     $('btnShadow').classList.toggle('active', !!kind);
@@ -951,8 +956,11 @@
   function refresh() {
     const sel = DT.selected(), s = sel[0] || null, one = sel.length === 1 ? s : null;
     const dimNext = !s && DT.tool === 'dim';
+    // the value of the first selected object that has k, as it is drawn (round 21b: a missing value showed the style
+    // for the next shape, and a line selected first hid the fill of a box selected with it); else the next shape's
     const val = function (k) {
-      if (s && s[k] != null) return s[k];
+      for (const x of sel) { const v = DT.drawnStyle(x, k); if (v !== undefined) return v; }
+      if (s && k === 'fill') return 'none'; // lines and open polylines have no fill
       if (dimNext && k === 'fill') return DT.style.dimFill;
       if (dimNext && k === 'fillOpacity') return DT.style.dimFillOpacity;
       return DT.style[k];
@@ -961,7 +969,7 @@
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
 
     for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill'], ['textSw', 'textColor']]) {
-      const c = String(s && s.type === 'line' && pair[1] === 'fill' ? 'none' : val(pair[1])).toLowerCase();
+      const c = String(val(pair[1])).toLowerCase();
       mark($(pair[0]), c);
       if (pair[1] === 'textColor') $('textColorA').style.borderBottomColor = c;
     }

@@ -369,7 +369,7 @@
     DT.drawShape(ac, s, minW);
     ac.setTransform(1, 0, 0, 1, 0, 0);
     ac.globalCompositeOperation = 'source-in'; // everything drawn, in one colour
-    ac.fillStyle = s.shadowColor || '#111827';
+    ac.fillStyle = s.shadowColor || DT.SHADOW_COLOR;
     ac.fillRect(0, 0, W, H);
     let src = a;
     if (g.grow) { // glow: the silhouette grown on all sides (copies around it), then blurred
@@ -394,7 +394,7 @@
     return { canvas: bitmap ? o.transferToImageBitmap() : o, x: x0, y: y0, w: W / ppu, h: H / ppu, px: W * H };
   }
   function rgba(c, a) {
-    const n = parseInt(String(c || '#111827').slice(1), 16);
+    const n = parseInt(String(c || DT.SHADOW_COLOR).slice(1), 16);
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
   // Hard shadow in the PDF as vector shapes: the shape again in the shadow colour, moved. A filled

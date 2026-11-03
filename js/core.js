@@ -19,6 +19,9 @@
   DT.BUMP = 6;
   // shadow (round 18): distance (soft, hard) or size (glow) in mm on paper: small, medium, large
   DT.SHADOW_DISTS = [0.5, 1, 2];
+  // the standard shadow: what a shadow switched on from none gets (round 21b), and what one without stored values is drawn with
+  DT.SHADOW_DIST = 1;
+  DT.SHADOW_COLOR = '#111827';
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
   DT.newDoc = function () {
@@ -45,7 +48,7 @@
 
   // Style used for the next shape that is drawn
   DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
-    bump: DT.BUMP, shadow: '', shadowColor: '#111827', shadowDist: 1 };
+    bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST };
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -135,7 +138,7 @@
   // left, center or right; text blocks are left-aligned and labels centred unless set otherwise
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
   // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
-  DT.valignOf = function (s) { return (s.type === 'box' && s.valign) || 'middle'; };
+  DT.valignOf = function (s) { return ((s.type === 'box' || s.type === 'poly') && s.valign) || 'middle'; }; // a free shape's label too (round 21b)
   // Space between the frame of a box and its label. A cloud (round 19b, his report "the text reaches into
   // the cloud") keeps its label inside the bumps, with a margin of its own; other forms as before.
   DT.labelPad = function (s) {
@@ -258,7 +261,7 @@
   DT.shadowOf = function (s) { return s && s.type !== 'plan' && s.shadow ? s.shadow : ''; };
   // offset (soft, hard: to the bottom right), blur (standard deviation) and growth (glow) in world units
   DT.shadowGeom = function (s) {
-    const d = s.shadowDist || 1, k = DT.shadowOf(s);
+    const d = s.shadowDist || DT.SHADOW_DIST, k = DT.shadowOf(s);
     return { dx: k === 'glow' ? 0 : d, dy: k === 'glow' ? 0 : d, blur: k === 'soft' ? d * 0.6 : k === 'glow' ? d * 0.5 : 0, grow: k === 'glow' ? d * 0.5 : 0 };
   };
   // how far a shadow can reach beyond its shape

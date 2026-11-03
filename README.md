@@ -73,7 +73,8 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 - To turn a shape into another form (rectangle, rounded, circle, triangle, diamond, revision cloud), right-click it and choose `Shape` (see "Right-click menu" below).
 - `Shadow` (small menu) gives the selection a shadow; see "Shadow" below.
 - `Ends` adds or removes arrowheads on a selected line.
-- `Copy style` copies the style of the selected shape; then click the shape that should get it.
+- `Copy style` copies the style of the selected shape; then click the shape that should get it. It copies what you see: "no shadow", `Auto` decimal places and `Original` colours are copied too, a fill that does not show (an open line) is not.
+- The style buttons always mark what the selected object really has. With several objects selected they show the first one that has that setting (for example the fill of a box selected together with a line).
 - **Colour palette:** every colour row (line, fill, text, shadow, the line colour of pictures and plans) has the same 12 colours, then one colour of your own with its small picker.
   - The default 12 are black, grey and white, then red, orange, yellow, green, cyan, blue, purple, pink and brown. They are made for drawings on a screen with a white background, in OKLCH (a modern colour space that matches what the eye sees), with clear colour but no glaring neon. The yellow is the lightest and shows the least on white; use it for fills and thick lines rather than thin lines or small text.
   - The 12 places are **yours to set**: right-click one and choose `Edit colour…`; the colour window opens and the place gets the colour you pick, in all colour rows at once. Nothing else ever changes them. Shapes you already drew keep their colours. A left click on a place works as always (it colours the selection).
@@ -93,6 +94,8 @@ With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v
 - `None`, `Soft` (a blurred shadow to the bottom right, like PowerPoint's), `Hard` (a sharp copy of the outline to the bottom right), `Glow` (a soft glow all around).
 - `Colour`: the shadow colour (the usual colours and your own colour); dark grey by default. The shadow is always a little see-through, so the plan shows through it.
 - `Distance` `Small` / `Medium` / `Large` (0.5, 1 and 2 mm on paper; for a glow: how wide it is). Colour and distance are greyed out while `None` is chosen.
+
+A shadow you switch on where there was none always starts as the **standard shadow**: medium distance and dark grey, whatever an earlier shadow had. While shadows are on, each new shape gets the same shadow as the one before (kind, colour and distance), and so does the next shape after you change the shadow of a selected one. The menu always marks what the selected object really has.
 
 Like the other style buttons it changes the selected objects at once, or, with nothing selected, the next shapes you draw. It works on shapes, clouds, lines, arrows, bent and freehand lines, combined shapes, text blocks, dimensions and pictures; plans have no shadow (the button is greyed out when only a plan is selected). `Copy style` copies the shadow (also "no shadow"). Each change is one step for Undo. Shadows are saved in the drawing and appear in PNG and PDF exports: in the PDF a hard shadow is sharp vector lines, a soft shadow and a glow are a picture underneath the sharp lines. A shadow falls on what lies below the object, never on top of it. A shape without a fill casts only the shadow of its outline (and of its label).
 

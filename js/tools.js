@@ -86,6 +86,28 @@
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW']
   };
   DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
+  // what a shape without a stored value is drawn with
+  const DRAWN = { fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
+    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '' };
+  // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
+  // nothing is stored. Undefined when s does not take k or does not show it (the fill of a line or an open
+  // polyline, the bumps of a box that is no cloud, the shadow colour and distance while it has no shadow).
+  // The bars show this and Copy style copies it, so neither shows nor carries a value the shape does not have.
+  DT.drawnStyle = function (s, k) {
+    if (!DT.accepts(s, k)) return undefined;
+    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim') return undefined;
+    if (k === 'bump' && s.kind !== 'cloud') return undefined;
+    if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
+    if (s[k] != null) return s[k];
+    if (k === 'textColor') return DT.textColorOf(s);
+    if (k === 'bump') return DT.BUMP;
+    if (k === 'bwLevel') return DT.BW_LEVEL;
+    if (k === 'lineW') return DT.PLAN_LINE;
+    if (k === 'shadow') return '';
+    if (k === 'shadowColor') return DT.SHADOW_COLOR;
+    if (k === 'shadowDist') return DT.SHADOW_DIST;
+    return DRAWN[k];
+  };
   // the shadow of the style for the next shape (none: nothing stored)
   function withShadow(s) {
     const st = DT.style;
@@ -98,6 +120,9 @@
       if (ok.indexOf(k) < 0) continue;
       // no "no line" for shapes that consist only of their line
       if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
+      // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
+      // colour and distance of an older shadow, or none, and the menu showed another one)
+      if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
       s[k] = p[k];
       if (k === 'smooth') DT.resmooth(s);
     }
@@ -174,10 +199,12 @@
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
     brushStyle = {};
-    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth', 'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump']) if (s[k] != null) brushStyle[k] = s[k];
-    if (DT.accepts(s, 'shadow')) { // also "no shadow" is copied
-      brushStyle.shadow = s.shadow || '';
-      if (s.shadow) { brushStyle.shadowColor = s.shadowColor; brushStyle.shadowDist = s.shadowDist; }
+    // the style as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow" are copied too; a
+    // fill that does not show (an open line) is not
+    for (const k of ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
+      'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist']) {
+      const v = DT.drawnStyle(s, k);
+      if (v !== undefined) brushStyle[k] = v;
     }
     DT.setTool('brush');
   };
