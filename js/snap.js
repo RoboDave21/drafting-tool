@@ -76,7 +76,7 @@
       } else if (s.type === 'box' && s.kind === 'cloud') { // the corners where two arcs meet
         for (const c of DT.cloudArcs(s).corners) P(DT.toWorld(s, { x: c[0], y: c[1] }), 'corner');
       } else {
-        const corners = s.type === 'box' && (s.kind === 'triangle' || s.kind === 'diamond') ? poly : DT.frame(s);
+        const corners = s.type === 'box' && DT.POLY_KINDS.has(s.kind) ? poly : DT.frame(s); // a polygon: its own corners (round 34: all of them)
         for (let i = 0; i < corners.length; i++) {
           const a = corners[i], b = corners[(i + 1) % corners.length];
           P(a, 'corner'); P({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, 'mid');

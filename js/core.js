@@ -13,7 +13,15 @@
   // Text height as in CAD (ISO 3098): the height of a capital letter, in mm on paper. A capital
   // of Arial (and of the PDF's Helvetica) is 0.716 of the font size.
   DT.CAP = 0.716;
-  DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud'];
+  DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud'];
+  // Box forms that are a polygon fitted to the width and height (round 34: right-angled triangle, pentagon, hexagon with flat
+  // top and bottom, octagon), their corners in DT.localPoly. RATIO: width / height with all sides equal (Shift while drawing).
+  DT.POLY_KINDS = new Set(['triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon']);
+  const PENT = Math.cos(Math.PI / 10), PENT_H = 1 + Math.cos(Math.PI / 5); // regular pentagon, radius 1: half width, height
+  DT.KIND_RATIO = { triangle: 2 / Math.sqrt(3), pentagon: 2 * PENT / PENT_H, hexagon: 2 / Math.sqrt(3) };
+  DT.kindRatio = function (k) { return DT.KIND_RATIO[k] || 1; };
+  // the two buttons of the left toolbar that hold several forms (round 34): the form a button shows is the one chosen last
+  DT.SHAPE_GROUPS = { rect: ['rect', 'round'], poly: ['triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon'] };
   // revision cloud (round 18): size of its bumps in mm on paper, like a line width (small, medium, large)
   DT.BUMPS = [3, 6, 10];
   DT.BUMP = 6;
@@ -55,7 +63,13 @@
   // drawing tool used last are kept in the browser (localStorage dt.styles, per PC, never in a drawing). Every change
   // saves them; at the start the stored values are laid over the defaults below, key by key, so keys added later get
   // their default and a stored value of the wrong kind (or broken data, or no storage at all) simply gives the default.
-  DT.STYLE_TOOLS = ['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim'];
+  // Round 34: the forms of one toolbar button share one memory, like Circle and Oval: Rectangle and Rounded rectangle the
+  // rectangle's, the polygons (triangle, right-angled triangle, diamond, pentagon, hexagon, octagon) the triangle's.
+  // Memories stored by round 33b under 'round' and 'diamond' are no longer read (the group keeps the rectangle's and the
+  // triangle's); the tool used last, if it was one of them, becomes its group's.
+  DT.STYLE_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim'];
+  const STYLE_SHARE = { round: 'rect', rtriangle: 'triangle', diamond: 'triangle', pentagon: 'triangle', hexagon: 'triangle', octagon: 'triangle' };
+  DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
   const STYLE_KEY = 'dt.styles';
   const SHARED_DEFAULT = { strokeWidth: 0.5, textH: 3.5 };
   function defaultStyle(t) {
@@ -103,7 +117,7 @@
         if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
         for (const k in ownStyle[t]) if (Object.prototype.hasOwnProperty.call(s, k)) ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
       }
-      if (DT.STYLE_TOOLS.indexOf(o.last) >= 0) lastStyleTool = o.last;
+      if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) lastStyleTool = DT.styleMemoryOf(o.last);
     }
   } catch (e) { /* storage not available or broken data: the defaults */ }
   // the drawing tool used last (tools.js setTool), remembered with the styles
@@ -120,9 +134,9 @@
     for (const k in SHARED_DEFAULT) sharedStyle[k] = SHARED_DEFAULT[k];
     styleChanged();
   };
-  DT.toolStyle = function (t) { return toolStyles[t] || toolStyles[DT.lastStyleTool]; };
-  // the tool whose memory the style bar shows and changes while nothing is selected
-  DT.styleTool = function () { return toolStyles[DT.tool] ? DT.tool : DT.lastStyleTool; };
+  DT.toolStyle = function (t) { return toolStyles[DT.styleMemoryOf(t)] || toolStyles[DT.lastStyleTool]; };
+  // the memory the style bar shows and changes while nothing is selected
+  DT.styleTool = function () { const m = DT.styleMemoryOf(DT.tool); return toolStyles[m] ? m : DT.lastStyleTool; };
   Object.defineProperty(DT, 'style', { enumerable: true, get: function () { return toolStyles[DT.styleTool()]; } });
 
   let nextId = 1;
@@ -924,11 +938,20 @@
       }
       return pts;
     }
-    if (s.type === 'box' && s.kind === 'triangle') { // flipY: mirrored top-bottom, pointing down
-      const t = s.flipY ? -h : h;
-      return [{ x: 0, y: -t }, { x: w, y: t }, { x: -w, y: t }];
+    if (s.type === 'box' && DT.POLY_KINDS.has(s.kind)) { // flipY: mirrored top-bottom (pointing down), flipX: left-right
+      const fx = s.flipX ? -w : w, fy = s.flipY ? -h : h, P = function (x, y) { return { x: x * fx, y: y * fy }; };
+      if (s.kind === 'triangle') return [P(0, -1), P(1, 1), P(-1, 1)];
+      if (s.kind === 'rtriangle') return [P(-1, -1), P(1, 1), P(-1, 1)]; // the right angle at the bottom left
+      if (s.kind === 'diamond') return [P(0, -1), P(1, 0), P(0, 1), P(-1, 0)];
+      if (s.kind === 'hexagon') return [P(-0.5, -1), P(0.5, -1), P(1, 0), P(0.5, 1), P(-0.5, 1), P(-1, 0)]; // flat top and bottom
+      if (s.kind === 'octagon') { const t = Math.tan(Math.PI / 8); return [P(-t, -1), P(t, -1), P(1, -t), P(1, t), P(t, 1), P(-t, 1), P(-1, t), P(-1, -t)]; }
+      const out = []; // pentagon, one corner at the top
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        out.push(P(Math.cos(a) / PENT, ((1 + Math.sin(a)) / PENT_H) * 2 - 1));
+      }
+      return out;
     }
-    if (s.type === 'box' && s.kind === 'diamond') return [{ x: 0, y: -h }, { x: w, y: 0 }, { x: 0, y: h }, { x: -w, y: 0 }];
     if (s.type === 'box' && s.kind === 'cloud') return cloudPoly(s, 8);
     return [{ x: -w, y: -h }, { x: w, y: -h }, { x: w, y: h }, { x: -w, y: h }];
   };

@@ -39,11 +39,9 @@
       c.arcTo(x, y + h, x, y, r);
       c.arcTo(x, y, x + w, y, r);
       c.closePath();
-    } else if (s.kind === 'triangle') {
-      const t = s.flipY ? -h / 2 : h / 2; // flipY: pointing down
-      c.moveTo(0, -t); c.lineTo(x + w, t); c.lineTo(x, t); c.closePath();
-    } else if (s.kind === 'diamond') {
-      c.moveTo(0, y); c.lineTo(x + w, 0); c.lineTo(0, y + h); c.lineTo(x, 0); c.closePath();
+    } else if (DT.POLY_KINDS.has(s.kind)) { // triangles, diamond, pentagon, hexagon, octagon (DT.localPoly; flipY points down)
+      DT.localPoly(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.closePath();
     } else if (s.kind === 'cloud') { // revision cloud: arcs bulging outwards (DT.cloudArcs)
       for (const A of DT.cloudArcs(s)) c.arc(A.cx, A.cy, A.r, A.a0, A.a1);
       c.closePath();

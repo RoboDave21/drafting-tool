@@ -61,7 +61,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude, ext);
@@ -157,12 +157,12 @@
         strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: !!st.arrowStart, arrowEnd: !!st.arrowEnd, arrowType: st.arrowType }); // the ends the tool remembers (round 33)
     }
     let w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
-    if (shift) w = h = Math.max(w, h);
+    if (shift) { const r = DT.kindRatio(tool); h = Math.max(h, w / r); w = h * r; } // all sides equal: a square, a circle, an equilateral triangle, a regular hexagon … (round 34)
     const s = { type: 'box', kind: tool, x: a.x + (Math.sign(b.x - a.x) || 1) * w / 2, y: a.y + (Math.sign(b.y - a.y) || 1) * h / 2,
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
       fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' };
     if (tool === 'cloud') s.bump = st.bump; // size of the bumps in mm on paper
-    if (shift) s.lockAspect = true; // a square or circle drawn with Shift keeps its proportions (round 30c, his wish)
+    if (shift) s.lockAspect = true; // a square, a circle or a regular polygon drawn with Shift keeps its proportions (round 30c, his wish)
     return withShadow(s);
   }
   // Circle mode (round 30): c = the centre, p = a point on the circle (it shows a dashed radius to p); shift = a free oval
@@ -225,7 +225,8 @@
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     DT.tool = t;
-    if (DT.STYLE_TOOLS.indexOf(t) >= 0) DT.lastStyleTool = t; // with Select and the other tools the bar shows this tool's style (round 33)
+    if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(t)) >= 0) DT.lastStyleTool = DT.styleMemoryOf(t); // with Select and the other tools the bar shows this tool's style (round 33)
+    if (DT.noteShapeChoice) DT.noteShapeChoice(t); // a form of the Rectangle or polygon button: the button shows it (round 34)
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     DT.overlay = {};
@@ -255,7 +256,7 @@
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    diamond: 'diamonds', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes',
+    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'pictures',
     plan: 'plans', snap: 'snap points' };
   DT.kindOf = function (s) {
@@ -271,7 +272,7 @@
   // shapes, pictures, plans and snap points. Closed free shapes (Edit points, closed polylines) go with the polyline.
   const KIND_TOOL = { poly: 'pline' };
   DT.styleToolOf = function (s) {
-    const k = DT.kindOf(s).key, t = KIND_TOOL[k] || k;
+    const k = DT.kindOf(s).key, t = DT.styleMemoryOf(KIND_TOOL[k] || k);
     return DT.STYLE_TOOLS.indexOf(t) >= 0 ? t : null;
   };
   // A style change on selected shapes also becomes the memory of the tool that draws each of them (round 33, only that
@@ -364,36 +365,82 @@
   // ---------- mouse ----------
   // Mouse pointer over a handle, like in other programs: double arrows along the direction a size
   // handle pulls (turned with the shape), a round arrow on turning handles, a cross on line ends.
-  const ROTATE_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-    '<g stroke="#fff" stroke-width="4"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g>' +
-    '<g stroke="#111" stroke-width="1.8"><path d="M18.5 12a6.5 6.5 0 1 1-2-4.7"/><path d="M17.5 3.5v4h-4"/></g></svg>') + '") 12 12, crosshair';
-  // Copy style (round 24b): a paint brush over the object that would get the style, its tip is the click point
-  const BRUSH_CURSOR = 'url("data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
-    '<g stroke="#fff" stroke-width="4"><path d="M21 3l-8.5 8.5"/><path d="M11.5 11.5c-2.5-.8-5 .5-5.5 3.5-.3 2-1.5 3.5-3 4 3.5 1.5 8 .5 9.5-2.5.8-1.6.6-3.7-1-5z"/></g>' +
-    '<path d="M21 3l-8.5 8.5" stroke="#111" stroke-width="2.2"/><path d="M11.5 11.5c-2.5-.8-5 .5-5.5 3.5-.3 2-1.5 3.5-3 4 3.5 1.5 8 .5 9.5-2.5.8-1.6.6-3.7-1-5z" fill="#2563eb" stroke="#111" stroke-width="1.3"/></svg>') + '") 3 19, pointer';
-  // Moving the view (round 29c, his report: a neon green hand): our own hand, open while waiting and closed while dragging,
-  // white with a dark edge like Figma's. The browser's own `grab` / `grabbing` hand took the pointer colour saved in his
-  // Windows accessibility settings (lime green) while the other pointers stayed white. Each part is drawn twice: the dark
-  // edge first, then the white inside over it, so the parts melt into one outline; short lines then part the fingers.
-  function handCursor(parts, lines) {
-    return 'url("data:image/svg+xml,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">' +
-      '<g fill="#111" stroke="#111" stroke-width="2.4">' + parts + '</g><g fill="#fff" stroke="none">' + parts + '</g>' +
-      '<g fill="none" stroke="#111" stroke-width="1">' + lines + '</g></svg>') + '") 12 12, default';
+  // Our own pointers (round 34, his wish: like Windows' own, not grainy): white with a crisp black edge and the size and
+  // weight of Windows' resize arrows, like the "Windows Aero" pointers his Windows uses (white with a black edge; the
+  // standard pointers stay the browser's). Each is drawn on a 32 px square for every screen scaling in CURSOR_SCALES
+  // (image-set): coordinates are given at 100 % and rounded to whole screen pixels of that scaling, the black edge is
+  // 1 px (2 px from 200 %), so the pointer is as sharp at 150 % as at 100 %. The parts melt into one outline: all of
+  // them are drawn black and a little larger first, then white. The hot spot is in CSS pixels (the middle, 16 16).
+  // Parts: r: [x0, y0, x1, y1, corner radius] a rectangle, p: [[x, y] …] a polygon, l: [x0, y0, x1, y1, width] a thick
+  // line with round ends, a: [cx, cy, r, from°, to°, width] an arc, cut: [x, y0, x, y1] a black gap (between fingers).
+  const CURSOR_SCALES = [1, 1.25, 1.5, 2, 3];
+  function cursorSvg(parts, k, turn) {
+    const n = Math.round(32 * k), e = Math.max(1, Math.floor(k)), R = function (v) { return Math.round(v * k); }, F = function (v) { return +(v * k).toFixed(2); };
+    let black = '', white = '', cuts = '';
+    for (const q of parts) {
+      if (q.r) {
+        const x = R(q.r[0]), y = R(q.r[1]), el = '<rect x="' + x + '" y="' + y + '" width="' + (R(q.r[2]) - x) + '" height="' + (R(q.r[3]) - y) + '" rx="' + F(q.r[4] || 0) + '"/>';
+        black += el; white += el;
+      } else if (q.p) {
+        const el = '<path d="M' + q.p.map(function (c) { return F(c[0]) + ' ' + F(c[1]); }).join('L') + 'Z"/>';
+        black += el; white += el;
+      } else if (q.l || q.a) {
+        let d;
+        if (q.l) d = 'M' + F(q.l[0]) + ' ' + F(q.l[1]) + 'L' + F(q.l[2]) + ' ' + F(q.l[3]);
+        else {
+          const c = q.a, at = function (deg) { const t = (deg * Math.PI) / 180; return F(c[0] + c[2] * Math.cos(t)) + ' ' + F(c[1] + c[2] * Math.sin(t)); };
+          d = 'M' + at(c[3]) + 'A' + F(c[2]) + ' ' + F(c[2]) + ' 0 0 1 ' + at(c[4]);
+        }
+        const w = (q.l ? q.l[4] : q.a[5]) * k;
+        black += '<path d="' + d + '" fill="none" stroke-width="' + (w + 2 * e) + '"/>';
+        white += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + w + '"/>';
+      } else if (q.cut) {
+        const x = R(q.cut[0]), y = R(q.cut[1]);
+        cuts += '<rect x="' + x + '" y="' + y + '" width="' + e + '" height="' + (R(q.cut[3]) - y) + '"/>';
+      }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n + '" height="' + n + '" viewBox="0 0 ' + n + ' ' + n + '" stroke-linecap="round" stroke-linejoin="round">' +
+      '<g' + (turn ? ' transform="rotate(' + turn + ' ' + n / 2 + ' ' + n / 2 + ')"' : '') + '>' +
+      '<g fill="#000" stroke="#000" stroke-width="' + 2 * e + '">' + black + '</g><g fill="#fff" stroke="none">' + white + '</g><g fill="#000">' + cuts + '</g></g></svg>';
   }
-  const PAN_PALM = '<path d="M6.5 11h12v4.5a5.5 5.5 0 0 1-5.5 5.5h-1a5.5 5.5 0 0 1-5.5-5.5z"/>';
-  DT.PAN_CURSOR = handCursor(PAN_PALM +
-    '<rect x="6.5" y="5" width="3" height="10" rx="1.5"/><rect x="9.5" y="2.5" width="3" height="11" rx="1.5"/>' +
-    '<rect x="12.5" y="3.5" width="3" height="10" rx="1.5"/><rect x="15.5" y="6" width="3" height="9" rx="1.5"/>' +
-    '<path d="M3.2 11.3a1.5 1.5 0 0 1 2.1-.2l3 2.8-1.9 2.4-3-2.9a1.5 1.5 0 0 1-.2-2.1z"/>',
-    '<path d="M9.5 6.5v4.5M12.5 5v6M15.5 7.5v3.5"/>');
-  DT.PAN_DRAG_CURSOR = handCursor(PAN_PALM +
-    '<rect x="6.5" y="8" width="3" height="6" rx="1.5"/><rect x="9.5" y="7" width="3" height="6" rx="1.5"/>' +
-    '<rect x="12.5" y="7.5" width="3" height="6" rx="1.5"/><rect x="15.5" y="8.5" width="3" height="6" rx="1.5"/>' +
-    '<path d="M5 13.2a1.5 1.5 0 0 1 2-.6l2.2 1.2-1.4 2.6-2.2-1.2a1.5 1.5 0 0 1-.6-2z"/>',
-    '<path d="M9.5 9v2M12.5 8.5v2.5M15.5 9.5v2"/>');
+  DT.cursorSvg = cursorSvg; // for tests
+  function cursorCss(parts, fallback, turn) {
+    const set = CURSOR_SCALES.map(function (k) { return 'url("data:image/svg+xml,' + encodeURIComponent(cursorSvg(parts, k, turn)) + '") ' + k + 'x'; }).join(', ');
+    for (const f of ['image-set', '-webkit-image-set']) {
+      const v = f + '(' + set + ') 16 16, ' + fallback;
+      if (window.CSS && CSS.supports('cursor', v)) return v;
+    }
+    return 'url("data:image/svg+xml,' + encodeURIComponent(cursorSvg(parts, 1, turn)) + '") 16 16, ' + fallback; // a browser without image-set
+  }
+  // Turning handles (round 34): a curved double-headed arrow around the middle of what turns, turned towards the handle
+  // (deg: the direction from the middle to the handle, 0 = up, clockwise), in 15° steps
+  const ROT_PARTS = (function () {
+    const cx = 16, cy = 23, r = 10, out = [{ a: [cx, cy, r, -140, -40, 2] }];
+    for (const end of [[-140, -1], [-40, 1]]) { // the heads, along the arc beyond its ends
+      const t = (end[0] * Math.PI) / 180, px = cx + r * Math.cos(t), py = cy + r * Math.sin(t);
+      const dx = -Math.sin(t) * end[1], dy = Math.cos(t) * end[1], nx = dy, ny = -dx;
+      out.push({ p: [[px + dx * 5.5, py + dy * 5.5], [px - dx + nx * 4.5, py - dy + ny * 4.5], [px - dx - nx * 4.5, py - dy - ny * 4.5]] });
+    }
+    return out;
+  })();
+  const rotCursors = {};
+  function rotateCursor(deg) {
+    const a = ((Math.round((deg || 0) / 15) * 15) % 360 + 360) % 360;
+    return rotCursors[a] || (rotCursors[a] = cursorCss(ROT_PARTS, 'crosshair', a));
+  }
+  DT.rotateCursor = rotateCursor;
+  // Copy style (round 24b; round 34 a paint roller like its button) over the object that would get the style; the hot spot
+  // is the middle of the roller
+  const BRUSH_CURSOR = cursorCss([{ r: [8, 13, 24, 19, 2] }, { r: [24, 15, 27, 16] }, { r: [26, 15, 27, 22] }, { r: [17, 21, 27, 22] },
+    { r: [17, 21, 18, 25] }, { r: [15, 24, 20, 31, 1.5] }], 'pointer');
+  DT.BRUSH_CURSOR = BRUSH_CURSOR; // for tests
+  // Moving the view (round 29c, his report: the browser's hand took the lime pointer colour of his Windows accessibility
+  // settings; round 34 drawn like Windows' pointers): an open hand while waiting, a gripping hand while dragging
+  const PALM = { r: [9, 14, 24, 26, 5] };
+  DT.PAN_CURSOR = cursorCss([PALM, { r: [9, 7, 13, 21, 2] }, { r: [13, 5, 17, 21, 2] }, { r: [17, 6, 21, 21, 2] }, { r: [21, 9, 24, 21, 1.5] },
+    { l: [10.5, 21.5, 5.5, 16.5, 4] }, { cut: [13, 9, 13, 17] }, { cut: [17, 8, 17, 17] }, { cut: [21, 11, 21, 17] }], 'default');
+  DT.PAN_DRAG_CURSOR = cursorCss([PALM, { r: [9, 11, 13, 21, 2] }, { r: [13, 10, 17, 21, 2] }, { r: [17, 10, 21, 21, 2] }, { r: [21, 12, 24, 21, 1.5] },
+    { l: [11, 22, 8, 19, 4] }, { cut: [13, 12, 13, 17] }, { cut: [17, 12, 17, 17] }, { cut: [21, 14, 21, 17] }], 'default');
   const RESIZE_CURSORS =['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
   function resizeCursor(dx, dy) { // dx, dy: direction in which the handle pulls
     const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 180;
@@ -408,7 +455,8 @@
     const hs = sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles();
     const h = hs.find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
     if (!h) return null;
-    if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot') return ROTATE_CURSOR;
+    if (h.id === 'rot') return rotateCursor(sel[0].rot || 0); // the arrow curves round the shape's middle (round 34)
+    if (h.id === 'frot' || h.id === 'mrot') return rotateCursor(0);
     if (h.id === 'size') { const d = DT.rot(h.hx, h.hy, sel[0].rot || 0); return resizeCursor(d.x, d.y); }
     if (h.id === 'fsize' || h.id === 'msize') return resizeCursor(h.hx, h.hy);
     if (h.id === 'off') { const g = DT.dimGeom(sel[0]); return resizeCursor(g.nx, g.ny); } // dimension line moves sideways
@@ -605,7 +653,7 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
@@ -841,7 +889,7 @@
         const xh = xlineHandle(sp);
         radiusHover(wp);
         const rd = !handleCursor(sp) && radiusDotAt(sp); // a corner dot (round 28): the cursor along its diagonal
-        canvas.style.cursor = xh ? (xh.which === 'turn' ? ROTATE_CURSOR : 'move') : handleCursor(sp) || (rd ? radiusCursor(rd) : h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
+        canvas.style.cursor = xh ? (xh.which === 'turn' ? rotateCursor(Math.atan2(xh.side * xh.x.dx, -xh.side * xh.x.dy) * 180 / Math.PI) : 'move') : handleCursor(sp) || (rd ? radiusCursor(rd) : h && !h.locked ? 'move' : (!h || DT.isPlan(h)) && pickX(wp) ? 'move' : 'default');
         if (DT.contHover(sp)) canvas.style.cursor = 'pointer'; // the + at an end of the selected line (round 21)
         const tip = rd ? 'Corner radius' : '', was = DT.overlay.label && DT.overlay.label.text === 'Corner radius';
         if (tip) DT.overlay.label = { text: tip, x: sp.x, y: sp.y }; else if (was) DT.overlay.label = null;
@@ -1339,7 +1387,7 @@
   // A typed value stays; the mouse gives what is not typed, and its side of the first point the direction. Angles: 0°
   // to the right, counter-clockwise positive (Y up, like AutoCAD). Values in the drawing's unit (DT.parseLen: units and
   // calculations; a negative size grows the other way).
-  const TYPE_BOX = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud']);
+  const TYPE_BOX = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud']);
   let ti = null; // { owner, text: [first box, second box], at: the box that takes the typing, m: mouse point, shift }
   function tiKind() {
     if (DT.editingId) return null;
@@ -1374,10 +1422,11 @@
   function boxEnd(a, m, shift) {
     const tw = typedVal(0), th = typedVal(1);
     let w = tw != null ? Math.abs(tw) : Math.abs(m.x - a.x), h = th != null ? Math.abs(th) : Math.abs(m.y - a.y);
-    if (shift) { // square / circle: an untyped side takes the typed one
-      if (tw != null && th == null) h = w;
-      else if (th != null && tw == null) w = h;
-      else if (tw == null) w = h = Math.max(w, h);
+    if (shift) { // all sides equal (square, circle, regular polygon): an untyped side follows the typed one
+      const r = DT.kindRatio(DT.tool);
+      if (tw != null && th == null) h = w / r;
+      else if (th != null && tw == null) w = h * r;
+      else if (tw == null) { h = Math.max(h, w / r); w = h * r; }
     }
     const sx = (Math.sign(m.x - a.x) || 1) * (tw < 0 ? -1 : 1), sy = (Math.sign(m.y - a.y) || 1) * (th < 0 ? -1 : 1);
     return { x: a.x + sx * w, y: a.y + sy * h };
@@ -1401,7 +1450,7 @@
     if (circleTool()) return circleShape(drawA, m, t && t.shift, typedVal(0));
     if (TYPE_BOX.has(DT.tool)) {
       const s = makeShape(DT.tool, drawA, t ? boxEnd(drawA, m, t.shift) : m, false);
-      if (t && t.shift && Math.abs(s.w - s.h) < 1e-9) s.lockAspect = true; // Shift made it square (round 30c); two different typed sizes do not
+      if (t && t.shift && Math.abs(s.w - s.h * DT.kindRatio(DT.tool)) < 1e-9 * Math.max(1, s.w)) s.lockAspect = true; // Shift made all sides equal (round 30c); two different typed sizes do not
       return s;
     }
     return makeShape(DT.tool, drawA, lineEnd(drawA, m), false);

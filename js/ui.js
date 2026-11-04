@@ -32,7 +32,6 @@
     // Edit points (round 20): a curve with its points, and the pointer
     node: '<path d="M3 13C3 7.5 7.5 3 13 3"/><rect x="1.5" y="11.5" width="3" height="3" class="ifill"/><rect x="11.5" y="1.5" width="3" height="3" class="ifill"/>' +
       '<path d="M8 8l6.5 4.3-2.8.6 1.6 2.9-1.3.7-1.6-2.9-2.3 2z" fill="currentColor" stroke="none"/>',
-    pan: '<path d="M8.5 1.5v13M1.5 8.5h13M6.5 3.5l2-2 2 2M6.5 12.5l2 2 2-2M3.5 6.5l-2 2 2 2M12.5 6.5l2 2-2 2"/>',
     rect: '<rect x="2.5" y="4.5" width="11" height="7"/>',
     round: '<rect x="2.5" y="4.5" width="11" height="7" rx="2.5"/>',
     ellipse: '<circle cx="8" cy="8" r="5.5"/>',
@@ -41,6 +40,11 @@
     oval: '<ellipse cx="8" cy="8" rx="6.5" ry="4.5"/>',
     triangle: '<path d="M8 2.5l6 11H2z"/>',
     diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
+    // round 34: the other forms of the polygon button; straight edges on half pixels
+    rtriangle: '<path d="M2.5 2.5V13.5H13.5Z"/>',
+    pentagon: '<path d="M8 1.5L14.5 6.5 12 13.5H4L1.5 6.5Z"/>',
+    hexagon: '<path d="M5 2.5H11L14.5 8 11 13.5H5L1.5 8Z"/>',
+    octagon: '<path d="M5.5 1.5H10.5L14.5 5.5V10.5L10.5 14.5H5.5L1.5 10.5V5.5Z"/>',
     // round 30b (his report: the Shape menu still showed the old cloud): like the toolbar's (round 29), four small bumps
     // across and three down, the frame 13 x 9 on half pixels (1.5 / 14.5, 3.5 / 12.5)
     cloud: cloudIcon(13, 9, 2.6),
@@ -51,7 +55,7 @@
     join: '<path d="M1.5 12.5l4-6H8M8 6.5h2.5l4-4"/><circle cx="8" cy="6.5" r="1.5" fill="currentColor" stroke="none"/><path d="M3.5 14.5h9" stroke-dasharray="1.5 1.5"/>',
     arrow: '<path d="M2.5 13.5l11-11M13.5 2.5h-5M13.5 2.5v5"/>',
     arc: '<path d="M2.5 13.5C2.5 7 7 2.5 13.5 2.5"/>',
-    text: '<path d="M3.5 2.5h10M8.5 2.5v11M6.5 13.5h4"/>',
+    text: '<path d="M2.5 2.5H13.5V5.5H9.5V13.5H6.5V5.5H2.5Z" class="itone"/>', // round 34: a plain block T
     free: '<path d="M2 12c1.8-5 3.6-7 5.4-4.4s2.7 3.6 4.5 0S13.7 2.5 14.5 2.5"/>',
     dim: '<path d="M1.5 4.5v8M14.5 4.5v8M1.5 8.5h13M1.5 8.5l2.5-2M1.5 8.5l2.5 2M14.5 8.5l-2.5-2M14.5 8.5l-2.5 2"/>',
     measure: '<path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M7 6l1 1M9.5 3.5l1.5 1.5"/>',
@@ -119,7 +123,9 @@
     select: '<path d="M5.5 3.5V15.5L8.6 12.6L10.9 17.4L12.9 16.5L10.6 11.7H15.2Z"/>',
     node: '<path d="M4 16C4 9.5 9.5 4 16 4"/><rect x="2.5" y="14.5" width="3" height="3" class="ifill"/><rect x="14.5" y="2.5" width="3" height="3" class="ifill"/>' +
       '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none"/>',
-    pan: '<path d="M10.5 2.5v16M2.5 10.5h16M8 5l2.5-2.5L13 5M8 16l2.5 2.5L13 16M5 8l-2.5 2.5L5 13M16 8l2.5 2.5L16 13"/>',
+    // Move the view (round 34, his wish): an open hand, fingers 3 px wide with their sides on half pixels, the thumb at 45°
+    pan: '<path d="M5.5 10.7V6A1.5 1.5 0 0 1 8.5 6V4.5A1.5 1.5 0 0 1 11.5 4.5V5A1.5 1.5 0 0 1 14.5 5V7A1.5 1.5 0 0 1 17.5 7V12.5A5 5 0 0 1 12.5 17.5H10.5C8.9 17.5 7.6 17 6.5 15.9L2.6 12A1.5 1.5 0 0 1 4.7 9.9Z"/>' +
+      '<path d="M8.5 6V10.5M11.5 5V10.5M14.5 7V10.5"/>',
     rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
     round: '<rect x="3.5" y="5.5" width="13" height="9" rx="3"/>',
     ellipse: '<circle cx="10" cy="10" r="7"/>',
@@ -128,6 +134,11 @@
     oval: '<ellipse cx="10" cy="10" rx="7.5" ry="5.5"/>',
     triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
     diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
+    // round 34: the polygon button's other forms; straight edges on half pixels
+    rtriangle: '<path d="M3.5 3.5V16.5H16.5Z"/>',
+    pentagon: '<path d="M10 2.5L17.5 8 14.5 16.5H5.5L2.5 8Z"/>',
+    hexagon: '<path d="M6.5 3.5H13.5L17.5 10 13.5 16.5H6.5L2.5 10Z"/>',
+    octagon: '<path d="M6.5 2.5H13.5L17.5 6.5V13.5L13.5 17.5H6.5L2.5 13.5V6.5Z"/>',
     // round 29 (his wish): like the medium cloud of the bump panel, more and smaller bumps (four across, three down) instead
     // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
     cloud: cloudIcon(15, 11, 3, 10),
@@ -138,7 +149,7 @@
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
     free: '<path d="M3 15c2.2-6.2 4.5-8.8 6.8-5.5s3.4 4.5 5.6 0S17.2 3.5 18 3.5"/>',
-    text: '<path d="M4.5 3.5h12M10.5 3.5v13M8 16.5h5"/>',
+    text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>', // round 34 (his wish: a clearer T): a plain block capital T
     dim: '<path d="M2.5 5.5v10M17.5 5.5v10M2.5 10.5h15M2.5 10.5l3-2.5M2.5 10.5l3 2.5M17.5 10.5l-3-2.5M17.5 10.5l-3 2.5"/>',
     measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
     xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',
@@ -147,8 +158,8 @@
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
-    ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
-    ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
+    ['rect', 'Rectangle (R) or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
+    ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
@@ -250,7 +261,7 @@
     if (!t) { toolbar.appendChild(document.createElement('hr')); continue; }
     const b = document.createElement('button');
     b.dataset.tool = t[0]; b.title = t[1]; b.innerHTML = TOOL_ICON[t[0]] ? svg(TOOL_ICON[t[0]], 20, 20) : svg(ICON[t[0]]);
-    b.onclick = function () { DT.setTool(t[0]); };
+    b.onclick = function () { DT.setTool(b.dataset.tool); }; // the Rectangle and polygon buttons change their tool (round 34)
     toolbar.appendChild(b);
   }
 
@@ -665,6 +676,67 @@
   }
   showEllBtn();
 
+  // ---------- the Rectangle and polygon buttons: their forms in a panel next to them (round 34) ----------
+  // Like the Circle / Oval panel: shows while the mouse rests on the button or the panel; picking a form takes it as the tool.
+  // The button shows the form chosen last (by the panel, R or Space), remembered in the browser.
+  const SHAPE_PANELS = {
+    rect: { pop: 'rectPop', btns: 'rectBtns', note: 'rectNote', items: [
+      ['rect', 'Rectangle', 'Rectangle (R): corner to corner; Shift for a square'],
+      ['round', 'Rounded', 'Rounded rectangle: corner to corner; Shift for a square. The radius: the R field or the dots in the corners']] },
+    poly: { pop: 'polyPop', btns: 'polyBtns', note: 'polyNote', items: [
+      ['triangle', 'Triangle', 'Triangle: corner to corner; Shift for equal sides'],
+      ['rtriangle', 'Right angle', 'Right-angled triangle: corner to corner; Shift for two equal sides'],
+      ['diamond', 'Diamond', 'Diamond: corner to corner; Shift for a square diamond'],
+      ['pentagon', 'Pentagon', 'Pentagon: corner to corner; Shift for equal sides'],
+      ['hexagon', 'Hexagon', 'Hexagon, flat at the top and bottom: corner to corner; Shift for equal sides'],
+      ['octagon', 'Octagon', 'Octagon: corner to corner; Shift for equal sides']] }
+  };
+  const SHAPE_NAMES = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
+    pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon' };
+  const shapeChoice = { rect: 'rect', poly: 'triangle' };
+  try {
+    const g = JSON.parse(localStorage.getItem('dt.shapeGroups') || 'null');
+    for (const id in shapeChoice) if (g && DT.SHAPE_GROUPS[id].indexOf(g[id]) >= 0) shapeChoice[id] = g[id];
+  } catch (e) { /* storage not available: the first forms */ }
+  function shapeGroupOf(t) { for (const id in DT.SHAPE_GROUPS) if (DT.SHAPE_GROUPS[id].indexOf(t) >= 0) return id; return null; }
+  for (const id in SHAPE_PANELS) {
+    const P = SHAPE_PANELS[id];
+    P.el = $(P.pop); P.btn = document.querySelector('#toolbar [data-tool=' + DT.SHAPE_GROUPS[id][0] + ']');
+    P.hover = false; P.timer = 0;
+    const on = function () { clearTimeout(P.timer); P.hover = true; refreshShapePop(id); };
+    const off = function () { P.timer = setTimeout(function () { P.hover = false; refreshShapePop(id); }, 350); };
+    for (const el of [P.btn, P.el]) { el.addEventListener('mouseenter', on); el.addEventListener('mouseleave', off); }
+    P.items.forEach(function (k) { addBtn($(P.btns), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setTool(k[0]); }); });
+  }
+  function refreshShapePop(id) {
+    const P = SHAPE_PANELS[id];
+    P.el.classList.toggle('open', P.hover);
+    if (!P.hover) return;
+    const r = P.btn.getBoundingClientRect();
+    P.el.style.left = r.right + 10 + 'px';
+    P.el.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - P.el.offsetHeight - 4)) + 'px';
+    mark($(P.btns), shapeChoice[id]);
+    $(P.note).textContent = 'Click one corner, then the other. Shift: ' + (id === 'rect' ? 'a square' : 'equal sides');
+  }
+  // the button shows the form chosen last
+  function showShapeBtn(id) {
+    const P = SHAPE_PANELS[id], t = shapeChoice[id];
+    P.btn.dataset.tool = t;
+    P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
+    P.btn.title = SHAPE_NAMES[t] + (t === 'rect' ? ' (R)' : '') + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
+      : 'the other forms: triangle, right-angled triangle, diamond, pentagon, hexagon, octagon');
+    if (P.hover) refreshShapePop(id);
+  }
+  // tools.js setTool: a form of one of these buttons becomes its choice
+  DT.noteShapeChoice = function (t) {
+    const id = shapeGroupOf(t);
+    if (!id || shapeChoice[id] === t) return;
+    shapeChoice[id] = t;
+    try { localStorage.setItem('dt.shapeGroups', JSON.stringify(shapeChoice)); } catch (e) { /* this window only */ }
+    showShapeBtn(id);
+  };
+  for (const id in SHAPE_PANELS) showShapeBtn(id);
+
   // ---------- pipes: size, bends, label, in a panel next to the pipe tool (round 31) ----------
   // Like the cloud panel: shows while the mouse rests on the tool button or the panel. With pipes selected it changes them
   // (their corners stay where they are), otherwise it sets the next pipes (and takes the tool, round 29). Edit table… opens
@@ -889,7 +961,8 @@
   function shapeSub(btn) { // the forms of the selected boxes
     const box = $('ctxSubBtns'), boxes = DT.selected().filter(function (x) { return x.type === 'box'; });
     box.innerHTML = '';
-    [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / oval'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['cloud', 'Revision cloud']].forEach(function (k) {
+    [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / oval'], ['triangle', 'Triangle'], ['rtriangle', 'Right-angled triangle'], ['diamond', 'Diamond'],
+      ['pentagon', 'Pentagon'], ['hexagon', 'Hexagon'], ['octagon', 'Octagon'], ['cloud', 'Revision cloud']].forEach(function (k) {
       const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
         for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.toolStyle('cloud').bump;
         apply({ kind: k[0] });
@@ -1514,7 +1587,7 @@
   // ---------- keep all controls in sync ----------
   const END_TOOLS = ['line', 'pline', 'arrow', 'arc']; // tools that draw lines with ends (Ends in the bar)
   // "For the next ..." in the Shadow menu: which tool's memory a change with nothing selected goes to (round 33)
-  const STYLE_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles', diamond: 'diamonds',
+  const STYLE_NAMES = { rect: 'rectangles and rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles, diamonds and polygons',
     cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions' };
   function setVal(el, v) { if (document.activeElement !== el || el === stepEl) el.value = v; }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
@@ -1678,7 +1751,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode :DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.');
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode :DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -1779,7 +1852,8 @@
     noteTimer = setTimeout(function () { repeatNote = ''; refresh(); }, 3000);
     refresh();
   }
-  const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', diamond: 'Diamond',
+  const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
+    pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon',
     cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', pipe: 'Pipe', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
     dim: 'Dimension', measure: 'Measure', snappt: 'Snap point', node: 'Edit points', bgcut: 'Cut out of a plan' };
   const setTool0 = DT.setTool;

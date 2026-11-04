@@ -104,6 +104,7 @@
   // up turn to pointing down (flipY), freehand lines and combined shapes are mirrored point by point.
   const turn = function (a) { return Math.round(((((a % 360) + 540) % 360) - 180) * 10) / 10; };
   const SWAP = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' };
+  const FLIP_Y = new Set(['triangle', 'rtriangle', 'pentagon']);
   function mirrorShape(s, m, horiz) {
     if (s.type === 'snap') { const c = m(s.x, s.y); s.x = c[0]; s.y = c[1]; return; } // a snap point (round 23): only its place
     if (s.type === 'line' || s.type === 'dim') {
@@ -126,7 +127,8 @@
         s.flip = !s.flip;
         if (!horiz) s.rot = turn(s.rot + 180); // top-bottom = left-right turned by 180°
       } else if (s.type === 'box') {
-        if (!horiz && s.kind === 'triangle') s.flipY = !s.flipY;
+        if (!horiz && FLIP_Y.has(s.kind)) s.flipY = !s.flipY; // forms that are not the same upside down
+        if (horiz && s.kind === 'rtriangle') s.flipX = !s.flipX; // the right angle goes to the other side (round 34)
         if (horiz && SWAP[s.align]) s.align = SWAP[s.align];
         if (!horiz && SWAP[s.valign]) s.valign = SWAP[s.valign];
       }
@@ -278,6 +280,11 @@
   // Area of a closed shape in world units squared (holes of combined shapes taken off). Kept per
   // shape until it changes: the status bar asks on every redraw, also while dragging.
   const areas = new WeakMap();
+  function polyArea(P) { // shoelace
+    let a = 0;
+    P.forEach(function (p, i) { const q = P[(i + 1) % P.length]; a += p.x * q.y - q.x * p.y; });
+    return Math.abs(a) / 2;
+  }
   DT.shapeArea = function (s) {
     if (s.type === 'box' && s.kind === 'cloud') { // the rectangle inside plus a circle segment per bump
       const d = DT.cloudArcs(s);
@@ -293,7 +300,7 @@
     if (s.type === 'box') { // exact for the box forms (rounded corners as in boxPath)
       const w = s.w, h = s.h, r = DT.cornerR(s);
       return s.kind === 'ellipse' ? (Math.PI * w * h) / 4 : s.kind === 'round' ? w * h - (4 - Math.PI) * r * r :
-        s.kind === 'triangle' || s.kind === 'diamond' ? (w * h) / 2 : w * h;
+        DT.POLY_KINDS.has(s.kind) ? polyArea(DT.localPoly(s)) : w * h;
     }
     const key = JSON.stringify(s), c = areas.get(s);
     if (c && c.key === key) return c.a;
