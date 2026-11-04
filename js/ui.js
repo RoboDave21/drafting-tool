@@ -1112,7 +1112,8 @@
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
-  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity'].forEach(function (id) {
+  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity',
+    'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn'].forEach(function (id) { // the last five: round 35, 35c
     const el = $(id);
     let focusing = false;
     el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
@@ -1332,6 +1333,9 @@
   stepper($('picOpacity'), { step: 5, big: 25, min: 10, max: 100 });
   stepper($('inFillOpacity'), { step: 5, big: 25, min: 10, max: 100 }); // round 35
   stepper($('keyTol'), { step: 1, big: 5, min: 0, max: 60 });
+  stepper($('bwLevelIn'), { step: 5, big: 25, min: 5, max: 95 }); // round 35c: fields instead of sliders
+  stepper($('planLineIn'), { list: DT.PLAN_LINES });
+  stepper($('inGapIn'), { step: 1, big: 5, min: 0, max: DT.IN_GAPS });
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
@@ -1426,23 +1430,30 @@
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
     ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; the slider below sets what turns black'],
     ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light, the lines dark. Then make the Background see-through.']];
-  function colorPanel(panel, pick, level, levelDone) {
+  function colorPanel(panel, pick) {
     for (const c of COLORS) addBtn(panel.querySelector('.colorBtns'), c[1], c[2], c[0], function () { pick(c[0]); });
-    const r = panel.querySelector('.bwLevel');
-    r.oninput = function () { level(parseFloat(r.value)); };
-    r.onchange = function () { levelDone(parseFloat(r.value)); r.blur(); };
   }
   function showColorPanel(panel, o) { // o: a picture or a plan
     mark(panel.querySelector('.colorBtns'), (o && o.colors) || '');
     mark(panel.querySelector('.tintRow .sw'), DT.tintOf(o) || 'none');
-    panel.querySelector('.bwRow').classList.toggle('off', !(o && o.colors === 'bw'));
-    setVal(panel.querySelector('.bwLevel'), DT.bwLevelOf(o));
+    const bw = !!(o && o.colors === 'bw');
+    panel.querySelector('.bwRow').classList.toggle('off', !bw);
+    $('bwLevelIn').disabled = !bw;
+    setVal($('bwLevelIn'), Math.round(DT.bwLevelOf(o) * 100) + '%');
   }
+  // the icons inside the fields of these menus (13 px grid like the other field icons)
+  document.querySelector('.bwk').innerHTML = svg('<circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 1.5a5 5 0 0 1 0 10z" fill="currentColor"/>', 13, 13);
+  document.querySelector('.plk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
+  document.querySelector('.gapk').innerHTML = svg('<path d="M.5 6.5h4M8.5 6.5h4M4.5 3.5v6M8.5 3.5v6"/>', 13, 13);
   $('btnLines').innerHTML = svg(ICON.lines, 16) + 'Lines'; // round 35b: was "Colours"
   popup($('btnLines'), $('picColorPop'));
   // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
-  colorPanel($('picColors'), function (c) { apply({ colors: c }); },
-    function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
+  colorPanel($('picColors'), function (c) { apply({ colors: c }); });
+  // black and white: what turns black, in % (round 35c: a field, was a slider; stored 0.05 to 0.95)
+  $('bwLevelIn').onchange = function () {
+    const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
+    if (isFinite(v)) apply({ bwLevel: Math.min(95, Math.max(5, Math.round(v))) / 100 }); else DT.refresh();
+  };
   // line colour (round 19): the lines in one colour, on top of the colours above; none = their own colours
   buildSwatches($('picTintSw'), 'tint', true, null, 'The lines in their own colours', true);
   // ---------- round 35: tolerance of the see-through colour, and Fill inside (pictures) ----------
@@ -1465,10 +1476,11 @@
     const v = opacityTyped(this);
     if (!isNaN(v)) apply({ inFillOpacity: v }); else DT.refresh();
   };
-  // gap closing: live while the slider moves (the result shows at once, so a leak is seen), one undo step when let go
-  function gapText(v) { return v + ' px'; }
-  $('inGapIn').oninput = function () { const v = +this.value; $('inGapVal').textContent = gapText(v); for (const p of pictures()) p.inGap = v; DT.refresh(); };
-  $('inGapIn').onchange = function () { apply({ inGap: +this.value }); this.blur(); };
+  // gap closing in pixels (round 35c: a field, was a slider); Up / Down and the wheel show the result at once, so a leak is seen
+  $('inGapIn').onchange = function () {
+    const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
+    if (isFinite(v)) apply({ inGap: Math.min(DT.IN_GAPS, Math.max(0, Math.round(v))) }); else DT.refresh();
+  };
   function showPicFill(images) {
     const s = images[0] || null, key = DT.keyColorOf(s), fill = DT.inFillOf(s);
     // the buttons show what is on: Background and Lines blue, Fill with its colour in the icon
@@ -1488,19 +1500,21 @@
     $('inFillOpacity').disabled = !fill;
     setVal($('inFillOpacity'), Math.round(DT.inFillOpacityOf(s) * 100) + '%');
     $('picFillRow').querySelector('.gapRow').classList.toggle('off', !fill);
-    if (document.activeElement !== $('inGapIn')) { $('inGapIn').value = DT.inGapOf(s); $('inGapVal').textContent = fill ? gapText(DT.inGapOf(s)) : ''; }
+    $('inGapIn').disabled = !fill;
+    setVal($('inGapIn'), String(DT.inGapOf(s)));
   }
 
-  // thinnest line of PDF plans: a plan is drawn again for it, so it takes effect when the slider is let go
-  function lineText(i) { return DT.PLAN_LINES[i].toFixed(2) + ' mm'; }
-  $('planLineIn').oninput = function () { $('planLineVal').textContent = lineText(+this.value); };
-  $('planLineIn').onchange = function () { apply({ lineW: DT.PLAN_LINES[+this.value] }); this.blur(); };
+  // thinnest line of PDF plans in mm on paper (round 35c: a field, was a slider of 8 steps; Up / Down and the wheel step
+  // through those, any value from 0.02 to 1 can be typed)
+  $('planLineIn').onchange = function () {
+    const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
+    if (isFinite(v) && v > 0) apply({ lineW: Math.min(1, Math.max(0.02, Math.round(v * 1000) / 1000)) }); else DT.refresh();
+  };
   function showPlanLine(sel) {
-    const p = sel.find(DT.isPdfPlan), w = DT.planLineOf(p);
-    let i = 0;
-    DT.PLAN_LINES.forEach(function (x, j) { if (Math.abs(x - w) < Math.abs(DT.PLAN_LINES[i] - w)) i = j; });
+    const p = sel.find(DT.isPdfPlan);
     $('planLineRow').classList.toggle('off', !p);
-    if (document.activeElement !== $('planLineIn')) { $('planLineIn').value = i; $('planLineVal').textContent = p ? lineText(i) : ''; }
+    $('planLineIn').disabled = !p;
+    setVal($('planLineIn'), p ? DT.planLineOf(p).toFixed(2).replace(/(\.\d*?[1-9])0+$/, '$1') : '');
   }
 
   $('btnBrush').innerHTML = svg(ICON.brush, 16) + 'Copy style';

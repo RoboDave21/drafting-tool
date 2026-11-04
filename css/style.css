@@ -419,7 +419,6 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .colorBtns button { font-size: 12px; padding: 2px 7px; }
 .bwRow { margin-top: 8px; }
 .bwRow.off { opacity: var(--off); pointer-events: none; }
-.bwLevel { width: 100%; margin: 2px 0 0; }
 .colorPanel .popScale { width: auto; }
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
 #dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
@@ -430,7 +429,9 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 #picColors .tintRow .sw { width: auto; flex-wrap: nowrap; } /* line colour of pictures and plans (round 19), one row like the shadow colours */
 .lineRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .lineRow.off { opacity: var(--off); pointer-events: none; }
-#planLineIn { width: 100%; margin: 2px 0 0; }
+/* round 35c: a setting with its field on one line (were sliders) */
+.fieldRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text-2); }
+.fieldRow.off { opacity: var(--off); pointer-events: none; }
 /* round 35: see-through colour and Fill inside (pictures only) */
 .keyRow, .fillRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .keyRow.off, .fillRow.off { display: none; }
@@ -449,7 +450,6 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 #cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
 .gapRow { margin-top: 8px; }
 .gapRow.off, .fillRow .pickLine.off { opacity: var(--off); pointer-events: none; }
-#inGapIn { width: 100%; margin: 2px 0 0; }
 #resizePop .menu button:disabled { opacity: var(--dis); }
 
 /* ---------- a window whose drawings moved to another window ---------- */

@@ -164,19 +164,18 @@
   <div class="colorPanel" id="picColors">
     <div class="popHead"><span>Lines</span></div>
     <div class="btns colorBtns"></div>
-    <div class="bwRow">
-      <div class="popHead"><span>Black and white: what turns black</span></div>
-      <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
-      <div class="popScale"><span>less black</span><span>more black</span></div>
+    <!-- round 35c (his wish): fields instead of sliders, like the opacity fields -->
+    <div class="bwRow fieldRow" title="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
+      <span>What turns black</span>
+      <label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"></label>
     </div>
     <div class="tintRow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the buttons above and with the Background.">
       <div class="popHead"><span>Line colour</span></div>
       <div class="sw" id="picTintSw"></div>
     </div>
-    <div class="lineRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper: thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are.">
-      <div class="popHead"><span>Plan lines (PDF plans)</span><b id="planLineVal"></b></div>
-      <input type="range" id="planLineIn" min="0" max="7" step="1" value="3">
-      <div class="popScale"><span>thin</span><span>thick</span></div>
+    <div class="lineRow fieldRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper (0.02 to 1): thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
+      <span>Plan lines (PDF plans)</span>
+      <label class="fld"><span class="k plk"></span><input type="text" id="planLineIn" class="s"><span class="u">mm</span></label>
     </div>
   </div>
 </div>
@@ -191,10 +190,9 @@
         <div class="btns colorBtns" id="fillModeBtns"></div>
         <label class="fld" title="Opacity of the fill inside in % (10 to 100)"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"></label>
       </div>
-      <div class="gapRow" title="Small gaps in the lines are bridged before the areas are filled. Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
-        <div class="popHead"><span>Close gaps in the lines</span><b id="inGapVal"></b></div>
-        <input type="range" id="inGapIn" min="0" max="12" step="1" value="2">
-        <div class="popScale"><span>none</span><span>wide gaps</span></div>
+      <div class="gapRow fieldRow" title="Small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
+        <span>Close gaps in the lines</span>
+        <label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="s"><span class="u">px</span></label>
       </div>
     </div>
   </div>
