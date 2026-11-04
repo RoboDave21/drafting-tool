@@ -61,7 +61,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
@@ -97,11 +97,14 @@
     path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW),
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
     poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
+    // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
+    pipe: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
     snap: [] // a snap point (round 23) has no style
   };
-  DT.accepts = function (s, k) { return (ACCEPTS[s.type] || []).indexOf(k) >= 0; };
+  function acceptsOf(s) { return ACCEPTS[s.pipe ? 'pipe' : s.type] || []; }
+  DT.accepts = function (s, k) { return acceptsOf(s).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
   const DRAWN = { fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
     decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled' };
@@ -111,7 +114,7 @@
   // The bars show this and Copy style copies it, so neither shows nor carries a value the shape does not have.
   DT.drawnStyle = function (s, k) {
     if (!DT.accepts(s, k)) return undefined;
-    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim') return undefined;
+    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe) return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
@@ -132,11 +135,11 @@
     return s;
   }
   DT.applyTo = function (s, p) {
-    const ok = ACCEPTS[s.type] || [];
+    const ok = acceptsOf(s);
     for (const k in p) {
       if (ok.indexOf(k) < 0) continue;
       // no "no line" for shapes that consist only of their line
-      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
+      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
       // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
       // colour and distance of an older shadow, or none, and the menu showed another one)
       if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
@@ -193,8 +196,12 @@
     return withShadow(s);
   }
   // a new polyline (round 21) through the points nodes, in the style for the next shape
-  function makePline(nodes, closed) {
+  function makePline(nodes, closed, pipe) {
     const st = DT.style;
+    if (pipe) { // a pipe (round 31): the corners of its centre line; size, bends and label from the pipe panel, a fill from the style
+      return withShadow(Object.assign({ type: 'poly', contours: [nodes], closed: false, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
+        strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity, pipe: DT.newPipeSpec() }, DT.pipeTextStyle()));
+    }
     const s = { type: 'poly', contours: [nodes], closed: !!closed, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
       strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: false, arrowType: st.arrowType };
     if (closed) Object.assign(s, { fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold,
@@ -247,12 +254,12 @@
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    diamond: 'diamonds', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines',
+    diamond: 'diamonds', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'pictures',
     plan: 'plans', snap: 'snap points' };
   DT.kindOf = function (s) {
     const k = s.type === 'box' ? s.kind : s.type === 'line' ? (DT.arcOf(s) ? 'arc' : s.arrowStart || s.arrowEnd ? 'arrow' : 'line')
-      : s.type === 'poly' ? (s.closed ? 'poly' : 'pline') : s.type;
+      : s.type === 'poly' ? (s.pipe ? 'pipe' : s.closed ? 'poly' : 'pline') : s.type;
     return { key: k, name: KIND_NAMES[k] || 'objects' };
   };
   function allOfKind(s) {
@@ -568,7 +575,7 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
@@ -697,10 +704,10 @@
       DT.refresh();
       return;
     }
-    if (t === 'pline') { // point after point (a drag draws a piece from where it was pressed); Shift: 15° from the last point
+    if (t === 'pline' || t === 'pipe') { // point after point (round 31: a pipe the same way) (a drag draws a piece from where it was pressed); Shift: 15° from the last point
       let p = pl && e.shiftKey ? snapAngle(plLast(), wp) : sw;
       if (pl) { tiMouse(e, wp, sw); p = lineEnd(plLast(), p); } // a typed length / angle of this piece (round 28)
-      if (!pl) { pl = { nodes: [{ x: p.x, y: p.y }], src: null, base: 0, rubber: null }; plShow(); }
+      if (!pl) { pl = { nodes: [{ x: p.x, y: p.y }], src: null, base: 0, rubber: null, pipe: t === 'pipe' }; plShow(); }
       else addPlPt(p);
       if (pl) drag = { mode: 'plpt', sp: sp };
       DT.overlay.snap = null;
@@ -1105,7 +1112,7 @@
   canvas.addEventListener('dblclick', function (e) {
     if (DT.tool === 'crop') return DT.setTool('select');
     if (DT.tool === 'node') return DT.points.dblclick(pos(e)); // a point: corner <-> smooth
-    if (DT.tool === 'pline') { if (pl) DT.setTool('select'); return; } // the polyline is finished (its last click added the last point)
+    if (DT.tool === 'pline' || DT.tool === 'pipe') { if (pl) DT.setTool('select'); return; } // the polyline (or pipe) is finished (its last click added the last point)
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
     if (s && s.type === 'snap') { DT.sel = new Set([s.id]); DT.refresh(); return DT.ui.nameSnap(s); } // round 23: its name
@@ -1157,7 +1164,7 @@
   // the polyline as it is so far (with the piece to the mouse, rubber), as a free shape
   function plShape(rubber) {
     const nodes = pl.nodes.concat(rubber ? [{ x: rubber.x, y: rubber.y }] : []);
-    if (!pl.src) return makePline(nodes, false);
+    if (!pl.src) return makePline(nodes, false, pl.pipe);
     const p = Object.assign({}, pl.poly, { contours: [nodes] });
     if (pl.back) { p.arrowStart = pl.poly.arrowEnd; p.arrowEnd = pl.poly.arrowStart; } // drawn the other way round meanwhile
     return p;
@@ -1171,7 +1178,7 @@
   function addPlPt(p) {
     const last = plLast(), first = pl.nodes[0], z = DT.view.zoom;
     if (Math.hypot(p.x - last.x, p.y - last.y) * z < 3) return; // also the second click of a double-click
-    if (pl.nodes.length >= 2 && Math.hypot(p.x - first.x, p.y - first.y) * z <= 8) {
+    if (pl.nodes.length >= 2 && !pl.pipe && Math.hypot(p.x - first.x, p.y - first.y) * z <= 8) { // a pipe never closes
       const curve = pl.nodes.some(function (n) { return n.i || n.o; });
       if (pl.nodes.length >= 3 || curve) { pl.closed = true; DT.setTool('select'); return; }
       return; // back onto the start of a single straight piece: nothing to close
@@ -1197,7 +1204,7 @@
       return DT.commit();
     }
     if (nodes.length < 2) return;
-    const s = DT.polyTidy(Object.assign(makePline(nodes, j.closed), { id: DT.newId() })); // one straight piece is a line
+    const s = DT.polyTidy(Object.assign(makePline(nodes, j.closed, j.pipe), { id: DT.newId() })); // one straight piece is a line (not a pipe)
     DT.doc.shapes.push(s);
     DT.sel = new Set([s.id]);
     DT.commit();
@@ -1224,12 +1231,12 @@
   // right-click menu). A line, arrow or bent line becomes a polyline with exactly its look. sp: pressed there
   // (a drag from the + draws the first new piece).
   DT.continueLine = function (s, which, sp) {
-    if (!DT.joinable(s) || s.locked) return;
+    if (!(DT.joinable(s) || DT.isPipe(s)) || s.locked) return; // a pipe goes on as a pipe (round 31)
     const p = DT.toPoly(s);
     if (!p) return;
-    DT.setTool('pline');
+    DT.setTool(s.pipe ? 'pipe' : 'pline');
     const nodes = which === 'start' ? DT.reverseNodes(p.contours[0]) : p.contours[0].map(DT.clone);
-    pl = { nodes: nodes, src: s.id, poly: p, back: which === 'start', base: nodes.length, rubber: null };
+    pl = { nodes: nodes, src: s.id, poly: p, back: which === 'start', base: nodes.length, rubber: null, pipe: !!s.pipe };
     DT.plHide = s.id; // the original is hidden while it is drawn on
     plShow();
     drag = sp ? { mode: 'plpt', sp: sp } : null;
@@ -1239,7 +1246,7 @@
   // whose points are edited (Edit points)
   function contShape() {
     const s = DT.tool === 'node' ? DT.byId(DT.points.editing()) : DT.tool === 'select' && DT.sel.size === 1 ? DT.selected()[0] : null;
-    return s && !s.locked && DT.joinable(s) ? s : null;
+    return s && !s.locked && (DT.joinable(s) || DT.isPipe(s)) ? s : null;
   }
   // The "+" near screen point sp: shown while the mouse is near an end; on = the mouse is on the + itself
   // (a click there continues the line). { s, which, mark (screen point), on } or null.
@@ -1267,9 +1274,10 @@
   };
   // the bottom bar while a polyline is drawn
   DT.plineInfo = function () {
-    if (!pl) return 'Polyline: click the first point.';
+    if (!pl) return DT.tool === 'pipe' ? 'Pipe ' + (DT.newPipeSpec() || {}).dn + ': click the first point of the centre line.' : 'Polyline: click the first point.';
     const s = plShape(pl.rubber), n = DT.segCount(s);
-    let t = 'Polyline: ' + n + (n === 1 ? ' segment, ' : ' segments, ') + DT.fmt(DT.pathLen(s));
+    let t = s.pipe ? 'Pipe ' + s.pipe.dn + ', bends ' + s.pipe.bend + ': length ' + DT.fmt(DT.pathLen(s)) + ' along the centre line'
+      : 'Polyline: ' + n + (n === 1 ? ' segment, ' : ' segments, ') + DT.fmt(DT.pathLen(s));
     if (pl.rubber) t += ' (this segment ' + DT.fmt(Math.hypot(pl.rubber.x - plLast().x, pl.rubber.y - plLast().y)) + ')';
     return t;
   };
@@ -1300,7 +1308,7 @@
     if (DT.editingId) return null;
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
-    if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && DT.tool === 'pline')) return 'line';
+    if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line';
     return null;
   }
   // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline

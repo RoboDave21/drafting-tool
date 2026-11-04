@@ -235,7 +235,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #xlineClear { width: auto; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 #xlineClear button { font-size: 12px; padding: 4px 6px; }
 #xlineClear button:disabled { opacity: var(--dis); }
-#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before, #ellipsePop::before { /* little arrow pointing at the tool button */
+#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before, #ellipsePop::before, #pipePop::before { /* little arrow pointing at the tool button */
   content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
   background: var(--pop); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
 }
@@ -246,6 +246,25 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* revision cloud: bump size next to the cloud tool (round 18) */
 #bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
+/* pipes: size, bends, label next to the pipe tool, and the table window (round 31) */
+#pipePop { width: 232px; }
+#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+#pipeDnBtns button { min-width: 0; padding: 2px 0; font-size: 12px; justify-content: center; }
+#pipeBendBtns button { flex-direction: column; height: auto; padding: 3px 6px 2px; min-width: 52px; font-size: 12px; gap: 0; }
+#pipeBendBtns button span { font-size: 10px; color: var(--text-3); }
+#pipePop .popHead .muted { font-size: 11px; color: var(--text-3); }
+.pipeGap { margin-top: 10px; }
+#pipeMore button { font-size: 12px; padding: 3px 8px; }
+.pipeTblWrap { max-height: 52vh; overflow: auto; margin: 10px 0; border: 1px solid var(--line-soft); border-radius: 4px; }
+#pipeTbl { border-collapse: collapse; font-size: 13px; }
+#pipeTbl th { position: sticky; top: 0; background: var(--pop); font-weight: 600; text-align: left; padding: 4px 4px; color: var(--text-2); white-space: nowrap; }
+#pipeTbl td { padding: 2px 4px; }
+#pipeTbl input[type=text] { width: 64px; text-align: right; }
+#pipeTbl input.dn, #pipeTbl th input { width: 64px; text-align: left; }
+#pipeTbl button.del { min-width: 0; width: 22px; height: 22px; padding: 0; justify-content: center; color: var(--text-3); background: transparent; }
+#pipeTbl button.del:hover { background: var(--btn-hover); color: var(--text); }
+.pipeTblBtns { display: flex; gap: 6px; }
+#dlgPipes p { max-width: 520px; }
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
 #headBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
 /* shadow menu (round 18) */

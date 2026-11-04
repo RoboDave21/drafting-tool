@@ -46,6 +46,13 @@
       const p = s.pts.map(function (q) { return { x: q[0], y: q[1] }; });
       if (!s.closed) { P(p[0], 'end'); P(p[p.length - 1], 'end'); }
       for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
+    } else if (s.pipe) { // a pipe (round 31): the points of its centre line, the four ends of its outline; both outlines and the centre line
+      const G = DT.pipeGeom(s), r = s.contours[0];
+      r.forEach(function (n, i) { P(n, i === 0 || i === r.length - 1 ? 'end' : 'corner'); });
+      if (G.pts.length > 1) for (const p of [G.left[0], G.right[0], G.left[G.left.length - 1], G.right[G.right.length - 1]]) P(p, 'end');
+      const o = DT.pipeOutline(G);
+      if (o.length) o.push(o[0]); // the line across the start
+      for (const p of [o, DT.pipeFlat(G.centre)]) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
     } else if (s.type === 'poly') { // free shape (round 20): its points (open: the two ends) and its outline
       for (const r of s.contours) r.forEach(function (n, i) { P(n, !s.closed && (i === 0 || i === r.length - 1) ? 'end' : 'corner'); });
       for (const p of DT.polyFlat(s)) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);

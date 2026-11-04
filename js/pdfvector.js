@@ -115,10 +115,14 @@
       ctx.restore();
       cur = start = null;
     };
-    ctx.arc = function (cx, cy, r, a0, a1) {
+    ctx.arc = function (cx, cy, r, a0, a1, ccw) { // ccw (anticlockwise): the bends of pipes (round 31)
       const x = cx + r * Math.cos(a0), y = cy + r * Math.sin(a0);
       if (cur) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       let e = a1;
+      if (ccw) {
+        while (e > a0) e -= Math.PI * 2;
+        return arc(cx, cy, r, a0, Math.max(e, a0 - Math.PI * 2));
+      }
       while (e < a0) e += Math.PI * 2;
       arc(cx, cy, r, a0, Math.min(e, a0 + Math.PI * 2));
     };

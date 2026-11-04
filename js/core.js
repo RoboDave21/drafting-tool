@@ -375,6 +375,7 @@
           if (n.i) m.i = fn(n.i);
           if (n.o) m.o = fn(n.o);
           if (n.smooth) m.smooth = true;
+          if (n.pb) m.pb = Object.assign({}, n.pb); // a pipe corner with its own bend (round 31)
           return m;
         });
       });
@@ -682,7 +683,7 @@
   // A free shape that is only one straight piece between two points becomes a line again (the L field and
   // the end handles of a line); anything else stays as it is.
   DT.polyTidy = function (p) {
-    if (p.type !== 'poly' || p.closed || p.contours.length !== 1 || p.contours[0].length !== 2) return p;
+    if (p.type !== 'poly' || p.closed || p.contours.length !== 1 || p.contours[0].length !== 2 || p.pipe) return p; // a straight pipe stays a pipe (round 31)
     const a = p.contours[0][0], b = p.contours[0][1];
     if (a.o || b.i) return p;
     const s = { id: p.id, type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y };
@@ -706,11 +707,12 @@
   // a line, polyline or freehand line that is not closed (the bottom bar adds up their lengths)
   DT.isOpenLine = function (s) { return s.type === 'line' || ((s.type === 'poly' || s.type === 'free') && !s.closed); };
   // what Join lines and Continue line work on: lines, arrows, bent lines and polylines of one piece
-  DT.joinable = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1); };
+  DT.joinable = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1 && !s.pipe); }; // not pipes (round 31)
   // length along the line (curves along the curve); a closed shape: its outline; others 0
   DT.pathLen = function (s) {
     if (s.type === 'line') return DT.lineLen(s);
     let l = 0;
+    if (s.pipe) return DT.pipeGeom(s).len; // a pipe (round 31): along its centre line, bends included
     if (s.type === 'poly') { for (const r of s.contours) for (const g of DT.polySegs(r, s.closed)) l += DT.segLen(g); return l; }
     if (s.type !== 'free') return 0;
     const r = DT.outlineRings(s)[0];
@@ -742,6 +744,7 @@
       if (n.o) m.i = n.o.slice();
       if (n.i) m.o = n.i.slice();
       if (n.smooth) m.smooth = true;
+      if (n.pb) m.pb = Object.assign({}, n.pb);
       return m;
     });
   };
@@ -851,7 +854,7 @@
   };
   // axis-aligned bounding box in world coordinates
   DT.aabb = function (s) {
-    if (s.type === 'poly') return DT.polyBox(s);
+    if (s.type === 'poly') return s.pipe ? DT.pipeBox(s) : DT.polyBox(s); // a pipe (round 31): its outline and label
     if (s.type === 'snap') return { x: s.x, y: s.y, w: 0, h: 0 };
     let pts;
     if (s.type === 'line') pts = DT.linePts(s);
@@ -914,6 +917,7 @@
       }
       return inside && s.fill !== 'none';
     }
+    if (s.pipe) return DT.pipeHit(s, p, tol); // a pipe (round 31): all of it
     if (s.type === 'poly') { // free shape: its line, or inside a filled (or labelled) closed one, even-odd
       let inside = false;
       for (const pts of DT.polyFlat(s)) {

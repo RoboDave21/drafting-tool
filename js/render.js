@@ -308,6 +308,67 @@
     c.restore();
   }
 
+  // ---------- pipes (round 31, geometry in pipe.js) ----------
+  // drawing steps of pipe.js into the path: points, and arcs from a0 to a1 (anticlockwise when a1 < a0)
+  function stepsPath(c, steps, move) {
+    for (const st of steps) {
+      if (st.arc) c.arc(st.arc.c.x, st.arc.c.y, st.arc.r, st.arc.a0, st.arc.a1, st.arc.a1 < st.arc.a0);
+      else if (move) { c.moveTo(st.x, st.y); move = false; } else c.lineTo(st.x, st.y);
+    }
+  }
+  function backSteps(steps) {
+    return steps.slice().reverse().map(function (st) { return st.arc ? { arc: { c: st.arc.c, r: st.arc.r, a0: st.arc.a1, a1: st.arc.a0 } } : st; });
+  }
+  // the outline at the outside diameter (filled when it has a fill; straight lines across at the two ends), a thin
+  // dash-dot centre line a little beyond the ends, and the label ("DN250") along it in the text style
+  function drawPipe(c, s, minW) {
+    const G = DT.pipeGeom(s);
+    if (G.pts.length < 2) return;
+    c.beginPath();
+    stepsPath(c, G.left, true);
+    stepsPath(c, backSteps(G.right), false);
+    c.closePath();
+    if (s.fill && s.fill !== 'none') {
+      c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
+      c.fillStyle = s.fill;
+      c.fill();
+      c.globalAlpha = 1;
+    }
+    setStroke(c, s, minW);
+    c.stroke();
+    const u = Math.min(2, Math.max(0.5, G.h)), ext = Math.min(2, Math.max(0.5, G.h * 0.5)), p0 = G.centre[0], pe = G.centre[G.centre.length - 1];
+    c.lineWidth = Math.max((s.strokeWidth || 0.25) * 0.5, minW || 0);
+    c.lineCap = 'butt';
+    c.setLineDash([u * 5, u * 0.8, u * 0.5, u * 0.8]);
+    c.beginPath();
+    c.moveTo(p0.x - G.u0.x * ext, p0.y - G.u0.y * ext);
+    stepsPath(c, G.centre, false);
+    c.lineTo(pe.x + G.u1.x * ext, pe.y + G.u1.y * ext);
+    c.stroke();
+    c.setLineDash([]);
+    if (G.label && s.id !== DT.editingId) {
+      c.save();
+      c.translate(G.label.x, G.label.y);
+      c.rotate((G.label.rot * Math.PI) / 180);
+      drawTextBlock(c, { text: G.label.text, textH: s.textH, bold: s.bold, italic: s.italic, underline: s.underline, textColor: DT.textColorOf(s), align: 'center' }, 0, 0);
+      c.restore();
+    }
+  }
+  // corners of pipes whose bend does not fit (screen only, never in exports): a red ring
+  function drawPipeMarks(c, list) {
+    for (const s of list) {
+      if (!s.pipe) continue;
+      const G = DT.pipeGeom(s);
+      for (const i of G.bad) {
+        const n = s.contours[0][i], q = DT.toScreen(n);
+        c.beginPath();
+        c.arc(q.x, q.y, 7, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(220, 38, 38, 0.18)'; c.fill();
+        c.strokeStyle = '#dc2626'; c.lineWidth = 2; c.setLineDash([]); c.stroke();
+      }
+    }
+  }
+
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
   // Plans are drawn by drawPlan (screen) and DT.drawPlanExport (plan.js), not here.
   DT.drawShape = function (c, s, minW) {
@@ -326,7 +387,7 @@
     } else if (s.type === 'path') {
       drawPath(c, s, minW);
     } else if (s.type === 'poly') {
-      drawPoly(c, s, minW);
+      if (s.pipe) drawPipe(c, s, minW); else drawPoly(c, s, minW);
     } else {
       c.translate(s.x, s.y);
       c.rotate(((s.rot || 0) * Math.PI) / 180);
@@ -459,7 +520,7 @@
     if (DT.isPointShape(s) && s.type !== 'poly') { // free shapes (round 20) have few points: all of them
       const p = s.type === 'path' ? s.rings[0] : s.pts, b = DT.aabb(s), m = p[p.length >> 1];
       j = JSON.stringify(Object.assign({}, s, { pts: 0, raw: 0, rings: s.type === 'path' ? s.rings.length : 0 })) + [b.x, b.y, b.w, b.h, p.length, p[0], m].join();
-    } else j = JSON.stringify(s);
+    } else j = JSON.stringify(s) + (s.pipe ? DT.doc.mmPerUnit : ''); // a pipe's width depends on the scale (round 31)
     return j + '|' + (DT.editingId === s.id) + '|' + (s.type !== 'image' || !!DT.imageSource(s));
   }
   function normOf(s, b) { // the same shape moved to 0,0: equal when only its place changed
@@ -1059,6 +1120,7 @@
     if (DT.doc.xlines && DT.doc.xlines.length) drawXlines(ctx, W, H, DT.doc.xlines);
     if (DT.overlay.xline) drawXlines(ctx, W, H, DT.overlay.xline, true);
     drawSnapPts(ctx, list, W, H);
+    drawPipeMarks(ctx, list); // round 31
     drawSelection(ctx);
     drawOverlay(ctx);
     if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)

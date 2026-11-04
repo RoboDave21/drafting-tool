@@ -132,6 +132,8 @@
     // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
     cloud: cloudIcon(15, 11, 3, 10),
     line: '<path d="M3.5 16.5l13-13"/>',
+    // round 31: a pipe with a bend, its outline and a dash-dot centre line; lines on half pixels
+    pipe: '<path d="M2.5 4.5H9.5A8 8 0 0 1 17.5 12.5V18.5H11.5V12.5A2 2 0 0 0 9.5 10.5H2.5Z"/><path d="M1 7.5H9.5A5 5 0 0 1 14.5 12.5V20" stroke-dasharray="3.5 1.5 1 1.5" stroke-linecap="butt"/>',
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
@@ -147,7 +149,7 @@
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
-    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
+    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
@@ -162,6 +164,7 @@
     line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     arrow: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',
+    pipe: 'Pipe: click the corners of the centre line one after the other; every corner gets a bend. Enter, double-click or right-click: finish. Backspace: last point back. Shift: 15° steps, Alt: no snapping. Size and bends: rest the mouse on the pipe button.',
     arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
@@ -623,7 +626,7 @@
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
     addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', d[2], d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
   });
-  function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed); }); }
+  function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); }
   function refreshArrowPop() {
     arrowPop.classList.toggle('open', arrowHover);
     if (!arrowHover) return;
@@ -667,6 +670,141 @@
     if (ellHover) refreshEllPop();
   }
   showEllBtn();
+
+  // ---------- pipes: size, bends, label, in a panel next to the pipe tool (round 31) ----------
+  // Like the cloud panel: shows while the mouse rests on the tool button or the panel. With pipes selected it changes them
+  // (their corners stay where they are), otherwise it sets the next pipes (and takes the tool, round 29). Edit table… opens
+  // the table window. The choice for the next pipes is remembered in the browser (DT.pipeStyle, pipe.js).
+  const pipePop = $('pipePop'), pipeBtn = document.querySelector('#toolbar [data-tool=pipe]');
+  let pipeHover = false, pipeHoverTimer = 0, pipeBuilt = '';
+  function pipeHoverOn() { clearTimeout(pipeHoverTimer); pipeHover = true; refreshPipePop(); }
+  function pipeHoverOff() { pipeHoverTimer = setTimeout(function () { pipeHover = false; refreshPipePop(); }, 350); }
+  for (const el of [pipeBtn, pipePop]) { el.addEventListener('mouseenter', pipeHoverOn); el.addEventListener('mouseleave', pipeHoverOff); }
+  function selPipes() { return DT.selected().filter(DT.isPipe); }
+  // a choice from the panel: the selected pipes change (one undo step), and it is the choice for the next pipes
+  function pickPipe(patch) {
+    const ps = selPipes();
+    panelTool('pipe', ps.length);
+    Object.assign(DT.pipeStyle, patch);
+    DT.savePipeStyle();
+    const free = ps.filter(function (x) { return !x.locked; });
+    for (const x of free) DT.setPipe(x, patch);
+    if (ps.length && !free.length) DT.toast('The selected pipe is locked. Unlock it first (Lock).');
+    if (free.length) DT.commit(); else DT.refresh();
+  }
+  const dnShort = function (dn) { return /^DN\s*\d/i.test(dn) ? dn.replace(/^DN\s*/i, '') : dn; };
+  function buildPipePop() { // again when the table changed
+    const t = DT.pipeTable, sig = JSON.stringify(t);
+    if (sig === pipeBuilt) return;
+    pipeBuilt = sig;
+    $('pipeDnBtns').innerHTML = ''; $('pipeBendBtns').innerHTML = ''; $('pipeMore').innerHTML = '';
+    for (const r of t.rows) addBtn($('pipeDnBtns'), '', r.dn + ': outside Ø ' + DT.num(r.od) + ' mm', r.dn, function () { pickPipe({ dn: r.dn }); }).textContent = dnShort(r.dn);
+    for (const b of t.bends) addBtn($('pipeBendBtns'), '<b></b><span></span>', '', b, function () { pickPipe({ bend: b }); });
+    addBtn($('pipeMore'), 'Label', 'The size (for example DN250) written along the pipe, in the text style', 'label', function () {
+      const ps = selPipes(), on = ps.length ? !ps[0].pipe.label : !DT.pipeStyle.label;
+      pickPipe({ label: on });
+    });
+    addBtn($('pipeMore'), 'Edit table…', 'Outside diameters and bend radii: change them, add or remove sizes and bend types', 'table', function () { pipeTable(); });
+  }
+  function refreshPipePop() {
+    pipePop.classList.toggle('open', pipeHover);
+    if (!pipeHover) return;
+    buildPipePop();
+    const r = pipeBtn.getBoundingClientRect();
+    pipePop.style.left = r.right + 10 + 'px';
+    pipePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pipePop.offsetHeight - 4)) + 'px';
+    const ps = selPipes(), P = ps.length ? ps[0].pipe : DT.newPipeSpec() || {}, row = DT.pipeRow(P.dn);
+    mark($('pipeDnBtns'), P.dn);
+    mark($('pipeBendBtns'), P.bend);
+    $('pipeBendBtns').querySelectorAll('button').forEach(function (b) {
+      const v = b.dataset.v, rr = v === P.bend && ps.length ? P.r : DT.pipeR(row || { od: P.od, r: {} }, v);
+      b.querySelector('b').textContent = v;
+      b.querySelector('span').textContent = 'R ' + DT.num(rr);
+      b.title = v + ' bend of ' + P.dn + ': radius ' + DT.num(rr) + ' mm on the centre line';
+    });
+    $('pipeMore').querySelector('[data-v=label]').classList.toggle('active', !!P.label);
+    $('pipeOd').textContent = P.od ? 'Ø ' + DT.num(P.od) + ' mm' : '';
+    $('pipeNote').textContent = ps.length ? 'Changes the selected pipe' + (ps.length > 1 ? 's' : '') + '. Right-click a corner for another bend there.' : 'For the next pipes';
+  }
+  // The table window: every size (name, outside Ø) with the radius of every bend type; sizes and bend types can be added,
+  // renamed and removed. OK keeps it in the browser for the next pipes; Standard values brings back the table of the norms.
+  function pipeTable() {
+    let t = DT.clone(DT.pipeTable);
+    const tbl = $('pipeTbl'), num = function (v) { return v > 0 ? DT.num(v) : ''; };
+    const read = function (el) { const v = parseFloat(String(el.value).replace(',', '.')); return isFinite(v) && v > 0 ? v : null; };
+    function draw() {
+      tbl.innerHTML = '';
+      const head = tbl.insertRow();
+      head.innerHTML = '<th>Size</th><th>Outside Ø</th>';
+      t.bends.forEach(function (b, j) {
+        const th = document.createElement('th'), inp = document.createElement('input'), del = document.createElement('button');
+        inp.type = 'text'; inp.value = b; inp.title = 'Name of the bend type';
+        inp.onchange = function () {
+          const v = inp.value.trim();
+          if (!v || t.bends.some(function (x, k) { return k !== j && x === v; })) { inp.value = b; return DT.toast('Each bend type needs its own name.'); }
+          for (const r of t.rows) { if (r.r[b] != null) { r.r[v] = r.r[b]; delete r.r[b]; } }
+          t.bends[j] = v; draw();
+        };
+        del.type = 'button'; del.className = 'del'; del.textContent = '×'; del.title = 'Remove the bend type ' + b;
+        del.onclick = function () { if (t.bends.length < 2) return DT.toast('At least one bend type is needed.'); t.bends.splice(j, 1); draw(); };
+        th.appendChild(inp); th.appendChild(del); head.appendChild(th);
+      });
+      head.appendChild(document.createElement('th'));
+      t.rows.forEach(function (r, i) {
+        const tr = tbl.insertRow(), cell = function (el) { tr.insertCell().appendChild(el); return el; };
+        const dn = document.createElement('input');
+        dn.type = 'text'; dn.className = 'dn'; dn.value = r.dn; dn.title = 'Name of the size';
+        dn.onchange = function () {
+          const v = dn.value.trim();
+          if (!v || t.rows.some(function (x, k) { return k !== i && x.dn === v; })) { dn.value = r.dn; return DT.toast('Each size needs its own name.'); }
+          r.dn = v;
+        };
+        cell(dn);
+        const od = document.createElement('input');
+        od.type = 'text'; od.value = num(r.od); od.title = 'Outside diameter in mm';
+        od.onchange = function () { const v = read(od); if (v) r.od = v; else od.value = num(r.od); };
+        cell(od);
+        for (const b of t.bends) {
+          const e = document.createElement('input');
+          e.type = 'text'; e.value = num(r.r[b]);
+          e.title = 'Radius of the ' + b + ' bend on the centre line in mm (empty: ' + DT.num(DT.pipeR({ od: r.od, r: {} }, b)) + ' mm from the name: ' + b + ' = ' + b.replace(/D$/i, '') + ' × Ø / 2)';
+          e.onchange = function () { const v = read(e); if (v) r.r[b] = v; else { delete r.r[b]; e.value = ''; } };
+          cell(e);
+        }
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'del'; del.textContent = '×'; del.title = 'Remove ' + r.dn;
+        del.onclick = function () { if (t.rows.length < 2) return DT.toast('At least one size is needed.'); t.rows.splice(i, 1); draw(); };
+        cell(del);
+      });
+    }
+    $('pipeAddDn').onclick = function () {
+      let n = 1;
+      while (t.rows.some(function (r) { return r.dn === 'New ' + n; })) n++;
+      t.rows.push({ dn: 'New ' + n, od: 100, r: {} });
+      draw();
+      const inp = tbl.rows[tbl.rows.length - 1].querySelector('input');
+      inp.focus(); inp.select();
+    };
+    $('pipeAddBend').onclick = function () {
+      let n = 1;
+      while (t.bends.indexOf(n + 'D') >= 0) n++;
+      t.bends.push(n + 'D');
+      draw();
+      const ins = tbl.rows[0].querySelectorAll('input'), inp = ins[ins.length - 1];
+      inp.focus(); inp.select();
+    };
+    $('pipeStd').onclick = function () { t = DT.pipeStandard(); draw(); };
+    tbl.onkeydown = function (e) { if (e.key === 'Enter' && e.target.onchange) e.target.onchange(); }; // Enter = OK: the value being typed counts
+    draw();
+    return openDialog($('dlgPipes')).then(function (r) {
+      if (r !== 'ok') return;
+      DT.savePipeTable(t);
+      if (!DT.pipeRow(DT.pipeStyle.dn)) DT.pipeStyle.dn = t.rows[0].dn;
+      if (t.bends.indexOf(DT.pipeStyle.bend) < 0) DT.pipeStyle.bend = t.bends[0];
+      DT.savePipeStyle();
+      DT.refresh();
+    });
+  }
 
   // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
@@ -767,6 +905,18 @@
     const r = btn.getBoundingClientRect();
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
+  // round 31: lines and open polylines can become pipes; the bend of one corner of a pipe (submenu)
+  function pipeable(x) { return !x.pipe && (x.type === 'line' || (x.type === 'poly' && !x.closed && x.contours.length === 1)); }
+  function bendSub(btn, s, i) {
+    const box = $('ctxSubBtns');
+    box.innerHTML = '';
+    for (const it of DT.pipeCornerItems(s, i)) {
+      const on = it[0].indexOf('✓ ') === 0, b = ctxItem(box, it[0].replace('✓ ', '').replace('Bend here: ', ''), '', it[2], it[3]);
+      b.classList.toggle('active', on);
+    }
+    const r = btn.getBoundingClientRect();
+    placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
+  }
   // A small menu at the mouse with the given entries: [text, key, enabled, run], null = a thin line
   // (round 20: also for the colour swatches and the points of Edit points).
   function menu(cx, cy, items) {
@@ -795,9 +945,21 @@
         box.appendChild(document.createElement('hr'));
         if (hit && hit.type === 'snap') ctxItem(box, 'Name…', '', true, function () { nameSnap(hit); }); // round 23
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
-        if (hit && DT.joinable(hit)) { // round 21: from the end nearer to where it was right-clicked
+        if (hit && (DT.joinable(hit) || DT.isPipe(hit))) { // round 21: from the end nearer to where it was right-clicked
           const wp = DT.fromScreen(sp), ends = DT.lineEnds(hit), d = function (q) { return Math.hypot(q.x - wp.x, q.y - wp.y); };
-          ctxItem(box, 'Continue line', '', !hit.locked, function () { DT.continueLine(hit, d(ends[0]) < d(ends[1]) ? 'start' : 'end'); });
+          ctxItem(box, hit.pipe ? 'Continue pipe' : 'Continue line', '', !hit.locked, function () { DT.continueLine(hit, d(ends[0]) < d(ends[1]) ? 'start' : 'end'); });
+        }
+        // round 31: a pipe's corner gets its own bend; lines and open polylines become pipes
+        const corner = hit && hit.pipe ? DT.pipeCornerAt(hit, DT.fromScreen(sp), 8 / DT.view.zoom) : -1;
+        if (corner > 0) ctxItem(box, 'Bend at this corner', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, function (btn) { bendSub(btn, hit, corner); });
+        const toPipe = sel.filter(pipeable);
+        if (hit && pipeable(hit) && toPipe.length) {
+          ctxItem(box, toPipe.length > 1 ? 'Make pipes' : 'Make pipe', '', !toPipe.some(function (x) { return x.locked; }), function () {
+            const made = toPipe.map(DT.makePipe).filter(Boolean);
+            DT.sel = new Set(made.map(function (x) { return x.id; }));
+            DT.commit();
+            DT.toast((made.length > 1 ? made.length + ' pipes ' : 'Pipe ') + (made[0] ? made[0].pipe.dn + ', bends ' + made[0].pipe.bend : '') + '. Size and bends: rest the mouse on the pipe tool (I).');
+          });
         }
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
@@ -879,8 +1041,12 @@
       if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
       else if (s.type === 'line') setLine(s, v, lineAng(s));
       else if (openPoly(s)) { // the whole polyline larger or smaller around its first point, every piece by the same factor
-        const k = v / (DT.pathLen(s) || v), n = s.contours[0][0];
-        DT.scalePts(s, DT.clone(s), n.x, n.y, k, k);
+        const n = s.contours[0][0];
+        for (let i = 0; i < (s.pipe ? 8 : 1); i++) { // a pipe's bends keep their radius: a few steps until the length fits (round 31)
+          const k = v / (DT.pathLen(s) || v);
+          if (Math.abs(k - 1) < 1e-9) break;
+          DT.scalePts(s, DT.clone(s), n.x, n.y, k, k);
+        }
       }
       else if (s.type === 'box' || DT.isPic(s)) { if (s.lockAspect) s.h = (s.h * v) / s.w; s.w = v; }
       else if (DT.isPointShape(s)) scaleFree(s, v, null);
@@ -1369,13 +1535,13 @@
       mark($(pair[0]), c);
       if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
     }
-    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && x.closed); });
+    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31)
     $('textFmtBtns').querySelectorAll('button').forEach(function (b) {
       if (b.classList.contains('fmt')) b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]));
       else b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
     });
     // top / middle / bottom only for labels inside shapes
-    const vOff = txt ? txt.type !== 'box' && txt.type !== 'poly' : false;
+    const vOff = txt ? (txt.type !== 'box' && txt.type !== 'poly') || !!txt.pipe : false;
     $('textVBtns').querySelectorAll('button').forEach(function (b) {
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
@@ -1387,13 +1553,14 @@
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
 
-    const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed); }); // open free shapes have ends too
+    const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); // open free shapes have ends too (pipes no heads)
     $('gEnds').classList.toggle('off', !line);
     refreshFreePop();
     refreshDimPop();
     refreshCloudPop();
     refreshArrowPop();
     refreshXlinePop();
+    refreshPipePop();
     refreshShadow(sel);
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
 
@@ -1505,6 +1672,7 @@
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
     else if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one), true, one.decimals);
+    else if (one && one.pipe) info = DT.pipeInfo(one); // round 31
     else if (one && tp === 'poly') { // round 21: the length along it, its segments; the one under the mouse
       const n = DT.segCount(one), z = DT.size(one), piece = DT.hoverPiece();
       info = (one.closed ? 'Outline ' : 'Polyline, length ') + DT.fmt(DT.pathLen(one)) + ', ' + n + (n === 1 ? ' segment' : ' segments') +
@@ -1538,7 +1706,7 @@
     const nLocked = sel.filter(function (x) { return x.locked; }).length;
     if (locked && !me) info += (info ? ', ' : '') + (nLocked < sel.length ? nLocked + ' locked' : 'locked'); // round 24: "4 dimensions selected, …, 1 locked"
     if (DT.tool === 'node' && !me) info = DT.points.info();
-    if (DT.tool === 'pline' && !me) info = DT.plineInfo();
+    if ((DT.tool === 'pline' || DT.tool === 'pipe') && !me) info = DT.plineInfo();
     if (xs && !me) info = 'Construction line, ' + parseFloat(xlineAng(xs).toFixed(2)) + '°. Move it with X and Y or the arrow keys; Delete removes it.';
     $('selInfo').textContent = info;
   }
@@ -1600,7 +1768,7 @@
     refresh();
   }
   const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', diamond: 'Diamond',
-    cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
+    cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', pipe: 'Pipe', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
     dim: 'Dimension', measure: 'Measure', snappt: 'Snap point', node: 'Edit points', bgcut: 'Cut out of a plan' };
   const setTool0 = DT.setTool;
   DT.setTool = function (t) {
@@ -1637,7 +1805,7 @@
     if (DT.pline.active() || DT.tool === 'node' || DT.tool === 'crop') { // like Enter (AutoCAD): finishes the polyline, Edit points, cropping
       const t = DT.tool;
       DT.setTool('select');
-      return note(t === 'pline' ? 'Polyline finished.' : t === 'node' ? 'Edit points finished.' : 'Cropping finished.');
+      return note(t === 'pline' ? 'Polyline finished.' : t === 'pipe' ? 'Pipe finished.' : t === 'node' ? 'Edit points finished.' : 'Cropping finished.');
     }
     if (DT.midAction() || ['brush', 'realsize', 'straighten', 'origin', 'calibrate', 'exwin'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
     if (!last) return note('Space: nothing to repeat yet.');
@@ -1646,7 +1814,7 @@
     note('Repeat: ' + l.name);
   }
 
-  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', i: 'pipe', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
@@ -1688,11 +1856,11 @@
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
+      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'pipe', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();
-    } else if (k === 'Enter' && (DT.tool === 'crop' || DT.tool === 'node' || DT.tool === 'pline')) DT.setTool('select'); // ends cropping, Edit points and a polyline
+    } else if (k === 'Enter' && (DT.tool === 'crop' || DT.tool === 'node' || DT.tool === 'pline' || DT.tool === 'pipe')) DT.setTool('select'); // ends cropping, Edit points and a polyline
     else if (k === 'Enter' && DT.tool === 'select' && DT.sel.size === 1 && DT.canEditPoints(DT.selected()[0])) DT.editPoints(DT.selected()[0]); // like Figma
     else if (k === 'Alt') { /* held for placing without snapping; must not open the browser menu */ }
     else if (k === 'PageUp') DT.orderStep(true);

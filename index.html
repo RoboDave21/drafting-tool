@@ -223,6 +223,16 @@
   <div id="ellNote" class="popExample"></div>
 </div>
 
+<!-- Pipe: size, bends, label, the table; appear next to the pipe tool (round 31) -->
+<div id="pipePop" class="pop side">
+  <div class="popHead"><span>Size (DN)</span><b id="pipeOd"></b></div>
+  <div class="btns" id="pipeDnBtns"></div>
+  <div class="popHead pipeGap"><span>Bends</span><span class="muted">radius on the centre line</span></div>
+  <div class="btns" id="pipeBendBtns"></div>
+  <div class="btns pipeGap" id="pipeMore"></div>
+  <div id="pipeNote" class="popExample"></div>
+</div>
+
 <!-- Construction line options: appear next to the construction line tool (round 19) -->
 <div id="xlinePop" class="pop side">
   <div class="popHead"><span>Construction lines</span></div>
@@ -346,6 +356,24 @@
     <h3>Name of the snap point</h3>
     <p>A short name, for example <i>Entry</i> or <i>Outlet DN 150</i>. It shows beside the point and when a point snaps to it. Leave it empty for no name.</p>
     <p class="row"><input type="text" id="snapNameIn" maxlength="40" style="width: 260px"></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Pipe table (round 31): outside diameters and bend radii, opened from the pipe panel -->
+<dialog id="dlgPipes">
+  <form method="dialog">
+    <h3>Pipe sizes and bends</h3>
+    <p>Outside diameter and the bend radius on the centre line, in mm. Standard values: outside diameters per EN 10220, bends 2D, 3D and 5D per EN 10253-2 (DIN 2605). Your changes are kept on this PC for the next pipes; pipes already drawn keep their values until you change their size or bend.</p>
+    <div class="pipeTblWrap"><table id="pipeTbl"></table></div>
+    <div class="pipeTblBtns">
+      <button type="button" id="pipeAddDn">Add size</button>
+      <button type="button" id="pipeAddBend">Add bend type</button>
+      <button type="button" id="pipeStd">Standard values</button>
+    </div>
     <div class="actions">
       <button type="button" class="cancel">Cancel</button>
       <button value="ok" class="primary">OK</button>
@@ -479,6 +507,8 @@
       <tr><td>Up / Down or wheel in a number field</td><td>One step more / less (Shift: 10 steps)</td><td>Rest the mouse on the arrow tool</td><td>Arrowheads: filled, open, dot</td></tr>
       <tr><td>Type a number after the first click</td><td>Exact size (W / H, or length / angle)</td><td>Tab / Enter (while typing a size)</td><td>Next box / finish the shape</td></tr>
       <tr><td>Drag a dot inside a selected rectangle</td><td>Round all four corners</td><td>Shift (dragging a corner dot)</td><td>Whole units</td></tr>
+      <tr><td>I</td><td>Pipe: click the corners of the centre line, bends come by themselves</td><td>Rest the mouse on the pipe tool</td><td>Size (DN), bends 2D / 3D / 5D, label, the table</td></tr>
+      <tr><td>Right-click a corner of a pipe</td><td>Another bend just for that corner</td><td>Right-click a line or polyline</td><td>Make pipe</td></tr>
       <tr><td>O</td><td>Oval: corner to corner</td><td>C, click, type 0.5, Enter</td><td>A circle of exactly &Oslash; 0.5 around the click</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
@@ -496,6 +526,7 @@
 
 <!-- App code, loaded in this order -->
 <script src="js/core.js"></script>
+<script src="js/pipe.js"></script>
 <script src="js/render.js"></script>
 <script src="js/snap.js"></script>
 <script src="js/tools.js"></script>

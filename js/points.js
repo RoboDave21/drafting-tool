@@ -178,6 +178,7 @@
   }
   // corner <-> smooth point (double-click): a smooth point gets two handles in one line, along its neighbours
   function toggle(k) {
+    if (DT.isPipe(view())) return DT.toast('A pipe has no curves: its bends come from its corners. Right-click a corner for another bend.'); // round 31
     const p = real(), n = nodeOf(p, k);
     if (!n) return;
     if (n.i || n.o) { delete n.i; delete n.o; delete n.smooth; }
@@ -432,7 +433,9 @@
         if (!ed.sel.has(k)) ed.sel = new Set([k]);
         const n = nodeOf(p, k), many = ed.sel.size > 1;
         items.push([many ? 'Remove points' : 'Remove point', 'Del', true, remove]);
-        items.push([n.i || n.o ? 'Make corner' : 'Make smooth', 'Double-click', !many, function () { toggle(k); }]);
+        if (DT.isPipe(p)) { // round 31: the bend of this corner instead of curves
+          if (q.i > 0 && q.i < last && !many) items.push.apply(items, DT.pipeCornerItems(p, q.i));
+        } else items.push([n.i || n.o ? 'Make corner' : 'Make smooth', 'Double-click', !many, function () { toggle(k); }]);
         if (one && p.closed) items.push(['Open the shape here', '', true, function () { split(k); }]); // round 21
         else if (one) items.push(['Split line here', '', q.i > 0 && q.i < last, function () { split(k); }]);
         items.push(null);
