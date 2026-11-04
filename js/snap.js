@@ -117,32 +117,80 @@
     const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
     return { x: a.x + t * dx, y: a.y + t * dy };
   }
+  // the outline pieces that come within r of p (their frame grown by r)
+  function segsNear(segs, p, r) {
+    return segs.filter(function (sg) {
+      const a = sg[0], b = sg[1];
+      return Math.min(a.x, b.x) - r <= p.x && Math.max(a.x, b.x) + r >= p.x && Math.min(a.y, b.y) - r <= p.y && Math.max(a.y, b.y) + r >= p.y;
+    });
+  }
+  // where the line through a and b (seg: only between them) crosses the piece c-d; null when parallel or beside it
+  function cross(a, b, c, d, seg) {
+    const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y, den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-12 * Math.hypot(rx, ry) * Math.hypot(sx, sy)) return null;
+    const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / den, u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / den, e = 1e-9;
+    if (u < -e || u > 1 + e || (seg && (t < -e || t > 1 + e))) return null;
+    return { x: a.x + t * rx, y: a.y + t * ry };
+  }
+  // Intersections (round 30d, his wish): where two outline pieces cross within r of p, as snap targets of kind
+  // 'cross'. Only pieces near p are tested, so it stays quick in large drawings. Two pieces that only share an end
+  // (the corners of one outline) give none; that end is already a corner.
+  function crossings(segs, p, r) {
+    const near = segsNear(segs, p, r), out = [];
+    const same = function (u, v) { return Math.abs(u.x - v.x) + Math.abs(u.y - v.y) < 1e-9; };
+    for (let i = 0; i < near.length && i < 400; i++) {
+      for (let j = i + 1; j < near.length && j < 400; j++) {
+        const A = near[i], B = near[j];
+        if (same(A[0], B[0]) || same(A[0], B[1]) || same(A[1], B[0]) || same(A[1], B[1])) continue;
+        const q = cross(A[0], A[1], B[0], B[1], true);
+        if (q && Math.hypot(q.x - p.x, q.y - p.y) <= r) out.push({ x: q.x, y: q.y, k: 'cross' });
+      }
+    }
+    return out;
+  }
 
   // Snaps one point. Order: onto a snap point (round 23: a little further away and before any other point),
-  // onto a point, onto an outline, then for x and y separately: in line with a point (guide line), otherwise
-  // onto the grid (if shown).
+  // onto a point or where two outlines cross (round 30d), onto an outline, then for x and y separately: in line with
+  // a point (guide line), otherwise onto the grid (if shown). An outline within reach while a guide line holds the
+  // point in line (round 30d, his report: the guide went away near an outline) gives the point where the guide
+  // crosses the outline, so the point stays in line and lies on the outline.
   DT.snapPoint = function (p, exclude) {
     const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom;
     let best = null, bd = STRONG / DT.view.zoom;
     for (const t of T.pts) { if (t.k !== 'snap') continue; const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
     if (!best) {
       bd = r;
-      for (const t of T.pts) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
+      for (const t of T.pts.concat(crossings(T.segs, p, r))) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
     }
     if (best) { DT.overlay.snap = { mark: { x: best.x, y: best.y, k: best.k, name: best.name } }; return { x: best.x, y: best.y }; }
-    let on = null;
-    bd = r;
-    for (const sg of T.segs) {
-      const q = nearestOnSeg(p, sg[0], sg[1]), d = Math.hypot(q.x - p.x, q.y - p.y);
-      if (d <= bd) { bd = d; on = q; }
-    }
-    if (on) { DT.overlay.snap = { mark: { x: on.x, y: on.y, k: 'edge' } }; return on; }
     let gx = null, gy = null, bx = r, by = r;
     for (const t of T.pts) {
       const dx = Math.abs(t.x - p.x), dy = Math.abs(t.y - p.y);
       if (dx < bx) { bx = dx; gx = t; }
       if (dy < by) { by = dy; gy = t; }
     }
+    let on = null;
+    bd = r;
+    for (const sg of T.segs) {
+      const q = nearestOnSeg(p, sg[0], sg[1]), d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d <= bd) { bd = d; on = q; }
+    }
+    if (on && (gx || gy)) { // in line with a point AND on an outline: where the guide crosses the outline
+      let hit = null, hd = 2 * r;
+      const near = segsNear(T.segs, p, 2 * r);
+      for (const g of [gx && [gx, { x: gx.x, y: gx.y + 1 }], gy && [gy, { x: gy.x + 1, y: gy.y }]]) {
+        if (!g) continue;
+        for (const sg of near) {
+          const q = cross(g[0], g[1], sg[0], sg[1], false), d = q && Math.hypot(q.x - p.x, q.y - p.y);
+          if (q && d <= hd) { hd = d; hit = { q: q, g: g[0] }; }
+        }
+      }
+      if (hit) {
+        DT.overlay.snap = { mark: { x: hit.q.x, y: hit.q.y, k: 'edge' }, guides: [[hit.g.x, hit.g.y, hit.q.x, hit.q.y]] };
+        return hit.q;
+      }
+    }
+    if (on) { DT.overlay.snap = { mark: { x: on.x, y: on.y, k: 'edge' } }; return on; }
     const step = DT.gridShown() ? DT.gridStep() : 0, o = DT.originOf(); // the grid runs through the zero point
     const x = gx ? gx.x : step ? o.x + Math.round((p.x - o.x) / step) * step : p.x;
     const y = gy ? gy.y : step ? o.y + Math.round((p.y - o.y) / step) * step : p.y;
@@ -151,6 +199,42 @@
     if (gy) guides.push([gy.x, gy.y, x, y]);
     DT.overlay.snap = gx || gy || step ? { mark: { x: x, y: y, k: gx || gy ? 'guide' : 'grid' }, guides: guides } : null;
     return { x: x, y: y };
+  };
+
+  // Snapping along a held direction (round 30d, his wish: from a corner straight down with Shift until the line meets an
+  // object). b lies on the line from a in the direction Shift chose; it slides along that line and stops, within reach
+  // of b, on a point lying on the line (a corner, an end, a crossing …), else where the line crosses an outline, else
+  // level with a point (in line with it across or up, shown with a guide). free: Alt held (no snapping).
+  DT.snapAlong = function (a, b, exclude, free) {
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (!DT.snapOn || free || L < 1e-12) { DT.overlay.snap = null; return b; }
+    const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+    const near = function (q) { return Math.hypot(q.x - b.x, q.y - b.y); };
+    let best = null, bd = r;
+    const pts = T.pts.concat(crossings(T.segs, b, r));
+    for (const t of pts) { // on the line (within half a pixel of it)
+      if (Math.abs((t.x - a.x) * uy - (t.y - a.y) * ux) * DT.view.zoom > 0.5) continue;
+      const q = { x: a.x + ((t.x - a.x) * ux + (t.y - a.y) * uy) * ux, y: a.y + ((t.x - a.x) * ux + (t.y - a.y) * uy) * uy };
+      if (near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: t.k, name: t.name } }; }
+    }
+    if (!best) { // where the line crosses an outline
+      bd = r;
+      for (const sg of segsNear(T.segs, b, r)) {
+        const q = cross(a, b, sg[0], sg[1], false);
+        if (q && near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: 'edge' } }; }
+      }
+    }
+    if (!best) { // level with a point: across (same y) or up (same x)
+      bd = r;
+      for (const t of T.pts) {
+        for (const g of [{ x: t.x + 1, y: t.y }, { x: t.x, y: t.y + 1 }]) {
+          const q = cross(a, b, t, g, false);
+          if (q && near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: 'guide' }, guides: [[t.x, t.y, q.x, q.y]] }; }
+        }
+      }
+    }
+    DT.overlay.snap = best ? { mark: best.mark, guides: best.guides } : null;
+    return best ? best.q : b;
   };
 
   // Snapping while shapes are moved. d is the drag (with the original shapes in d.origs);

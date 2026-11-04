@@ -66,10 +66,14 @@
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude);
   }
-  function snapAngle(a, b) {
+  // Shift: 15° steps from a; the point then still snaps along that direction (round 30d: onto outlines, points and
+  // in line with points; it used to give up snapping), unless Alt is held. exclude: ids not to snap to (the shape moved)
+  let altNow = false; // Alt held during the current mouse event
+  for (const t of ['pointerdown', 'pointermove', 'pointerup']) canvas.addEventListener(t, function (e) { altNow = e.altKey; }, true);
+  function snapAngle(a, b, exclude) {
     const r = Math.hypot(b.x - a.x, b.y - a.y), step = Math.PI / 12;
     const ang = Math.round(Math.atan2(b.y - a.y, b.x - a.x) / step) * step;
-    return { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r };
+    return DT.snapAlong(a, { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r }, exclude, altNow);
   }
   function lineAngle(s) {
     return Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10;
@@ -607,17 +611,17 @@
     }
     if (t === 'calibrate') {
       if (!calibA) { calibA = sw; drag = { mode: 'calib', sp: sp }; }
-      else { DT.overlay.snap = null; finishCalib(e.shiftKey ? snapAngle(calibA, wp) : sw); }
+      else { const q = e.shiftKey ? snapAngle(calibA, wp) : sw; DT.overlay.snap = null; finishCalib(q); }
       return;
     }
     if (t === 'realsize') {
       if (!realA) { realA = sw; drag = { mode: 'real', sp: sp }; }
-      else { DT.overlay.snap = null; finishReal(e.shiftKey ? snapAngle(realA, wp) : sw); }
+      else { const q = e.shiftKey ? snapAngle(realA, wp) : sw; DT.overlay.snap = null; finishReal(q); }
       return;
     }
     if (t === 'straighten') {
       if (!straA) { straA = sw; drag = { mode: 'straight', sp: sp }; }
-      else { DT.overlay.snap = null; finishStraight(e.shiftKey ? snapAngle(straA, wp) : sw); }
+      else { const q = e.shiftKey ? snapAngle(straA, wp) : sw; DT.overlay.snap = null; finishStraight(q); }
       return;
     }
     if (t === 'origin') {
@@ -781,7 +785,6 @@
     }
     if (pl) { // a polyline: the next piece follows the mouse (also while a piece is dragged); a typed length / angle stays
       const a = plLast(), b = e.shiftKey ? snapAngle(a, wp) : snapPt(e, wp);
-      if (e.shiftKey) DT.overlay.snap = null;
       tiMouse(e, wp, b);
       pl.rubber = lineEnd(a, b);
       plShow();
@@ -886,7 +889,7 @@
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'endpoint') {
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
-      wp = e.shiftKey ? snapAngle(other, wp) : snapPt(e, wp, [s.id]);
+      wp = e.shiftKey ? snapAngle(other, wp, [s.id]) : snapPt(e, wp, [s.id]);
       if (d.which === 'p1') { s.x1 = wp.x; s.y1 = wp.y; } else { s.x2 = wp.x; s.y2 = wp.y; }
       if (d.ratio) s.bend = d.ratio * Math.hypot(s.x2 - s.x1, s.y2 - s.y1); // a bent line keeps its form
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
@@ -970,7 +973,7 @@
       const c = DT.coordOf(p);
       DT.overlay.label = { text: 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y), x: sp.x, y: sp.y };
     } else if (d.mode === 'xturn') { // a construction line turns around its point; the line goes through the (snapped) mouse
-      const m = e.shiftKey ? snapAngle(d.pivot, wp) : snapPt(e, wp, [d.x.id]);
+      const m = e.shiftKey ? snapAngle(d.pivot, wp, [d.x.id]) : snapPt(e, wp, [d.x.id]);
       let ux = m.x - d.pivot.x, uy = m.y - d.pivot.y;
       const l = Math.hypot(ux, uy);
       if (l * DT.view.zoom < 2) return;
@@ -1312,7 +1315,7 @@
     const t = tiState();
     if (!t) return;
     const line = tiKind() === 'line';
-    if (line && e.shiftKey && !pl) { t.m = snapAngle(drawA, wp); DT.overlay.snap = null; } else t.m = sw;
+    if (line && e.shiftKey && !pl) t.m = snapAngle(drawA, wp); else t.m = sw;
     t.shift = e.shiftKey;
   }
   // the typed value of box i in world units (the angle in degrees), or null while the mouse decides it

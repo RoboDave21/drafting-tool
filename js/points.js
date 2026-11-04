@@ -345,9 +345,8 @@
       if (e.shiftKey) { // 15° steps from the nearer neighbour (or from where it was)
         const from = d.nb.length ? d.nb : [d.grab];
         let best = null;
-        for (const f of from) { const c = snapAngle(f, t), dd = Math.hypot(c.x - t.x, c.y - t.y); if (!best || dd < best.d) best = { p: c, d: dd }; }
-        t = best.p;
-        DT.overlay.snap = null;
+        for (const f of from) { const c = snapAngle(f, t), dd = Math.hypot(c.x - t.x, c.y - t.y); if (!best || dd < best.d) best = { p: c, d: dd, f: f }; }
+        t = DT.snapAlong(best.f, best.p, [ed.id], e.altKey); // and along that direction onto outlines and points (round 30d)
       } else t = snap(e, t);
       shift(p, d.orig, d.keys, t.x - d.grab.x, t.y - d.grab.y);
       const c = DT.coordOf(t);
@@ -356,7 +355,7 @@
       const p = real(), n = nodeOf(p, d.k);
       if (!n) return;
       if (!d.extra) { d.extra = true; DT.snapExtra = []; }
-      const h = e.shiftKey ? snapAngle(n, wp) : snap(e, wp);
+      const h = e.shiftKey ? DT.snapAlong(n, snapAngle(n, wp), [ed.id], e.altKey) : snap(e, wp);
       n[d.side] = [h.x, h.y];
       const other = d.side === 'i' ? 'o' : 'i';
       if (e.altKey) delete n.smooth;

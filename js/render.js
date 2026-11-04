@@ -766,6 +766,7 @@
     c.lineWidth = 1.5;
     c.beginPath();
     if (k === 'corner' || k === 'end') c.rect(p.x - 5, p.y - 5, 10, 10);
+    else if (k === 'cross') { c.rect(p.x - 5, p.y - 5, 10, 10); c.moveTo(p.x - 5, p.y - 5); c.lineTo(p.x + 5, p.y + 5); c.moveTo(p.x + 5, p.y - 5); c.lineTo(p.x - 5, p.y + 5); } // where two outlines cross (round 30d)
     else if (k === 'mid') { c.moveTo(p.x, p.y - 6); c.lineTo(p.x + 6, p.y + 4); c.lineTo(p.x - 6, p.y + 4); c.closePath(); }
     else if (k === 'center') c.arc(p.x, p.y, 5, 0, Math.PI * 2);
     else if (k === 'snap') { // a snap point (round 23): a ring around its mark, and its name
