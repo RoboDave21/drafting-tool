@@ -532,7 +532,7 @@
   // smooth: its two handles stay in one line. Everything in world units; rot is only the angle of the label.
   // Several contours: a combined shape with holes, filled even-odd. Made from any shape by DT.toPoly.
   DT.EDITABLE = ['box', 'line', 'free', 'path', 'poly'];
-  DT.canEditPoints = function (s) { return !!s && DT.EDITABLE.indexOf(s.type) >= 0; };
+  DT.canEditPoints = function (s) { return !!s && (DT.EDITABLE.indexOf(s.type) >= 0 || (DT.isPic(s) && DT.hasClip(s))); }; // round 35: the outline of a free crop
   // the pieces of one contour: { a, c1, c2, b (points), curve, ia, ib (indices of its two nodes) }
   DT.polySegs = function (ring, closed) {
     const out = [], n = ring.length;
@@ -1100,7 +1100,12 @@
     const l = DT.toLocal(s, p), poly = DT.roundedPoly(s); // a rounded polygon: its rounded line (round 34b)
     if (s.type === 'text' || DT.isPic(s)) { // the whole area can be grabbed
       const z = DT.size(s);
-      return Math.abs(l.x) <= z.w / 2 + tol && Math.abs(l.y) <= z.h / 2 + tol;
+      if (!(Math.abs(l.x) <= z.w / 2 + tol && Math.abs(l.y) <= z.h / 2 + tol)) return false;
+      if (!DT.hasClip || !DT.hasClip(s)) return true;
+      const q = DT.clipLocal(s); // free crop (round 35): inside its outline, or near it
+      if (inPoly(l, q)) return true;
+      for (let i = 0; i < q.length; i++) if (distSeg(l, q[i], q[(i + 1) % q.length]) <= tol) return true;
+      return false;
     }
     let edge = Infinity;
     for (let i = 0; i < poly.length; i++) edge = Math.min(edge, distSeg(l, poly[i], poly[(i + 1) % poly.length]));

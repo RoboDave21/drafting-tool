@@ -291,10 +291,12 @@
     const im = DT.imageSource(s), cr = s.crop || [0, 0, 1, 1];
     c.globalAlpha = s.opacity == null ? 1 : s.opacity;
     if (!im) { c.fillStyle = 'rgba(156,163,175,.35)'; c.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); return; } // still loading
-    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, free = DT.hasClip(s);
     c.imageSmoothingQuality = 'high';
+    if (free) { DT.clipPath(c, s); c.clip(); } // free crop (round 35): only inside its outline
     if (s.flip) c.scale(-1, 1); // mirrored
     c.drawImage(im, cr[0] * W, cr[1] * H, (cr[2] - cr[0]) * W, (cr[3] - cr[1]) * H, -s.w / 2, -s.h / 2, s.w, s.h);
+    if (free && c.endClip) c.endClip(); // the PDF ends its clip explicitly (pdfvector.js)
   }
   // While cropping, the whole image shows faintly, so cut-away parts can be pulled back.
   function drawCropBack(c, s) {
@@ -491,6 +493,18 @@
     c.save();
     c.translate(g.dx, g.dy);
     const rings = s.type === 'image' ? [DT.frame(s).map(function (p) { return [p.x, p.y]; })] : DT.silhouetteRings(s);
+    if (s.type === 'image' && DT.hasClip(s)) { // free crop (round 35): the outline, inside the crop frame
+      c.beginPath();
+      rings[0].forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+      c.closePath(); c.clip();
+      c.beginPath();
+      DT.clipWorld(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      c.closePath();
+      c.fillStyle = col; c.fill();
+      if (c.endClip) c.endClip();
+      c.restore();
+      return;
+    }
     if (rings) {
       c.beginPath();
       for (const r of rings) { r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); }
@@ -506,7 +520,9 @@
   DT.drawShadow = function (c, s, minW, ppu, clip) {
     const k = DT.shadowOf(s);
     if (!k) return;
-    if (c.isPdf && k === 'hard') return vectorShadow(c, s);
+    // a picture with see-through parts (round 35) gets its shadow as a picture, so it follows what is left of it, as in the PNG
+    const clear = s.type === 'image' && (s.whiteKey || DT.keyColorOf(s));
+    if (c.isPdf && k === 'hard' && !clear) return vectorShadow(c, s);
     const p = shadowPicture(s, c.isPdf ? Math.min(ppu, 12) : ppu, clip, c.isPdf ? 8e6 : 24e6, minW); // PDF: at most about 300 DPI
     if (!p) return;
     c.save();
@@ -661,6 +677,7 @@
   function drawSelection(c) {
     if (DT.tool === 'node' && DT.points) return DT.points.draw(c); // Edit points (round 20): the points instead of the handles
     if (DT.tool === 'array' && DT.array && DT.array.active()) return DT.array.draw(c); // the array panel (round 22): the originals and the centre
+    if (DT.picEdit && DT.picEdit.draw(c)) return; // a free crop being drawn (round 35, picedit.js)
     const sel = DT.selected();
     c.strokeStyle = '#2563eb';
     c.lineWidth = 1;
@@ -676,6 +693,11 @@
       c.beginPath();
       f.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
       c.closePath(); c.stroke();
+      if (DT.isPic(s) && DT.hasClip(s)) { // the outline of a free crop (round 35)
+        c.beginPath();
+        DT.clipWorld(s).map(DT.toScreen).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+        c.closePath(); c.stroke();
+      }
     }
     const crop = DT.cropId && DT.byId(DT.cropId);
     if (crop) { // cropping: thin outline of the whole image, solid crop frame
@@ -1010,6 +1032,7 @@
     ctx.save();
     ctx.transform(pm.a, pm.b, pm.c, pm.d, pm.e, pm.f);
     ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    if (!faint && DT.hasClip(s)) { DT.planClipPath(ctx, s); ctx.clip(); } // free crop (round 35)
     if (faint) ctx.globalAlpha = 0.3;
     ctx.fillStyle = '#fff';
     ctx.fillRect(r.x, r.y, r.w, r.h);

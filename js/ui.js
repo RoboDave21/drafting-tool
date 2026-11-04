@@ -83,6 +83,8 @@
     divide: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
     bgcut: '<circle cx="4.5" cy="12" r="2"/><circle cx="11.5" cy="12" r="2"/><path d="M5.8 10.5L12 2M10.2 10.5L4 2"/>',
     crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
+    freecrop: '<path d="M3.5 5.5l4.5-3 5.5 2.5-1 6-5 3-4-3.5z"/><path d="M3.5 5.5h.01" stroke-width="3" stroke-linecap="round"/>', // round 35: an outline of points
+    picker: '<path d="M10.5 1.5l4 4-2 2-4-4z"/><path d="M9.5 6.5l-6 6-1 2 2-1 6-6"/>', // round 35: an eyedropper
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
     straighten: '<path d="M2.5 12.5l10.5-7" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
@@ -186,6 +188,9 @@
     straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
+    fcrop: 'Free crop: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
+    keypick: 'Click the background of the picture: that colour becomes see-through. Esc: cancel.',
+    fillpick: 'Click an enclosed area of the picture to fill it, click it again to empty it. Enter, Esc or a click beside the picture: done.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
     circle: 'Circle: click the centre, then a point on the circle, or drag from the centre. Or after the first click type the diameter and press Enter. Shift: an oval from the centre.',
@@ -233,7 +238,7 @@
     } catch (e) { /* storage not available or damaged: the defaults */ }
   }
   // which palette a colour row uses
-  const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text' };
+  const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text', inFill: 'shape' }; // inFill: Fill inside of pictures (round 35)
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
   const TEXT_HEIGHTS = [1, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098 (1 and 1.4 since round 33)
 
@@ -394,6 +399,9 @@
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
       pop.style.top = r.bottom + 4 + 'px';
+      // a long menu on a low window scrolls instead of running off the bottom (round 35: the Colours menu grew)
+      pop.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 12) + 'px';
+      pop.style.overflowY = pop.scrollHeight > pop.clientHeight + 1 ? 'auto' : '';
     };
   }
   document.addEventListener('mousedown', function (e) {
@@ -1318,6 +1326,8 @@
   stepper($('gridSize'), { step: 1, pos: true });
   stepper($('fillOpacity'), { step: 5, big: 25, min: 10, max: 100 });
   stepper($('picOpacity'), { step: 5, big: 25, min: 10, max: 100 });
+  stepper($('inFillOpacity'), { step: 5, big: 25, min: 10, max: 100 }); // round 35
+  stepper($('keyTol'), { step: 1, big: 5, min: 0, max: 60 });
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
@@ -1341,6 +1351,8 @@
   $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
   $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
   $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
+  $('btnFreeCrop').innerHTML = svg(ICON.freecrop, 16) + 'Free crop'; // round 35 (picedit.js)
+  $('btnFreeCrop').onclick = function () { if (DT.tool === 'fcrop') DT.setTool('select'); else DT.startFreeCrop(single()); };
   $('btnWhite').innerHTML = svg(ICON.white, 16) + 'White see-through';
   $('btnWhite').onclick = function () { const p = pictures(); apply({ whiteKey: !(p.length && p.every(function (x) { return x.whiteKey; })) }); };
   $('picOpacity').onchange = function () {
@@ -1371,6 +1383,54 @@
     function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
   // line colour (round 19): the lines in one colour, on top of the colours above; none = their own colours
   buildSwatches($('picTintSw'), 'tint', true, null, 'The lines in their own colours', true);
+  // ---------- round 35: see-through colour and Fill inside (pictures) ----------
+  function onePicture() { const p = pictures(); return p.length ? p[0] : null; }
+  $('btnKeyPick').innerHTML = svg(ICON.picker, 16) + 'Pick\u2026';
+  $('btnKeyPick').onclick = function () { closePops(); if (DT.tool === 'keypick') DT.setTool('select'); else DT.startKeyPick(onePicture()); };
+  $('btnKeyOff').innerHTML = svg('<circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8l7.6-7.6"/>', 16);
+  $('btnKeyOff').onclick = function () { apply({ keyColor: '' }); };
+  $('keyTol').onchange = function () {
+    const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
+    if (isFinite(v)) apply({ keyTol: Math.min(60, Math.max(0, Math.round(v))) / 100 }); else DT.refresh();
+  };
+  buildSwatches($('picFillSw'), 'inFill', true, null, 'No fill inside');
+  [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
+    ['pick', 'Pick areas', 'Click single enclosed areas of the picture to fill them, click again to empty them']].forEach(function (m) {
+    addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
+      const p = { inFillMode: m[0] }, s = onePicture();
+      if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked
+      apply(p);
+      if (m[0] === 'pick') { closePops(); DT.startFillPick(onePicture()); }
+    });
+  });
+  $('inFillOpacity').onchange = function () {
+    const v = opacityTyped(this);
+    if (!isNaN(v)) apply({ inFillOpacity: v }); else DT.refresh();
+  };
+  // gap closing: live while the slider moves (the result shows at once, so a leak is seen), one undo step when let go
+  function gapText(v) { return v + ' px'; }
+  $('inGapIn').oninput = function () { const v = +this.value; $('inGapVal').textContent = gapText(v); for (const p of pictures()) p.inGap = v; DT.refresh(); };
+  $('inGapIn').onchange = function () { apply({ inGap: +this.value }); this.blur(); };
+  function showPicFill(images) {
+    const s = images[0] || null, key = DT.keyColorOf(s), fill = DT.inFillOf(s);
+    $('picKeyRow').classList.toggle('off', !s);
+    $('picFillRow').classList.toggle('off', !s);
+    if (!s) return;
+    $('btnKeyPick').classList.toggle('active', DT.tool === 'keypick');
+    $('keySw').style.background = key ? DT.keyShown(s) : '';
+    $('keySw').title = key ? 'See-through: ' + key + (DT.keyShown(s) !== key ? ' (shown as ' + DT.keyShown(s) + ' after the colours above)' : '') : 'No see-through colour picked';
+    $('btnKeyOff').disabled = !key;
+    $('keyTol').disabled = !key;
+    setVal($('keyTol'), key ? Math.round(DT.keyTolOf(s) * 100) + '%' : '');
+    mark($('picFillSw'), fill || 'none');
+    mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : '');
+    $('fillModeBtns').querySelector('[data-v=pick]').classList.toggle('active', DT.tool === 'fillpick' || (!!fill && s.inFillMode === 'pick'));
+    $('inFillOpacity').disabled = !fill;
+    setVal($('inFillOpacity'), Math.round(DT.inFillOpacityOf(s) * 100) + '%');
+    $('picFillRow').querySelector('.gapRow').classList.toggle('off', !fill);
+    if (document.activeElement !== $('inGapIn')) { $('inGapIn').value = DT.inGapOf(s); $('inGapVal').textContent = fill ? gapText(DT.inGapOf(s)) : ''; }
+  }
+
   // thinnest line of PDF plans: a plan is drawn again for it, so it takes effect when the slider is let go
   function lineText(i) { return DT.PLAN_LINES[i].toFixed(2) + ' mm'; }
   $('planLineIn').oninput = function () { $('planLineVal').textContent = lineText(+this.value); };
@@ -1691,16 +1751,19 @@
 
     const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
-    for (const id of ['btnCrop', 'btnCropReset', 'btnWhite', 'btnPicColors', 'picOpacity']) $(id).disabled = !pics.length;
+    for (const id of ['btnCrop', 'btnFreeCrop', 'btnCropReset', 'btnWhite', 'btnPicColors', 'picOpacity']) $(id).disabled = !pics.length;
     if (pics.length) {
       $('btnCrop').disabled = !(one && DT.isPic(one)) || locked;
       $('btnCrop').classList.toggle('active', DT.tool === 'crop');
+      $('btnFreeCrop').disabled = !(one && DT.isPic(one)) || locked;
+      $('btnFreeCrop').classList.toggle('active', DT.tool === 'fcrop');
       $('btnCropReset').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
       $('btnWhite').disabled = !images.length; // a plan is a white page
       $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
       setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100) + '%');
-      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
+      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x) || DT.keyColorOf(x) || DT.inFillOf(x); }));
       showColorPanel($('picColors'), pics[0]);
+      showPicFill(images);
       showPlanLine(pics);
     } else $('picColorPop').classList.remove('open');
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
@@ -1921,6 +1984,7 @@
     }
     if (DT.array.active() && DT.array.key(e)) return; // the array panel is open (round 22): Enter, Esc; the view still moves
     if (DT.typeIn.key(e)) { e.preventDefault(); return; } // a size typed while drawing (round 28): digits, Tab, Enter, Backspace
+    if (!ctrl && DT.picEdit.key(e)) { e.preventDefault(); return; } // free crop and the picking tools (round 35): Enter, Esc, Backspace
     if (DT.tool === 'exwin' && k !== ' ' && k !== 'f' && k !== 'Escape' && k !== 'Alt' && k !== 'Shift') { e.preventDefault(); return; } // drawing the export window: only the view and Esc (round 24)
     let used = true;
     if (ctrl) {

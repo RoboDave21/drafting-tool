@@ -90,6 +90,13 @@
     const rec = DT.doc.plans[s.src], c = whole ? FULL : s.crop || FULL;
     return { x: c[0] * rec.w, y: c[1] * rec.h, w: (c[2] - c[0]) * rec.w, h: (c[3] - c[1]) * rec.h };
   };
+  // the outline of a free crop (round 35) as a path in source units (the clip points are fractions of the page)
+  DT.planClipPath = function (c, s) {
+    const rec = DT.doc.plans[s.src];
+    c.beginPath();
+    s.clip.forEach(function (q, i) { if (i) c.lineTo(q[0] * rec.w, q[1] * rec.h); else c.moveTo(q[0] * rec.w, q[1] * rec.h); });
+    c.closePath();
+  };
   // the part of rectangle r (source units) that matrix m (source units -> pixels) puts on a W x H canvas
   function visiblePart(m, r, W, H) {
     const inv = m.inverse();
@@ -422,6 +429,7 @@
     const r = DT.planClip(s), m = c.getTransform(), v = visiblePart(m, r, W, H);
     if (!v) { c.restore(); return; }
     c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
+    if (DT.hasClip(s)) { DT.planClipPath(c, s); c.clip(); } // free crop (round 35)
     if (!transparent) { c.fillStyle = '#fff'; c.fillRect(r.x, r.y, r.w, r.h); }
     c.globalAlpha = s.opacity == null ? 1 : s.opacity;
     c.imageSmoothingQuality = 'high';

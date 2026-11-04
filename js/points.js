@@ -23,20 +23,33 @@
     if (!s) return null;
     if (s.type === 'poly') return s;
     const sig = JSON.stringify(s);
-    if (cache.sig !== sig) cache = { sig: sig, poly: DT.toPoly(s) };
+    if (cache.sig !== sig) cache = { sig: sig, poly: DT.isPic(s) ? clipPoly(s) : DT.toPoly(s) };
     return cache.poly;
+  }
+  // round 35: a picture or plan with a free crop shows the points of its outline; they are edited on this stand-in
+  // (straight edges only) and written back to the picture after every change (syncPic)
+  function clipPoly(s) {
+    return { id: s.id, type: 'poly', pic: true, closed: true, contours: [DT.clipWorld(s).map(function (p) { return { x: p.x, y: p.y }; })] };
+  }
+  function syncPic() {
+    const s = ed && DT.byId(ed.id);
+    if (!s || !DT.isPic(s) || !cache.poly) return;
+    DT.setClip(s, cache.poly.contours[0]);
+    cache.sig = JSON.stringify(s);
   }
   // the first change: the shape in the drawing becomes the free shape (same id and place in the order)
   function real() {
     const s = DT.byId(ed.id);
     if (s.type === 'poly') return s;
     const p = view();
+    if (p.pic) return p; // the picture stays a picture
     DT.doc.shapes[DT.doc.shapes.indexOf(s)] = p;
     cache = { sig: '', poly: null };
     return p;
   }
   // end of a change: a free shape that is only a straight piece becomes a line again; one undo step
   function finish() {
+    if (view() && view().pic) { syncPic(); cache = { sig: '', poly: null }; DT.snapExtra = null; return DT.commit(); }
     const p = DT.byId(ed.id), t = p && DT.polyTidy(p);
     if (t && t !== p) DT.doc.shapes[DT.doc.shapes.indexOf(p)] = t;
     DT.snapExtra = null;
@@ -178,6 +191,7 @@
   }
   // corner <-> smooth point (double-click): a smooth point gets two handles in one line, along its neighbours
   function toggle(k) {
+    if (view().pic) return DT.toast('The outline of a crop has straight edges only. Add more points for a rounder outline.'); // round 35
     if (DT.isPipe(view())) return DT.toast('A pipe has no curves: its bends come from its corners. Right-click a corner for another bend.'); // round 31
     const p = real(), n = nodeOf(p, k);
     if (!n) return;
@@ -357,6 +371,7 @@
         t = DT.snapAlong(best.f, best.p, [ed.id], e.altKey, d.ext); // and along that direction onto outlines, points (round 30d) and the other piece's extension (round 32)
       } else t = snap(e, t, d.ext);
       shift(p, d.orig, d.keys, t.x - d.grab.x, t.y - d.grab.y);
+      syncPic();
       const c = DT.coordOf(t);
       DT.overlay.label = { text: 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y), x: sp.x, y: sp.y };
     } else if (d.mode === 'seg') { // a middle grip (round 32)
@@ -399,7 +414,7 @@
     if (d.moved) return DT.refresh();
     const hit = d.hit;
     if (hit && ed && hit.id === ed.id) { if (!e.shiftKey) ed.sel.clear(); DT.refresh(); } // inside the shape: no points selected
-    else if (hit && !DT.canEditPoints(hit)) DT.toast('Points can be edited on shapes, lines, freehand lines and combined shapes. Text, dimensions and pictures have none.');
+    else if (hit && !DT.canEditPoints(hit)) DT.toast('Points can be edited on shapes, lines, freehand lines and combined shapes. Text and dimensions have none; pictures only after a free crop.');
     else if (hit && hit.locked) DT.toast('This object is locked. Unlock it first (Lock).');
     else if (hit) start(hit); // another shape: edit its points
     else { DT.setTool('select'); DT.sel = new Set(); DT.refresh(); } // empty canvas: Edit points ends
@@ -445,13 +460,14 @@
         items.push([many ? 'Remove points' : 'Remove point', 'Del', true, remove]);
         if (DT.isPipe(p)) { // round 31: the bend of this corner instead of curves
           if (q.i > 0 && q.i < last && !many) items.push.apply(items, DT.pipeCornerItems(p, q.i));
-        } else items.push([n.i || n.o ? 'Make corner' : 'Make smooth', 'Double-click', !many, function () { toggle(k); }]);
-        if (one && p.closed) items.push(['Open the shape here', '', true, function () { split(k); }]); // round 21
+        } else if (!p.pic) items.push([n.i || n.o ? 'Make corner' : 'Make smooth', 'Double-click', !many, function () { toggle(k); }]);
+        if (p.pic) { /* a crop outline stays closed and straight (round 35) */ }
+        else if (one && p.closed) items.push(['Open the shape here', '', true, function () { split(k); }]); // round 21
         else if (one) items.push(['Split line here', '', q.i > 0 && q.i < last, function () { split(k); }]);
         items.push(null);
       } else if (g) {
         items.push(['Add point here', 'Click', true, function () { const q = real(); ed.sel = new Set([insert(q, g)]); finish(); }]);
-        if (one && !p.closed) items.push(['Split line here', '', true, function () { split(insert(real(), g)); }]);
+        if (one && !p.closed && !p.pic) items.push(['Split line here', '', true, function () { split(insert(real(), g)); }]);
         items.push(null);
       }
     }
@@ -465,6 +481,7 @@
     let lines;
     if (s.type === 'poly') lines = DT.polyFlat(s);
     else if (s.type === 'line') lines = [DT.linePts(s)];
+    else if (DT.isPic(s)) { const q = DT.clipWorld(s); lines = [q.concat([q[0]])]; } // the outline of a free crop (round 35)
     else lines = DT.outlineRings(s).map(function (r) { const q = r.map(function (p) { return { x: p[0], y: p[1] }; }); if (DT.isClosed(s)) q.push(q[0]); return q; });
     c.beginPath();
     for (const l of lines) l.forEach(function (p, i) { const q = DT.toScreen(p); if (i) c.lineTo(q.x, q.y); else c.moveTo(q.x, q.y); });
