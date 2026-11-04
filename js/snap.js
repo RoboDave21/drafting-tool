@@ -139,6 +139,13 @@
     if (u < -e || u > 1 + e || (seg && (t < -e || t > 1 + e))) return null;
     return { x: a.x + t * rx, y: a.y + t * ry };
   }
+  // where the endless lines through a, b and through c, d cross; null when parallel (round 32)
+  function crossLines(a, b, c, d) {
+    const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y, den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-6 * Math.hypot(rx, ry) * Math.hypot(sx, sy)) return null;
+    const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / den;
+    return { x: a.x + t * rx, y: a.y + t * ry };
+  }
   // Intersections (round 30d, his wish): where two outline pieces cross within r of p, as snap targets of kind
   // 'cross'. Only pieces near p are tested, so it stays quick in large drawings. Two pieces that only share an end
   // (the corners of one outline) give none; that end is already a corner.
@@ -161,7 +168,9 @@
   // a point (guide line), otherwise onto the grid (if shown). An outline within reach while a guide line holds the
   // point in line (round 30d, his report: the guide went away near an outline) gives the point where the guide
   // crosses the outline, so the point stays in line and lies on the outline.
-  DT.snapPoint = function (p, exclude) {
+  // ext (round 32): extension lines of the pieces that end at a dragged end point, [{ a: the fixed end, b: where the
+  // dragged end was }]; near one of them the point locks onto it (after points, before outlines).
+  DT.snapPoint = function (p, exclude, ext) {
     const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom;
     let best = null, bd = STRONG / DT.view.zoom;
     for (const t of T.pts) { if (t.k !== 'snap') continue; const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
@@ -170,6 +179,8 @@
       for (const t of T.pts.concat(crossings(T.segs, p, r))) { const d = Math.hypot(t.x - p.x, t.y - p.y); if (d <= bd) { bd = d; best = t; } }
     }
     if (best) { DT.overlay.snap = { mark: { x: best.x, y: best.y, k: best.k, name: best.name } }; return { x: best.x, y: best.y }; }
+    const e = ext && ext.length ? onExt(p, ext, exclude, r) : null;
+    if (e) return e;
     let gx = null, gy = null, bx = r, by = r;
     for (const t of T.pts) {
       const dx = Math.abs(t.x - p.x), dy = Math.abs(t.y - p.y);
@@ -208,11 +219,46 @@
     return { x: x, y: y };
   };
 
+  // Extension guides (round 32, AutoCAD's "extension"): while an end point is dragged, a mouse within reach of the line
+  // through a piece's fixed end and where the dragged end was locks the point onto that line, so the piece keeps its
+  // angle and only gets longer or shorter. Along the line it still stops on points, outlines and in line with points
+  // (snapAlong); near two such lines (an inner point of a polyline) it takes their crossing.
+  function extGuide(x, q) { // the dashed guide: from the new point past where the end was (24 px beyond the farther one)
+    const L = Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y), ux = (x.b.x - x.a.x) / L, uy = (x.b.y - x.a.y) / L;
+    const tq = (q.x - x.a.x) * ux + (q.y - x.a.y) * uy, t0 = Math.min(L, tq), t1 = Math.max(L, tq) + 24 / DT.view.zoom;
+    return [x.a.x + ux * t0, x.a.y + uy * t0, x.a.x + ux * t1, x.a.y + uy * t1];
+  }
+  function onExt(p, ext, exclude, r) {
+    const hits = [];
+    for (const x of ext) {
+      const L = Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y);
+      if (L < 1e-12) continue;
+      const ux = (x.b.x - x.a.x) / L, uy = (x.b.y - x.a.y) / L, t = (p.x - x.a.x) * ux + (p.y - x.a.y) * uy;
+      const q = { x: x.a.x + ux * t, y: x.a.y + uy * t }, d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d <= r) hits.push({ x: x, q: q, d: d });
+    }
+    if (!hits.length) return null;
+    hits.sort(function (u, v) { return u.d - v.d; });
+    if (hits.length > 1) { // two extensions: where they cross
+      const c = crossLines(hits[0].x.a, hits[0].x.b, hits[1].x.a, hits[1].x.b);
+      if (c && Math.hypot(c.x - p.x, c.y - p.y) <= r) {
+        DT.overlay.snap = { mark: { x: c.x, y: c.y, k: 'cross' }, guides: [extGuide(hits[0].x, c), extGuide(hits[1].x, c)] };
+        return c;
+      }
+    }
+    const h = hits[0], q = DT.snapAlong(h.x.a, h.q, exclude, false, hits.slice(1).map(function (u) { return u.x; }));
+    const sn = DT.overlay.snap || { mark: { x: q.x, y: q.y, k: 'guide' } };
+    sn.guides = (sn.guides || []).concat([extGuide(h.x, q)]);
+    DT.overlay.snap = sn;
+    return q;
+  }
+
   // Snapping along a held direction (round 30d, his wish: from a corner straight down with Shift until the line meets an
   // object). b lies on the line from a in the direction Shift chose; it slides along that line and stops, within reach
-  // of b, on a point lying on the line (a corner, an end, a crossing …), else where the line crosses an outline, else
-  // level with a point (in line with it across or up, shown with a guide). free: Alt held (no snapping).
-  DT.snapAlong = function (a, b, exclude, free) {
+  // of b, on a point lying on the line (a corner, an end, a crossing …), else where the line crosses an outline or one
+  // of the extension lines in ext (round 32, as in snapPoint), else level with a point (in line with it across or up,
+  // shown with a guide). free: Alt held (no snapping).
+  DT.snapAlong = function (a, b, exclude, free, ext) {
     const L = Math.hypot(b.x - a.x, b.y - a.y);
     if (!DT.snapOn || free || L < 1e-12) { DT.overlay.snap = null; return b; }
     const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
@@ -229,6 +275,10 @@
       for (const sg of segsNear(T.segs, b, r)) {
         const q = cross(a, b, sg[0], sg[1], false);
         if (q && near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: 'edge' } }; }
+      }
+      for (const x of ext || []) { // an extension line (round 32)
+        const q = crossLines(a, b, x.a, x.b);
+        if (q && near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: 'cross' }, guides: [extGuide(x, q)] }; }
       }
     }
     if (!best) { // level with a point: across (same y) or up (same x)

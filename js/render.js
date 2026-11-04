@@ -709,6 +709,7 @@
         }
         c.fill(); c.stroke();
       }
+      if (sel.length === 1 && DT.drawGrips) DT.drawGrips(c, sel[0]); // the middle grips of a polyline or pipe (round 32)
     }
     const rd = DT.radiusHandles && DT.radiusHandles(); // the corner radius dots of a rectangle under the mouse (round 28)
     if (rd) {

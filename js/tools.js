@@ -62,9 +62,9 @@
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
   const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
-  function snapPt(e, wp, exclude) {
+  function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
-    return DT.snapPoint(wp, exclude);
+    return DT.snapPoint(wp, exclude, ext);
   }
   // Shift: 15° steps from a; the point then still snaps along that direction (round 30d: onto outlines, points and
   // in line with points; it used to give up snapping), unless Alt is held. exclude: ids not to snap to (the shape moved)
@@ -378,9 +378,12 @@
     const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 180;
     return RESIZE_CURSORS[Math.round(a / 45) % 4];
   }
+  DT.resizeCursor = resizeCursor;
   function handleCursor(sp) {
     const sel = DT.selected();
     if (!sel.length || DT.editingId) return null;
+    const gr = sel.length === 1 && DT.segGripAt(sel[0], sp); // a middle grip (round 32): moves its piece sideways
+    if (gr) return resizeCursor(-gr.uy, gr.ux);
     const hs = sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles();
     const h = hs.find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
     if (!h) return null;
@@ -424,6 +427,8 @@
     if (sel.length === 1) {
       const s = sel[0];
       const h = DT.handles(s).find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
+      const gr = DT.segGripAt(s, sp); // the middle grip of a piece of a polyline or pipe (round 32); wins when nearer than a handle
+      if (gr && (!h || gr.d <= Math.hypot(h.x - sp.x, h.y - sp.y))) { drag = DT.segStart(s, gr, wp); drag.s = s; drag.sp = sp; return; }
       if (h) {
         if (h.id === 'rot') drag = { mode: 'rotate', s: s };
         else if (h.id === 'size') drag = { mode: 'resize', s: s, o: DT.clone(s), hx: h.hx, hy: h.hy,
@@ -434,7 +439,11 @@
           drag = { mode: 'frot', s: s, o: DT.clone(s), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x) };
         } else if (h.id === 'off') drag = { mode: 'offset', s: s };
         else if (h.id === 'bend') drag = { mode: 'bend', s: s };
-        else drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0 };
+        else {
+          const p1 = h.id === 'p1', end = p1 ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 }, other = p1 ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
+          drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0,
+            ext: s.type === 'line' && !DT.arcOf(s) ? [{ a: other, b: end }] : null }; // a straight line: its own direction (round 32)
+        }
         return;
       }
       const rd = radiusDotAt(sp); // a corner dot of the rectangle (round 28): rounds all four corners (Shift held: whole units)
@@ -896,10 +905,14 @@
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'endpoint') {
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
-      wp = e.shiftKey ? snapAngle(other, wp, [s.id]) : snapPt(e, wp, [s.id]);
+      wp = e.shiftKey ? snapAngle(other, wp, [s.id]) : snapPt(e, wp, [s.id], d.ext);
       if (d.which === 'p1') { s.x1 = wp.x; s.y1 = wp.y; } else { s.x2 = wp.x; s.y2 = wp.y; }
       if (d.ratio) s.bend = d.ratio * Math.hypot(s.x2 - s.x1, s.y2 - s.y1); // a bent line keeps its form
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
+    } else if (d.mode === 'seg') { // a middle grip (round 32, points.js)
+      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
+      if (!d.moved) return;
+      DT.overlay.label = { text: DT.segMove(d, s, wp, e), x: sp.x, y: sp.y };
     } else if (d.mode === 'fresize') { // freehand: scale the points away from the opposite side
       wp = snapPt(e, wp, [s.id]);
       const b = d.box, o = d.o;
@@ -1088,6 +1101,9 @@
       else if (d.clickSelect) { DT.sel = new Set(d.clickSelect); DT.refresh(); }
       else DT.refresh();
     } else if (d.mode === 'xmove' || d.mode === 'xturn') {
+      if (d.moved) DT.commit(); else DT.refresh();
+    } else if (d.mode === 'seg') {
+      DT.snapExtra = null;
       if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;

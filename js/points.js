@@ -282,9 +282,9 @@
   };
 
   // ---------- mouse ----------
-  function snap(e, p) {
+  function snap(e, p, ext) {
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return p; }
-    return DT.snapPoint(p, [ed.id]);
+    return DT.snapPoint(p, [ed.id], ext);
   }
   function snapAngle(a, b) {
     const r = Math.hypot(b.x - a.x, b.y - a.y), step = Math.PI / 12;
@@ -293,14 +293,19 @@
   }
   // a drag of the selected points, grabbed at point k
   function nodeDrag(p, k, wp, sp) {
-    const q = parse(k), n = nodeOf(p, k), r = p.contours[q.c], len = r.length, nb = [];
+    const q = parse(k), n = nodeOf(p, k), r = p.contours[q.c], len = r.length, nb = [], ext = [], pipe = DT.isPipe(p);
     for (const j of [q.i - 1, q.i + 1]) { // the neighbours that stay where they are (Shift: 15° steps from them)
       const i = p.closed ? (j + len) % len : j;
-      if (i >= 0 && i < len && i !== q.i && !ed.sel.has(key(q.c, i))) nb.push({ x: r[i].x, y: r[i].y });
+      if (i >= 0 && i < len && i !== q.i && !ed.sel.has(key(q.c, i))) {
+        nb.push({ x: r[i].x, y: r[i].y });
+        // round 32: a straight piece to it offers its extension (the point keeps that piece's angle)
+        const straight = pipe || (j < q.i ? !r[i].o && !n.i : !n.o && !r[i].i);
+        if (straight) ext.push({ a: { x: r[i].x, y: r[i].y }, b: { x: n.x, y: n.y } });
+      }
     }
     const extra = []; // the points that stay are snap targets
     p.contours.forEach(function (rr, c) { rr.forEach(function (m, i) { if (!ed.sel.has(key(c, i))) extra.push({ x: m.x, y: m.y, k: 'corner' }); }); });
-    return { mode: 'nodes', keys: Array.from(ed.sel), grab: { x: n.x, y: n.y }, nb: nb, extra: extra, a: wp, sp: sp, moved: false };
+    return { mode: 'nodes', keys: Array.from(ed.sel), grab: { x: n.x, y: n.y }, nb: nb, ext: ext, extra: extra, a: wp, sp: sp, moved: false };
   }
   DT.points.down = function (e, sp, wp) {
     pd = null;
@@ -321,6 +326,8 @@
         DT.refresh();
         return;
       }
+      const gr = DT.segGripAt(p, sp); // the middle grip of a straight piece (round 32): moves the piece sideways
+      if (gr) { pd = DT.segStart(p, gr, wp); pd.sp = sp; DT.overlay.nodeAdd = null; return; }
       const g = edgeAt(p, wp);
       if (g) { // a new point on the edge; dragging moves it at once
         const q = real(), nk = insert(q, g);
@@ -347,11 +354,13 @@
         const from = d.nb.length ? d.nb : [d.grab];
         let best = null;
         for (const f of from) { const c = snapAngle(f, t), dd = Math.hypot(c.x - t.x, c.y - t.y); if (!best || dd < best.d) best = { p: c, d: dd, f: f }; }
-        t = DT.snapAlong(best.f, best.p, [ed.id], e.altKey); // and along that direction onto outlines and points (round 30d)
-      } else t = snap(e, t);
+        t = DT.snapAlong(best.f, best.p, [ed.id], e.altKey, d.ext); // and along that direction onto outlines, points (round 30d) and the other piece's extension (round 32)
+      } else t = snap(e, t, d.ext);
       shift(p, d.orig, d.keys, t.x - d.grab.x, t.y - d.grab.y);
       const c = DT.coordOf(t);
       DT.overlay.label = { text: 'X ' + DT.fmt(c.x, false) + '   Y ' + DT.fmt(c.y), x: sp.x, y: sp.y };
+    } else if (d.mode === 'seg') { // a middle grip (round 32)
+      DT.overlay.label = { text: DT.segMove(d, real(), wp, e), x: sp.x, y: sp.y };
     } else if (d.mode === 'handle') { // bends the curve; a smooth point turns its other handle along, Alt breaks it
       const p = real(), n = nodeOf(p, d.k);
       if (!n) return;
@@ -382,7 +391,7 @@
     DT.overlay.snap = null;
     DT.overlay.marquee = null;
     if (!d) return;
-    if (d.mode === 'nodes' || d.mode === 'handle') {
+    if (d.mode === 'nodes' || d.mode === 'handle' || d.mode === 'seg') {
       if (d.moved || d.inserted) finish(); else DT.refresh();
       return;
     }
@@ -398,10 +407,11 @@
   function hover(e, sp, wp) {
     if (DT.spaceDown) return;
     const p = DT.points.active() && view();
-    let cur = 'default', add = null, over = null;
+    let cur = 'default', add = null, over = null, gr = null;
     const cont = DT.contHover(sp); // the + at an end of a line: continue it (round 21)
     if (cont) cur = 'pointer';
     else if (p && (handleAt(p, sp) || nodeAt(p, sp))) cur = 'move';
+    else if (p && (gr = DT.segGripAt(p, sp))) cur = DT.resizeCursor(-gr.uy, gr.ux); // a middle grip (round 32)
     else if (p && (add = edgeAt(p, wp))) cur = 'crosshair';
     else {
       const h = pick(wp);
@@ -486,6 +496,7 @@
         });
       });
     }
+    if (p) DT.drawGrips(c, p); // the middle grips of the straight pieces (round 32)
     const add = DT.overlay.nodeAdd;
     if (add) { // where a click adds a point: a small circle with a plus
       const q = DT.toScreen(add);
@@ -494,5 +505,123 @@
       c.beginPath(); c.moveTo(q.x - 3, q.y); c.lineTo(q.x + 3, q.y); c.moveTo(q.x, q.y - 3); c.lineTo(q.x, q.y + 3); c.stroke();
     }
     c.restore();
+  };
+
+  // ---------- middle grips (round 32, his idea from AutoCAD) ----------
+  // A selected polyline or pipe (Select, and in Edit points) shows a small grip in the middle of every straight piece.
+  // Dragging it moves that piece sideways, parallel to itself; the neighbouring pieces keep their angle and only get
+  // longer or shorter (their outer ends stay), like the side handle of a rectangle. A free end moves with its piece.
+  // Shift: both ends of the piece move with the mouse and the neighbours tilt (AutoCAD's way). Curved pieces get no
+  // grip; a curved or nearly parallel neighbour (under about 9°) cannot keep its angle, so that end moves straight
+  // sideways with the piece.
+  const GRIP_MIN = 30; // pieces shorter than this on the screen get no grip (it would sit on the points)
+  function gripShape(s) { return !!s && s.type === 'poly' && !s.closed && !s.locked && s.contours.length === 1 && s.contours[0].length >= 3; }
+  // the grips of shape s: { k (piece), ia, ib (its two points), x, y (world), ux, uy (its direction) }
+  DT.segGrips = function (s) {
+    if (!gripShape(s)) return [];
+    const out = [], z = DT.view.zoom, r = s.contours[0];
+    const add = function (k, ia, ib, m) {
+      const a = r[ia], b = r[ib], l = Math.hypot(b.x - a.x, b.y - a.y);
+      if (l * z >= GRIP_MIN) out.push({ k: k, ia: ia, ib: ib, x: m.x, y: m.y, ux: (b.x - a.x) / l, uy: (b.y - a.y) / l });
+    };
+    if (DT.isPipe(s)) { // a pipe: in the middle of the straight part between its bends
+      const G = DT.pipeGeom(s);
+      for (let j = 0; j < G.pts.length - 1; j++) {
+        const l = G.lines[j];
+        add(j, G.pts[j].i, G.pts[j + 1].i, l ? { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2 } : G.pts[j]);
+      }
+    } else {
+      DT.polySegs(r, false).forEach(function (g, k) { if (!g.curve) add(k, g.ia, g.ib, { x: (g.a.x + g.b.x) / 2, y: (g.a.y + g.b.y) / 2 }); });
+    }
+    return out;
+  };
+  // the grip within 7 screen px of sp (the nearest), with its distance d; null if none
+  DT.segGripAt = function (s, sp) {
+    let best = null;
+    for (const g of DT.segGrips(s)) {
+      const q = DT.toScreen(g), d = Math.hypot(q.x - sp.x, q.y - sp.y);
+      if (d <= 7 && (!best || d < best.d)) best = Object.assign({ d: d }, g);
+    }
+    return best;
+  };
+  DT.drawGrips = function (c, s) { // a small white bar along the piece with a blue edge
+    const list = DT.segGrips(s);
+    if (!list.length) return;
+    c.save();
+    c.setLineDash([]); c.strokeStyle = '#2563eb'; c.lineWidth = 1; c.fillStyle = '#fff';
+    for (const g of list) {
+      const q = DT.toScreen(g);
+      c.save();
+      c.translate(Math.round(q.x) + 0.5, Math.round(q.y) + 0.5);
+      c.rotate(Math.atan2(g.uy, g.ux));
+      c.beginPath(); c.rect(-6, -2.5, 12, 5); c.fill(); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  };
+  // the drag of grip g of shape s (Select: tools.js, Edit points: above), started at world point wp
+  DT.segStart = function (s, g, wp) {
+    const r = s.contours[0], extra = [];
+    r.forEach(function (n, i) { if (i !== g.ia && i !== g.ib) extra.push({ x: n.x, y: n.y, k: 'corner' }); }); // the points that stay
+    return { mode: 'seg', g: g, a: wp, orig: DT.clone(r), extra: extra, pipe: DT.isPipe(s), moved: false };
+  };
+  // the next point of the contour from i in direction step that is not on top of it (-1 if none)
+  function nextApart(r, i, step) {
+    for (let j = i + step; j >= 0 && j < r.length; j += step) if (Math.hypot(r[j].x - r[i].x, r[j].y - r[i].y) > 1e-9) return j;
+    return -1;
+  }
+  // moves the piece of drag d in shape s (a poly in the drawing) for the mouse at wp; returns the label text
+  DT.segMove = function (d, s, wp, e) {
+    const g = d.g, o = d.orig, r = s.contours[0], nx = -g.uy, ny = g.ux, z = DT.view.zoom;
+    const snapOn = DT.snapOn && !e.altKey;
+    const place = function (i, dx, dy) { // a point and its handles
+      const p = o[i], n = r[i];
+      n.x = p.x + dx; n.y = p.y + dy;
+      if (p.i) n.i = [p.i[0] + dx, p.i[1] + dy];
+      if (p.o) n.o = [p.o[0] + dx, p.o[1] + dy];
+    };
+    DT.snapExtra = d.extra;
+    let q = { x: g.x + wp.x - d.a.x, y: g.y + wp.y - d.a.y }; // where the grip would be
+    if (e.shiftKey) { // AutoCAD's way: the grip goes where it snaps, both ends of the piece move with it
+      if (snapOn) q = DT.snapPoint(q, [s.id]); else DT.overlay.snap = null;
+      const dx = q.x - g.x, dy = q.y - g.y;
+      place(g.ia, dx, dy); place(g.ib, dx, dy);
+      return 'Moved ' + DT.fmt(Math.hypot(dx, dy));
+    }
+    // sideways only: the distance along the piece's normal; the piece's line goes through the point the mouse snaps
+    // to, else it is in line with a point within reach (a guide along the piece)
+    let dist = (q.x - g.x) * nx + (q.y - g.y) * ny, thru = null;
+    if (snapOn) {
+      const sp = DT.snapPoint(q, [s.id]), m = DT.overlay.snap && DT.overlay.snap.mark;
+      if (m && m.k !== 'guide' && m.k !== 'grid') thru = { x: sp.x, y: sp.y, k: m.k, name: m.name };
+      else {
+        let bd = 8 / z;
+        for (const t of DT.snapTargets([s.id]).pts) {
+          const dt = (t.x - g.x) * nx + (t.y - g.y) * ny;
+          if (Math.abs(dt - dist) < bd) { bd = Math.abs(dt - dist); thru = { x: t.x, y: t.y, k: 'guide' }; }
+        }
+      }
+      if (thru) dist = (thru.x - g.x) * nx + (thru.y - g.y) * ny;
+    }
+    for (const end of [{ i: g.ia, step: -1 }, { i: g.ib, step: 1 }]) {
+      const j = nextApart(o, end.i, end.step);
+      let dx = nx * dist, dy = ny * dist;
+      const straight = j >= 0 && (d.pipe || (end.step < 0 ? !o[j].o && !o[end.i].i : !o[end.i].o && !o[j].i));
+      if (straight) { // the neighbour keeps its angle: the end slides along it
+        const l = Math.hypot(o[end.i].x - o[j].x, o[end.i].y - o[j].y), vx = (o[end.i].x - o[j].x) / l, vy = (o[end.i].y - o[j].y) / l;
+        const den = vx * nx + vy * ny;
+        if (Math.abs(den) > 0.15) { dx = (vx * dist) / den; dy = (vy * dist) / den; }
+      }
+      place(end.i, dx, dy);
+      for (const st of [-1, 1]) { // points lying on top of it go along
+        for (let k = end.i + st; k >= 0 && k < o.length && Math.hypot(o[k].x - o[end.i].x, o[k].y - o[end.i].y) <= 1e-9; k += st) place(k, dx, dy);
+      }
+    }
+    if (thru) { // the mark, and a guide along the piece when the point lies beyond it
+      const A = r[g.ia], B = r[g.ib], t = (thru.x - A.x) * g.ux + (thru.y - A.y) * g.uy, L = (B.x - A.x) * g.ux + (B.y - A.y) * g.uy;
+      const e2 = t < 0 ? A : t > L ? B : null;
+      DT.overlay.snap = { mark: thru, guides: e2 ? [[e2.x, e2.y, thru.x, thru.y]] : [] };
+    } else DT.overlay.snap = null;
+    return 'Offset ' + DT.fmt(Math.abs(dist));
   };
 })();
