@@ -336,16 +336,19 @@
     }
     setStroke(c, s, minW);
     c.stroke();
-    const u = Math.min(2, Math.max(0.5, G.h)), ext = Math.min(2, Math.max(0.5, G.h * 0.5)), p0 = G.centre[0], pe = G.centre[G.centre.length - 1];
-    c.lineWidth = Math.max((s.strokeWidth || 0.25) * 0.5, minW || 0);
-    c.lineCap = 'butt';
-    c.setLineDash([u * 5, u * 0.8, u * 0.5, u * 0.8]);
-    c.beginPath();
-    c.moveTo(p0.x - G.u0.x * ext, p0.y - G.u0.y * ext);
-    stepsPath(c, G.centre, false);
-    c.lineTo(pe.x + G.u1.x * ext, pe.y + G.u1.y * ext);
-    c.stroke();
-    c.setLineDash([]);
+    if (onScreen) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported
+      const px = minW, ext = 6 * px, p0 = G.centre[0], pe = G.centre[G.centre.length - 1];
+      c.strokeStyle = DT.SNAP_COLOR;
+      c.lineWidth = px;
+      c.lineCap = 'butt';
+      c.setLineDash([12 * px, 3 * px, 2 * px, 3 * px]);
+      c.beginPath();
+      c.moveTo(p0.x - G.u0.x * ext, p0.y - G.u0.y * ext);
+      stepsPath(c, G.centre, false);
+      c.lineTo(pe.x + G.u1.x * ext, pe.y + G.u1.y * ext);
+      c.stroke();
+      c.setLineDash([]);
+    }
     if (G.label && s.id !== DT.editingId) {
       c.save();
       c.translate(G.label.x, G.label.y);
@@ -354,6 +357,7 @@
       c.restore();
     }
   }
+  let onScreen = false; // true while render() draws the shapes on the screen (not exports, shadow pictures, previews of Copy style)
   // corners of pipes whose bend does not fit (screen only, never in exports): a red ring
   function drawPipeMarks(c, list) {
     for (const s of list) {
@@ -1092,7 +1096,9 @@
       for (const s of batch) if (DT.shadowOf(s)) screenShadow(s, view, v.zoom * dpr, minW, now);
       for (const s of batch) {
         if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
+        onScreen = true;
         DT.drawShape(ctx, s, minW);
+        onScreen = false;
       }
       batch = []; under = [];
     };
