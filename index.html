@@ -69,7 +69,7 @@
     <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD"><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Common text heights (ISO)"></button></label>
   </div>
   <div class="grp" id="gShadow">
-    <button id="btnShadow" class="ico menuBtn" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or for the next shapes when nothing is selected."></button>
+    <button id="btnShadow" class="ico menuBtn" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or, when nothing is selected, for the next shapes of the tool in use (every tool remembers its own style)."></button>
   </div>
   <div class="grp">
     <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
@@ -510,6 +510,7 @@
       <tr><td>I</td><td>Pipe: click the corners of the centre line, bends come by themselves</td><td>Rest the mouse on the pipe tool</td><td>Size (DN), bends 2D / 3D / 5D, label, the table</td></tr>
       <tr><td>Right-click a corner of a pipe</td><td>Another bend just for that corner</td><td>Right-click a line or polyline</td><td>Make pipe</td></tr>
       <tr><td>O</td><td>Oval: corner to corner</td><td>C, click, type 0.5, Enter</td><td>A circle of exactly &Oslash; 0.5 around the click</td></tr>
+      <tr><td>Right-click a line, arrow or polyline</td><td>Reverse direction (the arrowheads swap ends)</td><td>Style bar with nothing selected</td><td>The style of the tool in use (each tool has its own)</td></tr>
     </table>
     <div class="actions"><button value="ok" class="primary">Close</button></div>
   </form>

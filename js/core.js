@@ -46,9 +46,26 @@
   DT.draft = null; // shape being drawn
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
-  // Style used for the next shape that is drawn
-  DT.style = { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, dimFill: 'none', dimFillOpacity: 1, textH: 3.5, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
-    bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled' };
+  // Style used for the next shape that is drawn. Round 33 (his report: a shadow set for a circle came on his next pipe):
+  // every drawing tool remembers its own style; only the line width and the text height are shared by all tools.
+  // Circle and oval are one tool (one memory). A dimension's fill is the background behind its text (it used to be
+  // the separate dimFill). DT.style is the memory of the tool in use, or of the drawing tool used last while a tool
+  // that draws nothing (Select, Edit points, Move view …) is active. Kept for this window only, as the style was.
+  DT.STYLE_TOOLS = ['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim'];
+  const sharedStyle = { strokeWidth: 0.5, textH: 3.5 };
+  const toolStyles = {};
+  function newToolStyle(t) {
+    const m = { stroke: '#111827', dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
+      bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow' };
+    for (const k in sharedStyle) Object.defineProperty(m, k, { enumerable: true, get: function () { return sharedStyle[k]; }, set: function (v) { sharedStyle[k] = v; } });
+    return m;
+  }
+  for (const t of DT.STYLE_TOOLS) toolStyles[t] = newToolStyle(t);
+  DT.lastStyleTool = 'rect'; // the drawing tool used last (tools.js setTool)
+  DT.toolStyle = function (t) { return toolStyles[t] || toolStyles[DT.lastStyleTool]; };
+  // the tool whose memory the style bar shows and changes while nothing is selected
+  DT.styleTool = function () { return toolStyles[DT.tool] ? DT.tool : DT.lastStyleTool; };
+  Object.defineProperty(DT, 'style', { enumerable: true, get: function () { return toolStyles[DT.styleTool()]; } });
 
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
@@ -747,6 +764,16 @@
       if (n.pb) m.pb = Object.assign({}, n.pb);
       return m;
     });
+  };
+  // Reverse direction (round 33): a line, arrow, bent line or open polyline (no pipe) runs the other way; its points are
+  // reversed and its head flags stay, so an arrowhead at the end now sits at the other end. The bend keeps its side.
+  DT.reversible = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && !s.pipe && s.contours.length === 1); };
+  DT.reverseLine = function (s) {
+    if (s.type === 'line') {
+      const x = s.x1, y = s.y1;
+      s.x1 = s.x2; s.y1 = s.y2; s.x2 = x; s.y2 = y;
+      if (s.bend) s.bend = -s.bend;
+    } else s.contours = [DT.reverseNodes(s.contours[0])];
   };
   // The two free ends of a line or polyline: { which: 'start' | 'end', x, y, dx, dy }, (dx, dy) pointing out of
   // the line along its last bit (where a "+" to continue it is shown).

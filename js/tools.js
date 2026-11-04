@@ -154,7 +154,7 @@
     if (tool === 'line' || tool === 'arrow') {
       if (shift) b = snapAngle(a, b);
       return withShadow({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: stroke,
-        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: tool === 'arrow', arrowType: st.arrowType });
+        strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: !!st.arrowStart, arrowEnd: !!st.arrowEnd, arrowType: st.arrowType }); // the ends the tool remembers (round 33)
     }
     let w = Math.abs(b.x - a.x), h = Math.abs(b.y - a.y);
     if (shift) w = h = Math.max(w, h);
@@ -183,7 +183,7 @@
     const st = DT.style;
     return withShadow({ type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
-      fill: st.dimFill, fillOpacity: st.dimFillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline,
+      fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline,
       decimals: st.decimals });
   }
   // raw = points as drawn, sample = their spacing in world units
@@ -203,7 +203,7 @@
         strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity, pipe: DT.newPipeSpec() }, DT.pipeTextStyle()));
     }
     const s = { type: 'poly', contours: [nodes], closed: !!closed, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
-      strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: false, arrowEnd: false, arrowType: st.arrowType };
+      strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: !closed && !!st.arrowStart, arrowEnd: !closed && !!st.arrowEnd, arrowType: st.arrowType };
     if (closed) Object.assign(s, { fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold,
       italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' });
     return withShadow(s);
@@ -225,6 +225,7 @@
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     DT.tool = t;
+    if (DT.STYLE_TOOLS.indexOf(t) >= 0) DT.lastStyleTool = t; // with Select and the other tools the bar shows this tool's style (round 33)
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     DT.overlay = {};
@@ -266,6 +267,30 @@
     const k = DT.kindOf(s).key;
     return DT.doc.shapes.filter(function (x) { return DT.kindOf(x).key === k; });
   }
+  // the drawing tool whose style memory a shape belongs to (round 33): the tool that draws its kind; none for combined
+  // shapes, pictures, plans and snap points. Closed free shapes (Edit points, closed polylines) go with the polyline.
+  const KIND_TOOL = { poly: 'pline' };
+  DT.styleToolOf = function (s) {
+    const k = DT.kindOf(s).key, t = KIND_TOOL[k] || k;
+    return DT.STYLE_TOOLS.indexOf(t) >= 0 ? t : null;
+  };
+  // A style change on selected shapes also becomes the memory of the tool that draws each of them (round 33, only that
+  // tool): keys is the patch that was applied. The first selected shape of a kind wins (it is what the bar shows).
+  // A line that gets arrowheads is an arrow afterwards, so Ends changed on a line go to the Arrow tool, not the Line tool.
+  DT.rememberStyle = function (sel, keys) {
+    const ks = Object.keys(keys);
+    if (ks.some(function (k) { return SHADOW.indexOf(k) >= 0; })) for (const k of SHADOW) if (ks.indexOf(k) < 0) ks.push(k);
+    for (let i = sel.length - 1; i >= 0; i--) {
+      const s = sel[i], t = DT.styleToolOf(s);
+      if (!t) continue;
+      const m = DT.toolStyle(t);
+      for (const k of ks) {
+        if (!(k in m) || !DT.accepts(s, k)) continue;
+        const v = k === 'arrowStart' || k === 'arrowEnd' ? !!s[k] : k === 'arrowType' ? s[k] || 'filled' : DT.drawnStyle(s, k);
+        if (v !== undefined) m[k] = v;
+      }
+    }
+  };
   DT.countKind = function (s) { return allOfKind(s).length; };
   DT.selectKind = function (s) {
     DT.sel = new Set(allOfKind(s).map(function (x) { return x.id; }));
@@ -278,11 +303,7 @@
     for (const k of BRUSH_KEYS) { const v = DT.drawnStyle(s, k); if (v !== undefined) p[k] = v; }
     const all = allOfKind(s);
     for (const x of all) if (x !== s) DT.applyTo(x, p);
-    for (const k in p) {
-      if (s.type === 'dim' && (k === 'fill' || k === 'fillOpacity')) continue; // a dimension's background is its own style value
-      if (k in DT.style) DT.style[k] = p[k];
-    }
-    if (s.type === 'dim') { DT.style.dimFill = p.fill; DT.style.dimFillOpacity = p.fillOpacity; }
+    DT.rememberStyle([s], p); // the memory of the tool that draws this kind (round 33)
     DT.commit();
     DT.toast('All ' + all.length + ' ' + DT.kindOf(s).name + ' have this style now, and the next ones get it too. Undo brings the old styles back.', 5000);
   };

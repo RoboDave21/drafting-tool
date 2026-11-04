@@ -224,31 +224,23 @@
   // which palette a colour row uses
   const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text' };
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
-  const TEXT_HEIGHTS = [1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098
+  const TEXT_HEIGHTS = [1, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098 (1 and 1.4 since round 33)
 
-  // Change the style: applies to the selection and becomes the style of the next shape.
-  // Dimensions keep their own text background (dimFill), so a box fill never lands behind their text.
-  function dimStyle(sel) {
-    return sel.length ? sel.some(function (s) { return s.type === 'dim'; }) : DT.tool === 'dim';
-  }
-  function otherStyle(sel) {
-    return sel.length ? sel.some(function (s) { return s.type !== 'dim'; }) : DT.tool !== 'dim';
-  }
+  // Change the style (round 33: per tool). With objects selected it changes them, and each one's new style becomes the
+  // memory of the tool that draws its kind (only that tool; DT.rememberStyle). With nothing selected it changes the
+  // memory of the tool in use (or of the drawing tool used last). Line width and text height are shared by all tools.
+  // A dimension's fill is the background behind its text, in the dimension tool's own memory.
   function apply(patch, commit) {
     const sel = DT.selected();
-    if (patch.shadow && !DT.style.shadow) { DT.style.shadowColor = DT.SHADOW_COLOR; DT.style.shadowDist = DT.SHADOW_DIST; } // a new shadow: the standard one (round 21b)
-    for (const k in patch) {
-      if ((k === 'fill' || k === 'fillOpacity') && !otherStyle(sel)) continue;
-      if (k in DT.style) DT.style[k] = patch[k];
+    if (sel.length) {
+      for (const s of sel) DT.applyTo(s, patch);
+      DT.rememberStyle(sel, patch);
+      for (const k of ['strokeWidth', 'textH']) if (k in patch) DT.style[k] = patch[k]; // shared, also when the selection does not take it
+    } else {
+      const st = DT.style;
+      if (patch.shadow && !st.shadow) { st.shadowColor = DT.SHADOW_COLOR; st.shadowDist = DT.SHADOW_DIST; } // a new shadow: the standard one (round 21b)
+      for (const k in patch) if (k in st) st[k] = patch[k];
     }
-    if (dimStyle(sel)) {
-      if ('fill' in patch) DT.style.dimFill = patch.fill;
-      if ('fillOpacity' in patch) DT.style.dimFillOpacity = patch.fillOpacity;
-    }
-    for (const s of sel) DT.applyTo(s, patch);
-    // the next shapes get the shadow the menu now shows: that of the first selected object that can have one (round 21b)
-    const sh = ('shadow' in patch || 'shadowColor' in patch || 'shadowDist' in patch) && sel.find(function (s) { return DT.accepts(s, 'shadow'); });
-    if (sh && DT.shadowOf(sh)) Object.assign(DT.style, { shadow: sh.shadow, shadowColor: DT.drawnStyle(sh, 'shadowColor'), shadowDist: DT.drawnStyle(sh, 'shadowDist') });
     if (commit === false) DT.refresh(); else DT.commit();
   }
 
@@ -274,7 +266,9 @@
   [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
     addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
   });
+  // Ends (round 33: four buttons, the arrowhead at the start new; it mirrors the one at the end)
   addBtn($('endBtns'), svg('<path d="M2.5 8.5h11"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
+  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowhead at the start', 'start', function () { apply({ arrowStart: true, arrowEnd: false }); });
   addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
   addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
@@ -545,7 +539,7 @@
     const r = freeBtn.getBoundingClientRect();
     freePop.style.left = r.right + 10 + 'px';
     freePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - freePop.offsetHeight - 4)) + 'px'; // stay inside the window
-    const v = selFree.length ? selFree[0].smooth || 0 : DT.style.smooth;
+    const v = selFree.length ? selFree[0].smooth || 0 : DT.toolStyle('free').smooth;
     setVal($('smoothIn'), v);
     $('smoothVal').textContent = v;
     drawSmoothPreview(v);
@@ -582,7 +576,7 @@
     dimPop.style.left = r.right + 10 + 'px';
     dimPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - dimPop.offsetHeight - 4)) + 'px';
     const dims = DT.selected().filter(function (x) { return x.type === 'dim'; });
-    const v = dims.length ? dims[0].decimals : DT.style.decimals, auto = !(v >= 0 && v !== null);
+    const v = dims.length ? dims[0].decimals : DT.toolStyle('dim').decimals, auto = !(v >= 0 && v !== null);
     mark($('decBtns'), auto ? 'auto' : v);
     $('decVal').textContent = auto ? 'auto' : v;
     $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
@@ -608,7 +602,7 @@
     cloudPop.style.left = r.right + 10 + 'px';
     cloudPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - cloudPop.offsetHeight - 4)) + 'px';
     const cl = cloudsOf(DT.selected());
-    mark($('bumpBtns'), cl.length ? cl[0].bump || DT.BUMP : DT.style.bump);
+    mark($('bumpBtns'), cl.length ? cl[0].bump || DT.BUMP : DT.toolStyle('cloud').bump);
     $('bumpNote').textContent = cl.length ? 'Changes the selected cloud' + (cl.length > 1 ? 's' : '') : 'For the next clouds';
   }
 
@@ -634,7 +628,7 @@
     arrowPop.style.left = r.right + 10 + 'px';
     arrowPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - arrowPop.offsetHeight - 4)) + 'px';
     const ls = headLines(DT.selected()), withHeads = ls.filter(function (x) { return x.arrowStart || x.arrowEnd; }), l = withHeads[0] || ls[0];
-    mark($('headBtns'), l ? l.arrowType || 'filled' : DT.style.arrowType);
+    mark($('headBtns'), l ? l.arrowType || 'filled' : DT.toolStyle('arrow').arrowType);
     $('headNote').textContent = withHeads.length ? 'Changes the selected arrow' + (withHeads.length > 1 ? 's' : '')
       : ls.length ? 'For the selected line' + (ls.length > 1 ? 's' : '') + ' (Ends in the bar shows the heads)' : 'For the next arrows';
   }
@@ -863,7 +857,7 @@
     $('shadowColRow').classList.toggle('off', !kind);
     $('shadowDistRow').classList.toggle('off', !kind);
     $('shadowDistHead').textContent = kind === 'glow' ? 'Size of the glow' : 'Distance';
-    $('shadowNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : 'For the next shapes';
+    $('shadowNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : 'For the next ' + STYLE_NAMES[DT.styleTool()];
   }
 
   // ---------- right-click menu (round 18) ----------
@@ -897,7 +891,7 @@
     box.innerHTML = '';
     [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / oval'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['cloud', 'Revision cloud']].forEach(function (k) {
       const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
-        for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.style.bump;
+        for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.toolStyle('cloud').bump;
         apply({ kind: k[0] });
       });
       b.classList.toggle('active', boxes.length > 0 && boxes.every(function (x) { return x.kind === k[0]; }));
@@ -961,6 +955,12 @@
             DT.toast((made.length > 1 ? made.length + ' pipes ' : 'Pipe ') + (made[0] ? made[0].pipe.dn + ', bends ' + made[0].pipe.bend : '') + '. Size and bends: rest the mouse on the pipe tool (I).');
           });
         }
+        // round 33: lines, arrows, bent lines and polylines the other way round (the arrowheads swap ends)
+        const rev = sel.filter(DT.reversible);
+        if (hit && DT.reversible(hit) && rev.length) ctxItem(box, 'Reverse direction', '', !rev.some(function (x) { return x.locked; }), function () {
+          rev.forEach(DT.reverseLine);
+          DT.commit();
+        });
         if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
@@ -1502,6 +1502,10 @@
   let repeatNote = ''; // "Repeat: Polyline" in the status bar for a moment (round 23, Space)
 
   // ---------- keep all controls in sync ----------
+  const END_TOOLS = ['line', 'pline', 'arrow', 'arc']; // tools that draw lines with ends (Ends in the bar)
+  // "For the next ..." in the Shadow menu: which tool's memory a change with nothing selected goes to (round 33)
+  const STYLE_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles', diamond: 'diamonds',
+    cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions' };
   function setVal(el, v) { if (document.activeElement !== el || el === stepEl) el.value = v; }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
   // report: a palette place and the own colour with the same colour lit up together and looked like one button).
@@ -1516,15 +1520,12 @@
   }
   function refresh() {
     const sel = DT.selected(), s = sel[0] || null, one = sel.length === 1 ? s : null;
-    const dimNext = !s && DT.tool === 'dim';
     // the value of the first selected object that has k, as it is drawn (round 21b: a missing value showed the style
     // for the next shape, and a line selected first hid the fill of a box selected with it); else the next shape's
     const val = function (k) {
       for (const x of sel) { const v = DT.drawnStyle(x, k); if (v !== undefined) return v; }
       if (s && k === 'fill') return 'none'; // lines and open polylines have no fill
-      if (dimNext && k === 'fill') return DT.style.dimFill;
-      if (dimNext && k === 'fillOpacity') return DT.style.dimFillOpacity;
-      return DT.style[k];
+      return DT.style[k]; // nothing selected: the memory of the tool (round 33)
     };
 
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
@@ -1553,7 +1554,8 @@
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
 
-    const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); // open free shapes have ends too (pipes no heads)
+    const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }) || // open free shapes have ends too (pipes no heads)
+      (!sel.length && END_TOOLS.indexOf(DT.styleTool()) >= 0 ? DT.style : null); // nothing selected: the ends the line tools remember (round 33)
     $('gEnds').classList.toggle('off', !line);
     refreshFreePop();
     refreshDimPop();
@@ -1562,7 +1564,7 @@
     refreshXlinePop();
     refreshPipePop();
     refreshShadow(sel);
-    mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : 'none');
+    mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : line.arrowStart ? 'start' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;
     const locked = sel.some(function (x) { return x.locked; });
