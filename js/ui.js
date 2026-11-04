@@ -41,7 +41,9 @@
     oval: '<ellipse cx="8" cy="8" rx="6.5" ry="4.5"/>',
     triangle: '<path d="M8 2.5l6 11H2z"/>',
     diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
-    cloud: cloudIcon(13, 10.5, 4.5),
+    // round 30b (his report: the Shape menu still showed the old cloud): like the toolbar's (round 29), four small bumps
+    // across and three down, the frame 13 x 9 on half pixels (1.5 / 14.5, 3.5 / 12.5)
+    cloud: cloudIcon(13, 9, 2.6),
     shadow: '<rect x="5" y="5" width="10" height="10" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" class="ifill"/>',
     line: '<path d="M2.5 13.5l11-11"/>',
     // polyline (round 21): straight pieces through clicked points
@@ -801,13 +803,13 @@
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
         // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,
-        // also inside groups and locked ones); the style of a dimension onto all dimensions only when a dimension is
-        // selected (round 24b: like `Shape` only for boxes), from the right-clicked one, else the first selected one
-        const kind = hit || sel[0], dim = hit && hit.type === 'dim' ? hit : sel.find(function (x) { return x.type === 'dim'; });
+        // also inside groups and locked ones); its style onto all of its kind (round 30b, his wish: for every kind, not
+        // only dimensions), from the right-clicked object, else the first selected one; not for snap points (no style)
+        const kind = hit || sel[0];
         box.appendChild(document.createElement('hr'));
         ctxItem(box, 'Select all', 'Ctrl+A', true, function () { DT.selectAll(); });
         if (kind) ctxItem(box, 'Select all ' + DT.kindOf(kind).name, '', true, function () { DT.selectKind(kind); });
-        if (dim) ctxItem(box, 'Apply this style to all dimensions', '', DT.countKind(dim) > 1, function () { DT.styleToKind(dim); });
+        if (kind && kind.type !== 'snap') ctxItem(box, 'Apply this style to all ' + DT.kindOf(kind).name, '', DT.countKind(kind) > 1, function () { DT.styleToKind(kind); });
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
