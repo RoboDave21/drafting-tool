@@ -308,7 +308,9 @@
   // Corner radius of a box in world units: rounded rectangles have their own "radius" (round 17e,
   // typed in the R field, stays when the box is resized) or else 0.2 of the shorter side as before;
   // never more than half the shorter side. Other forms: 0.
+  // Round 34b: the polygon forms too, with their own "radius" only (none stored = sharp), never more than DT.maxCornerR.
   DT.cornerR = function (s) {
+    if (s.type === 'box' && DT.POLY_KINDS.has(s.kind)) return s.radius > 0 ? Math.min(s.radius, DT.maxCornerR(s)) : 0;
     if (s.type !== 'box' || s.kind !== 'round') return 0;
     const m = Math.min(s.w, s.h);
     return Math.max(0, Math.min(s.radius != null ? s.radius : m * 0.2, m / 2));
@@ -750,6 +752,13 @@
         line([-w, h - r], [-w, -h + r]); arc(-w + r, -h + r, r, r, 180 * D, 90 * D);
       } else if (s.kind === 'cloud') {
         for (const A of DT.cloudArcs(s)) arc(A.cx, A.cy, A.r, A.r, A.a0, A.a1 - A.a0, 150 * D);
+      } else if (DT.cornerR(s) > 0) { // a rounded polygon (round 34b): straight sides between the arcs of its corners
+        const A = DT.polyArcs(s);
+        A.forEach(function (c, i) {
+          const q = A[(i + 1) % A.length];
+          arc(c.cx, c.cy, c.r, c.r, c.a0, c.sweep);
+          line([c.t1.x, c.t1.y], [q.t0.x, q.t0.y]);
+        });
       } else {
         const poly = DT.localPoly(s);
         poly.forEach(function (p, i) { const q = poly[(i + 1) % poly.length]; line([p.x, p.y], [q.x, q.y]); });
@@ -962,6 +971,53 @@
     if (s.type === 'box' && s.kind === 'cloud') return cloudPoly(s, 8);
     return [{ x: -w, y: -h }, { x: w, y: -h }, { x: w, y: h }, { x: -w, y: h }];
   };
+  // Rounded corners of the polygon forms (round 34b, like the rounded rectangle): one radius for all corners.
+  // Per corner of DT.localPoly: the point, the unit directions to the corner before (ax, ay) and after (bx, by),
+  // the lengths of those two sides (la, lb), the unit direction into the shape along the bisector (ux, uy) and
+  // half the corner's angle (half, with its sin and tan).
+  DT.polyCorners = function (s) {
+    const P = DT.localPoly(s), n = P.length;
+    return P.map(function (p, i) {
+      const a = P[(i + n - 1) % n], b = P[(i + 1) % n];
+      const la = Math.hypot(a.x - p.x, a.y - p.y) || 1e-12, lb = Math.hypot(b.x - p.x, b.y - p.y) || 1e-12;
+      const ax = (a.x - p.x) / la, ay = (a.y - p.y) / la, bx = (b.x - p.x) / lb, by = (b.y - p.y) / lb;
+      const half = Math.acos(Math.max(-1, Math.min(1, ax * bx + ay * by))) / 2, ul = Math.hypot(ax + bx, ay + by) || 1;
+      return { x: p.x, y: p.y, ax: ax, ay: ay, bx: bx, by: by, la: la, lb: lb, ux: (ax + bx) / ul, uy: (ay + by) / ul,
+        half: half, sin: Math.sin(half), tan: Math.tan(half) };
+    });
+  };
+  // The largest corner radius a box can take: half the shorter side of a rectangle; for a polygon the radius at which
+  // the rounding of one corner (R / tan(half its angle) along each side) reaches the middle of one of its sides.
+  DT.maxCornerR = function (s) {
+    if (s.type !== 'box') return 0;
+    if (s.kind === 'rect' || s.kind === 'round') return Math.min(s.w, s.h) / 2;
+    if (!DT.POLY_KINDS.has(s.kind)) return 0;
+    let m = Infinity;
+    for (const c of DT.polyCorners(s)) m = Math.min(m, (c.tan * Math.min(c.la, c.lb)) / 2);
+    return m;
+  };
+  // The arcs of a rounded polygon (DT.cornerR): per corner where it leaves the side from the corner before (t0) and
+  // joins the next side (t1), its centre (cx, cy), radius r, start angle a0 and signed sweep (less than half a turn).
+  DT.polyArcs = function (s) {
+    const r = DT.cornerR(s);
+    return DT.polyCorners(s).map(function (c) {
+      const t = r / c.tan, d = r / c.sin, cx = c.x + c.ux * d, cy = c.y + c.uy * d;
+      const t0 = { x: c.x + c.ax * t, y: c.y + c.ay * t }, t1 = { x: c.x + c.bx * t, y: c.y + c.by * t };
+      const a0 = Math.atan2(t0.y - cy, t0.x - cx), sw = Math.atan2(t1.y - cy, t1.x - cx) - a0;
+      return { r: r, t0: t0, t1: t1, cx: cx, cy: cy, a0: a0, sweep: Math.atan2(Math.sin(sw), Math.cos(sw)) };
+    });
+  };
+  // DT.localPoly with the rounded corners of a polygon form as short straight pieces (hit-testing, snapping onto the
+  // line, Combine); steps(r, sweep): the number of pieces per arc (default one per 5°). Anything else: DT.localPoly.
+  DT.roundedPoly = function (s, steps) {
+    if (!(s.type === 'box' && DT.POLY_KINDS.has(s.kind) && DT.cornerR(s) > 0)) return DT.localPoly(s);
+    const out = [];
+    for (const A of DT.polyArcs(s)) {
+      const n = Math.max(1, steps ? steps(A.r, A.sweep) : Math.ceil(Math.abs(A.sweep) / (Math.PI / 36)));
+      for (let i = 0; i <= n; i++) { const a = A.a0 + (A.sweep * i) / n; out.push({ x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }); }
+    }
+    return out;
+  };
   // the four corners of the (rotated) bounding frame in world coordinates
   DT.frame = function (s) {
     const z = DT.size(s), w = z.w / 2, h = z.h / 2;
@@ -1041,7 +1097,7 @@
       }
       return inside && ((s.fill && s.fill !== 'none') || !!s.text);
     }
-    const l = DT.toLocal(s, p), poly = DT.localPoly(s);
+    const l = DT.toLocal(s, p), poly = DT.roundedPoly(s); // a rounded polygon: its rounded line (round 34b)
     if (s.type === 'text' || DT.isPic(s)) { // the whole area can be grabbed
       const z = DT.size(s);
       return Math.abs(l.x) <= z.w / 2 + tol && Math.abs(l.y) <= z.h / 2 + tol;

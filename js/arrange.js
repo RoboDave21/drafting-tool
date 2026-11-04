@@ -257,7 +257,8 @@
         const n = Math.max(2, Math.ceil((arcSteps(A.r) * (A.a1 - A.a0)) / (Math.PI * 2)));
         for (let i = 0; i < n; i++) { const t = A.a0 + ((A.a1 - A.a0) * i) / n; loc.push([A.cx + A.r * Math.cos(t), A.cy + A.r * Math.sin(t)]); }
       }
-    } else loc = DT.localPoly(s).map(function (p) { return [p.x, p.y]; });
+    } else loc = DT.roundedPoly(s, function (r, sw) { return Math.max(1, Math.ceil((arcSteps(r) * Math.abs(sw)) / (Math.PI * 2))); }) // rounded polygons (round 34b)
+      .map(function (p) { return [p.x, p.y]; });
     return [loc.map(function (p) { const q = DT.toWorld(s, { x: p[0], y: p[1] }); return [q.x, q.y]; })];
   };
 
@@ -285,6 +286,13 @@
     P.forEach(function (p, i) { const q = P[(i + 1) % P.length]; a += p.x * q.y - q.x * p.y; });
     return Math.abs(a) / 2;
   }
+  // what the rounded corners of a polygon take off (round 34b): per corner the kite of the corner and its arc's centre
+  // less the arc's sector
+  function roundedOff(s, r) {
+    let a = 0;
+    if (r > 0) for (const c of DT.polyCorners(s)) a += (r * r) / c.tan - (r * r * (Math.PI - 2 * c.half)) / 2;
+    return a;
+  }
   DT.shapeArea = function (s) {
     if (s.type === 'box' && s.kind === 'cloud') { // the rectangle inside plus a circle segment per bump
       const d = DT.cloudArcs(s);
@@ -300,7 +308,7 @@
     if (s.type === 'box') { // exact for the box forms (rounded corners as in boxPath)
       const w = s.w, h = s.h, r = DT.cornerR(s);
       return s.kind === 'ellipse' ? (Math.PI * w * h) / 4 : s.kind === 'round' ? w * h - (4 - Math.PI) * r * r :
-        DT.POLY_KINDS.has(s.kind) ? polyArea(DT.localPoly(s)) : w * h;
+        DT.POLY_KINDS.has(s.kind) ? polyArea(DT.localPoly(s)) - roundedOff(s, r) : w * h;
     }
     const key = JSON.stringify(s), c = areas.get(s);
     if (c && c.key === key) return c.a;

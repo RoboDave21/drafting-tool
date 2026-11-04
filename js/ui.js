@@ -684,12 +684,12 @@
       ['rect', 'Rectangle', 'Rectangle (R): corner to corner; Shift for a square'],
       ['round', 'Rounded', 'Rounded rectangle: corner to corner; Shift for a square. The radius: the R field or the dots in the corners']] },
     poly: { pop: 'polyPop', btns: 'polyBtns', note: 'polyNote', items: [
-      ['triangle', 'Triangle', 'Triangle: corner to corner; Shift for equal sides'],
-      ['rtriangle', 'Right angle', 'Right-angled triangle: corner to corner; Shift for two equal sides'],
-      ['diamond', 'Diamond', 'Diamond: corner to corner; Shift for a square diamond'],
-      ['pentagon', 'Pentagon', 'Pentagon: corner to corner; Shift for equal sides'],
-      ['hexagon', 'Hexagon', 'Hexagon, flat at the top and bottom: corner to corner; Shift for equal sides'],
-      ['octagon', 'Octagon', 'Octagon: corner to corner; Shift for equal sides']] }
+      ['triangle', 'Triangle', 'Triangle: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
+      ['rtriangle', 'Right angle', 'Right-angled triangle: corner to corner; Shift for two equal sides. Rounded corners: the R field or the dots in the corners'],
+      ['diamond', 'Diamond', 'Diamond: corner to corner; Shift for a square diamond. Rounded corners: the R field or the dots in the corners'],
+      ['pentagon', 'Pentagon', 'Pentagon: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
+      ['hexagon', 'Hexagon', 'Hexagon, flat at the top and bottom: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
+      ['octagon', 'Octagon', 'Octagon: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners']] }
   };
   const SHAPE_NAMES = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
     pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon' };
@@ -965,6 +965,10 @@
       ['pentagon', 'Pentagon'], ['hexagon', 'Hexagon'], ['octagon', 'Octagon'], ['cloud', 'Revision cloud']].forEach(function (k) {
       const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
         for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.toolStyle('cloud').bump;
+        for (const x of boxes) if (DT.POLY_KINDS.has(k[0]) && x.kind !== k[0]) { // a polygon keeps the rounding it shows (round 34b)
+          const r = DT.cornerR(x);
+          if (r > 0) x.radius = r; else delete x.radius;
+        }
         apply({ kind: k[0] });
       });
       b.classList.toggle('active', boxes.length > 0 && boxes.every(function (x) { return x.kind === k[0]; }));
@@ -1168,13 +1172,15 @@
     for (const b of boxes) b.lockAspect = on;
     DT.commit();
   };
-  // corner radius of the selected rectangles (round 17e): more than 0 makes them rounded, 0 makes them sharp
-  function cornerBoxes() { return DT.selected().filter(function (x) { return x.type === 'box' && (x.kind === 'rect' || x.kind === 'round'); }); }
+  // corner radius of the selected rectangles (round 17e): more than 0 makes them rounded, 0 makes them sharp;
+  // round 34b: also the polygon forms of the Triangle button, which keep their kind (only "radius" changes)
+  function cornerBoxes() { return DT.selected().filter(function (x) { return x.type === 'box' && (x.kind === 'rect' || x.kind === 'round' || DT.POLY_KINDS.has(x.kind)); }); }
   $('geoR').onchange = function () {
     const boxes = cornerBoxes(), v = boxes.length ? typed(this, DT.cornerR(boxes[0]), DT.parseLen) : NaN;
     if (!isNaN(v)) {
       for (const b of boxes) {
-        if (v > 0) { b.kind = 'round'; b.radius = v; } else { b.kind = 'rect'; delete b.radius; }
+        if (DT.POLY_KINDS.has(b.kind)) { if (v > 0) b.radius = v; else delete b.radius; }
+        else if (v > 0) { b.kind = 'round'; b.radius = v; } else { b.kind = 'rect'; delete b.radius; }
       }
     }
     DT.commit();
@@ -1296,13 +1302,13 @@
       stepField(el, spec, dir, e.shiftKey);
     }, { passive: false });
   }
-  // the drawing's unit: 1 m, 1 cm or 1 mm per step; the corner radius at most half the shorter side
+  // the drawing's unit: 1 m, 1 cm or 1 mm per step; the corner radius at most half the shorter side (a polygon: DT.maxCornerR)
   const UNIT_STEP = { step: 1 };
   stepper($('geoW'), { step: 1, pos: true });
   stepper($('geoH'), { step: 1, pos: true });
   stepper($('geoR'), { step: 1, min: 0, max: function () {
     const b = cornerBoxes();
-    return b.length ? (Math.min.apply(null, b.map(function (x) { return Math.min(x.w, x.h); })) / 2) * DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit] : null;
+    return b.length ? Math.min.apply(null, b.map(DT.maxCornerR)) * DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit] : null;
   } });
   stepper($('geoX'), UNIT_STEP);
   stepper($('geoY'), UNIT_STEP);

@@ -518,7 +518,7 @@
       const rd = radiusDotAt(sp); // a corner dot of the rectangle (round 28): rounds all four corners (Shift held: whole units)
       if (rd) {
         const o = DT.clone(s);
-        drag = { mode: 'radius', s: s, o: o, cx: rd.cx, cy: rd.cy, r0: DT.cornerR(s), in0: cornerIn(o, DT.toLocal(o, wp), rd.cx, rd.cy) };
+        drag = { mode: 'radius', s: s, o: o, cx: rd.cx, cy: rd.cy, i: rd.i, r0: DT.cornerR(s), in0: cornerIn(o, DT.toLocal(o, wp), rd) };
         return;
       }
     }
@@ -963,7 +963,7 @@
       s.x = d.anchor.x + c.x; s.y = d.anchor.y + c.y;
       s.w = Math.max(nw, 0.01); s.h = Math.max(nh, 0.01);
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
-    } else if (d.mode === 'radius') { // a corner dot: all four corners (round 28)
+    } else if (d.mode === 'radius') { // a corner dot: all four corners (round 28), all corners of a polygon (round 34b)
       const r = dragRadius(d, s, wp, e.shiftKey);
       DT.overlay.label = { text: 'R ' + DT.fmt(r), x: sp.x, y: sp.y };
     } else if (d.mode === 'rotate') {
@@ -1586,18 +1586,28 @@
   // Dragging a dot towards the middle rounds all four corners together, back to the corner makes them sharp again
   // (rect <-> round); at most half the shorter side. Shift: whole units of the drawing. One drag, one undo step.
   // Shown only when the rectangle is big enough on the screen for the dots to stay clear of the handles.
+  // Round 34b: the polygon forms too (a dot on each corner's bisector; the kind stays, only "radius" changes).
   const RDOT_IN = 12, RDOT_SIDE = 60; // screen px: the dots' least distance from the corner; the shorter side they need
   let rdHover = null; // id of the rectangle under the mouse
   function radiusBox() {
     if (DT.tool !== 'select' || DT.sel.size !== 1 || DT.editingId) return null;
     const s = DT.selected()[0];
-    if (!s || s.type !== 'box' || (s.kind !== 'rect' && s.kind !== 'round') || s.locked) return null;
+    if (!s || s.type !== 'box' || (s.kind !== 'rect' && s.kind !== 'round' && !DT.POLY_KINDS.has(s.kind)) || s.locked) return null;
     return Math.min(s.w, s.h) * DT.view.zoom >= RDOT_SIDE ? s : null;
   }
   // the four dots in screen pixels: at the centre of the corner's arc (Figma), at least RDOT_IN from the corner and
   // 10 px from the middle, so the four never meet
   function radiusDots(s) {
-    const z = DT.view.zoom, d = Math.max(RDOT_IN, Math.min(DT.cornerR(s) * z, (Math.min(s.w, s.h) * z) / 2 - 10)) / z;
+    const z = DT.view.zoom;
+    if (DT.POLY_KINDS.has(s.kind)) { // a polygon: on the bisector at the arc's centre, at least 17 px from the corner (6 px
+      const r = DT.cornerR(s), m = DT.maxCornerR(s); // from its sides) and 10 px short of where the largest radius has it
+      return DT.polyCorners(s).map(function (c, i) {
+        const d = Math.max(RDOT_IN * Math.SQRT2, 6 / c.sin, Math.min((r / c.sin) * z, (m / c.sin) * z - 10)) / z;
+        const p = DT.toScreen(DT.toWorld(s, { x: c.x + c.ux * d, y: c.y + c.uy * d }));
+        return { x: p.x, y: p.y, cx: c.ux, cy: c.uy, i: i };
+      });
+    }
+    const d = Math.max(RDOT_IN, Math.min(DT.cornerR(s) * z, (Math.min(s.w, s.h) * z) / 2 - 10)) / z;
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) {
       const p = DT.toScreen(DT.toWorld(s, { x: c[0] * (s.w / 2 - d), y: c[1] * (s.h / 2 - d) }));
       return { x: p.x, y: p.y, cx: c[0], cy: c[1] };
@@ -1613,7 +1623,7 @@
     const s = radiusBox();
     if (!s || rdHover !== s.id) return null;
     const p = radiusDots(s).find(function (p) { return Math.hypot(p.x - sp.x, p.y - sp.y) <= 7; });
-    return p ? { s: s, cx: p.cx, cy: p.cy } : null;
+    return p ? { s: s, cx: p.cx, cy: p.cy, i: p.i } : null;
   }
   // the mouse over the selected rectangle shows its dots (4 px beyond its edges still counts)
   function radiusHover(wp) {
@@ -1621,15 +1631,20 @@
     const id = q && Math.abs(q.x) <= s.w / 2 + m && Math.abs(q.y) <= s.h / 2 + m ? s.id : null;
     if (id !== rdHover) { rdHover = id; DT.requestRender(); }
   }
-  // how far local point q is inside the corner cx, cy of box o: the mean of both directions
-  function cornerIn(o, q, cx, cy) { return (o.w / 2 - cx * q.x + (o.h / 2 - cy * q.y)) / 2; }
+  // how far local point q is inside the corner rd (cx, cy) of box o: the mean of both directions; at a polygon's corner
+  // rd.i (round 34b): how far along its bisector, times the sine of half its angle (the same for a right angle)
+  function cornerIn(o, q, rd) {
+    if (rd.i != null) { const c = DT.polyCorners(o)[rd.i]; return ((q.x - c.x) * c.ux + (q.y - c.y) * c.uy) * c.sin; }
+    return (o.w / 2 - rd.cx * q.x + (o.h / 2 - rd.cy * q.y)) / 2;
+  }
   // dragging a dot: the radius changes by how far the mouse goes in from where it was pressed
   function dragRadius(d, s, wp, shift) {
-    let r = Math.max(0, d.r0 + cornerIn(d.o, DT.toLocal(d.o, wp), d.cx, d.cy) - d.in0);
+    let r = Math.max(0, d.r0 + cornerIn(d.o, DT.toLocal(d.o, wp), d) - d.in0);
     if (shift) { const k = DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit]; r = Math.round(r * k) / k; }
-    r = Math.min(r, Math.min(s.w, s.h) / 2);
+    r = Math.min(r, DT.maxCornerR(s));
     if (r * DT.view.zoom < 0.5) r = 0;
-    if (r > 0) { s.kind = 'round'; s.radius = r; } else { s.kind = 'rect'; delete s.radius; }
+    if (DT.POLY_KINDS.has(s.kind)) { if (r > 0) s.radius = r; else delete s.radius; } // a polygon keeps its kind (round 34b)
+    else if (r > 0) { s.kind = 'round'; s.radius = r; } else { s.kind = 'rect'; delete s.radius; }
     return r;
   }
 

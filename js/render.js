@@ -40,7 +40,11 @@
       c.arcTo(x, y, x + w, y, r);
       c.closePath();
     } else if (DT.POLY_KINDS.has(s.kind)) { // triangles, diamond, pentagon, hexagon, octagon (DT.localPoly; flipY points down)
-      DT.localPoly(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
+      const P = DT.localPoly(s), r = DT.cornerR(s), n = P.length;
+      if (r > 0) { // rounded corners (round 34b): from the middle of the last side, an arc at every corner (also in the PDF)
+        c.moveTo((P[n - 1].x + P[0].x) / 2, (P[n - 1].y + P[0].y) / 2);
+        P.forEach(function (p, i) { const q = P[(i + 1) % n]; c.arcTo(p.x, p.y, q.x, q.y, r); });
+      } else P.forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
       c.closePath();
     } else if (s.kind === 'cloud') { // revision cloud: arcs bulging outwards (DT.cloudArcs)
       for (const A of DT.cloudArcs(s)) c.arc(A.cx, A.cy, A.r, A.a0, A.a1);

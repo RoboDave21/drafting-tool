@@ -83,7 +83,7 @@
         }
       }
       P(s, 'center');
-      ring(poly);
+      ring(DT.cornerR(s) > 0 && DT.POLY_KINDS.has(s.kind) ? DT.roundedPoly(s).map(function (q) { return DT.toWorld(s, q); }) : poly); // a rounded polygon: onto its rounded line (round 34b)
     }
     return { pts: pts, segs: segs };
   };
