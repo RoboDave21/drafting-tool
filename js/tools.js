@@ -155,6 +155,7 @@
       w: w, h: h, rot: 0, stroke: st.stroke, strokeWidth: st.strokeWidth, dash: st.dash,
       fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline, align: st.align, valign: st.valign, text: '' };
     if (tool === 'cloud') s.bump = st.bump; // size of the bumps in mm on paper
+    if (shift) s.lockAspect = true; // a square or circle drawn with Shift keeps its proportions (round 30c, his wish)
     return withShadow(s);
   }
   // Circle mode (round 30): c = the centre, p = a point on the circle (it shows a dashed radius to p); shift = a free oval
@@ -165,7 +166,8 @@
     else if (shift) { w = 2 * Math.abs(p.x - c.x); h = 2 * Math.abs(p.y - c.y); }
     else w = h = 2 * Math.hypot(p.x - c.x, p.y - c.y);
     const s = makeShape('ellipse', { x: c.x - w / 2, y: c.y - h / 2 }, { x: c.x + w / 2, y: c.y + h / 2 }, false);
-    const d = Math.hypot(p.x - c.x, p.y - c.y), r = w / 2;
+    if (dia != null || !shift) s.lockAspect = true; // a circle keeps its proportions (round 30c); Shift's free oval does not
+    const d =Math.hypot(p.x - c.x, p.y - c.y), r = w / 2;
     DT.overlay.circ = { c: c, p: shift && dia == null ? null : d > 1e-12 ? { x: c.x + (p.x - c.x) * r / d, y: c.y + (p.y - c.y) * r / d } : { x: c.x + r, y: c.y } };
     return s;
   }
@@ -1349,7 +1351,11 @@
   function typedShape() {
     const t = tiState(), m = (t && t.m) || drawA;
     if (circleTool()) return circleShape(drawA, m, t && t.shift, typedVal(0));
-    if (TYPE_BOX.has(DT.tool)) return makeShape(DT.tool, drawA, t ? boxEnd(drawA, m, t.shift) : m, false);
+    if (TYPE_BOX.has(DT.tool)) {
+      const s = makeShape(DT.tool, drawA, t ? boxEnd(drawA, m, t.shift) : m, false);
+      if (t && t.shift && Math.abs(s.w - s.h) < 1e-9) s.lockAspect = true; // Shift made it square (round 30c); two different typed sizes do not
+      return s;
+    }
     return makeShape(DT.tool, drawA, lineEnd(drawA, m), false);
   }
   function finishDrawA(s) {
