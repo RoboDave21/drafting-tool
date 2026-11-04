@@ -1428,16 +1428,18 @@
 
   // ---------- colours of the selected pictures and plans ----------
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
-    ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; the slider below sets what turns black'],
+    ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; "Turns black" below sets what turns black'],
     ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light, the lines dark. Then make the Background see-through.']];
-  function colorPanel(panel, pick) {
-    for (const c of COLORS) addBtn(panel.querySelector('.colorBtns'), c[1], c[2], c[0], function () { pick(c[0]); });
+  // round 36: a row of the Image / PDF menus that does not apply now is greyed, not hidden; its tip then starts with why
+  function rowOff(row, off, why) {
+    row.classList.toggle('off', off);
+    row.title = (off ? why + ' ' : '') + (row.dataset.tip || '');
   }
-  function showColorPanel(panel, o) { // o: a picture or a plan
-    mark(panel.querySelector('.colorBtns'), (o && o.colors) || '');
-    mark(panel.querySelector('.tintRow .sw'), DT.tintOf(o) || 'none');
+  function showColorPanel(o) { // o: a picture or a plan
+    mark($('linesModeBtns'), (o && o.colors) || '');
+    mark($('picTintSw'), DT.tintOf(o) || 'none');
     const bw = !!(o && o.colors === 'bw');
-    panel.querySelector('.bwRow').classList.toggle('off', !bw);
+    rowOff($('bwRow'), !bw, 'Only for Black and white: choose it in Mode above.');
     $('bwLevelIn').disabled = !bw;
     setVal($('bwLevelIn'), Math.round(DT.bwLevelOf(o) * 100) + '%');
   }
@@ -1447,8 +1449,7 @@
   document.querySelector('.gapk').innerHTML = svg('<path d="M.5 6.5h4M8.5 6.5h4M4.5 3.5v6M8.5 3.5v6"/>', 13, 13);
   $('btnLines').innerHTML = svg(ICON.lines, 16) + 'Lines'; // round 35b: was "Colours"
   popup($('btnLines'), $('picColorPop'));
-  // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
-  colorPanel($('picColors'), function (c) { apply({ colors: c }); });
+  for (const c of COLORS) addBtn($('linesModeBtns'), c[1], c[2], c[0], function () { apply({ colors: c[0] }); });
   // black and white: what turns black, in % (round 35c: a field, was a slider; stored 0.05 to 0.95)
   $('bwLevelIn').onchange = function () {
     const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
@@ -1463,6 +1464,8 @@
     if (isFinite(v)) apply({ keyTol: Math.min(60, Math.max(0, Math.round(v))) / 100 }); else DT.refresh();
   };
   buildSwatches($('picFillSw'), 'inFill', true, null, 'No fill inside');
+  // round 36: Off in the mode row does what the "none" swatch does
+  addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { apply({ inFill: 'none' }); });
   [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
     ['pick', 'Pick areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
@@ -1489,17 +1492,21 @@
     $('btnFill').innerHTML = svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"' + (fill ? ' fill="' + fill + '"' : '') + '/>', 16) + 'Fill';
     if (!s) { $('bgPop').classList.remove('open'); $('fillPop').classList.remove('open'); return; }
     mark($('bgBtns'), DT.tool === 'keypick' ? 'pick' : bgMode(s));
-    $('picKeyRow').classList.toggle('off', !key);
+    const noKey = 'Only for a see-through colour: choose Auto or Pick colour… in Mode above.';
+    rowOff($('keyColRow'), !key, noKey);
+    rowOff($('keyTolRow'), !key, noKey);
     $('keySw').style.background = key ? DT.keyShown(s) : '';
     $('keySw').title = key ? 'See-through: ' + key + (DT.keyShown(s) !== key ? ' (shown as ' + DT.keyShown(s) + ' after the Lines settings)' : '') : '';
     $('keyTol').disabled = !key;
-    setVal($('keyTol'), key ? Math.round(DT.keyTolOf(s) * 100) + '%' : '');
+    setVal($('keyTol'), Math.round(DT.keyTolOf(s) * 100) + '%'); // greyed with its value, like the other rows (round 36)
     mark($('picFillSw'), fill || 'none');
-    mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : '');
+    mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : 'off');
     $('fillModeBtns').querySelector('[data-v=pick]').classList.toggle('active', DT.tool === 'fillpick' || (!!fill && s.inFillMode === 'pick'));
+    const noFill = 'Only with a fill: choose All, Pick areas or a colour first.';
+    rowOff($('inOpRow'), !fill, noFill);
     $('inFillOpacity').disabled = !fill;
     setVal($('inFillOpacity'), Math.round(DT.inFillOpacityOf(s) * 100) + '%');
-    $('picFillRow').querySelector('.gapRow').classList.toggle('off', !fill);
+    rowOff($('inGapRow'), !fill, noFill);
     $('inGapIn').disabled = !fill;
     setVal($('inGapIn'), String(DT.inGapOf(s)));
   }
@@ -1512,7 +1519,7 @@
   };
   function showPlanLine(sel) {
     const p = sel.find(DT.isPdfPlan);
-    $('planLineRow').classList.toggle('off', !p);
+    rowOff($('planLineRow'), !p, 'Only for PDF plans: an image or a plan made from an image has no lines to thicken.');
     $('planLineIn').disabled = !p;
     setVal($('planLineIn'), p ? DT.planLineOf(p).toFixed(2).replace(/(\.\d*?[1-9])0+$/, '$1') : '');
   }
@@ -1834,7 +1841,7 @@
       $('btnCrop').disabled = !(one && DT.isPic(one)) || locked;
       setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100) + '%');
       $('btnLines').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
-      showColorPanel($('picColors'), pics[0]);
+      showColorPanel(pics[0]);
       showPlanLine(pics);
     } else { $('picColorPop').classList.remove('open'); $('btnLines').classList.remove('active'); }
     if (cropHover) refreshCropPop();

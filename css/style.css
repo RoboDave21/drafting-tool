@@ -415,41 +415,37 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .menu button span { display: block; font-size: 11px; color: var(--text-3); }
 .menu svg { flex: none; }
 
-/* ---------- scale question of a plan; colours of pictures and plans ---------- */
-.colorBtns button { font-size: 12px; padding: 2px 7px; }
-.bwRow { margin-top: 8px; }
-.bwRow.off { opacity: var(--off); pointer-events: none; }
-.colorPanel .popScale { width: auto; }
+/* ---------- scale question of a plan ---------- */
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
 #dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
 #dlgPlanScale.pic .onlyPic { display: block; }
 #dlgPlanScale .onlyAgain, #dlgPlanScale.again .noAgain { display: none; }
 #dlgPlanScale.again .onlyAgain { display: block; }
-.tintRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-#picColors .tintRow .sw { width: auto; flex-wrap: nowrap; } /* line colour of pictures and plans (round 19), one row like the shadow colours */
-.lineRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-.lineRow.off { opacity: var(--off); pointer-events: none; }
-/* round 35c: a setting with its field on one line (were sliders) */
-.fieldRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text-2); }
-.fieldRow.off { opacity: var(--off); pointer-events: none; }
-/* round 35: see-through colour and Fill inside (pictures only) */
-.keyRow, .fillRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-.keyRow.off, .fillRow.off { display: none; }
-.pickLine { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-.keyRow .pickLine { margin-top: 0; }
-#btnKeyPick { font-size: 12px; padding: 2px 7px; gap: 5px; }
-.keySw { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--line); flex: none;
-  background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; } /* no colour: a checkerboard (see-through) */
-.noneBtn { width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--text-3); }
-.noneBtn:disabled { opacity: var(--dis); }
-#picFill .fillRow .sw { width: auto; flex-wrap: nowrap; }
-#picFill .fillRow, #picBg .keyRow { margin-top: 8px; padding-top: 0; border-top: 0; } /* round 35b: each in its own menu */
-#picFill .fillRow { margin-top: 0; }
-#picBg .keyRow.off { display: none; }
+/* ---------- the menus of the Image / PDF group: Background, Lines, Fill inside (round 36, his wish: one even look) ----------
+   All three alike: the same width and padding; two columns, the short labels on the left (one x), the controls on the
+   right (one x), right next to them; every row 26 px with 6 px between rows. Built only from the parts of the bars:
+   the mode row is the segmented switch of the array panel (.seg), the swatches are the style bar's row (.sw: 20 px,
+   2 px apart, one row: none, the 12 places, the own colour, the wheel), the fields are the bars' fields (.fld).
+   A row that does not apply now is greyed (.off, ui.js rowOff), never hidden, and keeps its tip (which says why). */
+.picPop { width: 434px; } /* 8 + 78 label + 12 + 328 swatch row + 8, frame included */
+.pform { display: flex; flex-direction: column; gap: 6px; }
+.prow { display: grid; grid-template-columns: 78px auto; column-gap: 12px; align-items: center; min-height: 26px; }
+.prow > :last-child { justify-self: start; }
+.prow > .seg { justify-self: stretch; }
+.plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.picPop .seg { margin: 0; }
+.picPop .seg button { height: 26px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+.picPop .sw { width: auto; flex-wrap: nowrap; gap: 2px; } /* exactly the style bar's row (.pop .sw wraps at 4 px elsewhere) */
+.picPop .fld { width: 98px; } /* all fields of these menus equally wide */
+.picPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+.psep { height: 1px; margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
+.prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */
+.prow.off > .plbl { opacity: var(--off-word); } /* its small word a little stronger, as the group words of the bar */
+/* the see-through colour (display only): a swatch of the row, a checkerboard while there is none */
+.keySw { display: block; width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--sw-line);
+  background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
 #cropBtns button:disabled { opacity: var(--dis); }
 #cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
-.gapRow { margin-top: 8px; }
-.gapRow.off, .fillRow .pickLine.off { opacity: var(--off); pointer-events: none; }
 #resizePop .menu button:disabled { opacity: var(--dis); }
 
 /* ---------- a window whose drawings moved to another window ---------- */

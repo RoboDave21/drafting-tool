@@ -115,7 +115,7 @@
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
     <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
     <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
-    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; the line thickness of a PDF plan"></button>
+    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF plan"></button>
     <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
     <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"></label>
   </div>
@@ -144,56 +144,55 @@
 <!-- Crop panel (round 35b): shows while the mouse rests on the Crop button; the button crops with the form chosen last -->
 <div id="cropPop" class="pop"><div class="menu" id="cropBtns"></div></div>
 
+<!-- The three settings menus of the Image / PDF group (round 36, his wish: one even look): a short label on the left,
+     its control on the right, every row the same height; a mode row as one segmented switch, the swatches the very rows
+     of the style bar, the fields the fields of the bars; a thin line before the extra settings; a setting that does not
+     apply now is greyed (its tip says why), never hidden, so nothing jumps. ui.js rowOff() greys a row. -->
 <!-- Background of the selected images (round 35b): what becomes see-through -->
-<div id="bgPop" class="pop">
-  <div class="colorPanel" id="picBg">
-    <div class="popHead"><span>Background: what becomes see-through</span></div>
-    <div class="btns colorBtns" id="bgBtns"></div>
-    <div class="keyRow" id="picKeyRow" title="The colour that becomes see-through. Auto takes the most common colour along the edges of the image; Pick colour… a colour you click on the image.">
-      <div class="popHead"><span>Colour and tolerance</span></div>
-      <div class="pickLine">
-        <span id="keySw" class="keySw"></span>
-        <label class="fld" title="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines."><span class="k">±</span><input type="text" id="keyTol" class="pct"></label>
-      </div>
+<div id="bgPop" class="pop picPop">
+  <div class="popHead"><span>Background</span><span class="muted">what becomes see-through</span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Mode</span><div class="seg" id="bgBtns"></div></div>
+    <div class="prow" id="keyColRow" data-tip="The colour that becomes see-through. Auto takes the most common colour along the edges of the image; Pick colour… a colour you click on the image.">
+      <span class="plbl">Colour</span><div class="sw"><span id="keySw" class="keySw"></span></div>
+    </div>
+    <div class="prow" id="keyTolRow" data-tip="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines.">
+      <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol" class="pct"></label>
     </div>
   </div>
 </div>
 
 <!-- Lines of the selected images and plans -->
-<div id="picColorPop" class="pop">
-  <div class="colorPanel" id="picColors">
-    <div class="popHead"><span>Lines</span></div>
-    <div class="btns colorBtns"></div>
+<div id="picColorPop" class="pop picPop">
+  <div class="popHead"><span>Lines</span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Mode</span><div class="seg" id="linesModeBtns"></div></div>
     <!-- round 35c (his wish): fields instead of sliders, like the opacity fields -->
-    <div class="bwRow fieldRow" title="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
-      <span>What turns black</span>
-      <label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"></label>
+    <div class="prow" id="bwRow" data-tip="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
+      <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"></label>
     </div>
-    <div class="tintRow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the buttons above and with the Background.">
-      <div class="popHead"><span>Line colour</span></div>
-      <div class="sw" id="picTintSw"></div>
+    <div class="prow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the Mode above and with the Background.">
+      <span class="plbl">Line colour</span><div class="sw" id="picTintSw"></div>
     </div>
-    <div class="lineRow fieldRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper (0.02 to 1): thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
-      <span>Plan lines (PDF plans)</span>
-      <label class="fld"><span class="k plk"></span><input type="text" id="planLineIn" class="s"><span class="u">mm</span></label>
+    <div class="psep"></div>
+    <div class="prow" id="planLineRow" data-tip="PDF lines: the thinnest line of a PDF plan, in mm on paper (0.02 to 1). Thinner lines of the plan are drawn this thick, at every zoom and in exports; thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
+      <span class="plbl">PDF lines</span><label class="fld"><span class="k plk"></span><input type="text" id="planLineIn" class="s"><span class="u">mm</span></label>
     </div>
   </div>
 </div>
 
 <!-- Fill inside of the selected images (round 35) -->
-<div id="fillPop" class="pop">
-  <div class="colorPanel" id="picFill">
-    <div class="fillRow" id="picFillRow">
-      <div class="popHead"><span>Fill inside: the areas enclosed by the lines</span></div>
-      <div class="sw" id="picFillSw"></div>
-      <div class="pickLine">
-        <div class="btns colorBtns" id="fillModeBtns"></div>
-        <label class="fld" title="Opacity of the fill inside in % (10 to 100)"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"></label>
-      </div>
-      <div class="gapRow fieldRow" title="Small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
-        <span>Close gaps in the lines</span>
-        <label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="s"><span class="u">px</span></label>
-      </div>
+<div id="fillPop" class="pop picPop">
+  <div class="popHead"><span>Fill inside</span><span class="muted">the areas enclosed by the lines</span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Mode</span><div class="seg" id="fillModeBtns"></div></div>
+    <div class="prow"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
+    <div class="prow" id="inOpRow" data-tip="Opacity of the fill inside in % (10 to 100).">
+      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"></label>
+    </div>
+    <div class="psep"></div>
+    <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
+      <span class="plbl">Close gaps</span><label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="s"><span class="u">px</span></label>
     </div>
   </div>
 </div>

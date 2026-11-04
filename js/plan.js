@@ -45,7 +45,7 @@
   // PDF plans from CAD often draw every line as a "hairline" (width 0), which the PDF reader makes
   // one pixel wide at any sharpness: a sharp picture for a deep zoom then has much thinner lines on
   // paper than the whole-page picture, and they turn faint when it is shown smaller. Every line of a
-  // PDF plan thinner than lineW (mm on the drawing's paper; "Plan lines" in the Lines menu) is drawn
+  // PDF plan thinner than lineW (mm on the drawing's paper; "PDF lines" in the Lines menu) is drawn
   // that wide, so lines look the same at every zoom, in cut-outs and in exports.
   DT.PLAN_LINE = 0.1;
   DT.PLAN_LINES = [0.05, 0.07, 0.1, 0.13, 0.18, 0.25, 0.35, 0.5]; // the steps of the slider
