@@ -262,7 +262,7 @@
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
     rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes',
-    poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'pictures',
+    poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'images',
     plan: 'plans', snap: 'snap points' };
   DT.kindOf = function (s) {
     const k = s.type === 'box' ? s.kind : s.type === 'line' ? (DT.arcOf(s) ? 'arc' : s.arrowStart || s.arrowEnd ? 'arrow' : 'line')

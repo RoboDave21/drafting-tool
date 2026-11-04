@@ -171,7 +171,7 @@
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
     ['snappt', 'Snap point (S): click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
-    ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes a picture at real size', '']
+    ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes an image at real size', '']
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label. Enter or E: edit its points.',
@@ -191,11 +191,11 @@
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
-    crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
+    crop: 'Drag the handles to crop the image. Drag the image to move the frame over it. Enter, Esc or a click outside ends cropping.',
     fcrop: 'Crop, free shape: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
-    keypick: 'Click the background of the picture: that colour becomes see-through. Esc: cancel.',
-    fillpick: 'Click an enclosed area of the picture to fill it, click it again to empty it. Enter, Esc or a click beside the picture: done.',
-    bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
+    keypick: 'Click the background of the image: that colour becomes see-through. Esc: cancel.',
+    fillpick: 'Click an enclosed area of the image to fill it, click it again to empty it. Enter, Esc or a click beside the image: done.',
+    bgcut: 'Drag a frame over a plan. That part becomes an image at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
     circle: 'Circle: click the centre, then a point on the circle, or drag from the centre. Or after the first click type the diameter and press Enter. Shift: an oval from the centre.',
     oval: 'Oval: click one corner and then the opposite corner, or drag. Hold Shift for a circle.',
@@ -223,7 +223,7 @@
         ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'],
         ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29'],
         ['#111827', '#6b7280', '#ffffff', '#d01d21', '#e06d00', '#d9ad09', '#2f9f3d', '#00a7c2', '#306ce2', '#914fd6', '#d44996', '#844f27']] },
-    text: { name: 'text palette', rows: 'Text and the line colour of pictures and plans', key: 'dt.paletteText', ownKey: 'dt.customText',
+    text: { name: 'text palette', rows: 'Text and the line colour of images and plans', key: 'dt.paletteText', ownKey: 'dt.customText',
       def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826'],
       old: [] }
   };
@@ -1370,7 +1370,7 @@
   });
   $('cropBtns').appendChild(document.createElement('hr'));
   addBtn($('cropBtns'), svg(ICON.uncrop, 20) + '<div><b>Show everything again</b><span>Remove the crop (also a free shape)</span></div>',
-    'The whole picture or plan shows again', 'reset', function () { cropHover = false; refreshCropPop(); DT.resetCrop(single()); });
+    'The whole image or plan shows again', 'reset', function () { cropHover = false; refreshCropPop(); DT.resetCrop(single()); });
   function cropHoverOn() { clearTimeout(cropHoverTimer); if (cropBtn.disabled && !cropPop.classList.contains('open')) return; cropHover = true; refreshCropPop(); }
   function cropHoverOff() { cropHoverTimer = setTimeout(function () { cropHover = false; refreshCropPop(); }, 350); }
   for (const el of [cropBtn, cropPop]) { el.addEventListener('mouseenter', cropHoverOn); el.addEventListener('mouseleave', cropHoverOff); }
@@ -1401,8 +1401,8 @@
   function bgMode(s) { return !s ? '' : DT.keyColorOf(s) ? (s.keyAuto ? 'auto' : 'pick') : s.whiteKey ? 'white' : 'none'; }
   [['none', 'None', 'Nothing is see-through'],
     ['white', 'White', 'White and near-white become see-through (screenshots with a white background)'],
-    ['auto', 'Auto', 'The tool finds the background colour itself (the most common colour along the edges of the picture) and makes it see-through'],
-    ['pick', 'Pick colour\u2026', 'Then click the background of the picture: that colour becomes see-through']].forEach(function (m) {
+    ['auto', 'Auto', 'The tool finds the background colour itself (the most common colour along the edges of the image) and makes it see-through'],
+    ['pick', 'Pick colour\u2026', 'Then click the background of the image: that colour becomes see-through']].forEach(function (m) {
     addBtn($('bgBtns'), m[1], m[2], m[0], function () {
       if (m[0] === 'none') return apply({ whiteKey: false, keyColor: '', keyAuto: false });
       if (m[0] === 'white') return apply({ whiteKey: true, keyColor: '', keyAuto: false });
@@ -1415,7 +1415,7 @@
         if (x.keyTol == null) x.keyTol = DT.KEY_TOL;
         found++;
       }
-      if (!found) return DT.toast('No background colour found along the edges of the picture. Use "Pick colour…" and click the background.');
+      if (!found) return DT.toast('No background colour found along the edges of the image. Use "Pick colour…" and click the background.');
       DT.commit();
     });
   });
@@ -1464,7 +1464,7 @@
   };
   buildSwatches($('picFillSw'), 'inFill', true, null, 'No fill inside');
   [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
-    ['pick', 'Pick areas', 'Click single enclosed areas of the picture to fill them, click again to empty them']].forEach(function (m) {
+    ['pick', 'Pick areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
       const p = { inFillMode: m[0] }, s = onePicture();
       if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked
@@ -1906,7 +1906,7 @@
     }
     else if (one && tp === 'snap') info = 'Snap point' + (one.name ? ' "' + one.name + '"' : '') + (one.arr === -1 ? ' at the centre of the array' : '') + '. Double-click: name.';
     else if (one && tp === 'free' && !one.closed) { const z = DT.size(one); info = 'Length ' + DT.fmt(DT.pathLen(one)) + ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
-    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Picture ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
+    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Image ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
       const b = DT.boundsOf(sel), runs = sel.filter(DT.isOpenLine); // round 21: lines added up, for pipe runs
       let len = 0;

@@ -30,7 +30,7 @@
     if (s && DT.byId(s.id)) DT.sel = new Set([s.id]);
     DT.refresh();
   }
-  function lockedNote(s) { return (s.type === 'plan' ? 'The plan' : 'The picture') + ' is locked. Unlock it first (Lock).'; }
+  function lockedNote(s) { return (s.type === 'plan' ? 'The plan' : 'The image') + ' is locked. Unlock it first (Lock).'; }
 
   // ---------- the form of Crop (round 35b): 'rect' (standard) or 'free', the one chosen last, kept in the browser ----------
   DT.cropMode = 'rect';
@@ -44,7 +44,7 @@
 
   // ---------- free crop ----------
   DT.startFreeCrop = function (s) {
-    if (!s || !DT.isPic(s)) return DT.toast('Select one picture or plan first.');
+    if (!s || !DT.isPic(s)) return DT.toast('Select one image or plan first.');
     if (s.locked) return DT.toast(lockedNote(s));
     begin('fcrop', s);
   };
@@ -73,7 +73,7 @@
     for (const p of fc.pts) { const l = pts[pts.length - 1]; if (!l || Math.hypot(p.x - l.x, p.y - l.y) > tol) pts.push(p); } // a double-click adds a point twice
     if (pts.length > 3 && Math.hypot(pts[0].x - pts[pts.length - 1].x, pts[0].y - pts[pts.length - 1].y) <= tol) pts.pop();
     if (pts.length < 3) { DT.toast('Click at least three points around the part to keep (or drag around it).'); return false; }
-    if (!DT.setClip(s, pts)) { DT.toast('Too little of the picture would be left. Draw the outline around the part to keep.'); return false; }
+    if (!DT.setClip(s, pts)) { DT.toast('Too little of the image would be left. Draw the outline around the part to keep.'); return false; }
     DT.setTool('select');
     DT.sel = new Set([s.id]);
     DT.commit();
@@ -93,17 +93,17 @@
     return null;
   }
   DT.startKeyPick = function (s) {
-    if (!s || s.type !== 'image') return DT.toast('Select a picture first.');
+    if (!s || s.type !== 'image') return DT.toast('Select an image first.');
     begin('keypick', s);
   };
   DT.startFillPick = function (s) {
-    if (!s || s.type !== 'image') return DT.toast('Select a picture first.');
+    if (!s || s.type !== 'image') return DT.toast('Select an image first.');
     begin('fillpick', s);
   };
   function inside(q) { return q[0] >= 0 && q[0] <= 1 && q[1] >= 0 && q[1] <= 1; }
   function pickKey(wp) {
     const s = picAt(wp), q = s && DT.fracOf(s, wp);
-    if (!s || !inside(q)) { done(pic()); return DT.toast('Click on the background of the picture to make that colour see-through.'); }
+    if (!s || !inside(q)) { done(pic()); return DT.toast('Click on the background of the image to make that colour see-through.'); }
     const c = DT.pictureColorAt(s, q);
     if (!c) return;
     s.keyColor = c; s.keyAuto = false; s.whiteKey = false; // round 35b: one background choice at a time
@@ -119,9 +119,9 @@
     if (DT.sel.size !== 1 || !DT.sel.has(s.id)) DT.sel = new Set([s.id]);
     const r = DT.toggleFillArea(s, q);
     if (!r) return;
-    if (r.tooBig) return DT.toast('This picture is too large for Fill inside.');
+    if (r.tooBig) return DT.toast('This image is too large for Fill inside.');
     if (r.line) return DT.toast('That is a line. Click inside an area.');
-    if (r.outside) return DT.toast('This area is open to the edge of the picture, so it is not enclosed. If a line has a small gap, raise "Close gaps in the lines" in the Fill menu.', 8000);
+    if (r.outside) return DT.toast('This area is open to the edge of the image, so it is not enclosed. If a line has a small gap, raise "Close gaps in the lines" in the Fill menu.', 8000);
     s.inSeeds = r.seeds;
     s.inFillMode = 'pick';
     if (!DT.inFillOf(s)) s.inFill = DT.IN_FILL;

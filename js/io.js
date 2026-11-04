@@ -160,7 +160,7 @@
         if (asPlan) await importPlan(file, sp);
         else return await DT.addPictureFile(file, sp);
       }
-      else DT.toast('This file type is not supported. Use a PDF, a picture or a .dtool file.');
+      else DT.toast('This file type is not supported. Use a PDF, an image or a .dtool file.');
     } catch (e) { fail(e); }
   }
   $('fileOpen').onchange = $('fileImport').onchange = function () {
@@ -177,7 +177,7 @@
     const h = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null;
     if (h) h.catch(function () {}); // only used for drawings
     if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }, h).then(function (pic) {
-      if (pic) DT.toast('Picture added. Use "Resize" to bring it to its real size.', 6000);
+      if (pic) DT.toast('Image added. Use "Resize" to bring it to its real size.', 6000);
     });
   });
 
@@ -404,7 +404,7 @@
           if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
             DT.sel = new Set();
             DT.fit();
-            DT.toast('Screenshot opened as a picture. Draw on it. For real sizes: Scale → Set scale with two points.', 7000);
+            DT.toast('Screenshot opened as an image. Draw on it. For real sizes: Scale → Set scale with two points.', 7000);
           }
           resolve();
         });

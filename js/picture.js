@@ -448,7 +448,7 @@
           const c = DT.fromScreen(sp || { x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 });
           resolve(DT.addPicture(r.result, img.naturalWidth, img.naturalHeight, { x: c.x, y: c.y, w: img.naturalWidth * k, h: img.naturalHeight * k }, img));
         };
-        img.onerror = function () { reject(new Error('This picture could not be read.')); };
+        img.onerror = function () { reject(new Error('This image could not be read.')); };
         img.src = r.result;
       };
       r.onerror = function () { reject(r.error); };
@@ -457,7 +457,7 @@
   };
   function pasteImageFile(file) {
     DT.addPictureFile(file).then(function () {
-      DT.toast('Picture pasted. Use "Resize" to bring it to its real size.', 6000);
+      DT.toast('Image pasted. Use "Resize" to bring it to its real size.', 6000);
     }, function (e) { DT.toast(e.message); });
   }
 
@@ -522,7 +522,7 @@
   };
   DT.startCrop = function (s) {
     if (!s || !DT.isPic(s)) return;
-    if (s.locked) return DT.toast((s.type === 'plan' ? 'The plan' : 'The picture') + ' is locked. Unlock it to crop it.');
+    if (s.locked) return DT.toast((s.type === 'plan' ? 'The plan' : 'The image') + ' is locked. Unlock it to crop it.');
     DT.setTool('crop');
     DT.sel = new Set([s.id]);
     DT.cropId = s.id;
@@ -607,7 +607,7 @@
     } else failed = true;
     if (image) {
       return DT.addPictureFile(new File([image], 'screenshot.png', { type: image.type }), sp).then(function () {
-        DT.toast('Picture pasted. Use "Resize" to bring it to its real size.', 6000);
+        DT.toast('Image pasted. Use "Resize" to bring it to its real size.', 6000);
       }, function (e) { DT.toast(e.message); });
     }
     if (DT.canPaste()) return DT.paste(null, at);

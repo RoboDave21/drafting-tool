@@ -145,7 +145,7 @@
       p = new Promise(function (resolve, reject) {
         const img = new Image();
         img.onload = function () { resolve(img); };
-        img.onerror = function () { reject(new Error('The picture of a plan could not be read.')); };
+        img.onerror = function () { reject(new Error('The image of a plan could not be read.')); };
         img.src = rec.data;
       });
       images.set(id, p);
@@ -496,7 +496,7 @@
       if (s.colors) { look.colors = s.colors; look.bwLevel = DT.bwLevelOf(s); }
       if (DT.tintOf(s)) look.tint = DT.tintOf(s);
       DT.addPicture(c.toDataURL('image/png'), c.width, c.height, { x: mid.x, y: mid.y, w: w * k, h: h * k }, c, look);
-      DT.toast('The piece is now a picture at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
+      DT.toast('The piece is now an image at real size, lying exactly on the plan. Drag it where you need it or copy it.', 7000);
     } catch (e) {
       console.error(e);
       DT.toast('Something went wrong: ' + (e && e.message ? e.message : e), 7000);
@@ -533,7 +533,7 @@
     const img = await new Promise(function (resolve, reject) {
       const i = new Image();
       i.onload = function () { resolve(i); };
-      i.onerror = function () { reject(new Error('This picture could not be read.')); };
+      i.onerror = function () { reject(new Error('This image could not be read.')); };
       i.src = url;
     });
     return { kind: 'image', name: file.name, data: url, w: (img.naturalWidth * 25.4) / 96, h: (img.naturalHeight * 25.4) / 96 };

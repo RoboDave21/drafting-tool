@@ -31,7 +31,7 @@
   <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
-  <button id="btnImport" title="Import a PDF or a picture as a plan to draw on. It lies below everything and is locked; you can have several. Fade, colours, crop and remove it like a picture.">Import</button>
+  <button id="btnImport" title="Import a PDF or an image as a plan to draw on. It lies below everything and is locked; you can have several. Fade, colours, crop and remove it like an image.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -109,15 +109,15 @@
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
   <div class="grp" id="gFix">
     <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
-    <button id="btnStraighten" class="ico" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and pictures."></button>
+    <button id="btnStraighten" class="ico" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and images."></button>
   </div>
-  <div class="grp off" id="gPic"><label>Picture / plan</label>
+  <div class="grp off" id="gPic"><label>Image / PDF</label>
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
-    <button id="btnCrop" class="ico" title="Crop the picture or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
+    <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
     <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
-    <button id="btnLines" class="menuBtn ico" title="Lines of the picture or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; the line thickness of a PDF plan"></button>
-    <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of a picture get a colour"></button>
-    <label class="fld" title="Opacity of the picture in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"></label>
+    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; the line thickness of a PDF plan"></button>
+    <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
+    <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"></label>
   </div>
 </div>
 
@@ -140,16 +140,16 @@
 <div id="textHPop" class="pop"><div class="sizeList" id="textHBtns"></div></div>
 <div id="unitPop" class="pop"><div class="sizeList" id="unitBtns"></div></div>
 
-<!-- Colours of the selected pictures -->
+<!-- Colours of the selected images -->
 <!-- Crop panel (round 35b): shows while the mouse rests on the Crop button; the button crops with the form chosen last -->
 <div id="cropPop" class="pop"><div class="menu" id="cropBtns"></div></div>
 
-<!-- Background of the selected pictures (round 35b): what becomes see-through -->
+<!-- Background of the selected images (round 35b): what becomes see-through -->
 <div id="bgPop" class="pop">
   <div class="colorPanel" id="picBg">
     <div class="popHead"><span>Background: what becomes see-through</span></div>
     <div class="btns colorBtns" id="bgBtns"></div>
-    <div class="keyRow" id="picKeyRow" title="The colour that becomes see-through. Auto takes the most common colour along the edges of the picture; Pick colour… a colour you click on the picture.">
+    <div class="keyRow" id="picKeyRow" title="The colour that becomes see-through. Auto takes the most common colour along the edges of the image; Pick colour… a colour you click on the image.">
       <div class="popHead"><span>Colour and tolerance</span></div>
       <div class="pickLine">
         <span id="keySw" class="keySw"></span>
@@ -159,7 +159,7 @@
   </div>
 </div>
 
-<!-- Lines of the selected pictures and plans -->
+<!-- Lines of the selected images and plans -->
 <div id="picColorPop" class="pop">
   <div class="colorPanel" id="picColors">
     <div class="popHead"><span>Lines</span></div>
@@ -180,7 +180,7 @@
   </div>
 </div>
 
-<!-- Fill inside of the selected pictures (round 35) -->
+<!-- Fill inside of the selected images (round 35) -->
 <div id="fillPop" class="pop">
   <div class="colorPanel" id="picFill">
     <div class="fillRow" id="picFillRow">
@@ -360,7 +360,7 @@
     <p class="onlyAgain">This plan is now at <b>1 : <span id="planScaleNow"></span></b> (at the drawing scale 1 : <span id="planScaleDoc"></span>). Type the scale it was drawn in; it is resized around its middle.</p>
     <p class="noPic noAgain">If you know the scale the plan was drawn in, type it here. The plan is then shown at its real size.</p>
     <p class="row noPic">1 : <input type="text" id="planScaleN" class="num wide"></p>
-    <p class="onlyPic">A picture has no scale of its own.</p>
+    <p class="onlyPic">An image has no scale of its own.</p>
     <p>If you do not know it, click two points on the plan whose real distance you know (for example a dimension or a scale bar).</p>
     <p><button value="two" id="btnPlanTwo">Two points on the plan</button></p>
     <div class="actions">
@@ -547,7 +547,7 @@
       <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
       <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>
       <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
-      <tr><td>Ctrl+V with a screenshot</td><td>Paste it as a picture</td><td>Double-click a picture</td><td>Crop it</td></tr>
+      <tr><td>Ctrl+V with a screenshot</td><td>Paste it as an image</td><td>Double-click an image</td><td>Crop it</td></tr>
       <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Resize"</td></tr>
       <tr><td>Crop (free shape): Enter, right-click or the first point</td><td>Close the outline and crop</td><td>Crop (free shape): Backspace / Esc</td><td>Last point back / cancel</td></tr>
       <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>

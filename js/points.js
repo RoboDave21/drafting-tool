@@ -414,7 +414,7 @@
     if (d.moved) return DT.refresh();
     const hit = d.hit;
     if (hit && ed && hit.id === ed.id) { if (!e.shiftKey) ed.sel.clear(); DT.refresh(); } // inside the shape: no points selected
-    else if (hit && !DT.canEditPoints(hit)) DT.toast('Points can be edited on shapes, lines, freehand lines and combined shapes. Text and dimensions have none; pictures only after a free crop.');
+    else if (hit && !DT.canEditPoints(hit)) DT.toast('Points can be edited on shapes, lines, freehand lines and combined shapes. Text and dimensions have none; images only after a free crop.');
     else if (hit && hit.locked) DT.toast('This object is locked. Unlock it first (Lock).');
     else if (hit) start(hit); // another shape: edit its points
     else { DT.setTool('select'); DT.sel = new Set(); DT.refresh(); } // empty canvas: Edit points ends
