@@ -32,6 +32,16 @@
   }
   function lockedNote(s) { return (s.type === 'plan' ? 'The plan' : 'The picture') + ' is locked. Unlock it first (Lock).'; }
 
+  // ---------- the form of Crop (round 35b): 'rect' (standard) or 'free', the one chosen last, kept in the browser ----------
+  DT.cropMode = 'rect';
+  try { if (localStorage.getItem('dt.cropMode') === 'free') DT.cropMode = 'free'; } catch (e) { /* storage not available */ }
+  DT.setCropMode = function (m) {
+    DT.cropMode = m === 'free' ? 'free' : 'rect';
+    try { localStorage.setItem('dt.cropMode', DT.cropMode); } catch (e) { /* this window only */ }
+  };
+  // the Crop button and a double-click on a picture or plan: crop with the form chosen last
+  DT.startCropMode = function (s) { if (DT.cropMode === 'free') DT.startFreeCrop(s); else DT.startCrop(s); };
+
   // ---------- free crop ----------
   DT.startFreeCrop = function (s) {
     if (!s || !DT.isPic(s)) return DT.toast('Select one picture or plan first.');
@@ -96,11 +106,11 @@
     if (!s || !inside(q)) { done(pic()); return DT.toast('Click on the background of the picture to make that colour see-through.'); }
     const c = DT.pictureColorAt(s, q);
     if (!c) return;
-    s.keyColor = c;
+    s.keyColor = c; s.keyAuto = false; s.whiteKey = false; // round 35b: one background choice at a time
     if (s.keyTol == null) s.keyTol = DT.KEY_TOL;
     done(s);
     DT.commit();
-    DT.toast('This colour is see-through now (' + c + '). Tolerance in the Colours menu: higher takes similar colours too.', 6000);
+    DT.toast('This colour is see-through now (' + c + '). Tolerance in the Background menu: higher takes similar colours too.', 6000);
   }
   function pickArea(wp) {
     const s = picAt(wp), q = s && DT.fracOf(s, wp);
@@ -111,7 +121,7 @@
     if (!r) return;
     if (r.tooBig) return DT.toast('This picture is too large for Fill inside.');
     if (r.line) return DT.toast('That is a line. Click inside an area.');
-    if (r.outside) return DT.toast('This area is open to the edge of the picture, so it is not enclosed. If a line has a small gap, raise "Close gaps" in the Colours menu.', 8000);
+    if (r.outside) return DT.toast('This area is open to the edge of the picture, so it is not enclosed. If a line has a small gap, raise "Close gaps in the lines" in the Fill menu.', 8000);
     s.inSeeds = r.seeds;
     s.inFillMode = 'pick';
     if (!DT.inFillOf(s)) s.inFill = DT.IN_FILL;
@@ -162,7 +172,7 @@
     const k = e.key;
     if (DT.tool === 'fcrop') {
       if (k === 'Enter') { if (fc && fc.pts.length) finish(); else done(pic()); return true; }
-      if (k === 'Escape') { done(pic()); DT.toast('Free crop cancelled.'); return true; }
+      if (k === 'Escape') { done(pic()); DT.toast('Cropping cancelled.'); return true; }
       if ((k === 'Backspace' || k === 'Delete') && fc) { fc.pts.pop(); DT.requestRender(); return true; }
       return false;
     }

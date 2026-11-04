@@ -380,6 +380,38 @@
     const p = cx.getImageData(0, 0, 1, 1).data;
     return '#' + ((1 << 24) + (p[0] << 16) + (p[1] << 8) + p[2]).toString(16).slice(1);
   };
+  // Auto (round 35b): the background colour of picture s, found as the most common colour along the edges of its shown part
+  // (colours within 8 steps per channel count as one; the result is their average). null if no colour has at least a fifth
+  // of the edge, or while the picture loads.
+  DT.autoKeyColor = function (s) {
+    const e = entry(s.img);
+    if (!e.ready) return null;
+    const W = e.img.naturalWidth || e.img.width, H = e.img.naturalHeight || e.img.height, c = s.crop || FULL;
+    const x0 = Math.floor(c[0] * W), y0 = Math.floor(c[1] * H), w = Math.max(1, Math.round((c[2] - c[0]) * W)), h = Math.max(1, Math.round((c[3] - c[1]) * H));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(e.img, x0, y0, w, h, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data, bins = new Map();
+    let n = 0;
+    const add = function (x, y) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] < 128) return;
+      const k = (d[i] >> 3) * 1024 + (d[i + 1] >> 3) * 32 + (d[i + 2] >> 3);
+      const b = bins.get(k) || bins.set(k, [0, 0, 0, 0]).get(k);
+      b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2];
+      n++;
+    };
+    for (let r = 0; r < Math.min(2, w, h); r++) { // two pixel rows along every edge
+      for (let x = 0; x < w; x++) { add(x, r); add(x, h - 1 - r); }
+      for (let y = 0; y < h; y++) { add(r, y); add(w - 1 - r, y); }
+    }
+    let best = null;
+    for (const b of bins.values()) if (!best || b[0] > best[0]) best = b;
+    if (!best || best[0] < n / 5) return null;
+    const hex = function (v) { return Math.round(v / best[0]).toString(16).padStart(2, '0'); };
+    return '#' + hex(best[1]) + hex(best[2]) + hex(best[3]);
+  };
   // the see-through colour of s as it looks after its Colours and Line colour (for the swatch in the menu)
   DT.keyShown = function (s) {
     const k = DT.keyColorOf(s);

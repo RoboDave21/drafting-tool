@@ -85,6 +85,10 @@
     crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
     freecrop: '<path d="M3.5 5.5l4.5-3 5.5 2.5-1 6-5 3-4-3.5z"/><path d="M3.5 5.5h.01" stroke-width="3" stroke-linecap="round"/>', // round 35: an outline of points
     picker: '<path d="M10.5 1.5l4 4-2 2-4-4z"/><path d="M9.5 6.5l-6 6-1 2 2-1 6-6"/>', // round 35: an eyedropper
+    // round 35b: the Background (a checkerboard: see-through), Lines (a line drawing) and Fill menus, Show everything again
+    bg: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M2 2h4v4H2zM10 2h4v4h-4zM6 6h4v4H6zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor" stroke="none"/>',
+    lines: '<path d="M1.5 12.5l4-7 3 5 3-8 3 6"/>',
+    uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h5M8 6v5" stroke-linecap="square"/>',
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
     straighten: '<path d="M2.5 12.5l10.5-7" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
@@ -188,7 +192,7 @@
     straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
-    fcrop: 'Free crop: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
+    fcrop: 'Crop, free shape: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
     keypick: 'Click the background of the picture: that colour becomes see-through. Esc: cancel.',
     fillpick: 'Click an enclosed area of the picture to fill it, click it again to empty it. Enter, Esc or a click beside the picture: done.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
@@ -399,7 +403,7 @@
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
       pop.style.top = r.bottom + 4 + 'px';
-      // a long menu on a low window scrolls instead of running off the bottom (round 35: the Colours menu grew)
+      // a long menu on a low window scrolls instead of running off the bottom (round 35: the menus of pictures grew)
       pop.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 12) + 'px';
       pop.style.overflowY = pop.scrollHeight > pop.clientHeight + 1 ? 'auto' : '';
     };
@@ -1348,13 +1352,71 @@
   popup($('btnRealSize'), $('resizePop'));
   $('btnStraighten').innerHTML = svg(ICON.straighten, 16) + 'Straighten';
   $('btnStraighten').onclick = function () { if (DT.tool === 'straighten') DT.setTool('select'); else DT.startStraighten(); };
-  $('btnCrop').innerHTML = svg(ICON.crop, 16) + 'Crop';
-  $('btnCrop').onclick = function () { if (DT.tool === 'crop') DT.setTool('select'); else DT.startCrop(single()); };
-  $('btnCropReset').onclick = function () { DT.resetCrop(single()); };
-  $('btnFreeCrop').innerHTML = svg(ICON.freecrop, 16) + 'Free crop'; // round 35 (picedit.js)
-  $('btnFreeCrop').onclick = function () { if (DT.tool === 'fcrop') DT.setTool('select'); else DT.startFreeCrop(single()); };
-  $('btnWhite').innerHTML = svg(ICON.white, 16) + 'White see-through';
-  $('btnWhite').onclick = function () { const p = pictures(); apply({ whiteKey: !(p.length && p.every(function (x) { return x.whiteKey; })) }); };
+  // ---------- Crop (round 35b, his wish): one button, its forms in a panel that shows while the mouse rests on it ----------
+  // The button crops with the form chosen last (DT.cropMode, picedit.js; Rectangle at first); a click while cropping ends it.
+  const cropBtn = $('btnCrop'), cropPop = $('cropPop');
+  let cropHover = false, cropHoverTimer = 0, cropShown = '';
+  [['rect', 'crop', 'Rectangle', 'Drag the edges of the frame'],
+    ['free', 'freecrop', 'Free shape', 'Click points or draw around the part to keep']].forEach(function (m) {
+    addBtn($('cropBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[3], m[0], function () {
+      cropHover = false; refreshCropPop();
+      DT.setCropMode(m[0]);
+      DT.startCropMode(single());
+    });
+  });
+  $('cropBtns').appendChild(document.createElement('hr'));
+  addBtn($('cropBtns'), svg(ICON.uncrop, 20) + '<div><b>Show everything again</b><span>Remove the crop (also a free shape)</span></div>',
+    'The whole picture or plan shows again', 'reset', function () { cropHover = false; refreshCropPop(); DT.resetCrop(single()); });
+  function cropHoverOn() { clearTimeout(cropHoverTimer); if (cropBtn.disabled && !cropPop.classList.contains('open')) return; cropHover = true; refreshCropPop(); }
+  function cropHoverOff() { cropHoverTimer = setTimeout(function () { cropHover = false; refreshCropPop(); }, 350); }
+  for (const el of [cropBtn, cropPop]) { el.addEventListener('mouseenter', cropHoverOn); el.addEventListener('mouseleave', cropHoverOff); }
+  function refreshCropPop() {
+    cropPop.classList.toggle('open', cropHover);
+    if (!cropHover) return;
+    const r = cropBtn.getBoundingClientRect(), one = single();
+    cropPop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - cropPop.offsetWidth - 4)) + 'px';
+    cropPop.style.top = r.bottom + 4 + 'px';
+    mark($('cropBtns'), DT.tool === 'fcrop' ? 'free' : DT.tool === 'crop' ? 'rect' : DT.cropMode);
+    const can = !!(one && DT.isPic(one) && !one.locked);
+    $('cropBtns').querySelectorAll('[data-v=rect], [data-v=free]').forEach(function (b) { b.disabled = !can; });
+    $('cropBtns').querySelector('[data-v=reset]').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
+  }
+  function showCropBtn() { // the button shows the form chosen last
+    if (cropShown === DT.cropMode) return;
+    cropShown = DT.cropMode;
+    cropBtn.innerHTML = svg(ICON[cropShown === 'free' ? 'freecrop' : 'crop'], 16) + 'Crop';
+  }
+  cropBtn.onclick = function () {
+    if (DT.tool === 'crop' || DT.tool === 'fcrop') return DT.setTool('select');
+    cropHover = false; refreshCropPop();
+    DT.startCropMode(single());
+  };
+
+  // ---------- Background (round 35b): what becomes see-through; pictures only (a plan is a white page) ----------
+  function onePicture() { const p = pictures(); return p.length ? p[0] : null; }
+  function bgMode(s) { return !s ? '' : DT.keyColorOf(s) ? (s.keyAuto ? 'auto' : 'pick') : s.whiteKey ? 'white' : 'none'; }
+  [['none', 'None', 'Nothing is see-through'],
+    ['white', 'White', 'White and near-white become see-through (screenshots with a white background)'],
+    ['auto', 'Auto', 'The tool finds the background colour itself (the most common colour along the edges of the picture) and makes it see-through'],
+    ['pick', 'Pick colour\u2026', 'Then click the background of the picture: that colour becomes see-through']].forEach(function (m) {
+    addBtn($('bgBtns'), m[1], m[2], m[0], function () {
+      if (m[0] === 'none') return apply({ whiteKey: false, keyColor: '', keyAuto: false });
+      if (m[0] === 'white') return apply({ whiteKey: true, keyColor: '', keyAuto: false });
+      if (m[0] === 'pick') { closePops(); return DT.tool === 'keypick' ? DT.setTool('select') : DT.startKeyPick(onePicture()); }
+      let found = 0; // Auto: each picture its own background colour
+      for (const x of pictures()) {
+        const c = DT.autoKeyColor(x);
+        if (!c) continue;
+        Object.assign(x, { keyColor: c, keyAuto: true, whiteKey: false });
+        if (x.keyTol == null) x.keyTol = DT.KEY_TOL;
+        found++;
+      }
+      if (!found) return DT.toast('No background colour found along the edges of the picture. Use "Pick colour…" and click the background.');
+      DT.commit();
+    });
+  });
+  $('btnBg').innerHTML = svg(ICON.bg, 16) + 'Background';
+  popup($('btnBg'), $('bgPop'));
   $('picOpacity').onchange = function () {
     const v = opacityTyped(this);
     if (!isNaN(v)) apply({ opacity: v }); else DT.refresh();
@@ -1363,7 +1425,7 @@
   // ---------- colours of the selected pictures and plans ----------
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
     ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; the slider below sets what turns black'],
-    ['invert', 'Invert', 'Light and dark swapped, colours kept: a black AutoCAD background turns white. Then use "White see-through".']];
+    ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light, the lines dark. Then make the Background see-through.']];
   function colorPanel(panel, pick, level, levelDone) {
     for (const c of COLORS) addBtn(panel.querySelector('.colorBtns'), c[1], c[2], c[0], function () { pick(c[0]); });
     const r = panel.querySelector('.bwLevel');
@@ -1376,19 +1438,15 @@
     panel.querySelector('.bwRow').classList.toggle('off', !(o && o.colors === 'bw'));
     setVal(panel.querySelector('.bwLevel'), DT.bwLevelOf(o));
   }
-  $('btnPicColors').innerHTML = svg(ICON.colors, 16) + 'Colours';
-  popup($('btnPicColors'), $('picColorPop'));
+  $('btnLines').innerHTML = svg(ICON.lines, 16) + 'Lines'; // round 35b: was "Colours"
+  popup($('btnLines'), $('picColorPop'));
   // a plan is drawn again for its colours, so for plans the slider takes effect when it is let go
   colorPanel($('picColors'), function (c) { apply({ colors: c }); },
     function (v) { for (const p of pictures()) p.bwLevel = v; DT.refresh(); }, function (v) { apply({ bwLevel: v }); });
   // line colour (round 19): the lines in one colour, on top of the colours above; none = their own colours
   buildSwatches($('picTintSw'), 'tint', true, null, 'The lines in their own colours', true);
-  // ---------- round 35: see-through colour and Fill inside (pictures) ----------
-  function onePicture() { const p = pictures(); return p.length ? p[0] : null; }
-  $('btnKeyPick').innerHTML = svg(ICON.picker, 16) + 'Pick\u2026';
-  $('btnKeyPick').onclick = function () { closePops(); if (DT.tool === 'keypick') DT.setTool('select'); else DT.startKeyPick(onePicture()); };
-  $('btnKeyOff').innerHTML = svg('<circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8l7.6-7.6"/>', 16);
-  $('btnKeyOff').onclick = function () { apply({ keyColor: '' }); };
+  // ---------- round 35: tolerance of the see-through colour, and Fill inside (pictures) ----------
+  popup($('btnFill'), $('fillPop'));
   $('keyTol').onchange = function () {
     const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
     if (isFinite(v)) apply({ keyTol: Math.min(60, Math.max(0, Math.round(v))) / 100 }); else DT.refresh();
@@ -1413,13 +1471,15 @@
   $('inGapIn').onchange = function () { apply({ inGap: +this.value }); this.blur(); };
   function showPicFill(images) {
     const s = images[0] || null, key = DT.keyColorOf(s), fill = DT.inFillOf(s);
-    $('picKeyRow').classList.toggle('off', !s);
-    $('picFillRow').classList.toggle('off', !s);
-    if (!s) return;
-    $('btnKeyPick').classList.toggle('active', DT.tool === 'keypick');
+    // the buttons show what is on: Background and Lines blue, Fill with its colour in the icon
+    $('btnBg').classList.toggle('active', images.some(function (x) { return x.whiteKey || DT.keyColorOf(x); }));
+    $('btnFill').classList.toggle('active', !!fill);
+    $('btnFill').innerHTML = svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"' + (fill ? ' fill="' + fill + '"' : '') + '/>', 16) + 'Fill';
+    if (!s) { $('bgPop').classList.remove('open'); $('fillPop').classList.remove('open'); return; }
+    mark($('bgBtns'), DT.tool === 'keypick' ? 'pick' : bgMode(s));
+    $('picKeyRow').classList.toggle('off', !key);
     $('keySw').style.background = key ? DT.keyShown(s) : '';
-    $('keySw').title = key ? 'See-through: ' + key + (DT.keyShown(s) !== key ? ' (shown as ' + DT.keyShown(s) + ' after the colours above)' : '') : 'No see-through colour picked';
-    $('btnKeyOff').disabled = !key;
+    $('keySw').title = key ? 'See-through: ' + key + (DT.keyShown(s) !== key ? ' (shown as ' + DT.keyShown(s) + ' after the Lines settings)' : '') : '';
     $('keyTol').disabled = !key;
     setVal($('keyTol'), key ? Math.round(DT.keyTolOf(s) * 100) + '%' : '');
     mark($('picFillSw'), fill || 'none');
@@ -1751,21 +1811,19 @@
 
     const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
-    for (const id of ['btnCrop', 'btnFreeCrop', 'btnCropReset', 'btnWhite', 'btnPicColors', 'picOpacity']) $(id).disabled = !pics.length;
+    for (const id of ['btnCrop', 'btnLines', 'picOpacity']) $(id).disabled = !pics.length;
+    for (const id of ['btnBg', 'btnFill']) $(id).disabled = !images.length; // a plan is a white page, and is not filled (round 35b)
+    showCropBtn();
+    $('btnCrop').classList.toggle('active', DT.tool === 'crop' || DT.tool === 'fcrop');
+    showPicFill(images);
     if (pics.length) {
       $('btnCrop').disabled = !(one && DT.isPic(one)) || locked;
-      $('btnCrop').classList.toggle('active', DT.tool === 'crop');
-      $('btnFreeCrop').disabled = !(one && DT.isPic(one)) || locked;
-      $('btnFreeCrop').classList.toggle('active', DT.tool === 'fcrop');
-      $('btnCropReset').disabled = !(one && DT.isPic(one) && DT.isCropped(one));
-      $('btnWhite').disabled = !images.length; // a plan is a white page
-      $('btnWhite').classList.toggle('active', images.length > 0 && images.every(function (x) { return x.whiteKey; }));
       setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100) + '%');
-      $('btnPicColors').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x) || DT.keyColorOf(x) || DT.inFillOf(x); }));
+      $('btnLines').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
       showColorPanel($('picColors'), pics[0]);
-      showPicFill(images);
       showPlanLine(pics);
-    } else $('picColorPop').classList.remove('open');
+    } else { $('picColorPop').classList.remove('open'); $('btnLines').classList.remove('active'); }
+    if (cropHover) refreshCropPop();
     const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
     cutBtn.disabled = !DT.hasPlans();
     document.querySelectorAll('.unitLen').forEach(function (u) { u.textContent = DT.doc.unit; });

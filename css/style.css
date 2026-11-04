@@ -308,7 +308,7 @@ button.dir svg { display: block; }
 #arrInfo.bad { color: var(--danger); }
 .arrActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .arrActions button { min-width: 64px; }
-.ctxMenu hr, #combineBtns hr { border: 0; border-top: 1px solid var(--line-soft); margin: 3px 4px; }
+.ctxMenu hr, #combineBtns hr, #cropBtns hr { border: 0; border-top: 1px solid var(--line-soft); margin: 3px 4px; }
 
 /* ---------- main area ---------- */
 #main { flex: 1; display: flex; min-height: 0; }
@@ -420,7 +420,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .bwRow { margin-top: 8px; }
 .bwRow.off { opacity: var(--off); pointer-events: none; }
 .bwLevel { width: 100%; margin: 2px 0 0; }
-#picColors .popScale { width: auto; }
+.colorPanel .popScale { width: auto; }
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
 #dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
 #dlgPlanScale.pic .onlyPic { display: block; }
@@ -441,7 +441,12 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
   background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; } /* no colour: a checkerboard (see-through) */
 .noneBtn { width: 26px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--text-3); }
 .noneBtn:disabled { opacity: var(--dis); }
-#picColors .fillRow .sw { width: auto; flex-wrap: nowrap; }
+#picFill .fillRow .sw { width: auto; flex-wrap: nowrap; }
+#picFill .fillRow, #picBg .keyRow { margin-top: 8px; padding-top: 0; border-top: 0; } /* round 35b: each in its own menu */
+#picFill .fillRow { margin-top: 0; }
+#picBg .keyRow.off { display: none; }
+#cropBtns button:disabled { opacity: var(--dis); }
+#cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
 .gapRow { margin-top: 8px; }
 .gapRow.off, .fillRow .pickLine.off { opacity: var(--off); pointer-events: none; }
 #inGapIn { width: 100%; margin: 2px 0 0; }

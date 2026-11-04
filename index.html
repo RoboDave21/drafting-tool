@@ -112,11 +112,11 @@
     <button id="btnStraighten" class="ico" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and pictures."></button>
   </div>
   <div class="grp off" id="gPic"><label>Picture / plan</label>
-    <button id="btnCrop" class="ico" title="Crop: drag the edges of the picture or plan. The cut-away parts are kept and can be pulled back later. Also: double-click it."></button>
-    <button id="btnFreeCrop" class="ico" title="Free crop: click points around the part to keep (straight edges) or hold the mouse button and draw around it (freehand), both mixed as you like. Click the first point, press Enter or right-click to close the outline; Backspace takes the last point back, Esc cancels. Edit points (E) changes the outline later."></button>
-    <button id="btnCropReset" title="Show the whole picture again (also after a free crop)">Reset crop</button>
-    <button id="btnWhite" class="ico" title="Make the white of the picture see-through, so the plan underneath shows"></button>
-    <button id="btnPicColors" class="menuBtn ico" title="Colours of the picture or plan: original, grey, black and white, inverted (for screenshots with a black background); line thickness of a PDF plan"></button>
+    <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
+    <button id="btnCrop" class="ico" title="Crop the picture or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
+    <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
+    <button id="btnLines" class="menuBtn ico" title="Lines of the picture or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; the line thickness of a PDF plan"></button>
+    <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of a picture get a colour"></button>
     <label class="fld" title="Opacity of the picture in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"></label>
   </div>
 </div>
@@ -141,31 +141,51 @@
 <div id="unitPop" class="pop"><div class="sizeList" id="unitBtns"></div></div>
 
 <!-- Colours of the selected pictures -->
+<!-- Crop panel (round 35b): shows while the mouse rests on the Crop button; the button crops with the form chosen last -->
+<div id="cropPop" class="pop"><div class="menu" id="cropBtns"></div></div>
+
+<!-- Background of the selected pictures (round 35b): what becomes see-through -->
+<div id="bgPop" class="pop">
+  <div class="colorPanel" id="picBg">
+    <div class="popHead"><span>Background: what becomes see-through</span></div>
+    <div class="btns colorBtns" id="bgBtns"></div>
+    <div class="keyRow" id="picKeyRow" title="The colour that becomes see-through. Auto takes the most common colour along the edges of the picture; Pick colour… a colour you click on the picture.">
+      <div class="popHead"><span>Colour and tolerance</span></div>
+      <div class="pickLine">
+        <span id="keySw" class="keySw"></span>
+        <label class="fld" title="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines."><span class="k">±</span><input type="text" id="keyTol" class="pct"></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lines of the selected pictures and plans -->
 <div id="picColorPop" class="pop">
   <div class="colorPanel" id="picColors">
-    <div class="popHead"><span>Colours</span></div>
+    <div class="popHead"><span>Lines</span></div>
     <div class="btns colorBtns"></div>
     <div class="bwRow">
       <div class="popHead"><span>Black and white: what turns black</span></div>
       <input type="range" class="bwLevel" min="0.05" max="0.95" step="0.05" value="0.5" title="Pixels darker than this become black, the rest white">
       <div class="popScale"><span>less black</span><span>more black</span></div>
     </div>
-    <div class="tintRow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the colours above and with White see-through.">
+    <div class="tintRow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the buttons above and with the Background.">
       <div class="popHead"><span>Line colour</span></div>
       <div class="sw" id="picTintSw"></div>
     </div>
-    <!-- round 35: a picked background colour see-through, and Fill inside (pictures only) -->
-    <div class="keyRow" id="picKeyRow" title="For screenshots with a coloured background (an AutoCAD screenshot: its dark blue, or the light grey-blue it becomes after Invert): pick that colour on the picture and it becomes see-through.">
-      <div class="popHead"><span>See-through colour</span></div>
-      <div class="pickLine">
-        <button id="btnKeyPick" class="ico" title="Then click the background of the picture: that colour becomes see-through"></button>
-        <span id="keySw" class="keySw"></span>
-        <label class="fld" title="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines."><span class="k">±</span><input type="text" id="keyTol" class="pct"></label>
-        <button id="btnKeyOff" class="noneBtn" title="No see-through colour"></button>
-      </div>
+    <div class="lineRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper: thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are.">
+      <div class="popHead"><span>Plan lines (PDF plans)</span><b id="planLineVal"></b></div>
+      <input type="range" id="planLineIn" min="0" max="7" step="1" value="3">
+      <div class="popScale"><span>thin</span><span>thick</span></div>
     </div>
+  </div>
+</div>
+
+<!-- Fill inside of the selected pictures (round 35) -->
+<div id="fillPop" class="pop">
+  <div class="colorPanel" id="picFill">
     <div class="fillRow" id="picFillRow">
-      <div class="popHead"><span>Fill inside</span></div>
+      <div class="popHead"><span>Fill inside: the areas enclosed by the lines</span></div>
       <div class="sw" id="picFillSw"></div>
       <div class="pickLine">
         <div class="btns colorBtns" id="fillModeBtns"></div>
@@ -176,11 +196,6 @@
         <input type="range" id="inGapIn" min="0" max="12" step="1" value="2">
         <div class="popScale"><span>none</span><span>wide gaps</span></div>
       </div>
-    </div>
-    <div class="lineRow" id="planLineRow" title="Thinnest line of a PDF plan, in mm on paper: thinner lines of the plan are drawn this thick, at every zoom and in exports. Thicker lines stay as they are.">
-      <div class="popHead"><span>Plan lines (PDF plans)</span><b id="planLineVal"></b></div>
-      <input type="range" id="planLineIn" min="0" max="7" step="1" value="3">
-      <div class="popScale"><span>thin</span><span>thick</span></div>
     </div>
   </div>
 </div>
@@ -536,7 +551,7 @@
       <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
       <tr><td>Ctrl+V with a screenshot</td><td>Paste it as a picture</td><td>Double-click a picture</td><td>Crop it</td></tr>
       <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Resize"</td></tr>
-      <tr><td>Free crop: Enter, right-click or the first point</td><td>Close the outline and crop</td><td>Free crop: Backspace / Esc</td><td>Last point back / cancel</td></tr>
+      <tr><td>Crop (free shape): Enter, right-click or the first point</td><td>Close the outline and crop</td><td>Crop (free shape): Backspace / Esc</td><td>Last point back / cancel</td></tr>
       <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>
       <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
       <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>

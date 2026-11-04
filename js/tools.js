@@ -100,7 +100,7 @@
     // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
     pipe: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
-    image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
+    image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
     snap: [] // a snap point (round 23) has no style
   };
@@ -108,7 +108,7 @@
   DT.accepts = function (s, k) { return acceptsOf(s).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
   const DRAWN = { fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
-    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled', keyColor: '', inFill: '', inFillOpacity: 1, inFillMode: 'all' };
+    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled', keyColor: '', keyAuto: false, inFill: '', inFillOpacity: 1, inFillMode: 'all' };
   // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
   // nothing is stored. Undefined when s does not take k or does not show it (the fill of a line or an open
   // polyline, the bumps of a box that is no cloud, the shadow colour and distance while it has no shadow).
@@ -243,7 +243,7 @@
 
   const BRUSH_KEYS = ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
     'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
-    'keyColor', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'];
+    'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'];
   DT.startBrush = function () {
     const s = DT.selected()[0];
     if (!s) return DT.toast('Select the shape whose style you want to copy first.');
@@ -1211,7 +1211,7 @@
     if (DT.tool !== 'select') return;
     const s = pick(DT.fromScreen(pos(e)));
     if (s && s.type === 'snap') { DT.sel = new Set([s.id]); DT.refresh(); return DT.ui.nameSnap(s); } // round 23: its name
-    if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCrop(s); } }
+    if (s && DT.isPic(s)) { if (!s.locked) { DT.sel = new Set([s.id]); DT.startCropMode(s); } } // the form chosen last (round 35b)
     else if (s && (s.type === 'poly' ? s.closed : s.type !== 'line' && !DT.isPointShape(s))) { DT.sel = new Set([s.id]); DT.startTextEdit(s); } // closed free shapes have a label too
   });
 
