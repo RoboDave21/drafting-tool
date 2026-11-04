@@ -976,6 +976,16 @@
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
         if ((DT.doc.xlines || []).length) ctxItem(box, 'Delete all construction lines', 'Shift+X', true, function () { DT.clearXlines(); });
+        // round 33b: the styles the tools remember (kept in the browser) back to the first-start ones, after asking
+        box.appendChild(document.createElement('hr'));
+        ctxItem(box, 'Reset styles of all tools', '', !DT.stylesAreDefault(), function () {
+          openDialog($('dlgStyleReset')).then(function (r) {
+            if (r !== 'ok') return;
+            DT.resetToolStyles();
+            DT.refresh();
+            DT.toast('Every tool draws with its first style again. The drawing is unchanged.');
+          });
+        });
       }
       placePop(ctxPop, cx + 2, cy + 2);
     });

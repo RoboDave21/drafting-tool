@@ -50,18 +50,76 @@
   // every drawing tool remembers its own style; only the line width and the text height are shared by all tools.
   // Circle and oval are one tool (one memory). A dimension's fill is the background behind its text (it used to be
   // the separate dimFill). DT.style is the memory of the tool in use, or of the drawing tool used last while a tool
-  // that draws nothing (Select, Edit points, Move view …) is active. Kept for this window only, as the style was.
+  // that draws nothing (Select, Edit points, Move view …) is active.
+  // Round 33b (his answer: "each tool should remember them"): the memories, the shared line width and text height and the
+  // drawing tool used last are kept in the browser (localStorage dt.styles, per PC, never in a drawing). Every change
+  // saves them; at the start the stored values are laid over the defaults below, key by key, so keys added later get
+  // their default and a stored value of the wrong kind (or broken data, or no storage at all) simply gives the default.
   DT.STYLE_TOOLS = ['rect', 'round', 'ellipse', 'triangle', 'diamond', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim'];
-  const sharedStyle = { strokeWidth: 0.5, textH: 3.5 };
-  const toolStyles = {};
-  function newToolStyle(t) {
-    const m = { stroke: '#111827', dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
+  const STYLE_KEY = 'dt.styles';
+  const SHARED_DEFAULT = { strokeWidth: 0.5, textH: 3.5 };
+  function defaultStyle(t) {
+    return { stroke: '#111827', dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow' };
-    for (const k in sharedStyle) Object.defineProperty(m, k, { enumerable: true, get: function () { return sharedStyle[k]; }, set: function (v) { sharedStyle[k] = v; } });
+  }
+  const sharedStyle = Object.assign({}, SHARED_DEFAULT);
+  const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
+  const toolStyles = {};
+  let lastStyleTool = 'rect';
+  let saveDue = false;
+  function saveStyles() {
+    saveDue = false;
+    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 1, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
+  }
+  function styleChanged() { // saved once after a burst of changes (and at the latest when the page is left)
+    if (!saveDue) { saveDue = true; setTimeout(saveStyles, 0); }
+  }
+  window.addEventListener('pagehide', function () { if (saveDue) saveStyles(); });
+  function prop(m, store, k) {
+    Object.defineProperty(m, k, { enumerable: true, get: function () { return store[k]; }, set: function (v) { if (store[k] !== v) { store[k] = v; styleChanged(); } } });
+  }
+  function newToolStyle(t) {
+    const m = {};
+    ownStyle[t] = defaultStyle(t);
+    for (const k in ownStyle[t]) prop(m, ownStyle[t], k);
+    for (const k in sharedStyle) prop(m, sharedStyle, k);
     return m;
   }
   for (const t of DT.STYLE_TOOLS) toolStyles[t] = newToolStyle(t);
-  DT.lastStyleTool = 'rect'; // the drawing tool used last (tools.js setTool)
+  // a stored value if it is of the same kind as the default (decimals: Auto = null or a number)
+  function storedOr(def, v) {
+    if (typeof v === 'number' && !isFinite(v)) return def;
+    if (def === null) return v === null || typeof v === 'number' ? v : def;
+    return typeof v === typeof def ? v : def;
+  }
+  try {
+    const o = JSON.parse(localStorage.getItem(STYLE_KEY) || 'null');
+    if (o && typeof o === 'object') {
+      const sh = o.shared && typeof o.shared === 'object' ? o.shared : {};
+      for (const k in sharedStyle) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) sharedStyle[k] = sh[k];
+      const tl = o.tools && typeof o.tools === 'object' ? o.tools : {};
+      for (const t of DT.STYLE_TOOLS) {
+        const s = tl[t];
+        if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
+        for (const k in ownStyle[t]) if (Object.prototype.hasOwnProperty.call(s, k)) ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
+      }
+      if (DT.STYLE_TOOLS.indexOf(o.last) >= 0) lastStyleTool = o.last;
+    }
+  } catch (e) { /* storage not available or broken data: the defaults */ }
+  // the drawing tool used last (tools.js setTool), remembered with the styles
+  Object.defineProperty(DT, 'lastStyleTool', { enumerable: true, get: function () { return lastStyleTool; },
+    set: function (t) { if (t !== lastStyleTool) { lastStyleTool = t; styleChanged(); } } });
+  // true while every tool, the line width and the text height are as at the very first start
+  DT.stylesAreDefault = function () {
+    if (JSON.stringify(sharedStyle) !== JSON.stringify(SHARED_DEFAULT)) return false;
+    return DT.STYLE_TOOLS.every(function (t) { return JSON.stringify(ownStyle[t]) === JSON.stringify(defaultStyle(t)); });
+  };
+  // Reset styles of all tools (round 33b, right-click on the empty drawing): every memory back to the defaults
+  DT.resetToolStyles = function () {
+    for (const t of DT.STYLE_TOOLS) { const d = defaultStyle(t); for (const k in d) toolStyles[t][k] = d[k]; }
+    for (const k in SHARED_DEFAULT) sharedStyle[k] = SHARED_DEFAULT[k];
+    styleChanged();
+  };
   DT.toolStyle = function (t) { return toolStyles[t] || toolStyles[DT.lastStyleTool]; };
   // the tool whose memory the style bar shows and changes while nothing is selected
   DT.styleTool = function () { return toolStyles[DT.tool] ? DT.tool : DT.lastStyleTool; };
