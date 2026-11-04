@@ -34,6 +34,16 @@
     try { localStorage.setItem('dt.xkind', k); } catch (e) { /* ignore */ }
     DT.setTool('xline');
   };
+  // the ellipse tool (round 30, his wish: circles were hard to draw): 'circle' = from the centre, one size (the diameter);
+  // 'oval' = corner to corner as before; remembered in the browser
+  DT.ellipseMode = 'circle';
+  try { if (localStorage.getItem('dt.ellipse') === 'oval') DT.ellipseMode = 'oval'; } catch (e) { /* storage not available */ }
+  DT.setEllipseMode = function (k) {
+    DT.ellipseMode = k;
+    try { localStorage.setItem('dt.ellipse', k); } catch (e) { /* ignore */ }
+    DT.setTool('ellipse');
+  };
+  function circleTool() { return DT.tool === 'ellipse' && DT.ellipseMode === 'circle'; }
 
   function pos(e) {
     const r = canvas.getBoundingClientRect();
@@ -147,6 +157,18 @@
     if (tool === 'cloud') s.bump = st.bump; // size of the bumps in mm on paper
     return withShadow(s);
   }
+  // Circle mode (round 30): c = the centre, p = a point on the circle (it shows a dashed radius to p); shift = a free oval
+  // from the centre (p a corner of its frame); dia = a typed diameter (always a circle). Stored as the same ellipse box.
+  function circleShape(c, p, shift, dia) {
+    let w, h;
+    if (dia != null) w = h = Math.abs(dia);
+    else if (shift) { w = 2 * Math.abs(p.x - c.x); h = 2 * Math.abs(p.y - c.y); }
+    else w = h = 2 * Math.hypot(p.x - c.x, p.y - c.y);
+    const s = makeShape('ellipse', { x: c.x - w / 2, y: c.y - h / 2 }, { x: c.x + w / 2, y: c.y + h / 2 }, false);
+    const d = Math.hypot(p.x - c.x, p.y - c.y), r = w / 2;
+    DT.overlay.circ = { c: c, p: shift && dia == null ? null : d > 1e-12 ? { x: c.x + (p.x - c.x) * r / d, y: c.y + (p.y - c.y) * r / d } : { x: c.x + r, y: c.y } };
+    return s;
+  }
 
   function makeDim(a, b) {
     const st = DT.style;
@@ -218,7 +240,7 @@
   // ---------- all objects of one kind (round 24): select them, or give them the style of one ----------
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
-  const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ellipses', triangle: 'triangles',
+  const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
     diamond: 'diamonds', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'pictures',
     plan: 'plans', snap: 'snap points' };
@@ -821,8 +843,13 @@
     } else if (d.mode === 'draw') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       const line = DT.tool === 'line' || DT.tool === 'arrow';
-      DT.draft = makeShape(DT.tool, d.a, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
-      DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
+      if (circleTool()) { // from the centre (round 30): the diameter at the mouse, Shift a free oval from the centre
+        DT.draft = circleShape(d.a, snapPt(e, wp), e.shiftKey);
+        DT.overlay.label = { text: e.shiftKey ? sizeLabel(DT.draft) : 'Ø ' + DT.fmt(DT.draft.w), x: sp.x, y: sp.y };
+      } else {
+        DT.draft = makeShape(DT.tool, d.a, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
+        DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
+      }
     } else if (d.mode === 'move') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       if (!d.moved || !d.origs.length) return;
@@ -1266,6 +1293,7 @@
   let ti = null; // { owner, text: [first box, second box], at: the box that takes the typing, m: mouse point, shift }
   function tiKind() {
     if (DT.editingId) return null;
+    if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
     if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && DT.tool === 'pline')) return 'line';
     return null;
@@ -1320,6 +1348,7 @@
   // the shape being drawn with two clicks, from the mouse and the typed sizes
   function typedShape() {
     const t = tiState(), m = (t && t.m) || drawA;
+    if (circleTool()) return circleShape(drawA, m, t && t.shift, typedVal(0));
     if (TYPE_BOX.has(DT.tool)) return makeShape(DT.tool, drawA, t ? boxEnd(drawA, m, t.shift) : m, false);
     return makeShape(DT.tool, drawA, lineEnd(drawA, m), false);
   }
@@ -1335,7 +1364,7 @@
     const t = tiState();
     if (drawA) DT.draft = typedShape();
     else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
-    const both = typedVal(0) != null && (typedVal(1) != null || (t && t.shift && TYPE_BOX.has(DT.tool)));
+    const both = typedVal(0) != null && (tiKind() === 'circle' || typedVal(1) != null || (t && t.shift && TYPE_BOX.has(DT.tool)));
     if (both) DT.overlay.snap = null; // the mouse no longer places the corner
     DT.refresh();
   }
@@ -1352,7 +1381,7 @@
     }
     const s = typedShape();
     if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.min(s.w, s.h) * DT.view.zoom < 1) {
-      DT.toast(s.type === 'line' ? 'Type the length (and Tab, the angle), or move the mouse to where the line goes.' : 'Type the other size too (Tab), or move the mouse to the side the shape should grow.');
+      DT.toast(s.type === 'line' ? 'Type the length (and Tab, the angle), or move the mouse to where the line goes.' : tiKind() === 'circle' ? 'Type the diameter, or move the mouse to the edge of the circle.' : 'Type the other size too (Tab), or move the mouse to the side the shape should grow.');
       return true;
     }
     finishDrawA(s);
@@ -1364,7 +1393,7 @@
       const t = tiState();
       if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
       const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
-      if (k === 'Tab') { t.at = 1 - t.at; DT.requestRender(); return true; }
+      if (k === 'Tab') { if (tiKind() !== 'circle') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
       if (k === 'Enter') return tiEnter();
       if (k === 'Backspace') {
         if (!cur) return any; // the polyline's last point goes back only when nothing is typed
@@ -1397,6 +1426,18 @@
     const kind = tiKind(), t = kind && tiState(), d = DT.draft;
     if (!t || !d) { for (const el of tiEls) el.classList.remove('show'); return; }
     let vals, a, b;
+    if (kind === 'circle') { // round 30: one box under the circle, the diameter; Shift's free oval shows its width × height there
+      const el = tiEls[0], txt = t.text[0], oval = !txt && t.shift;
+      const html = '<span class="k">' + (oval ? '' : 'Ø') + '</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">' + DT.doc.unit + '</span>';
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      el.querySelector('.v').textContent = txt || (oval ? DT.fmt(d.w, false) + ' × ' + DT.fmt(d.h, false) : DT.fmt(d.w, false));
+      el.classList.add('on', 'show');
+      tiEls[1].classList.remove('show');
+      const q = DT.toScreen({ x: d.x, y: d.y + d.h / 2 }), W = canvas.clientWidth, H = canvas.clientHeight;
+      el.style.left = Math.round(Math.max(4, Math.min(W - el.offsetWidth - 4, q.x - el.offsetWidth / 2))) + 'px';
+      el.style.top = Math.round(Math.max(4, Math.min(H - el.offsetHeight - 4, q.y + 6))) + 'px';
+      return;
+    }
     if (kind === 'box') {
       vals = [d.w, d.h];
     } else {

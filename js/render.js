@@ -823,6 +823,17 @@
       }
       c.setLineDash([]);
     }
+    if (o.circ && DT.draft) { // a circle drawn from its centre (round 30): a small cross at the centre, a dashed radius to the mouse
+      const m = DT.toScreen(o.circ.c);
+      c.strokeStyle = '#2563eb'; c.lineWidth = 1;
+      if (o.circ.p) {
+        const p = DT.toScreen(o.circ.p);
+        c.setLineDash([5, 4]);
+        c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(p.x, p.y); c.stroke();
+      }
+      c.setLineDash([]);
+      c.beginPath(); c.moveTo(m.x - 5, m.y); c.lineTo(m.x + 5, m.y); c.moveTo(m.x, m.y - 5); c.lineTo(m.x, m.y + 5); c.stroke();
+    }
     if (o.snap) drawSnap(c, o.snap);
     if (o.marquee) {
       const a = DT.toScreen(o.marquee.a), b = DT.toScreen(o.marquee.b);

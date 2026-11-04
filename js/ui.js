@@ -36,6 +36,9 @@
     rect: '<rect x="2.5" y="4.5" width="11" height="7"/>',
     round: '<rect x="2.5" y="4.5" width="11" height="7" rx="2.5"/>',
     ellipse: '<circle cx="8" cy="8" r="5.5"/>',
+    // round 30: the two ways of the ellipse tool; the circle with its centre (it is drawn from there), the oval in its frame
+    circle: '<circle cx="8" cy="8" r="5.5"/><rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/>',
+    oval: '<ellipse cx="8" cy="8" rx="6.5" ry="4.5"/>',
     triangle: '<path d="M8 2.5l6 11H2z"/>',
     diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
     cloud: cloudIcon(13, 10.5, 4.5),
@@ -105,7 +108,9 @@
     // light or dark interface (round 26): the button shows the mode a click switches to
     moon: '<path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/>',
     sun: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 1.5V3M8.5 14v1.5M1.5 8.5H3M14 8.5h1.5M3.5 3.5l1 1M12.5 12.5l1 1M3.5 13.5l1-1M12.5 4.5l1-1"/>',
-    trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>'
+    trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>',
+    // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
+    brush: '<rect x="2.5" y="2.5" width="9" height="4" rx="1" class="itone"/><path d="M11.5 4.5h2v4h-5v2"/><rect x="7.5" y="10.5" width="2" height="4" rx=".5" class="ifill"/>'
   };
   // The left toolbar's own icons (round 26c): on a 20 px grid, as large as before, with the same 1 px lines
   const TOOL_ICON = {
@@ -116,6 +121,9 @@
     rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
     round: '<rect x="3.5" y="5.5" width="13" height="9" rx="3"/>',
     ellipse: '<circle cx="10" cy="10" r="7"/>',
+    // round 30: the button shows the way chosen last (Circle from the centre, or Oval); edges on half pixels
+    circle: '<circle cx="10" cy="10" r="6.5"/><rect x="9" y="9" width="2" height="2" fill="currentColor" stroke="none"/>',
+    oval: '<ellipse cx="10" cy="10" rx="7.5" ry="5.5"/>',
     triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
     diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
     // round 29 (his wish): like the medium cloud of the bump panel, more and smaller bumps (four across, three down) instead
@@ -135,7 +143,7 @@
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
-    ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle / ellipse (C)', 'c'],
+    ['rect', 'Rectangle (R)', 'r'], ['round', 'Rounded rectangle', ''], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
     ['triangle', 'Triangle', ''], ['diamond', 'Diamond', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
@@ -164,6 +172,8 @@
     crop: 'Drag the handles to crop the picture. Drag the picture to move the frame over it. Enter, Esc or a click outside ends cropping.',
     bgcut: 'Drag a frame over a plan. That part becomes a picture at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
+    circle: 'Circle: click the centre, then a point on the circle, or drag from the centre. Or after the first click type the diameter and press Enter. Shift: an oval from the centre.',
+    oval: 'Oval: click one corner and then the opposite corner, or drag. Hold Shift for a circle.',
     snappt: 'Click to place a snap point (it snaps to corners, ends, edges; Alt: freely). Esc keeps the new point selected: Shift + click the object and Ctrl+G to group them.',
     xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     array: 'Array: set the numbers in the panel, the copies show at once. Enter or OK: make them, Esc: cancel. Wheel, middle mouse or Space: zoom and move the view.',
@@ -624,6 +634,38 @@
       : ls.length ? 'For the selected line' + (ls.length > 1 ? 's' : '') + ' (Ends in the bar shows the heads)' : 'For the next arrows';
   }
 
+  // ---------- circle or oval: a panel next to the ellipse tool (round 30) ----------
+  // Like the construction line panel: shows while the mouse rests on the tool button or the panel. Picking one takes the
+  // tool; the button shows the one chosen last (remembered in the browser). Circle (C): from the centre, one size, the
+  // diameter. Oval (O): corner to corner as before. Both make the same ellipse shape.
+  const ellPop = $('ellipsePop'), ellBtn = document.querySelector('#toolbar [data-tool=ellipse]');
+  let ellHover = false, ellHoverTimer = 0, ellShown = '';
+  function ellHoverOn() { clearTimeout(ellHoverTimer); ellHover = true; refreshEllPop(); }
+  function ellHoverOff() { ellHoverTimer = setTimeout(function () { ellHover = false; refreshEllPop(); }, 350); }
+  for (const el of [ellBtn, ellPop]) { el.addEventListener('mouseenter', ellHoverOn); el.addEventListener('mouseleave', ellHoverOff); }
+  [['circle', 'Circle', 'From the centre: click the centre, then a point on the circle, or type the diameter (C)'],
+    ['oval', 'Oval', 'Corner to corner, any width and height; Shift for a circle (O)']].forEach(function (k) {
+    addBtn($('ellBtns'), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setEllipseMode(k[0]); });
+  });
+  function refreshEllPop() {
+    ellPop.classList.toggle('open', ellHover);
+    if (!ellHover) return;
+    const r = ellBtn.getBoundingClientRect();
+    ellPop.style.left = r.right + 10 + 'px';
+    ellPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - ellPop.offsetHeight - 4)) + 'px';
+    mark($('ellBtns'), DT.ellipseMode);
+    $('ellNote').textContent = DT.ellipseMode === 'circle' ? 'Click the centre, then the size (or type Ø)' : 'Click one corner, then the other';
+  }
+  // the toolbar button shows the way chosen last
+  function showEllBtn() {
+    if (ellShown === DT.ellipseMode) return;
+    ellShown = DT.ellipseMode;
+    ellBtn.innerHTML = svg(TOOL_ICON[ellShown], 20, 20);
+    ellBtn.title = ellShown === 'circle' ? 'Circle (C): click the centre, then the size. Oval (O): rest the mouse here' : 'Oval (O): corner to corner. Circle (C): rest the mouse here';
+    if (ellHover) refreshEllPop();
+  }
+  showEllBtn();
+
   // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
   // also takes the tool.
@@ -713,7 +755,7 @@
   function shapeSub(btn) { // the forms of the selected boxes
     const box = $('ctxSubBtns'), boxes = DT.selected().filter(function (x) { return x.type === 'box'; });
     box.innerHTML = '';
-    [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / ellipse'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['cloud', 'Revision cloud']].forEach(function (k) {
+    [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / oval'], ['triangle', 'Triangle'], ['diamond', 'Diamond'], ['cloud', 'Revision cloud']].forEach(function (k) {
       const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
         for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.style.bump;
         apply({ kind: k[0] });
@@ -1084,6 +1126,8 @@
     if (document.activeElement !== $('planLineIn')) { $('planLineIn').value = i; $('planLineVal').textContent = p ? lineText(i) : ''; }
   }
 
+  $('btnBrush').innerHTML = svg(ICON.brush, 16) + 'Copy style';
+  $('btnBrush').classList.add('ico');
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
   // ---------- top bar ----------
@@ -1316,6 +1360,7 @@
     };
 
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
+    showEllBtn(); // circle or oval (round 30)
 
     for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill'], ['textSw', 'textColor']]) {
       const c = String(val(pair[1])).toLowerCase();
@@ -1452,7 +1497,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.');
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode :DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square or circle.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -1552,7 +1597,7 @@
     noteTimer = setTimeout(function () { repeatNote = ''; refresh(); }, 3000);
     refresh();
   }
-  const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', ellipse: 'Circle / ellipse', triangle: 'Triangle', diamond: 'Diamond',
+  const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', diamond: 'Diamond',
     cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
     dim: 'Dimension', measure: 'Measure', snappt: 'Snap point', node: 'Edit points', bgcut: 'Cut out of a plan' };
   const setTool0 = DT.setTool;
@@ -1560,6 +1605,7 @@
     setTool0(t);
     if (REPEAT_TOOLS[t]) remember(REPEAT_TOOLS[t], function () { DT.setTool(t); });
     else if (t === 'xline') { const k = DT.xlineKind; remember(k === 'cross' ? 'Construction cross' : 'Construction line', function () { DT.setXlineKind(k); }); }
+    else if (t === 'ellipse') { const k = DT.ellipseMode; remember(k === 'circle' ? 'Circle' : 'Oval', function () { DT.setEllipseMode(k); }); } // round 30
   };
   // commands: remembered when they are used (with what they were used with)
   const repeatable = function (fn, name, noArg) {
@@ -1598,7 +1644,7 @@
     note('Repeat: ' + l.name);
   }
 
-  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', c: 'ellipse', o: 'ellipse', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual
@@ -1633,6 +1679,7 @@
     else if (e.shiftKey && k === 'a') DT.array.start(); // array (round 22): A for arrow, Shift+A for an array of the selection
     else if (e.shiftKey && k === 'l') DT.setTool('pline'); // polyline (round 21): L for line, Shift+L for a line of several pieces
     else if (k === 'j') DT.joinLines(); // like AutoCAD's J (JOIN)
+    else if (k === 'c' || k === 'o') DT.setEllipseMode(k === 'c' ? 'circle' : 'oval'); // round 30: C circle from the centre, O oval
     else if (TOOL_KEYS[k]) DT.setTool(TOOL_KEYS[k]);
     else if (k === 'f') DT.fit();
     else if ((k === 'Delete' || k === 'Backspace') && DT.pline.active()) DT.pline.back(); // the last point of the polyline back
