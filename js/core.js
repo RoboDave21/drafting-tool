@@ -55,11 +55,12 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn. Round 33 (his report: a shadow set for a circle came on his next pipe):
-  // every drawing tool remembers its own style; only the line width and the text height are shared by all tools.
+  // every drawing tool remembers its own style; only the text height is shared by all tools (round 33c, his wish: the
+  // line width per tool too; it was shared in round 33 and 33b).
   // Circle and oval are one tool (one memory). A dimension's fill is the background behind its text (it used to be
   // the separate dimFill). DT.style is the memory of the tool in use, or of the drawing tool used last while a tool
   // that draws nothing (Select, Edit points, Move view …) is active.
-  // Round 33b (his answer: "each tool should remember them"): the memories, the shared line width and text height and the
+  // Round 33b (his answer: "each tool should remember them"): the memories, the shared text height and the
   // drawing tool used last are kept in the browser (localStorage dt.styles, per PC, never in a drawing). Every change
   // saves them; at the start the stored values are laid over the defaults below, key by key, so keys added later get
   // their default and a stored value of the wrong kind (or broken data, or no storage at all) simply gives the default.
@@ -71,9 +72,9 @@
   const STYLE_SHARE = { round: 'rect', rtriangle: 'triangle', diamond: 'triangle', pentagon: 'triangle', hexagon: 'triangle', octagon: 'triangle' };
   DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
   const STYLE_KEY = 'dt.styles';
-  const SHARED_DEFAULT = { strokeWidth: 0.5, textH: 3.5 };
+  const SHARED_DEFAULT = { textH: 3.5 };
   function defaultStyle(t) {
-    return { stroke: '#111827', dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
+    return { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow' };
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
@@ -83,7 +84,7 @@
   let saveDue = false;
   function saveStyles() {
     saveDue = false;
-    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 1, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
+    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 2, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
   }
   function styleChanged() { // saved once after a burst of changes (and at the latest when the page is left)
     if (!saveDue) { saveDue = true; setTimeout(saveStyles, 0); }
@@ -111,11 +112,17 @@
     if (o && typeof o === 'object') {
       const sh = o.shared && typeof o.shared === 'object' ? o.shared : {};
       for (const k in sharedStyle) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) sharedStyle[k] = sh[k];
+      // round 33c: the shared line width stored by round 33b becomes the start width of every tool
+      const w = sh.strokeWidth;
+      if (typeof w === 'number' && w > 0 && isFinite(w)) for (const t of DT.STYLE_TOOLS) ownStyle[t].strokeWidth = w;
       const tl = o.tools && typeof o.tools === 'object' ? o.tools : {};
       for (const t of DT.STYLE_TOOLS) {
         const s = tl[t];
         if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
-        for (const k in ownStyle[t]) if (Object.prototype.hasOwnProperty.call(s, k)) ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
+        for (const k in ownStyle[t]) {
+          if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0)) continue; // a width must be > 0
+          ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
+        }
       }
       if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) lastStyleTool = DT.styleMemoryOf(o.last);
     }
@@ -123,7 +130,7 @@
   // the drawing tool used last (tools.js setTool), remembered with the styles
   Object.defineProperty(DT, 'lastStyleTool', { enumerable: true, get: function () { return lastStyleTool; },
     set: function (t) { if (t !== lastStyleTool) { lastStyleTool = t; styleChanged(); } } });
-  // true while every tool, the line width and the text height are as at the very first start
+  // true while every tool and the text height are as at the very first start
   DT.stylesAreDefault = function () {
     if (JSON.stringify(sharedStyle) !== JSON.stringify(SHARED_DEFAULT)) return false;
     return DT.STYLE_TOOLS.every(function (t) { return JSON.stringify(ownStyle[t]) === JSON.stringify(defaultStyle(t)); });
