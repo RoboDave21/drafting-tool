@@ -67,11 +67,11 @@
   // ---------- Auto line width (round 43) ----------
   // A pipe with autoW: its line width follows its outside diameter on the paper (Ø / scale): 0.14 × that, at least
   // 0.05 mm (small sizes at 1:400 never vanish) and at most 0.5 mm (big sizes at 1:100 never get too heavy). Chosen
-  // from comparison pictures at 1:100 to 1:400 with DN50 to DN600; DN250 at 1:400 (Ø 0.68 mm on paper) gets 0.096 mm.
+  // from comparison pictures at 1:100 to 1:400 with DN50 to DN600; DN250 at 1:400 (Ø 0.68 mm on paper) gets 0.10 mm.
   DT.PIPE_AUTO = { k: 0.14, min: 0.05, max: 0.5 };
   DT.pipeAutoWidth = function (od) {
     const A = DT.PIPE_AUTO, w = ((od || 0) / (DT.doc.mmPerUnit || 1)) * A.k;
-    return Math.round(Math.min(A.max, Math.max(A.min, w)) * 1e4) / 1e4;
+    return Math.round(Math.min(A.max, Math.max(A.min, w)) * 100) / 100; // round 43b: 2 decimals (0.01 mm), more makes no sense
   };
   // keeps the stored width of an Auto pipe up to date (its size or the scale may have changed); every drawing, export
   // and measurement of a pipe goes through DT.pipeGeom, which calls this first

@@ -298,7 +298,7 @@
     return b;
   }
   // round 43: Auto (pipes only) = the line width follows the pipe's size and the drawing scale
-  const AUTO_TIP = 'Auto: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm). Choose a width to fix it.';
+  const AUTO_TIP = 'Auto: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm, in steps of 0.01 mm). Choose a width to fix it.';
   addBtn($('widthBtns'), 'Auto', AUTO_TIP, 'auto', function () { apply({ autoW: true }); }).id = 'btnAutoW';
   WIDTHS.forEach(function (w, i) {
     addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
@@ -528,7 +528,7 @@
   // ---------- style and size fields ----------
   $('widthIn').onchange = function () {
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, v)), autoW: false }); else DT.refresh();
+    if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, Math.round(v * 100) / 100)), autoW: false }); else DT.refresh(); // round 43b: 2 decimals
   };
   // opacity fields in % (round 27, they were sliders): typed, or stepped with Up / Down (1 %, round 41) and the wheel (5 %); stored 0.1 to 1
   const pctOf = function (t) { return DT.calc(String(t).replace(/%/g, ''), function (u) { return u ? NaN : 1; }); };
@@ -1306,6 +1306,11 @@
       const w = spec.wheel, k = v / w;
       n = Math.round((dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1) * w * 1e9) / 1e9;
     }
+    if (spec.grid && !(wheel && spec.wheel && !shift)) { // round 43b: on whole 0.01 mm (a value between goes to the next one first)
+      const g = spec.grid, k = v / g, on = Math.abs(k - Math.round(k)) < 1e-6;
+      if (!on && !shift) n = (dir > 0 ? Math.ceil(k) : Math.floor(k)) * g;
+      n = Math.round(Math.round(n / g) * g * 1e9) / 1e9;
+    }
     if (max != null && n > max) { if (v >= max) return null; n = max; }
     if (min != null && n < min) { if (v <= min) return null; n = min; }
     if (spec.pos && n <= 0) return null;
@@ -1365,7 +1370,7 @@
   stepper($('geoX'), UNIT_STEP);
   stepper($('geoY'), UNIT_STEP);
   stepper($('geoA'), { step: 1 });
-  stepper($('widthIn'), { step: 0.1, big: 1, min: 0.05, max: 20 });
+  stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
   stepper($('textHIn'), { list: TEXT_HEIGHTS });
   stepper($('gridSize'), { step: 1, pos: true });
   // the % fields (round 41, his wish): Up / Down 1 %, the wheel 5 % (to the next multiple of 5); Shift as before
