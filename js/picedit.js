@@ -101,6 +101,7 @@
   DT.startKeyPick = function (s) {
     if (!s || s.type !== 'image') return DT.toast('Select an image first.');
     begin('keypick', s);
+    setCursor();
   };
   DT.startFillPick = function (s) {
     if (!s || s.type !== 'image') return DT.toast('Select an image first.');
@@ -147,7 +148,9 @@
   const REMOVE_CURSOR = bucket([{ r: [22, 6, 30, 8] }]);
   DT.picEdit.CURSORS = { add: ADD_CURSOR, remove: REMOVE_CURSOR }; // for tests
   function setCursor() {
-    if (DT.tool !== 'fillpick' || DT.spaceDown) return;
+    if (DT.spaceDown) return;
+    if (DT.tool === 'keypick') { DT.canvas.style.cursor = DT.PICK_CURSOR; return; } // round 49: Copy style's eyedropper (round 38), the same pointer
+    if (DT.tool !== 'fillpick') return;
     DT.canvas.style.cursor = (stroke ? stroke.remove : shift) ? REMOVE_CURSOR : ADD_CURSOR;
   }
   function info(s) { const I = s && DT.fillAreas.info(s); return I && !I.tooBig ? I : null; }
@@ -320,6 +323,7 @@
     DT.requestRender();
   };
   DT.picEdit.move = function (e, sp, wp) {
+    if (DT.tool === 'keypick') return setCursor(); // again after moving the view (the middle button or Space)
     if (DT.tool === 'fillpick') {
       mouse = wp;
       if (stroke) {

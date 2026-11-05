@@ -447,6 +447,7 @@
       const open = !pop.classList.contains('open');
       closePops();
       if (!open) return;
+      hpCloseAll(); // round 49: never a hover panel and a click menu on top of each other
       pop.classList.add('open');
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
@@ -463,6 +464,102 @@
       p[1].classList.remove('open');
     }
   });
+
+  // ---------- hover panels: only one at a time (round 49, his wish: quick sweeps opened several that overlapped) ----------
+  // Every panel that opens on hover (the nine next to the left toolbar and Crop) is registered here with hoverPanel().
+  // - Nothing open: a panel opens only where the mouse rests, HOVER_REST ms on its button; a quick sweep opens nothing.
+  // - A panel open (also while it waits to close): the next button switches at once, the other panel closes at once.
+  //   Except when the mouse is on its way to the open panel (a "safe triangle" from where it was to the panel's near
+  //   edge) and only crosses a neighbouring button: then the open panel stays; resting on that button (HOVER_AIM ms) or
+  //   moving another way switches after all.
+  // - Leaving the button and the panel closes it after HOVER_CLOSE ms (as before); a click never closes it (round 37e).
+  // - Opening one closes the click menus too (never two menus on top of each other), and a click menu that opens closes
+  //   the hover panels. While the colour picker (round 48) is open no hover panel opens.
+  const HOVER_REST = 150, HOVER_CLOSE = 350, HOVER_AIM = 150, AIM_TOL = 24;
+  const HP = []; // { btn, pop, set(on), can(), shown, inBtn, inPop, closeT }
+  let hpWant = null, hpWantT = 0; // the panel waiting to open (rest) or to take over (aim)
+  const trail = []; // the last mouse points, for the safe triangle
+  function track(e) { // mouseover comes before mouseenter, mousemove after it: both, so the check sees the point it is made at
+    const l = trail[trail.length - 1];
+    if (l && l.x === e.clientX && l.y === e.clientY) return;
+    trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (trail.length > 12) trail.shift();
+  }
+  document.addEventListener('mousemove', track, true);
+  document.addEventListener('mouseover', track, true);
+  function hpShown() { return HP.filter(function (P) { return P.shown; }); }
+  function hpHide(P) { clearTimeout(P.closeT); if (!P.shown) return; P.shown = false; P.set(false); }
+  function hpShow(P) {
+    clearTimeout(hpWantT); hpWant = null;
+    for (const Q of HP) if (Q !== P) hpHide(Q);
+    clearTimeout(P.closeT);
+    if (P.shown) return;
+    closePops();
+    P.shown = true; P.set(true);
+  }
+  function hpCloseAll() { clearTimeout(hpWantT); hpWant = null; for (const P of HP) hpHide(P); }
+  // true while the mouse moves towards the open panel S: inside the triangle from a point it was at a moment ago to S's near edge
+  function aimingAt(S) {
+    const c = trail[trail.length - 1];
+    if (!c) return false;
+    const r = S.pop.getBoundingClientRect();
+    if (c.x >= r.left && c.x <= r.right && c.y >= r.top && c.y <= r.bottom) return true;
+    let p = null; // where the mouse was a few pixels ago; the point it rested at before this movement counts too
+    for (let i = trail.length - 2; i >= 0; i--) {
+      const q = trail[i];
+      if (Math.hypot(c.x - q.x, c.y - q.y) >= 6) { p = q; break; }
+      if (trail[i + 1].t - q.t > 300 || c.t - q.t > 1000) break;
+    }
+    if (!p) return false; // not moving
+    let a, b; // the edge of the panel that faces the mouse, a little longer at both ends
+    if (c.x < r.left) { a = { x: r.left, y: r.top - AIM_TOL }; b = { x: r.left, y: r.bottom + AIM_TOL }; }
+    else if (c.x > r.right) { a = { x: r.right, y: r.top - AIM_TOL }; b = { x: r.right, y: r.bottom + AIM_TOL }; }
+    else if (c.y < r.top) { a = { x: r.left - AIM_TOL, y: r.top }; b = { x: r.right + AIM_TOL, y: r.top }; }
+    else { a = { x: r.left - AIM_TOL, y: r.bottom }; b = { x: r.right + AIM_TOL, y: r.bottom }; }
+    const side = function (u, v, w) { return (v.x - u.x) * (w.y - u.y) - (v.y - u.y) * (w.x - u.x); };
+    const d1 = side(p, a, c), d2 = side(a, b, c), d3 = side(b, p, c);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  }
+  // the mouse is on P's button and P is not open: open it now, after a rest, or (aiming at the open one) later
+  function hpConsider(P) {
+    if (P.shown || (P.can && !P.can()) || DT.colorPicker.isOpen()) return;
+    const S = hpShown()[0];
+    clearTimeout(hpWantT);
+    hpWant = P;
+    if (!S) { hpWantT = setTimeout(function () { if (hpWant === P && P.inBtn) hpShow(P); }, HOVER_REST); return; }
+    if (!aimingAt(S)) return hpShow(P);
+    clearTimeout(S.closeT); // on its way there: the open panel waits
+    hpWantT = setTimeout(function () { if (hpWant === P && P.inBtn) hpShow(P); }, HOVER_AIM);
+  }
+  function hoverPanel(btn, pop, set, can) {
+    const P = { btn: btn, pop: pop, set: set, can: can, shown: false, inBtn: false, inPop: false, closeT: 0 };
+    HP.push(P);
+    const left = function () {
+      if (P.inBtn || P.inPop) return;
+      if (hpWant === P) {
+        clearTimeout(hpWantT); hpWant = null;
+        const S = hpShown()[0]; // it was crossed on the way to the open panel: that one waits to close as usual
+        if (S && !S.inBtn && !S.inPop) { clearTimeout(S.closeT); S.closeT = setTimeout(function () { hpHide(S); }, HOVER_CLOSE); }
+      }
+      if (P.shown) { clearTimeout(P.closeT); P.closeT = setTimeout(function () { hpHide(P); }, HOVER_CLOSE); }
+    };
+    btn.addEventListener('mouseenter', function () { P.inBtn = true; clearTimeout(P.closeT); hpConsider(P); });
+    btn.addEventListener('mousemove', function () { // crossing it on the way to the open panel: switch once it turns away or rests
+      const S = hpShown()[0];
+      if (hpWant !== P || !S) return;
+      if (!aimingAt(S)) return hpShow(P);
+      clearTimeout(hpWantT);
+      hpWantT = setTimeout(function () { if (hpWant === P && P.inBtn) hpShow(P); }, HOVER_AIM);
+    });
+    btn.addEventListener('mouseleave', function () { P.inBtn = false; left(); });
+    pop.addEventListener('mouseenter', function () { P.inPop = true; clearTimeout(P.closeT); });
+    pop.addEventListener('mouseleave', function () { P.inPop = false; left(); });
+    return P;
+  }
+  function hoverPanelsOpen(all) { // for tests (DT.ui.hoverPanels): the open ones, or (all) the state of every one
+    if (all) return HP.map(function (P) { return { pop: P.pop.id, shown: P.shown, inBtn: P.inBtn, inPop: P.inPop, want: hpWant === P }; });
+    return hpShown().map(function (P) { return P.pop.id; });
+  }
 
   // text menu under the "A" button: bold, alignment (text blocks and labels), text colour.
   // Bold, Italic, Underline: three on / off tiles (round 46), each toggles on its own; Align / Vertical: switches (pick one)
@@ -584,13 +681,8 @@
   // It shows only while the mouse rests on the tool button or on the panel itself (the user found a
   // panel that stays open distracting). With a freehand line selected it shows and changes that line.
   const freePop = $('freePop'), freeBtn = document.querySelector('#toolbar [data-tool=free]');
-  let freeHover = false, freeHoverTimer = 0;
-  function freeHoverOn() { clearTimeout(freeHoverTimer); freeHover = true; refreshFreePop(); }
-  function freeHoverOff() { freeHoverTimer = setTimeout(function () { freeHover = false; refreshFreePop(); }, 350); }
-  freeBtn.addEventListener('mouseenter', freeHoverOn);
-  freeBtn.addEventListener('mouseleave', freeHoverOff);
-  freePop.addEventListener('mouseenter', freeHoverOn);
-  freePop.addEventListener('mouseleave', freeHoverOff);
+  let freeHover = false;
+  hoverPanel(freeBtn, freePop, function (on) { freeHover = on; refreshFreePop(); }); // round 49: one at a time
 
   // example stroke with mouse shake, drawn as it was drawn (grey) and smoothed (dark)
   const SAMPLE = (function () {
@@ -642,10 +734,8 @@
   // Like the freehand panel: shows while the mouse rests on the tool button or the panel; with
   // dimensions selected it shows and changes them, otherwise it sets the next dimensions.
   const dimPop = $('dimPop'), dimBtn = document.querySelector('#toolbar [data-tool=dim]');
-  let dimHover = false, dimHoverTimer = 0;
-  function dimHoverOn() { clearTimeout(dimHoverTimer); dimHover = true; refreshDimPop(); }
-  function dimHoverOff() { dimHoverTimer = setTimeout(function () { dimHover = false; refreshDimPop(); }, 350); }
-  for (const el of [dimBtn, dimPop]) { el.addEventListener('mouseenter', dimHoverOn); el.addEventListener('mouseleave', dimHoverOff); }
+  let dimHover = false;
+  hoverPanel(dimBtn, dimPop, function (on) { dimHover = on; refreshDimPop(); });
   [['auto', 'Auto', 'As many places as needed (at most 3 in m, 2 in cm, 1 in mm)'], ['0', '0', 'No decimal places'],
     ['1', '1', 'One decimal place'], ['2', '2', 'Two decimal places'], ['3', '3', 'Three decimal places']].forEach(function (d) {
     addBtn($('decBtns'), d[1], d[2], d[0], function () {
@@ -670,10 +760,8 @@
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel; with clouds
   // selected it changes them, otherwise it sets the next clouds. Size in mm on paper, like line widths.
   const cloudPop = $('cloudPop'), cloudBtn = document.querySelector('#toolbar [data-tool=cloud]');
-  let cloudHover = false, cloudHoverTimer = 0;
-  function cloudHoverOn() { clearTimeout(cloudHoverTimer); cloudHover = true; refreshCloudPop(); }
-  function cloudHoverOff() { cloudHoverTimer = setTimeout(function () { cloudHover = false; refreshCloudPop(); }, 350); }
-  for (const el of [cloudBtn, cloudPop]) { el.addEventListener('mouseenter', cloudHoverOn); el.addEventListener('mouseleave', cloudHoverOff); }
+  let cloudHover = false;
+  hoverPanel(cloudBtn, cloudPop, function (on) { cloudHover = on; refreshCloudPop(); });
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
     addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
@@ -695,10 +783,8 @@
   // selected it changes them (both ends get the same head), and it always becomes the head of the next arrows.
   // Whether a line has heads at all stays with Ends in the style bar. Dimensions keep their filled heads.
   const arrowPop = $('arrowPop'), arrowBtn = document.querySelector('#toolbar [data-tool=arrow]');
-  let arrowHover = false, arrowHoverTimer = 0;
-  function arrowHoverOn() { clearTimeout(arrowHoverTimer); arrowHover = true; refreshArrowPop(); }
-  function arrowHoverOff() { arrowHoverTimer = setTimeout(function () { arrowHover = false; refreshArrowPop(); }, 350); }
-  for (const el of [arrowBtn, arrowPop]) { el.addEventListener('mouseenter', arrowHoverOn); el.addEventListener('mouseleave', arrowHoverOff); }
+  let arrowHover = false;
+  hoverPanel(arrowBtn, arrowPop, function (on) { arrowHover = on; refreshArrowPop(); });
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
@@ -722,10 +808,8 @@
   // tool; the button shows the one chosen last (remembered in the browser). Circle (C): from the centre, one size, the
   // diameter. Oval (O): corner to corner as before. Both make the same ellipse shape.
   const ellPop = $('ellipsePop'), ellBtn = document.querySelector('#toolbar [data-tool=ellipse]');
-  let ellHover = false, ellHoverTimer = 0, ellShown = '';
-  function ellHoverOn() { clearTimeout(ellHoverTimer); ellHover = true; refreshEllPop(); }
-  function ellHoverOff() { ellHoverTimer = setTimeout(function () { ellHover = false; refreshEllPop(); }, 350); }
-  for (const el of [ellBtn, ellPop]) { el.addEventListener('mouseenter', ellHoverOn); el.addEventListener('mouseleave', ellHoverOff); }
+  let ellHover = false, ellShown = '';
+  hoverPanel(ellBtn, ellPop, function (on) { ellHover = on; refreshEllPop(); });
   [['circle', 'Circle', 'From the centre: click the centre, then a point on the circle, or type the diameter (C)'],
     ['oval', 'Oval', 'Corner to corner, any width and height; Shift for a circle (O)']].forEach(function (k) {
     addBtn($('ellBtns'), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setEllipseMode(k[0]); });
@@ -775,10 +859,8 @@
   for (const id in SHAPE_PANELS) {
     const P = SHAPE_PANELS[id];
     P.el = $(P.pop); P.btn = document.querySelector('#toolbar [data-tool=' + DT.SHAPE_GROUPS[id][0] + ']');
-    P.hover = false; P.timer = 0;
-    const on = function () { clearTimeout(P.timer); P.hover = true; refreshShapePop(id); };
-    const off = function () { P.timer = setTimeout(function () { P.hover = false; refreshShapePop(id); }, 350); };
-    for (const el of [P.btn, P.el]) { el.addEventListener('mouseenter', on); el.addEventListener('mouseleave', off); }
+    P.hover = false;
+    hoverPanel(P.btn, P.el, function (on) { P.hover = on; refreshShapePop(id); });
     P.items.forEach(function (k) { addBtn($(P.btns), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setTool(k[0]); }); });
   }
   function refreshShapePop(id) {
@@ -815,10 +897,8 @@
   // (their corners stay where they are), otherwise it sets the next pipes (and takes the tool, round 29). Edit table… opens
   // the table window. The choice for the next pipes is remembered in the browser (DT.pipeStyle, pipe.js).
   const pipePop = $('pipePop'), pipeBtn = document.querySelector('#toolbar [data-tool=pipe]');
-  let pipeHover = false, pipeHoverTimer = 0, pipeBuilt = '';
-  function pipeHoverOn() { clearTimeout(pipeHoverTimer); pipeHover = true; refreshPipePop(); }
-  function pipeHoverOff() { pipeHoverTimer = setTimeout(function () { pipeHover = false; refreshPipePop(); }, 350); }
-  for (const el of [pipeBtn, pipePop]) { el.addEventListener('mouseenter', pipeHoverOn); el.addEventListener('mouseleave', pipeHoverOff); }
+  let pipeHover = false, pipeBuilt = '';
+  hoverPanel(pipeBtn, pipePop, function (on) { pipeHover = on; refreshPipePop(); });
   function selPipes() { return DT.selected().filter(DT.isPipe); }
   // a choice from the panel: the selected pipes change (one undo step), and it is the choice for the next pipes
   function pickPipe(patch) {
@@ -961,10 +1041,8 @@
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
   // also takes the tool.
   const xlinePop = $('xlinePop'), xlineBtn = document.querySelector('#toolbar [data-tool=xline]');
-  let xlineHover = false, xlineHoverTimer = 0;
-  function xlineHoverOn() { clearTimeout(xlineHoverTimer); xlineHover = true; refreshXlinePop(); }
-  function xlineHoverOff() { xlineHoverTimer = setTimeout(function () { xlineHover = false; refreshXlinePop(); }, 350); }
-  for (const el of [xlineBtn, xlinePop]) { el.addEventListener('mouseenter', xlineHoverOn); el.addEventListener('mouseleave', xlineHoverOff); }
+  let xlineHover = false;
+  hoverPanel(xlineBtn, xlinePop, function (on) { xlineHover = on; refreshXlinePop(); });
   [['line', 'xline', 'Line', 'Through two points you click'], ['cross', 'xcross', 'Cross', 'A horizontal and a vertical line through one point']].forEach(function (k) {
     addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { DT.setXlineKind(k[0]); });
   });
@@ -1450,7 +1528,7 @@
   // ---------- Crop (round 35b, his wish): one button, its forms in a panel that shows while the mouse rests on it ----------
   // The button crops with the form chosen last (DT.cropMode, picedit.js; Rectangle at first); a click while cropping ends it.
   const cropBtn = $('btnCrop'), cropPop = $('cropPop');
-  let cropHover = false, cropHoverTimer = 0, cropShown = '';
+  let cropHover = false, cropShown = '';
   [['rect', 'crop', 'Rectangle', 'Drag the edges of the frame'],
     ['free', 'freecrop', 'Free shape', 'Click points or draw around the part to keep']].forEach(function (m) {
     addBtn($('cropBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[3], m[0], function () {
@@ -1462,9 +1540,7 @@
   $('cropBtns').appendChild(document.createElement('hr'));
   addBtn($('cropBtns'), svg(ICON.uncrop, 20) + '<div><b>Show everything again</b><span>Remove the crop (also a free shape)</span></div>',
     'The whole image or plan shows again', 'reset', function () { DT.resetCrop(single()); if (cropHover) refreshCropPop(); });
-  function cropHoverOn() { clearTimeout(cropHoverTimer); if (cropBtn.disabled && !cropPop.classList.contains('open')) return; cropHover = true; refreshCropPop(); }
-  function cropHoverOff() { cropHoverTimer = setTimeout(function () { cropHover = false; refreshCropPop(); }, 350); }
-  for (const el of [cropBtn, cropPop]) { el.addEventListener('mouseenter', cropHoverOn); el.addEventListener('mouseleave', cropHoverOff); }
+  hoverPanel(cropBtn, cropPop, function (on) { cropHover = on; refreshCropPop(); }, function () { return !cropBtn.disabled; }); // round 49: one at a time
   function refreshCropPop() {
     cropPop.classList.toggle('open', cropHover);
     if (!cropHover) return;
@@ -2166,7 +2242,7 @@
   if (document.fonts) document.fonts.ready.then(queueSnap); // the interface font (round 27e) changes the text widths once loaded
   queueSnap();
 
-  DT.ui = { closePops: closePops, stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
+  DT.ui = { closePops: closePops, hoverPanels: hoverPanelsOpen, closeHoverPanels: hpCloseAll, stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
