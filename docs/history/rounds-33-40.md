@@ -53,3 +53,13 @@ works for its group), `code.md`, `testing.md`, `open-items.md`, and the history 
 Text moved verbatim (only headings, intros and links added); a script checked that every line of the old
 file appears under `docs/`. `PROJECT.md` is now a short pointer; `AGENTS.md` says what to read and what to
 update after a round.
+
+**Round 37g, 2026-11-05: the icon sharpening loop, documented only.** Found while testing round 37f: `snapIcons`
+(round 26c) kept changing icons while a hover panel was open. Investigated in a side session: the browser moves an
+icon in steps of 1/64 screen pixel (positive moves rounded down, negative ones towards zero), while `snapIcons` works
+from the fraction it asked for, so each run moves about a dozen icons back and forth by one step. Not visible; it only
+costs a little work each time a panel opens or closes. A fix (measure the move the browser really made) was built and
+measured (no changes at rest or in forced re-runs, icons exactly on whole pixels, 100 / 125 / 150 / 175 %, light and
+dark, `file://`), but the test took long; his decision: not project-ending, document it and keep it for later (he may
+let the program become an Electron app). The fix was taken back, no app code changed; cause, fix and measurements are
+in open-items.md, the headless test lessons (frames stop: focus emulation and a screencast) in testing.md.

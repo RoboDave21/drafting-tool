@@ -82,6 +82,8 @@ and [design/icons.md](design/icons.md).
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
   to 16; the Windows setup on his work PC (no admin rights) is untested. What to ask for each:
   [open-items.md](open-items.md), "Waiting for the user's feedback".
+- **Known, kept for later (round 37g, his decision):** the icon sharpening (`snapIcons`) moves icons back and forth by
+  1/64 pixel each time it runs; not visible. Cause and a tested fix are in [open-items.md](open-items.md).
 - **Open question from round 37f:** he reported that the text of the chosen pipe pill is not centred;
   measured centred at 100 / 125 / 150 %, not changed, asked him for a screenshot.
 - **Planned next** (agreed, in this order): plan A step 2, the template library (agree with him first how
