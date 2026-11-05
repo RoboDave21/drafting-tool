@@ -75,6 +75,67 @@
     const ang = Math.round(Math.atan2(b.y - a.y, b.x - a.x) / step) * step;
     return DT.snapAlong(a, { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r }, exclude, altNow);
   }
+  // Direction guides while drawing (round 44, his wish). From the second piece of a polyline or pipe on, the last
+  // point offers lines at 90° to the last piece (both sides), straight on, horizontal and vertical; a line or arrow (or
+  // the first piece of a polyline or pipe) that starts on a line, a polyline piece or a pipe offers the same for that
+  // piece through its start. They go to DT.snapPoint as ext lines (snap.js: after points, before outlines; along them
+  // it still stops on points, outlines and level with points). Shift (15° steps) and Alt (free) are not changed.
+  const GUIDE_TYPES = new Set(['line', 'poly']);
+  let guideMemo = null; // the pieces through the start point, found once per start { p, z, dirs }
+  function guideSet(p, dirs, label) { // the ext list: per direction straight on and 90°, then horizontal and vertical
+    const out = [], seen = [];
+    const add = function (ux, uy, lab) {
+      if (seen.some(function (v) { return Math.abs(v[0] * uy - v[1] * ux) < 1e-9; })) return; // the same line already
+      seen.push([ux, uy]);
+      out.push({ a: p, b: { x: p.x + ux, y: p.y + uy }, dir: true, label: lab });
+    };
+    for (const d of dirs) { add(d[0], d[1], label); add(-d[1], d[0], '90°'); }
+    add(1, 0, 'horizontal'); add(0, 1, 'vertical');
+    return out;
+  }
+  // the directions of the lines, polyline pieces and pipes (outline or centre line) that p lies on
+  function piecesAt(p) {
+    const z = DT.view.zoom;
+    if (guideMemo && guideMemo.p === p && guideMemo.z === z) return guideMemo.dirs;
+    const tol = 0.5 / z, dirs = [];
+    for (const s of DT.doc.shapes) {
+      if (!GUIDE_TYPES.has(s.type) || s.id === DT.plHide || dirs.length >= 6) continue;
+      const bb = DT.aabb(s);
+      if (p.x < bb.x - tol || p.x > bb.x + bb.w + tol || p.y < bb.y - tol || p.y > bb.y + bb.h + tol) continue;
+      for (const g of DT.snapGeom(s).segs) {
+        const a = g[0], b = g[1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
+        if (L < 1e-9) continue;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (L * L)));
+        if (Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) <= tol) dirs.push([dx / L, dy / L]);
+      }
+    }
+    guideMemo = { p: p, z: z, dirs: dirs };
+    return dirs;
+  }
+  // the direction at the end of the last piece of the polyline being drawn (a curve: its tangent there)
+  function lastDir() {
+    const n = pl.nodes, b = n[n.length - 1], a = n[n.length - 2];
+    for (const q of [b.i, a.o, [a.x, a.y]]) {
+      if (!q) continue;
+      const dx = b.x - q[0], dy = b.y - q[1], L = Math.hypot(dx, dy);
+      if (L > 1e-9) return [dx / L, dy / L];
+    }
+    return null;
+  }
+  // the guides for the point that is being placed now ([] when there are none)
+  function drawGuides() {
+    if (pl && (DT.tool === 'pline' || DT.tool === 'pipe')) {
+      if (pl.nodes.length >= 2) { const d = lastDir(); return d ? guideSet(plLast(), [d], 'straight on') : []; }
+      const dirs = piecesAt(pl.nodes[0]);
+      return dirs.length ? guideSet(pl.nodes[0], dirs, 'straight on') : [];
+    }
+    if (DT.tool !== 'line' && DT.tool !== 'arrow') return [];
+    const a = drawA || (drag && drag.mode === 'draw' ? drag.a : null);
+    if (!a) return [];
+    const dirs = piecesAt(a);
+    return dirs.length ? guideSet(a, dirs, 'straight on') : [];
+  }
+  function snapDraw(e, wp) { return snapPt(e, wp, undefined, drawGuides()); }
   function lineAngle(s) {
     return Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10;
   }
@@ -709,7 +770,7 @@
     const sp = pos(e), wp = DT.fromScreen(sp), t = DT.tool;
     if (e.button === 1 || (e.button === 0 && (DT.spaceDown || t === 'pan'))) {
       canvas.setPointerCapture(e.pointerId);
-      drag = { mode: 'pan', sx: sp.x, sy: sp.y, ox: DT.view.ox, oy: DT.view.oy };
+      drag = { mode: 'pan', sx: sp.x, sy: sp.y, ox: DT.view.ox, oy: DT.view.oy, mid: e.button === 1, t0: performance.now(), far: false };
       canvas.style.cursor = DT.PAN_DRAG_CURSOR;
       return;
     }
@@ -721,7 +782,7 @@
     if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
     if (DT.picEdit.owns(t)) return DT.picEdit.down(e, sp, wp); // free crop, see-through colour, pick areas (round 35, picedit.js)
     if (DT.trim.owns(t)) return DT.trim.down(e, sp, wp); // Cut, Extend, Offset (round 39, trim.js)
-    const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
+    const sw = SNAP_TOOLS.has(t) ? snapDraw(e, wp) : wp; // the point after snapping (round 44: with the direction guides of a line or polyline being drawn)
     if (t === 'exwin') { // the export window: click both corners, or drag from one to the other
       if (!winA) { winA = sw; DT.overlay.exwin = { a: sw, b: sw }; drag = { mode: 'exwin', sp: sp }; }
       else finishWin(sw);
@@ -857,6 +918,7 @@
     const sp = pos(e);
     let wp = DT.fromScreen(sp);
     if (drag && drag.mode === 'pan') { // panning works in every tool, also halfway through a measurement
+      if (Math.hypot(sp.x - drag.sx, sp.y - drag.sy) >= MID_MOVE) drag.far = true; // round 44: no longer a click of the wheel
       DT.view.ox = drag.ox + sp.x - drag.sx;
       DT.view.oy = drag.oy + sp.y - drag.sy;
       DT.refresh();
@@ -910,13 +972,13 @@
     }
     if (drawA) { // a shape started with a click: its other corner (or end) follows the mouse until the next click
       // its sizes show in the two boxes on the shape (round 28; they replaced the label at the mouse), typed ones stay
-      tiMouse(e, wp, snapPt(e, wp));
+      tiMouse(e, wp, snapDraw(e, wp));
       DT.draft = typedShape();
       DT.refresh(); // the W / H fields of the bar show the size too
       return;
     }
     if (pl) { // a polyline: the next piece follows the mouse (also while a piece is dragged); a typed length / angle stays
-      const a = plLast(), b = e.shiftKey ? snapAngle(a, wp) : snapPt(e, wp);
+      const a = plLast(), b = e.shiftKey ? snapAngle(a, wp) : snapDraw(e, wp);
       tiMouse(e, wp, b);
       pl.rubber = lineEnd(a, b);
       plShow();
@@ -980,7 +1042,7 @@
         DT.draft = circleShape(d.a, snapPt(e, wp), e.shiftKey);
         DT.overlay.label = { text: e.shiftKey ? sizeLabel(DT.draft) : 'Ø ' + DT.fmt(DT.draft.w), x: sp.x, y: sp.y };
       } else {
-        DT.draft = makeShape(DT.tool, d.a, line && e.shiftKey ? wp : snapPt(e, wp), e.shiftKey);
+        DT.draft = makeShape(DT.tool, d.a, line && e.shiftKey ? wp : snapDraw(e, wp), e.shiftKey);
         DT.overlay.label = { text: sizeLabel(DT.draft), x: sp.x, y: sp.y };
       }
     } else if (d.mode === 'move') {
@@ -1128,6 +1190,22 @@
     DT.refresh();
   });
 
+  // Double-click on the mouse wheel = fit to view, like F (round 44, his wish). A press of the middle button counts as
+  // a click only when the mouse moved less than MID_MOVE px and it was let go within MID_PRESS ms (so panning with the
+  // held wheel never fits); two such clicks within MID_DOUBLE ms and MID_NEAR px of each other fit the drawing.
+  // Only on the canvas: a middle click on a drawing tab still closes it (tabs.js).
+  const MID_MOVE = 4, MID_PRESS = 400, MID_DOUBLE = 500, MID_NEAR = 8;
+  let midLast = null; // the last click of the wheel { t, sp }
+  function midClick(d, sp) {
+    const now = performance.now();
+    if (d.far || now - d.t0 > MID_PRESS) { midLast = null; return; }
+    if (midLast && now - midLast.t <= MID_DOUBLE && Math.hypot(sp.x - midLast.sp.x, sp.y - midLast.sp.y) <= MID_NEAR) {
+      midLast = null;
+      DT.fit();
+      return;
+    }
+    midLast = { t: now, sp: sp };
+  }
   function pointerUp(e) {
     if (!drag && DT.tool === 'node') return DT.points.up(e); // Edit points (points.js)
     if (!drag && DT.picEdit.owns(DT.tool)) return DT.picEdit.up(e, pos(e)); // the end of a freehand part of a free crop (round 35)
@@ -1140,6 +1218,7 @@
     DT.overlay.snap = null;
     if (d.mode === 'pan') {
       canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : 'default';
+      if (d.mid) midClick(d, sp);
     } else if (d.mode === 'dimpt') {
       if (dimJob && dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
         dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp));
@@ -1159,7 +1238,7 @@
         DT.commit();
       } else DT.refresh();
     } else if (d.mode === 'plpt') { // a polyline: dragged from one point to the next
-      if (pl && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) addPlPt(e.shiftKey ? snapAngle(plLast(), wp) : snapPt(e, wp));
+      if (pl && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) addPlPt(e.shiftKey ? snapAngle(plLast(), wp) : snapDraw(e, wp));
       DT.overlay.snap = null;
       DT.refresh();
     } else if (d.mode === 'xpt') { // dragged from the first point of a construction line to the second

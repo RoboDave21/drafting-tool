@@ -286,7 +286,7 @@ act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marque
 `crop`, `cropmove`, `bgcut`, `straight` (round 17), `radius` (round 28: a corner dot of a rectangle), `seg` (round 32: a middle grip of a polyline or pipe piece), `xpt` (round 19: dragged from the first point of a
 construction line), `exwin` (round 24: the export window dragged). Multi-click tools keep their own state:
 `calibA` (calibration), `realA` (Resize), `straA` (Straighten), `xA` (construction line), `drawA` (first corner of a shape drawn with two clicks, round 19b), drag modes `xmove` and `xturn` (construction lines, round 19c), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
-offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool.
+offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool. Round 44: a `pan` drag of the middle button also counts wheel clicks (`midClick`): two short ones = Fit.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
 `off` (middle of a dimension line), `fsize` and `frot` (freehand and combined shapes, on the

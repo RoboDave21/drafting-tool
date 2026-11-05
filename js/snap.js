@@ -170,6 +170,8 @@
   // crosses the outline, so the point stays in line and lies on the outline.
   // ext (round 32): extension lines of the pieces that end at a dragged end point, [{ a: the fixed end, b: where the
   // dragged end was }]; near one of them the point locks onto it (after points, before outlines).
+  // Round 44: the direction guides while drawing use the same list ([{ a: the last point, b: a point one unit along
+  // the direction, dir: true, label }], made by tools.js drawGuides).
   DT.snapPoint = function (p, exclude, ext) {
     const T = DT.snapTargets(exclude), r = RADIUS / DT.view.zoom;
     let best = null, bd = STRONG / DT.view.zoom;
@@ -223,10 +225,15 @@
   // through a piece's fixed end and where the dragged end was locks the point onto that line, so the piece keeps its
   // angle and only gets longer or shorter. Along the line it still stops on points, outlines and in line with points
   // (snapAlong); near two such lines (an inner point of a polyline) it takes their crossing.
+  // A direction guide (round 44: x.dir, while a polyline, pipe or line is drawn) runs from its point a through the new
+  // point to 40 px beyond it and carries a label (x.label, the 5th entry, drawn by render.js drawSnap).
   function extGuide(x, q) { // the dashed guide: from the new point past where the end was (24 px beyond the farther one)
     const L = Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y), ux = (x.b.x - x.a.x) / L, uy = (x.b.y - x.a.y) / L;
-    const tq = (q.x - x.a.x) * ux + (q.y - x.a.y) * uy, t0 = Math.min(L, tq), t1 = Math.max(L, tq) + 24 / DT.view.zoom;
-    return [x.a.x + ux * t0, x.a.y + uy * t0, x.a.x + ux * t1, x.a.y + uy * t1];
+    const tq = (q.x - x.a.x) * ux + (q.y - x.a.y) * uy, e = (x.dir ? 40 : 24) / DT.view.zoom;
+    const t0 = x.dir ? 0 : Math.min(L, tq), t1 = x.dir ? tq + (tq < 0 ? -e : e) : Math.max(L, tq) + e;
+    const g = [x.a.x + ux * t0, x.a.y + uy * t0, x.a.x + ux * t1, x.a.y + uy * t1];
+    if (x.label) g.push(x.label);
+    return g;
   }
   function onExt(p, ext, exclude, r) {
     const hits = [];
@@ -285,7 +292,7 @@
       bd = r;
       for (const t of T.pts) {
         for (const g of [{ x: t.x + 1, y: t.y }, { x: t.x, y: t.y + 1 }]) {
-          const q = cross(a, b, t, g, false);
+          const q = crossLines(a, b, t, g); // round 44: the whole level line (cross() only took 1 unit beside the point)
           if (q && near(q) <= bd) { bd = near(q); best = { q: q, mark: { x: q.x, y: q.y, k: 'guide' }, guides: [[t.x, t.y, q.x, q.y]] }; }
         }
       }

@@ -855,6 +855,19 @@
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
     c.setLineDash([]);
+    for (const g of sn.guides || []) { // round 44: the name of a direction guide ("90°", "straight on" …) at its outer end
+      if (!g[4]) continue;
+      const a = DT.toScreen({ x: g[0], y: g[1] }), b = DT.toScreen({ x: g[2], y: g[3] }), L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      c.font = '11px ' + UI_FONT; c.textBaseline = 'middle';
+      const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, w = c.measureText(g[4]).width;
+      // beyond the end of the guide, on its outward side; kept inside the canvas
+      let x = b.x + ux * 6 + (ux < -0.3 ? -w : Math.abs(ux) <= 0.3 ? -w / 2 : 0), y = b.y + uy * 10;
+      x = Math.max(4, Math.min(canvas.clientWidth - w - 4, x)); y = Math.max(10, Math.min(canvas.clientHeight - 10, y));
+      c.textAlign = 'left'; c.lineJoin = 'round';
+      c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.95)'; c.strokeText(g[4], x, y);
+      c.fillStyle = '#db2777'; c.fillText(g[4], x, y);
+      c.lineJoin = 'miter'; c.strokeStyle = '#db2777';
+    }
     if (!sn.mark) return;
     const p = DT.toScreen(sn.mark), k = sn.mark.k;
     c.lineWidth = 1.5;

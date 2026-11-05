@@ -71,9 +71,12 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-05, after round 43e)
+## Current state (2026-11-05, after round 44)
 
-- Rounds 1 to 43e are built and pushed (latest app change: round 43e, the pipe panel's size pills bigger, on whole screen
+- Rounds 1 to 44 are built and pushed (latest app change: round 44, direction guides while drawing: polylines and pipes from
+  the second piece on lock onto 90° to the last piece, straight on, horizontal and vertical, with a small name on the guide;
+  a line or arrow that starts on a line, polyline or pipe gets the same for that piece; a double-click on the mouse wheel = Fit;
+  before that round 43e, the pipe panel's size pills bigger, on whole screen
   pixels, their numbers exactly centred, the size in the heading; before that round 43d, the pipes' Auto width moved from the style bar into
   the pipe panel; before that round 43c, the Size, Position and grid fields step 1 unit with
   the wheel and 0.1 unit with Up / Down; before that round 43b, line widths with at most 2 decimals (the Auto pipe width
@@ -85,7 +88,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
@@ -110,7 +113,7 @@ and [design/icons.md](design/icons.md).
 | Cut, Extend, Offset, Edit points, free shapes, middle grips, order, mirror, Lock, groups, Align, Combine, Join, Array, Straighten | [features/modify.md](features/modify.md) |
 | the style bar, line / fill / width / dashes / ends, arrowheads, shadows, text style, palettes and swatches, the style each tool remembers, Copy style, "all of one kind" | [features/style.md](features/style.md) |
 | pictures, plans, import and plan scale, real size, crop and free crop, background, lines and line colour, fill inside, fade, PDF lines, plan sharpness | [features/images-pdf.md](features/images-pdf.md) |
-| snapping, the grid, snap points, the extension guide | [features/snapping.md](features/snapping.md) |
+| snapping, the grid, snap points, the extension guide, the direction guides while drawing | [features/snapping.md](features/snapping.md) |
 | save / open, the file format, PNG / PDF export, tabs, crash backup, reload, Windows double-click and Greenshot, `Setup.cmd` | [features/files-export.md](features/files-export.md) |
 | the top bar, coordinates and X / Y, number fields (typing, `+30`, Up / Down), Enter in dialogs, the right-click menu, Space = repeat, the clipboard, keys | [features/ui-bars-keys.md](features/ui-bars-keys.md) |
 | code structure, the files, the data model, loading, the rules, important functions, mouse handling, recipes (new tool, new shape type, new field), pitfalls | [code.md](code.md) |
@@ -132,7 +135,7 @@ Most tasks need START.md, one or two feature files, the design files for anythin
 | [features/modify.md](features/modify.md) | Cut, Extend, Offset, Edit points, Arrange (order, mirror, Lock, groups, align, Combine, Array), Straighten, middle grips. |
 | [features/style.md](features/style.md) | The style bar, per-tool styles, palettes and swatches, shadows, arrowheads and ends, shown values, Copy style, all of one kind. |
 | [features/images-pdf.md](features/images-pdf.md) | Pictures and plans, the `Image / PDF` group and its menus, crop, plan sharpness. |
-| [features/snapping.md](features/snapping.md) | Snapping, grid, snap points, extension guide. |
+| [features/snapping.md](features/snapping.md) | Snapping, grid, snap points, extension guide, direction guides while drawing. |
 | [features/files-export.md](features/files-export.md) | Files, export, tabs, crash backup, reload, Windows integration. |
 | [features/ui-bars-keys.md](features/ui-bars-keys.md) | Top bar, coordinates, number fields, dialogs, right-click menu, Space, clipboard, keyboard. |
 | [code.md](code.md) | General decisions (platform, libraries, units), files, data model, loading, rules, important functions, mouse handling, recipes, pitfalls. |
