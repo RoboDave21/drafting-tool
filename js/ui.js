@@ -1301,8 +1301,11 @@
       return l.length ? l[dir > 0 ? 0 : l.length - 1] : null;
     }
     const min = limit(spec.min), max = limit(spec.max);
-    let n = Math.round((v + dir * (shift ? spec.big || spec.step * 10 : spec.step)) * 1e9) / 1e9;
-    if (wheel && spec.wheel && !shift) { // round 41: on the wheel's grid, so values come back to round numbers
+    // round 43c: a field with `keep` steps by `wheel` on the wheel and by `step` on the keys, both keeping its decimals;
+    // Shift ten times each (`wheelBig` / `big`)
+    const st = wheel && spec.keep ? (shift ? spec.wheelBig || spec.wheel * 10 : spec.wheel) : shift ? spec.big || spec.step * 10 : spec.step;
+    let n = Math.round((v + dir * st) * 1e9) / 1e9;
+    if (wheel && spec.wheel && !shift && !spec.keep) { // round 41: on the wheel's grid, so values come back to round numbers
       const w = spec.wheel, k = v / w;
       n = Math.round((dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1) * w * 1e9) / 1e9;
     }
@@ -1360,19 +1363,21 @@
     }, { passive: false });
   }
   // the drawing's unit: 1 m, 1 cm or 1 mm per step; the corner radius at most half the shorter side (a polygon: DT.maxCornerR)
-  const UNIT_STEP = { step: 1 };
-  stepper($('geoW'), { step: 1, pos: true });
-  stepper($('geoH'), { step: 1, pos: true });
-  stepper($('geoR'), { step: 1, min: 0, max: function () {
+  // round 43c, his wish: the wheel 1 unit (rough, as before), Up / Down 0.1 unit (fine); Shift 10 units / 1 unit; the decimals stay
+  const FINE = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true };
+  const UNIT_STEP = Object.assign({}, FINE);
+  stepper($('geoW'), Object.assign({ pos: true }, FINE));
+  stepper($('geoH'), Object.assign({ pos: true }, FINE));
+  stepper($('geoR'), Object.assign({ min: 0, max: function () {
     const b = cornerBoxes();
     return b.length ? Math.min.apply(null, b.map(DT.maxCornerR)) * DT.doc.mmPerUnit / DT.UNITS[DT.doc.unit] : null;
-  } });
+  } }, FINE));
   stepper($('geoX'), UNIT_STEP);
   stepper($('geoY'), UNIT_STEP);
   stepper($('geoA'), { step: 1 });
   stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
   stepper($('textHIn'), { list: TEXT_HEIGHTS });
-  stepper($('gridSize'), { step: 1, pos: true });
+  stepper($('gridSize'), Object.assign({ pos: true }, FINE));
   // the % fields (round 41, his wish): Up / Down 1 %, the wheel 5 % (to the next multiple of 5); Shift as before
   stepper($('fillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
   stepper($('picOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
