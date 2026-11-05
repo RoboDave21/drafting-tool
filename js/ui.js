@@ -201,7 +201,10 @@
     crop: 'Drag the handles to crop the image. Drag the image to move the frame over it. Enter, Esc or a click outside ends cropping.',
     fcrop: 'Crop, free shape: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
     keypick: 'Click the background of the image: that colour becomes see-through. Esc: cancel.',
-    fillpick: 'Click an enclosed area of the image to fill it, click it again to empty it. Enter, Esc or a click beside the image: done.',
+    // round 42: Pick areas adds, Shift removes, a drag goes over many areas
+    fillpick: 'Fill inside: click an enclosed area of the image to fill it, or hold the mouse button and drag over many areas. Shift + click or drag: empty them. Enter, Esc or a click beside the image: done.',
+    fillall: 'Fill inside, All: every enclosed area is filled. Shift + click or drag over areas to leave them empty (then only the picked areas are filled). Enter, Esc or a click beside the image: done.',
+    fillremove: 'Shift held: click or drag over filled areas to empty them. Let go of Shift to fill again.',
     bgcut: 'Drag a frame over a plan. That part becomes an image at real size.',
     cloud: 'Click one corner and then the opposite corner, or drag. Hold Shift for a square. Bump size: rest the mouse on the cloud button.',
     circle: 'Circle: click the centre, then a point on the circle, or drag from the centre. Or after the first click type the diameter and press Enter. Shift: an oval from the centre.',
@@ -421,7 +424,11 @@
     };
   }
   document.addEventListener('mousedown', function (e) {
-    for (const p of POPS) if (!p[1].contains(e.target) && !p[0].contains(e.target)) p[1].classList.remove('open');
+    for (const p of POPS) {
+      if (p[1].contains(e.target) || p[0].contains(e.target)) continue;
+      if (p[1].id === 'fillPop' && DT.tool === 'fillpick' && e.target === DT.canvas) continue; // round 42: open while picking areas
+      p[1].classList.remove('open');
+    }
   });
 
   // text menu under the "A" button: bold, alignment (text blocks and labels), text colour
@@ -1518,19 +1525,26 @@
   };
   buildSwatches($('picFillSw'), 'inFill', false); // round 37: no "none" square, Off in the mode row is it
   // round 36: Off in the mode row does what the "none" swatch did
-  // round 37c (his report: Off and Pick areas were marked together while picking): Off and All also end picking
+  // round 37c (his report: Off and Pick areas were marked together while picking): Off ends picking
+  // round 42: All and Pick areas both take the bucket (All: Shift + click takes areas out) and the menu stays open, so
+  // Close gaps can be changed while picking
   const endFillPick = function () { if (DT.tool === 'fillpick') DT.setTool('select'); };
   addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { endFillPick(); apply({ inFill: 'none' }); });
-  [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
-    ['pick', 'Pick<br>areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
+  [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is. Then Shift + click or drag over areas to leave them empty.'],
+    ['pick', 'Pick<br>areas', 'Click or drag over enclosed areas of the image to fill them; Shift + click or drag empties them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
-      if (m[0] === 'all') endFillPick();
       const p = { inFillMode: m[0] }, s = onePicture();
       if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked
       apply(p);
-      if (m[0] === 'pick') { closePops(); DT.startFillPick(onePicture()); }
+      DT.startFillPick(onePicture());
     });
   });
+  // round 42: Clear areas, all picked areas at once (one undo step)
+  $('btnClearAreas').innerHTML = svg(ICON.trash, 16) + 'Clear areas';
+  $('btnClearAreas').onclick = function () {
+    for (const x of pictures()) if (x.type === 'image' && x.inFillMode === 'pick') x.inSeeds = [];
+    DT.commit();
+  };
   $('inFillOpacity').onchange = function () {
     const v = opacityTyped(this);
     if (!isNaN(v)) apply({ inFillOpacity: v }); else DT.refresh();
@@ -1556,13 +1570,20 @@
     $('keyTol').disabled = !key;
     setVal($('keyTol'), String(Math.round(DT.keyTolOf(s) * 100))); // greyed with its value, like the other rows (round 36)
     mark($('picFillSw'), fill);
-    mark($('fillModeBtns'), DT.tool === 'fillpick' || (fill && s.inFillMode === 'pick') ? 'pick' : fill ? 'all' : 'off'); // one at a time (round 37c)
-    const noFill = 'Only with a fill: choose All, Pick areas or a colour first.';
-    rowOff($('inOpRow'), !fill, noFill);
-    $('inFillOpacity').disabled = !fill;
+    // one at a time (round 37c); while picking without a fill yet (undone back to before it) Pick areas
+    mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : DT.tool === 'fillpick' ? 'pick' : 'off');
+    // round 42 (his report: Close gaps greyed while picking): Opacity and Close gaps apply while picking too, also before
+    // the first area is filled
+    const on = !!fill || DT.tool === 'fillpick', noFill = 'Only with a fill: choose All or Pick areas first.';
+    rowOff($('inOpRow'), !on, noFill);
+    $('inFillOpacity').disabled = !on;
     setVal($('inFillOpacity'), String(Math.round(DT.inFillOpacityOf(s) * 100)));
-    rowOff($('inGapRow'), !fill, noFill);
-    $('inGapIn').disabled = !fill;
+    rowOff($('inGapRow'), !on, noFill);
+    $('inGapIn').disabled = !on;
+    const picks = fill && s.inFillMode === 'pick' ? (s.inSeeds || []).length : 0;
+    rowOff($('inPickRow'), !picks, fill && s.inFillMode === 'pick' ? 'No areas are picked yet.' : 'Only for Pick areas.');
+    $('btnClearAreas').disabled = !picks;
+    $('inPickCount').textContent = picks ? picks + (picks === 1 ? ' area' : ' areas') : fill && s.inFillMode !== 'pick' ? 'All enclosed areas' : 'None';
     setVal($('inGapIn'), String(DT.inGapOf(s)));
   }
 
@@ -1957,7 +1978,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -2037,7 +2058,7 @@
   if (document.fonts) document.fonts.ready.then(queueSnap); // the interface font (round 27e) changes the text widths once loaded
   queueSnap();
 
-  DT.ui = { stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
+  DT.ui = { closePops: closePops, stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // ---------- keyboard ----------
   // Buttons must not keep the keyboard focus, otherwise Space and Enter would press them again.
@@ -2173,6 +2194,7 @@
     if (e.key === ' ' && DT.spaceDown) {
       DT.spaceDown = false;
       DT.canvas.style.cursor = DT.tool === 'pan' ? DT.PAN_CURSOR : DT.tool === 'select' ? 'default' : 'crosshair';
+      DT.picEdit.cursor(); // Pick areas: the bucket again (round 42)
       e.preventDefault();
       if (!spaceUsed && performance.now() - spaceAt < 600) spaceTap(); // a short tap: repeat (round 23)
     }

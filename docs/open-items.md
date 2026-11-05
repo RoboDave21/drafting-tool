@@ -8,6 +8,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 42 (Pick areas of Fill inside: drag to fill, Shift empties, also out of All; a preview of the area under the pointer; Clear areas; Close gaps usable while picking; bucket pointers with + / −): built and tested by the AI (real mouse drags, clicks, Shift and keys through the DevTools protocol in a separate headless Edge, test server and `file://`; a 600 × 400 test image with 24 areas and 7 px gaps, a 4K one with 506 areas; undo / redo, save and load, PNG and PDF export, a mirrored and turned image, light and dark). Ask: does dragging over areas feel right on his real screenshot; are the preview tint and the striped "will be emptied" look clear; is it right that `All` also takes the bucket (so Shift can take areas out at once); is the bucket pointer clear at 150 %; is the `Picked` row with `Clear areas` in the right place?
 - Round 41 (% fields: Up / Down 1 %, the wheel 5 % to the next multiple of 5): built and tested by the AI (real key presses and wheel notches through the DevTools protocol in a separate Edge, on the test server and on `file://`, on all five % fields incl. their limits, Shift, typing, Enter and Undo). Ask: do the 1 % keys and the 5 % wheel feel right; is it fine that the wheel first jumps to the next round number (37 → 40); should Shift stay 25 % (Tolerance 5 %)?
 - Round 40 (notes split into `docs/`): documentation only, no change in the app. Ask whether the next
   build sessions work as well or better with the shorter notes.
@@ -154,6 +155,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 42: his real AutoCAD screenshots (only synthetic grids of rectangles and circles), his own mouse and Edge app window (headless Edge with real mouse events), the bucket pointer on his real Windows screen (its pictures were checked enlarged at 100 / 125 / 150 %), a touchpad or pen.
 Round 41: his own mouse (a real mouse sends one wheel event per notch; tested with such events, each 100 px), a touchpad, his own Edge app window.
 Round 39: his own Edge app window, his own mouse and keyboard (tested in a separate headless Edge with real mouse and key events through the DevTools protocol; the browser pane could not be shown), the pointers on his real screen (their pictures were checked enlarged), his real plans (dense drawings were simulated with 3000 lines), the PDF in Acrobat (rendered back with pdf.js only), dark mode screenshots of the previews only at 150 %.
 Round 38: his own Edge app window, his own mouse and the eyedropper pointer on his real screen (tested in a separate headless Edge with real mouse and key events; the pointer pictures were checked enlarged at every scaling), shadows on his real plans and in Acrobat (PDF rendered back with pdf.js only).
@@ -246,7 +248,8 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 ### Known limitations
 - Fill inside (round 35): pictures only (plans are drawn in pieces); the areas come from the whole picture, so lines cut
   away by a crop still close areas; over 40 MP no fill; a gap change takes about 0.7 s on a 4K screenshot (the slider is
-  live, so it can feel slow on very large pictures). The free crop outline has straight edges only; cutting a piece out
+  live, so it can feel slow on very large pictures). Round 42: choosing All or Pick areas on a 4K screenshot works the areas out once
+  (about 0.7 s, then the preview is instant); the first fill about 0.3 s; All, then the first Shift + click about 0.3 s. The free crop outline has straight edges only; cutting a piece out
   of a free-cropped plan takes the whole rectangle.
 - Construction lines: crossings with circles, ellipses, arcs and freehand lines are found on their
   polygon outline (circles: 40 pieces), up to 0.3 % of the radius inside the true curve; straight edges

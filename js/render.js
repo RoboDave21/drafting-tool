@@ -1146,6 +1146,7 @@
     }
     flush();
     drawBrushHover(ctx, v.zoom);
+    if (DT.picEdit) DT.picEdit.drawFill(ctx); // Pick areas (round 42): the area a click would fill or empty, faintly
     trimShadows(now);
     if (shadowLate) DT.requestRender();
 

@@ -9,7 +9,8 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 - **One consistent design** (his words, round 37): every menu uses the soft look below (switches with a
   raised pill, colour rows in two rows of 7 inside menus, rows of label + control).
 - **Hover panels** open on hover; a click on the button or inside the panel never closes them, only leaving
-  does (his rule, round 37e; history in [rounds 33-40](../history/rounds-33-40.md)). Tool options sit next
+  does (his rule, round 37e; history in [rounds 33-40](../history/rounds-33-40.md)). A click menu that belongs to a tool
+  in use stays open while that tool works on the drawing (round 42: the Fill menu while picking areas, so Close gaps can be changed). Tool options sit next
   to their tool and show on hover only (section "Working with David" in [START.md](../START.md)).
 - **Greyed, not hidden:** a setting that does not apply now is greyed (its tip starts with why), so no menu
   changes height (round 36; row "Image / PDF menus" in [images-pdf.md](../features/images-pdf.md)).

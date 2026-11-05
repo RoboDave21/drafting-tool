@@ -209,12 +209,15 @@
   <div class="popHead"><span>Fill inside</span><span class="muted">the areas enclosed by the lines</span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="fillModeBtns"></div></div>
+    <div class="prow" id="inPickRow" data-tip="The areas picked with Pick areas. Clear areas empties them all at once (Ctrl+Z brings them back).">
+      <span class="plbl">Picked</span><div class="pclr"><button class="ico" id="btnClearAreas" title="Empty every picked area of the image at once"></button><span id="inPickCount"></span></div>
+    </div>
     <div class="prow top"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
     <div class="prow" id="inOpRow" data-tip="Opacity of the fill inside in % (10 to 100).">
       <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"><span class="u">%</span></label>
     </div>
     <div class="psep"></div>
-    <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
+    <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined. Picked areas stay picked; it can be changed while picking.">
       <span class="plbl">Close gaps</span><label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="pct"><span class="u">px</span></label>
     </div>
   </div>

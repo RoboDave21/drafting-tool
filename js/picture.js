@@ -242,26 +242,31 @@
       const d = chamfer(closed, W, H, false), r = 3 * g;
       for (let j = 0; j < n; j++) closed[j] = d[j] <= r ? 1 : 0;
     }
-    const labels = new Int32Array(n), stack = new Int32Array(n), border = [0];
+    // round 42: also the box around each area (bx0 … by1), for the hover preview and for redrawing only the part that changed
+    const labels = new Int32Array(n), stack = new Int32Array(n), border = [0], bx0 = [0], by0 = [0], bx1 = [0], by1 = [0];
     let next = 0;
     for (let s = 0; s < n; s++) {
       if (closed[s] || labels[s]) continue;
       next++;
-      let top = 0, edge = 0;
+      let top = 0, edge = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
       stack[top++] = s; labels[s] = next;
       while (top) {
         const j = stack[--top], x = j % W, y = (j - x) / W;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
         if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = 1;
         if (x > 0 && !closed[j - 1] && !labels[j - 1]) { labels[j - 1] = next; stack[top++] = j - 1; }
         if (x < W - 1 && !closed[j + 1] && !labels[j + 1]) { labels[j + 1] = next; stack[top++] = j + 1; }
         if (y > 0 && !closed[j - W] && !labels[j - W]) { labels[j - W] = next; stack[top++] = j - W; }
         if (y < H - 1 && !closed[j + W] && !labels[j + W]) { labels[j + W] = next; stack[top++] = j + W; }
       }
-      border.push(edge);
+      border.push(edge); bx0.push(x0); by0.push(y0); bx1.push(x1); by1.push(y1);
     }
     const ink = new Uint8Array(n);
     for (let j = 0; j < n; j++) if (A[j] >= 128) ink[j] = 1;
-    return { W: W, H: H, labels: labels, border: border, ink: ink };
+    return { W: W, H: H, labels: labels, border: border, ink: ink, bx0: bx0, by0: by0, bx1: bx1, by1: by1 };
   }
   // the areas of look L of image entry e (kept for the last look and gap, so clicking areas and changing the
   // colour or opacity do not compute them again)
@@ -287,54 +292,82 @@
     }
     return 0;
   }
-  // which pixels get the fill: the areas ('all': every one not open to the edge of the picture; 'pick': the
-  // clicked ones), grown over the lines next to them by the gap + 1 pixel, so a bridged gap and the soft inner
-  // edges of the lines lie on the fill too (lines elsewhere, such as text outside, get no fill below them).
-  function fillMask(ar, L) {
-    const W = ar.W, n = W * ar.H, lab = ar.labels, m = new Uint8Array(n), want = new Uint8Array(ar.border.length);
+  // which areas get the fill: 'all': every one not open to the edge of the picture; 'pick': the clicked ones (null: none)
+  function wantOf(ar, mode, seeds, gap) {
+    const want = new Uint8Array(ar.border.length);
     let any = false;
-    if (L.mode !== 'pick') { for (let l = 1; l < ar.border.length; l++) if (!ar.border[l]) { want[l] = 1; any = true; } }
-    else for (const q of L.seeds) { const l = areaAt(ar, q, L.gap + 3); if (l && !ar.border[l]) { want[l] = 1; any = true; } }
-    if (!any) return null;
+    if (mode !== 'pick') { for (let l = 1; l < ar.border.length; l++) if (!ar.border[l]) { want[l] = 1; any = true; } }
+    else for (const q of seeds) { const l = areaAt(ar, q, gap + 3); if (l && !ar.border[l]) { want[l] = 1; any = true; } }
+    return any ? want : null;
+  }
+  // which pixels get the fill: the wanted areas, grown over the lines next to them by the gap + 1 pixel, so a bridged gap
+  // and the soft inner edges of the lines lie on the fill too (lines elsewhere, such as text outside, get no fill below
+  // them). Worked out for the rectangle x0, y0 - x1, y1 (end not included; round 42: a part, so a click or a drag redraws
+  // only what changed); m has one entry per pixel of that rectangle. Near the edge of the rectangle the growing misses
+  // areas outside it, so a part is taken gap + 2 pixels larger than what is used of it.
+  function maskRect(ar, want, gap, x0, y0, x1, y1) {
+    const W = ar.W, rw = x1 - x0, n = rw * (y1 - y0), lab = ar.labels, ink = ar.ink, m = new Uint8Array(n);
     let front = new Int32Array(n), nf = new Int32Array(n), len = 0;
-    for (let j = 0; j < n; j++) {
-      if (!lab[j] || !want[lab[j]]) continue;
-      m[j] = 1;
-      const x = j % W; // only the pixels next to a line start the growing
-      if ((x > 0 && !lab[j - 1]) || (x < W - 1 && !lab[j + 1]) || (j >= W && !lab[j - W]) || (j + W < n && !lab[j + W])) front[len++] = j;
+    for (let y = y0, k = 0; y < y1; y++) {
+      for (let x = x0, j = y * W + x0; x < x1; x++, j++, k++) {
+        const l = lab[j];
+        if (!l || !want[l]) continue;
+        m[k] = 1; // only the pixels next to a line start the growing
+        if ((x > x0 && !lab[j - 1]) || (x < x1 - 1 && !lab[j + 1]) || (y > y0 && !lab[j - W]) || (y < y1 - 1 && !lab[j + W])) front[len++] = k;
+      }
     }
     // grow over the line band only (never into another area), 8 neighbours, gap + 1 steps; a pixel of a real line is
     // filled below but the growing stops there, so it does not come out on the other side of a thin line
-    const ink = ar.ink;
-    for (let step = 0; step <= L.gap && len; step++) {
+    for (let step = 0; step <= gap && len; step++) {
       let nl = 0;
-      const add = function (k) { if (!m[k] && !lab[k]) { m[k] = 1; nf[nl++] = k; } };
       for (let f = 0; f < len; f++) {
-        const j = front[f];
+        const k = front[f], ry = (k / rw) | 0, rx = k - ry * rw, j = (ry + y0) * W + x0 + rx;
         if (ink[j] && !lab[j] && step > 0) continue;
-        const x = j % W, l = x > 0, r = x < W - 1, u = j >= W, d = j + W < n;
-        if (l) add(j - 1);
-        if (r) add(j + 1);
-        if (u) { add(j - W); if (l) add(j - W - 1); if (r) add(j - W + 1); }
-        if (d) { add(j + W); if (l) add(j + W - 1); if (r) add(j + W + 1); }
+        const l = rx > 0, r = rx < rw - 1, u = ry > 0, d = k + rw < n;
+        if (l && !m[k - 1] && !lab[j - 1]) { m[k - 1] = 1; nf[nl++] = k - 1; }
+        if (r && !m[k + 1] && !lab[j + 1]) { m[k + 1] = 1; nf[nl++] = k + 1; }
+        if (u) {
+          if (!m[k - rw] && !lab[j - W]) { m[k - rw] = 1; nf[nl++] = k - rw; }
+          if (l && !m[k - rw - 1] && !lab[j - W - 1]) { m[k - rw - 1] = 1; nf[nl++] = k - rw - 1; }
+          if (r && !m[k - rw + 1] && !lab[j - W + 1]) { m[k - rw + 1] = 1; nf[nl++] = k - rw + 1; }
+        }
+        if (d) {
+          if (!m[k + rw] && !lab[j + W]) { m[k + rw] = 1; nf[nl++] = k + rw; }
+          if (l && !m[k + rw - 1] && !lab[j + W - 1]) { m[k + rw - 1] = 1; nf[nl++] = k + rw - 1; }
+          if (r && !m[k + rw + 1] && !lab[j + W + 1]) { m[k + rw + 1] = 1; nf[nl++] = k + rw + 1; }
+        }
       }
       const t = front; front = nf; nf = t; len = nl;
     }
     return m;
   }
-  // the fill colour under the foreground of the masked pixels
-  function fillPixels(P, L, m) {
-    const p = P.d.data, A = P.A, f = hexRgb(L.fill), op = L.op, pre = P.pre, n = P.W * P.H;
-    for (let j = 0, i = 0; j < n; j++, i += 4) {
-      if (!m[j]) { if (pre) { p[i] = pre[i]; p[i + 1] = pre[i + 1]; p[i + 2] = pre[i + 2]; p[i + 3] = pre[i + 3]; } continue; }
-      const a = A[j] / 255;
-      if (pre) { // nothing see-through: the fill replaces the white below the lines, at its opacity over that white
-        for (let k = 0; k < 3; k++) p[i + k] = p[i + k] * a + (op * f[k] + (1 - op) * 255) * (1 - a);
-        p[i + 3] = 255;
-      } else { // the lines (and what is left of their soft edges) over the fill
-        const oa = a + op * (1 - a);
-        if (oa > 0) for (let k = 0; k < 3; k++) p[i + k] = (p[i + k] * a + f[k] * op * (1 - a)) / oa;
-        p[i + 3] = Math.round(oa * 255);
+  function fillMask(ar, L) {
+    const want = wantOf(ar, L.mode, L.seeds, L.gap);
+    return want ? maskRect(ar, want, L.gap, 0, 0, ar.W, ar.H) : null;
+  }
+  // the fill colour under the foreground of the masked pixels of the rectangle x0, y0 - x1, y1 (m: one entry per pixel of
+  // it). src: the pixels before the fill (whole picture, width W), pre: the same before un-mixing (nothing see-through);
+  // dst: the whole picture (the same array as src) or, with local, an array just the size of the rectangle.
+  function fillPixels(src, A, pre, dst, W, x0, y0, x1, y1, L, m, local) {
+    const f = hexRgb(L.fill), op = L.op;
+    for (let y = y0, k = 0; y < y1; y++) {
+      for (let x = x0, j = y * W + x0; x < x1; x++, j++, k++) {
+        const i = j * 4, o = local ? k * 4 : i;
+        if (!m[k]) {
+          const from = pre || src;
+          if (local || from !== dst) { dst[o] = from[i]; dst[o + 1] = from[i + 1]; dst[o + 2] = from[i + 2]; dst[o + 3] = from[i + 3]; }
+          continue;
+        }
+        const a = A[j] / 255;
+        if (pre) { // nothing see-through: the fill replaces the white below the lines, at its opacity over that white
+          for (let c = 0; c < 3; c++) dst[o + c] = src[i + c] * a + (op * f[c] + (1 - op) * 255) * (1 - a);
+          dst[o + 3] = 255;
+        } else { // the lines (and what is left of their soft edges) over the fill
+          const oa = a + op * (1 - a);
+          if (oa > 0) for (let c = 0; c < 3; c++) dst[o + c] = (src[i + c] * a + f[c] * op * (1 - a)) / oa;
+          else for (let c = 0; c < 3; c++) dst[o + c] = src[i + c];
+          dst[o + 3] = Math.round(oa * 255);
+        }
       }
     }
   }
@@ -345,15 +378,16 @@
     const P = pixels(e, L);
     if (L.fill && P.W * P.H <= FILL_MAX) {
       const m = fillMask(areasOf(e, L, P.A, P.W, P.H), L);
-      if (m) fillPixels(P, L, m);
+      if (m) fillPixels(P.d.data, P.A, P.pre, P.d.data, P.W, 0, 0, P.W, P.H, L, m, false);
       else if (P.pre) P.d.data.set(P.pre);
     } else if (P.pre) P.d.data.set(P.pre);
     P.cx.putImageData(P.d, 0, 0);
     return P.c;
   }
-  // Pick areas (round 35): the clicked area of picture s at fraction point q. Returns { area, outside, seeds }:
-  // the seeds without the ones in that area if it was filled, else with q added; null while the picture loads.
-  DT.toggleFillArea = function (s, q) {
+  // ---------- Pick areas (round 35; round 42: drag, Shift removes, hover preview, quick redraw) ----------
+  // The areas of picture s as they are now: { ar, gap, key }, worked out once per look and gap (the colour does not
+  // matter); null while the picture loads, { tooBig: true } over FILL_MAX.
+  function fillInfo(s) {
     const e = entry(s.img);
     if (!e.ready) return null;
     const L = lookOf(s), W = e.img.naturalWidth || e.img.width, H = e.img.naturalHeight || e.img.height;
@@ -361,12 +395,83 @@
     L.fill = L.fill || '#000000'; // the areas do not depend on the colour
     const k = lookKey(L, false) + '|' + L.gap;
     const ar = e.areas && e.areas.key === k ? e.areas : areasOf(e, L, pixels(e, L).A, W, H);
-    const l = areaAt(ar, q, L.gap + 3);
-    if (!l) return { line: true };
-    if (ar.border[l]) return { outside: true };
-    const seeds = (s.inSeeds || []).filter(function (t) { return areaAt(ar, t, L.gap + 3) !== l; });
-    if (seeds.length === (s.inSeeds || []).length) seeds.push([q[0], q[1]]);
-    return { seeds: seeds, added: seeds.length > (s.inSeeds || []).length };
+    return { ar: ar, gap: L.gap, key: k };
+  }
+  // the deepest point of every area (farthest from the lines), so a picked area stays picked when Close gaps changes;
+  // worked out once per areas
+  function repsOf(ar) {
+    if (ar.rep) return ar.rep;
+    const W = ar.W, n = W * ar.H, lab = ar.labels, line = new Uint8Array(n);
+    for (let j = 0; j < n; j++) if (!lab[j]) line[j] = 1;
+    const d = chamfer(line, W, ar.H, false), rep = new Int32Array(ar.border.length), best = new Int32Array(ar.border.length);
+    for (let j = 0; j < n; j++) { const l = lab[j]; if (l && d[j] > best[l]) { best[l] = d[j]; rep[l] = j; } }
+    return (ar.rep = rep);
+  }
+  function fracOfPixel(ar, j) { const x = j % ar.W; return [(x + 0.5) / ar.W, ((j - x) / ar.W + 0.5) / ar.H]; }
+  DT.fillAreas = {
+    info: fillInfo,
+    // the area at fraction point q: 0 = a line, else its number
+    at: function (I, q) { return areaAt(I.ar, q, I.gap + 3); },
+    open: function (I, l) { return !!I.ar.border[l]; }, // reaches the edge of the picture: not enclosed
+    // the point stored for area l (its deepest point)
+    point: function (I, l) { return fracOfPixel(I.ar, repsOf(I.ar)[l]); },
+    // the points of every enclosed area but `but` (All, then Shift: the areas picked instead)
+    allBut: function (I, but) {
+      const out = [], rep = repsOf(I.ar);
+      for (let l = 1; l < I.ar.border.length; l++) if (!I.ar.border[l] && l !== but) out.push(fracOfPixel(I.ar, rep[l]));
+      return out;
+    },
+    // the numbers of the enclosed areas the seeds fill
+    picked: function (I, seeds) {
+      const out = new Set();
+      for (const q of seeds || []) { const l = areaAt(I.ar, q, I.gap + 3); if (l && !I.ar.border[l]) out.add(l); }
+      return out;
+    },
+    // Hover preview: area l as a small picture of its own box in colour col ('#rrggbb'); kept for the last area asked
+    mask: function (I, l, col) {
+      const ar = I.ar, h = ar.hov;
+      if (h && h.l === l && h.col === col) return h;
+      const x0 = ar.bx0[l], y0 = ar.by0[l], w = ar.bx1[l] - x0 + 1, hh = ar.by1[l] - y0 + 1, W = ar.W, lab = ar.labels;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = hh;
+      const cx = c.getContext('2d'), d = cx.createImageData(w, hh), p = d.data, rgb = hexRgb(col);
+      for (let y = 0, k = 0; y < hh; y++) {
+        for (let x = 0, j = (y + y0) * W + x0; x < w; x++, j++, k += 4) {
+          if (lab[j] !== l) continue;
+          p[k] = rgb[0]; p[k + 1] = rgb[1]; p[k + 2] = rgb[2]; p[k + 3] = 255;
+        }
+      }
+      cx.putImageData(d, 0, 0);
+      return (ar.hov = { l: l, col: col, c: c, x: x0, y: y0, w: w, h: hh, W: W, H: ar.H });
+    },
+    // After the picked areas of s changed (mode and seeds: what they were before): the shown copy of the picture is changed
+    // in place, only around the areas that changed, instead of being made again (measured on a 4K screenshot: about
+    // 0.12 s for the whole picture). false if there is no such copy; the next drawing then makes it as before.
+    patch: function (s, mode, seeds) {
+      const e = entry(s.img), L = lookOf(s);
+      if (!e.ready || !e.variants || !e.base || !e.areas || !L.fill || L.mode !== 'pick') return false;
+      const Lo = Object.assign({}, L, { mode: mode, seeds: mode === 'pick' ? seeds || [] : [] }), ko = lookKey(Lo, true), kn = lookKey(L, true);
+      const v = e.variants.get(ko), bk = lookKey(L, false), ar = e.areas;
+      if (!v || e.base.key !== bk || ar.key !== bk + '|' + L.gap) return false;
+      const none = new Uint8Array(ar.border.length), was = wantOf(ar, Lo.mode, Lo.seeds, L.gap) || none, now = wantOf(ar, 'pick', L.seeds, L.gap) || none;
+      let x0 = ar.W, y0 = ar.H, x1 = -1, y1 = -1;
+      for (let l = 1; l < now.length; l++) {
+        if (was[l] === now[l]) continue;
+        x0 = Math.min(x0, ar.bx0[l]); y0 = Math.min(y0, ar.by0[l]); x1 = Math.max(x1, ar.bx1[l]); y1 = Math.max(y1, ar.by1[l]);
+      }
+      if (x1 >= 0) {
+        const g = L.gap + 1, M = g + 1, W = ar.W, H = ar.H;
+        const rx0 = Math.max(0, x0 - g), ry0 = Math.max(0, y0 - g), rx1 = Math.min(W, x1 + 1 + g), ry1 = Math.min(H, y1 + 1 + g); // what changes
+        const mx0 = Math.max(0, rx0 - M), my0 = Math.max(0, ry0 - M), mx1 = Math.min(W, rx1 + M), my1 = Math.min(H, ry1 + M); // worked out
+        const m = maskRect(ar, now, L.gap, mx0, my0, mx1, my1), cx = v.getContext('2d', { willReadFrequently: true });
+        const d = cx.createImageData(mx1 - mx0, my1 - my0);
+        fillPixels(e.base.data, e.base.A, e.base.pre, d.data, W, mx0, my0, mx1, my1, L, m, true);
+        cx.putImageData(d, mx0, my0, rx0 - mx0, ry0 - my0, rx1 - rx0, ry1 - ry0);
+      }
+      e.variants.delete(ko);
+      e.variants.set(kn, v);
+      return true;
+    }
   };
   // the colour of picture s at fraction point q, as it is in the picture itself ('#rrggbb'), and as it is shown
   DT.pictureColorAt = function (s, q) {

@@ -168,7 +168,7 @@ image: { id, type:"image", img,     // img = key in doc.images
         keyColor, keyTol,           // optional (round 35): '#rrggbb' see-through colour (as in the picture itself); tolerance 0..0.6 (default 0.1)
         keyAuto,                    // optional (round 35b): true = keyColor was found by Background > Auto (only for the menu's mark)
         inFill, inFillOpacity,      // optional (round 35): Fill inside colour ('' / missing = none), 0.1..1 (default 1)
-        inFillMode, inSeeds, inGap, // 'all' (default) | 'pick'; clicked areas [[u, v], ...] (pick); gap in pixels (default 2)
+        inFillMode, inSeeds, inGap, // 'all' (default) | 'pick'; picked areas [[u, v], ...] (pick; round 42: each area's deepest point); gap in pixels (default 2)
         lockAspect }                // true by default
 snap:  { id, type:"snap", x, y,     // a snap point (round 23): screen only, never exported; no style, size or angle
         name }                      // optional short name (missing = none)
