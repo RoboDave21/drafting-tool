@@ -258,8 +258,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 /* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
 .palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 #freePop { width: 174px; }
-#dimPop .btns button { min-width: 0; padding: 2px 7px; font-size: 12px; }
+/* decimal places (round 37f, his wish: easier to click): taller and wider options */
+#decBtns > button { min-width: 32px; height: 30px; padding: 0 8px; }
 .popExample { margin-top: 6px; font-size: 12px; color: var(--text-2); }
+/* hover panels of the left toolbar (round 37f, his report: Rectangle, Circle / Oval and the polygons "unnecessarily large,
+   a lot of white space"): the hint under the choices no longer sets the panel's width (it wraps instead), so the panel is
+   as wide as its choices, at least as wide as the Arrowheads panel he found right (174 px) */
+.pop.side { min-width: 174px; }
+.pop.side .popExample { contain: inline-size; }
 /* construction lines: line or cross, delete all (round 19) */
 #xlineKindBtns button, #ellBtns button, #rectBtns button, #polyBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 64px; font-size: 11px; gap: 1px; }
 #polyBtns { display: grid; grid-template-columns: repeat(3, auto); } /* six forms in two rows (round 34) */
@@ -284,7 +290,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .popScale { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-4); width: 150px; }
 
 /* revision cloud: bump size next to the cloud tool (round 18) */
-#bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
+#bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 58px; font-size: 11px; gap: 1px; } /* round 37f: 58 (was 52), his "a tiny bit small" */
 /* pipes: size, bends, label next to the pipe tool, and the table window (round 31) */
 #pipePop { width: 232px; }
 #pipeDnBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
