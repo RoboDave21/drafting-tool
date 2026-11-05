@@ -422,7 +422,7 @@
     }).classList.add('fmt');
   });
   [['left', 'alignL', 'Align text left'], ['center', 'alignC', 'Centre text'], ['right', 'alignR', 'Align text right']].forEach(function (a) {
-    addBtn($('textFmtBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ align: a[0] }); });
+    addBtn($('textAlignBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ align: a[0] }); });
   });
   [['top', 'alignT', 'Text at the top of the shape'], ['middle', 'alignM', 'Text in the middle of the shape'], ['bottom', 'alignB', 'Text at the bottom of the shape']].forEach(function (a) {
     addBtn($('textVBtns'), svg(ICON[a[1]], 16), a[2], a[0], function () { apply({ valign: a[0] }); });
@@ -504,7 +504,7 @@
     const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
     if (!isFinite(v)) return NaN;
     const p = Math.min(100, Math.max(10, v));
-    el.value = el.dataset.now = p + '%'; // shows what counts (150 = 100); the next "+5" adds to it
+    el.value = el.dataset.now = p + (el.closest('.pop') ? '' : '%'); // shows what counts (150 = 100); the next "+5" adds to it. In menus the % is the unit after it (round 37)
     return p / 100;
   }
   $('fillOpacity').onchange = function () {
@@ -938,9 +938,9 @@
     mark($('shadowKindBtns'), kind);
     mark($('shadowSw'), String(col).toLowerCase());
     mark($('shadowDistBtns'), dist);
-    $('shadowColRow').classList.toggle('off', !kind);
-    $('shadowDistRow').classList.toggle('off', !kind);
-    $('shadowDistHead').textContent = kind === 'glow' ? 'Size of the glow' : 'Distance';
+    rowOff($('shadowColRow'), !kind, 'Only with a shadow: choose Soft, Hard or Glow first.');
+    rowOff($('shadowDistRow'), !kind, 'Only with a shadow: choose Soft, Hard or Glow first.');
+    $('shadowDistHead').textContent = kind === 'glow' ? 'Size' : 'Distance'; // the glow's reach
     $('shadowNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : 'For the next ' + STYLE_NAMES[DT.styleTool()];
   }
 
@@ -1437,11 +1437,16 @@
   }
   function showColorPanel(o) { // o: a picture or a plan
     mark($('linesModeBtns'), (o && o.colors) || '');
-    mark($('picTintSw'), DT.tintOf(o) || 'none');
+    // round 37: Original or One colour; on Original the colours are greyed (a click on one still gives the lines that colour)
+    const tint = DT.tintOf(o);
+    if (tint) { lastTint = tint; try { localStorage.setItem('dt.lastTint', tint); } catch (e) { /* this window only */ } }
+    mark($('tintModeBtns'), tint ? 'one' : '');
+    mark($('picTintSw'), tint);
+    rowOff($('tintSwRow'), !tint, 'Original: the lines keep their own colours.');
     const bw = !!(o && o.colors === 'bw');
     rowOff($('bwRow'), !bw, 'Only for Black and white: choose it in Mode above.');
     $('bwLevelIn').disabled = !bw;
-    setVal($('bwLevelIn'), Math.round(DT.bwLevelOf(o) * 100) + '%');
+    setVal($('bwLevelIn'), String(Math.round(DT.bwLevelOf(o) * 100)));
   }
   // the icons inside the fields of these menus (13 px grid like the other field icons)
   document.querySelector('.bwk').innerHTML = svg('<circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 1.5a5 5 0 0 1 0 10z" fill="currentColor"/>', 13, 13);
@@ -1455,16 +1460,31 @@
     const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
     if (isFinite(v)) apply({ bwLevel: Math.min(95, Math.max(5, Math.round(v))) / 100 }); else DT.refresh();
   };
-  // line colour (round 19): the lines in one colour, on top of the colours above; none = their own colours
-  buildSwatches($('picTintSw'), 'tint', true, null, 'The lines in their own colours', true);
+  // line colour (round 19): the lines in one colour, on top of the colours above. Round 37 (his wish): a switch Original /
+  // One colour instead of the "none" square. One colour takes the colour the image had before Original was chosen (this
+  // session), else the line colour used last, else the black of the text palette.
+  let lastTint = '';
+  try { lastTint = DT.tintOf({ tint: localStorage.getItem('dt.lastTint') }); } catch (e) { /* storage not available */ }
+  const tintWas = {}; // id -> its colour before Original
+  function tintables() { return DT.selected().filter(function (x) { return DT.accepts(x, 'tint'); }); }
+  addBtn($('tintModeBtns'), 'Original', 'The lines keep their own colours', '', function () {
+    for (const x of tintables()) if (DT.tintOf(x)) tintWas[x.id] = DT.tintOf(x);
+    apply({ tint: '' });
+  });
+  addBtn($('tintModeBtns'), 'One colour', 'The lines in one colour: pick it below', 'one', function () {
+    const o = tintables()[0];
+    if (o && DT.tintOf(o)) return;
+    apply({ tint: (o && tintWas[o.id]) || lastTint || PALETTES.text.cur[0] });
+  });
+  buildSwatches($('picTintSw'), 'tint', false, null, '', true);
   // ---------- round 35: tolerance of the see-through colour, and Fill inside (pictures) ----------
   popup($('btnFill'), $('fillPop'));
   $('keyTol').onchange = function () {
     const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
     if (isFinite(v)) apply({ keyTol: Math.min(60, Math.max(0, Math.round(v))) / 100 }); else DT.refresh();
   };
-  buildSwatches($('picFillSw'), 'inFill', true, null, 'No fill inside');
-  // round 36: Off in the mode row does what the "none" swatch does
+  buildSwatches($('picFillSw'), 'inFill', false); // round 37: no "none" square, Off in the mode row is it
+  // round 36: Off in the mode row does what the "none" swatch did
   addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { apply({ inFill: 'none' }); });
   [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
     ['pick', 'Pick areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
@@ -1498,14 +1518,14 @@
     $('keySw').style.background = key ? DT.keyShown(s) : '';
     $('keySw').title = key ? 'See-through: ' + key + (DT.keyShown(s) !== key ? ' (shown as ' + DT.keyShown(s) + ' after the Lines settings)' : '') : '';
     $('keyTol').disabled = !key;
-    setVal($('keyTol'), Math.round(DT.keyTolOf(s) * 100) + '%'); // greyed with its value, like the other rows (round 36)
-    mark($('picFillSw'), fill || 'none');
+    setVal($('keyTol'), String(Math.round(DT.keyTolOf(s) * 100))); // greyed with its value, like the other rows (round 36)
+    mark($('picFillSw'), fill);
     mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : 'off');
     $('fillModeBtns').querySelector('[data-v=pick]').classList.toggle('active', DT.tool === 'fillpick' || (!!fill && s.inFillMode === 'pick'));
     const noFill = 'Only with a fill: choose All, Pick areas or a colour first.';
     rowOff($('inOpRow'), !fill, noFill);
     $('inFillOpacity').disabled = !fill;
-    setVal($('inFillOpacity'), Math.round(DT.inFillOpacityOf(s) * 100) + '%');
+    setVal($('inFillOpacity'), String(Math.round(DT.inFillOpacityOf(s) * 100)));
     rowOff($('inGapRow'), !fill, noFill);
     $('inGapIn').disabled = !fill;
     setVal($('inGapIn'), String(DT.inGapOf(s)));
@@ -1767,12 +1787,11 @@
       if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
     }
     const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31)
-    $('textFmtBtns').querySelectorAll('button').forEach(function (b) {
-      if (b.classList.contains('fmt')) b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]));
-      else b.classList.toggle('active', b.dataset.v === (txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align));
-    });
+    $('textFmtBtns').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v])); });
+    mark($('textAlignBtns'), txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align);
     // top / middle / bottom only for labels inside shapes
     const vOff = txt ? (txt.type !== 'box' && txt.type !== 'poly') || !!txt.pipe : false;
+    rowOff($('textVRow'), vOff, 'Only for text inside a shape (a label).'); // greyed, not hidden (round 37)
     $('textVBtns').querySelectorAll('button').forEach(function (b) {
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));

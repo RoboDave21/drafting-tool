@@ -59,11 +59,11 @@
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
     <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100)"><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"></label>
   </div>
-  <div class="grp"><label>Width</label><div class="btns" id="widthBtns"></div>
+  <div class="grp"><label>Width</label><div class="seg" id="widthBtns"></div>
     <label class="fld" title="Line width in mm on paper"><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
   </div>
-  <div class="grp"><label>Style</label><div class="btns" id="dashBtns"></div></div>
-  <div class="grp" id="gEnds"><label>Ends</label><div class="btns" id="endBtns"></div></div>
+  <div class="grp"><label>Style</label><div class="seg" id="dashBtns"></div></div>
+  <div class="grp" id="gEnds"><label>Ends</label><div class="seg" id="endBtns"></div></div>
   <div class="grp"><label>Text</label>
     <button id="btnTextColor" class="menuBtn" title="Text: colour, bold, italic, underline and alignment"><span id="textColorA"></span></button>
     <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD"><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Common text heights (ISO)"></button></label>
@@ -133,8 +133,17 @@
   </div>
 </div>
 
-<!-- Small text menu: bold, alignment (left/centre/right, top/middle/bottom), text colour -->
-<div id="textPop" class="pop"><div class="btns" id="textFmtBtns"></div><div class="btns" id="textVBtns"></div><div class="sw" id="textSw"></div></div>
+<!-- Small text menu: bold, italic, underline, alignment (left/centre/right, top/middle/bottom), text colour.
+     Round 37: rows like the Image / PDF menus, the choices as switches, the colours in two rows of 7 -->
+<div id="textPop" class="pop">
+  <div class="popHead"><span>Text</span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Format</span><div class="seg" id="textFmtBtns"></div></div>
+    <div class="prow"><span class="plbl">Align</span><div class="seg" id="textAlignBtns"></div></div>
+    <div class="prow" id="textVRow" data-tip="Where the text sits in its shape: at the top, in the middle or at the bottom."><span class="plbl">Vertical</span><div class="seg" id="textVBtns"></div></div>
+    <div class="prow top"><span class="plbl">Colour</span><div class="sw" id="textSw"></div></div>
+  </div>
+</div>
 
 <!-- Common text heights (ISO 3098), under the chevron of the text height field -->
 <div id="textHPop" class="pop"><div class="sizeList" id="textHBtns"></div></div>
@@ -157,7 +166,7 @@
       <span class="plbl">Colour</span><div class="sw"><span id="keySw" class="keySw"></span></div>
     </div>
     <div class="prow" id="keyTolRow" data-tip="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines.">
-      <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol" class="pct"></label>
+      <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol"><span class="u">%</span></label>
     </div>
   </div>
 </div>
@@ -169,10 +178,14 @@
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="linesModeBtns"></div></div>
     <!-- round 35c (his wish): fields instead of sliders, like the opacity fields -->
     <div class="prow" id="bwRow" data-tip="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
-      <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"></label>
+      <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn"><span class="u">%</span></label>
     </div>
-    <div class="prow" title="Gives the lines one colour: dark parts take it, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the Mode above and with the Background.">
-      <span class="plbl">Line colour</span><div class="sw" id="picTintSw"></div>
+    <!-- round 37: Original or One colour as a switch, the colours below it (the "none" square is gone) -->
+    <div class="prow" title="Original: the lines keep their own colours. One colour: dark parts take the colour below, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the Mode above and with the Background.">
+      <span class="plbl">Line colour</span><div class="seg" id="tintModeBtns"></div>
+    </div>
+    <div class="prow top" id="tintSwRow" data-tip="The colour of the lines. A click on a colour also switches to One colour.">
+      <span></span><div class="sw" id="picTintSw"></div>
     </div>
     <div class="psep"></div>
     <div class="prow" id="planLineRow" data-tip="PDF lines: the thinnest line of a PDF plan, in mm on paper (0.02 to 1). Thinner lines of the plan are drawn this thick, at every zoom and in exports; thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
@@ -186,9 +199,9 @@
   <div class="popHead"><span>Fill inside</span><span class="muted">the areas enclosed by the lines</span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="fillModeBtns"></div></div>
-    <div class="prow"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
+    <div class="prow top"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
     <div class="prow" id="inOpRow" data-tip="Opacity of the fill inside in % (10 to 100).">
-      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"></label>
+      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity"><span class="u">%</span></label>
     </div>
     <div class="psep"></div>
     <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
@@ -222,16 +235,18 @@
 <!-- Revision cloud options: appear next to the cloud tool -->
 <div id="cloudPop" class="pop side">
   <div class="popHead"><span>Bump size</span></div>
-  <div class="btns" id="bumpBtns"></div>
+  <div class="seg tiles" id="bumpBtns"></div>
   <div id="bumpNote" class="popExample"></div>
 </div>
 
 <!-- Shadow menu, under the Shadow button -->
 <div id="shadowPop" class="pop">
   <div class="popHead"><span>Shadow</span><span id="shadowNote" class="muted"></span></div>
-  <div class="btns" id="shadowKindBtns"></div>
-  <div class="shRow" id="shadowColRow"><div class="popHead"><span>Colour</span></div><div class="sw" id="shadowSw"></div></div>
-  <div class="shRow" id="shadowDistRow"><div class="popHead"><span id="shadowDistHead">Distance</span></div><div class="btns" id="shadowDistBtns"></div></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Kind</span><div class="seg tiles" id="shadowKindBtns"></div></div>
+    <div class="prow top lock" id="shadowColRow" data-tip="The colour of the shadow or glow."><span class="plbl">Colour</span><div class="sw" id="shadowSw"></div></div>
+    <div class="prow lock" id="shadowDistRow" data-tip="How far the shadow falls (glow: how far it reaches), in mm on paper."><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
+  </div>
 </div>
 
 <!-- Right-click menu on the canvas, and its submenu with the forms of a shape -->
@@ -241,42 +256,42 @@
 <!-- Arrowhead options: appear next to the arrow tool (round 27) -->
 <div id="arrowPop" class="pop side">
   <div class="popHead"><span>Arrowheads</span></div>
-  <div class="btns" id="headBtns"></div>
+  <div class="seg tiles" id="headBtns"></div>
   <div id="headNote" class="popExample"></div>
 </div>
 
 <!-- Dimension options: appear next to the dimension tool -->
 <div id="dimPop" class="pop side">
   <div class="popHead"><span>Decimal places</span><b id="decVal">auto</b></div>
-  <div class="btns" id="decBtns"></div>
+  <div class="seg" id="decBtns"></div>
   <div id="decExample" class="popExample"></div>
 </div>
 
 <!-- Circle or oval: appear next to the ellipse tool (round 30) -->
 <div id="ellipsePop" class="pop side">
   <div class="popHead"><span>Circle or oval</span></div>
-  <div class="btns" id="ellBtns"></div>
+  <div class="seg tiles" id="ellBtns"></div>
   <div id="ellNote" class="popExample"></div>
 </div>
 
 <!-- The forms of the Rectangle and polygon buttons: appear next to them (round 34) -->
 <div id="rectPop" class="pop side">
   <div class="popHead"><span>Rectangle</span></div>
-  <div class="btns" id="rectBtns"></div>
+  <div class="seg tiles" id="rectBtns"></div>
   <div id="rectNote" class="popExample"></div>
 </div>
 <div id="polyPop" class="pop side">
   <div class="popHead"><span>Triangle and polygons</span></div>
-  <div class="btns" id="polyBtns"></div>
+  <div class="seg tiles" id="polyBtns"></div>
   <div id="polyNote" class="popExample"></div>
 </div>
 
 <!-- Pipe: size, bends, label, the table; appear next to the pipe tool (round 31) -->
 <div id="pipePop" class="pop side">
   <div class="popHead"><span>Size (DN)</span><b id="pipeOd"></b></div>
-  <div class="btns" id="pipeDnBtns"></div>
+  <div class="seg" id="pipeDnBtns"></div>
   <div class="popHead pipeGap"><span>Bends</span><span class="muted">radius on the centre line</span></div>
-  <div class="btns" id="pipeBendBtns"></div>
+  <div class="seg tiles" id="pipeBendBtns"></div>
   <div class="btns pipeGap" id="pipeMore"></div>
   <div id="pipeNote" class="popExample"></div>
 </div>
@@ -284,7 +299,7 @@
 <!-- Construction line options: appear next to the construction line tool (round 19) -->
 <div id="xlinePop" class="pop side">
   <div class="popHead"><span>Construction lines</span></div>
-  <div class="btns" id="xlineKindBtns"></div>
+  <div class="seg tiles" id="xlineKindBtns"></div>
   <div class="menu" id="xlineClear"></div>
   <div id="xlineNote" class="popExample"></div>
 </div>

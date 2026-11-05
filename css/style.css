@@ -24,6 +24,9 @@
   --focus: #2563eb;        /* keyboard focus ring */
   --sel-bg: #d6e4fc;       /* active tools, toggles and chosen buttons: a blue fill, the icon keeps its colour (round 26c) */
   --hover-bg: #f0f0f0;     /* menu entry under the mouse */
+  /* switches (round 37, his approved mock-up: "soft, modern"): a soft grey track, the chosen option a raised pill */
+  --seg-track: #f0f0f0; --seg-on: #ffffff; --seg-on-line: rgba(0, 0, 0, .12); --seg-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  --seg-hover: rgba(0, 0, 0, .045); --slider-track: #d9d9d9; --slider-thumb-line: rgba(0, 0, 0, .3);
   --danger: #b91c1c;
   --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
   --sw-ring: rgba(0, 0, 0, .2);  /* thin ring around the text colour bar under A */
@@ -60,6 +63,8 @@
   --focus: #5b95ff;
   --sel-bg: #2f4b75;
   --hover-bg: #3b3b3b;
+  --seg-track: #3b3b3b; --seg-on: #575757; --seg-on-line: rgba(255, 255, 255, .10); --seg-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --seg-hover: rgba(255, 255, 255, .06); --slider-track: #555555; --slider-thumb-line: rgba(255, 255, 255, .25);
   --danger: #ffa3a3;
   --sw-line: rgba(255, 255, 255, .24);
   --sw-ring: rgba(255, 255, 255, .35);
@@ -204,6 +209,22 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .btns { display: flex; gap: 2px; }
 .btns button { padding: 2px 5px; min-width: 28px; display: flex; align-items: center; justify-content: center; }
 .btns svg { display: block; }
+/* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (2 px inside, 6 px corners), the
+   options as plain text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and
+   darker text. In every menu, the hover panels and the style bar's Width, Style and Ends. Picture tiles (.tiles: Circle /
+   Oval, the forms, arrowheads, bumps, shadows ...) keep their pictures and get the same pill. On / off toggles (Snap, Grid,
+   Lock, the active tool) keep the blue fill. */
+.seg { display: flex; gap: 0; padding: 2px; background: var(--seg-track); border-radius: 6px; }
+.seg > button {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; height: 22px; padding: 0 8px;
+  border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-2); font-size: 12px; white-space: nowrap;
+}
+.seg > button:hover:not(:disabled) { background: var(--seg-hover); color: var(--text); }
+.seg > button.active, .seg > button.active:hover { background: var(--seg-on); border-color: var(--seg-on-line); color: var(--text); box-shadow: var(--seg-shadow); }
+.seg > button:disabled:hover { background: transparent; }
+.seg svg { display: block; }
+.seg.tiles > button { flex: 1 1 0; } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
+#stylebar .seg > button { min-width: 28px; padding: 0 5px; } /* Width, Style, Ends: icon buttons as wide as before */
 .sw { display: flex; gap: 2px; align-items: center; }
 .sw button {
   width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 3px; border: 1px solid var(--sw-line);
@@ -243,6 +264,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .popHead { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
 #smoothPreview { display: block; width: 150px; height: 44px; background: var(--paper-soft); border-radius: 4px; }
 #smoothIn { width: 150px; margin: 6px 0 0; }
+/* the smoothing slider in the soft look of the switches (round 37): a thin grey track, the knob a raised pill */
+#smoothIn { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; }
+#smoothIn::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
+#smoothIn::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: var(--seg-on); border: 1px solid var(--slider-thumb-line); box-shadow: var(--seg-shadow); }
+#smoothIn:hover::-webkit-slider-thumb { border-color: var(--text-3); }
+#smoothIn::-moz-range-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
+#smoothIn::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--seg-on); border: 1px solid var(--slider-thumb-line); }
 .popScale { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-4); width: 150px; }
 
 /* revision cloud: bump size next to the cloud tool (round 18) */
@@ -268,15 +297,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #dlgPipes p { max-width: 520px; }
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
 #headBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
-/* shadow menu (round 18) */
-#shadowPop { width: 336px; }
+/* shadow menu (round 18; rows like the Image / PDF menus since round 37) */
 #shadowPop .popHead .muted { font-size: 11px; }
-#shadowKindBtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-#shadowKindBtns button { flex-direction: column; height: auto; padding: 5px 2px 3px; font-size: 11px; gap: 2px; }
-.shRow { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-.shRow.off { opacity: var(--off); pointer-events: none; }
-#shadowPop .sw { width: auto; flex-wrap: wrap; }
-#shadowDistBtns button { flex: 1; font-size: 12px; }
+#shadowKindBtns { display: grid; grid-template-columns: repeat(4, 1fr); }
+#shadowKindBtns button { flex-direction: column; height: auto; padding: 4px 2px 3px; min-width: 52px; font-size: 11px; gap: 2px; }
 /* right-click menu (round 18) */
 .pop.ctx { padding: 4px; z-index: 30; }
 .ctxMenu { width: auto; min-width: 196px; }
@@ -290,13 +314,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #arrHead { align-items: center; cursor: move; font-weight: 600; color: var(--text); font-size: 13px; }
 #arrClose { border: 0; height: 22px; width: 22px; padding: 0; font-size: 17px; line-height: 1; color: var(--text-3); background: transparent; }
 #arrClose:hover { background: var(--btn-hover); }
-.seg { display: flex; gap: 2px; margin-bottom: 8px; }
-.seg button { flex: 1; border-radius: 0; }
-.seg button:first-child { border-radius: 4px 0 0 4px; }
-.seg button:last-child { border-radius: 0 4px 4px 0; }
-.seg button.active { position: relative; }
-.seg.small { margin: 0; }
-.seg.small button { height: 22px; font-size: 12px; padding: 0 10px; flex: none; }
+#arrTabs { margin-bottom: 8px; }
+.seg.small button { flex: none; padding: 0 10px; }
 .arrRow { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .arrRow .fld input[type=text] { width: 59px; }
 .arrRow .fld input[type=text].s { width: 44px; }
@@ -380,12 +399,11 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
   border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--pop-shadow);
 }
 .pop.open { display: block; }
-.pop .sw { flex-wrap: wrap; width: 158px; gap: 4px; }
-#textFmtBtns { margin-bottom: 4px; }
-#textVBtns { margin: 0 0 8px 98px; }
+/* colour rows inside menus (round 37, his wish: compact menus): the same 20 px squares as the bar, in a grid of 7 columns,
+   so the 12 places, the own colour and the wheel are exactly two rows of 7; the bar's rows stay one line */
+.pop .sw { display: grid; grid-template-columns: repeat(7, 20px); gap: 4px; width: auto; }
 #textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; font-size-adjust: none; }
 #textFmtBtns button:first-child { font-weight: 700; }
-#textFmtBtns button:nth-child(3) { margin-right: 8px; }
 /* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
    (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
 #btnTextColor { padding: 2px 6px 2px 7px; }
@@ -427,20 +445,22 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
    the mode row is the segmented switch of the array panel (.seg), the swatches are the style bar's row (.sw: 20 px,
    2 px apart, one row: none, the 12 places, the own colour, the wheel), the fields are the bars' fields (.fld).
    A row that does not apply now is greyed (.off, ui.js rowOff), never hidden, and keeps its tip (which says why). */
-.picPop { width: 434px; } /* 8 + 78 label + 12 + 328 swatch row + 8, frame included */
+.picPop { width: 372px; } /* round 37: 8 + 72 label + 12 + 270 (the widest switch, Lines' Mode) + 8, frame included (was 434) */
+/* Rows of a menu (round 36; since round 37 also the Text and Shadow menus): a short label in a fixed column, its control
+   right next to it */
 .pform { display: flex; flex-direction: column; gap: 6px; }
-.prow { display: grid; grid-template-columns: 78px auto; column-gap: 12px; align-items: center; min-height: 26px; }
+.prow { display: grid; grid-template-columns: 72px auto; column-gap: 12px; align-items: center; min-height: 26px; }
 .prow > :last-child { justify-self: start; }
 .prow > .seg { justify-self: stretch; }
+.prow.top { align-items: start; } /* a colour grid of two rows: its label beside the first row */
+.prow.top > .plbl { line-height: 20px; }
 .plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; }
-.picPop .seg { margin: 0; }
-.picPop .seg button { height: 26px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
-.picPop .sw { width: auto; flex-wrap: nowrap; gap: 2px; } /* exactly the style bar's row (.pop .sw wraps at 4 px elsewhere) */
 .picPop .fld { width: 98px; } /* all fields of these menus equally wide */
 .picPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
 .psep { height: 1px; margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
 .prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */
 .prow.off > .plbl { opacity: var(--off-word); } /* its small word a little stronger, as the group words of the bar */
+.prow.off > .seg, .prow.off.lock > :last-child { pointer-events: none; } /* the tip of the row (why) shows instead */
 /* the see-through colour (display only): a swatch of the row, a checkerboard while there is none */
 .keySw { display: block; width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--sw-line);
   background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
