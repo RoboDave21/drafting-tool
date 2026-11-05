@@ -155,6 +155,9 @@ button:disabled:hover { background: var(--btn); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 button.active { background: var(--sel-bg); }
+/* round 47: the word buttons of the top bar (New, Open, Save, Fit, Scale, ?): one line 24 px high, 0.5 px lower, like the
+   fields; the browser's own centring of a 17 px line in the button put the word 1 screen px high at 125 % */
+#topbar > button:not(.ico) { line-height: 24px; padding-top: .5px; padding-bottom: 0; }
 input.num { width: 44px; padding: 3px 4px; text-align: right; }
 input.num.wide { width: 68px; }
 input[type=text]:hover:not(:disabled) { border-color: var(--field-hover); }
@@ -166,7 +169,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* ---------- style bar groups ---------- */
 .grp { display: flex; align-items: center; gap: 4px; }
-.grp > label:not(.fld) { font-size: 12px; font-weight: 600; color: var(--text); margin-right: 2px; } /* the group words like Figma's section titles: normal case, semibold (round 27d; were small grey capitals) */
+.grp > label:not(.fld) { font-size: 12px; font-weight: 600; color: var(--text); margin-right: 2px; padding-top: 1.5px; } /* round 47: padding-top 1.5 = the word 0.75 px lower: it sat 1.5 px (2 screen px at 125 / 150 %) above the middle of the fields beside it */ /* the group words like Figma's section titles: normal case, semibold (round 27d; were small grey capitals) */
 .grp.off > * { opacity: var(--off); } /* the divider line before the group keeps its colour */
 .grp.off > label:not(.fld) { opacity: var(--off-word); }
 /* the groups of the style bar are told apart by space (the gap of #stylebar, 20 px; 2-4 px inside a group) and their words.
@@ -175,16 +178,19 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* ---------- number fields like in Figma: a soft box with the letter (or icon) and the unit inside ---------- */
 .fld {
-  display: inline-flex; align-items: baseline; height: 26px; padding: 0 7px; gap: 5px; flex: none; font-size: 13px; color: var(--text);
+  display: inline-flex; align-items: baseline; height: 26px; padding: .5px 7px 0; gap: 5px; flex: none; font-size: 13px; color: var(--text);
   background: var(--field); border: 1px solid transparent; border-radius: 5px; cursor: text;
 }
+/* round 47 (his report: the text in the fields not in the middle): Inter's digits and capitals sit a little high in their
+   line, measured on screen images 1 screen px high at 125 / 150 %; the text 0.5 px lower (padding-top) is centred at
+   100 / 125 / 150 % (ui.js snapIcons also puts every field on whole screen pixels, so box and text are rounded together) */
 /* round 26b (his wish: flat like Figma): a soft grey box on the white bar, no frame; a faint frame on hover, blue while typing */
 .fld:hover { border-color: var(--field-hover); }
 .fld:focus-within { border-color: var(--accent-line); }
 .fld:has(input:disabled) { opacity: var(--fld-dis); cursor: default; }
 .fld:has(input:disabled):hover { border-color: transparent; }
 /* letter, number and unit sit on one text line (baseline); icons and the size button are centred */
-.fld .k { min-width: 12px; color: var(--text-4); font-size: 12px; line-height: 24px; text-align: center; }
+.fld .k { min-width: 12px; color: var(--text-4); font-size: 12px; line-height: 24px; text-align: left; } /* round 47: the letter at the left (was centred in its 12 px: H, X, Y sat 2-3 px further in than the unit on the right; the values still line up) */
 .fld .k:has(svg) { align-self: center; display: flex; justify-content: center; }
 .fld .k svg { display: block; }
 .fld .u { color: var(--text-4); font-size: 12px; line-height: 24px; }
@@ -202,7 +208,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
 /* list of the common text heights under the chevron in the text height field */
 .sizeList { display: flex; flex-direction: column; gap: 1px; min-width: 96px; }
-.sizeList button { height: 26px; border: 0; background: transparent; border-radius: 4px; text-align: left; padding: 0 10px; font-variant-numeric: tabular-nums; }
+.sizeList button { height: 26px; border: 0; background: transparent; border-radius: 4px; text-align: left; padding: .5px 10px 0; line-height: 24px; font-variant-numeric: tabular-nums; } /* round 47: text centred, as the fields */
 .sizeList button span { color: var(--text-4); margin-left: 4px; }
 .sizeList button:hover { background: var(--hover-bg); }
 .sizeList button.active { background: var(--sel-bg); }
@@ -234,6 +240,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .seg svg { display: block; }
 .seg.tiles > button { flex: 1 1 0; } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
 #stylebar .seg > button { min-width: 30px; padding: 0 4px; } /* Width, Style, Ends: icon buttons, the pill 26 px wide */
+/* the line width samples (round 47, his report: the thinnest not in the middle): a bar, not an SVG line, so the browser puts
+   its edges on whole screen pixels, centred in the button at every scaling (a 1 px SVG line at y 8.5 sat half a pixel low
+   at 100 %, 1 px at 125 / 150 %, and was smeared over two pixels at 150 %) */
+.wline { display: block; width: 14px; margin: 0 1px; background: currentColor; }
 /* ---------- colour squares (round 45, his wish: the blue outline of the chosen square stuck out over its neighbours
    and looked unclean; he chose the soft pill "C2" over the switch track "D", then, round 45c, the contrast ring: in light
    mode the pill could hardly be seen, above all on none and white) ----------
@@ -472,19 +482,23 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 #textFmtBtns button:nth-child(3) { padding-bottom: 1.5px; }
 /* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
    (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
-#btnTextColor { padding: 2px 6px 2px 7px; }
+#btnTextColor { padding: 2px 7px 2px 6px; } /* round 47: was 7 / 6, the A sat 1.5 px right of the middle */
 #textColorA { display: flex; }
 #textColorA .tcBar { fill: var(--tc, #111827); stroke: var(--sw-ring); }
 #btnLock { padding: 0 4px; min-width: 0; display: flex; align-items: center; background: transparent; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
 #btnOrigin { padding: 2px 5px; }
-#btnUnit { width: 58px; justify-content: space-between; padding: 3px 7px 3px 9px; } /* as wide as the dropdown it replaced (round 29d) */
+#btnUnit { width: 58px; justify-content: space-between; padding: 3px 8px; } /* round 47: was 9 left, 7 right: the gaps 2 px uneven */ /* as wide as the dropdown it replaced (round 29d) */
 #gArrange .btns + .btns { margin-left: 8px; } /* order, mirror, group / align / combine: 12 px apart (4 gap + 8), no line (round 27c) */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- snapping, grid, arrange menus ---------- */
 button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
+/* round 47: buttons whose icon drawing starts 1-2 px inside its 16 px square, measured on screen images: the gap on the left
+   2-3 px wider than on the right; 1 px moved from the left to the right */
+#btnPin, #btnSnap, #btnGrid, #btnAxes, #btnShadow, #btnBrush { padding-left: 6px; padding-right: 8px; }
+#btnAlign, #btnCombine { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5 */
 
 button.menuBtn { display: inline-flex; align-items: center; }
 button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: var(--text-3); margin: 4px 0 0 3px; }
@@ -522,7 +536,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .prow > .seg { justify-self: stretch; }
 .prow.top { align-items: start; } /* a colour grid of two rows: its label beside the first row */
 .prow.top > .plbl { line-height: 20px; }
-.plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; padding-top: 1px; } /* round 47: 0.5 px lower, level with the middle of its control (it sat 1 px high, 1.5 screen px at 125 %) */
 .picPop .fld { width: 98px; } /* the mm field; the %, px fields are 74 px (round 37b) */
 .picPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
 .psep { height: 1px; margin: 2px 0; background: var(--line-soft); } /* before the extra settings */

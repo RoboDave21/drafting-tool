@@ -297,8 +297,8 @@
     parent.appendChild(b);
     return b;
   }
-  WIDTHS.forEach(function (w, i) {
-    addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
+  WIDTHS.forEach(function (w, i) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
+    addBtn($('widthBtns'), '<span class="wline" style="height:' + [1, 2, 3, 4, 6][i] + 'px"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
   [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
     addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
@@ -430,14 +430,6 @@
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
       pop.style.top = r.bottom + 4 + 'px';
-      // round 46: on / off tiles (the text menu's B / I / U) on whole screen pixels, so their edges are sharp; the rows below
-      // are whole pixels further down, so the switches there land on whole pixels too
-      const g = pop.querySelector('.togs > button');
-      if (g) {
-        const k = window.devicePixelRatio || 1, t = g.getBoundingClientRect();
-        pop.style.left = parseFloat(pop.style.left) + Math.round(t.left * k) / k - t.left + 'px';
-        pop.style.top = parseFloat(pop.style.top) + Math.round(t.top * k) / k - t.top + 'px';
-      }
       // a long menu on a low window scrolls instead of running off the bottom (round 35: the menus of pictures grew)
       pop.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 12) + 'px';
       pop.style.overflowY = pop.scrollHeight > pop.clientHeight + 1 ? 'auto' : '';
@@ -2087,25 +2079,68 @@
   // pixel, the buttons stay where they are). Worked out again after every change of the bars or a menu.
   const statusbar = $('statusbar'), stage = $('stage');
   let snapQueued = false;
+  // Round 47 (his report: text in the fields and buttons not in the middle): the fields, buttons, switch options, group
+  // words and menu labels themselves too. At 125 % (and 150 % for odd CSS positions) a box edge and the text inside it are
+  // rounded to screen pixels separately, so the text landed up to 1 screen px off; on whole screen pixels the box and its
+  // text are rounded together. Boxes first (outer, then the size button inside a field), then the icons and colour squares
+  // inside them. Also the round 37g fix of the 1/64 px jitter: the move the browser really made is read back (data-ax /
+  // data-ay), a box already within 0.02 screen px of a whole pixel is left alone, and the move is asked a little away from
+  // zero (the browser places in 1/64 px steps and rounds towards zero).
+  const BOX_SEL = '#topbar > button, #topbar > .fld, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open button, .pop.open .fld, .pop.open .plbl';
+  const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg';
+  function placeOnPixels(list, dpr) {
+    const plan = [];
+    list.forEach(function (g) {
+      if (g.classList.contains('picked')) return; // a colour square while it pops (its scale would be measured)
+      const r = g.getBoundingClientRect();
+      if (!r.width && !r.height) return; // not shown
+      const ax = +g.dataset.ax || 0, ay = +g.dataset.ay || 0;
+      const fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
+      if (Math.abs(fx) < 0.02 && Math.abs(fy) < 0.02) return;
+      const bx = r.left - ax, by = r.top - ay;
+      let wx = Math.abs(fx) < 0.02 ? ax : Math.round(bx * dpr) / dpr - bx, wy = Math.abs(fy) < 0.02 ? ay : Math.round(by * dpr) / dpr - by;
+      // an icon: of the two whole pixels next to it, the one that puts its drawing nearer the middle of its button (round 47:
+      // at 150 % an icon in a 26 px button lies exactly half a pixel off, and always rounding down put many 1 px low)
+      if (g.nodeName === 'svg' && g.parentElement && g.parentElement.matches('button, .fld .k')) {
+        const p = g.parentElement.getBoundingClientRect(), bb = g._bb || (g._bb = g.getBBox()), vb = g.viewBox.baseVal || { x: 0, y: 0 };
+        const best = function (b, f, w, ink, mid) {
+          if (Math.abs(f) < 0.02) return w;
+          const lo = Math.floor(b * dpr) / dpr - b, hi = Math.ceil(b * dpr) / dpr - b;
+          return Math.abs(b + lo + ink - mid) <= Math.abs(b + hi + ink - mid) ? lo : hi;
+        };
+        if (bb.width) wx = best(bx, fx, wx, bb.x - vb.x + bb.width / 2, p.left + p.width / 2);
+        if (bb.height) wy = best(by, fy, wy, bb.y - vb.y + bb.height / 2, p.top + p.height / 2);
+      }
+      plan.push([g, bx, by, wx, wy]);
+    });
+    const away = function (w) { return (w + Math.sign(w) * 0.3 / 64 / dpr).toFixed(5) + 'px'; };
+    plan.forEach(function (p) { // a transform would be drawn blurred
+      p[0].style.position = 'relative'; p[0].style.left = away(p[3]); p[0].style.top = away(p[4]);
+    });
+    plan.forEach(function (p) {
+      const r = p[0].getBoundingClientRect();
+      p[0].dataset.ax = r.left - p[1]; p[0].dataset.ay = r.top - p[2];
+    });
+  }
   function snapIcons() {
     snapQueued = false;
     const dpr = window.devicePixelRatio || 1;
-    // round 45: the colour squares and the wheel too (the rows started at fractions of a pixel: soft, uneven edges);
-    // not a square while it pops (its scale would be measured)
-    document.querySelectorAll('#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg, #stylebar .sw > *, .pop.open .sw > *').forEach(function (g) {
-      if (g.classList.contains('picked')) return;
-      const r = g.getBoundingClientRect(), ox = +g.dataset.ox || 0, oy = +g.dataset.oy || 0;
-      const x = r.left - ox, y = r.top - oy, dx = Math.round(x * dpr) / dpr - x, dy = Math.round(y * dpr) / dpr - y;
-      if (Math.abs(dx - ox) > 0.01 || Math.abs(dy - oy) > 0.01) {
-        g.dataset.ox = dx; g.dataset.oy = dy;
-        g.style.position = 'relative'; g.style.left = dx.toFixed(3) + 'px'; g.style.top = dy.toFixed(3) + 'px'; // a transform would be drawn blurred
-      }
+    const boxes = Array.from(document.querySelectorAll(BOX_SEL)).filter(function (g) {
+      return !g.closest('.sw') && (g.dataset.ax != null || getComputedStyle(g).position === 'static');
     });
+    const inBox = function (g) { return !!(g.parentElement && g.parentElement.closest(BOX_SEL)); };
+    placeOnPixels(boxes.filter(function (g) { return !inBox(g); }), dpr);
+    placeOnPixels(boxes.filter(inBox), dpr); // the size button inside the text height field
+    // round 45: the colour squares and the wheel too (the rows started at fractions of a pixel: soft, uneven edges)
+    placeOnPixels(Array.from(document.querySelectorAll(SQUARE_SEL)), dpr);
+    placeOnPixels(Array.from(document.querySelectorAll(ICON_SEL)), dpr); // after the squares: the none sign inside one
+    snapObs.takeRecords(); // round 47: its own moves do not queue it again
   }
   function queueSnap() { if (!snapQueued) { snapQueued = true; requestAnimationFrame(snapIcons); } }
-  new MutationObserver(function (recs) { // not for the status bar and the canvas (they change with every mouse move) nor for the icons' own move
+  const snapObs = new MutationObserver(function (recs) { // not for the status bar and the canvas (they change with every mouse move) nor for the icons' own move
     if (recs.some(function (r) { return !statusbar.contains(r.target) && !stage.contains(r.target) && r.target.nodeName !== 'svg'; })) queueSnap();
-  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  });
+  snapObs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
   window.addEventListener('resize', queueSnap);
   if (document.fonts) document.fonts.ready.then(queueSnap); // the interface font (round 27e) changes the text widths once loaded
   queueSnap();

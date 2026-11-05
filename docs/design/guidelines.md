@@ -20,8 +20,22 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   the mock-ups "grey tiles", first used for the text menu's Bold / Italic / Underline): a `.togs` row of separate tiles, each
   30 px wide and as high as a switch track (26 px), in the track's grey (`--seg-track`) with its 6 px corners, 4 px apart,
   `--btn-hover` under the mouse, `--sel-bg` when on; the row starts at the control column like the switches below it, and
-  ui.js `popup` puts the first tile on whole screen pixels. Never put several on / off settings into one switch track: it
+  ui.js `snapIcons` puts each tile on whole screen pixels (round 46 did this in `popup`; round 47 for every control). Never put several on / off settings into one switch track: it
   reads as "only one". Details: row "Text Format: three on / off tiles" in [style.md](../features/style.md).
+- **Centred on whole screen pixels** (round 47, his report: the text in the fields and buttons not in the middle, the thinnest
+  width line not centred): at 125 % (and 150 % for odd CSS positions) a box's edges and the text inside it were rounded to
+  screen pixels separately, so text landed up to 1 screen px off; and Inter's digits and capitals sit a little high in their
+  line. Now ui.js `snapIcons` puts every field, button, switch option, group word and menu label of the top bar, the style bar
+  and the open menus on whole screen pixels (then the icons and colour squares inside them); the text in fields
+  (`.fld` padding-top 0.5 px), in the top bar's word buttons and the size lists (one 24 px line, 0.5 px lower), the group
+  words (padding-top 1.5 px) and menu labels (`.plbl`, 1 px) sit lower; the line width samples are bars (`.wline`), which
+  the browser centres on whole pixels at every scaling; each icon takes the one of its two nearest whole-pixel places that
+  puts its drawing nearer the middle of its button; the letter in a field (W, H, X, Y) sits at the left of its column; eight
+  buttons whose icon starts inside its square (Lock, Snap, Grid, Axes, Shadow, Copy style, Align, Combine) and the `A` and unit
+  buttons have their left / right gaps evened by 1 px. Measured on screen images at 100 / 125 / 150 %, light and dark: fields
+  centred within half a screen pixel both ways, words and labels within 1 px; where the free pixels cannot be split evenly
+  (an odd number) half a pixel stays. A new control: use the existing classes and check it the same way
+  ([testing.md](../testing.md), round 47).
 - **Buttons never change place** with the selection (row "Style bar layout" below).
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (rule below, rows
   "Light and dark mode" and the contrast table).
