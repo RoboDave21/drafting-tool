@@ -77,8 +77,8 @@
   }
   // Direction guides while drawing (round 44, his wish). From the second piece of a polyline or pipe on, the last
   // point offers lines at 90° to the last piece (both sides), straight on, horizontal and vertical; a line or arrow (or
-  // the first piece of a polyline or pipe) that starts on a line, a polyline piece or a pipe offers the same for that
-  // piece through its start. They go to DT.snapPoint as ext lines (snap.js: after points, before outlines; along them
+  // the first piece of a polyline or pipe, round 45: the direction point of a construction line) that starts on a line,
+  // a polyline piece, a pipe or a construction line offers the same for that piece through its start. They go to DT.snapPoint as ext lines (snap.js: after points, before outlines; along them
   // it still stops on points, outlines and level with points). Shift (15° steps) and Alt (free) are not changed.
   const GUIDE_TYPES = new Set(['line', 'poly']);
   let guideMemo = null; // the pieces through the start point, found once per start { p, z, dirs }
@@ -93,7 +93,8 @@
     add(1, 0, 'horizontal'); add(0, 1, 'vertical');
     return out;
   }
-  // the directions of the lines, polyline pieces and pipes (outline or centre line) that p lies on
+  // the directions of the lines, polyline pieces and pipes (outline or centre line) that p lies on, and (round 45) of the
+  // construction lines through it
   function piecesAt(p) {
     const z = DT.view.zoom;
     if (guideMemo && guideMemo.p === p && guideMemo.z === z) return guideMemo.dirs;
@@ -109,6 +110,7 @@
         if (Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) <= tol) dirs.push([dx / L, dy / L]);
       }
     }
+    for (const x of DT.doc.xlines || []) if (dirs.length < 6 && DT.xlineDist(x, p) <= tol) dirs.push([x.dx, x.dy]); // round 45: a construction line
     guideMemo = { p: p, z: z, dirs: dirs };
     return dirs;
   }
@@ -129,6 +131,7 @@
       const dirs = piecesAt(pl.nodes[0]);
       return dirs.length ? guideSet(pl.nodes[0], dirs, 'straight on') : [];
     }
+    if (DT.tool === 'xline' && xA) { const dirs = piecesAt(xA); return dirs.length ? guideSet(xA, dirs, 'straight on') : []; } // round 45: its direction point
     if (DT.tool !== 'line' && DT.tool !== 'arrow') return [];
     const a = drawA || (drag && drag.mode === 'draw' ? drag.a : null);
     if (!a) return [];
@@ -986,7 +989,7 @@
       return;
     }
     if (xA) { // second point of a construction line: the line follows the mouse
-      const b = e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp);
+      const b = e.shiftKey ? snapAngle(xA, wp) : snapDraw(e, wp);
       DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
       DT.overlay.label = { text: parseFloat(((Math.atan2(-(b.y - xA.y), b.x - xA.x) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y };
       DT.requestRender();
@@ -1242,7 +1245,7 @@
       DT.overlay.snap = null;
       DT.refresh();
     } else if (d.mode === 'xpt') { // dragged from the first point of a construction line to the second
-      if (xA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishXline(e.shiftKey ? snapAngle(xA, wp) : snapPt(e, wp));
+      if (xA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishXline(e.shiftKey ? snapAngle(xA, wp) : snapDraw(e, wp));
       DT.overlay.snap = null;
     } else if (d.mode === 'measure') {
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
