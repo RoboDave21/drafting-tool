@@ -212,23 +212,28 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .btns { display: flex; gap: 2px; }
 .btns button { padding: 2px 5px; min-width: 28px; display: flex; align-items: center; justify-content: center; }
 .btns svg { display: block; }
-/* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (2 px inside, 6 px corners), the
-   options as plain text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and
-   darker text; no shadow (round 37b, his question: it made the pill look lower than the middle). Corners in proportion
-   (round 37b, his wish): the track 6 px, the pill 5 px (6 x 22 / 26). In every menu, the hover panels and the style bar's Width, Style and Ends. Picture tiles (.tiles: Circle /
-   Oval, the forms, arrowheads, bumps, shadows ...) keep their pictures and get the same pill. On / off toggles (Snap, Grid,
-   Lock, the active tool) keep the blue fill. */
-.seg { display: flex; gap: 0; padding: 2px; background: var(--seg-track); border-radius: 6px; }
+/* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (6 px corners), the options as plain
+   text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and darker text; no
+   shadow (round 37b, his question: it made the pill look lower than the middle). Corners in proportion (round 37b, his
+   wish): the track 6 px, the pill 5 px (6 x 22 / 26). Round 37c (his report: the pill sat closer to the right edge of the
+   track): the 2 px around the pill is each button's own transparent border, the pill its padding box (background-clip),
+   the hairline an inset shadow, so the gap and the pill are snapped from one edge and are the same on every side at any
+   screen scaling (with the gap as the track's padding, the track's and the pill's edges were rounded to screen pixels
+   separately: 3 px left, 2 px right at 150 %). In every menu, the hover panels and the style bar's Width, Style and Ends.
+   Picture tiles (.tiles: Circle / Oval, the forms, arrowheads, bumps, shadows ...) keep their pictures and get the same
+   pill. On / off toggles (Snap, Grid, Lock, the active tool) keep the blue fill. */
+.seg { display: flex; gap: 0; padding: 0; background: var(--seg-track); border-radius: 6px; }
 .seg > button {
-  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; height: 22px; padding: 0 8px;
-  border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text-2); font-size: 12px; white-space: nowrap;
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; height: 26px; padding: 0 8px;
+  border: 2px solid transparent; border-radius: 7px; background: transparent; background-clip: padding-box; /* 7 - 2 = the pill's 5 px */
+  color: var(--text-2); font-size: 12px; white-space: nowrap;
 }
-.seg > button:hover:not(:disabled) { background: var(--seg-hover); color: var(--text); }
-.seg > button.active, .seg > button.active:hover { background: var(--seg-on); border-color: var(--seg-on-line); color: var(--text); }
-.seg > button:disabled:hover { background: transparent; }
+.seg > button:hover:not(:disabled) { background-color: var(--seg-hover); color: var(--text); }
+.seg > button.active, .seg > button.active:hover { background-color: var(--seg-on); box-shadow: inset 0 0 0 1px var(--seg-on-line); color: var(--text); }
+.seg > button:disabled:hover { background-color: transparent; }
 .seg svg { display: block; }
 .seg.tiles > button { flex: 1 1 0; } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
-#stylebar .seg > button { min-width: 28px; padding: 0 5px; } /* Width, Style, Ends: icon buttons as wide as before */
+#stylebar .seg > button { min-width: 30px; padding: 0 4px; } /* Width, Style, Ends: icon buttons, the pill 26 px wide */
 .sw { display: flex; gap: 2px; align-items: center; }
 .sw button {
   width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 3px; border: 1px solid var(--sw-line);
@@ -314,7 +319,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
 .ctxMenu button.active { background: var(--sel-bg); }
 /* array panel (round 22) */
-#arrayPop { width: 348px; z-index: 25; }
+#arrayPop { width: 306px; z-index: 25; } /* round 37c (his wish: narrower): the widest row (X and Y with their directions) 288 + 8 + 8 + frame; was 348 */
 #arrHead { align-items: center; cursor: move; font-weight: 600; color: var(--text); font-size: 13px; }
 #arrClose { border: 0; height: 22px; width: 22px; padding: 0; font-size: 17px; line-height: 1; color: var(--text-3); background: transparent; }
 #arrClose:hover { background: var(--btn-hover); }
@@ -451,7 +456,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
    A row that does not apply now is greyed (.off, ui.js rowOff), never hidden, and keeps its tip (which says why). */
 .picPop { width: 308px; } /* 8 + 72 label + 12 + 206 (Lines' Mode with "Black and / white", measured) + 8, frame included (round 36: 434, round 37: 372) */
 /* round 37b (his wish: less long, less empty space): an option of a Mode row may take two lines ("Black and / white") */
-.picPop .seg > button { height: auto; min-height: 22px; padding: 2px 6px; line-height: 1.15; text-align: center; }
+.picPop .seg > button { height: auto; min-height: 26px; padding: 2px 5px; line-height: 1.15; text-align: center; }
 /* Rows of a menu (round 36; since round 37 also the Text and Shadow menus): a short label in a fixed column, its control
    right next to it */
 .pform { display: flex; flex-direction: column; gap: 6px; }

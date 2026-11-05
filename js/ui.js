@@ -1486,10 +1486,13 @@
   };
   buildSwatches($('picFillSw'), 'inFill', false); // round 37: no "none" square, Off in the mode row is it
   // round 36: Off in the mode row does what the "none" swatch did
-  addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { apply({ inFill: 'none' }); });
+  // round 37c (his report: Off and Pick areas were marked together while picking): Off and All also end picking
+  const endFillPick = function () { if (DT.tool === 'fillpick') DT.setTool('select'); };
+  addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { endFillPick(); apply({ inFill: 'none' }); });
   [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
     ['pick', 'Pick<br>areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
+      if (m[0] === 'all') endFillPick();
       const p = { inFillMode: m[0] }, s = onePicture();
       if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked
       apply(p);
@@ -1521,8 +1524,7 @@
     $('keyTol').disabled = !key;
     setVal($('keyTol'), String(Math.round(DT.keyTolOf(s) * 100))); // greyed with its value, like the other rows (round 36)
     mark($('picFillSw'), fill);
-    mark($('fillModeBtns'), fill ? (s.inFillMode === 'pick' ? 'pick' : 'all') : 'off');
-    $('fillModeBtns').querySelector('[data-v=pick]').classList.toggle('active', DT.tool === 'fillpick' || (!!fill && s.inFillMode === 'pick'));
+    mark($('fillModeBtns'), DT.tool === 'fillpick' || (fill && s.inFillMode === 'pick') ? 'pick' : fill ? 'all' : 'off'); // one at a time (round 37c)
     const noFill = 'Only with a fill: choose All, Pick areas or a colour first.';
     rowOff($('inOpRow'), !fill, noFill);
     $('inFillOpacity').disabled = !fill;
