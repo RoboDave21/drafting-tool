@@ -320,7 +320,7 @@
   function setCustom(id, c) {
     const P = PALETTES[id];
     P.own = c.toLowerCase();
-    document.querySelectorAll('.sw[data-pal=' + id + '] button.custom').forEach(function (b) { b.dataset.v = P.own; b.style.background = P.own; });
+    document.querySelectorAll('.sw[data-pal=' + id + '] button.custom').forEach(function (b) { b.dataset.v = P.own; b.style.setProperty('--c', P.own); });
     document.querySelectorAll('.sw[data-pal=' + id + '] input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = P.own; });
   }
   // the 12 places in every colour row of their palette at once (shapes already drawn keep their colours)
@@ -328,7 +328,7 @@
   function showPalette() {
     document.querySelectorAll('.sw button.place').forEach(function (b) {
       const id = b.parentNode.dataset.pal, c = PALETTES[id].cur[+b.dataset.i];
-      b.dataset.v = c; b.style.background = c; b.title = placeTip(id, c);
+      b.dataset.v = c; b.style.setProperty('--c', c); b.title = placeTip(id, c);
     });
     DT.refresh();
   }
@@ -369,6 +369,15 @@
     ]);
   }
 
+  // round 45 (his wish): a short pop of the colour square that was just picked; only on a real pick, never when a
+  // redraw or a new selection marks a square (mark() only toggles .active)
+  function popSwatch(b) {
+    b.classList.remove('picked');
+    void b.offsetWidth; // restart the animation when the same square is picked again
+    b.classList.add('picked');
+    clearTimeout(b.popT);
+    b.popT = setTimeout(function () { b.classList.remove('picked'); }, 300); // the animation takes 0.22 s
+  }
   // A row of colour buttons: optional "none", the 12 places of its palette (PAL_OF), the own colour and its picker.
   // noneTitle: the tip of "none"; late: the picker applies its colour only when it is closed (a plan is
   // drawn again for every colour, so not while the colour is still being chosen)
@@ -381,8 +390,8 @@
       if (c === 'none') { // round 27f: the sign for "none" (a circle with a slash) on an empty swatch, 1 px lines on the 18 px inside
         b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line');
         b.innerHTML = svg('<circle cx="9" cy="9" r="5.5"/><path d="M5.2 12.8l7.6-7.6"/>', 18, 18);
-      } else { b.style.background = c; b.title = c; }
-      b.onclick = function () { box.last = b; const p = {}; p[key] = b.dataset.v; apply(p); if (onPick) onPick(); };
+      } else { b.style.setProperty('--c', c); b.title = c; } // round 45: the colour is the square's background in CSS (.sw button)
+      b.onclick = function () { box.last = b; const p = {}; p[key] = b.dataset.v; apply(p); popSwatch(b); if (onPick) onPick(); };
       b.oncontextmenu = function (e) { swatchMenu(e, b); };
       box.appendChild(b);
       return b;
@@ -400,6 +409,7 @@
       setCustom(id, inp.value);
       try { localStorage.setItem(P.ownKey, P.own); } catch (e) { /* ignore */ }
       const p = {}; p[key] = P.own; apply(p);
+      popSwatch(own);
     };
     box.appendChild(inp);
   }
@@ -2068,7 +2078,10 @@
   function snapIcons() {
     snapQueued = false;
     const dpr = window.devicePixelRatio || 1;
-    document.querySelectorAll('#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg').forEach(function (g) {
+    // round 45: the colour squares and the wheel too (the rows started at fractions of a pixel: soft, uneven edges);
+    // not a square while it pops (its scale would be measured)
+    document.querySelectorAll('#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg, #stylebar .sw > *, .pop.open .sw > *').forEach(function (g) {
+      if (g.classList.contains('picked')) return;
       const r = g.getBoundingClientRect(), ox = +g.dataset.ox || 0, oy = +g.dataset.oy || 0;
       const x = r.left - ox, y = r.top - oy, dx = Math.round(x * dpr) / dpr - x, dy = Math.round(y * dpr) / dpr - y;
       if (Math.abs(dx - ox) > 0.01 || Math.abs(dy - oy) > 0.01) {

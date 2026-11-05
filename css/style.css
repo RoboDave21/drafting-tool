@@ -28,8 +28,9 @@
   --seg-track: #f0f0f0; --seg-on: #ffffff; --seg-on-line: rgba(0, 0, 0, .12);
   --seg-hover: rgba(0, 0, 0, .045); --slider-track: #d9d9d9; --slider-thumb-line: rgba(0, 0, 0, .3);
   --danger: #b91c1c;
-  --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
+  --sw-line: rgba(0, 0, 0, .13); /* edge of the none square and the see-through square (round 45: was .18) */
   --sw-ring: rgba(0, 0, 0, .2);  /* thin ring around the text colour bar under A */
+  --sw-pill-line: rgba(0, 0, 0, .13); --sw-pill-shadow: 0 1px 2px rgba(0, 0, 0, .12); /* the chosen colour square (round 45) */
   --icon-fill: #ffffff;    /* inside of icons (the box in front of a shadow ...) */
   --icon-tone: #b3b3b3;    /* the grey inside of the selected / resulting object in an icon (Figma #b2b2b2) */
   --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3;
@@ -66,8 +67,9 @@
   --seg-track: #3b3b3b; --seg-on: #575757; --seg-on-line: rgba(255, 255, 255, .10);
   --seg-hover: rgba(255, 255, 255, .06); --slider-track: #555555; --slider-thumb-line: rgba(255, 255, 255, .25);
   --danger: #ffa3a3;
-  --sw-line: rgba(255, 255, 255, .24);
+  --sw-line: rgba(255, 255, 255, .2);
   --sw-ring: rgba(255, 255, 255, .35);
+  --sw-pill-line: rgba(255, 255, 255, .10); --sw-pill-shadow: 0 1px 2px rgba(0, 0, 0, .45);
   --icon-fill: #3b3b3b;
   --icon-tone: #808080;    /* Figma #808080 */
   --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9;
@@ -234,27 +236,54 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .seg svg { display: block; }
 .seg.tiles > button { flex: 1 1 0; } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
 #stylebar .seg > button { min-width: 30px; padding: 0 4px; } /* Width, Style, Ends: icon buttons, the pill 26 px wide */
+/* ---------- colour squares (round 45, his wish: the blue outline of the chosen square stuck out over its neighbours
+   and looked unclean; he chose the soft pill "C2" over the switch track "D") ----------
+   Every square 20 x 20 with 5 px corners like the fields and switch pills, drawn by the button itself: the colour (--c,
+   set by ui.js) is its background, its 1 px border the edge. The chosen square stays 20 x 20 with the same corners: a
+   3 px border in the pill colour (--seg-on), so the colour shrinks by 3 px on every side and its corners by the same
+   3 px (5 - 3 = 2, concentric; the browser rounds a border to whole screen pixels, so the gap is equal all around), a
+   hairline at its outer edge (outline inside the square) and a small soft shadow. Nothing sticks out. ui.js snapIcons
+   puts every square on whole screen pixels (round 45: the rows started at fractions of a pixel, so the edges and
+   corners looked soft and uneven). A real pick pops the square (.picked, ui.js popSwatch). */
 .sw { display: flex; gap: 2px; align-items: center; }
-.sw button {
-  width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 3px; border: 1px solid var(--sw-line);
+/* the edge (his report: some colours looked worse): the colour's own shade, only where the colour would melt into the
+   background. Light: lightness at most 0.9 (white gets a light grey edge, every other colour none, as the edge then is
+   the colour itself); dark: at least 0.45, neutral grey (black gets a grey edge, the colours none). So no grey line on
+   yellow and no light halo on blue. */
+.sw button, .sw button:hover {
+  width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 5px; background: var(--c, transparent);
+  border: 1px solid oklch(from var(--c, transparent) min(l, .9) c h);
 }
-.sw button.active { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+:root[data-theme="dark"] .sw button, :root[data-theme="dark"] .sw button:hover { border-color: oklch(from var(--c, transparent) max(l, .45) calc(c * clamp(0, (l - .4) * 20, 1)) h); }
 .sw button svg { display: block; }
+.sw button.active, .sw button.active:hover, :root[data-theme="dark"] .sw button.active {
+  border: 3px solid var(--seg-on); outline: 1px solid var(--sw-pill-line); outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px var(--sw-in-edge, transparent), var(--sw-pill-shadow);
+}
+/* inside the pill the colour keeps its edge where it would melt into the pill (white in light mode, black in dark) */
+.sw button.active { --sw-in-edge: oklch(from var(--c, transparent) min(l, .9) c h / calc(clamp(0, (l - .9) * 40, 1))); }
+:root[data-theme="dark"] .sw button.active { --sw-in-edge: oklch(from var(--c, transparent) .45 0 h / calc(clamp(0, (.45 - l) * 40, 1))); }
+@keyframes swPop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.sw button.picked { animation: swPop .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sw button.picked { animation: none; } }
 /* "none" (round 27f, his wish: the red diagonal looked odd): an empty swatch with the sign for "none", a circle with a slash */
-.sw button.none { background: transparent; color: var(--text-3); display: flex; align-items: center; justify-content: center; }
+.sw button.none, .sw button.none:hover, :root[data-theme="dark"] .sw button.none { background: transparent; border-color: var(--sw-line); color: var(--text-3); display: flex; align-items: center; justify-content: center; }
 .sw button.none:hover { color: var(--text); }
+.sw button.none.active, :root[data-theme="dark"] .sw button.none.active { border-color: var(--seg-on); background: var(--seg-on); --sw-in-edge: transparent; }
 /* the own colour's picker (round 27f, his wish: the browser's grey colour box looked out of place and unclear): a small
    colour wheel, the sign for "any colour" (Office's "More colours"); a click opens the colour window, the square before it
-   is the own colour itself */
-.sw input[type=color] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.sw input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
+   is the own colour itself. Round 45 (his report: odd colours at its top, left, right and bottom): no grey edge line any
+   more (it showed as dark notches where it met the pixel grid), the colours go to the edge; the wheel itself is the
+   16 px input with 2 px margins, so it sits on whole screen pixels like the squares (it was inside a 2 px padding). */
+.sw input[type=color] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.sw input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
 .sw input[type=color]::-webkit-color-swatch {
-  border: 1px solid var(--sw-line); border-radius: 50%;
+  border: 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)),
     conic-gradient(#e5484d, #e5a93b, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #d8489b, #e5484d) !important;
 }
-.sw input[type=color]::-moz-color-swatch { border: 1px solid var(--sw-line); border-radius: 50%; background: conic-gradient(#e5484d, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #e5484d) !important; }
-.sw input[type=color]:hover::-webkit-color-swatch { border-color: var(--text-3); }
+.sw input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; background: conic-gradient(#e5484d, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #e5484d) !important; }
+.sw input[type=color]:hover { box-shadow: 0 0 0 1px var(--text-3); }
 /* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
 .palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 #freePop { width: 174px; }
@@ -485,7 +514,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .prow.off > .plbl { opacity: var(--off-word); } /* its small word a little stronger, as the group words of the bar */
 .prow.off > .seg, .prow.off.lock > :last-child { pointer-events: none; } /* the tip of the row (why) shows instead */
 /* the see-through colour (display only): a swatch of the row, a checkerboard while there is none */
-.keySw { display: block; width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--sw-line);
+.keySw { display: block; width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--sw-line);
   background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
 #cropBtns button:disabled { opacity: var(--dis); }
 #cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
