@@ -64,6 +64,21 @@
 
   DT.isPipe = function (s) { return !!s && s.type === 'poly' && !!s.pipe; };
 
+  // ---------- Auto line width (round 43) ----------
+  // A pipe with autoW: its line width follows its outside diameter on the paper (Ø / scale): 0.14 × that, at least
+  // 0.05 mm (small sizes at 1:400 never vanish) and at most 0.5 mm (big sizes at 1:100 never get too heavy). Chosen
+  // from comparison pictures at 1:100 to 1:400 with DN50 to DN600; DN250 at 1:400 (Ø 0.68 mm on paper) gets 0.096 mm.
+  DT.PIPE_AUTO = { k: 0.14, min: 0.05, max: 0.5 };
+  DT.pipeAutoWidth = function (od) {
+    const A = DT.PIPE_AUTO, w = ((od || 0) / (DT.doc.mmPerUnit || 1)) * A.k;
+    return Math.round(Math.min(A.max, Math.max(A.min, w)) * 1e4) / 1e4;
+  };
+  // keeps the stored width of an Auto pipe up to date (its size or the scale may have changed); every drawing, export
+  // and measurement of a pipe goes through DT.pipeGeom, which calls this first
+  DT.pipeSyncW = function (s) {
+    if (s && s.autoW && s.pipe) { const w = DT.pipeAutoWidth(s.pipe.od); if (s.strokeWidth !== w) s.strokeWidth = w; }
+  };
+
   // ---------- geometry ----------
   // DT.pipeGeom(s): { h (half the outside diameter, world), pts (the corner points used), corners [{ i (node index),
   // R (radius drawn), bad }], centre, left, right (drawing steps: a point {x, y} or an arc {arc: {c, r, a0, a1}}),
@@ -71,6 +86,7 @@
   // A corner whose bends do not fit its straight pieces gets smaller bends (both ends of a piece shrink together)
   // and is marked; a pipe turning back on itself gets a sharp corner there.
   DT.pipeGeom = function (s) {
+    DT.pipeSyncW(s); // round 43: Auto line width
     const P = s.pipe, k = 1 / (DT.doc.mmPerUnit || 1), h = (P.od || 0) * k / 2;
     const nodes = s.contours[0] || [], pts = [];
     nodes.forEach(function (n, i) {
@@ -204,6 +220,7 @@
       strokeWidth: s.strokeWidth, dash: s.dash || 'solid', pipe: DT.newPipeSpec() };
     for (const k of ['group', 'shadow', 'shadowColor', 'shadowDist', 'arr', 'array']) if (s[k] != null) p[k] = s[k];
     Object.assign(p, DT.pipeTextStyle());
+    if (DT.toolStyle('pipe').autoW) { p.autoW = true; DT.pipeSyncW(p); } // round 43: Auto, as the Pipe tool draws them
     const sh = DT.doc.shapes;
     sh[sh.indexOf(s)] = p;
     return p;

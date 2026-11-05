@@ -10,5 +10,5 @@ Part of the handover notes: start at [START.md](../START.md). The history of the
 | [rounds-01-16.md](rounds-01-16.md) | 1 to 16 (versions 1 and 2, plan A step 1, Windows setup, plans, tabs, bent line) | 2026-10-10 to 2026-11-01 |
 | [rounds-17-25.md](rounds-17-25.md) | 17 to 25 (coordinates, clouds, shadows, right-click menu, construction lines, Edit points, palettes, polylines, arrays, snap points, export window) | 2026-11-02 to 2026-11-03 |
 | [rounds-26-32.md](rounds-26-32.md) | 26 to 32 (dark mode, flat look, icons, arrowheads, fonts, typed sizes, tabs look, circle and oval, pipes, middle grips) | 2026-11-03 to 2026-11-04 |
-| [rounds-33-40.md](rounds-33-40.md) | 33 to 42 (style per tool, shape buttons, pointers, free crop, Image / PDF menus, soft menus, Copy style pick step, Cut / Extend / Offset, the notes split, % field steps, Pick areas by dragging) | 2026-11-04 to 2026-11-05 |
+| [rounds-33-40.md](rounds-33-40.md) | 33 to 43 (style per tool, shape buttons, pointers, free crop, Image / PDF menus, soft menus, Copy style pick step, Cut / Extend / Offset, the notes split, % field steps, Pick areas by dragging, pipes in Cut / Extend / Offset, Auto pipe width, typed middle grips) | 2026-11-04 to 2026-11-05 |
 | [before-round-40.md](before-round-40.md) | the old "Resume in five minutes" with its summary of every round | as of 2026-11-05 |

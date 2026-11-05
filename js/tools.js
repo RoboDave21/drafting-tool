@@ -98,7 +98,7 @@
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
     poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
-    pipe: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
+    pipe: ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
@@ -107,7 +107,7 @@
   function acceptsOf(s) { return ACCEPTS[s.pipe ? 'pipe' : s.type] || []; }
   DT.accepts = function (s, k) { return acceptsOf(s).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
-  const DRAWN = { fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
+  const DRAWN = { autoW: false, fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
     decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled', keyColor: '', keyAuto: false, inFill: '', inFillOpacity: 1, inFillMode: 'all' };
   // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
   // nothing is stored. Undefined when s does not take k or does not show it (the fill of a line or an open
@@ -119,6 +119,7 @@
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
+    if (k === 'strokeWidth' && s.pipe) DT.pipeSyncW(s); // round 43: an Auto pipe's width as it is drawn now
     if (s[k] != null) return s[k];
     if (k === 'textColor') return DT.textColorOf(s);
     if (k === 'bump') return DT.BUMP;
@@ -146,6 +147,8 @@
       // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
       // colour and distance of an older shadow, or none, and the menu showed another one)
       if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
+      if (k === 'strokeWidth' && s.pipe && !('autoW' in p)) delete s.autoW; // round 43: a width chosen for a pipe is a fixed width
+      if (k === 'autoW') { if (p[k]) s.autoW = true; else delete s.autoW; DT.pipeSyncW(s); continue; }
       s[k] = p[k];
       if (k === 'smooth') DT.resmooth(s);
     }
@@ -203,7 +206,8 @@
     const st = DT.style;
     if (pipe) { // a pipe (round 31): the corners of its centre line; size, bends and label from the pipe panel, a fill from the style
       return withShadow(Object.assign({ type: 'poly', contours: [nodes], closed: false, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
-        strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity, pipe: DT.newPipeSpec() }, DT.pipeTextStyle()));
+        strokeWidth: st.strokeWidth, dash: st.dash, fill: st.fill, fillOpacity: st.fillOpacity, pipe: DT.newPipeSpec() }, DT.pipeTextStyle(),
+        st.autoW ? { autoW: true } : {})); // round 43: Auto line width (the Pipe tool's default)
     }
     const s = { type: 'poly', contours: [nodes], closed: !!closed, stroke: st.stroke === 'none' ? '#111827' : st.stroke,
       strokeWidth: st.strokeWidth, dash: st.dash, arrowStart: !closed && !!st.arrowStart, arrowEnd: !closed && !!st.arrowEnd, arrowType: st.arrowType };
@@ -223,6 +227,7 @@
   }
 
   DT.setTool = function (t) {
+    if (DT.segType && DT.segType.active()) DT.segType.cancel(); // a piece being moved with a typed distance (round 43) goes back
     if (DT.editingId) ta.blur();
     if (pl) { const j = pl; pl = null; savePline(j); } // a polyline being drawn is kept (Enter, Esc, another tool)
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
@@ -243,7 +248,7 @@
     DT.refresh();
   };
 
-  const BRUSH_KEYS = ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
+  const BRUSH_KEYS = ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
     'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
     'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'];
   // the style Copy style takes from s, as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow"
@@ -476,8 +481,9 @@
   DT.resizeCursor = resizeCursor;
   function handleCursor(sp) {
     const sel = DT.selected();
+    const gr = sel.length === 1 && !DT.editingId && DT.segGripAt(sel[0], sp); // a middle grip (round 32): moves its piece sideways
+    if (DT.gripHover !== !!gr) { DT.gripHover = !!gr; DT.refresh(); } // round 43: the bottom bar says what it does
     if (!sel.length || DT.editingId) return null;
-    const gr = sel.length === 1 && DT.segGripAt(sel[0], sp); // a middle grip (round 32): moves its piece sideways
     if (gr) return resizeCursor(-gr.uy, gr.ux);
     const hs = sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles();
     const h = hs.find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
@@ -683,6 +689,7 @@
   const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
+    if (DT.segType.active() && !DT.spaceDown) return DT.segType.cancel(); // round 43: a right-click puts the piece back
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
@@ -708,6 +715,7 @@
     }
     if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
+    if (DT.segType.active()) { DT.segType.down(); return; } // round 43: the piece moved with a click on its middle grip is placed
     if (t === 'select') return downSelect(e, sp, wp);
     if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
     if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
@@ -854,6 +862,7 @@
       DT.refresh();
       return;
     }
+    if (!drag && DT.segType.move(e, sp, wp)) return; // round 43: the piece follows the mouse after a click on its middle grip
     if (DT.tool === 'node' && !drag) return DT.points.move(e, sp, wp); // Edit points (points.js)
     if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (DT.picEdit.owns(DT.tool) && !drag) return DT.picEdit.move(e, sp, wp); // round 35 (picedit.js)
@@ -1208,8 +1217,9 @@
     } else if (d.mode === 'xmove' || d.mode === 'xturn') {
       if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'seg') {
+      if (!d.moved) return DT.segType.begin(d, d.s, 'select', d.sp, d.a); // round 43: a click on a middle grip: move the piece, a typed distance
       DT.snapExtra = null;
-      if (d.moved) DT.commit(); else DT.refresh();
+      DT.commit();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
       if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) DT.sel = new Set(d.click);
@@ -1225,6 +1235,7 @@
     if (!xA && DT.overlay.xline) { DT.overlay.xline = null; DT.requestRender(); } // the cross that followed the mouse
     if (DT.overlay.cont) { DT.overlay.cont = null; DT.overlay.label = null; DT.requestRender(); }
     if (DT.hoverSeg) { DT.hoverSeg = null; DT.refresh(); }
+    if (DT.gripHover) { DT.gripHover = false; DT.refresh(); } // round 43
     if (DT.tool === 'node') DT.points.leave();
     if (DT.trim.owns(DT.tool)) DT.trim.leave(); // round 39
     if (DT.brushHover) { DT.brushHover = null; DT.requestRender(); }
@@ -1343,7 +1354,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Straighten ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy())); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }

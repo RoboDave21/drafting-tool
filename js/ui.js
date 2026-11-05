@@ -216,11 +216,13 @@
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     // round 39 (trim.js); Shift swaps the hints of Cut and Extend with the tools
-    cut: 'Cut: the piece under the mouse, up to the next crossings, shows red; click to remove it. Drag across several pieces to cut them all. A line that crosses nothing goes whole. Shift: extend instead. Enter or Esc: done.',
-    extend: 'Extend: point near the end of a line; it grows to the next object in its direction (dashed). Click to extend it, or drag across several lines. Shift: cut instead. Enter or Esc: done.',
-    offset: 'Offset: click the line, polyline, bent line, freehand line or shape you want a parallel copy of.',
+    cut: 'Cut: the piece under the mouse, up to the next crossings, shows red; click to remove it. Drag across several pieces to cut them all. A line or pipe that crosses nothing goes whole. A pipe is cut on its centre line; a crossing in a bend takes the whole bend. Shift: extend instead. Enter or Esc: done.',
+    extend: 'Extend: point near the end of a line or pipe; it grows to the next object in its direction (dashed; a pipe along its last straight piece). Click to extend it, or drag across several lines. Shift: cut instead. Enter or Esc: done.',
+    offset: 'Offset: click the line, polyline, pipe, bent line, freehand line or shape you want a parallel copy of. A pipe is copied whole, centre line to centre line.',
     offsetside: 'Offset: type the distance (or delete it and move the mouse: the copy goes through the mouse), then click the side where the copy goes. Enter: on the side of the mouse. Esc: another object.'
   };
+  // round 43: the bottom bar while the mouse rests on a middle grip
+  const GRIP_HINT = 'Middle grip: drag it to move this piece sideways (Shift: both ends with the mouse), or click it once, then type the distance and press Enter.';
   // Two palettes (round 25, his wish): the shape palette for Line, Fill and Shadow (brighter), the text palette for
   // the Text colour and the line colour of pictures and plans (more contrast: text must be legible, and the thinnest
   // plan lines must stay visible on white). The same hue per colour in both, so a red line and red text belong
@@ -295,8 +297,11 @@
     parent.appendChild(b);
     return b;
   }
+  // round 43: Auto (pipes only) = the line width follows the pipe's size and the drawing scale
+  const AUTO_TIP = 'Auto: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm). Choose a width to fix it.';
+  addBtn($('widthBtns'), 'Auto', AUTO_TIP, 'auto', function () { apply({ autoW: true }); }).id = 'btnAutoW';
   WIDTHS.forEach(function (w, i) {
-    addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w }); });
+    addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
   [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
     addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
@@ -523,7 +528,7 @@
   // ---------- style and size fields ----------
   $('widthIn').onchange = function () {
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, v)) }); else DT.refresh();
+    if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, v)), autoW: false }); else DT.refresh();
   };
   // opacity fields in % (round 27, they were sliders): typed, or stepped with Up / Down (1 %, round 41) and the wheel (5 %); stored 0.1 to 1
   const pctOf = function (t) { return DT.calc(String(t).replace(/%/g, ''), function (u) { return u ? NaN : 1; }); };
@@ -1853,8 +1858,12 @@
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
-    mark($('widthBtns'), val('strokeWidth'));
-    setVal($('widthIn'), val('strokeWidth'));
+    // round 43: Auto for pipes (greyed, not hidden, for everything else)
+    const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe; }) : DT.styleTool() === 'pipe';
+    $('btnAutoW').disabled = !pipeW;
+    $('btnAutoW').title = pipeW ? AUTO_TIP : 'Only for pipes: select a pipe or take the Pipe tool. ' + AUTO_TIP;
+    mark($('widthBtns'), pipeW && val('autoW') ? 'auto' : val('strokeWidth'));
+    setVal($('widthIn'), !sel.length && pipeW && DT.style.autoW ? DT.pipeAutoWidth((DT.newPipeSpec() || {}).od) : val('strokeWidth')); // Auto: the width the next pipe gets
     mark($('dashBtns'), val('dash'));
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
@@ -1978,7 +1987,8 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
+    const gripNote = DT.segType.hint() || (DT.gripHover && (DT.tool === 'select' || DT.tool === 'node') && !DT.midAction() ? GRIP_HINT : ''); // round 43
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (gripNote || DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -2141,6 +2151,7 @@
       return;
     }
     if (DT.array.active() && DT.array.key(e)) return; // the array panel is open (round 22): Enter, Esc; the view still moves
+    if (DT.segType.key(e)) { e.preventDefault(); return; } // round 43: the distance of a piece moved with a click on its middle grip
     if (DT.typeIn.key(e)) { e.preventDefault(); return; } // a size typed while drawing (round 28): digits, Tab, Enter, Backspace
     if (!ctrl && DT.picEdit.key(e)) { e.preventDefault(); return; } // free crop and the picking tools (round 35): Enter, Esc, Backspace
     if (DT.trim.key(e)) { e.preventDefault(); return; } // Cut, Extend, Offset (round 39): Enter, Esc, the typed distance

@@ -406,6 +406,7 @@
     DT.overlay.snap = null;
     DT.overlay.marquee = null;
     if (!d) return;
+    if (d.mode === 'seg' && !d.moved) { DT.segType.begin(d, view(), 'node', d.sp, d.a); return; } // round 43: a click on a middle grip: type the distance
     if (d.mode === 'nodes' || d.mode === 'handle' || d.mode === 'seg') {
       if (d.moved || d.inserted) finish(); else DT.refresh();
       return;
@@ -433,6 +434,7 @@
       if (h && (!ed || h.id !== ed.id) && DT.canEditPoints(h) && !h.locked) { over = h.id; cur = 'pointer'; }
     }
     canvas.style.cursor = cur;
+    if (DT.gripHover !== !!gr) { DT.gripHover = !!gr; DT.refresh(); } // round 43: the bottom bar says what a grip does
     const was = DT.overlay.nodeAdd, wasOver = DT.overlay.nodeHover, k = add ? key(add.c, add.k) : null;
     DT.overlay.nodeAdd = add && add.pt;
     DT.overlay.nodeHover = over;
@@ -587,8 +589,9 @@
     for (let j = i + step; j >= 0 && j < r.length; j += step) if (Math.hypot(r[j].x - r[i].x, r[j].y - r[i].y) > 1e-9) return j;
     return -1;
   }
-  // moves the piece of drag d in shape s (a poly in the drawing) for the mouse at wp; returns the label text
-  DT.segMove = function (d, s, wp, e) {
+  // moves the piece of drag d in shape s (a poly in the drawing) for the mouse at wp; returns the label text. fixed
+  // (round 43, a typed distance): the piece moves exactly that far sideways, to the side the mouse is on (no snapping)
+  DT.segMove = function (d, s, wp, e, fixed) {
     const g = d.g, o = d.orig, r = s.contours[0], nx = -g.uy, ny = g.ux, z = DT.view.zoom;
     const snapOn = DT.snapOn && !e.altKey;
     const place = function (i, dx, dy) { // a point and its handles
@@ -599,16 +602,22 @@
     };
     DT.snapExtra = d.extra;
     let q = { x: g.x + wp.x - d.a.x, y: g.y + wp.y - d.a.y }; // where the grip would be
+    if (fixed != null) { // round 43: typed
+      const side = (q.x - g.x) * nx + (q.y - g.y) * ny < 0 ? -1 : 1;
+      q = { x: g.x + nx * fixed * side, y: g.y + ny * fixed * side };
+      e = { shiftKey: false, altKey: true };
+    }
     if (e.shiftKey) { // AutoCAD's way: the grip goes where it snaps, both ends of the piece move with it
       if (snapOn) q = DT.snapPoint(q, [s.id]); else DT.overlay.snap = null;
       const dx = q.x - g.x, dy = q.y - g.y;
       place(g.ia, dx, dy); place(g.ib, dx, dy);
+      d.dist = dx * nx + dy * ny; d.any = Math.hypot(dx, dy);
       return 'Moved ' + DT.fmt(Math.hypot(dx, dy));
     }
     // sideways only: the distance along the piece's normal; the piece's line goes through the point the mouse snaps
     // to, else it is in line with a point within reach (a guide along the piece)
     let dist = (q.x - g.x) * nx + (q.y - g.y) * ny, thru = null;
-    if (snapOn) {
+    if (snapOn && fixed == null) {
       const sp = DT.snapPoint(q, [s.id]), m = DT.overlay.snap && DT.overlay.snap.mark;
       if (m && m.k !== 'guide' && m.k !== 'grid') thru = { x: sp.x, y: sp.y, k: m.k, name: m.name };
       else {
@@ -639,6 +648,97 @@
       const e2 = t < 0 ? A : t > L ? B : null;
       DT.overlay.snap = { mark: thru, guides: e2 ? [[e2.x, e2.y, thru.x, thru.y]] : [] };
     } else DT.overlay.snap = null;
-    return 'Offset ' + DT.fmt(Math.abs(dist));
+    d.dist = dist; d.any = Math.abs(dist);
+    return 'Sideways ' + DT.fmt(Math.abs(dist)); // round 43: was "Offset", which read like the Offset tool
   };
+
+  // ---------- a typed distance at a middle grip (round 43, his wish) ----------
+  // A click on a middle grip (pressed and let go without moving) starts "move piece": the piece follows the mouse
+  // sideways as when dragging (snapping, Shift as when dragging), and a Distance box next to the grip takes a typed
+  // distance (the drawing unit, other units and calculations, like the typed sizes of round 28); Enter moves it exactly
+  // that far to the side the mouse is on, a click places it (at the typed distance, or where the mouse is). Esc and a
+  // right-click put it back. One undo step. Used in Select (tools.js) and in Edit points (above).
+  const segField = document.getElementById('segIn');
+  let st = null; // { d (the drag record of DT.segStart), id, before (the shape as it was), owner, text, mouse: { wp, e } }
+  function stShape() { return st && (st.owner === 'node' && ed && ed.id === st.id ? real() : DT.byId(st.id)); }
+  function stTyped() {
+    const t = st && st.text != null ? String(st.text).trim() : '';
+    if (!t) return null;
+    const v = DT.parseLen(t);
+    return isFinite(v) && v >= 0 ? v : null;
+  }
+  function stShow() {
+    const s = stShape();
+    if (!s || !st.mouse) return;
+    const typed = stTyped();
+    DT.segMove(st.d, s, st.mouse.wp, st.mouse.e, typed);
+    DT.overlay.label = null;
+    if (st.owner === 'node') syncPic();
+    DT.refresh();
+  }
+  DT.segType = {
+    active: function () { return !!st; },
+    begin: function (d, s, owner, sp, wp) {
+      st = { d: d, id: s.id, before: DT.clone(DT.byId(s.id) || s), owner: owner, text: '', sp: sp, mouse: { wp: wp, e: { shiftKey: false, altKey: false } } };
+      DT.snapExtra = d.extra;
+      stShow();
+    },
+    move: function (e, sp, wp) {
+      if (!st) return false;
+      st.mouse = { wp: wp, e: { shiftKey: e.shiftKey, altKey: e.altKey } };
+      stShow();
+      return true;
+    },
+    // a click: the piece stays where it is shown
+    down: function () {
+      if (!st) return false;
+      const s = stShape(), owner = st.owner;
+      if (!(st.d.any > 1e-12)) { DT.segType.cancel(); return true; } // nothing moved: nothing to undo
+      st = null;
+      DT.snapExtra = null; DT.overlay.snap = null; DT.overlay.label = null;
+      if (owner === 'node') finish(); else { if (s) DT.sel = new Set([s.id]); DT.commit(); }
+      return true;
+    },
+    cancel: function () {
+      if (!st) return;
+      const j = st;
+      st = null;
+      const sh = DT.doc.shapes, i = sh.findIndex(function (x) { return x.id === j.id; });
+      if (i >= 0) sh[i] = j.before; // as it was (also a shape Edit points had already turned into a free shape)
+      DT.snapExtra = null; DT.overlay.snap = null; DT.overlay.label = null;
+      DT.refresh();
+    },
+    key: function (e) {
+      if (!st) return false;
+      const k = e.key;
+      if (k === 'Escape') { DT.segType.cancel(); return true; }
+      if (k === 'Enter') { DT.segType.down(); return true; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return true; // no undo or other commands halfway
+      if (k === 'Shift') { if (st.mouse) { st.mouse.e.shiftKey = true; stShow(); } return false; }
+      if (k === 'Backspace' || k === 'Delete') { st.text = String(st.text).slice(0, -1); stShow(); return true; }
+      if (k.length !== 1 || k === ' ') return false; // Space still moves the view
+      const cur = String(st.text);
+      if (cur ? /[0-9.,+\-*/()mc]/i.test(k) : /[0-9.,]/.test(k)) { st.text = cur + k.toLowerCase(); stShow(); }
+      return true; // while the distance is asked, letters do not switch tools
+    },
+    hint: function () {
+      return st ? 'Move piece: move the mouse to the side, or type the distance and press Enter (it goes to the side the mouse is on). A click places it. Esc or a right-click: back as it was.' : '';
+    },
+    // the Distance box next to the moved grip (render.js calls this after every frame)
+    place: function () {
+      if (!st) { segField.classList.remove('show'); return; }
+      const txt = st.text && String(st.text).trim();
+      const html = '<span class="k">Distance</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">' + DT.doc.unit + '</span>';
+      if (segField.dataset.html !== html) { segField.innerHTML = html; segField.dataset.html = html; }
+      segField.querySelector('.v').textContent = txt || DT.fmt(Math.abs(st.d.dist || 0), false);
+      segField.classList.add('on', 'show');
+      const g = st.d.g, dd = st.d.dist || 0, q = DT.toScreen({ x: g.x - g.uy * dd, y: g.y + g.ux * dd }), W = DT.canvas.clientWidth, H = DT.canvas.clientHeight;
+      segField.style.left = Math.round(Math.max(4, Math.min(W - segField.offsetWidth - 4, q.x + 14))) + 'px';
+      segField.style.top = Math.round(Math.max(4, Math.min(H - segField.offsetHeight - 4, q.y + 14))) + 'px';
+    }
+  };
+  // Undo / Redo halfway: the piece goes back first (like the array panel)
+  const undo0 = DT.undo, redo0 = DT.redo;
+  DT.undo = function () { if (st) DT.segType.cancel(); else undo0(); };
+  DT.redo = function () { if (st) DT.segType.cancel(); else redo0(); };
 })();

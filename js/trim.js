@@ -55,7 +55,7 @@
 
   // ---------- what is under the mouse ----------
   function hasLine(s) { return s.type === 'line' || (s.stroke && s.stroke !== 'none'); }
-  function cuttable(s) { return (s.type === 'line' || s.type === 'free' || s.type === 'box' || (s.type === 'poly' && !s.pipe && s.contours.length === 1)) && hasLine(s); }
+  function cuttable(s) { return (s.type === 'line' || s.type === 'free' || s.type === 'box' || (s.type === 'poly' && s.contours.length === 1)) && hasLine(s); } // round 43: pipes too
   function near(s, wp, pad) {
     const b = DT.aabb(s);
     return wp.x >= b.x - pad && wp.x <= b.x + b.w + pad && wp.y >= b.y - pad && wp.y <= b.y + b.h + pad;
@@ -67,11 +67,14 @@
     for (let i = sh.length - 1; i >= 0; i--) {
       const s = sh[i];
       if (!ok(s)) continue;
-      const pad = tol + (s.strokeWidth || 0) / 2;
+      const ph = s.pipe ? DT.pipeGeom(s).h : 0; // round 43: a pipe is found anywhere on its body (its chain is the centre line)
+      const pad = tol + ph + (s.strokeWidth || 0) / 2;
       if (!near(s, wp, Math.max(pad, endPad || 0))) continue;
       const q = G.nearest(s, wp);
       if (!q) continue;
       let d = q.d <= pad ? q.d : Infinity;
+      // on a pipe's body a thin line lying within reach still wins (the pipe can be pointed at anywhere else)
+      if (s.pipe && d < Infinity) d = tol * 0.999 + Math.max(0, d - ph - (s.strokeWidth || 0) / 2);
       if (endPad && d === Infinity) { // Extend: also just beyond an end
         const ch = G.chain(s), a = G.at(ch.prims[0], 0), b = G.at(ch.prims[ch.prims.length - 1], 1);
         const e = Math.min(Math.hypot(a.x - wp.x, a.y - wp.y), Math.hypot(b.x - wp.x, b.y - wp.y));
@@ -315,12 +318,25 @@
     const s = DT.byId(id);
     if (!s) return;
     c.strokeStyle = 'rgba(220,38,38,.85)'; c.lineWidth = Math.max(3, (s.strokeWidth || 0) * z + 3); c.lineCap = c.lineJoin = 'round';
+    if (s.pipe) { // round 43: the piece of pipe that goes, as wide as the pipe, with straight ends like the pipe's
+      c.strokeStyle = 'rgba(220,38,38,.5)'; c.lineWidth = Math.max(3, (2 * DT.pipeGeom(s).h + (s.strokeWidth || 0)) * z + 2); c.lineCap = 'butt';
+    }
     c.setLineDash([]);
     for (const p of pieces) { trace(c, p.prims, z); c.stroke(); }
   }
   function drawExtend(c, res, z) {
     if (!res || res.none) return;
     c.lineCap = 'butt';
+    if (res.h) { // round 43: a pipe's growth: its outline dashed (both walls and the new end)
+      const a = res.add.a, b = res.add.b, l = Math.hypot(b.x - a.x, b.y - a.y);
+      if (l > 1e-12) {
+        const nx = (-(b.y - a.y) / l) * res.h, ny = ((b.x - a.x) / l) * res.h;
+        const q = [{ x: a.x + nx, y: a.y + ny }, { x: b.x + nx, y: b.y + ny }, { x: b.x - nx, y: b.y - ny }, { x: a.x - nx, y: a.y - ny }].map(DT.toScreen);
+        c.beginPath(); c.moveTo(q[0].x, q[0].y); c.lineTo(q[1].x, q[1].y); c.lineTo(q[2].x, q[2].y); c.lineTo(q[3].x, q[3].y);
+        c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.setLineDash([]); c.stroke();
+        c.strokeStyle = '#2563eb'; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.stroke();
+      }
+    }
     c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([]); trace(c, [res.add], z); c.stroke(); // a white edge, so it shows on dark plans
     c.strokeStyle = '#2563eb'; c.lineWidth = 2; c.setLineDash([6, 4]); trace(c, [res.add], z); c.stroke();
     const q = DT.toScreen(res.p);
@@ -328,6 +344,7 @@
     c.beginPath(); c.arc(q.x, q.y, 3.5, 0, Math.PI * 2); c.fill(); c.stroke();
   }
   function outlineOf(s) { // the pieces of an offset copy, for its dashed preview
+    if (s.pipe) { const o = DT.pipeOutline(DT.pipeGeom(s)); if (o.length) o.push(o[0]); return [o]; } // round 43: the pipe's outline
     if (s.type === 'path') return s.rings.map(function (r) { return r.map(function (p) { return { x: p[0], y: p[1] }; }); });
     const ch = G.chainOf(s);
     if (!ch) return [];

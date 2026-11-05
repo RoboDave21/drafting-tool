@@ -75,7 +75,8 @@
   const SHARED_DEFAULT = { textH: 3.5 };
   function defaultStyle(t) {
     return { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
-      bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow' };
+      bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
+      autoW: t === 'pipe' }; // round 43: pipes start with the Auto line width
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
   const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)

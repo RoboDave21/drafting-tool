@@ -109,9 +109,9 @@
   <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed -->
   <div class="grp" id="gModify"><label>Modify</label>
     <div class="btns">
-      <button id="btnCut" title="Cut (Shift+C): the piece of a line or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
-      <button id="btnExtend" title="Extend (Shift+E): point near the end of a line; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
-      <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy."></button>
+      <button id="btnCut" title="Cut (Shift+C): the piece of a line, pipe or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
+      <button id="btnExtend" title="Extend (Shift+E): point near the end of a line or pipe; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
+      <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
     </div>
   </div>
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
@@ -140,6 +140,7 @@
     <div id="typeIn1" class="typein"></div>
     <!-- the distance of Offset (round 39), next to the clicked object (trim.js) -->
     <div id="offsetIn" class="typein"></div>
+    <div id="segIn" class="typein"></div>
   </div>
 </div>
 

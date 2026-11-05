@@ -269,7 +269,8 @@
       return { closed: false, prims: [A ? arc(P(A.cx, A.cy), A.r, A.a1, A.dir * A.sweep) : line(P(s.x1, s.y1), P(s.x2, s.y2))] };
     }
     if (s.type === 'poly') {
-      if (s.pipe || s.contours.length !== 1) return null;
+      if (s.pipe) return pipeChain(s); // round 43: a pipe is cut and extended on its centre line
+      if (s.contours.length !== 1) return null;
       const prims = [];
       for (const g of DT.polySegs(s.contours[0], s.closed)) {
         if (g.curve) prims.push(bez(g.a, g.c1, g.c2, g.b));
@@ -285,6 +286,26 @@
     }
     if (s.type === 'box') return boxChain(s);
     return null;
+  }
+  // round 43: the centre line of a pipe as pieces: its straight parts (`seg`: the piece between corner points seg and
+  // seg + 1 of DT.pipeGeom's pts) and its bends (`corner`: the index in pts of the corner the bend belongs to)
+  function pipeChain(s) {
+    const g = DT.pipeGeom(s), pts = g.pts, m = pts.length;
+    if (m < 2) return null;
+    const prims = [], arcs = g.centre.filter(function (st) { return st.arc; }).map(function (st) { return st.arc; });
+    let cur = P(pts[0].x, pts[0].y), ai = 0;
+    const straight = function (b, j) { if (dist(cur, b) > 1e-12) { const l = line(cur, b); l.seg = j; prims.push(l); } cur = P(b.x, b.y); };
+    g.corners.forEach(function (c, k) {
+      if (c.R > 1e-12 && arcs[ai]) {
+        const a = arcs[ai++], h = arc(a.c, a.r, a.a0, a.a1 - a.a0);
+        straight(at(h, 0), k);
+        h.corner = k + 1;
+        prims.push(h);
+        cur = at(h, 1);
+      } else straight(P(c.x, c.y), k);
+    });
+    straight(P(pts[m - 1].x, pts[m - 1].y), m - 2);
+    return prims.length ? { closed: false, prims: prims, pipe: true, pts: pts } : null;
   }
   function boxChain(s) {
     const W = function (p) { return DT.toWorld(s, p); }, rot = ((s.rot || 0) * Math.PI) / 180, prims = [], D = Math.PI / 180;
@@ -332,7 +353,7 @@
   // drawn, the frame (or free crop outline) of an image or plan, a combined shape's outlines. Text and snap points: none.
   function edgePrims(s) {
     if (s.type === 'text' || s.type === 'snap') return [];
-    const ch = chainOf(s);
+    const ch = s.pipe ? null : chainOf(s); // a pipe stops others with its outline (its centre line is what Cut works on)
     if (ch) return ch.prims;
     const out = [];
     if (s.pipe) {
@@ -451,13 +472,20 @@
     return out;
   }
   G.piece = function (s, iv) { return subChain(chainCached(s), iv[0], iv[1]); };
+  // round 43: a pipe is never cut inside a bend: a crossing in a bend takes the whole bend with the piece that goes, so
+  // what stays ends straight where the bend began (the weld seam of the elbow) and never reaches past the edge
+  function inBend(ch, u) { const i = Math.floor(u); return !!ch.pipe && u - i > 1e-9 && !!ch.prims[i] && ch.prims[i].k === 'A'; }
+  function goneShown(ch, iv) { // the piece that goes, as shown
+    if (!ch.pipe) return subChain(ch, iv[0], iv[1]);
+    return subChain(ch, inBend(ch, iv[0]) ? Math.floor(iv[0]) : iv[0], inBend(ch, iv[1]) ? Math.ceil(iv[1]) : iv[1]);
+  }
   // The piece of shape s under world point p that a click removes: { iv, prims } (prims: to show it), or null
   G.cutPiece = function (s, p) {
     const ch = chainCached(s);
     if (!ch) return null;
     const u = nearest(ch, p).u, ivs = intervals(ch, cutsOf(s)), n = ch.prims.length;
     const iv = ivs.find(function (v) { return inInterval(v, u, n, ch.closed); }) || ivs[0];
-    return { iv: iv, prims: subChain(ch, iv[0], iv[1]), whole: ivs.length === 1 };
+    return { iv: iv, prims: goneShown(ch, iv), whole: ivs.length === 1, pipe: !!ch.pipe };
   };
   // the pieces of shape s that the stroke (world points) crosses
   G.strokePieces = function (s, pts) {
@@ -471,7 +499,7 @@
         for (const r of inter(st, g)) { const u = i + r.s, j = ivs.findIndex(function (v) { return inInterval(v, u, n, ch.closed); }); if (j >= 0) hit.add(j); }
       });
     }
-    return Array.from(hit).sort(function (a, b) { return a - b; }).map(function (j) { return { iv: ivs[j], prims: subChain(ch, ivs[j][0], ivs[j][1]) }; });
+    return Array.from(hit).sort(function (a, b) { return a - b; }).map(function (j) { return { iv: ivs[j], prims: goneShown(ch, ivs[j]), pipe: !!ch.pipe }; });
   };
   // Shape s without the pieces "gone" ([u0, u1] from cutPiece / strokePieces): the shapes that stay (the first keeps
   // the id and everything about the object), [] when nothing stays, null when nothing changes.
@@ -488,6 +516,16 @@
     if (ch.closed && runs.length > 1 && keep[0] && keep[ivs.length - 1]) { // round past the start: one piece
       const a = runs.shift(), b = runs[runs.length - 1];
       b.u1 = a.u1 + n;
+    }
+    if (ch.pipe) { // round 43: what stays of a pipe are pipes (the same size, bends, style and label rules)
+      const out = [];
+      for (const r of runs) {
+        const u0 = inBend(ch, r.u0) ? Math.ceil(r.u0) : r.u0, u1 = inBend(ch, r.u1) ? Math.floor(r.u1) : r.u1;
+        if (u1 - u0 <= 1e-9) continue;
+        const p = buildPipe(s, ch, u0, u1, !out.length);
+        if (p) out.push(p);
+      }
+      return out;
     }
     return runs.map(function (r, i) {
       return build(s, subChain(ch, r.u0, r.u1), !ch.closed && r.u0 <= 1e-12, !ch.closed && r.u1 >= n - 1e-12, i === 0);
@@ -554,10 +592,31 @@
     return heads(Object.assign(o, { type: 'poly', contours: [nodesOf(prims, false)], closed: false }));
   }
 
+  // round 43: the part u0 to u1 of the centre line of pipe s as a pipe: its two ends, and between them the corner points
+  // of the original (with their own bends) whose bends lie inside (u0 and u1 never lie inside a bend)
+  function buildPipe(s, ch, u0, u1, keepId) {
+    const n = ch.prims.length, r = s.contours[0];
+    const i0 = Math.min(n - 1, Math.floor(u0 + 1e-12)), i1 = Math.max(0, Math.min(n - 1, Math.ceil(u1 - 1e-12) - 1));
+    const g0 = ch.prims[i0], g1 = ch.prims[i1], a = at(g0, Math.max(0, Math.min(1, u0 - i0))), b = at(g1, Math.max(0, Math.min(1, u1 - i1)));
+    const j0 = g0.k === 'A' ? g0.corner - 1 : g0.seg, j1 = g1.k === 'A' ? g1.corner : g1.seg;
+    const nodes = [{ x: a.x, y: a.y }];
+    for (let j = j0 + 1; j <= j1; j++) {
+      const o = r[ch.pts[j].i], q = { x: o.x, y: o.y };
+      if (o.pb) q.pb = DT.clone(o.pb);
+      nodes.push(q);
+    }
+    nodes.push({ x: b.x, y: b.y });
+    const t = DT.clone(s);
+    t.id = keepId ? s.id : DT.newId();
+    if (!keepId) delete t.array;
+    t.contours = [nodes];
+    return dist(a, b) > 1e-9 || nodes.length > 2 ? t : null;
+  }
+
   // ---------- Extend ----------
   // Which objects can grow: lines, arrows, bent lines, open polylines (one contour, no pipe) and open freehand lines.
   G.extendable = function (s) {
-    return s.type === 'line' || (s.type === 'poly' && !s.closed && !s.pipe && s.contours.length === 1) || (s.type === 'free' && !s.closed);
+    return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1) || (s.type === 'free' && !s.closed); // round 43: pipes too
   };
   // the end nearer to world point p: 'start' or 'end'
   G.nearEnd = function (s, p) {
@@ -576,13 +635,15 @@
     if (!ch) return null;
     const n = ch.prims.length, end = which === 'end', g = end ? ch.prims[n - 1] : ch.prims[0], e = at(g, end ? 1 : 0);
     let ray;
-    if (g.k === 'A') { // a bent line grows along its circle
+    const pg = ch.pipe ? DT.pipeGeom(s) : null; // round 43: a pipe grows along its last straight piece
+    if (g.k === 'A' && !pg) { // a bent line grows along its circle
       const left = TAU - Math.abs(g.sw) - 1e-6;
       if (left <= 1e-6) return { none: true };
       const sg = g.sw < 0 ? -1 : 1;
       ray = end ? arc(g.c, g.r, g.a0 + g.sw, sg * left) : arc(g.c, g.r, g.a0, -sg * left);
     } else {
-      let v = d1(g, end ? 1 : 0);
+      let v = pg ? P(pg.u1.x, pg.u1.y) : d1(g, end ? 1 : 0);
+      if (pg && !end) v = P(pg.u0.x, pg.u0.y); // (turned round below, like the others)
       if (Math.hypot(v.x, v.y) < 1e-12 && g.k === 'C') v = end ? P(g.p3.x - g.p1.x, g.p3.y - g.p1.y) : P(g.p2.x - g.p0.x, g.p2.y - g.p0.y);
       if (!end) v = P(-v.x, -v.y);
       const l = Math.hypot(v.x, v.y);
@@ -613,6 +674,10 @@
         t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
         t.bend = DT.bendTo(t, at(whole, 0.5));
       } else if (end) { t.x2 = p.x; t.y2 = p.y; } else { t.x1 = p.x; t.y1 = p.y; }
+    } else if (pg) { // a pipe: its end point moves along its last straight piece (corners and bends stay)
+      const r = t.contours[0], node = end ? r[r.length - 1] : r[0];
+      node.x = p.x; node.y = p.y;
+      return { add: add, p: p, shape: t, h: pg.h };
     } else if (s.type === 'poly') {
       const r = t.contours[0], node = end ? r[r.length - 1] : r[0];
       if (g.k === 'L') { node.x = p.x; node.y = p.y; } // a straight end piece: its end moves
@@ -628,7 +693,7 @@
   // Which objects get a parallel copy: lines, bent lines, polylines and free shapes (no pipes), freehand lines, boxes of
   // every form and combined shapes.
   G.offsettable = function (s) {
-    return s.type === 'line' || s.type === 'free' || s.type === 'box' || s.type === 'path' || (s.type === 'poly' && !s.pipe);
+    return s.type === 'line' || s.type === 'free' || s.type === 'box' || s.type === 'path' || s.type === 'poly'; // round 43: pipes too
   };
   function inRing(p, pts) {
     let inside = false;
@@ -778,6 +843,7 @@
       if (t.text != null && t.type !== 'line') t.text = '';
       return { shape: t };
     };
+    if (s.pipe) return pipeOffset(s, m, d, copy);
     const tol = Math.max(d * 1e-5, 1e-6), closed = DT.isClosed(s), grow = closed && !inside(s, m) ? 1 : -1;
     const small = { err: 'The copy would vanish: the distance is too large for this side.' };
     if (s.type === 'path' || (s.type === 'poly' && s.contours.length !== 1)) {
@@ -827,6 +893,37 @@
     delete t.rot;
     return copy(t);
   };
+  // round 43: a parallel pipe: the whole pipe at distance d (centre line to centre line) on the side of m. Its corner
+  // points are the corners of the original's corner lines moved sideways; its bends are the same size and type with their
+  // own standard radius (not concentric), like a real pipe laid beside it.
+  function pipeOffset(s, m, d, copy) {
+    const g = DT.pipeGeom(s), pts = g.pts, n = pts.length, r = s.contours[0];
+    if (n < 2) return { err: 'This pipe has no length.' };
+    const ch = chainCached(s), q = nearest(ch, m), i = Math.min(Math.floor(q.u), ch.prims.length - 1), v = d1(ch.prims[i], q.u - i);
+    const sd = cross(v, P(m.x - q.p.x, m.y - q.p.y)) >= 0 ? d : -d;
+    const L = [];
+    for (let j = 0; j < n - 1; j++) {
+      const dx = pts[j + 1].x - pts[j].x, dy = pts[j + 1].y - pts[j].y, l = Math.hypot(dx, dy), nx = (-dy / l) * sd, ny = (dx / l) * sd;
+      L.push({ a: P(pts[j].x + nx, pts[j].y + ny), b: P(pts[j + 1].x + nx, pts[j + 1].y + ny), u: P(dx / l, dy / l) });
+    }
+    const nodes = [{ x: L[0].a.x, y: L[0].a.y }];
+    for (let j = 1; j < n - 1; j++) {
+      const A = L[j - 1], B = L[j];
+      let X = lineX(A.a, A.b, B.a, B.b);
+      if (!X || dist(X, pts[j]) > 100 * d) X = P((A.b.x + B.a.x) / 2, (A.b.y + B.a.y) / 2); // straight on, or turning back
+      const node = { x: X.x, y: X.y }, o = r[pts[j].i];
+      if (o && o.pb) node.pb = DT.clone(o.pb);
+      nodes.push(node);
+    }
+    nodes.push({ x: L[n - 2].b.x, y: L[n - 2].b.y });
+    for (let j = 0; j < n - 1; j++) { // a piece that turned round: the distance is too large for this side
+      const a = nodes[j], b = nodes[j + 1];
+      if ((b.x - a.x) * L[j].u.x + (b.y - a.y) * L[j].u.y <= 1e-9) return { err: 'The copy would fold over itself: the distance is too large for this side of the pipe.' };
+    }
+    const t = DT.clone(s);
+    t.contours = [nodes];
+    return copy(t);
+  }
   // a box grown by d (shrunk: d < 0) that stays the same form: every side moved out by d and the corners still where
   // that form puts them (rectangles, rounded rectangles with radius + d, circles, triangles, diamonds and any polygon
   // that is still similar). null when it would not stay that form, { err } when it would vanish.

@@ -341,11 +341,14 @@
     setStroke(c, s, minW);
     c.stroke();
     if (onScreen) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported
-      const px = minW, ext = 6 * px, p0 = G.centre[0], pe = G.centre[G.centre.length - 1];
+      // round 43: it follows the pipe: half as wide as the walls on the screen (1 to 2 px), and its dashes grow with the
+      // pipe's diameter on the screen (at least 12 / 3 / 2 / 3 px, at most four times that)
+      const px = minW, p0 = G.centre[0], pe = G.centre[G.centre.length - 1];
+      const lw = Math.min(2, Math.max(1, (s.strokeWidth || 0) / px / 2)), u = Math.min(4, Math.max(1, (2 * G.h) / px / 12)), ext = 6 * px * u;
       c.strokeStyle = DT.SNAP_COLOR;
-      c.lineWidth = px;
+      c.lineWidth = px * lw;
       c.lineCap = 'butt';
-      c.setLineDash([12 * px, 3 * px, 2 * px, 3 * px]);
+      c.setLineDash([12 * px * u, 3 * px * u, 2 * px * u, 3 * px * u]);
       c.beginPath();
       c.moveTo(p0.x - G.u0.x * ext, p0.y - G.u0.y * ext);
       stepsPath(c, G.centre, false);
@@ -1158,6 +1161,7 @@
     drawSelection(ctx);
     drawOverlay(ctx);
     if (DT.trim) DT.trim.draw(ctx); // Cut, Extend, Offset (round 39): the red piece, the dashed growth or copy
+    if (DT.segType) DT.segType.place(); // round 43: the Distance box of a piece moved with a click on its middle grip
     if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)
   }
 
