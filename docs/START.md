@@ -71,10 +71,11 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-05, after round 45)
+## Current state (2026-11-05, after round 45c)
 
-- Rounds 1 to 45 are built and pushed (latest app change: round 45, the chosen colour square is a raised white pill of the same
-  size with the colour inset 3 px and concentric corners, no outline over the neighbours, 5 px corners on all colour squares, an
+- Rounds 1 to 45c are built and pushed (latest app change: round 45c, the chosen colour square gets a 2 px ring in the text colour
+  with a 1 px gap (his choice of four mock-ups; the round 45 white pill was hard to see in light mode); round 45: the chosen
+  square keeps its size, the colour inset 3 px with concentric corners, no outline over the neighbours, 5 px corners on all colour squares, an
   edge only where a colour melts into the background, a short pop on a pick, every square and the colour wheel on whole screen
   pixels, the wheel without its grey edge; before that round 44c, the construction line gets a typed angle box after the first
   click, like lines; before that round 44b, the construction line gets the same guides when its first
@@ -93,7 +94,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 45 (the chosen colour square, C2), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8

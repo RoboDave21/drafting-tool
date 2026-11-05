@@ -18,9 +18,10 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (rule below, rows
   "Light and dark mode" and the contrast table).
 - **Colour squares** (round 45, his choice of the mock-ups): 20 × 20 px, 5 px corners like fields and switch pills, 2 px apart in
-  the bars, 4 px in the menu grids. The chosen one stays 20 × 20 with the same corners: a 3 px border in the pill colour
-  (`--seg-on`), so the colour shrinks 3 px on every side and its corners by the same 3 px (concentric), a hairline
-  `--sw-pill-line` at its outer edge and a small soft shadow `--sw-pill-shadow`; nothing sticks out over a neighbour.
+  the bars, 4 px in the menu grids. The chosen one stays 20 × 20 with the same corners: a 2 px ring in the text colour (`--text`)
+  at its outer edge, 1 px of the bar's colour, then the colour (a 3 px border in `--pop`: the colour shrinks 3 px on every
+  side and its corners by the same 3 px, concentric); round 45c, his choice of four mock-ups, after the round 45 pill
+  (white, a hairline and a soft shadow) could hardly be seen in light mode; nothing sticks out over a neighbour.
   The edge of a square is the colour's own shade, only where it would melt into the background (white in light, black in
   dark). Every square sits on whole screen pixels (`snapIcons`). A real pick pops the square (0.22 s); a redraw does not.
   Details: row "Colour squares" in [style.md](../features/style.md).
