@@ -1363,14 +1363,14 @@
   [['rect', 'crop', 'Rectangle', 'Drag the edges of the frame'],
     ['free', 'freecrop', 'Free shape', 'Click points or draw around the part to keep']].forEach(function (m) {
     addBtn($('cropBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[3], m[0], function () {
-      cropHover = false; refreshCropPop();
       DT.setCropMode(m[0]);
       DT.startCropMode(single());
+      if (cropHover) refreshCropPop(); // round 37e: stays open like the other hover panels; it closes when the mouse leaves
     });
   });
   $('cropBtns').appendChild(document.createElement('hr'));
   addBtn($('cropBtns'), svg(ICON.uncrop, 20) + '<div><b>Show everything again</b><span>Remove the crop (also a free shape)</span></div>',
-    'The whole image or plan shows again', 'reset', function () { cropHover = false; refreshCropPop(); DT.resetCrop(single()); });
+    'The whole image or plan shows again', 'reset', function () { DT.resetCrop(single()); if (cropHover) refreshCropPop(); });
   function cropHoverOn() { clearTimeout(cropHoverTimer); if (cropBtn.disabled && !cropPop.classList.contains('open')) return; cropHover = true; refreshCropPop(); }
   function cropHoverOff() { cropHoverTimer = setTimeout(function () { cropHover = false; refreshCropPop(); }, 350); }
   for (const el of [cropBtn, cropPop]) { el.addEventListener('mouseenter', cropHoverOn); el.addEventListener('mouseleave', cropHoverOff); }
@@ -1392,7 +1392,8 @@
   }
   // round 37d (his report: after the click the panel was gone, so the form could only be changed by leaving the button and
   // coming back): the panel stays open while the mouse is on the button or the panel, and picking the other form there
-  // switches the crop that has just started; it closes when the mouse leaves, as before
+  // switches the crop that has just started; it closes when the mouse leaves, as before. Round 37e (his rule for every
+  // hover panel: a click never closes it, only leaving it does): picking a form or Show everything again keeps it open too
   cropBtn.onclick = function () {
     if (DT.tool === 'crop' || DT.tool === 'fcrop') DT.setTool('select');
     else DT.startCropMode(single());
