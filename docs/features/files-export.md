@@ -24,6 +24,8 @@ pictures in [images-pdf.md](images-pdf.md).
   per drawing); the area shows as a dashed frame while the dialog is open.
   PDF: shapes and text as vectors, plan as a picture underneath
 
+- Conveyors (round 50) are saved in the drawing as shapes of type `conv` (width and height in real mm); PNG and PDF draw them through `DT.drawShape` like everything else (PDF as vectors, the label and the M as text). The choice for the next conveyors is kept in the browser (`localStorage` `dt.conv`), not in the drawing.
+
 ## Decisions
 
 | Topic | Decision |

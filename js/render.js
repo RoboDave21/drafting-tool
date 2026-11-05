@@ -364,6 +364,73 @@
       c.restore();
     }
   }
+  // A conveyor (round 50, conveyor.js DT.convGeom): the outline (belt, trough; in the side view the belt round its drums)
+  // with the line width and type, filled when it has a fill; the drums, flights and the motor in thinner solid lines; small
+  // filled arrowheads along the centre line; the label in the text style (inside when it fits, else above it).
+  function drawConv(c, s, minW) {
+    const G = DT.convGeom(s);
+    if (G.L <= 1e-12) return;
+    c.beginPath();
+    stepsPath(c, G.body, true);
+    c.closePath();
+    if (s.fill && s.fill !== 'none') {
+      c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
+      c.fillStyle = s.fill;
+      c.fill();
+      c.globalAlpha = 1;
+    }
+    setStroke(c, s, minW);
+    c.stroke();
+    const thin = { stroke: s.stroke, strokeWidth: DT.convDetailW(s), dash: 'solid' };
+    if (G.thin.length || G.circles.length || G.motor) {
+      setStroke(c, thin, minW);
+      c.lineCap = 'round';
+      c.beginPath();
+      for (const l of G.thin) { c.moveTo(l[0].x, l[0].y); c.lineTo(l[1].x, l[1].y); }
+      if (G.motor) { const m = G.motor.shaft; c.moveTo(m[0].x, m[0].y); c.lineTo(m[1].x, m[1].y); }
+      c.stroke();
+      for (const k of G.circles.concat(G.motor ? [G.motor] : [])) {
+        c.beginPath();
+        c.arc(k.c.x, k.c.y, k.r, 0, Math.PI * 2);
+        c.closePath();
+        c.stroke();
+      }
+      if (G.drums) { // the axles of the drums: a small dot
+        c.fillStyle = s.stroke;
+        for (const d of G.drums) { c.beginPath(); c.arc(d.x, d.y, Math.max(thin.strokeWidth, G.W * 0.045), 0, Math.PI * 2); c.closePath(); c.fill(); }
+      }
+    }
+    if (G.motor) { // M in the motor circle, upright
+      c.save();
+      c.translate(G.motor.c.x, G.motor.c.y);
+      c.rotate((G.motor.rot * Math.PI) / 180);
+      drawTextBlock(c, { text: 'M', textH: G.motor.r * 0.95, textColor: s.stroke, align: 'center' }, 0, 0);
+      c.restore();
+    }
+    if (G.arrows.length) {
+      c.fillStyle = s.stroke;
+      c.beginPath();
+      for (const a of G.arrows) {
+        const ux = G.u.x * a.d, uy = G.u.y * a.d, qx = a.tip.x - ux * a.len, qy = a.tip.y - uy * a.len;
+        c.moveTo(a.tip.x, a.tip.y);
+        c.lineTo(qx - uy * a.half, qy + ux * a.half);
+        c.lineTo(qx + uy * a.half, qy - ux * a.half);
+        c.closePath();
+      }
+      c.fill();
+      for (const sh of G.shafts || []) { // the shaft between the two heads of a both-ways arrow
+        c.strokeStyle = s.stroke; c.lineWidth = sh[2]; c.lineCap = 'butt'; c.setLineDash([]);
+        c.beginPath(); c.moveTo(sh[0].x, sh[0].y); c.lineTo(sh[1].x, sh[1].y); c.stroke();
+      }
+    }
+    if (G.label && s.id !== DT.editingId) {
+      c.save();
+      c.translate(G.label.x, G.label.y);
+      c.rotate((G.label.rot * Math.PI) / 180);
+      drawTextBlock(c, { text: G.label.text, textH: s.textH, bold: s.bold, italic: s.italic, underline: s.underline, textColor: DT.textColorOf(s), align: 'center' }, 0, 0);
+      c.restore();
+    }
+  }
   let onScreen = false; // true while render() draws the shapes on the screen (not exports, shadow pictures, previews of Copy style)
   // corners of pipes whose bend does not fit (screen only, never in exports): a red ring
   function drawPipeMarks(c, list) {
@@ -399,6 +466,8 @@
       drawPath(c, s, minW);
     } else if (s.type === 'poly') {
       if (s.pipe) drawPipe(c, s, minW); else drawPoly(c, s, minW);
+    } else if (s.type === 'conv') {
+      drawConv(c, s, minW); // round 50
     } else {
       c.translate(s.x, s.y);
       c.rotate(((s.rot || 0) * Math.PI) / 180);
@@ -546,7 +615,7 @@
     if (DT.isPointShape(s) && s.type !== 'poly') { // free shapes (round 20) have few points: all of them
       const p = s.type === 'path' ? s.rings[0] : s.pts, b = DT.aabb(s), m = p[p.length >> 1];
       j = JSON.stringify(Object.assign({}, s, { pts: 0, raw: 0, rings: s.type === 'path' ? s.rings.length : 0 })) + [b.x, b.y, b.w, b.h, p.length, p[0], m].join();
-    } else j = JSON.stringify(s) + (s.pipe ? DT.doc.mmPerUnit : ''); // a pipe's width depends on the scale (round 31)
+    } else j = JSON.stringify(s) + (s.pipe || s.type === 'conv' ? DT.doc.mmPerUnit : ''); // a pipe's width depends on the scale (round 31), a conveyor's too (round 50)
     return j + '|' + (DT.editingId === s.id) + '|' + (s.type !== 'image' || !!DT.imageSource(s));
   }
   function normOf(s, b) { // the same shape moved to 0,0: equal when only its place changed
@@ -625,6 +694,13 @@
         const m = DT.toScreen(DT.lineMid(s));
         out.push({ id: 'bend', x: m.x, y: m.y });
       }
+      return out;
+    }
+    if (s.type === 'conv') { // round 50: the two ends (only the length changes) and a turning handle beside the middle
+      const G = DT.convGeom(s), a = DT.toScreen({ x: s.x1, y: s.y1 }), b = DT.toScreen({ x: s.x2, y: s.y2 });
+      out.push({ id: 'p1', x: a.x, y: a.y }, { id: 'p2', x: b.x, y: b.y });
+      const t = DT.toScreen(G.at(G.L / 2, G.W / 2)), d = DT.rot(0, -1, DT.convLabelRot(G));
+      out.push({ id: 'crot', x: t.x + d.x * 24, y: t.y + d.y * 24, tx: t.x, ty: t.y });
       return out;
     }
     if (DT.isPointShape(s)) return boxHandles(DT.aabb(s), 'fsize', 'frot'); // on the straight bounding box
@@ -727,7 +803,7 @@
       c.fillStyle = '#fff';
       for (const h of sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles()) {
         c.beginPath();
-        if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot') {
+        if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot' || h.id === 'crot') {
           c.moveTo(h.tx, h.ty); c.lineTo(h.x, h.y); c.stroke();
           c.beginPath(); c.arc(h.x, h.y, 5, 0, Math.PI * 2);
         } else if (h.id === 'size' || h.id === 'fsize' || h.id === 'msize') {

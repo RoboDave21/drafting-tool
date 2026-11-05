@@ -32,6 +32,8 @@ fields in [ui-bars-keys.md](ui-bars-keys.md). The rule "Styling goes through `ap
 - `Resize` menu at the start of the third row: "With two points…" (any selection: resize to a known length) and
   "Plan scale…" (one PDF plan, also locked: type its scale 1:N)
 
+- Conveyors (round 50): line colour, width, line type (outline only), fill, text style of the label and shadow from the style bar; new conveyors get Auto width like pipes (`Auto width` in the conveyor panel; a width from the bar makes it fixed). The Conveyor tool has its own style memory (`conv` in `DT.STYLE_TOOLS`).
+
 ## Decisions
 
 | Topic | Decision |

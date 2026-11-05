@@ -68,7 +68,7 @@
   // rectangle's, the polygons (triangle, right-angled triangle, diamond, pentagon, hexagon, octagon) the triangle's.
   // Memories stored by round 33b under 'round' and 'diamond' are no longer read (the group keeps the rectangle's and the
   // triangle's); the tool used last, if it was one of them, becomes its group's.
-  DT.STYLE_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim'];
+  DT.STYLE_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'dim']; // conv: round 50
   const STYLE_SHARE = { round: 'rect', rtriangle: 'triangle', diamond: 'triangle', pentagon: 'triangle', hexagon: 'triangle', octagon: 'triangle' };
   DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
   const STYLE_KEY = 'dt.styles';
@@ -76,7 +76,7 @@
   function defaultStyle(t) {
     return { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
-      autoW: t === 'pipe' }; // round 43: pipes start with the Auto line width
+      autoW: t === 'pipe' || t === 'conv' }; // round 43: pipes start with the Auto line width (round 50: conveyors too)
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
   const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
@@ -367,7 +367,7 @@
     if (s.type === 'image') return true;
     if (s.type === 'dim') return false;
     const f = s.fill && s.fill !== 'none';
-    return !!f && (s.type === 'text' || !!s.pipe || DT.isClosed(s));
+    return !!f && (s.type === 'text' || !!s.pipe || s.type === 'conv' || DT.isClosed(s)); // a filled conveyor (round 50) too
   };
   // the thickness the shadow of a line-only object follows, in mm on paper: its line width; a text block without a
   // background its letters' strokes (about a tenth of the font size, bold a sixth), or its border if that is thicker
@@ -406,6 +406,7 @@
     if (s.type === 'text') return DT.measureText(s);
     if (s.type === 'snap') return { w: 0, h: 0 }; // a snap point (round 23) is only a point
     if (DT.isPointShape(s) || s.type === 'dim') { const b = DT.aabb(s); return { w: b.w, h: b.h }; }
+    if (s.type === 'conv') { const G = DT.convGeom(s); return { w: G.L, h: G.W }; } // round 50: length × width (height in side view)
     return { w: s.w, h: s.h };
   };
 
@@ -487,7 +488,7 @@
 
   // Sets the position of shape t to that of o moved by dx, dy (t and o may be the same shape).
   DT.moveFrom = function (t, o, dx, dy) {
-    if (t.type === 'line' || t.type === 'dim') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
+    if (t.type === 'line' || t.type === 'dim' || t.type === 'conv') { t.x1 = o.x1 + dx; t.y1 = o.y1 + dy; t.x2 = o.x2 + dx; t.y2 = o.y2 + dy; }
     else if (DT.isPointShape(t)) DT.mapPts(t, o, function (p) { return [p[0] + dx, p[1] + dy]; });
     else { t.x = o.x + dx; t.y = o.y + dy; }
   };
@@ -520,7 +521,7 @@
   // the start of the change. Scaling around (cx, cy); text keeps its size.
   DT.scaleShape = function (t, o, cx, cy, sx, sy) {
     const f = function (x, y) { return { x: cx + (x - cx) * sx, y: cy + (y - cy) * sy }; };
-    if (o.type === 'line' || o.type === 'dim') {
+    if (o.type === 'line' || o.type === 'dim' || o.type === 'conv') { // a conveyor (round 50): only its length changes, its width stays
       const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
       t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
       if (o.type === 'dim') { const g = DT.dimGeom(o); t.offset = (o.offset || 0) * Math.hypot(g.nx * sx, g.ny * sy); }
@@ -539,7 +540,7 @@
   // Turning around the point c by deg degrees.
   DT.rotateShape = function (t, o, c, deg) {
     const f = function (x, y) { const r = DT.rot(x - c.x, y - c.y, deg); return { x: c.x + r.x, y: c.y + r.y }; };
-    if (o.type === 'line' || o.type === 'dim') {
+    if (o.type === 'line' || o.type === 'dim' || o.type === 'conv') {
       const a = f(o.x1, o.y1), b = f(o.x2, o.y2);
       t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
     } else if (DT.isPointShape(o)) {
@@ -1049,6 +1050,7 @@
   };
   // the four corners of the (rotated) bounding frame in world coordinates
   DT.frame = function (s) {
+    if (s.type === 'conv') return DT.convFrame(s); // round 50: the body of a conveyor
     const z = DT.size(s), w = z.w / 2, h = z.h / 2;
     return [{ x: -w, y: -h }, { x: w, y: -h }, { x: w, y: h }, { x: -w, y: h }].map(function (p) { return DT.toWorld(s, p); });
   };
@@ -1056,6 +1058,7 @@
   DT.aabb = function (s) {
     if (s.type === 'poly') return s.pipe ? DT.pipeBox(s) : DT.polyBox(s); // a pipe (round 31): its outline and label
     if (s.type === 'snap') return { x: s.x, y: s.y, w: 0, h: 0 };
+    if (s.type === 'conv') return DT.convBox(s); // round 50: its body, motor and label
     let pts;
     if (s.type === 'line') pts = DT.linePts(s);
     else if (s.type === 'free') pts = s.pts.map(function (p) { return { x: p[0], y: p[1] }; });
@@ -1118,6 +1121,7 @@
       return inside && s.fill !== 'none';
     }
     if (s.pipe) return DT.pipeHit(s, p, tol); // a pipe (round 31): all of it
+    if (s.type === 'conv') return DT.convHit(s, p, tol); // a conveyor (round 50): all of it
     if (s.type === 'poly') { // free shape: its line, or inside a filled (or labelled) closed one, even-odd
       let inside = false;
       for (const pts of DT.polyFlat(s)) {
@@ -1271,7 +1275,7 @@
   // bent line or dimension, otherwise the bottom left corner of the frame around all of it.
   DT.refPoint = function (shapes) {
     const s = shapes[0];
-    if (shapes.length === 1 && (s.type === 'line' || s.type === 'dim')) return { x: s.x1, y: s.y1 };
+    if (shapes.length === 1 && (s.type === 'line' || s.type === 'dim' || s.type === 'conv')) return { x: s.x1, y: s.y1 }; // a conveyor: its start (round 50)
     const b = DT.boundsOf(shapes);
     return b && { x: b.x, y: b.y + b.h };
   };

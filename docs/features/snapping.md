@@ -22,6 +22,8 @@ Related: construction lines (also snap targets) in [drawing-tools.md](drawing-to
   the grid via the top left corner of the selection). Not for freehand drawing and rotation.
 - Hover with a drawing tool shows where the first point would snap
 
+- Conveyors (round 50): the two ends and the middle of the centre line, the corners of the body (side view belt: the drum centres) and the outline; drawing a conveyor snaps and gets the round 44 guides like a line; dragging an end uses its own direction as the extension guide and then stays on the axis.
+
 ## Decisions
 
 | Topic | Decision |

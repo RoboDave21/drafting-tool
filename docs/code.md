@@ -24,6 +24,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, arrowheads (round 27), construction lines, shadow, right-click menu and its Shape submenu, the array panel, the pipe panel `#pipePop` and the pipe table window `#dlgPipes` (round 31)). Loads all scripts in order. |
 | `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]` (round 26). |
 | `js/pipe.js` | Round 31: pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`dt.pipe`), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
+| `js/conveyor.js` | Round 50: conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, flights, motor, arrows, label), bounds, hit test, names, making and changing them, the bottom bar text. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
 | `js/snap.js` | Snapping: snap points and outlines of each shape, targets in view, `snapPoint`, `snapMove`, grid spacing. |
@@ -171,6 +172,12 @@ image: { id, type:"image", img,     // img = key in doc.images
         inFill, inFillOpacity,      // optional (round 35): Fill inside colour ('' / missing = none), 0.1..1 (default 1)
         inFillMode, inSeeds, inGap, // 'all' (default) | 'pick'; picked areas [[u, v], ...] (pick; round 42: each area's deepest point); gap in pixels (default 2)
         lockAspect }                // true by default
+conv:  { id, type:"conv", x1, y1, x2, y2,   // round 50, a conveyor: start and end of its centre line (always straight)
+        conv: { kind: 'belt'|'screw', view: 'plan'|'side', w,   // w: width in REAL mm (screw: diameter)
+                h,                 // optional: side view height in real mm (missing = DT.convStdHeight)
+                arrows: 'off'|'one'|'rev'|'both', motor: 'end'|'start', label: true|false },
+        text,                      // the label ("Conveyor 1", "Screw 1"; kept when the label is off)
+        stroke, strokeWidth, autoW, dash, fill, fillOpacity, textH, textColor, bold, italic, underline }  // + shadow
 snap:  { id, type:"snap", x, y,     // a snap point (round 23): screen only, never exported; no style, size or angle
         name }                      // optional short name (missing = none)
 plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
@@ -202,14 +209,14 @@ Files saved before round 5 have no `grid`, files before round 6 no `images`;
 
 **Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
 colour (kept in the browser's `localStorage` under `dt.custom`), the 12 places of the colour palette (`dt.palette`, round 20; since round 25 the shape palette, with the text palette in `dt.paletteText` and its own colour in `dt.customText`), the Snap toggle (`dt.snap`), the Axes
-toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b).
+toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b).
 
 ---
 
 ## 9. How the code works
 
 ### Loading and global state
-Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `render.js`,
+Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `render.js`,
 `snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.

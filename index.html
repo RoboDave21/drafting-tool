@@ -311,6 +311,22 @@
   <div id="pipeNote" class="popExample"></div>
 </div>
 
+<!-- Conveyor: type, view, width, side height, arrows, motor, label; appear next to the conveyor tool (round 50) -->
+<div id="convPop" class="pop side">
+  <div class="popHead"><span>Conveyor</span><b id="convHead"></b></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Type</span><div class="seg tiles" id="convKindBtns"></div></div>
+    <div class="prow"><span class="plbl">View</span><div class="seg tiles" id="convViewBtns"></div></div>
+    <div class="prow"><span class="plbl">Width</span><div class="seg" id="convWBtns"></div></div>
+    <div class="prow"><span class="plbl"></span><label class="fld" title="Any other width in mm (screw: its diameter). Up / Down: 10 mm, the mouse wheel: 50 mm."><span class="k">Other</span><input type="text" id="convWIn"><span class="u">mm</span></label></div>
+    <div class="prow lock" id="convHRow" data-tip="The height of the side view in mm (belt: the drum diameter, screw: the trough). A new width brings back its standard height."><span class="plbl">Height</span><label class="fld"><input type="text" id="convHIn"><span class="u">mm</span></label></div>
+    <div class="prow"><span class="plbl">Arrows</span><div class="seg tiles" id="convArrBtns"></div></div>
+    <div class="prow lock" id="convMotorRow" data-tip="Where the motor of the screw sits."><span class="plbl">Motor</span><div class="seg" id="convMotorBtns"></div></div>
+  </div>
+  <div class="btns pipeGap" id="convMore"></div>
+  <div id="convNote" class="popExample"></div>
+</div>
+
 <!-- Construction line options: appear next to the construction line tool (round 19) -->
 <div id="xlinePop" class="pop side">
   <div class="popHead"><span>Construction lines</span></div>
@@ -599,6 +615,7 @@
       <tr><td>Type a number after the first click</td><td>Exact size (W / H, or length / angle; a construction line: its angle)</td><td>Tab / Enter (while typing a size)</td><td>Next box / finish the shape</td></tr>
       <tr><td>Drag a dot inside a selected rectangle, triangle or polygon</td><td>Round all its corners</td><td>Shift (dragging a corner dot)</td><td>Whole units</td></tr>
       <tr><td>I</td><td>Pipe: click the corners of the centre line, bends come by themselves</td><td>Rest the mouse on the pipe tool</td><td>Size (DN), bends 2D / 3D / 5D, label, the table</td></tr>
+      <tr><td>U</td><td>Conveyor: click the start, then the end; always straight</td><td>Rest the mouse on the conveyor tool</td><td>Belt or screw, plan or side view, width, height, arrows, motor end, label</td></tr>
       <tr><td>Right-click a corner of a pipe</td><td>Another bend just for that corner</td><td>Right-click a line or polyline</td><td>Make pipe</td></tr>
       <tr><td>O</td><td>Oval: corner to corner</td><td>C, click, type 0.5, Enter</td><td>A circle of exactly &Oslash; 0.5 around the click</td></tr>
       <tr><td>Right-click a line, arrow or polyline</td><td>Reverse direction (the arrowheads swap ends)</td><td>Style bar with nothing selected</td><td>The style of the tool in use (each tool has its own)</td></tr>
@@ -622,6 +639,7 @@
 <!-- App code, loaded in this order -->
 <script src="js/core.js"></script>
 <script src="js/pipe.js"></script>
+<script src="js/conveyor.js"></script>
 <script src="js/render.js"></script>
 <script src="js/snap.js"></script>
 <script src="js/tools.js"></script>

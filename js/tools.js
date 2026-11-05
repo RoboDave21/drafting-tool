@@ -61,7 +61,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude, ext);
@@ -132,7 +132,7 @@
       return dirs.length ? guideSet(pl.nodes[0], dirs, 'straight on') : [];
     }
     if (DT.tool === 'xline' && xA) { const dirs = piecesAt(xA); return dirs.length ? guideSet(xA, dirs, 'straight on') : []; } // round 45: its direction point
-    if (DT.tool !== 'line' && DT.tool !== 'arrow') return [];
+    if (DT.tool !== 'line' && DT.tool !== 'arrow' && DT.tool !== 'conv') return []; // round 50: a conveyor like a line
     const a = drawA || (drag && drag.mode === 'draw' ? drag.a : null);
     if (!a) return [];
     const dirs = piecesAt(a);
@@ -144,7 +144,7 @@
   }
   function sizeLabel(s) {
     if (s.type === 'line' && DT.arcOf(s)) return DT.fmt(DT.lineLen(s)) + '   R ' + DT.fmt(DT.arcOf(s).r);
-    if (s.type === 'line' || s.type === 'dim') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
+    if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
     return DT.fmt(s.w, false) + ' × ' + DT.fmt(s.h);
   }
 
@@ -163,6 +163,8 @@
     poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW),
     // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
     pipe: ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
+    // conveyors (round 50): the outline's colour, width (Auto as pipes) and type, a fill inside, the label's text style
+    conv: ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
@@ -179,11 +181,12 @@
   // The bars show this and Copy style copies it, so neither shows nor carries a value the shape does not have.
   DT.drawnStyle = function (s, k) {
     if (!DT.accepts(s, k)) return undefined;
-    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe) return undefined;
+    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv') return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
     if (k === 'strokeWidth' && s.pipe) DT.pipeSyncW(s); // round 43: an Auto pipe's width as it is drawn now
+    if (k === 'strokeWidth' && s.type === 'conv') DT.convSyncW(s); // round 50: a conveyor's too
     if (s[k] != null) return s[k];
     if (k === 'textColor') return DT.textColorOf(s);
     if (k === 'bump') return DT.BUMP;
@@ -207,12 +210,12 @@
     for (const k in p) {
       if (ok.indexOf(k) < 0) continue;
       // no "no line" for shapes that consist only of their line
-      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
+      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'conv' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
       // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
       // colour and distance of an older shadow, or none, and the menu showed another one)
       if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
-      if (k === 'strokeWidth' && s.pipe && !('autoW' in p)) delete s.autoW; // round 43: a width chosen for a pipe is a fixed width
-      if (k === 'autoW') { if (p[k]) s.autoW = true; else delete s.autoW; DT.pipeSyncW(s); continue; }
+      if (k === 'strokeWidth' && (s.pipe || s.type === 'conv') && !('autoW' in p)) delete s.autoW; // round 43: a width chosen for a pipe is a fixed width (round 50: a conveyor too)
+      if (k === 'autoW') { if (p[k]) s.autoW = true; else delete s.autoW; DT.pipeSyncW(s); DT.convSyncW(s); continue; }
       s[k] = p[k];
       if (k === 'smooth') DT.resmooth(s);
     }
@@ -221,6 +224,10 @@
   function makeShape(tool, a, b, shift) {
     const st = DT.style;
     const stroke = st.stroke === 'none' ? '#111827' : st.stroke;
+    if (tool === 'conv') { // round 50: a conveyor from its start to its end, always straight
+      if (shift) b = snapAngle(a, b);
+      return withShadow(DT.makeConv(a, b, st));
+    }
     if (tool === 'line' || tool === 'arrow') {
       if (shift) b = snapAngle(a, b);
       return withShadow({ type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: stroke,
@@ -339,7 +346,7 @@
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes',
+    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'images',
     plan: 'plans', snap: 'snap points' };
   DT.kindOf = function (s) {
@@ -398,7 +405,8 @@
     const s = DT.byId(DT.editingId);
     if (!s) return;
     const lb = DT.labelBox(s); // a free shape: the frame of its label (round 20)
-    const at = s.type === 'dim' ? DT.dimLabel(s) : (lb.type === 'box' ? DT.toWorld(lb, { x: 0, y: DT.labelOffset(lb) }) : s);
+    const at = s.type === 'dim' ? DT.dimLabel(s) : s.type === 'conv' ? DT.convGeom(s).label || { x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 } // round 50
+      : (lb.type === 'box' ? DT.toWorld(lb, { x: 0, y: DT.labelOffset(lb) }) : s);
     const p = DT.toScreen(at), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
@@ -411,6 +419,8 @@
     ta.cols = Math.max(6, Math.max.apply(null, lines.map(function (l) { return l.length; })) + 2);
   }
   DT.startTextEdit = function (s) {
+    if (s.type === 'conv' && s.locked) return;
+    if (s.type === 'conv' && (!s.conv.label || !s.text)) DT.setConv(s, { label: true }); // round 50: a double-click brings the label back
     DT.editingId = s.id;
     editOrig = s.text || '';
     ta.value = s.type === 'dim' ? editOrig || '<>' : editOrig; // a dimension shows its "<>" (the measured length)
@@ -431,6 +441,7 @@
     if (s) {
       s.text = keep ? ta.value.replace(/\s+$/, '') : editOrig;
       if (s.type === 'dim' && s.text === '<>') s.text = ''; // only the length
+      if (s.type === 'conv' && !s.text) { s.conv.label = false; s.text = editOrig || DT.convNextName(s.conv.kind, s); } // round 50: an empty label = no label
       if (s.type === 'text' && !s.text) {
         DT.doc.shapes.splice(DT.doc.shapes.indexOf(s), 1);
         DT.sel.delete(s.id);
@@ -554,6 +565,8 @@
     if (!h) return null;
     if (h.id === 'rot') return rotateCursor(sel[0].rot || 0); // the arrow curves round the shape's middle (round 34)
     if (h.id === 'frot' || h.id === 'mrot') return rotateCursor(0);
+    if (h.id === 'crot') return rotateCursor(DT.convLabelRot(DT.convGeom(sel[0]))); // round 50
+    if ((h.id === 'p1' || h.id === 'p2') && sel[0].type === 'conv') { const t = sel[0]; return resizeCursor(t.x2 - t.x1, t.y2 - t.y1); } // along its axis
     if (h.id === 'size') { const d = DT.rot(h.hx, h.hy, sel[0].rot || 0); return resizeCursor(d.x, d.y); }
     if (h.id === 'fsize' || h.id === 'msize') return resizeCursor(h.hx, h.hy);
     if (h.id === 'off') { const g = DT.dimGeom(sel[0]); return resizeCursor(g.nx, g.ny); } // dimension line moves sideways
@@ -597,6 +610,10 @@
       if (gr && (!h || gr.d <= Math.hypot(h.x - sp.x, h.y - sp.y))) { drag = DT.segStart(s, gr, wp); drag.s = s; drag.sp = sp; return; }
       if (h) {
         if (h.id === 'rot') drag = { mode: 'rotate', s: s };
+        else if (h.id === 'crot') { // a conveyor (round 50): turns around its middle
+          const c = { x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 };
+          drag = { mode: 'crot', s: s, o: DT.clone(s), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x), ang0: Math.atan2(s.y2 - s.y1, s.x2 - s.x1) };
+        }
         else if (h.id === 'size') drag = { mode: 'resize', s: s, o: DT.clone(s), hx: h.hx, hy: h.hy,
           anchor: DT.toWorld(s, { x: (-h.hx * s.w) / 2, y: (-h.hy * s.h) / 2 }) };
         else if (h.id === 'fsize') drag = { mode: 'fresize', s: s, o: DT.clone(s), box: DT.aabb(s), hx: h.hx, hy: h.hy };
@@ -608,7 +625,7 @@
         else {
           const p1 = h.id === 'p1', end = p1 ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 }, other = p1 ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
           drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0,
-            ext: s.type === 'line' && !DT.arcOf(s) ? [{ a: other, b: end }] : null }; // a straight line: its own direction (round 32)
+            ext: (s.type === 'line' && !DT.arcOf(s)) || s.type === 'conv' ? [{ a: other, b: end }] : null }; // a straight line: its own direction (round 32)
         }
         return;
       }
@@ -750,7 +767,7 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Straighten, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (DT.segType.active() && !DT.spaceDown) return DT.segType.cancel(); // round 43: a right-click puts the piece back
@@ -909,7 +926,7 @@
     if (drawA) { // second click of a shape started with a click; typed sizes (round 28) count, the mouse gives the rest
       tiMouse(e, wp, sw);
       const s = typedShape();
-      if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.max(s.w, s.h) * DT.view.zoom < 1) return; // the same point: wait for another one
+      if (s.type === 'line' || s.type === 'conv' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.max(s.w, s.h) * DT.view.zoom < 1) return; // the same point: wait for another one
       finishDrawA(s);
       return;
     }
@@ -1041,7 +1058,7 @@
       return;
     } else if (d.mode === 'draw') {
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
-      const line = DT.tool === 'line' || DT.tool === 'arrow';
+      const line = DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv';
       if (circleTool()) { // from the centre (round 30): the diameter at the mouse, Shift a free oval from the centre
         DT.draft = circleShape(d.a, snapPt(e, wp), e.shiftKey);
         DT.overlay.label = { text: e.shiftKey ? sizeLabel(DT.draft) : 'Ø ' + DT.fmt(DT.draft.w), x: sp.x, y: sp.y };
@@ -1081,6 +1098,18 @@
       if (a > 180) a -= 360;
       s.rot = a;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+    } else if (d.mode === 'endpoint' && s.type === 'conv') { // a conveyor (round 50): the end moves only along its axis, the width stays
+      const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 }, en = d.ext[0].b;
+      const L0 = Math.hypot(en.x - other.x, en.y - other.y) || 1, ux = (en.x - other.x) / L0, uy = (en.y - other.y) / L0;
+      wp = snapPt(e, wp, [s.id], d.ext);
+      const t = Math.max(2 / DT.view.zoom, (wp.x - other.x) * ux + (wp.y - other.y) * uy);
+      if (d.which === 'p1') { s.x1 = other.x + ux * t; s.y1 = other.y + uy * t; } else { s.x2 = other.x + ux * t; s.y2 = other.y + uy * t; }
+      DT.overlay.label = { text: 'L ' + DT.fmt(t), x: sp.x, y: sp.y };
+    } else if (d.mode === 'crot') { // a conveyor (round 50): turns around its middle; Shift: its angle in 15° steps
+      let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
+      if (e.shiftKey) { const g = (d.ang0 * 180) / Math.PI; a = Math.round((g + a) / 15) * 15 - g; } else a = Math.round(a * 10) / 10;
+      DT.rotateShape(s, d.o, d.c, a);
+      DT.overlay.label = { text: parseFloat(((-Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y };
     } else if (d.mode === 'endpoint') {
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
       wp = e.shiftKey ? snapAngle(other, wp, [s.id]) : snapPt(e, wp, [s.id], d.ext);
@@ -1539,7 +1568,7 @@
     if (DT.editingId) return null;
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
-    if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line';
+    if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line'; // round 50: a conveyor's length and angle
     if (xA && DT.tool === 'xline' && !(drag && drag.mode === 'xpt')) return 'xline'; // round 44c: one box, the angle (not while dragging)
     return null;
   }
@@ -1636,8 +1665,8 @@
       return true;
     }
     const s = typedShape();
-    if (s.type === 'line' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.min(s.w, s.h) * DT.view.zoom < 1) {
-      DT.toast(s.type === 'line' ? 'Type the length (and Tab, the angle), or move the mouse to where the line goes.' : tiKind() === 'circle' ? 'Type the diameter, or move the mouse to the edge of the circle.' : 'Type the other size too (Tab), or move the mouse to the side the shape should grow.');
+    if (s.type === 'line' || s.type === 'conv' ? Math.hypot(s.x2 - s.x1, s.y2 - s.y1) * DT.view.zoom < 1 : Math.min(s.w, s.h) * DT.view.zoom < 1) {
+      DT.toast(s.type === 'line' || s.type === 'conv' ? 'Type the length (and Tab, the angle), or move the mouse to where the line goes.' : tiKind() === 'circle' ? 'Type the diameter, or move the mouse to the edge of the circle.' : 'Type the other size too (Tab), or move the mouse to the side the shape should grow.');
       return true;
     }
     finishDrawA(s);
@@ -1671,7 +1700,7 @@
       if (!d || !(drawA || pl || (drag && drag.mode === 'draw'))) return null;
       if (pl) { const a = plLast(), b = pl.rubber || a; return { l: Math.hypot(b.x - a.x, b.y - a.y) }; }
       if (d.type === 'box') return { w: d.w, h: d.h };
-      if (d.type === 'line') return { l: Math.hypot(d.x2 - d.x1, d.y2 - d.y1) };
+      if (d.type === 'line' || d.type === 'conv') return { l: Math.hypot(d.x2 - d.x1, d.y2 - d.y1) };
       return null;
     }
   };
@@ -1847,6 +1876,7 @@
     }
     for (const s of copies) {
       DT.moveFrom(s, s, dx, dy);
+      if (s.type === 'conv' && DT.convAutoName(s.text)) s.text = DT.convNextName(s.conv.kind); // round 50: a copy gets the next number
       DT.doc.shapes.push(s);
       ids.push(s.id);
     }

@@ -32,6 +32,8 @@ From the shape list:
 - Combined shapes (results of Combine): any outline with holes; line, fill, width, dash; resize and
   rotate handles on the bounding box like freehand lines; no label
 
+- Conveyors (round 50) are not taken by Cut, Extend, Offset or Edit points (agreed: a later option); mirror, align, arrays, groups and Lock work on them, mirroring keeps the label readable.
+
 ## Decisions
 
 | Topic | Decision |

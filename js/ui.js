@@ -157,6 +157,10 @@
     line: '<path d="M3.5 16.5l13-13"/>',
     // round 31: a pipe with a bend, its outline and a dash-dot centre line; lines on half pixels
     pipe: '<path d="M2.5 4.5H9.5A8 8 0 0 1 17.5 12.5V18.5H11.5V12.5A2 2 0 0 0 9.5 10.5H2.5Z"/><path d="M1 7.5H9.5A5 5 0 0 1 14.5 12.5V20" stroke-dasharray="3.5 1.5 1 1.5" stroke-linecap="butt"/>',
+    // round 50: a belt conveyor seen from above (the belt, a drum near each end, an arrowhead) and a screw conveyor (the trough,
+    // its slanted flights, the motor beyond its end); lines on half pixels
+    conv: '<rect x="2.5" y="6.5" width="15" height="7"/><path d="M5.5 5.5v9M14.5 5.5v9"/><path d="M8.5 8v4l3.5-2z" fill="currentColor" stroke="none"/>',
+    convScrew: '<rect x="1.5" y="6.5" width="11" height="7"/><path d="M3 13.5l2-7M6 13.5l2-7M9 13.5l2-7M12.5 10h1.5"/><circle cx="16.5" cy="10" r="2.5"/>',
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
@@ -172,7 +176,8 @@
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R) or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
     ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
-    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
+    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
+    ['conv', 'Conveyor (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
@@ -189,6 +194,7 @@
     pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',
     pipe: 'Pipe: click the corners of the centre line one after the other; every corner gets a bend. Enter, double-click or right-click: finish. Backspace: last point back. Shift: 15° steps, Alt: no snapping. Size and bends: rest the mouse on the pipe button.',
     arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
+    conv: 'Conveyor: click the start, then the end (or drag). After the first click type the length (Tab: the angle) and Enter. Shift: 15° steps, Alt: no snapping. Belt or screw, view, width, arrows: rest the mouse on the Conveyor button.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
@@ -1037,6 +1043,117 @@
     });
   }
 
+  // ---------- conveyors (round 50): type, view, width, side height, arrows, motor end, label, Auto width ----------
+  // A hover panel like the pipe panel (round 49 rules, ui.js hoverPanel): rows of a word and its control. With conveyors
+  // selected it changes them (one undo step each pick), otherwise it sets the next conveyors (and takes the tool, round 29).
+  // The choice for the next ones is remembered in the browser (DT.convStyle, conveyor.js). The button shows the type used last.
+  const convPop = $('convPop'), convBtn = document.querySelector('#toolbar [data-tool=conv]');
+  let convHover = false, convShown = '', convWBuilt = '';
+  hoverPanel(convBtn, convPop, function (on) { convHover = on; refreshConvPop(); });
+  function selConvs() { return DT.selected().filter(DT.isConv); }
+  // the conveyor the panel shows: the first selected one, or the next one
+  function convShownSpec() { const cs = selConvs(); return cs.length ? cs[0].conv : DT.newConvSpec(); }
+  function pickConv(patch) {
+    const cs = selConvs(), st = DT.convStyle, C = convShownSpec();
+    panelTool('conv', cs.length);
+    const kind = patch.kind || C.kind;
+    if (patch.kind) st.kind = patch.kind;
+    if (patch.w > 0) { st[kind] = patch.w; if (st.h) delete st.h[kind]; } // a new width: the standard height of it
+    if (patch.h > 0 && !cs.length) { st.h = st.h || {}; st.h[kind] = patch.h; }
+    for (const k of ['view', 'arrows', 'motor', 'label']) if (patch[k] != null) st[k] = patch[k];
+    DT.saveConvStyle();
+    const free = cs.filter(function (x) { return !x.locked; });
+    for (const x of free) DT.setConv(x, patch);
+    if (cs.length && !free.length) DT.toast('The selected conveyor is locked. Unlock it first (Lock).');
+    showConvBtn();
+    DT.commit();
+  }
+  const CONV_ICON = { // the panel's pictures, 16 px grid, lines on half pixels
+    belt: '<rect x="1.5" y="5.5" width="13" height="5"/><path d="M4.5 4.5v7M11.5 4.5v7"/>',
+    screw: '<rect x="1.5" y="5.5" width="9" height="5"/><path d="M3 10.5l1.5-5M5.5 10.5l1.5-5M8 10.5l1.5-5M10.5 8h1"/><circle cx="13.5" cy="8" r="2"/>',
+    plan: '<rect x="1.5" y="4.5" width="13" height="7"/><path d="M4.5 3.5v9M11.5 3.5v9"/>',
+    side: '<path d="M4.5 5.5h7a2.5 2.5 0 0 1 0 5h-7a2.5 2.5 0 0 1 0-5z"/><circle cx="4.5" cy="8" r="1"/><circle cx="11.5" cy="8" r="1"/>',
+    off: '<path d="M1.5 8.5h13" stroke-dasharray="1 2" stroke-linecap="butt"/>',
+    one: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M10.5 8.5L6 5.5v6z" fill="currentColor"/>',
+    rev: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M5.5 8.5L10 5.5v6z" fill="currentColor"/>',
+    both: '<path d="M8 8.5L4 5.5v6zM8 8.5l4-3v6z" fill="currentColor"/><path d="M1.5 8.5h1M13.5 8.5h1"/>'
+  };
+  [['belt', 'Belt', 'Belt conveyor: the belt with a drum at each end'], ['screw', 'Screw', 'Screw conveyor: the trough with its flights and a motor at one end']].forEach(function (k) {
+    addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ kind: k[0] }); });
+  });
+  [['plan', 'Plan', 'Plan view: seen from above'], ['side', 'Side', 'Side view: seen from the side, start and end as in the plan']].forEach(function (k) {
+    addBtn($('convViewBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ view: k[0] }); });
+  });
+  [['off', 'Off', 'No arrows'], ['one', 'One way', 'Arrows from the start to the end (the way it was drawn)'], ['rev', 'Reverse', 'Arrows from the end back to the start'],
+    ['both', 'Both', 'Arrows both ways: a reversible conveyor']].forEach(function (k) {
+    addBtn($('convArrBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ arrows: k[0] }); });
+  });
+  [['start', 'At the start', 'The motor at the start (where it was drawn from)'], ['end', 'At the end', 'The motor at the end']].forEach(function (k) {
+    addBtn($('convMotorBtns'), k[1], k[2], k[0], function () { pickConv({ motor: k[0] }); });
+  });
+  addBtn($('convMore'), 'Label', 'The name (Conveyor 1, Screw 1 …) on the conveyor; double-click a conveyor to change it', 'label', function () {
+    pickConv({ label: !convShownSpec().label });
+  });
+  const CONV_AUTO_TIP = 'Auto width: the line width follows the conveyor size and the drawing scale (0.05 × the width on paper, at least 0.08 mm, at most 0.35 mm). A width chosen in the style bar turns it off.';
+  addBtn($('convMore'), 'Auto width', CONV_AUTO_TIP, 'autoW', function () {
+    const cs = selConvs(), on = cs.length ? !cs[0].autoW : !DT.toolStyle('conv').autoW;
+    panelTool('conv', cs.length);
+    apply({ autoW: on });
+  });
+  function buildConvW(kind) { // the standard widths of this type as pills
+    if (convWBuilt === kind) return;
+    convWBuilt = kind;
+    $('convWBtns').innerHTML = '';
+    for (const w of DT.CONV[kind].sizes) addBtn($('convWBtns'), String(w), (kind === 'belt' ? 'Belt width ' : 'Screw diameter ') + w + ' mm', w, function () { pickConv({ w: w }); });
+  }
+  $('convWIn').onchange = function () {
+    const C = convShownSpec(), v = typed(this, C.w, DT.parseNum);
+    if (v > 0) pickConv({ w: Math.min(5000, Math.max(50, Math.round(v))) }); else DT.refresh();
+  };
+  $('convHIn').onchange = function () {
+    const C = convShownSpec(), v = typed(this, DT.convHeight(C), DT.parseNum);
+    if (v > 0) pickConv({ h: Math.min(5000, Math.max(20, Math.round(v))) }); else DT.refresh();
+  };
+  stepper($('convWIn'), { step: 10, big: 100, wheel: 50, min: 50, max: 5000 });
+  stepper($('convHIn'), { step: 10, big: 100, wheel: 50, min: 20, max: 5000 });
+  // the Conveyor button shows the type chosen last
+  function showConvBtn() {
+    const k = DT.convStyle.kind;
+    if (convShown === k) return;
+    convShown = k;
+    convBtn.innerHTML = svg(TOOL_ICON[k === 'screw' ? 'convScrew' : 'conv'], 20, 20);
+    convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ' (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows';
+  }
+  showConvBtn();
+  function refreshConvPop() {
+    convPop.classList.toggle('open', convHover);
+    if (!convHover) return;
+    const cs = selConvs(), C = convShownSpec(), side = C.view === 'side', screw = C.kind === 'screw';
+    buildConvW(C.kind);
+    const r = convBtn.getBoundingClientRect();
+    const left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - convPop.offsetHeight - 4));
+    convPop.style.left = left + 'px'; convPop.style.top = top + 'px';
+    // as the pipe panel (round 43e): the first pill on a whole screen pixel, so every pill is sharp
+    const k = window.devicePixelRatio || 1, g = $('convWBtns').querySelector('button').getBoundingClientRect(), px = g.left, py = g.top;
+    convPop.style.left = left + Math.round(px * k) / k - px + 'px';
+    convPop.style.top = top + Math.round(py * k) / k - py + 'px';
+    mark($('convKindBtns'), C.kind);
+    mark($('convViewBtns'), C.view);
+    mark($('convWBtns'), C.w);
+    mark($('convArrBtns'), C.arrows || 'off');
+    mark($('convMotorBtns'), screw ? C.motor || 'end' : '');
+    setVal($('convWIn'), DT.num(C.w));
+    setVal($('convHIn'), DT.num(DT.convHeight(C)));
+    rowOff($('convHRow'), !side, 'Only in the side view.');
+    $('convHIn').disabled = !side;
+    rowOff($('convMotorRow'), !screw, 'Only for screw conveyors.');
+    $('convMotorBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !screw; });
+    $('convMore').querySelector('[data-v=label]').classList.toggle('active', !!C.label);
+    $('convMore').querySelector('[data-v=autoW]').classList.toggle('active', cs.length ? !!cs[0].autoW : !!DT.toolStyle('conv').autoW);
+    $('convHead').textContent = (screw ? 'Screw · Ø ' : 'Belt · ') + DT.num(C.w) + ' mm';
+    $('convNote').textContent = cs.length ? 'Changes the selected conveyor' + (cs.length > 1 ? 's' : '') + '. Double-click one to change its label.' : 'For the next conveyors';
+  }
+
   // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
   // also takes the tool.
@@ -1265,7 +1382,7 @@
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
-  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity',
+  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity',
     'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn'].forEach(function (id) { // the last five: round 35, 35c
     const el = $(id);
     let focusing = false;
@@ -1284,7 +1401,7 @@
   function openPoly(s) { return !!s && s.type === 'poly' && !s.closed; }
   function selWidth(s) {
     if (!s) return DT.sel.size > 1 ? DT.boundsOf(DT.selected()).w : 0;
-    return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' ? lineLen(s) : openPoly(s) ? DT.pathLen(s) : DT.size(s).w;
+    return s.type === 'line' ? DT.lineLen(s) : s.type === 'dim' || s.type === 'conv' ? lineLen(s) : openPoly(s) ? DT.pathLen(s) : DT.size(s).w;
   }
   function selHeight(s) { return s ? DT.size(s).h : DT.sel.size > 1 ? DT.boundsOf(DT.selected()).h : 0; }
   $('geoW').onchange = function () {
@@ -1292,7 +1409,7 @@
     if (!s && DT.sel.size > 1 && v > 0) scaleSel(v, null);
     if (s && v > 0) {
       if (s.type === 'line' && DT.arcOf(s)) { const k = v / DT.lineLen(s); setLine(s, lineLen(s) * k, lineAng(s)); s.bend *= k; } // arc: L is its length
-      else if (s.type === 'line') setLine(s, v, lineAng(s));
+      else if (s.type === 'line' || s.type === 'conv') setLine(s, v, lineAng(s)); // a conveyor (round 50): its length from the start
       else if (openPoly(s)) { // the whole polyline larger or smaller around its first point, every piece by the same factor
         const n = s.contours[0][0];
         for (let i = 0; i < (s.pipe ? 8 : 1); i++) { // a pipe's bends keep their radius: a few steps until the length fits (round 31)
@@ -1361,8 +1478,8 @@
       if (!isNaN(v)) { const a = (v * Math.PI) / 180; xs.dx = Math.cos(a); xs.dy = -Math.sin(a); delete xs.x2; delete xs.y2; }
       return DT.commit();
     }
-    const s = single(), v = s ? typed(this, s.type === 'line' ? lineAng(s) : s.rot || 0, DT.parseAngle) : NaN;
-    if (s && !isNaN(v)) { if (s.type === 'line') setLine(s, lineLen(s), v); else s.rot = v; }
+    const s = single(), ln = s && (s.type === 'line' || s.type === 'conv'), v = s ? typed(this, ln ? lineAng(s) : s.rot || 0, DT.parseAngle) : NaN;
+    if (s && !isNaN(v)) { if (ln) setLine(s, lineLen(s), v); else s.rot = v; }
     DT.commit();
   };
   // X and Y: moves the selection so that its reference point (DT.refPoint) gets the typed position;
@@ -1943,7 +2060,7 @@
   const END_TOOLS = ['line', 'pline', 'arrow', 'arc']; // tools that draw lines with ends (Ends in the bar)
   // "For the next ..." in the Shadow menu: which tool's memory a change with nothing selected goes to (round 33)
   const STYLE_NAMES = { rect: 'rectangles and rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles, diamonds and polygons',
-    cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions' };
+    cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions' };
   function setVal(el, v) { if (document.activeElement !== el || el === stepEl) el.value = v; }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
   // report: a palette place and the own colour with the same colour lit up together and looked like one button).
@@ -1974,7 +2091,7 @@
       mark($(pair[0]), c);
       if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
     }
-    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31)
+    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || x.type === 'conv' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31), a conveyor's (round 50)
     $('textFmtBtns').querySelectorAll('button').forEach(function (b) { // round 46: three separate on / off tiles
       const on = !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]);
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
@@ -1989,9 +2106,9 @@
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
     // round 43d: Auto width of pipes is switched in the pipe panel; while it is on, no width of the bar is raised
-    const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe; }) : DT.styleTool() === 'pipe';
+    const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe || x.type === 'conv'; }) : DT.styleTool() === 'pipe' || DT.styleTool() === 'conv'; // round 50: conveyors too
     mark($('widthBtns'), pipeW && val('autoW') ? 'auto' : val('strokeWidth'));
-    setVal($('widthIn'), !sel.length && pipeW && DT.style.autoW ? DT.pipeAutoWidth((DT.newPipeSpec() || {}).od) : val('strokeWidth')); // Auto: the width the next pipe gets
+    setVal($('widthIn'), !sel.length && pipeW && DT.style.autoW ? (DT.styleTool() === 'conv' ? DT.convAutoWidth(DT.newConvSpec().w) : DT.pipeAutoWidth((DT.newPipeSpec() || {}).od)) : val('strokeWidth')); // Auto: the width the next pipe (conveyor) gets
     mark($('dashBtns'), val('dash'));
     setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
     mark($('textHBtns'), val('textH'));
@@ -2005,6 +2122,8 @@
     refreshArrowPop();
     refreshXlinePop();
     refreshPipePop();
+    refreshConvPop(); // round 50
+    showConvBtn();
     refreshShadow(sel);
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : line.arrowStart ? 'start' : 'none');
 
@@ -2024,7 +2143,7 @@
     const corners = cornerBoxes(), r = $('geoR');
     r.disabled = !corners.length || corners.some(function (x) { return x.locked; });
     if (corners.length) setVal(r, DT.fmt(DT.cornerR(corners[0]), false)); else r.value = '';
-    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' || openPoly(one) || (drawn && drawn.l != null) ? 'L' : 'W';
+    $('geoWLabel').textContent = tp === 'line' || tp === 'dim' || tp === 'conv' || openPoly(one) || (drawn && drawn.l != null) ? 'L' : 'W';
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
@@ -2068,7 +2187,9 @@
       if (xs) setVal(a, parseFloat(xlineAng(xs).toFixed(2)));
       if (drawn) { setVal(w, DT.fmt(drawn.l != null ? drawn.l : drawn.w, false)); if (drawn.h != null) setVal(h, DT.fmt(drawn.h, false)); }
     }
-    else if (tp === 'line' || tp === 'dim') {
+    else if (tp === 'conv') { // round 50: its length and angle; its width only in the panel
+      setVal(w, DT.fmt(lineLen(one), false)); h.value = ''; setVal(a, parseFloat(lineAng(one).toFixed(1)));
+    } else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
     } else if (tp === 'snap') { w.value = h.value = a.value = ''; // a snap point: only X and Y
@@ -2123,6 +2244,7 @@
     else if (one && one.type === 'line') info = 'Length ' + DT.fmt(lineLen(one));
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one), true, one.decimals);
     else if (one && one.pipe) info = DT.pipeInfo(one); // round 31
+    else if (one && tp === 'conv') info = DT.convInfo(one); // round 50
     else if (one && tp === 'poly') { // round 21: the length along it, its segments; the one under the mouse
       const n = DT.segCount(one), z = DT.size(one), piece = DT.hoverPiece();
       info = (one.closed ? 'Outline ' : 'Polyline, length ') + DT.fmt(DT.pathLen(one)) + ', ' + n + (n === 1 ? ' segment' : ' segments') +
@@ -2265,7 +2387,7 @@
   }
   const REPEAT_TOOLS = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
     pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon',
-    cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', pipe: 'Pipe', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
+    cloud: 'Revision cloud', line: 'Line', pline: 'Polyline', pipe: 'Pipe', conv: 'Conveyor', arrow: 'Arrow', arc: 'Bent line', free: 'Freehand line', text: 'Text',
     dim: 'Dimension', measure: 'Measure', snappt: 'Snap point', node: 'Edit points', bgcut: 'Cut out of a plan', cut: 'Cut', extend: 'Extend', offset: 'Offset' };
   const setTool0 = DT.setTool;
   DT.setTool = function (t) {
@@ -2311,7 +2433,7 @@
     note('Repeat: ' + l.name);
   }
 
-  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', i: 'pipe', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', i: 'pipe', u: 'conv', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual

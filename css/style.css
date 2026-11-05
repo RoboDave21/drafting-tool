@@ -365,7 +365,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #xlineClear { width: auto; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 #xlineClear button { font-size: 12px; padding: 4px 6px; }
 #xlineClear button:disabled { opacity: var(--dis); }
-#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before, #ellipsePop::before, #pipePop::before, #rectPop::before, #polyPop::before { /* little arrow pointing at the tool button */
+#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before, #ellipsePop::before, #pipePop::before, #convPop::before, #rectPop::before, #polyPop::before { /* little arrow pointing at the tool button */
   content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
   background: var(--pop); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
 }
@@ -408,6 +408,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #pipeTbl button.del:hover { background: var(--btn-hover); color: var(--text); }
 .pipeTblBtns { display: flex; gap: 6px; }
 #dlgPipes p { max-width: 520px; }
+/* conveyors (round 50): rows of a word and its control, like the soft menus; the width pills as the pipe sizes (whole
+   pixels at 100 / 125 / 150 %: 40 x 24, 4 apart); the picture tiles as the other hover panels */
+#convPop { width: 296px; }
+#convPop .prow { grid-template-columns: 44px auto; }
+#convWBtns { display: grid; grid-template-columns: repeat(5, 40px); gap: 4px; padding: 2px; }
+#convWBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
+#convKindBtns button, #convViewBtns button, #convArrBtns button { flex-direction: column; height: auto; padding: 3px 4px 2px; min-width: 0; font-size: 11px; gap: 0; }
+#convMotorBtns button { font-size: 12px; }
+#convPop .fld { width: 98px; }
+#convPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+#convMore button { font-size: 12px; padding: 3px 8px; }
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
 #headBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 52px; font-size: 11px; gap: 1px; }
 /* shadow menu (round 18; rows like the Image / PDF menus since round 37) */

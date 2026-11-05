@@ -72,9 +72,13 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-05, after round 49)
+## Current state (2026-11-06, after round 50)
 
-- Rounds 1 to 49 are built and pushed (latest app change: round 49, only one hover panel at a time: a panel opens where the mouse
+- Rounds 1 to 50 are built and pushed (latest app change: round 50, the **conveyor tool** (U): belt or screw, plan or side view, click
+  the start and the end (always straight), the width fixed by the size (belt 600 to 1500, screw 300 to 700 mm, or a special width), a
+  side height, arrows Off / One way / Reverse / Both, the motor end of a screw, an auto-numbered label (`Conveyor 1`, `Screw 1`), Auto
+  width; a hover panel with one row per setting; end grips change only the length, a handle beside the middle turns it; Cut / Extend /
+  Offset on conveyors are a later option (details: [features/drawing-tools.md](features/drawing-tools.md), row "Conveyors"); before that round 49, only one hover panel at a time: a panel opens where the mouse
   rests 0.15 s on its button, a quick sweep opens nothing, once one is open the next button switches at once and the other closes
   at once, a safe triangle keeps the open panel while the mouse crosses a neighbour on its way there, opening one closes the click
   menus and the other way round, none opens while the colour picker is open; and Background → Pick colour shows Copy style's
@@ -108,7 +112,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
@@ -129,7 +133,7 @@ and [design/icons.md](design/icons.md).
 |---|---|
 | anything visible (bars, menus, panels, colours, fonts, spacing) | [design/guidelines.md](design/guidelines.md) |
 | a button icon or a mouse pointer | [design/icons.md](design/icons.md) |
-| drawing shapes, polygons, lines, polylines, bent lines, freehand, pipes, text, dimensions, measuring, construction lines, clouds, typed sizes while drawing | [features/drawing-tools.md](features/drawing-tools.md) |
+| drawing shapes, polygons, lines, polylines, bent lines, freehand, pipes, conveyors, text, dimensions, measuring, construction lines, clouds, typed sizes while drawing | [features/drawing-tools.md](features/drawing-tools.md) |
 | Cut, Extend, Offset, Edit points, free shapes, middle grips, order, mirror, Lock, groups, Align, Combine, Join, Array, Straighten | [features/modify.md](features/modify.md) |
 | the style bar, line / fill / width / dashes / ends, arrowheads, shadows, text style, palettes and swatches, the style each tool remembers, Copy style, "all of one kind" | [features/style.md](features/style.md) |
 | pictures, plans, import and plan scale, real size, crop and free crop, background, lines and line colour, fill inside, fade, PDF lines, plan sharpness | [features/images-pdf.md](features/images-pdf.md) |

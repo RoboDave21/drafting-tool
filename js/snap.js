@@ -53,6 +53,14 @@
       const o = DT.pipeOutline(G);
       if (o.length) o.push(o[0]); // the line across the start
       for (const p of [o, DT.pipeFlat(G.centre)]) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
+    } else if (s.type === 'conv') { // a conveyor (round 50): the ends and the middle of its centre line, the corners and the outline of its body
+      const G = DT.convGeom(s);
+      P({ x: s.x1, y: s.y1 }, 'end'); P({ x: s.x2, y: s.y2 }, 'end'); P({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 }, 'mid');
+      if (G.L > 1e-12) {
+        if (s.conv.kind === 'belt' && s.conv.view === 'side') { for (const d of G.drums) P(d, 'center'); } else for (const c of G.corners) P(c, 'corner');
+        const o = DT.convOutline(G);
+        ring(o);
+      }
     } else if (s.type === 'poly') { // free shape (round 20): its points (open: the two ends) and its outline
       for (const r of s.contours) r.forEach(function (n, i) { P(n, !s.closed && (i === 0 || i === r.length - 1) ? 'end' : 'corner'); });
       for (const p of DT.polyFlat(s)) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);

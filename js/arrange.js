@@ -107,7 +107,7 @@
   const FLIP_Y = new Set(['triangle', 'rtriangle', 'pentagon']);
   function mirrorShape(s, m, horiz) {
     if (s.type === 'snap') { const c = m(s.x, s.y); s.x = c[0]; s.y = c[1]; return; } // a snap point (round 23): only its place
-    if (s.type === 'line' || s.type === 'dim') {
+    if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') { // a conveyor (round 50): its ends; it stays readable
       const a = m(s.x1, s.y1), b = m(s.x2, s.y2);
       s.x1 = a[0]; s.y1 = a[1]; s.x2 = b[0]; s.y2 = b[1];
       if (s.type === 'dim') s.offset = -(s.offset || 0); // the dimension line stays on the mirrored side
