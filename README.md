@@ -401,12 +401,12 @@ The `?` button at the top right lists all keyboard shortcuts.
 - Cutting a piece out of a free-cropped plan (scissors) takes the whole rectangle under the frame, also what the outline hides.
 - Offset: a parallel copy does not remove the small loops a copy can get inside a tight bend (for example a polyline zigzag offset by more than its pieces are long); cut them away with Cut. Copies of freehand lines follow every little bend of the line. Combined shapes are only cutting edges, they are not cut themselves.
 - Cut and Extend stop at the outline of images and plans, not at the lines inside a PDF plan.
-- No layers or template library yet. See `PROJECT.md` for the plan.
+- No layers or template library yet. See [`docs/open-items.md`](docs/open-items.md) for the plan.
 
 ## Continuing the project
 
 The code is kept in the private GitHub repository https://github.com/RoboDave21/drafting-tool.
 To continue in a new chat or with another AI, give it the repository or this folder and ask it to
-read `PROJECT.md` first. That file contains the decisions, the feature list, the open items, the
-plan and a description of the code. AI tools that read `AGENTS.md` or `CLAUDE.md` are pointed there
+read [`docs/START.md`](docs/START.md) first. That file and the files it points to contain the decisions, the feature list,
+the open items, the plan and a description of the code. AI tools that read `AGENTS.md` or `CLAUDE.md` are pointed there
 automatically.

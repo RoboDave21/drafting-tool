@@ -1,7 +1,7 @@
 /* ---------- colours (round 26b): every colour of the interface is a token here, light first, dark below ----------
    Flat, like Figma's interface (his wish, round 26b): neutral greys, soft filled fields and buttons without frames,
    thin dividers only, subtle hover (a fill, or a faint frame on fields). Each Figma value one small step stronger.
-   Levels are in PROJECT.md (Decisions, Light and dark mode). The drawing itself stays on white paper in both
+   Levels are in docs/design/guidelines.md (Light and dark mode). The drawing itself stays on white paper in both
    modes: the canvas, plans, exports and the palettes are not themed, and neither is anything that sits on the
    canvas (the text editor, the toast, the freehand example). */
 :root {

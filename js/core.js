@@ -1,7 +1,7 @@
 'use strict';
 /*
  * core.js - shared state, document model, undo history, geometry and unit helpers.
- * Everything hangs off the global object DT. See PROJECT.md for the data model.
+ * Everything hangs off the global object DT. See docs/code.md for the data model.
  *
  * Coordinates: one "world unit" is one millimetre ON PAPER. doc.mmPerUnit says how
  * many real millimetres one paper millimetre stands for (100 means scale 1:100).

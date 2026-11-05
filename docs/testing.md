@@ -1,0 +1,124 @@
+# Testing, Git and GitHub
+
+Part of the handover notes: start at [START.md](START.md). Read this before testing a change in the browser, and before committing.
+Text moved here verbatim from the old `PROJECT.md`. References in it such as "see Decisions", "section 5" or "this file" mean the old sections; the table "Where the old sections went" in [START.md](START.md) shows where each one is now.
+
+## 10. Testing
+
+Serve the folder (`python -m http.server 8765`, or `.claude/launch.json` in Claude Code) and drive the
+page in a browser. Lessons from earlier sessions with Claude's built-in browser pane:
+- The page viewport can be larger than the screenshot frame (for example 1024 px wide page, 800 px
+  frame). Convert coordinates: frame = page x (frame width / `innerWidth`).
+- When the browser pane is hidden, `requestAnimationFrame` stops: pdf.js rendering and redraws then
+  never finish. Bring the pane to the front before testing plans (`show_pane` preview). If the pane is not shown at all,
+  start a separate Edge with `--user-data-dir=<scratch>`, `--remote-debugging-port=9333`,
+  `--disable-backgrounding-occluded-windows`, `--disable-renderer-backgrounding` and
+  `--disable-background-timer-throttling`, and drive it through the DevTools protocol (Node 22+ has
+  `WebSocket`; `Runtime.evaluate` with `awaitPromise`). Without those flags a covered window counts
+  as hidden. A page with unsaved changes blocks navigation with a leave question; restart instead.
+- Pan speed: change `DT.view.ox`/`oy` in each animation frame, call `DT.requestRender()`, and record
+  the time between frames.
+- Synthetic `PointerEvent`s work for drawing tests after stubbing
+  `DT.canvas.setPointerCapture = () => {}`. Remember that unfilled boxes can only be grabbed on
+  their outline. Pass `altKey: true` to test without snapping.
+- `python -m http.server` lets the browser cache scripts: after editing, reload with
+  `fetch(url, {cache: 'reload'})` for each changed file, or open `index.html` under a new URL.
+- Test PDFs can be made in the page with `new window.jspdf.jsPDF(...)` and loaded with
+  `DT.io.importFile(new File([doc.output('blob')], 'test.pdf', {type: 'application/pdf'}))`.
+- Native file dialogs cannot be automated; test the export with `DT.io.exportPlan()` and
+  `DT.io.renderExport(plan, transparent)`.
+- Typing while the text editor is not open triggers tool shortcuts.
+- Automated key presses (Ctrl+C/V) reach `keydown` but do not run the browser's clipboard
+  commands, so no copy/paste events fire. Test paste with
+  `document.body.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true}))`
+  where `dt = new DataTransfer()` holds an image `File` or the own format; copy the same way with a
+  `'copy'` event and read `dt.getData(...)`.
+- `node --check js/<file>.js` catches syntax errors before opening the browser.
+- `DT.io.exportPdf(DT.io.exportPlan())` needs the export dialog's format set to PDF (`#exFormat`), else
+  the plan has no page size and jsPDF blocks the page for good (round 17e; the real Export button
+  never does this).
+- Test typing into fields the way the user does it: one click into the field, then type. Selecting the
+  text first (Ctrl+A) hid the round 17 bug (right-aligned fields put the cursor in front of the value).
+- Round 17: real clipboard events from key presses DO work through the DevTools protocol:
+  `Input.dispatchKeyEvent` `{type: 'rawKeyDown', key: 'c', code: 'KeyC', windowsVirtualKeyCode: 67,
+  modifiers: 2, commands: ['copy']}` (and `['paste']`) fires the copy / paste events like a real Ctrl+C.
+  Enter must be sent as `type: 'keyDown'` with `text: '\r'`, otherwise forms do not submit. Before
+  `Page.reload` set every tab to not dirty, otherwise the leave question blocks the page (and the
+  DevTools connection) until the window is killed. `Network.setCacheDisabled` + `Page.reload` with
+  `ignoreCache` gets fresh scripts.
+- Vector PDF: get the jsPDF with `DT.io.exportPdf(DT.io.exportPlan())`, render
+  `doc.output('arraybuffer')` back with `pdfjsLib` into a canvas and compare it with
+  `renderExport()` (round 7: about 0.1–0.3 % of pixels differ, all anti-aliasing).
+- A dialog's `close` event (and so `DT.ui.openDialog`) only fires once the page renders. If the
+  pane is in the background, take a screenshot first; otherwise the promise seems to hang.
+- Backup: navigate the tab with the drawing elsewhere (`navigate` with `force: true`, skips the leave
+  warning), which releases its lock; then `DT.backup.offer(false)` in another tab shows the question.
+  `navigator.locks.query()` lists the open tabs.
+- Windows hand-over without Windows: write `inbox/t1.js` by hand (`window.DT_INBOX = {"id":"t1",
+  "name":"x.dtool","data":"<base64>"};`) and open `index.html?inbox=t1` on the test server.
+- Windows hand-over for real: `Start-Process <file.dtool>` behaves like a double-click; Greenshot's
+  call is `windows\DraftingTool.exe "<png>"`. Edge's window title (`Get-Process msedge |
+  % MainWindowTitle`) shows the drawing name, so it confirms the result; a picture of the window can
+  be taken with `Graphics.CopyFromScreen` (do not restore/resize his Edge window, it changes the fit).
+  Run `Setup.cmd` from PowerShell with `cmd /c 'echo Y| "<path>\Setup.cmd"'` (answers the Greenshot
+  question and the final pause). Delete test files and `inbox/` afterwards.
+- Since round 16d a reload reopens the test drawings of that window. For a clean start open a new
+  window (or tab: a new `sessionStorage`). Closing a test window with unsaved test drawings makes the
+  next start ask; before closing run `DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false;
+  await DT.backup.tick()`.
+- Several real Edge app windows on `file://` (round 14, joining windows): start Edge with an own
+  `--user-data-dir` in the scratch folder, `--remote-debugging-port=9333 --no-first-run` and
+  `--app=file:///.../index.html` (plus `?inbox=t1` for the second window, with `inbox/t1.js` written
+  by hand), read `http://127.0.0.1:9333/json/list` for the windows and use `Runtime.evaluate` on
+  each; `Browser.close` at the end. The user's own Edge and windows are not touched.
+- Round 18: when the browser pane is hidden, `requestAnimationFrame` stops and frame timings are
+  meaningless (a script awaiting it hangs). Bring it to the front (`show_pane` "preview") first.
+  The pane denies `clipboard-read` (state "denied"); Edge on `file://` reports "prompt". To test the
+  menu Paste without touching the real clipboard, replace `navigator.clipboard.read` with a function
+  returning fake items `{ types, getType }`. The menu is built after a promise: wait ~50 ms after a
+  synthetic `contextmenu` before reading `#ctxBtns`. Measure GPU-side cost by frame times, not by the
+  time spent in `render()` (5 ms of JavaScript became 50 ms frames when pictures and lines took turns).
+- Round 19: the browser pane was not shown at all (`innerWidth` 0), so tests ran in a separate Edge
+  app window (flags above, `--window-size=1700,1000`) driven from Node through the DevTools protocol,
+  with real `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` (modifiers: 1 Alt, 2 Ctrl, 8 Shift)
+  and `Runtime.exceptionThrown` collected for errors. Check that test clicks land on the canvas (world
+  points far down the view are under the status bar). The construction line kind is remembered in
+  `localStorage`; set it at the start of a test. To compare with the last commit: `git archive HEAD`
+  into the scratch folder, served on another port (8766), same test script. Export edges: a plan
+  filled with one grey shows any white seam as lighter edge pixels; render the PDF back with a pdf.js
+  `transform` so the page fills whole pixels (otherwise the test itself adds a seam).
+- Round 26, contrast: the measuring scripts of round 26 were scratch files (not in the repository). To measure again: APCA-W3 0.1.9 (`Y = 0.2126729 R^2.4 + 0.7151522 G^2.4 + 0.0721750 B^2.4`, black clamp 0.022 / 1.414, exponents 0.56 / 0.57 normal and 0.65 / 0.62 reverse, scale 1.14, offset 0.027, clip 0.1) and WCAG 2 per pair; in the page, walk every visible element with text (and every `svg`), composite its colour and then its parents' backgrounds and opacities up to `html`, and compare with the same stack without the text. Run it with every menu, panel and dialog open, in both modes (`localStorage` `dt.theme`, or `Emulation.setEmulatedMedia` with `prefers-color-scheme` for the first start). The browser pane may emulate dark (it follows the app). Canvas comparisons need the pane shown (or a separate Edge): a hidden pane draws no frames.
+- Round 28: the browser pane's `type` action inserts text without `keydown` events, so the typed-size boxes see nothing; use its `key` action per character (or dispatch `KeyboardEvent('keydown', {key})` on `window`). Its `comma` key name sends no `,` (dispatch it). The pane cannot open `file://` pages (it shows a static snapshot and replaces the tab): use a separate headless Edge (`--headless=new`, own `--user-data-dir`, `--remote-debugging-port`) with `Input.dispatchKeyEvent` / `Input.dispatchMouseEvent`. The first key press after the pane gets the focus can be lost; check the result.
+- Round 35: the browser pane was hidden at first: `img.decode()` and the image `onload` then never came (the script hung);
+  `show_pane` "preview" first. After a reload, `javascript_tool` may run before the page is back (use a second call).
+  A reload while one script file is cached old and another new gives errors that are not real; fetch every changed
+  file with `cache: 'reload'` before reloading. Synthetic AutoCAD screenshot: a canvas filled `rgb(33,40,48)` with
+  1.5 px white lines (a gap of 4 px), yellow lines and text; for 4K speed 3840 x 2160 with 60 boxes and 300 labels.
+  Compare PNG and PDF by rendering the PDF back with pdf.js at the same DPI.
+- Round 36: the browser pane on the shared 8765 server showed a crash-backup question left by other sessions' test drawings (a modal dialog, so fields got no focus and Up / Down did nothing); Esc closes it without restoring or deleting them. The number field steppers need real focus (`document.activeElement`): synthetic `keydown` / `wheel` events without it do nothing, test them with real clicks and keys. A second click into a field that still has the focus places the cursor (round 17b), so blur it before a typing test. A reused headless profile offers its own earlier test drawing at the next start: use a fresh `--user-data-dir` per run.
+- Round 37: a reusable DevTools driver (scratch `cdp.js`: launch a headless Edge with an own profile and `--force-device-scale-factor`, real mouse / key / wheel events, element screenshots with a `clip`) plus `shoot.js` (opens every menu and hover panel and saves each as a PNG) and `test.js` (the checks). `getComputedStyle(...).gridTemplateColumns` of a closed menu reads `repeat(7, 20px)`, not seven values. Round 37c: sub-pixel problems (a gap 3 px on one side, 2 on the other) do not show in `getBoundingClientRect` (CSS px): measure them on a screenshot at the user's scaling (`--force-device-scale-factor` 1.25 / 1.5), scanning from outside inwards at the middle height (not through a rounded corner), and move the element in fractions of a pixel. A test profile without `dt.theme` follows Windows (dark here). The DevTools port must stay below 65536. Typing `.` through `Input.dispatchKeyEvent` needs `windowsVirtualKeyCode` 190 (46 is Delete). Edge keeps its profile locked for about a second after `Browser.close`: wait before deleting it.
+- Round 39: the browser pane could not be shown (the session was not open in a window), so every test ran in a separate headless Edge (`--headless=new`, own `--user-data-dir` in the scratch folder, deleted afterwards) driven from Node 24 through the DevTools protocol: real `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` (Shift as a held `rawKeyDown` with modifier 8 for the Shift swap). The geometry is checked best inside the page through `DT.geom` (exact values, not pixels). Another session held port 8765; a second configuration on port 8779 was added to `.claude/launch.json` for the test and removed again. In a Node template literal sent to `Runtime.evaluate`, write `'\\n'` (a shell heredoc turned it into a real line break once: a syntax error).
+- Round 38: a board of sample objects (every shadow kind and size) drawn with `DT.drawShadow` + `DT.drawShape` into a canvas, the same script against the last commit (`git archive HEAD`, port 8766) for before / after; clipping checked by drawing each shadow alone and testing that its ink stays inside the shadow picture's bounds (aabb + offset ± inkPad + grow + 3 blur) and inside `contentBounds`. `DT.io.importFile` of a test PDF waits for the scale question: do not await it from a test script; press Enter (`Input.dispatchKeyEvent` keyDown with text CR) when `#dlgPlanScale` is open.
+- If another session already runs the test server on port 8765 in this folder, use that one
+  (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
+  server cannot start).
+- Testing with a customer PDF that must stay where it is (round 15): a small Python server in the
+  scratch folder that serves the repo at `/`, an unchanged copy of the last commit (`git archive HEAD`)
+  at `/before/` and the PDF at `/plan.pdf` (one origin, so the page can `fetch` it); load it with
+  `DT.readPlanFile(new File([blob], 'plan.pdf'))` and `DT.addPlan`. Wait for pictures with
+  `DT.planBusy()` (false = nothing being drawn and the view still for 0.5 s). Drive a separate Edge
+  (own profile, `--remote-debugging-port`, the flags above, `--app=<url>`) through the DevTools
+  protocol from Node: `Runtime.evaluate`, `Page.captureScreenshot` with a `clip` for before/after
+  crops, `Profiler` for JavaScript time, `Tracing` with the `gpu` category to see time spent in the
+  GPU process (stalls that no long task shows). Frame times: change the view in each
+  `requestAnimationFrame` and record the gaps, per phase (zoom in deep, still, pan, zoom out, two
+  copies); a `PerformanceObserver` for `longtask` shows main-thread blocks.
+
+---
+
+## 11. Git and GitHub
+
+- Remote `origin` = https://github.com/RoboDave21/drafting-tool (private), branch `main`.
+- Commit and push after each finished round, with a message that says what changed for the user.
+- `.gitignore` keeps `.dtool` files and PDFs/PNGs in the project root out of Git. Never commit plans.
+- Git warns about LF/CRLF line endings on Windows. This is harmless.

@@ -1,0 +1,148 @@
+# Drafting Tool: start here
+
+Read this file completely at the start of every session; it is the only file everyone reads. Then read
+only the files the [map](#map-what-to-read-for-your-task) below names for your task, and
+[design/guidelines.md](design/guidelines.md) plus [design/icons.md](design/icons.md) for anything visible.
+[README.md](../README.md) is David's user manual.
+
+## What the app is
+
+**What it is.** A browser app for rough, scaled layout sketches of biogas plants on top of PDF plans:
+import a plan, set its scale, draw shapes, lines, text, dimensions and freehand lines in real units,
+save the drawing, export PNG or PDF. Later also process flow diagrams.
+
+**Where it lives.**
+- Local folder: `C:\Users\David Grbic\Coding\Programs\drafting-tool`
+- GitHub (private): https://github.com/RoboDave21/drafting-tool, branch `main`
+
+**How to run it.** Double-click `index.html` (Edge or Chrome). No installation, no build step.
+Optional, once per PC: `Setup.cmd` lets Windows open `.dtool` files and Greenshot send screenshots
+to the tool (section 9, "Opening files from Windows"; `Uninstall.cmd` undoes it).
+For automated testing serve the folder: `python -m http.server 8765` and open `http://localhost:8765`.
+
+## Working with David
+
+David Grbic works in the biogas plant business. He is **not a programmer**.
+
+- **Process that works:** first agree in plain language on what a change should do (short list of
+  behaviour, ask only the decisions that are really his), then build it, test it yourself in a
+  browser, and hand over a version he can test. Do not explain implementation steps.
+- **Reporting:** say plainly what was tested and what was not. Keep answers short and non-technical.
+- **After every round of changes:** update `README.md` (manual) and this file (features, history,
+  open items), commit, and push to GitHub. He asked for GitHub to be the place to continue from.
+- **UI preferences he stated:**
+  - Styling must be one click. His main complaint about PowerPoint: colours, line width and shape
+    changes hidden in separate menus.
+  - Keep the bars compact. Rarely used or tool-specific options go into a small pop-up (examples:
+    the text colour menu behind the `A` button, the smoothing panel next to the freehand button)
+    instead of another row in the style bar. Tool options belong next to their tool and appear on
+    hover only; panels that stay open while drawing distract him.
+  - One own colour instead of a growing list of custom colours (his choice after the list kept growing).
+  - He especially likes **Copy style**. Keep it.
+  - Align and Combine are small menus behind buttons in the style bar (rarely used, would otherwise
+    add 13 buttons). Snap and Grid are toggles in the top bar.
+- **How he uses it:** real biogas plans, often A0 with many lines. He moves around the plan all the
+  time, so speed of panning and zooming matters a lot.
+- He writes in English, sometimes quickly with typos. The interface language is English.
+
+(Since round 40, "this file" in the list above means the notes under `docs/`: see the last rule below for
+what to update after a round.)
+
+## Rules every change must follow (short)
+
+The full rules are in [code.md](code.md) ("Rules every change must follow"), [design/guidelines.md](design/guidelines.md)
+and [design/icons.md](design/icons.md).
+
+- **Plain JavaScript, no build step, no ES modules**, no `fetch` of local files, no Web Workers: the app
+  must keep working when `index.html` is opened by double-click (`file://`).
+- **After every finished change in the drawing call `DT.commit()`** (undo step and redraw); while
+  dragging call `DT.refresh()` instead.
+- **Styling goes through `apply(patch)`** in `ui.js`; shown style values are read through
+  `DT.drawnStyle(s, k)`. `DT.drawShape` draws for the screen and the export alike: never draw shapes
+  another way.
+- **Interface colours are tokens** at the top of `css/style.css` (light and dark), never hex codes in new
+  controls; check both modes. **Icons** are drawn on the grid they are shown at, 1 px lines, never scaled.
+- **One consistent design:** the soft menu style, hover panels that only close when the mouse leaves,
+  greyed (not hidden) settings, buttons that never change place. See [design/guidelines.md](design/guidelines.md).
+- **Agree first, then build, then test yourself in a browser** ([testing.md](testing.md)) and say plainly
+  what was tested and what was not. Do not explain code to David.
+- **Never commit `.dtool` drawings or exported plans** (PDF / PNG): they can contain customer data.
+- **When a round is done:** update `README.md` (the manual), the matching feature and design files under
+  `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
+  the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
+
+## Current state (2026-11-05, after round 40)
+
+- Rounds 1 to 39b are built and pushed (latest app change: round 37f, narrower Rectangle / Circle /
+  polygon hover panels, bigger cloud tiles and decimal places). Round 40 only split these notes into
+  `docs/`; no app code changed.
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 37f, 39b (the `Modify`
+  group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
+  panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
+  (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
+  to 16; the Windows setup on his work PC (no admin rights) is untested. What to ask for each:
+  [open-items.md](open-items.md), "Waiting for the user's feedback".
+- **Open question from round 37f:** he reported that the text of the chosen pipe pill is not centred;
+  measured centred at 100 / 125 / 150 %, not changed, asked him for a screenshot.
+- **Planned next** (agreed, in this order): plan A step 2, the template library (agree with him first how
+  the panel looks and works), then layers, then process flow diagrams. Details: [open-items.md](open-items.md),
+  "Planned next".
+- The old, long summary of every round ("Resume in five minutes") is kept in
+  [history/before-round-40.md](history/before-round-40.md).
+
+## Map: what to read for your task
+
+| If your task touches … | Read |
+|---|---|
+| anything visible (bars, menus, panels, colours, fonts, spacing) | [design/guidelines.md](design/guidelines.md) |
+| a button icon or a mouse pointer | [design/icons.md](design/icons.md) |
+| drawing shapes, polygons, lines, polylines, bent lines, freehand, pipes, text, dimensions, measuring, construction lines, clouds, typed sizes while drawing | [features/drawing-tools.md](features/drawing-tools.md) |
+| Cut, Extend, Offset, Edit points, free shapes, middle grips, order, mirror, Lock, groups, Align, Combine, Join, Array, Straighten | [features/modify.md](features/modify.md) |
+| the style bar, line / fill / width / dashes / ends, arrowheads, shadows, text style, palettes and swatches, the style each tool remembers, Copy style, "all of one kind" | [features/style.md](features/style.md) |
+| pictures, plans, import and plan scale, real size, crop and free crop, background, lines and line colour, fill inside, fade, PDF lines, plan sharpness | [features/images-pdf.md](features/images-pdf.md) |
+| snapping, the grid, snap points, the extension guide | [features/snapping.md](features/snapping.md) |
+| save / open, the file format, PNG / PDF export, tabs, crash backup, reload, Windows double-click and Greenshot, `Setup.cmd` | [features/files-export.md](features/files-export.md) |
+| the top bar, coordinates and X / Y, number fields (typing, `+30`, Up / Down), Enter in dialogs, the right-click menu, Space = repeat, the clipboard, keys | [features/ui-bars-keys.md](features/ui-bars-keys.md) |
+| code structure, the files, the data model, loading, the rules, important functions, mouse handling, recipes (new tool, new shape type, new field), pitfalls | [code.md](code.md) |
+| testing in the browser, Git and GitHub | [testing.md](testing.md) |
+| what waits for his feedback, what is untested, planned, saved, under discussion, ideas, known limitations | [open-items.md](open-items.md) |
+| why something was done the way it was (the rounds, verbatim) | [history/index.md](history/index.md) |
+
+Most tasks need START.md, one or two feature files, the design files for anything visible,
+[code.md](code.md) when the code structure matters, and [testing.md](testing.md).
+
+### All files
+
+| File | What it holds |
+|---|---|
+| `START.md` | This file: the app, how David works, the rules, the current state, the map. |
+| [design/guidelines.md](design/guidelines.md) | The look: font, flat style, light and dark mode, colour tokens, soft menus and switches, hover panels, bar layout and spacing, toolbar groups, contrast levels. |
+| [design/icons.md](design/icons.md) | Icon rules (1 px on the pixel grid, grey inside), the Copy style icon, own mouse pointers, the hand for moving the view. |
+| [features/drawing-tools.md](features/drawing-tools.md) | The drawing tools and shapes: features, decisions, code. |
+| [features/modify.md](features/modify.md) | Cut, Extend, Offset, Edit points, Arrange (order, mirror, Lock, groups, align, Combine, Array), Straighten, middle grips. |
+| [features/style.md](features/style.md) | The style bar, per-tool styles, palettes and swatches, shadows, arrowheads and ends, shown values, Copy style, all of one kind. |
+| [features/images-pdf.md](features/images-pdf.md) | Pictures and plans, the `Image / PDF` group and its menus, crop, plan sharpness. |
+| [features/snapping.md](features/snapping.md) | Snapping, grid, snap points, extension guide. |
+| [features/files-export.md](features/files-export.md) | Files, export, tabs, crash backup, reload, Windows integration. |
+| [features/ui-bars-keys.md](features/ui-bars-keys.md) | Top bar, coordinates, number fields, dialogs, right-click menu, Space, clipboard, keyboard. |
+| [code.md](code.md) | General decisions (platform, libraries, units), files, data model, loading, rules, important functions, mouse handling, recipes, pitfalls. |
+| [testing.md](testing.md) | How to test in the browser pane or a separate Edge, what to check, Git and GitHub. |
+| [open-items.md](open-items.md) | Feedback to ask for, never tested, planned next, saved tasks, under discussion, ideas, known limitations. |
+| [history/index.md](history/index.md) | Index of the history files (rounds 1-16, 17-25, 26-32, 33-40, and the old "Resume in five minutes"). |
+
+### Where the old sections went
+
+Until round 40 all of this was one file, `PROJECT.md`. The text was moved verbatim, so it still says "see
+Decisions", "section 5" or "this file"; this table shows where those parts are now.
+
+| Old section of `PROJECT.md` | Now in |
+|---|---|
+| Header and 1. Resume in five minutes | this file (short) and, verbatim, [history/before-round-40.md](history/before-round-40.md) |
+| 2. Working with the user | this file, "Working with David" |
+| 3. Decisions already made (the table) | split by topic: the "Decisions" table of each feature file, [design/](design/guidelines.md), and general ones in [code.md](code.md); the contrast table in [design/guidelines.md](design/guidelines.md) |
+| 4. Current features | split by topic: the "Features" part of each feature file |
+| 5. Open items | [open-items.md](open-items.md) |
+| 6. History | [history/](history/index.md) |
+| 7. Files, 8. Data model | [code.md](code.md) |
+| 9. How the code works | general parts in [code.md](code.md); the parts about one feature in its feature file ("How the code works"); the rules for icons and colours in [design/](design/icons.md) |
+| 10. Testing, 11. Git and GitHub | [testing.md](testing.md) |
