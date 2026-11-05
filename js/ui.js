@@ -121,11 +121,12 @@
     moon: '<path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/>',
     sun: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 1.5V3M8.5 14v1.5M1.5 8.5H3M14 8.5h1.5M3.5 3.5l1 1M12.5 12.5l1 1M3.5 13.5l1-1M12.5 4.5l1-1"/>',
     trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>',
-    // round 39: Cut (the piece that goes dashed and crossed out), Extend (the growth dashed up to the edge), Offset (an arc
-    // and its parallel copy, dashed)
-    cut: '<path d="M5.5 1.5v13M1.5 10.5h4"/><path d="M5.5 10.5h9" stroke-dasharray="1.5 1.5"/><path d="M8.5 3.5l3 3M11.5 3.5l-3 3"/>',
-    extend: '<path d="M14.5 1.5v13M1.5 8.5h4"/><path d="M5.5 8.5h6" stroke-dasharray="1.5 1.5"/><path d="M11 6l2.5 2.5L11 11"/>',
-    offset: '<path d="M1.5 14.5A13 13 0 0 1 14.5 1.5"/><path d="M5.5 14.5A9 9 0 0 1 14.5 5.5" stroke-dasharray="2 1.5"/>',
+    // round 39: Cut (the piece that goes dashed, crossed out), Extend (the growth dashed up to the edge), Offset (a corner and its
+    // parallel copy, dashed). Round 39b (his wish: sharp at this size): the dashes square-ended on whole pixels (2 on, 1 off), the
+    // diagonals through pixel centres, Offset straight (an arc cannot be sharp at 16 px)
+    cut: '<path d="M5.5 1.5v13M1.5 10.5h4"/><path d="M7 10.5h8" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M8.5 2.5l4 4M12.5 2.5l-4 4"/>',
+    extend: '<path d="M14.5 1.5v13M1.5 8.5h3"/><path d="M6 8.5h6" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M10.5 5.5l3 3-3 3"/>',
+    offset: '<path d="M2.5 14.5V2.5H14.5"/><path d="M5.5 5V14M7 5.5H15" stroke-dasharray="2 1" stroke-linecap="butt"/>',
     // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
     brush: '<rect x="2.5" y="2.5" width="9" height="4" rx="1" class="itone"/><path d="M11.5 4.5h2v4h-5v2"/><rect x="7.5" y="10.5" width="2" height="4" rx=".5" class="ifill"/>'
   };
@@ -165,19 +166,13 @@
     measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
     xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',
     snappt: '<path d="M2.5 7.5H9M13.5 12v6.5"/><circle cx="13.5" cy="7.5" r="3.5" class="ipink"/><path d="M13.5 2.5v10M8.5 7.5h10" class="ipink"/>',
-    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>',
-    // round 39: Cut, Extend and Offset, like their 16 px icons
-    cut: '<path d="M7.5 2.5v15M2.5 12.5h5"/><path d="M7.5 12.5h10" stroke-dasharray="1.5 1.5"/><path d="M10.5 4.5l4 4M14.5 4.5l-4 4"/>',
-    extend: '<path d="M17.5 2.5v15M2.5 10.5h5"/><path d="M7.5 10.5h7" stroke-dasharray="1.5 1.5"/><path d="M13.5 7.5l3 3-3 3"/>',
-    offset: '<path d="M2.5 17.5A15 15 0 0 1 17.5 2.5"/><path d="M7.5 17.5A10 10 0 0 1 17.5 7.5" stroke-dasharray="2 1.5"/>'
+    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>'
   };
   const TOOLS = [
     ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
     ['rect', 'Rectangle (R) or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
     ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
-    ['cut', 'Cut (Shift+C) or extend (Shift+E) lines. Rest the mouse here to choose', ''],
-    ['offset', 'Offset (Shift+O): a parallel copy at a distance you type. Click a line, polyline, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy', ''], null,
     ['text', 'Text (T)', 't'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
@@ -466,6 +461,14 @@
   $('btnGroup').onclick = function () { DT.groupSel(); };
   $('btnArray').innerHTML = svg(ICON.array, 16);
   $('btnArray').onclick = function () { DT.array.start(); }; // round 22 (array.js)
+  // Modify (round 39b, his wish: these change the drawing, they belong in the style bar next to Arrange, not with the drawing
+  // tools; each its own button): Cut, Extend, Offset. They need no selection, so the group is never greyed. A second click
+  // on the button in use goes back to Select (like Crop and Straighten).
+  for (const t of ['cut', 'extend', 'offset']) {
+    const b = $('btn' + t[0].toUpperCase() + t.slice(1));
+    b.innerHTML = svg(ICON[t], 16);
+    b.onclick = function () { DT.setTool(DT.tool === t ? 'select' : t); };
+  }
   $('btnUngroup').onclick = function () { DT.ungroupSel(); };
   [['left', 'Align left edges'], ['center', 'Align centres (horizontally)'], ['right', 'Align right edges'],
     ['top', 'Align top edges'], ['middle', 'Align middles (vertically)'], ['bottom', 'Align bottom edges']].forEach(function (a) {
@@ -718,15 +721,11 @@
       ['diamond', 'Diamond', 'Diamond: corner to corner; Shift for a square diamond. Rounded corners: the R field or the dots in the corners'],
       ['pentagon', 'Pentagon', 'Pentagon: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
       ['hexagon', 'Hexagon', 'Hexagon, flat at the top and bottom: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
-      ['octagon', 'Octagon', 'Octagon: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners']] },
-    // round 39: Cut and Extend share one button; Shift swaps them while one is in use
-    trim: { pop: 'trimPop', btns: 'trimBtns', note: 'trimNote', items: [
-      ['cut', 'Cut', 'Cut (Shift+C): the piece of a line or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Shift: extend instead'],
-      ['extend', 'Extend', 'Extend (Shift+E): the end nearer the mouse grows to the next object in its direction (shown dashed); a click extends it. Shift: cut instead']] }
+      ['octagon', 'Octagon', 'Octagon: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners']] }
   };
   const SHAPE_NAMES = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
-    pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon', cut: 'Cut', extend: 'Extend' };
-  const shapeChoice = { rect: 'rect', poly: 'triangle', trim: 'cut' };
+    pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon' };
+  const shapeChoice = { rect: 'rect', poly: 'triangle' };
   try {
     const g = JSON.parse(localStorage.getItem('dt.shapeGroups') || 'null');
     for (const id in shapeChoice) if (g && DT.SHAPE_GROUPS[id].indexOf(g[id]) >= 0) shapeChoice[id] = g[id];
@@ -749,17 +748,14 @@
     P.el.style.left = r.right + 10 + 'px';
     P.el.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - P.el.offsetHeight - 4)) + 'px';
     mark($(P.btns), shapeChoice[id]);
-    $(P.note).textContent = id === 'trim' ? (shapeChoice.trim === 'cut' ? 'Click a piece to remove it. Shift: extend' : 'Click near an end to grow it. Shift: cut')
-      : 'Click one corner, then the other. Shift: ' + (id === 'rect' ? 'a square' : 'equal sides');
+    $(P.note).textContent = 'Click one corner, then the other. Shift: ' + (id === 'rect' ? 'a square' : 'equal sides');
   }
   // the button shows the form chosen last
   function showShapeBtn(id) {
     const P = SHAPE_PANELS[id], t = shapeChoice[id];
     P.btn.dataset.tool = t;
     P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
-    P.btn.title = id === 'trim' ? (t === 'cut' ? 'Cut (Shift+C): click a piece of a line or shape to remove it, up to the next crossing. Rest the mouse here for Extend (Shift+E)'
-      : 'Extend (Shift+E): click near the end of a line to grow it to the next object. Rest the mouse here for Cut (Shift+C)')
-      : SHAPE_NAMES[t] + (t === 'rect' ? ' (R)' : '') + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
+    P.btn.title = SHAPE_NAMES[t] + (t === 'rect' ? ' (R)' : '') + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
       : 'the other forms: triangle, right-angled triangle, diamond, pentagon, hexagon, octagon');
     if (P.hover) refreshShapePop(id);
   }
@@ -1937,6 +1933,10 @@
     $('btnGroup').disabled = units < 2;
     $('btnArray').disabled = !sel.length || DT.tool === 'array';
     $('btnArray').classList.toggle('active', DT.tool === 'array');
+    const tk = DT.trim.hintKey(); // round 39b: Shift held in Cut lights Extend and the other way round, as the mouse then works
+    $('btnCut').classList.toggle('active', tk === 'cut');
+    $('btnExtend').classList.toggle('active', tk === 'extend');
+    $('btnOffset').classList.toggle('active', DT.tool === 'offset');
     $('btnUngroup').disabled = !sel.some(function (x) { return x.group; });
     const aligned = DT.alignUnits(sel).length;
     $('alignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aligned < 2; });

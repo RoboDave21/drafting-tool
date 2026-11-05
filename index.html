@@ -74,7 +74,7 @@
   <div class="grp">
     <button id="btnBrush" title="Copy style: copies the style of the selected object, then click the object that should get it. With nothing selected, first click the object whose style you want to copy.">Copy style</button>
   </div>
-  <div class="brk"></div><!-- second row: Size, Position, Arrange; places never change with the selection -->
+  <div class="brk"></div><!-- second row: Size, Position, Arrange, Modify; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
     <label class="fld" title="Width (of a line or dimension: its length L). Type +5 or -5 to add or take away."><span class="k" id="geoWLabel">W</span><input type="text" id="geoW"><span class="u unitLen">m</span></label>
     <label class="fld" title="Height. Type +5 or -5 to add or take away."><span class="k" id="geoHLabel">H</span><input type="text" id="geoH"><span class="u unitLen">m</span></label>
@@ -104,6 +104,14 @@
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
       <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide; join lines whose ends touch"></button>
       <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre (Shift+A). With an array selected: change it."></button>
+    </div>
+  </div>
+  <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed -->
+  <div class="grp" id="gModify"><label>Modify</label>
+    <div class="btns">
+      <button id="btnCut" title="Cut (Shift+C): the piece of a line or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
+      <button id="btnExtend" title="Extend (Shift+E): point near the end of a line; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
+      <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy."></button>
     </div>
   </div>
   <div class="brk"></div><!-- third row: fixing plans and screenshots -->
@@ -286,13 +294,6 @@
   <div class="popHead"><span>Triangle and polygons</span></div>
   <div class="seg tiles" id="polyBtns"></div>
   <div id="polyNote" class="popExample"></div>
-</div>
-
-<!-- Cut or Extend: appear next to their button (round 39) -->
-<div id="trimPop" class="pop side">
-  <div class="popHead"><span>Cut or extend</span></div>
-  <div class="seg tiles" id="trimBtns"></div>
-  <div id="trimNote" class="popExample"></div>
 </div>
 
 <!-- Pipe: size, bends, label, the table; appear next to the pipe tool (round 31) -->

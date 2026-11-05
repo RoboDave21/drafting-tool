@@ -21,7 +21,7 @@
   DT.KIND_RATIO = { triangle: 2 / Math.sqrt(3), pentagon: 2 * PENT / PENT_H, hexagon: 2 / Math.sqrt(3) };
   DT.kindRatio = function (k) { return DT.KIND_RATIO[k] || 1; };
   // the two buttons of the left toolbar that hold several forms (round 34): the form a button shows is the one chosen last
-  DT.SHAPE_GROUPS = { rect: ['rect', 'round'], poly: ['triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon'], trim: ['cut', 'extend'] }; // trim: round 39, the Cut / Extend button
+  DT.SHAPE_GROUPS = { rect: ['rect', 'round'], poly: ['triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon'] };
   // revision cloud (round 18): size of its bumps in mm on paper, like a line width (small, medium, large)
   DT.BUMPS = [3, 6, 10];
   DT.BUMP = 6;
