@@ -825,8 +825,12 @@
     if (!pipeHover) return;
     buildPipePop();
     const r = pipeBtn.getBoundingClientRect();
-    pipePop.style.left = r.right + 10 + 'px';
-    pipePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pipePop.offsetHeight - 4)) + 'px';
+    const left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pipePop.offsetHeight - 4));
+    pipePop.style.left = left + 'px'; pipePop.style.top = top + 'px';
+    // round 43e: the size grid on whole screen pixels (its cells are whole pixels too), so every number sits exactly in the middle of its pill
+    const k = window.devicePixelRatio || 1, g = $('pipeDnBtns').querySelector('button').getBoundingClientRect(), px = g.left, py = g.top;
+    pipePop.style.left = left + Math.round(px * k) / k - px + 'px';
+    pipePop.style.top = top + Math.round(py * k) / k - py + 'px';
     const ps = selPipes(), P = ps.length ? ps[0].pipe : DT.newPipeSpec() || {}, row = DT.pipeRow(P.dn);
     mark($('pipeDnBtns'), P.dn);
     mark($('pipeBendBtns'), P.bend);
@@ -838,7 +842,7 @@
     });
     $('pipeMore').querySelector('[data-v=label]').classList.toggle('active', !!P.label);
     $('pipeMore').querySelector('[data-v=autoW]').classList.toggle('active', ps.length ? !!ps[0].autoW : !!DT.toolStyle('pipe').autoW); // round 43d
-    $('pipeOd').textContent = P.od ? 'Ø ' + DT.num(P.od) + ' mm' : '';
+    $('pipeOd').textContent = P.od ? (P.dn ? P.dn + ' · ' : '') + 'Ø ' + DT.num(P.od) + ' mm' : ''; // round 43e, his wish: the size in the heading too
     $('pipeNote').textContent = ps.length ? 'Changes the selected pipe' + (ps.length > 1 ? 's' : '') + '. Right-click a corner for another bend there.' : 'For the next pipes';
   }
   // The table window: every size (name, outside Ø) with the radius of every bend type; sizes and bend types can be added,

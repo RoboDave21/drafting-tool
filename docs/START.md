@@ -71,9 +71,10 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-05, after round 43d)
+## Current state (2026-11-05, after round 43e)
 
-- Rounds 1 to 43d are built and pushed (latest app change: round 43d, the pipes' Auto width moved from the style bar into
+- Rounds 1 to 43e are built and pushed (latest app change: round 43e, the pipe panel's size pills bigger, on whole screen
+  pixels, their numbers exactly centred, the size in the heading; before that round 43d, the pipes' Auto width moved from the style bar into
   the pipe panel; before that round 43c, the Size, Position and grid fields step 1 unit with
   the wheel and 0.1 unit with Up / Down; before that round 43b, line widths with at most 2 decimals (the Auto pipe width
   too) and the line width field stepping 0.01 mm with Up / Down and 0.1 mm with the wheel; before that round 43, Cut / Extend / Offset work on pipes (cut on the centre line,
@@ -84,7 +85,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
@@ -92,8 +93,7 @@ and [design/icons.md](design/icons.md).
   [open-items.md](open-items.md), "Waiting for the user's feedback".
 - **Known, kept for later (round 37g, his decision):** the icon sharpening (`snapIcons`) moves icons back and forth by
   1/64 pixel each time it runs; not visible. Cause and a tested fix are in [open-items.md](open-items.md).
-- **Open question from round 37f:** he reported that the text of the chosen pipe pill is not centred;
-  measured centred at 100 / 125 / 150 %, not changed, asked him for a screenshot.
+- **Round 37f's open question** (the pipe pill text not centred) was measured again on screen images and fixed in round 43e.
 - **Planned next** (agreed, in this order): plan A step 2, the template library (agree with him first how
   the panel looks and works), then layers, then process flow diagrams. Details: [open-items.md](open-items.md),
   "Planned next".

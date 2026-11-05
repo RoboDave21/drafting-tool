@@ -292,9 +292,14 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 /* revision cloud: bump size next to the cloud tool (round 18) */
 #bumpBtns button { flex-direction: column; height: auto; padding: 4px 6px 3px; min-width: 58px; font-size: 11px; gap: 1px; } /* round 37f: 58 (was 52), his "a tiny bit small" */
 /* pipes: size, bends, label next to the pipe tool, and the table window (round 31) */
-#pipePop { width: 232px; }
-#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
-#pipeDnBtns button { min-width: 0; padding: 2px 0; font-size: 12px; justify-content: center; }
+#pipePop { width: 258px; }
+/* round 43e (his report: the number not centred in its pill; wish: the size buttons 2-5 px taller): the pill is the whole
+   button (no transparent border: a 2 px border is 2.5 screen pixels at 125 %, which put every pill on a half pixel), 44 x 24 px
+   (was 22 high), 4 px apart, all multiples of 4, so at 100 / 125 / 150 % every pill is a whole number of screen pixels and
+   starts on one (ui.js refreshPipePop places the panel so); equal-width digits; the text 1 px lower than the middle of the
+   line box (Inter's digits sit high in it), which measured exactly centred */
+#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 44px); gap: 4px; padding: 2px; }
+#pipeDnBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
 #pipeBendBtns button { flex-direction: column; height: auto; padding: 3px 6px 2px; min-width: 52px; font-size: 12px; gap: 0; }
 #pipeBendBtns button span { font-size: 10px; color: var(--text-3); }
 #pipePop .popHead .muted { font-size: 11px; color: var(--text-3); }
