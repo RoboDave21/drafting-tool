@@ -830,7 +830,7 @@
         addXlines([DT.makeXline(sw, { x: sw.x + 1, y: sw.y }), DT.makeXline(sw, { x: sw.x, y: sw.y + 1 })]);
         DT.overlay.xline = null;
       } else if (!xA) { xA = DT.xlineFirst = sw; drag = { mode: 'xpt', sp: sp }; } // click both points, or drag from one to the other
-      else finishXline(e.shiftKey ? snapAngle(xA, wp) : sw);
+      else { const q = e.shiftKey ? snapAngle(xA, wp) : sw; tiMouse(e, wp, q); finishXline(xlineEnd(q)); }
       DT.refresh();
       return;
     }
@@ -988,10 +988,11 @@
       DT.refresh();
       return;
     }
-    if (xA) { // second point of a construction line: the line follows the mouse
+    if (xA) { // second point of a construction line: the line follows the mouse; a typed angle (round 44c) stays
       const b = e.shiftKey ? snapAngle(xA, wp) : snapDraw(e, wp);
-      DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
-      DT.overlay.label = { text: parseFloat(((Math.atan2(-(b.y - xA.y), b.x - xA.x) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y };
+      tiMouse(e, wp, b);
+      xlineShow(b);
+      if (drag && drag.mode === 'xpt') DT.overlay.label = { text: parseFloat(((Math.atan2(-(b.y - xA.y), b.x - xA.x) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y }; // dragging: the angle at the mouse, no box
       DT.requestRender();
       return;
     }
@@ -1349,6 +1350,20 @@
     for (const x of list) { x.id = DT.newId(); DT.doc.xlines.push(x); }
     DT.commit();
   }
+  // round 44c: the direction point of the construction line from the mouse m, or along a typed angle (the angle box)
+  function xlineEnd(m) {
+    const ta = tiKind() === 'xline' ? typedVal(0) : null;
+    if (ta == null) return m;
+    const ang = (-ta * Math.PI) / 180, L = Math.max(Math.hypot(m.x - xA.x, m.y - xA.y), 80 / DT.view.zoom);
+    return { x: xA.x + Math.cos(ang) * L, y: xA.y + Math.sin(ang) * L };
+  }
+  // the construction line through its point and m (or the typed angle) while it is placed
+  function xlineShow(m) {
+    const b = xlineEnd(m);
+    DT.overlay.xline = Math.hypot(b.x - xA.x, b.y - xA.y) > 1e-9 ? [DT.makeXline(xA, b)] : null;
+    DT.overlay.label = null;
+    if (b !== m) DT.overlay.snap = null; // a typed angle: the mouse no longer decides
+  }
   function finishXline(b) {
     if (Math.hypot(b.x - xA.x, b.y - xA.y) * DT.view.zoom < 1) return; // the same point again: wait for another one
     const x = DT.makeXline(xA, b);
@@ -1525,12 +1540,13 @@
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
     if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line';
+    if (xA && DT.tool === 'xline' && !(drag && drag.mode === 'xpt')) return 'xline'; // round 44c: one box, the angle (not while dragging)
     return null;
   }
   // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline
   function tiState() {
     if (!tiKind()) return null;
-    const owner = drawA || plLast();
+    const owner = drawA || (pl ? plLast() : xA);
     if (!ti || ti.owner !== owner) ti = { owner: owner, text: ['', ''], at: 0, m: null, shift: false };
     return ti;
   }
@@ -1546,7 +1562,7 @@
   function typedVal(i) {
     const t = tiState(), txt = t && t.text[i];
     if (!txt) return null;
-    const ang = tiKind() === 'line' && i === 1, v = ang ? DT.parseAngle(txt) : DT.parseLen(txt);
+    const ang = (tiKind() === 'line' && i === 1) || tiKind() === 'xline', v = ang ? DT.parseAngle(txt) : DT.parseLen(txt);
     return isFinite(v) && (ang || v !== 0) ? v : null;
   }
   // the opposite corner of a box from a with the typed sizes; m is the mouse
@@ -1598,13 +1614,19 @@
     const t = tiState();
     if (drawA) DT.draft = typedShape();
     else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
-    const both = typedVal(0) != null && (tiKind() === 'circle' || typedVal(1) != null || (t && t.shift && TYPE_BOX.has(DT.tool)));
+    else if (xA) xlineShow((t && t.m) || xA);
+    const both = typedVal(0) != null && (tiKind() === 'circle' || tiKind() === 'xline' || typedVal(1) != null || (t && t.shift && TYPE_BOX.has(DT.tool)));
     if (both) DT.overlay.snap = null; // the mouse no longer places the corner
     DT.refresh();
   }
   // Enter: finishes the shape; in a polyline it places the typed piece (with nothing typed the polyline ends as before)
   function tiEnter() {
     const t = tiState();
+    if (tiKind() === 'xline') { // round 44c: the construction line at the typed angle
+      if (typedVal(0) == null) { if (t.text[0]) DT.toast('Type the angle in degrees, for example 30 or -45.'); return !!t.text[0]; }
+      finishXline(xlineEnd(t.m || xA));
+      return true;
+    }
     if (pl) {
       if (!t.text[0] && !t.text[1]) return false;
       const a = plLast(), p = lineEnd(a, t.m || a);
@@ -1627,7 +1649,7 @@
       const t = tiState();
       if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
       const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
-      if (k === 'Tab') { if (tiKind() !== 'circle') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
+      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
       if (k === 'Enter') return tiEnter();
       if (k === 'Backspace') {
         if (!cur) return any; // the polyline's last point goes back only when nothing is typed
@@ -1658,8 +1680,25 @@
   const tiEls = [document.getElementById('typeIn0'), document.getElementById('typeIn1')];
   DT.placeTypeIn = function () {
     const kind = tiKind(), t = kind && tiState(), d = DT.draft;
-    if (!t || !d) { for (const el of tiEls) el.classList.remove('show'); return; }
+    if (!t || (!d && kind !== 'xline')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
     let vals, a, b;
+    if (kind === 'xline') { // round 44c: one box beside the construction line, halfway between its point and the mouse
+      const el = tiEls[0], txt = t.text[0], q = xlineEnd(t.m || xA);
+      const ang = Math.hypot(q.x - xA.x, q.y - xA.y) > 0 ? (Math.atan2(-(q.y - xA.y), q.x - xA.x) * 180) / Math.PI : 0;
+      const html = '<span class="k">∠</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">°</span>';
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      el.querySelector('.v').textContent = txt || String(parseFloat(ang.toFixed(1)));
+      el.classList.add('on', 'show');
+      tiEls[1].classList.remove('show');
+      const sa = DT.toScreen(xA), sb = DT.toScreen(q), l = Math.hypot(sb.x - sa.x, sb.y - sa.y), W = canvas.clientWidth, H = canvas.clientHeight;
+      let nx = 0, ny = -1; // above the line (left of a vertical one), as the length box of a line
+      if (l > 0.5) { nx = -(sb.y - sa.y) / l; ny = (sb.x - sa.x) / l; if (ny > 0.01 || (Math.abs(ny) <= 0.01 && nx > 0)) { nx = -nx; ny = -ny; } }
+      const k = l > 0.5 ? Math.min(1, 60 / l) : 0, mx = sa.x + (sb.x - sa.x) * Math.max(0.5, k), my = sa.y + (sb.y - sa.y) * Math.max(0.5, k); // at least 60 px from its point
+      const off = 6 + Math.abs(nx) * el.offsetWidth / 2 + Math.abs(ny) * el.offsetHeight / 2;
+      el.style.left = Math.round(Math.max(4, Math.min(W - el.offsetWidth - 4, mx + nx * off - el.offsetWidth / 2))) + 'px';
+      el.style.top = Math.round(Math.max(4, Math.min(H - el.offsetHeight - 4, my + ny * off - el.offsetHeight / 2))) + 'px';
+      return;
+    }
     if (kind === 'circle') { // round 30: one box under the circle, the diameter; Shift's free oval shows its width × height there
       const el = tiEls[0], txt = t.text[0], oval = !txt && t.shift;
       const html = '<span class="k">' + (oval ? '' : 'Ø') + '</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">' + DT.doc.unit + '</span>';

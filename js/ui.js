@@ -210,7 +210,7 @@
     circle: 'Circle: click the centre, then a point on the circle, or drag from the centre. Or after the first click type the diameter and press Enter. Shift: an oval from the centre.',
     oval: 'Oval: click one corner and then the opposite corner, or drag. Hold Shift for a circle.',
     snappt: 'Click to place a snap point (it snaps to corners, ends, edges; Alt: freely). Esc keeps the new point selected: Shift + click the object and Ctrl+G to group them.',
-    xline: 'Click the first point, then the second point: an endless construction line through both. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
+    xline: 'Click the first point, then the second point: an endless construction line through both. After the first click type an angle and Enter. Shift: 15° steps, Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     array: 'Array: set the numbers in the panel, the copies show at once. Enter or OK: make them, Esc: cancel. Wheel, middle mouse or Space: zoom and move the view.',
     exwin: 'Export window: click one corner and then the opposite corner, or drag. Points snap; Alt: no snapping. Wheel, middle mouse or Space: zoom and move the view. Esc: back to Export without a change.',
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
