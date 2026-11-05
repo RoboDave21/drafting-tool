@@ -297,9 +297,6 @@
     parent.appendChild(b);
     return b;
   }
-  // round 43: Auto (pipes only) = the line width follows the pipe's size and the drawing scale
-  const AUTO_TIP = 'Auto: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm, in steps of 0.01 mm). Choose a width to fix it.';
-  addBtn($('widthBtns'), 'Auto', AUTO_TIP, 'auto', function () { apply({ autoW: true }); }).id = 'btnAutoW';
   WIDTHS.forEach(function (w, i) {
     addBtn($('widthBtns'), svg('<path stroke-width="' + [1, 2, 3, 4, 6][i] + '" stroke-linecap="butt" d="M1 ' + [8.5, 8, 8.5, 8, 8][i] + 'h14"/>', 16), w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
@@ -802,6 +799,7 @@
     if (ps.length && !free.length) DT.toast('The selected pipe is locked. Unlock it first (Lock).');
     if (free.length) DT.commit(); else DT.refresh();
   }
+  const PIPE_AUTO_TIP = 'Auto width: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm, in steps of 0.01 mm). A width chosen in the style bar turns it off; click here to turn it on again.';
   const dnShort = function (dn) { return /^DN\s*\d/i.test(dn) ? dn.replace(/^DN\s*/i, '') : dn; };
   function buildPipePop() { // again when the table changed
     const t = DT.pipeTable, sig = JSON.stringify(t);
@@ -813,6 +811,12 @@
     addBtn($('pipeMore'), 'Label', 'The size (for example DN250) written along the pipe, in the text style', 'label', function () {
       const ps = selPipes(), on = ps.length ? !ps[0].pipe.label : !DT.pipeStyle.label;
       pickPipe({ label: on });
+    });
+    // round 43d, his wish: Auto width here, not in the style bar (on for new pipes; a width chosen in the bar turns it off)
+    addBtn($('pipeMore'), 'Auto width', PIPE_AUTO_TIP, 'autoW', function () {
+      const ps = selPipes(), on = ps.length ? !ps[0].autoW : !DT.toolStyle('pipe').autoW;
+      panelTool('pipe', ps.length);
+      apply({ autoW: on });
     });
     addBtn($('pipeMore'), 'Edit table…', 'Outside diameters and bend radii: change them, add or remove sizes and bend types', 'table', function () { pipeTable(); });
   }
@@ -833,6 +837,7 @@
       b.title = v + ' bend of ' + P.dn + ': radius ' + DT.num(rr) + ' mm on the centre line';
     });
     $('pipeMore').querySelector('[data-v=label]').classList.toggle('active', !!P.label);
+    $('pipeMore').querySelector('[data-v=autoW]').classList.toggle('active', ps.length ? !!ps[0].autoW : !!DT.toolStyle('pipe').autoW); // round 43d
     $('pipeOd').textContent = P.od ? 'Ø ' + DT.num(P.od) + ' mm' : '';
     $('pipeNote').textContent = ps.length ? 'Changes the selected pipe' + (ps.length > 1 ? 's' : '') + '. Right-click a corner for another bend there.' : 'For the next pipes';
   }
@@ -1868,10 +1873,8 @@
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
-    // round 43: Auto for pipes (greyed, not hidden, for everything else)
+    // round 43d: Auto width of pipes is switched in the pipe panel; while it is on, no width of the bar is raised
     const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe; }) : DT.styleTool() === 'pipe';
-    $('btnAutoW').disabled = !pipeW;
-    $('btnAutoW').title = pipeW ? AUTO_TIP : 'Only for pipes: select a pipe or take the Pipe tool. ' + AUTO_TIP;
     mark($('widthBtns'), pipeW && val('autoW') ? 'auto' : val('strokeWidth'));
     setVal($('widthIn'), !sel.length && pipeW && DT.style.autoW ? DT.pipeAutoWidth((DT.newPipeSpec() || {}).od) : val('strokeWidth')); // Auto: the width the next pipe gets
     mark($('dashBtns'), val('dash'));
