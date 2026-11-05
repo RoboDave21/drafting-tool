@@ -25,7 +25,7 @@
   --sel-bg: #d6e4fc;       /* active tools, toggles and chosen buttons: a blue fill, the icon keeps its colour (round 26c) */
   --hover-bg: #f0f0f0;     /* menu entry under the mouse */
   /* switches (round 37, his approved mock-up: "soft, modern"): a soft grey track, the chosen option a raised pill */
-  --seg-track: #f0f0f0; --seg-on: #ffffff; --seg-on-line: rgba(0, 0, 0, .12); --seg-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+  --seg-track: #f0f0f0; --seg-on: #ffffff; --seg-on-line: rgba(0, 0, 0, .12);
   --seg-hover: rgba(0, 0, 0, .045); --slider-track: #d9d9d9; --slider-thumb-line: rgba(0, 0, 0, .3);
   --danger: #b91c1c;
   --sw-line: rgba(0, 0, 0, .18); /* swatch edge: white and black swatches both visible */
@@ -63,7 +63,7 @@
   --focus: #5b95ff;
   --sel-bg: #2f4b75;
   --hover-bg: #3b3b3b;
-  --seg-track: #3b3b3b; --seg-on: #575757; --seg-on-line: rgba(255, 255, 255, .10); --seg-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --seg-track: #3b3b3b; --seg-on: #575757; --seg-on-line: rgba(255, 255, 255, .10);
   --seg-hover: rgba(255, 255, 255, .06); --slider-track: #555555; --slider-thumb-line: rgba(255, 255, 255, .25);
   --danger: #ffa3a3;
   --sw-line: rgba(255, 255, 255, .24);
@@ -193,7 +193,10 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   font-variant-numeric: tabular-nums;
 }
 .fld input[type=text].s { width: 42px; } /* round 27e: as many digits as before in Inter (52 / 38 px with Segoe UI) */
-.fld input[type=text].pct { width: 37px; } /* opacity, like Figma's (round 27b): its icon, then "100%" */
+/* % fields (round 37b, his wish: the menu look everywhere): the whole number, the % as the muted unit on the right, only as
+   wide as "100" needs; Close gaps (px, at most 12) the same width */
+.fld:has(input.pct) { width: 74px; }
+.fld input[type=text].pct { width: auto; flex: 1; min-width: 0; }
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
@@ -211,16 +214,17 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .btns svg { display: block; }
 /* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (2 px inside, 6 px corners), the
    options as plain text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and
-   darker text. In every menu, the hover panels and the style bar's Width, Style and Ends. Picture tiles (.tiles: Circle /
+   darker text; no shadow (round 37b, his question: it made the pill look lower than the middle). Corners in proportion
+   (round 37b, his wish): the track 6 px, the pill 5 px (6 x 22 / 26). In every menu, the hover panels and the style bar's Width, Style and Ends. Picture tiles (.tiles: Circle /
    Oval, the forms, arrowheads, bumps, shadows ...) keep their pictures and get the same pill. On / off toggles (Snap, Grid,
    Lock, the active tool) keep the blue fill. */
 .seg { display: flex; gap: 0; padding: 2px; background: var(--seg-track); border-radius: 6px; }
 .seg > button {
   flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; height: 22px; padding: 0 8px;
-  border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-2); font-size: 12px; white-space: nowrap;
+  border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text-2); font-size: 12px; white-space: nowrap;
 }
 .seg > button:hover:not(:disabled) { background: var(--seg-hover); color: var(--text); }
-.seg > button.active, .seg > button.active:hover { background: var(--seg-on); border-color: var(--seg-on-line); color: var(--text); box-shadow: var(--seg-shadow); }
+.seg > button.active, .seg > button.active:hover { background: var(--seg-on); border-color: var(--seg-on-line); color: var(--text); }
 .seg > button:disabled:hover { background: transparent; }
 .seg svg { display: block; }
 .seg.tiles > button { flex: 1 1 0; } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
@@ -268,7 +272,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #smoothIn { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; }
 #smoothIn::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
 #smoothIn::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
-  background: var(--seg-on); border: 1px solid var(--slider-thumb-line); box-shadow: var(--seg-shadow); }
+  background: var(--seg-on); border: 1px solid var(--slider-thumb-line); }
 #smoothIn:hover::-webkit-slider-thumb { border-color: var(--text-3); }
 #smoothIn::-moz-range-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
 #smoothIn::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--seg-on); border: 1px solid var(--slider-thumb-line); }
@@ -445,7 +449,9 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
    the mode row is the segmented switch of the array panel (.seg), the swatches are the style bar's row (.sw: 20 px,
    2 px apart, one row: none, the 12 places, the own colour, the wheel), the fields are the bars' fields (.fld).
    A row that does not apply now is greyed (.off, ui.js rowOff), never hidden, and keeps its tip (which says why). */
-.picPop { width: 372px; } /* round 37: 8 + 72 label + 12 + 270 (the widest switch, Lines' Mode) + 8, frame included (was 434) */
+.picPop { width: 308px; } /* 8 + 72 label + 12 + 206 (Lines' Mode with "Black and / white", measured) + 8, frame included (round 36: 434, round 37: 372) */
+/* round 37b (his wish: less long, less empty space): an option of a Mode row may take two lines ("Black and / white") */
+.picPop .seg > button { height: auto; min-height: 22px; padding: 2px 6px; line-height: 1.15; text-align: center; }
 /* Rows of a menu (round 36; since round 37 also the Text and Shadow menus): a short label in a fixed column, its control
    right next to it */
 .pform { display: flex; flex-direction: column; gap: 6px; }
@@ -455,7 +461,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .prow.top { align-items: start; } /* a colour grid of two rows: its label beside the first row */
 .prow.top > .plbl { line-height: 20px; }
 .plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; }
-.picPop .fld { width: 98px; } /* all fields of these menus equally wide */
+.picPop .fld { width: 98px; } /* the mm field; the %, px fields are 74 px (round 37b) */
 .picPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
 .psep { height: 1px; margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
 .prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */

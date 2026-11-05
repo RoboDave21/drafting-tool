@@ -503,8 +503,8 @@
   function opacityTyped(el) {
     const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
     if (!isFinite(v)) return NaN;
-    const p = Math.min(100, Math.max(10, v));
-    el.value = el.dataset.now = p + (el.closest('.pop') ? '' : '%'); // shows what counts (150 = 100); the next "+5" adds to it. In menus the % is the unit after it (round 37)
+    const p = Math.min(100, Math.max(10, Math.round(v))); // whole per cent only (round 37b, his wish)
+    el.value = el.dataset.now = String(p); // shows what counts (150 = 100); the next "+5" adds to it. The % is the unit after it (round 37b)
     return p / 100;
   }
   $('fillOpacity').onchange = function () {
@@ -1402,7 +1402,7 @@
   [['none', 'None', 'Nothing is see-through'],
     ['white', 'White', 'White and near-white become see-through (screenshots with a white background)'],
     ['auto', 'Auto', 'The tool finds the background colour itself (the most common colour along the edges of the image) and makes it see-through'],
-    ['pick', 'Pick colour\u2026', 'Then click the background of the image: that colour becomes see-through']].forEach(function (m) {
+    ['pick', 'Pick<br>colour\u2026', 'Then click the background of the image: that colour becomes see-through']].forEach(function (m) {
     addBtn($('bgBtns'), m[1], m[2], m[0], function () {
       if (m[0] === 'none') return apply({ whiteKey: false, keyColor: '', keyAuto: false });
       if (m[0] === 'white') return apply({ whiteKey: true, keyColor: '', keyAuto: false });
@@ -1427,8 +1427,9 @@
   };
 
   // ---------- colours of the selected pictures and plans ----------
+  // round 37b (his wish: narrower menus): the long options of the Mode rows on two lines
   const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
-    ['bw', 'Black and white', 'Pure black and white, for scans and line drawings; "Turns black" below sets what turns black'],
+    ['bw', 'Black and<br>white', 'Pure black and white, for scans and line drawings; "Turns black" below sets what turns black'],
     ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light, the lines dark. Then make the Background see-through.']];
   // round 36: a row of the Image / PDF menus that does not apply now is greyed, not hidden; its tip then starts with why
   function rowOff(row, off, why) {
@@ -1487,7 +1488,7 @@
   // round 36: Off in the mode row does what the "none" swatch did
   addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { apply({ inFill: 'none' }); });
   [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is'],
-    ['pick', 'Pick areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
+    ['pick', 'Pick<br>areas', 'Click single enclosed areas of the image to fill them, click again to empty them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
       const p = { inFillMode: m[0] }, s = onePicture();
       if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked
@@ -1796,7 +1797,7 @@
       b.disabled = vOff;
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
-    setVal($('fillOpacity'), Math.round(val('fillOpacity') * 100) + '%');
+    setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
     mark($('widthBtns'), val('strokeWidth'));
     setVal($('widthIn'), val('strokeWidth'));
     mark($('dashBtns'), val('dash'));
@@ -1858,7 +1859,7 @@
     showPicFill(images);
     if (pics.length) {
       $('btnCrop').disabled = !(one && DT.isPic(one)) || locked;
-      setVal($('picOpacity'), Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100) + '%');
+      setVal($('picOpacity'), String(Math.round((pics[0].opacity == null ? 1 : pics[0].opacity) * 100)));
       $('btnLines').classList.toggle('active', pics.some(function (x) { return x.colors || DT.tintOf(x); }));
       showColorPanel(pics[0]);
       showPlanLine(pics);

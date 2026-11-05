@@ -57,7 +57,7 @@
 <div id="stylebar">
   <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div></div>
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
-    <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100)"><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"></label>
+    <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100)"><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"><span class="u">%</span></label>
   </div>
   <div class="grp"><label>Width</label><div class="seg" id="widthBtns"></div>
     <label class="fld" title="Line width in mm on paper"><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
@@ -117,7 +117,7 @@
     <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
     <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF plan"></button>
     <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
-    <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"></label>
+    <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"><span class="u">%</span></label>
   </div>
 </div>
 
@@ -166,7 +166,7 @@
       <span class="plbl">Colour</span><div class="sw"><span id="keySw" class="keySw"></span></div>
     </div>
     <div class="prow" id="keyTolRow" data-tip="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines.">
-      <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol"><span class="u">%</span></label>
+      <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol" class="pct"><span class="u">%</span></label>
     </div>
   </div>
 </div>
@@ -178,7 +178,7 @@
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="linesModeBtns"></div></div>
     <!-- round 35c (his wish): fields instead of sliders, like the opacity fields -->
     <div class="prow" id="bwRow" data-tip="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
-      <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn"><span class="u">%</span></label>
+      <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"><span class="u">%</span></label>
     </div>
     <!-- round 37: Original or One colour as a switch, the colours below it (the "none" square is gone) -->
     <div class="prow" title="Original: the lines keep their own colours. One colour: dark parts take the colour below, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the Mode above and with the Background.">
@@ -201,11 +201,11 @@
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="fillModeBtns"></div></div>
     <div class="prow top"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
     <div class="prow" id="inOpRow" data-tip="Opacity of the fill inside in % (10 to 100).">
-      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity"><span class="u">%</span></label>
+      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"><span class="u">%</span></label>
     </div>
     <div class="psep"></div>
     <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined.">
-      <span class="plbl">Close gaps</span><label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="s"><span class="u">px</span></label>
+      <span class="plbl">Close gaps</span><label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="pct"><span class="u">px</span></label>
     </div>
   </div>
 </div>
