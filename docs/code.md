@@ -311,7 +311,7 @@ not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
   table in `index.html`, behaviour in tools.js, manual in `README.md`.
 - **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
   in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
-- **New number field (round 27):** a `label.fld`, its id in the click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, { step, min, max … })`, so Up / Down and the wheel work like everywhere else.
+- **New number field (round 27):** a `label.fld`, its id in the click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, { step, min, max … })`, so Up / Down and the wheel work like everywhere else. A `%` field: `{ step: 1, wheel: 5, big: 25, min, max }` (round 41: keys 1 %, wheel 5 %).
 
 ### Pitfalls
 - No ES modules, no `fetch` of local files, no Web Workers: all three fail under `file://`.

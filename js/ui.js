@@ -518,7 +518,7 @@
     const v = DT.parseNum(this.value);
     if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, v)) }); else DT.refresh();
   };
-  // opacity fields in % (round 27, they were sliders): typed, or stepped 5 % with Up / Down and the wheel; stored 0.1 to 1
+  // opacity fields in % (round 27, they were sliders): typed, or stepped with Up / Down (1 %, round 41) and the wheel (5 %); stored 0.1 to 1
   const pctOf = function (t) { return DT.calc(String(t).replace(/%/g, ''), function (u) { return u ? NaN : 1; }); };
   function opacityTyped(el) {
     const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
@@ -1268,7 +1268,8 @@
   // shows, so 2.35 m + 1 = 3.35 m and back exactly 2.35 m (rounded to 9 places against floating-point noise). spec:
   // step, big (the step with Shift, default 10 steps), min, max (numbers or functions; a step beyond them stops there),
   // pos (only more than 0), list (step through these values instead), run(el) (applies the field's text; default its
-  // change handler, live: one undo step for a burst of steps), commit (false: no undo step, the array panel).
+  // change handler, live: one undo step for a burst of steps), commit (false: no undo step, the array panel), wheel (the
+  // wheel's step when it differs from Up / Down, round 41: the % fields; it goes to the next multiple of it, 37 -> 40 / 35).
   let burst = null; // { el, t }: steps in a row on one field, one undo step when they end
   function endBurst() {
     if (!burst) return;
@@ -1282,19 +1283,23 @@
     el.dataset.now = el.value; // "+5" typed next adds to the new value
   }
   function limit(v) { return typeof v === 'function' ? v() : v; }
-  function nextValue(spec, v, dir, shift) {
+  function nextValue(spec, v, dir, shift, wheel) {
     if (spec.list) {
       const l = spec.list.filter(function (x) { return dir > 0 ? x > v + 1e-9 : x < v - 1e-9; });
       return l.length ? l[dir > 0 ? 0 : l.length - 1] : null;
     }
     const min = limit(spec.min), max = limit(spec.max);
     let n = Math.round((v + dir * (shift ? spec.big || spec.step * 10 : spec.step)) * 1e9) / 1e9;
+    if (wheel && spec.wheel && !shift) { // round 41: on the wheel's grid, so values come back to round numbers
+      const w = spec.wheel, k = v / w;
+      n = Math.round((dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1) * w * 1e9) / 1e9;
+    }
     if (max != null && n > max) { if (v >= max) return null; n = max; }
     if (min != null && n < min) { if (v <= min) return null; n = min; }
     if (spec.pos && n <= 0) return null;
     return n;
   }
-  function stepField(el, spec, dir, shift) {
+  function stepField(el, spec, dir, shift, wheel) {
     if (el.disabled || el.readOnly || document.activeElement !== el) return; // read-only: the size of a shape being drawn
     const run = spec.run || runLive, live = spec.commit !== false;
     const later = function () { // the undo step comes when the steps stop (or the field loses the focus)
@@ -1307,7 +1312,7 @@
     if (!/^\s*-?(\d+([.,]\d*)?|[.,]\d+)\s*%?\s*$/.test(el.value)) { run(el); later(); } // a typed entry ("+3", "4+3") counts first; "100%" is a plain value
     const v = DT.parseNum(el.value);
     if (!isFinite(v)) return;
-    const n = nextValue(spec, v, dir, shift);
+    const n = nextValue(spec, v, dir, shift, wheel);
     if (n === null || n === v) return;
     el.value = String(n);
     el.dataset.fresh = '0'; // the plain number, not "+n"
@@ -1334,7 +1339,7 @@
       else { acc += d; if (Math.abs(acc) < 50) return; } // a touchpad: small amounts add up
       const dir = acc < 0 ? 1 : -1; // wheel up = more
       acc = 0;
-      stepField(el, spec, dir, e.shiftKey);
+      stepField(el, spec, dir, e.shiftKey, true);
     }, { passive: false });
   }
   // the drawing's unit: 1 m, 1 cm or 1 mm per step; the corner radius at most half the shorter side (a polygon: DT.maxCornerR)
@@ -1351,11 +1356,12 @@
   stepper($('widthIn'), { step: 0.1, big: 1, min: 0.05, max: 20 });
   stepper($('textHIn'), { list: TEXT_HEIGHTS });
   stepper($('gridSize'), { step: 1, pos: true });
-  stepper($('fillOpacity'), { step: 5, big: 25, min: 10, max: 100 });
-  stepper($('picOpacity'), { step: 5, big: 25, min: 10, max: 100 });
-  stepper($('inFillOpacity'), { step: 5, big: 25, min: 10, max: 100 }); // round 35
-  stepper($('keyTol'), { step: 1, big: 5, min: 0, max: 60 });
-  stepper($('bwLevelIn'), { step: 5, big: 25, min: 5, max: 95 }); // round 35c: fields instead of sliders
+  // the % fields (round 41, his wish): Up / Down 1 %, the wheel 5 % (to the next multiple of 5); Shift as before
+  stepper($('fillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
+  stepper($('picOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
+  stepper($('inFillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 }); // round 35
+  stepper($('keyTol'), { step: 1, wheel: 5, big: 5, min: 0, max: 60 });
+  stepper($('bwLevelIn'), { step: 1, wheel: 5, big: 25, min: 5, max: 95 }); // round 35c: fields instead of sliders
   stepper($('planLineIn'), { list: DT.PLAN_LINES });
   stepper($('inGapIn'), { step: 1, big: 5, min: 0, max: DT.IN_GAPS });
 

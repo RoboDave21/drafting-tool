@@ -8,6 +8,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 41 (% fields: Up / Down 1 %, the wheel 5 % to the next multiple of 5): built and tested by the AI (real key presses and wheel notches through the DevTools protocol in a separate Edge, on the test server and on `file://`, on all five % fields incl. their limits, Shift, typing, Enter and Undo). Ask: do the 1 % keys and the 5 % wheel feel right; is it fine that the wheel first jumps to the next round number (37 → 40); should Shift stay 25 % (Tolerance 5 %)?
 - Round 40 (notes split into `docs/`): documentation only, no change in the app. Ask whether the next
   build sessions work as well or better with the shorter notes.
 - Round 37f (hover panel sizes): built and tested by the AI (sizes measured at 100 / 125 %, light and dark, `file://`; all ten hover panels still open on hover, stay open on clicks, close on leaving). Ask: are Rectangle, Circle / Oval and the polygons right now (the hint wraps onto two lines)? Is Bump size big enough? Are the decimal places easy to click? Does he still see the pipe pill's text off-centre (the AI measured it centred within half a pixel): a screenshot would show which pill and where.
@@ -153,6 +154,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   whether Align/Combine as menus are fine or should be visible buttons.
 
 ### Never tested by the AI
+Round 41: his own mouse (a real mouse sends one wheel event per notch; tested with such events, each 100 px), a touchpad, his own Edge app window.
 Round 39: his own Edge app window, his own mouse and keyboard (tested in a separate headless Edge with real mouse and key events through the DevTools protocol; the browser pane could not be shown), the pointers on his real screen (their pictures were checked enlarged), his real plans (dense drawings were simulated with 3000 lines), the PDF in Acrobat (rendered back with pdf.js only), dark mode screenshots of the previews only at 150 %.
 Round 38: his own Edge app window, his own mouse and the eyedropper pointer on his real screen (tested in a separate headless Edge with real mouse and key events; the pointer pictures were checked enlarged at every scaling), shadows on his real plans and in Acrobat (PDF rendered back with pdf.js only).
 Round 35: his real AutoCAD screenshots (only synthetic ones: dark blue `#212830` with white and yellow lines, a 4 px gap, text; a 4K one with 60 machines and 300 labels), JPEG-like noise, his own mouse on the free crop (tested with real mouse clicks and a drag in the browser pane on the test server, with synthetic pointer events for the freehand drag, and in a separate headless Edge on `file://`).
