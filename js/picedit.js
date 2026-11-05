@@ -131,17 +131,20 @@
   const OPEN = 'This area is open to the edge of the image, so it is not enclosed. If a line has a small gap, raise Close gaps in the Fill menu.';
   const NONE = new Set();
   let memo = { id: '', seeds: null, key: '', set: NONE };
-  // pointers: a paint bucket, tipped over, the paint dropping at the hot spot (16 16), with + (adds) or − (removes);
-  // white with a black edge like the other pointers (tools.js cursorSvg), the signs on whole pixels at every scaling
-  const BUCKET = [{ p: [[23, 4], [30, 11], [23, 18], [16, 11]] }, { a: [23, 11, 7, 180, 270, 1] }, { l: [16, 11, 16, 13.5, 1.5] },
-    { r: [14.5, 13.5, 17.5, 17.5, 1.5] }];
+  // pointers: a paint bucket, tipped over, the paint dropping at the bottom left: the drop is the hot spot (HOT, CSS px),
+  // where a click fills; + (adds) or − (removes) at the upper right, away from the drop (round 42b, his report: the sign
+  // under the bucket looked like the point that clicks). White with a black edge like the other pointers (tools.js
+  // cursorSvg), the signs on whole pixels at every scaling.
+  const BUCKET = [{ p: [[17, 12], [24, 19], [17, 26], [10, 19]] }, { a: [17, 19, 7, 180, 270, 1] }, { l: [10, 19, 10, 21.5, 1.5] },
+    { r: [8.5, 21.5, 11.5, 25.5, 1.5] }];
+  const HOT = '10 24';
   function bucket(sign) {
     const set = [1, 1.25, 1.5, 2, 3].map(function (k) { return 'url("data:image/svg+xml,' + encodeURIComponent(DT.cursorSvg(BUCKET.concat(sign), k)) + '") ' + k + 'x'; }).join(', ');
-    for (const f of ['image-set', '-webkit-image-set']) { const v = f + '(' + set + ') 16 16, crosshair'; if (window.CSS && CSS.supports('cursor', v)) return v; }
-    return 'url("data:image/svg+xml,' + encodeURIComponent(DT.cursorSvg(BUCKET.concat(sign), 1)) + '") 16 16, crosshair';
+    for (const f of ['image-set', '-webkit-image-set']) { const v = f + '(' + set + ') ' + HOT + ', crosshair'; if (window.CSS && CSS.supports('cursor', v)) return v; }
+    return 'url("data:image/svg+xml,' + encodeURIComponent(DT.cursorSvg(BUCKET.concat(sign), 1)) + '") ' + HOT + ', crosshair';
   }
-  const ADD_CURSOR = bucket([{ r: [21, 24, 29, 26] }, { r: [24, 21, 26, 29] }]);
-  const REMOVE_CURSOR = bucket([{ r: [21, 24, 29, 26] }]);
+  const ADD_CURSOR = bucket([{ r: [22, 6, 30, 8] }, { r: [25, 3, 27, 11] }]);
+  const REMOVE_CURSOR = bucket([{ r: [22, 6, 30, 8] }]);
   DT.picEdit.CURSORS = { add: ADD_CURSOR, remove: REMOVE_CURSOR }; // for tests
   function setCursor() {
     if (DT.tool !== 'fillpick' || DT.spaceDown) return;
