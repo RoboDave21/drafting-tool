@@ -1390,10 +1390,13 @@
     cropShown = DT.cropMode;
     cropBtn.innerHTML = svg(ICON[cropShown === 'free' ? 'freecrop' : 'crop'], 16) + 'Crop';
   }
+  // round 37d (his report: after the click the panel was gone, so the form could only be changed by leaving the button and
+  // coming back): the panel stays open while the mouse is on the button or the panel, and picking the other form there
+  // switches the crop that has just started; it closes when the mouse leaves, as before
   cropBtn.onclick = function () {
-    if (DT.tool === 'crop' || DT.tool === 'fcrop') return DT.setTool('select');
-    cropHover = false; refreshCropPop();
-    DT.startCropMode(single());
+    if (DT.tool === 'crop' || DT.tool === 'fcrop') DT.setTool('select');
+    else DT.startCropMode(single());
+    if (cropHover) refreshCropPop();
   };
 
   // ---------- Background (round 35b): what becomes see-through; pictures only (a plan is a white page) ----------
