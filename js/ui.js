@@ -321,7 +321,6 @@
     const P = PALETTES[id];
     P.own = c.toLowerCase();
     document.querySelectorAll('.sw[data-pal=' + id + '] button.custom').forEach(function (b) { b.dataset.v = P.own; b.style.setProperty('--c', P.own); });
-    document.querySelectorAll('.sw[data-pal=' + id + '] input[type=color]').forEach(function (i) { if (i !== document.activeElement) i.value = P.own; });
   }
   // the 12 places in every colour row of their palette at once (shapes already drawn keep their colours)
   function placeTip(id, c) { return c + '. Right-click to change this place of the ' + PALETTES[id].name + '.'; }
@@ -338,29 +337,23 @@
   }
   // Right-click on a swatch: "Edit colour…" for one of the 12 places (opens the colour picker for it), and
   // "Reset to default colours" of that row's palette (asks first). The own colour keeps its own picker.
-  const palPick = document.createElement('input');
-  palPick.type = 'color';
-  palPick.className = 'palPick';
-  document.body.appendChild(palPick);
-  let palIndex = -1, palId = 'shape';
-  palPick.onchange = function () {
-    if (palIndex < 0) return;
-    PALETTES[palId].cur[palIndex] = palPick.value.toLowerCase();
-    savePalette(palId);
-  };
+  // Round 48: the app's own colour picker (colorpick.js) instead of the browser's; the place changes live in every row of
+  // its palette, a click outside or Enter keeps it, Esc brings the old colour back. Drawn objects keep their colours.
+  DT.colorPicker.eyeIcon = svg(ICON.picker, 16);
+  function editPlace(id, i, rect) {
+    const P = PALETTES[id], was = P.cur[i];
+    DT.colorPicker.open({ rect: rect, value: was, title: 'Place ' + (i + 1) + ' of the ' + P.name,
+      live: function (c) { P.cur[i] = c; showPalette(); },
+      done: function (c) { P.cur[i] = c; savePalette(id); },
+      cancel: function () { P.cur[i] = was; showPalette(); } });
+  }
   function swatchMenu(e, b) {
     e.preventDefault();
+    const r = b.getBoundingClientRect(); // before the menu closes: the picker opens at the square
     closePops();
     const i = b.classList.contains('place') ? +b.dataset.i : -1, id = b.parentNode.dataset.pal, P = PALETTES[id];
     menu(e.clientX, e.clientY, [
-      ['Edit colour…', '', i >= 0, function () {
-        palIndex = i; palId = id;
-        palPick.value = P.cur[i];
-        const r = b.getBoundingClientRect(); // the browser opens its colour window at the input
-        palPick.style.left = r.left + 'px'; palPick.style.top = r.bottom + 'px';
-        if (palPick.showPicker) { try { palPick.showPicker(); return; } catch (err) { /* fall back to a click */ } }
-        palPick.click();
-      }],
+      ['Edit colour…', '', i >= 0, function () { editPlace(id, i, r); }],
       ['Reset to default colours', '', P.cur.join() !== P.def.join(), function () {
         $('palResetName').textContent = P.name;
         $('palResetRows').textContent = P.rows;
@@ -378,9 +371,40 @@
     clearTimeout(b.popT);
     b.popT = setTimeout(function () { b.classList.remove('picked'); }, 300); // the animation takes 0.22 s
   }
+  // the colour a row shows now: of the first selected object that has it, else of the tool's memory (as refresh marks it)
+  function rowColour(key) {
+    for (const x of DT.selected()) { const v = DT.drawnStyle(x, key); if (v !== undefined) return v; }
+    return DT.style[key];
+  }
+  // Round 48: the colour wheel of a row opens the app's own colour picker. It starts at the row's colour (the own colour
+  // when the row shows none or no colour); every change is live, a click outside or Enter keeps it as the row's own
+  // colour in one undo step, Esc brings back the colour of every selected object and of the tool's memory from before.
+  function ownPicker(box, key, own, wheel, late) {
+    const id = PAL_OF[key], P = PALETTES[id], sel = DT.selected();
+    const cur = String(rowColour(key) || '').toLowerCase(), startC = /^#[0-9a-f]{6}$/.test(cur) ? cur : P.own;
+    const was = { own: P.own, last: box.last, objs: sel.map(function (x) { return [x, Object.prototype.hasOwnProperty.call(x, key), x[key]]; }), mems: {} };
+    const keepMem = function (t) { if (t && !was.mems[t]) was.mems[t] = Object.assign({}, DT.toolStyle(t)); };
+    sel.forEach(function (x) { keepMem(DT.styleToolOf(x)); });
+    if (!sel.length) keepMem(DT.styleTool());
+    const rowName = { stroke: 'Line', fill: 'Fill', textColor: 'Text', shadowColor: 'Shadow', tint: 'Line colour', inFill: 'Fill inside' }[key] || '';
+    const set = function (c, commit) { box.last = own; setCustom(id, c); const p = {}; p[key] = c; apply(p, commit); };
+    DT.colorPicker.open({ anchor: wheel, value: startC, late: late, title: 'Own colour' + (rowName ? ' \u00b7 ' + rowName : ''),
+      live: function (c) { set(c, false); },
+      done: function (c) {
+        set(c, true); // one undo step
+        try { localStorage.setItem(P.ownKey, P.own); } catch (e) { /* ignore */ }
+        popSwatch(own);
+      },
+      cancel: function () {
+        setCustom(id, was.own); box.last = was.last;
+        was.objs.forEach(function (o) { if (o[1]) o[0][key] = o[2]; else delete o[0][key]; });
+        for (const t in was.mems) { const m = DT.toolStyle(t); for (const k in was.mems[t]) if (m[k] !== was.mems[t][k]) m[k] = was.mems[t][k]; }
+        DT.refresh();
+      } });
+  }
   // A row of colour buttons: optional "none", the 12 places of its palette (PAL_OF), the own colour and its picker.
-  // noneTitle: the tip of "none"; late: the picker applies its colour only when it is closed (a plan is
-  // drawn again for every colour, so not while the colour is still being chosen)
+  // noneTitle: the tip of "none"; late: the picker applies its colour only when a drag in it ends (a plan is
+  // drawn again for every colour, so not while the handle is still moving)
   function buildSwatches(box, key, allowNone, onPick, noneTitle, late) {
     const id = PAL_OF[key], P = PALETTES[id];
     box.dataset.pal = id;
@@ -401,17 +425,14 @@
     const own = mk(P.own);
     own.classList.add('custom');
     own.title = 'Your own colour of the ' + P.name + '. Change it with the colour wheel next to it.';
-    const inp = document.createElement('input');
-    inp.type = 'color'; inp.value = P.own; inp.title = 'Choose any colour: it becomes your own colour (the square before the wheel) and is used at once';
-    inp.oninput = function () { box.last = own; setCustom(id, inp.value); if (late) return; const p = {}; p[key] = P.own; apply(p, false); };
-    inp.onchange = function () {
-      box.last = own; // the own colour is the one marked, also when a place has the same colour
-      setCustom(id, inp.value);
-      try { localStorage.setItem(P.ownKey, P.own); } catch (e) { /* ignore */ }
-      const p = {}; p[key] = P.own; apply(p);
-      popSwatch(own);
+    const wheel = document.createElement('button');
+    wheel.className = 'wheel';
+    wheel.title = 'Choose any colour: it becomes your own colour (the square before the wheel) and is used at once';
+    wheel.onclick = function () {
+      if (DT.colorPicker.skipClick(wheel)) return; // this click closed its open picker
+      ownPicker(box, key, own, wheel, late);
     };
-    box.appendChild(inp);
+    box.appendChild(wheel);
   }
   buildSwatches($('strokeSw'), 'stroke', true);
   buildSwatches($('fillSw'), 'fill', true);
@@ -437,7 +458,7 @@
   }
   document.addEventListener('mousedown', function (e) {
     for (const p of POPS) {
-      if (p[1].contains(e.target) || p[0].contains(e.target)) continue;
+      if (p[1].contains(e.target) || p[0].contains(e.target) || DT.colorPicker.contains(e.target)) continue; // round 48: the colour picker belongs to the menu it was opened from
       if (p[1].id === 'fillPop' && DT.tool === 'fillpick' && e.target === DT.canvas) continue; // round 42: open while picking areas
       p[1].classList.remove('open');
     }

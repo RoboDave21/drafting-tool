@@ -47,6 +47,15 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   The edge of a square is the colour's own shade, only where it would melt into the background (white in light, black in
   dark). Every square sits on whole screen pixels (`snapIcons`). A real pick pops the square (0.22 s); a redraw does not.
   Details: row "Colour squares" in [style.md](../features/style.md).
+- **Colour picker** (round 48, his wish: the browser's colour window did not fit; "modern, clean, easy to use and intuitive"):
+  the app's own panel, used by every colour wheel and `Edit colour…`; never the browser's `<input type=color>`. It is a menu
+  like the others (`--pop`, the frame, 6 px corners, the soft shadow) built from the app's parts: a 5 px cornered
+  saturation / brightness field and a hue bar with round handles (white ring with a thin dark line, filled with the colour:
+  they sit on colours, so the same in both modes, tokens `--cp-ring`, `--cp-ring-line`), the eyedropper as a round 46 grey
+  tile (blue while picking), the switch Hex | RGB | OKLCH (`.seg`), a before / now pill, the soft value fields (`.fld`) and
+  the last 7 colours as normal colour squares. It opens beside the menu its wheel is in (top level with the menu), else under
+  the wheel. Live while changing; a click outside or Enter keeps it (one undo step), Esc goes back. Details: row "Colour
+  picker" in [style.md](../features/style.md).
 - **Palettes** (the shape and text colours, the 12 places, the own colour) are described in
   [style.md](../features/style.md) (rows "Colour palette", "Two palettes", "Swatch signs").
 

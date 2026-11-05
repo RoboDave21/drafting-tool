@@ -280,22 +280,76 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .sw button.none, .sw button.none:hover, :root[data-theme="dark"] .sw button.none { background: transparent; border-color: var(--sw-line); color: var(--text-3); display: flex; align-items: center; justify-content: center; }
 .sw button.none:hover { color: var(--text); }
 .sw button.none.active, :root[data-theme="dark"] .sw button.none.active { border-color: var(--pop); background: transparent; color: var(--text); --sw-in-edge: transparent; }
-/* the own colour's picker (round 27f, his wish: the browser's grey colour box looked out of place and unclear): a small
-   colour wheel, the sign for "any colour" (Office's "More colours"); a click opens the colour window, the square before it
-   is the own colour itself. Round 45 (his report: odd colours at its top, left, right and bottom): no grey edge line any
-   more (it showed as dark notches where it met the pixel grid), the colours go to the edge; the wheel itself is the
-   16 px input with 2 px margins, so it sits on whole screen pixels like the squares (it was inside a 2 px padding). */
-.sw input[type=color] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.sw input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
-.sw input[type=color]::-webkit-color-swatch {
-  border: 0; border-radius: 50%;
+/* the own colour's wheel (round 27f, his wish: the browser's grey colour box looked out of place and unclear): a small
+   colour wheel, the sign for "any colour" (Office's "More colours"); the square before it is the own colour itself. Round 45
+   (his report: odd colours at its top, left, right and bottom): no grey edge line, the colours go to the edge; 16 px with
+   2 px margins, so it sits on whole screen pixels like the squares. Round 48: a button that opens the app's own colour
+   picker (was the browser's <input type=color>); while the picker is open the wheel has a thin ring in the text colour. */
+.sw button.wheel, .sw button.wheel:hover, :root[data-theme="dark"] .sw button.wheel {
+  width: 16px; height: 16px; margin: 2px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)),
-    conic-gradient(#e5484d, #e5a93b, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #d8489b, #e5484d) !important;
+    conic-gradient(#e5484d, #e5a93b, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #d8489b, #e5484d);
 }
-.sw input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; background: conic-gradient(#e5484d, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #e5484d) !important; }
-.sw input[type=color]:hover { box-shadow: 0 0 0 1px var(--text-3); }
-/* the picker for "Edit colour…" of a palette place (round 20): invisible, at the swatch so the colour window opens there */
-.palPick { position: fixed; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.sw button.wheel:hover { box-shadow: 0 0 0 1px var(--text-3); }
+.sw button.wheel.open, .sw button.wheel.open:hover { box-shadow: none; outline: 1px solid var(--text); outline-offset: 1px; }
+
+/* ---------- the colour picker (round 48, his wish: the browser's colour window did not fit the design; "modern, clean,
+   easy to use and intuitive") ----------
+   A menu like the others (white, 6 px corners, the soft shadow; dark in dark mode), 240 px inside: a title, the
+   saturation / brightness field (5 px corners) with a round handle, the eyedropper tile (the grey tiles of round 46) and the
+   hue bar with a round knob (like the app's slider knob), the switch Hex | RGB | OKLCH with before / now beside it, the
+   value fields (the app's soft fields), and the last 7 colours as colour squares. The handle and the knob sit on colours,
+   so their ring is white in both modes (--cp-ring), with a thin dark line so they also show on white. */
+:root { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .35); --cp-dot-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"] { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .5); }
+.pop.cpick { z-index: 25; width: 258px; padding: 8px 8px 10px; }
+.cpTitle { font-size: 12px; color: var(--text-2); line-height: 16px; margin: -1px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpSV {
+  position: relative; height: 150px; border-radius: 5px; cursor: crosshair; touch-action: none; outline: none;
+  background: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, var(--hue, #f00));
+  box-shadow: inset 0 0 0 1px var(--sw-line);
+}
+.cpDot {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--cp-ring); box-shadow: 0 0 0 1px var(--cp-ring-line), var(--cp-dot-shadow), inset 0 0 0 1px var(--cp-ring-line);
+}
+.cpRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.cpEye {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0;
+  border: 0; border-radius: 6px; background: var(--seg-track); color: var(--text);
+}
+.cpEye:hover:not(:disabled) { background: var(--btn-hover); }
+.cpEye.active, .cpEye.active:hover { background: var(--sel-bg); } /* while it picks */
+.cpEye svg { display: block; }
+.cpHue {
+  position: relative; flex: 1; height: 26px; cursor: pointer; touch-action: none; outline: none; border-radius: 6px;
+}
+.cpHue::before { /* the bar: 12 px high, its ends red like the knob at 0 and 360 */
+  content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sw-line);
+  background: linear-gradient(to right, #f00 7px, #ff0 calc(7px + (100% - 14px) / 6), #0f0 calc(7px + (100% - 14px) / 3), #0ff calc(7px + (100% - 14px) / 2),
+    #00f calc(7px + (100% - 14px) * 2 / 3), #f0f calc(7px + (100% - 14px) * 5 / 6), #f00 calc(100% - 7px));
+}
+.cpKnob {
+  position: absolute; top: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--cp-ring); box-shadow: 0 0 0 1px var(--cp-ring-line), var(--cp-dot-shadow);
+}
+.cpSV:focus-visible, .cpHue:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cpFmt { flex: 1; }
+/* before / now: one pill of two halves; a click on "before" goes back to it */
+.cpPrev { flex: none; display: flex; width: 52px; height: 26px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--sw-line); }
+.cpPrev > * { flex: 1; }
+.cpWas { min-width: 0; height: 26px; padding: 0; border: 0; border-radius: 0; cursor: pointer; }
+.cpWas:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
+.cpNow { display: block; box-shadow: inset 0 0 0 1px var(--sw-line); }
+.cpWas { box-shadow: inset 0 0 0 1px var(--sw-line); }
+.cpVals { gap: 4px; }
+.cpick .fld { flex: 1 1 0; min-width: 0; padding: .5px 6px 0; gap: 4px; }
+.cpick .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+.cpick .fld.cpHex input[type=text] { letter-spacing: .02em; }
+.cpRecent { gap: 12px; }
+.cpRecent .plbl { flex: none; width: 52px; font-size: 12px; color: var(--text-2); }
+.cpRecent .sw button.empty, .cpRecent .sw button.empty:hover { background: var(--seg-track); border-color: transparent; cursor: default; }
+.cpRecent .sw button:disabled { opacity: 1; }
 #freePop { width: 174px; }
 /* decimal places (round 37f, his wish: easier to click): taller and wider options */
 #decBtns > button { min-width: 32px; height: 30px; padding: 0 8px; }

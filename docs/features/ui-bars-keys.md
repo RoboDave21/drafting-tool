@@ -15,6 +15,8 @@ in [drawing-tools.md](drawing-tools.md).
 since round 17 through the zero point), `Axes` toggle (red X / green Y axis through the zero point,
 screen only) and the cross button "Set zero point" (round 17)
 
+**Colour picker** (round 48): its value fields step like the other fields (Up / Down fine, the wheel once focused to the next multiple of 5, Shift ten times) and select their value on the first click; inside the picker no key reaches the drawing (arrows move its handle, not the selection); Enter keeps the colour, Esc and Ctrl+Z go back; details in [style.md](style.md), row "Colour picker".
+
 **Coordinates** (round 17): zero point per drawing (first plan or picture of an empty drawing: its
 bottom-left corner), Y up, mouse position in the bottom bar, X/Y fields
 

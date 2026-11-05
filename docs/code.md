@@ -38,6 +38,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
 | `js/tabs.js` | Tabs: one drawing per tab, swapping the global state, the tab row, closing with the save question, joining a newer window (BroadcastChannel). |
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export. |
+| `js/colorpick.js` | Round 48: `DT.colorPicker`, the app's own colour picker (saturation / brightness field, hue bar, eyedropper, Hex / RGB / OKLCH fields, before / now, recent colours; the colour maths incl. OKLCH into sRGB by lowering chroma). ui.js opens it from the colour wheels and `Edit colour…`. |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
@@ -209,7 +210,7 @@ toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `render.js`,
-`snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 
