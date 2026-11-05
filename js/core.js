@@ -357,10 +357,38 @@
   DT.cloudPoly = cloudPoly;
   // Shadow of a shape (round 18): '' (none), 'soft', 'hard' or 'glow'; plans have none.
   DT.shadowOf = function (s) { return s && s.type !== 'plan' && s.shadow ? s.shadow : ''; };
-  // offset (soft, hard: to the bottom right), blur (standard deviation) and growth (glow) in world units
+  // Round 38 (his report: on lines and arrows even the small shadow sat too far away, and the soft one did not look
+  // refined): a shape that shows a filled area (a closed shape with a fill, a text block with a background, a pipe with
+  // a fill, an image) keeps the distance of the menu; everything drawn only as lines (lines, arrows, bent lines,
+  // polylines, pipes, freehand lines, outlines without a fill, dimensions, text without a background) gets a shadow
+  // that follows its line width, so a thin line gets a close, thin shadow. Small / Medium / Large stay steps of it.
+  DT.shadowArea = function (s) {
+    if (s.type === 'image') return true;
+    if (s.type === 'dim') return false;
+    const f = s.fill && s.fill !== 'none';
+    return !!f && (s.type === 'text' || !!s.pipe || DT.isClosed(s));
+  };
+  // the thickness the shadow of a line-only object follows, in mm on paper: its line width; a text block without a
+  // background its letters' strokes (about a tenth of the font size, bold a sixth), or its border if that is thicker
+  DT.shadowLineW = function (s) {
+    const ink = s.stroke && s.stroke !== 'none' ? s.strokeWidth || 0.5 : 0;
+    if (s.type === 'text' || (!ink && s.text)) return Math.max(ink, DT.fontMm(s) * (s.bold ? 0.16 : 0.1));
+    return ink || 0.25;
+  };
+  // offset (soft, hard: to the bottom right), blur (standard deviation) and growth (glow) in world units.
+  // base = the menu's size (0.5 / 1 / 2 mm). A line-only object: 0.3 (small), 0.5 (medium) or 0.7 (large) of its line
+  // width, never more than base and at least 0.05 mm. The shadow moves diagonally, so across a 45° line it lies √2 times
+  // further away: up to 0.7 even the large hard shadow still touches its line at every angle (measured round 38: more
+  // left a gap, and the line, text or outline looked doubled).
+  // Soft (round 38): blurred as wide as it is moved (was 0.6 of it), so its edge fades out smoothly.
   DT.shadowGeom = function (s) {
-    const d = s.shadowDist || DT.SHADOW_DIST, k = DT.shadowOf(s);
-    return { dx: k === 'glow' ? 0 : d, dy: k === 'glow' ? 0 : d, blur: k === 'soft' ? d * 0.6 : k === 'glow' ? d * 0.5 : 0, grow: k === 'glow' ? d * 0.5 : 0 };
+    const base = s.shadowDist || DT.SHADOW_DIST, k = DT.shadowOf(s);
+    let d = base;
+    if (!DT.shadowArea(s)) {
+      const f = Math.min(0.9, Math.max(0.2, 0.5 + 0.2 * Math.log2(base)));
+      d = Math.min(base, Math.max(0.05, f * DT.shadowLineW(s)));
+    }
+    return { dx: k === 'glow' ? 0 : d, dy: k === 'glow' ? 0 : d, blur: k === 'soft' ? d : k === 'glow' ? d * 0.5 : 0, grow: k === 'glow' ? d * 0.5 : 0 };
   };
   // how far a shadow can reach beyond its shape
   DT.shadowPad = function (s) {

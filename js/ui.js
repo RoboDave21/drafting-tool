@@ -187,7 +187,8 @@
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
     calibrate: 'Click the first end of a distance you know, then the second end.',
-    brush: 'Click the shape that should get the copied style.',
+    brush: 'Click the object that should get this style. Esc: cancel.',
+    brushpick: 'Click the object whose style you want to copy. Esc: cancel.', // round 38: Copy style with nothing selected
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
@@ -924,7 +925,7 @@
   });
   buildSwatches($('shadowSw'), 'shadowColor', false);
   ['Small', 'Medium', 'Large'].forEach(function (t, i) {
-    addBtn($('shadowDistBtns'), t, t + ' (' + DT.SHADOW_DISTS[i] + ' mm on paper)', DT.SHADOW_DISTS[i], function () { apply({ shadowDist: DT.SHADOW_DISTS[i] }); });
+    addBtn($('shadowDistBtns'), t, t + ': ' + DT.SHADOW_DISTS[i] + ' mm on paper; on lines, outlines and text ' + ['0.3', '0.5', '0.7'][i] + ' of their line width', DT.SHADOW_DISTS[i], function () { apply({ shadowDist: DT.SHADOW_DISTS[i] }); });
   });
   popup($('btnShadow'), $('shadowPop'));
   function refreshShadow(sel) {
@@ -1065,6 +1066,8 @@
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });
         if ((DT.doc.xlines || []).length) ctxItem(box, 'Delete all construction lines', 'Shift+X', true, function () { DT.clearXlines(); });
+        // round 38: Copy style with nothing selected starts by picking the object whose style is copied
+        ctxItem(box, 'Copy style', '', DT.doc.shapes.some(function (x) { return x.type !== 'snap'; }), function () { DT.startBrush(); });
         // round 33b: the styles the tools remember (kept in the browser) back to the first-start ones, after asking
         box.appendChild(document.createElement('hr'));
         ctxItem(box, 'Reset styles of all tools', '', !DT.stylesAreDefault(), function () {
@@ -1925,7 +1928,7 @@
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode :DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';

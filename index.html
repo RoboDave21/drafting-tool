@@ -72,7 +72,7 @@
     <button id="btnShadow" class="ico menuBtn" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or, when nothing is selected, for the next shapes of the tool in use (every tool remembers its own style)."></button>
   </div>
   <div class="grp">
-    <button id="btnBrush" title="Copy the style of the selected shape, then click another shape">Copy style</button>
+    <button id="btnBrush" title="Copy style: copies the style of the selected object, then click the object that should get it. With nothing selected, first click the object whose style you want to copy.">Copy style</button>
   </div>
   <div class="brk"></div><!-- second row: Size, Position, Arrange; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
@@ -245,7 +245,7 @@
   <div class="pform">
     <div class="prow"><span class="plbl">Kind</span><div class="seg tiles" id="shadowKindBtns"></div></div>
     <div class="prow top lock" id="shadowColRow" data-tip="The colour of the shadow or glow."><span class="plbl">Colour</span><div class="sw" id="shadowSw"></div></div>
-    <div class="prow lock" id="shadowDistRow" data-tip="How far the shadow falls (glow: how far it reaches), in mm on paper."><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
+    <div class="prow lock" id="shadowDistRow" data-tip="How far the shadow falls (glow: how far it reaches), in mm on paper. Lines, outlines without a fill and text without a background get a closer shadow that follows their line width."><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
   </div>
 </div>
 

@@ -432,7 +432,8 @@
   // (glow), blurred and faded. On the screen these pictures are kept per shape and only made again
   // when the shape changes (not when it is only moved) or the zoom changes by a step, so moving
   // around stays as fast as without shadows. The PDF gets hard shadows as vector shapes.
-  const SHADOW_ALPHA = { soft: 0.4, hard: 0.35, glow: 0.65 };
+  // round 38: soft 0.35 (was 0.4) with its wider blur, glow 0.5 (was 0.65: a dark smudge around text and filled shapes)
+  const SHADOW_ALPHA = { soft: 0.35, hard: 0.35, glow: 0.5 };
   // how far the drawn shape can reach beyond its bounding box (line width, arrowheads, labels)
   function inkPad(s) { return (s.strokeWidth || 0) * 2 + 2 + (s.text ? DT.fontMm(s) : 0); }
   function freeCanvas(c) { if (c.close) c.close(); else c.width = c.height = 0; }

@@ -244,18 +244,25 @@
   const BRUSH_KEYS = ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
     'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
     'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'];
-  DT.startBrush = function () {
-    const s = DT.selected()[0];
-    if (!s) return DT.toast('Select the shape whose style you want to copy first.');
-    brushStyle = {};
-    // the style as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow" are copied too; a
-    // fill that does not show (an open line) is not
+  // the style Copy style takes from s, as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow"
+  // are copied too; a fill that does not show (an open line) is not. null when s has none (a snap point).
+  function styleOf(s) {
+    const st = {};
     for (const k of BRUSH_KEYS) {
       const v = DT.drawnStyle(s, k);
-      if (v !== undefined) brushStyle[k] = v;
+      if (v !== undefined) st[k] = v;
     }
+    return Object.keys(st).length ? st : null;
+  }
+  // Round 38 (his wish): with nothing selected Copy style starts with a pick step (no style yet): a click on an object
+  // takes its style, then the give step as before. Plans are no source there (a click beside the objects would land on
+  // the plan below them); a selected plan still gives its settings.
+  DT.startBrush = function () {
+    const s = DT.selected()[0];
+    brushStyle = s ? styleOf(s) : null;
     DT.setTool('brush');
   };
+  DT.brushPicking = function () { return DT.tool === 'brush' && !brushStyle; };
 
   // ---------- all objects of one kind (round 24): select them, or give them the style of one ----------
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
@@ -306,7 +313,7 @@
   // in one undo step; it also becomes the style of the next ones
   DT.styleToKind = function (s) {
     const p = {};
-    for (const k of BRUSH_KEYS) { const v = DT.drawnStyle(s, k); if (v !== undefined) p[k] = v; }
+    Object.assign(p, styleOf(s));
     const all = allOfKind(s);
     for (const x of all) if (x !== s) DT.applyTo(x, p);
     DT.rememberStyle([s], p); // the memory of the tool that draws this kind (round 33)
@@ -439,6 +446,19 @@
   const BRUSH_CURSOR = cursorCss([{ r: [8, 13, 24, 19, 2] }, { r: [24, 15, 27, 16] }, { r: [26, 15, 27, 22] }, { r: [17, 21, 27, 22] },
     { r: [17, 21, 18, 25] }, { r: [15, 24, 20, 31, 1.5] }], 'pointer');
   DT.BRUSH_CURSOR = BRUSH_CURSOR; // for tests
+  // Copy style's pick step (round 38): an eyedropper over the object whose style a click takes (take = eyedropper, give =
+  // roller); the hot spot is its tip
+  const PICK_CURSOR = cursorCss([{ l: [17.5, 14.5, 23, 9, 3] }, { l: [21, 7, 25, 11, 3] }, { l: [24.5, 7.5, 27, 5, 5] }, { l: [16, 16, 18, 14, 1.5] }], 'pointer');
+  DT.PICK_CURSOR = PICK_CURSOR; // for tests
+  // Copy style: the object a click at wp would take the style from (pick step) or give it to (round 24b), drawn over in
+  // blue, and the pointer; elsewhere the plain arrow
+  function brushHoverAt(wp) {
+    const h = pick(wp);
+    const ok = !h ? null : !brushStyle ? (!DT.isPlan(h) && styleOf(h) ? h.id : null) // a plan lies under everything: not a source here
+      : Object.keys(brushStyle).some(function (k) { return DT.accepts(h, k); }) ? h.id : null;
+    canvas.style.cursor = ok ? (brushStyle ? BRUSH_CURSOR : PICK_CURSOR) : 'default';
+    if (ok !== DT.brushHover) { DT.brushHover = ok; DT.requestRender(); }
+  }
   // Moving the view (round 29c, his report: the browser's hand took the lime pointer colour of his Windows accessibility
   // settings; round 34 drawn like Windows' pointers): an open hand while waiting, a gripping hand while dragging
   const PALM = { r: [9, 14, 24, 26, 5] };
@@ -697,7 +717,12 @@
     }
     if (t === 'brush') {
       const hit = pick(wp);
-      if (hit && brushStyle) { DT.applyTo(hit, brushStyle); DT.sel = new Set([hit.id]); DT.commit(); }
+      if (!brushStyle) { // the pick step (round 38): an object gives its style, a click beside nothing does nothing
+        const st = hit && !DT.isPlan(hit) && styleOf(hit);
+        if (st) { brushStyle = st; brushHoverAt(wp); DT.refresh(); }
+        return;
+      }
+      if (hit) { DT.applyTo(hit, brushStyle); DT.sel = new Set([hit.id]); DT.commit(); }
       DT.tool = 'select'; DT.brushHover = null; canvas.style.cursor = 'default'; DT.refresh();
       return;
     }
@@ -904,11 +929,7 @@
         if (tip || was) DT.requestRender();
         hoverSeg(wp);
       }
-      else if (DT.tool === 'brush' && !DT.spaceDown) { // Copy style (round 24b): the object a click would give the style to
-        const h = pick(wp), ok = h && brushStyle && Object.keys(brushStyle).some(function (k) { return DT.accepts(h, k); }) ? h.id : null;
-        canvas.style.cursor = ok ? BRUSH_CURSOR : 'default';
-        if (ok !== DT.brushHover) { DT.brushHover = ok; DT.requestRender(); }
-      }
+      else if (DT.tool === 'brush' && !DT.spaceDown) brushHoverAt(wp);
       else if (DT.tool === 'crop' && !DT.spaceDown) {
         const c = DT.byId(DT.cropId);
         canvas.style.cursor = handleCursor(sp) || (c && insideFull(c, wp) ? 'move' : 'default');
