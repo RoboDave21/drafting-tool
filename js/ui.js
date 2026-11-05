@@ -430,6 +430,14 @@
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
       pop.style.top = r.bottom + 4 + 'px';
+      // round 46: on / off tiles (the text menu's B / I / U) on whole screen pixels, so their edges are sharp; the rows below
+      // are whole pixels further down, so the switches there land on whole pixels too
+      const g = pop.querySelector('.togs > button');
+      if (g) {
+        const k = window.devicePixelRatio || 1, t = g.getBoundingClientRect();
+        pop.style.left = parseFloat(pop.style.left) + Math.round(t.left * k) / k - t.left + 'px';
+        pop.style.top = parseFloat(pop.style.top) + Math.round(t.top * k) / k - t.top + 'px';
+      }
       // a long menu on a low window scrolls instead of running off the bottom (round 35: the menus of pictures grew)
       pop.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 12) + 'px';
       pop.style.overflowY = pop.scrollHeight > pop.clientHeight + 1 ? 'auto' : '';
@@ -443,7 +451,8 @@
     }
   });
 
-  // text menu under the "A" button: bold, alignment (text blocks and labels), text colour
+  // text menu under the "A" button: bold, alignment (text blocks and labels), text colour.
+  // Bold, Italic, Underline: three on / off tiles (round 46), each toggles on its own; Align / Vertical: switches (pick one)
   const textPop = $('textPop');
   [['bold', 'B', 'Bold'], ['italic', '<i>I</i>', 'Italic'], ['underline', '<u>U</u>', 'Underline']].forEach(function (f) {
     addBtn($('textFmtBtns'), f[1], f[2], f[0], function () {
@@ -1877,7 +1886,10 @@
       if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
     }
     const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31)
-    $('textFmtBtns').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v])); });
+    $('textFmtBtns').querySelectorAll('button').forEach(function (b) { // round 46: three separate on / off tiles
+      const on = !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]);
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
     mark($('textAlignBtns'), txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align);
     // top / middle / bottom only for labels inside shapes
     const vOff = txt ? (txt.type !== 'box' && txt.type !== 'poly') || !!txt.pipe : false;

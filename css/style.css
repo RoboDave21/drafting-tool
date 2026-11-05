@@ -451,8 +451,25 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 /* colour rows inside menus (round 37, his wish: compact menus): the same 20 px squares as the bar, in a grid of 7 columns,
    so the 12 places, the own colour and the wheel are exactly two rows of 7; the bar's rows stay one line */
 .pop .sw { display: grid; grid-template-columns: repeat(7, 20px); gap: 4px; width: auto; }
-#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; font-size-adjust: none; }
+/* on / off tiles inside menus (round 46, his choice of the mock-ups "grey tiles"): the text menu's Bold, Italic and Underline
+   can be combined, so they are three separate buttons, not a switch (a switch = pick one). Each tile the switches' track:
+   --seg-track, 6 px corners, as high as the track (26 px), 30 px wide, 4 px apart; a slightly darker grey under the mouse
+   (--btn-hover, as other buttons), on = the blue fill of the other on / off toggles (--sel-bg), the letter keeps its colour.
+   Its left edge lines up with the tracks of Align and Vertical below (the row's control column). */
+.togs { display: flex; gap: 4px; }
+.togs > button {
+  display: flex; align-items: center; justify-content: center; width: 30px; height: 26px; padding: 0;
+  border: 0; border-radius: 6px; background: var(--seg-track); color: var(--text);
+}
+.togs > button:hover:not(:disabled) { background: var(--btn-hover); }
+.togs > button.active, .togs > button.active:hover { background: var(--sel-bg); }
+#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; font-size-adjust: none; line-height: 1; }
 #textFmtBtns button:first-child { font-weight: 700; }
+/* measured on screen images (100 / 125 / 150 %): the slanted I sat 1 px right of the middle, the U with its underline 1 px
+   (at 150 % 2 px) low; the I moved 1 px left, the U 0.75 px up: now exactly centred at 100 %, at most 1 screen px off at
+   125 / 150 % (the 37.5 x 32.5 px tile at 125 % cannot be split evenly) */
+#textFmtBtns button:nth-child(2) { padding-right: 2px; }
+#textFmtBtns button:nth-child(3) { padding-bottom: 1.5px; }
 /* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
    (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
 #btnTextColor { padding: 2px 6px 2px 7px; }
