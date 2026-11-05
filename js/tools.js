@@ -233,10 +233,12 @@
     calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     if (DT.picEdit) DT.picEdit.reset(); // a free crop being drawn is dropped (round 35)
+    if (DT.trim) DT.trim.reset(); // Cut, Extend, Offset (round 39): a stroke or an offset being placed is dropped
     DT.overlay = {};
     // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? DT.PAN_CURSOR : t === 'text' ? 'text' : 'crosshair';
+    if (DT.trim && DT.trim.owns(t)) canvas.style.cursor = DT.trim.CURSORS[t]; // round 39: a pick box with its sign
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
   };
@@ -684,6 +686,7 @@
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
+    if (DT.trim.owns(DT.tool) && !drag && !DT.spaceDown) return DT.trim.menu(); // Cut, Extend, Offset (round 39): done, like Enter
     if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
@@ -709,6 +712,7 @@
     if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
     if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
     if (DT.picEdit.owns(t)) return DT.picEdit.down(e, sp, wp); // free crop, see-through colour, pick areas (round 35, picedit.js)
+    if (DT.trim.owns(t)) return DT.trim.down(e, sp, wp); // Cut, Extend, Offset (round 39, trim.js)
     const sw = SNAP_TOOLS.has(t) ? snapPt(e, wp) : wp; // the point after snapping
     if (t === 'exwin') { // the export window: click both corners, or drag from one to the other
       if (!winA) { winA = sw; DT.overlay.exwin = { a: sw, b: sw }; drag = { mode: 'exwin', sp: sp }; }
@@ -853,6 +857,7 @@
     if (DT.tool === 'node' && !drag) return DT.points.move(e, sp, wp); // Edit points (points.js)
     if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (DT.picEdit.owns(DT.tool) && !drag) return DT.picEdit.move(e, sp, wp); // round 35 (picedit.js)
+    if (DT.trim.owns(DT.tool) && !drag) return DT.trim.move(e, sp, wp); // round 39 (trim.js)
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
@@ -1117,6 +1122,7 @@
   function pointerUp(e) {
     if (!drag && DT.tool === 'node') return DT.points.up(e); // Edit points (points.js)
     if (!drag && DT.picEdit.owns(DT.tool)) return DT.picEdit.up(e, pos(e)); // the end of a freehand part of a free crop (round 35)
+    if (!drag && DT.trim.owns(DT.tool)) return DT.trim.up(e, pos(e), DT.fromScreen(pos(e))); // a click or the end of a stroke (round 39)
     if (!drag) return;
     const d = drag, sp = pos(e), wp = DT.fromScreen(sp);
     drag = null;
@@ -1220,6 +1226,7 @@
     if (DT.overlay.cont) { DT.overlay.cont = null; DT.overlay.label = null; DT.requestRender(); }
     if (DT.hoverSeg) { DT.hoverSeg = null; DT.refresh(); }
     if (DT.tool === 'node') DT.points.leave();
+    if (DT.trim.owns(DT.tool)) DT.trim.leave(); // round 39
     if (DT.brushHover) { DT.brushHover = null; DT.requestRender(); }
     if (rdHover && !drag) { rdHover = null; if (DT.overlay.label && DT.overlay.label.text === 'Corner radius') DT.overlay.label = null; DT.requestRender(); }
   });
@@ -1336,7 +1343,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Straighten ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy())); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy())); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }

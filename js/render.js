@@ -1156,6 +1156,7 @@
     drawPipeMarks(ctx, list); // round 31
     drawSelection(ctx);
     drawOverlay(ctx);
+    if (DT.trim) DT.trim.draw(ctx); // Cut, Extend, Offset (round 39): the red piece, the dashed growth or copy
     if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)
   }
 
