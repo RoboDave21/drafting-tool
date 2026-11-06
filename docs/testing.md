@@ -112,6 +112,14 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   window around shapes whose size is in paper mm (not pipes and conveyors, whose size is in real mm) at both scales and compare
   the PNGs. Compare the screen's tiles with exact lines by drawing the same view with `DT.drawShape` into a canvas (no `onScreen`,
   so no tiles). The pixel test has the screens `hatch` (a hatch and an own colour on, so no row is greyed) and `hatchList`.
+- Round 58 (sizes): "old drawings unchanged" was checked as pixel-identical: the last commit (`git archive HEAD`) served on port
+  8766, a drawing built there (objects of every kind with stored sizes, some without a stored width or text height, and some drawn
+  with its real tools), taken as JSON, opened in the new version with `DT.io.loadDoc(obj, name)`, both rendered with
+  `DT.io.renderExport(p)` (a hand-made `p`: `W`, `H`, `sx`, `sy`, `area`, `pxPerUnit`) at 12 px/mm and compared by a hash of every
+  pixel. Tool memories from an older version: navigate to another page of the same origin first (`README.md`), set `localStorage`
+  `dt.styles`, then open `index.html`. His reference plan is measured best with PyMuPDF (Python): its page is turned 270°, so
+  multiply rectangles by `page.rotation_matrix` to get what the page shows (get_pixmap clips are in those coordinates). The plan
+  is a customer's: keep it and any picture of it out of the repository (pictures to the session notes).
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).

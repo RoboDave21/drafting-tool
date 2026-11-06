@@ -72,9 +72,14 @@
   const STYLE_SHARE = { round: 'rect', rtriangle: 'triangle', diamond: 'triangle', pentagon: 'triangle', hexagon: 'triangle', octagon: 'triangle' };
   DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
   const STYLE_KEY = 'dt.styles';
-  const SHARED_DEFAULT = { textH: 3.5 };
+  // Round 58 (his reference plan, A0 at 1:400: labels 1.5 mm, dimensions 1.3 mm, hairlines): new text starts at 1.4 mm and
+  // new lines at 0.25 mm (were 3.5 mm and 0.5 mm). Sizes stay in mm on paper. Objects without a stored value are still drawn
+  // with the old values (DT.fontMm 3.5, tools.js DRAWN), so older drawings look the same.
+  DT.TEXT_H = 1.4;
+  DT.LINE_W = 0.25;
+  const SHARED_DEFAULT = { textH: DT.TEXT_H };
   function defaultStyle(t) {
-    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
+    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
@@ -86,7 +91,7 @@
   let saveDue = false;
   function saveStyles() {
     saveDue = false;
-    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 3, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
+    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 4, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
   }
   function styleChanged() { // saved once after a burst of changes (and at the latest when the page is left)
     if (!saveDue) { saveDue = true; setTimeout(saveStyles, 0); }
@@ -129,6 +134,9 @@
       // round 53b: the hatch scale is now in reality (1 = ANSI 31 lines 40 mm apart) and new lines are 0.05 mm: a scale
       // remembered by round 53 (on paper, no drawing scale known) starts again at 1, its standard width 0.13 becomes 0.05
       if (!(o.version >= 3)) for (const t of DT.STYLE_TOOLS) { ownStyle[t].hatchScale = 1; if (ownStyle[t].hatchWidth === 0.13) ownStyle[t].hatchWidth = 0.05; }
+      // round 58: the memories start fresh once with the new sizes: every tool's line width 0.25 mm and the shared text
+      // height 1.4 mm; colours and every other remembered choice stay (an Auto pipe or conveyor stays Auto)
+      if (!(o.version >= 4)) { for (const t of DT.STYLE_TOOLS) ownStyle[t].strokeWidth = DT.LINE_W; sharedStyle.textH = DT.TEXT_H; styleChanged(); }
       if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) lastStyleTool = DT.styleMemoryOf(o.last);
     }
   } catch (e) { /* storage not available or broken data: the defaults */ }
@@ -375,6 +383,23 @@
     const f = s.fill && s.fill !== 'none';
     return !!f && (s.type === 'text' || !!s.pipe || s.type === 'conv' || DT.isClosed(s)); // a filled conveyor (round 50) too
   };
+  // Round 58: the size rules of objects drawn from round 58 on (sizeRules: 2; missing = the rules before, so older drawings
+  // look the same). The parts that were fixed in mm belonged to the old 3.5 mm text and 0.5 mm line (an arrowhead 4 × the
+  // line width + 1.5 mm = 3.5 mm, as high as the text): with the 1.4 mm text they follow the text height.
+  DT.SIZE_RULES = 2;
+  DT.newRules = function (s) { return !!s && s.sizeRules >= 2; };
+  // the length of an arrowhead of a line, bent line or polyline with the drawn width w (before the half-length limit):
+  // 4 × w + 1.5 mm before, 4 × w + 0.6 mm (0.43 of the 1.4 mm text) now: 0.1 mm → 1.0 mm (his plan's arrows 0.95 mm), 0.25 → 1.6
+  DT.headLen = function (s, w) { return w * 4 + (DT.newRules(s) ? 0.6 : 1.5); };
+  // a dimension's parts in mm on paper (w = the drawn line width): the arrowhead's length and half width (of its length), how far
+  // the extension lines go beyond the dimension line and their gap at the measured points (at most). Before: 4w + 1.5, 0.36,
+  // 1.5, 1 (made for the 3.5 mm text); now these follow the dimension's own text height t (k = t / 3.5, the same at 3.5 mm),
+  // and the head is slender like in CAD (his plan: 0.95 × 0.32 mm with 1.3 mm text)
+  DT.dimParts = function (s, w) {
+    if (!DT.newRules(s)) return { head: w * 4 + 1.5, half: 0.36, over: 1.5, gap: 1 };
+    const k = (s.textH || 3.5) / 3.5;
+    return { head: w * 4 + 1.5 * k, half: 0.22, over: 1.5 * k, gap: k };
+  };
   // the thickness the shadow of a line-only object follows, in mm on paper: its line width; a text block without a
   // background its letters' strokes (about a tenth of the font size, bold a sixth), or its border if that is thicker
   DT.shadowLineW = function (s) {
@@ -393,7 +418,7 @@
     let d = base;
     if (!DT.shadowArea(s)) {
       const f = Math.min(0.9, Math.max(0.2, 0.5 + 0.2 * Math.log2(base)));
-      d = Math.min(base, Math.max(0.05, f * DT.shadowLineW(s)));
+      d = Math.min(base, Math.max(DT.newRules(s) ? 0.03 : 0.05, f * DT.shadowLineW(s))); // round 58: down to 0.03 mm, so a 0.1 mm line's small and medium differ
     }
     return { dx: k === 'glow' ? 0 : d, dy: k === 'glow' ? 0 : d, blur: k === 'soft' ? d : k === 'glow' ? d * 0.5 : 0, grow: k === 'glow' ? d * 0.5 : 0 };
   };
@@ -767,7 +792,7 @@
     return nodesOf(pieces, closed);
   }
   // keys a shape keeps when it becomes a free shape (or a line again)
-  const KEEP = ['group', 'locked', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
+  const KEEP = ['group', 'locked', 'sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
     'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType',
     'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth', 'hatchAuto']; // round 53, 53d
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4

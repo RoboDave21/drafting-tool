@@ -541,7 +541,7 @@
   };
 
   // ---------- pieces back into shapes ----------
-  const KEEP = ['group', 'arr', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'shadow', 'shadowColor', 'shadowDist', 'arrowType'];
+  const KEEP = ['group', 'arr', 'sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'shadow', 'shadowColor', 'shadowDist', 'arrowType'];
   // an arc or elliptic arc as cubic pieces of at most 45° (endpoints exact; within a few millionths of the radius)
   function cubicsOf(g) {
     if (g.k === 'C') return [g];
@@ -888,7 +888,7 @@
       const rings = clipperOffset(s, grow * d);
       if (!rings) return small;
       const t = { type: 'path', rings: rings };
-      for (const k of ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist']) if (s[k] != null) t[k] = s[k];
+      for (const k of ['sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist']) if (s[k] != null) t[k] = s[k];
       return copy(t);
     }
     if (s.type === 'box') {

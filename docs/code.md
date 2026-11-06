@@ -211,6 +211,11 @@ stretched differently (lock off), so the pixel scale can differ in x and y.
 converts all of this when a file is opened or a backup restored (since round 14 also a `background`
 into a locked plan shape at the start of `shapes`, keeping `opacity`, `colors`, `bwLevel`); `DT.migrateShape` also runs on
 pasted shapes (they may come from a tab with an older version).
+**Round 58:** every object drawn from round 58 on stores `sizeRules: 2` (tools.js `withShadow`): its arrowheads, a dimension's
+heads, extension overshoot and gap, and the smallest line shadow follow the new sizes (core.js `DT.newRules`, `DT.headLen`,
+`DT.dimParts`); missing = the rules before, so older drawings render pixel-identical and no file version change was needed (an
+older copy of the tool ignores the key and draws such objects with the old rules). Conversions keep it (`KEEP` in core.js and
+trimgeom.js, Combine, Make pipe, Offset); Copy style does not carry it (a property of the object, like `kind`).
 Any future change to the format
 must keep old files opening: add the conversion to `DT.migrate`.
 

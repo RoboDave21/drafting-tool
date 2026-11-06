@@ -103,8 +103,8 @@ Width in CSS px. "Changed" = what round 54 changed.
 |---|---|---|---|---|
 | `lineOpacity` | style bar, Line | % | 76 | new (line opacity) |
 | `fillOpacity` | style bar, Fill | % | 76 | 74 → 76 |
-| `widthIn` | style bar, Width | line width | 76 | 82.4 → 76 |
-| `textHIn` | style bar, Text | list | 96 | 100.4 → 96 |
+| `widthIn` | style bar, Width | line width (round 58: the five buttons beside it 0.1 / 0.25 / 0.5 / 1 / 2 mm, new lines 0.25; no list, any width typed) | 76 | 82.4 → 76 |
+| `textHIn` | style bar, Text | list (round 58: 0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm; new text 1.4) | 96 | 100.4 → 96 |
 | `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | 104.7 (m) / 115 (mm) → 104 |
 | `geoR` | Size | distance | 96 | 90.7 / 101 → 96 |
 | `geoA` | Position | angle | 80 | 86 → 80; wheel 1° → 15° to the next multiple of 15, Shift 10° → 15° |

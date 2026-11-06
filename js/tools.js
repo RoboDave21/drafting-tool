@@ -215,6 +215,7 @@
   // the shadow of the style for the next shape (none: nothing stored)
   function withShadow(s) {
     const st = DT.style;
+    s.sizeRules = DT.SIZE_RULES; // round 58: drawn with the new size rules (arrowheads, dimension parts; core.js DT.newRules)
     if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
     if (st.strokeOpacity != null && st.strokeOpacity < 1) s.strokeOpacity = st.strokeOpacity; // round 54: the line opacity the tool remembers (missing = 100 %)
     if (st.hatch && DT.hatchDef(st.hatch)) for (const k of HATCH) s[k] = st[k]; // round 53: the hatch the tool remembers

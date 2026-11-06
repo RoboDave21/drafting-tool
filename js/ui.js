@@ -272,8 +272,10 @@
   }
   // which palette a colour row uses
   const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text', inFill: 'shape', hatchColor: 'shape' }; // inFill: Fill inside of pictures (round 35); hatchColor: round 53
-  const WIDTHS = [0.25, 0.5, 1, 2, 3];
-  const TEXT_HEIGHTS = [1, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098 (1 and 1.4 since round 33)
+  // round 58 (his real drawings: A0 at 1:400, labels about 1.5 mm, hairlines): the five width buttons from 0.1 mm (were 0.25 to
+  // 3 mm; any other width is typed), the text heights from 0.7 mm (ISO 3098 and 1.0 / 1.2; were 1 to 20 mm)
+  const WIDTHS = [0.1, 0.25, 0.5, 1, 2];
+  const TEXT_HEIGHTS = [0.7, 1, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, the height of a capital letter
 
   // Change the style (round 33: per tool). With objects selected it changes them, and each one's new style becomes the
   // memory of the tool that draws its kind (only that tool; DT.rememberStyle). With nothing selected it changes the
@@ -1531,7 +1533,8 @@
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
   $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
   for (const f of TEXT_HEIGHTS) {
-    addBtn($('textHBtns'), f + '<span>mm</span>', 'Text height ' + f + ' mm', f, function () {
+    const t = f === 1 ? '1.0' : String(f); // round 58: 1.0 like the list he agreed
+    addBtn($('textHBtns'), t + '<span>mm</span>', 'Text height ' + t + ' mm', f, function () {
       $('textHPop').classList.remove('open');
       apply({ textH: f });
     });

@@ -105,7 +105,7 @@
     if (A) return drawArc(c, s, A, minW);
     const w = setStroke(c, s, minW);
     const ux = dx / len, uy = dy / len;
-    const head = Math.min(len * 0.5, w * 4 + 1.5), cut = headCut(s, head, w);
+    const head = Math.min(len * 0.5, DT.headLen(s, w)), cut = headCut(s, head, w);
     let ax = s.x1, ay = s.y1, bx = s.x2, by = s.y2;
     if (s.arrowStart) { ax += ux * cut; ay += uy * cut; }
     if (s.arrowEnd) { bx -= ux * cut; by -= uy * cut; }
@@ -120,7 +120,7 @@
   // with growing angles (pdfvector.js knows no "anticlockwise").
   function drawArc(c, s, A, minW) {
     const w = setStroke(c, s, minW);
-    const head = Math.min(A.len * 0.5, w * 4 + 1.5), da = headCut(s, head, w) / A.r, hd = head / A.r;
+    const head = Math.min(A.len * 0.5, DT.headLen(s, w)), da = headCut(s, head, w) / A.r, hd = head / A.r;
     let b1 = A.a1, b2 = A.a1 + A.dir * A.sweep;
     if (s.arrowStart) b1 += A.dir * da;
     if (s.arrowEnd) b2 -= A.dir * da;
@@ -214,8 +214,8 @@
     } else arrowHead(c, px, py, ux, uy, head);
   }
   // filled arrowhead with its tip at (px, py), pointing in direction (ux, uy)
-  function arrowHead(c, px, py, ux, uy, head) {
-    const half = head * 0.36, qx = px - ux * head, qy = py - uy * head;
+  function arrowHead(c, px, py, ux, uy, head, k) {
+    const half = head * (k || 0.36), qx = px - ux * head, qy = py - uy * head;
     c.beginPath();
     c.moveTo(px, py);
     c.lineTo(qx - uy * half, qy + ux * half);
@@ -228,8 +228,8 @@
     const g = DT.dimGeom(s);
     if (!g.len) return;
     const w = setStroke(c, { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
-    const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(1, Math.abs(o) * 0.3), over = 1.5;
-    const head = Math.min(g.len * 0.3, w * 4 + 1.5);
+    const D = DT.dimParts(s, w), o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(D.gap, Math.abs(o) * 0.3), over = D.over;
+    const head = Math.min(g.len * 0.3, D.head);
     c.beginPath();
     if (Math.abs(o) > gap) { // from just off the measured point to just beyond the dimension line
       for (const p of [[s.x1, s.y1, g.a], [s.x2, s.y2, g.b]]) {
@@ -242,8 +242,8 @@
     c.lineTo(g.b.x - g.ux * hc, g.b.y - g.uy * hc);
     c.stroke();
     c.fillStyle = s.stroke;
-    arrowHead(c, g.a.x, g.a.y, -g.ux, -g.uy, head);
-    arrowHead(c, g.b.x, g.b.y, g.ux, g.uy, head);
+    arrowHead(c, g.a.x, g.a.y, -g.ux, -g.uy, head, D.half);
+    arrowHead(c, g.b.x, g.b.y, g.ux, g.uy, head, D.half);
     c.globalAlpha = 1; // the text has its own colour, never the line opacity
     if (s.id === DT.editingId) return;
     const L = DT.dimLayout(s); // text above and below the dimension line, upright
@@ -339,7 +339,7 @@
       const w = Math.max(s.strokeWidth || 0, minW || 0), segs = cons[0];
       let total = 0;
       for (const g of segs) { const q = DT.flatSeg(g, 0.05, [g.a]); for (let i = 1; i < q.length; i++) total += Math.hypot(q[i].x - q[i - 1].x, q[i].y - q[i - 1].y); }
-      head = Math.min(total * 0.5, w * 4 + 1.5);
+      head = Math.min(total * 0.5, DT.headLen(s, w));
       const tip = function (g) { // the tip at the end of g, pointing from one head length back on the curve
         const q = cutEnd(g, head).b, dx = g.b.x - q.x, dy = g.b.y - q.y, l = Math.hypot(dx, dy) || 1;
         return { x: g.b.x, y: g.b.y, ux: dx / l, uy: dy / l };
