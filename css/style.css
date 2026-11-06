@@ -333,7 +333,19 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   position: absolute; top: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none;
   border: 2px solid var(--cp-ring); box-shadow: 0 0 0 1px var(--cp-ring-line), var(--cp-dot-shadow);
 }
-.cpSV:focus-visible, .cpHue:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cpSV:focus-visible, .cpHue:focus-visible, .cpBar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* round 51: OKLCH shows three bars (Lightness, Chroma, Hue), each painted with the colours it would give and its field
+   beside its name, in exactly the space of the field and the hue bar (184 px), so the switch below never moves */
+.cpick.lch .cpHSV, .cpick:not(.lch) .cpLCH { display: none; }
+.cpLCH { height: 184px; display: flex; flex-direction: column; justify-content: space-between; }
+.cpCap { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 26px; }
+.cpCap .nm { font-size: 12px; color: var(--text-2); }
+.cpick .cpCap .fld { flex: none; width: 92px; }
+.cpBar { position: relative; height: 26px; margin-top: 2px; cursor: pointer; touch-action: none; outline: none; border-radius: 6px; }
+.cpBar canvas { position: absolute; left: 0; top: 7px; display: block; width: 100%; height: 12px; border-radius: 6px; }
+.cpBar::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--sw-line); pointer-events: none; }
+.cpBar .cpKnob { z-index: 1; }
+.cpick.lch .cpVals .cpEye { margin-right: 4px; } /* the eyedropper and the hex code under the switch */
 .cpFmt { flex: 1; }
 /* before / now: one pill of two halves; a click on "before" goes back to it */
 .cpPrev { flex: none; display: flex; width: 52px; height: 26px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--sw-line); }

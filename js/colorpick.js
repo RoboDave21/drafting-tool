@@ -6,6 +6,8 @@
 // brought inside by lowering its chroma (lightness and hue stay), not by clipping the channels.
 // Changes are live (opts.live); a click outside or Enter keeps them (opts.done, which makes the one undo step), Esc goes
 // back to the colour from before (opts.cancel). ui.js opens it (DT.colorPicker.open) and sets the eyedropper icon.
+// Round 51: in OKLCH the field and the hue bar give way to three bars (Lightness, Chroma, Hue), each painted with the
+// colours it would give, in the same space; the eyedropper and the hex code then sit under the switch.
 (function () {
   const DT = window.DT;
   const FMT_KEY = 'dt.colourFormat', RECENT_KEY = 'dt.recentColours', RECENT_N = 7;
@@ -72,11 +74,22 @@
     return { hex: rgb2hex(gam(clamp(v[0], 0, 1)), gam(clamp(v[1], 0, 1)), gam(clamp(v[2], 0, 1))), c: c };
   }
 
+  // the largest chroma the screen can show at this lightness (0..1) and hue
+  function maxChroma(L, H) {
+    let lo = 0, hi = BAR_C;
+    if (inGamut(oklch2lin(L, hi, H))) return hi;
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (inGamut(oklch2lin(L, mid, H))) lo = mid; else hi = mid; }
+    return lo;
+  }
+  const BAR_C = 0.37; // the chroma bar ends here (no screen colour has more than about 0.32)
+
   // ---------- the panel ----------
-  let el = null, sv, dot, hue, knob, eye, fmtBtns, wasBtn, nowEl, vals, recentBox, title;
+  let el = null, sv, dot, hue, knob, eye, eyeRow, fmtBtns, wasBtn, nowEl, vals, recentBox, title, lchBox, bars = {};
   let opts = null, start = '', last = '', dragging = false, eyeBusy = false, quietUntil = 0, anchorEl = null, skipClickOn = null;
   // the colour now: its hex, the HSV of the field and the bar, and the OKLCH as typed (kept, so steps do not drift)
   const st = { hex: '#000000', h: 0, s: 0, v: 0, L: 0, C: 0, H: 0 };
+  // round 51: the chroma asked for; moving lightness or hue tries this chroma again (the screen may show less on the way)
+  let wantC = 0;
   let fmt = 'hex';
   try { fmt = ['hex', 'rgb', 'oklch'].indexOf(localStorage.getItem(FMT_KEY)) >= 0 ? localStorage.getItem(FMT_KEY) : 'hex'; } catch (e) { /* storage not available */ }
   function recent() {
@@ -118,9 +131,18 @@
     el.id = 'colourPicker';
     el.innerHTML =
       '<div class="cpTitle"></div>' +
-      '<div class="cpSV" tabindex="0" title="Drag: left / right = more or less colour, up / down = lighter or darker. Arrow keys: 1 % (Shift: 10 %)."><div class="cpDot"></div></div>' +
-      '<div class="cpRow"><button class="cpEye" type="button"></button>' +
-      '<div class="cpHue" tabindex="0" title="Hue: drag along the bar. Arrow keys: 1° (Shift: 10°)."><div class="cpKnob"></div></div></div>' +
+      '<div class="cpHSV"><div class="cpSV" tabindex="0" title="Drag: left / right = more or less colour, up / down = lighter or darker. Arrow keys: 1 % (Shift: 10 %)."><div class="cpDot"></div></div>' +
+      '<div class="cpRow cpEyeRow"><button class="cpEye" type="button"></button>' +
+      '<div class="cpHue" tabindex="0" title="Hue: drag along the bar. Arrow keys: 1° (Shift: 10°)."><div class="cpKnob"></div></div></div></div>' +
+      // round 51: in OKLCH three bars instead of the field and the hue bar, each painted with what it would give
+      '<div class="cpLCH">' +
+      '<div class="cpLRow" data-k="L"><div class="cpCap"><span class="nm">Lightness</span></div>' +
+      '<div class="cpBar" tabindex="-1" title="Lightness: from black to white. Drag along the bar. Arrow keys: 1 % (Shift: 10 %)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '<div class="cpLRow" data-k="C"><div class="cpCap"><span class="nm">Chroma</span></div>' +
+      '<div class="cpBar" tabindex="-1" title="Chroma: from grey to the strongest colour. The striped end is more than the screen can show at this lightness and hue. Arrow keys: 0.005 (Shift: 0.05)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '<div class="cpLRow" data-k="H"><div class="cpCap"><span class="nm">Hue</span></div>' +
+      '<div class="cpBar" tabindex="-1" title="Hue: all colours at this lightness and chroma. Drag along the bar. Arrow keys: 1° (Shift: 10°)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '</div>' +
       '<div class="cpRow"><div class="seg cpFmt">' +
       '<button type="button" data-v="hex" title="Values as a hex code (#rrggbb)">Hex</button>' +
       '<button type="button" data-v="rgb" title="Values as red, green and blue, 0 to 255">RGB</button>' +
@@ -132,7 +154,12 @@
     title = el.querySelector('.cpTitle');
     sv = el.querySelector('.cpSV'); dot = el.querySelector('.cpDot');
     hue = el.querySelector('.cpHue'); knob = el.querySelector('.cpKnob');
-    eye = el.querySelector('.cpEye');
+    eye = el.querySelector('.cpEye'); eyeRow = el.querySelector('.cpEyeRow');
+    lchBox = el.querySelector('.cpLCH');
+    el.querySelectorAll('.cpLRow').forEach(function (r) {
+      const b = r.querySelector('.cpBar');
+      bars[r.dataset.k] = { row: r, cap: r.querySelector('.cpCap'), bar: b, cv: b.querySelector('canvas'), knob: b.querySelector('.cpKnob') };
+    });
     fmtBtns = el.querySelector('.cpFmt');
     wasBtn = el.querySelector('.cpWas'); nowEl = el.querySelector('.cpNow');
     vals = el.querySelector('.cpVals'); recentBox = el.querySelector('.cpRecent .sw');
@@ -186,6 +213,25 @@
       e.preventDefault();
       setHSV();
     });
+    // the three OKLCH bars: the knob stays inside its bar (7 px = half the knob), as on the hue bar
+    const along = function (box, e) { const r = box.getBoundingClientRect(); return clamp((e.clientX - r.left - 7) / (r.width - 14), 0, 1); };
+    const setBar = function (k, v) { // v: lightness 0..1, chroma 0..BAR_C, hue 0..360
+      if (k === 'L') setLCH(v, wantC, st.H);
+      else if (k === 'H') setLCH(st.L, wantC, v);
+      else { wantC = Math.min(v, maxChroma(st.L, st.H)); setLCH(st.L, wantC, st.H); }
+    };
+    ['L', 'C', 'H'].forEach(function (k) {
+      const B = bars[k], span = k === 'L' ? 1 : k === 'C' ? BAR_C : 360;
+      drag(B.bar, function (e) { setBar(k, along(B.bar, e) * span); });
+      B.bar.addEventListener('keydown', function (e) {
+        const d = (e.shiftKey ? 10 : 1) * (k === 'L' ? 0.01 : k === 'C' ? 0.005 : 1);
+        const now = k === 'L' ? st.L : k === 'C' ? st.C : st.H;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setBar(k, clamp(now - d, 0, span));
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setBar(k, clamp(now + d, 0, span));
+        else return;
+        e.preventDefault();
+      });
+    });
     fmtBtns.querySelectorAll('button').forEach(function (b) {
       b.onclick = function () {
         fmt = b.dataset.v;
@@ -205,11 +251,18 @@
     window.addEventListener('resize', function () { if (opts) place(opts); }); // stays open, kept inside the window
   }
 
+  // the fields of the values; in OKLCH (round 51) each sits beside its bar's name, and the row under the switch holds the
+  // eyedropper and the hex code the colour is stored as
   function buildFields() {
+    eyeRow.insertBefore(eye, eyeRow.firstChild);
     vals.innerHTML = '';
-    FIELDS[fmt].forEach(function (f) {
+    el.querySelectorAll('.cpCap .fld').forEach(function (f) { f.remove(); });
+    el.classList.toggle('lch', fmt === 'oklch');
+    const list = fmt === 'oklch' ? FIELDS.oklch.concat(FIELDS.hex) : FIELDS[fmt];
+    if (fmt === 'oklch') vals.appendChild(eye);
+    list.forEach(function (f) {
       const lab = document.createElement('label');
-      lab.className = 'fld' + (fmt === 'hex' ? ' cpHex' : '');
+      lab.className = 'fld' + (f.id === 'x' ? ' cpHex' : '');
       lab.title = f.tip;
       lab.innerHTML = '<span class="k">' + f.k + '</span><input type="text" spellcheck="false" autocomplete="off">' + (f.u ? '<span class="u">' + f.u + '</span>' : '');
       const inp = lab.querySelector('input');
@@ -238,9 +291,11 @@
         acc = 0;
         stepField(inp, f, dir, e.shiftKey, true);
       }, { passive: false });
-      vals.appendChild(lab);
+      (fmt === 'oklch' && bars[f.id] ? bars[f.id].cap : vals).appendChild(lab);
     });
   }
+  function inputs() { return el.querySelectorAll('.cpVals input, .cpCap input'); }
+  function isField(t) { return !!t && t.tagName === 'INPUT' && el.contains(t); }
   function stepField(inp, f, dir, shift, wheel) {
     const v = parseFloat(String(inp.value).replace(',', '.'));
     if (!isFinite(v)) return;
@@ -250,26 +305,31 @@
   }
   // the colour from the fields of the current format; final: also rewrite the field itself
   function typed(inp, final) {
-    const get = function (id) { const i = vals.querySelector('input[data-id=' + id + ']'); return i ? parseFloat(String(i.value).replace(',', '.')) : NaN; };
-    if (fmt === 'hex') {
+    const get = function (id) { const i = el.querySelector('input[data-id=' + id + ']'); return i ? parseFloat(String(i.value).replace(',', '.')) : NaN; };
+    if (inp.dataset.id === 'x') {
       const h = normHex(inp.value);
       if (h) setHex(h, true);
     } else if (fmt === 'rgb') {
       const r = get('r'), g = get('g'), b = get('b');
       if ([r, g, b].every(isFinite)) setHex(rgb2hex(clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255)), true);
     } else {
-      const L = get('L'), C = get('C'), H = get('H');
+      const L = get('L'), H = get('H'), ci = el.querySelector('input[data-id=C]');
+      let C = get('C');
+      // the chroma field not changed by hand: the chroma asked for before is tried again (the screen may now show more)
+      if (inp.dataset.id !== 'C' && ci && ci.value === fieldValue('C')) C = wantC;
+      else if (isFinite(C)) wantC = clamp(C, 0, 0.5);
       if ([L, C, H].every(isFinite)) setLCH(clamp(L, 0, 100) / 100, clamp(C, 0, 0.5), ((H % 360) + 360) % 360, true);
     }
     if (final) render(true);
   }
-  function blurField() { const a = document.activeElement; if (a && vals.contains(a)) a.blur(); }
+  function blurField() { const a = document.activeElement; if (isField(a)) a.blur(); }
 
   // ---------- setting the colour ----------
   function fillLCH(keepHue) {
     const o = rgb2oklch(hex2rgb(st.hex));
     st.L = o.l; st.C = o.c < 5e-4 ? 0 : o.c;
     if (!keepHue || st.C) st.H = o.h;
+    wantC = st.C;
   }
   function setHSV() { // from the field and the bar
     const rgb = hsv2rgb(st.h, st.s, st.v);
@@ -307,11 +367,40 @@
     nowEl.style.background = st.hex;
     nowEl.title = 'Now: ' + st.hex;
     fmtBtns.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === fmt); });
-    vals.querySelectorAll('input').forEach(function (i) {
+    inputs().forEach(function (i) {
       if (keepFocused !== true || i !== document.activeElement) i.value = fieldValue(i.dataset.id);
     });
+    if (fmt === 'oklch') paintBars();
     recentBox.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === st.hex); });
     emit();
+  }
+  // round 51: each OKLCH bar painted with the colours it would give, the other two values as they are now (the chroma
+  // asked for, brought into the screen's colours); the chroma bar striped where the screen cannot show it
+  function paintBars() {
+    const dpr = window.devicePixelRatio || 1, mc = maxChroma(st.L, st.H);
+    ['L', 'C', 'H'].forEach(function (k) {
+      const B = bars[k], cv = B.cv, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+      if (!w || !h) return;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const x = cv.getContext('2d'), img = x.createImageData(w, h), d = img.data, pad = 7 * dpr, stripe = Math.max(2, Math.round(3 * dpr));
+      for (let i = 0; i < w; i++) {
+        const t = clamp((i + 0.5 - pad) / (w - 2 * pad), 0, 1);
+        let rgb = null;
+        if (k === 'L') rgb = fromOklch(t, wantC, st.H).hex;
+        else if (k === 'H') rgb = fromOklch(st.L, wantC, t * 360).hex;
+        else if (t * BAR_C <= mc + 1e-4) rgb = fromOklch(st.L, t * BAR_C, st.H).hex;
+        const c = rgb ? hex2rgb(rgb) : null;
+        for (let j = 0; j < h; j++) {
+          const p = (j * w + i) * 4;
+          if (c) { d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; }
+          else { d[p] = d[p + 1] = d[p + 2] = 128; d[p + 3] = Math.floor((i + j) / stripe) % 2 ? 46 : 105; } // stripes, over the panel
+        }
+      }
+      x.putImageData(img, 0, 0);
+      const pos = k === 'L' ? st.L : k === 'C' ? st.C / BAR_C : st.H / 360;
+      B.knob.style.left = 'calc(7px + (100% - 14px) * ' + clamp(pos, 0, 1) + ')';
+      B.knob.style.background = st.hex;
+    });
   }
   function emit() {
     if (!opts || st.hex === last) return;
@@ -375,7 +464,8 @@
     if (anchorEl) anchorEl.classList.add('open');
     render();
     place(o);
-    sv.focus({ preventScroll: true }); // keys now go to the panel: arrows move the handle, Enter keeps, Esc goes back
+    render(); // the bars are painted once the panel has its size
+    (fmt === 'oklch' ? bars.L.bar : sv).focus({ preventScroll: true }); // keys now go to the panel: arrows move the handle, Enter keeps, Esc goes back
   }
   // beside the menu the anchor sits in (so the menu stays readable), else under the anchor; inside the window
   function place(o) {
@@ -418,11 +508,11 @@
   function keys(e) {
     if (!opts) return;
     if (eyeBusy || Date.now() < quietUntil) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } return; }
-    const undo = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !vals.contains(e.target); // in a field: the field's own undo
+    const undo = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !isField(e.target); // in a field: the field's own undo
     if (e.key === 'Escape' || undo) { e.preventDefault(); e.stopPropagation(); close(false); return; } // Ctrl+Z here = back to before, like Esc
     if (e.key === 'Enter') {
       e.preventDefault(); e.stopPropagation();
-      if (vals.contains(e.target)) typed(e.target, true);
+      if (isField(e.target)) typed(e.target, true);
       close(true);
       return;
     }
