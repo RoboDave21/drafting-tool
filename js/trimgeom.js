@@ -285,6 +285,10 @@
       return prims.length ? { closed: !!s.closed, prims: prims } : null;
     }
     if (s.type === 'box') return boxChain(s);
+    if (s.type === 'conv') { // round 57: a conveyor is cut and extended on its centre line, like a pipe
+      if (Math.hypot(s.x2 - s.x1, s.y2 - s.y1) <= 1e-12) return null;
+      return { closed: false, prims: [line(P(s.x1, s.y1), P(s.x2, s.y2))], conv: true };
+    }
     return null;
   }
   // round 43: the centre line of a pipe as pieces: its straight parts (`seg`: the piece between corner points seg and
@@ -353,10 +357,13 @@
   // drawn, the frame (or free crop outline) of an image or plan, a combined shape's outlines. Text and snap points: none.
   function edgePrims(s) {
     if (s.type === 'text' || s.type === 'snap') return [];
-    const ch = s.pipe ? null : chainOf(s); // a pipe stops others with its outline (its centre line is what Cut works on)
+    const ch = s.pipe || s.type === 'conv' ? null : chainOf(s); // a pipe stops others with its outline (its centre line is what Cut works on)
     if (ch) return ch.prims;
     const out = [];
-    if (s.pipe) {
+    if (s.type === 'conv') { // round 57: a conveyor stops others with its outline (before: it was no edge at all)
+      const g = DT.convGeom(s);
+      if (g.L > 1e-12 && g.body.length) stepPrims(g.body.concat([g.body[0]]), out);
+    } else if (s.pipe) {
       const g = DT.pipeGeom(s);
       if (g.pts.length < 2) return out;
       stepPrims(g.left, out); stepPrims(g.right, out);
@@ -503,7 +510,7 @@
   };
   // Shape s without the pieces "gone" ([u0, u1] from cutPiece / strokePieces): the shapes that stay (the first keeps
   // the id and everything about the object), [] when nothing stays, null when nothing changes.
-  G.cutAway = function (s, gone) {
+  G.cutAway = function (s, gone, made) {
     const ch = chainCached(s), n = ch.prims.length, ivs = intervals(ch, cutsOf(s));
     const keep = ivs.map(function (v) { return !gone.some(function (g) { return Math.abs(g[0] - v[0]) < 1e-9 && Math.abs(g[1] - v[1]) < 1e-9; }); });
     if (keep.every(Boolean)) return null;
@@ -517,6 +524,7 @@
       const a = runs.shift(), b = runs[runs.length - 1];
       b.u1 = a.u1 + n;
     }
+    if (ch.conv) return convPieces(s, ch, runs, made); // round 57: what stays of a conveyor are conveyors
     if (ch.pipe) { // round 43: what stays of a pipe are pipes (the same size, bends, style and label rules)
       const out = [];
       for (const r of runs) {
@@ -613,10 +621,37 @@
     return dist(a, b) > 1e-9 || nodes.length > 2 ? t : null;
   }
 
+  // round 57: the parts u0 to u1 (0 = the start, 1 = the end) of conveyor s as conveyors: the same type, size, view, arrows,
+  // motor end (so the motor stays on the piece at that end), label setting and style. The longest piece is s itself (id,
+  // place in the drawing, array, its label, typed or not); every other piece gets the next free number of its kind
+  // ("Conveyor 4"). made: conveyors already made by the same cut (a stroke), not yet in the drawing, so the numbers differ.
+  function convPieces(s, ch, runs, made) {
+    const a = P(s.x1, s.y1), b = P(s.x2, s.y2);
+    const parts = runs.map(function (r) { return [Math.max(0, r.u0), Math.min(1, r.u1)]; }).filter(function (r) { return r[1] - r[0] > 1e-9; });
+    if (!parts.length) return [];
+    let long = 0;
+    parts.forEach(function (r, i) { if (r[1] - r[0] > parts[long][1] - parts[long][0] + 1e-9) long = i; });
+    const others = (made || []).slice(), out = [];
+    parts.forEach(function (r, i) {
+      const t = DT.clone(s), p = at(ch.prims[0], r[0]), q = at(ch.prims[0], r[1]);
+      t.x1 = p.x; t.y1 = p.y; t.x2 = q.x; t.y2 = q.y;
+      if (i === long) t.id = s.id;
+      else {
+        t.id = DT.newId();
+        delete t.array;
+        t.text = DT.convNextName(s.conv.kind, null, others);
+        others.push(t);
+      }
+      out.push(t);
+    });
+    if (long) out.unshift(out.splice(long, 1)[0]); // the kept one first (it takes the place of s)
+    return out;
+  }
+
   // ---------- Extend ----------
   // Which objects can grow: lines, arrows, bent lines, open polylines (one contour, no pipe) and open freehand lines.
   G.extendable = function (s) {
-    return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1) || (s.type === 'free' && !s.closed); // round 43: pipes too
+    return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1) || (s.type === 'free' && !s.closed) || s.type === 'conv'; // round 43: pipes too; round 57: conveyors
   };
   // the end nearer to world point p: 'start' or 'end'
   G.nearEnd = function (s, p) {
@@ -674,6 +709,9 @@
         t.x1 = a.x; t.y1 = a.y; t.x2 = b.x; t.y2 = b.y;
         t.bend = DT.bendTo(t, at(whole, 0.5));
       } else if (end) { t.x2 = p.x; t.y2 = p.y; } else { t.x1 = p.x; t.y1 = p.y; }
+    } else if (s.type === 'conv') { // round 57: a conveyor grows along its axis, its width stays
+      if (end) { t.x2 = p.x; t.y2 = p.y; } else { t.x1 = p.x; t.y1 = p.y; }
+      return { add: add, p: p, shape: t, h: DT.convGeom(s).W / 2 };
     } else if (pg) { // a pipe: its end point moves along its last straight piece (corners and bends stay)
       const r = t.contours[0], node = end ? r[r.length - 1] : r[0];
       node.x = p.x; node.y = p.y;

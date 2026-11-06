@@ -469,7 +469,7 @@
   // with the line width and type, filled when it has a fill; the drums, flights and the motor in thinner solid lines; small
   // filled arrowheads along the centre line; the label in the text style (inside when it fits, else above it).
   function drawConv(c, s, minW) {
-    const G = DT.convGeom(s);
+    const G = DT.convGeom(s, true); // round 57: with the helix
     if (G.L <= 1e-12) return;
     const trace = function () { c.beginPath(); stepsPath(c, G.body, true); c.closePath(); };
     trace();
@@ -483,12 +483,25 @@
     const ow = setStroke(c, s, minW);
     c.stroke();
     const thin = { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: DT.convDetailW(s), dash: 'solid' };
-    if (G.thin.length || G.circles.length || G.motor) {
+    if (G.thin.length || G.circles.length || G.motor || G.helix) {
       setStroke(c, thin, minW);
       c.lineCap = 'round';
+      c.lineJoin = 'round';
       const m = lineAlpha(s) < 1 && convBandMask(c, s, G, ow); // round 54: below 100 % the details stop at the outline
+      const poly = function (list) { // round 57: the helix waves, cubic curves
+        for (const q of list) { c.moveTo(q.a.x, q.a.y); for (const k of q.c) c.bezierCurveTo(k[0].x, k[0].y, k[1].x, k[1].y, k[2].x, k[2].y); }
+      };
+      if (G.helix) { // round 57: the wave half a turn later, behind: dashed and lighter
+        c.save();
+        c.globalAlpha = lineAlpha(s) * 0.45;
+        c.lineCap = 'butt';
+        c.setLineDash(G.helix.dash);
+        c.beginPath(); poly(G.helix.back); c.stroke();
+        c.restore();
+      }
       c.beginPath(); // round 54: lines and circles in one path, so where they meet nothing is drawn twice
       for (const l of G.thin) { c.moveTo(l[0].x, l[0].y); c.lineTo(l[1].x, l[1].y); }
+      if (G.helix) poly(G.helix.front); // round 57: the front wave of the screw
       if (G.motor) { const mt = G.motor.shaft; c.moveTo(mt[0].x, mt[0].y); c.lineTo(mt[1].x, mt[1].y); }
       for (const k of G.circles.concat(G.motor ? [G.motor] : [])) {
         c.moveTo(k.c.x + k.r, k.c.y);
@@ -509,25 +522,16 @@
       drawTextBlock(c, { text: 'M', textH: G.motor.r * 0.95, textColor: s.stroke, align: 'center' }, 0, 0);
       c.restore();
     }
-    if (G.arrows.length) { // round 54: heads and the shafts of both-ways arrows as one fill, all turning the same way (so
-      // at a line opacity below 100 % a shaft and its heads are not drawn on top of each other)
-      const polys = [];
-      for (const a of G.arrows) {
-        const ux = G.u.x * a.d, uy = G.u.y * a.d, qx = a.tip.x - ux * a.len, qy = a.tip.y - uy * a.len;
-        polys.push([[a.tip.x, a.tip.y], [qx - uy * a.half, qy + ux * a.half], [qx + uy * a.half, qy - ux * a.half]]);
-      }
-      for (const sh of G.shafts || []) { // the shaft between the two heads of a both-ways arrow
-        const dx = sh[1].x - sh[0].x, dy = sh[1].y - sh[0].y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * sh[2] / 2, ny = dx / l * sh[2] / 2;
-        polys.push([[sh[0].x + nx, sh[0].y + ny], [sh[1].x + nx, sh[1].y + ny], [sh[1].x - nx, sh[1].y - ny], [sh[0].x - nx, sh[0].y - ny]]);
-      }
-      c.fillStyle = s.stroke;
+    if (G.chevrons.length) { // round 57: the wide open chevrons, one stroke (so at a line opacity below 100 % nothing is darker)
+      c.globalAlpha = lineAlpha(s);
+      c.strokeStyle = s.stroke;
+      c.lineWidth = Math.max(G.chevW, minW || 0);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.setLineDash([]);
       c.beginPath();
-      for (const p of polys) {
-        const r = ringArea(p) < 0 ? p.slice().reverse() : p;
-        r.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
-        c.closePath();
-      }
-      c.fill('nonzero');
+      for (const v of G.chevrons) { c.moveTo(v[0].x, v[0].y); c.lineTo(v[1].x, v[1].y); c.lineTo(v[2].x, v[2].y); }
+      c.stroke();
     }
     c.globalAlpha = 1;
     if (G.label && s.id !== DT.editingId) {

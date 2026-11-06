@@ -55,7 +55,7 @@
 
   // ---------- what is under the mouse ----------
   function hasLine(s) { return s.type === 'line' || (s.stroke && s.stroke !== 'none'); }
-  function cuttable(s) { return (s.type === 'line' || s.type === 'free' || s.type === 'box' || (s.type === 'poly' && s.contours.length === 1)) && hasLine(s); } // round 43: pipes too
+  function cuttable(s) { return (s.type === 'line' || s.type === 'free' || s.type === 'box' || s.type === 'conv' || (s.type === 'poly' && s.contours.length === 1)) && hasLine(s); } // round 43: pipes too; round 57: conveyors
   function near(s, wp, pad) {
     const b = DT.aabb(s);
     return wp.x >= b.x - pad && wp.x <= b.x + b.w + pad && wp.y >= b.y - pad && wp.y <= b.y + b.h + pad;
@@ -67,14 +67,14 @@
     for (let i = sh.length - 1; i >= 0; i--) {
       const s = sh[i];
       if (!ok(s)) continue;
-      const ph = s.pipe ? DT.pipeGeom(s).h : 0; // round 43: a pipe is found anywhere on its body (its chain is the centre line)
+      const ph = s.pipe ? DT.pipeGeom(s).h : s.type === 'conv' ? DT.convGeom(s).W / 2 : 0; // round 43: a pipe is found anywhere on its body (its chain is the centre line); round 57: a conveyor too
       const pad = tol + ph + (s.strokeWidth || 0) / 2;
       if (!near(s, wp, Math.max(pad, endPad || 0))) continue;
       const q = G.nearest(s, wp);
       if (!q) continue;
       let d = q.d <= pad ? q.d : Infinity;
       // on a pipe's body a thin line lying within reach still wins (the pipe can be pointed at anywhere else)
-      if (s.pipe && d < Infinity) d = tol * 0.999 + Math.max(0, d - ph - (s.strokeWidth || 0) / 2);
+      if ((s.pipe || s.type === 'conv') && d < Infinity) d = tol * 0.999 + Math.max(0, d - ph - (s.strokeWidth || 0) / 2);
       if (endPad && d === Infinity) { // Extend: also just beyond an end
         const ch = G.chain(s), a = G.at(ch.prims[0], 0), b = G.at(ch.prims[ch.prims.length - 1], 1);
         const e = Math.min(Math.hypot(a.x - wp.x, a.y - wp.y), Math.hypot(b.x - wp.x, b.y - wp.y));
@@ -171,13 +171,13 @@
     st.items = items;
   }
   function doStroke(st) {
-    const results = [];
+    const results = [], made = []; // made: conveyors cut so far by this stroke (round 57: their new numbers differ)
     let locked = 0, none = 0;
     for (const it of st.items) {
       const s = DT.byId(it.id);
       if (!s) continue;
       if (it.locked) { locked++; continue; }
-      if (it.mode === 'cut') { const list = G.cutAway(s, it.pieces.map(function (p) { return p.iv; })); if (list) results.push({ s: s, list: list }); }
+      if (it.mode === 'cut') { const list = G.cutAway(s, it.pieces.map(function (p) { return p.iv; }), made); if (list) { results.push({ s: s, list: list }); for (const x of list) if (x.type === 'conv' && x.id !== s.id) made.push(x); } }
       else if (it.res && !it.res.none) results.push({ s: s, list: [it.res.shape] });
       else none++;
     }
@@ -318,8 +318,9 @@
     const s = DT.byId(id);
     if (!s) return;
     c.strokeStyle = 'rgba(220,38,38,.85)'; c.lineWidth = Math.max(3, (s.strokeWidth || 0) * z + 3); c.lineCap = c.lineJoin = 'round';
-    if (s.pipe) { // round 43: the piece of pipe that goes, as wide as the pipe, with straight ends like the pipe's
-      c.strokeStyle = 'rgba(220,38,38,.5)'; c.lineWidth = Math.max(3, (2 * DT.pipeGeom(s).h + (s.strokeWidth || 0)) * z + 2); c.lineCap = 'butt';
+    if (s.pipe || s.type === 'conv') { // round 43: the piece of pipe that goes, as wide as the pipe, with straight ends like the pipe's (round 57: a conveyor's too)
+      const hw = s.pipe ? DT.pipeGeom(s).h : DT.convGeom(s).W / 2;
+      c.strokeStyle = 'rgba(220,38,38,.5)'; c.lineWidth = Math.max(3, (2 * hw + (s.strokeWidth || 0)) * z + 2); c.lineCap = 'butt';
     }
     c.setLineDash([]);
     for (const p of pieces) { trace(c, p.prims, z); c.stroke(); }

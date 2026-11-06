@@ -228,8 +228,8 @@
     arraypick: 'Click the centre of the circle. Points snap; Alt: no snapping, Esc: stop picking.',
     xcross: 'Click a point: a horizontal and a vertical construction line through it. Alt: no snapping. Line or cross: rest the mouse on the tool button.',
     // round 39 (trim.js); Shift swaps the hints of Cut and Extend with the tools
-    cut: 'Cut: the piece under the mouse, up to the next crossings, shows red; click to remove it. Drag across several pieces to cut them all. A line or pipe that crosses nothing goes whole. A pipe is cut on its centre line; a crossing in a bend takes the whole bend. Shift: extend instead. Enter or Esc: done.',
-    extend: 'Extend: point near the end of a line or pipe; it grows to the next object in its direction (dashed; a pipe along its last straight piece). Click to extend it, or drag across several lines. Shift: cut instead. Enter or Esc: done.',
+    cut: 'Cut: the piece under the mouse, up to the next crossings, shows red; click to remove it. Drag across several pieces to cut them all. A line, pipe or conveyor that crosses nothing goes whole. A pipe or conveyor is cut on its centre line; a crossing in a bend takes the whole bend. Shift: extend instead. Enter or Esc: done.',
+    extend: 'Extend: point near the end of a line, pipe or conveyor; it grows to the next object in its direction (dashed; a pipe along its last straight piece, a conveyor along its axis). Click to extend it, or drag across several lines. Shift: cut instead. Enter or Esc: done.',
     offset: 'Offset: click the line, polyline, pipe, bent line, freehand line or shape you want a parallel copy of. A pipe is copied whole, centre line to centre line.',
     offsetside: 'Offset: type the distance (or delete it and move the mouse: the copy goes through the mouse), then click the side where the copy goes. Enter: on the side of the mouse. Esc: another object.'
   };
@@ -1101,7 +1101,8 @@
     off: '<path d="M1.5 8.5h13" stroke-dasharray="1 2" stroke-linecap="butt"/>',
     one: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M10.5 8.5L6 5.5v6z" fill="currentColor"/>',
     rev: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M5.5 8.5L10 5.5v6z" fill="currentColor"/>',
-    both: '<path d="M8 8.5L4 5.5v6zM8 8.5l4-3v6z" fill="currentColor"/><path d="M1.5 8.5h1M13.5 8.5h1"/>'
+    // round 57: the two heads point apart, as the chevrons of Both on the conveyor (before: towards each other)
+    both: '<path d="M2 8.5L6.5 5.5v6zM14 8.5L9.5 5.5v6z" fill="currentColor"/><path d="M6.5 8.5h3"/>'
   };
   [['belt', 'Belt', 'Belt conveyor: the belt with a drum at each end'], ['screw', 'Screw', 'Screw conveyor: the trough with its flights and a motor at one end']].forEach(function (k) {
     addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ kind: k[0] }); });
@@ -1412,6 +1413,21 @@
     const r = btn.getBoundingClientRect();
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
+  // round 57: Arrows ▸ of the right-click menu on conveyors: Off / One way / Reverse / Both for all selected ones (one undo
+  // step), the one they all have marked
+  function convArrowSub(btn, convs) {
+    const box = $('ctxSubBtns');
+    box.innerHTML = '';
+    [['off', 'Off'], ['one', 'One way'], ['rev', 'Reverse'], ['both', 'Both']].forEach(function (k) {
+      const b = ctxItem(box, k[1], '', true, function () {
+        for (const x of convs) DT.setConv(x, { arrows: k[0] });
+        DT.commit();
+      });
+      b.classList.toggle('active', convs.every(function (x) { return x.conv.arrows === k[0]; }));
+    });
+    const r = btn.getBoundingClientRect();
+    placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
+  }
   // A small menu at the mouse with the given entries: [text, key, enabled, run], null = a thin line
   // (round 20: also for the colour swatches and the points of Edit points).
   function menu(cx, cy, items) {
@@ -1457,11 +1473,23 @@
           });
         }
         // round 33: lines, arrows, bent lines and polylines the other way round (the arrowheads swap ends)
-        const rev = sel.filter(DT.reversible);
-        if (hit && DT.reversible(hit) && rev.length) ctxItem(box, 'Reverse direction', '', !rev.some(function (x) { return x.locked; }), function () {
+        // round 57: on conveyors it turns their arrows round (One way <-> Reverse; Off and Both stay), on all selected ones
+        const rev = sel.filter(DT.reversible), convs = sel.filter(DT.isConv), locked = function (x) { return x.locked; };
+        const cflip = convs.filter(function (x) { return x.conv.arrows === 'one' || x.conv.arrows === 'rev'; });
+        if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit))) ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), function () {
           rev.forEach(DT.reverseLine);
+          for (const x of cflip) x.conv.arrows = x.conv.arrows === 'one' ? 'rev' : 'one';
           DT.commit();
         });
+        if (hit && DT.isConv(hit) && convs.length) { // round 57: the arrows (submenu) and the label of the selected conveyors
+          const cl = !convs.some(locked);
+          ctxItem(box, 'Arrows', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), cl, null, function (btn) { convArrowSub(btn, convs); });
+          const shown = convs.every(function (x) { return x.conv.label && !!x.text; });
+          ctxItem(box, shown ? 'Hide label' : 'Show label', '', cl, function () {
+            for (const x of convs) DT.setConv(x, { label: !shown });
+            DT.commit();
+          });
+        }
         if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });

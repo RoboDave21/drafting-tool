@@ -62,10 +62,10 @@
   const AUTO_RE = /^(Conveyor|Screw) (\d+)$/;
   DT.convAutoName = function (t) { return AUTO_RE.test(String(t || '')); };
   // the next free name of this kind in the drawing ("Conveyor 3": one more than the highest number used)
-  DT.convNextName = function (kind, skip) {
+  DT.convNextName = function (kind, skip, extra) { // extra (round 57): conveyors made but not yet in the drawing
     const name = DT.CONV[kind].name;
     let n = 0;
-    for (const s of DT.doc.shapes) {
+    for (const s of DT.doc.shapes.concat(extra || [])) {
       if (s.type !== 'conv' || s === skip) continue;
       const m = AUTO_RE.exec(String(s.text || ''));
       if (m && m[1] === name) n = Math.max(n, +m[2]);
@@ -78,10 +78,11 @@
   //   L (length), W (thickness across: the width in plan, the height in side view), u (direction), n (left normal),
   //   up (+1 / -1: the side of n that is up on the paper), ang (angle of the axis, degrees),
   //   body (drawing steps of the outline: points and arcs, closed), thin ([[a, b], …] detail lines), circles ([{c, r}],
-  //   thin), arrows ([{ tip, d (direction +1 / -1 along u), len, half }]), motor ({ c, r, shaft: [a, b] } or null),
+  //   thin), chevrons ([[arm, tip, arm], …], drawn chevW thick; round 57), helix ({ front, back: [{ a: start, c: [[c1, c2, end], …] }, …], dash } or null:
+  //   the screw's waves, round 57; only with draw = true), motor ({ c, r, shaft: [a, b] } or null),
   //   label ({ x, y, rot, w, h, text, inside } or null), corners (the four corners of the body frame).
   const P = function (x, y) { return { x: x, y: y }; };
-  DT.convGeom = function (s) {
+  DT.convGeom = function (s, draw) { // draw (round 57): also the helix of a screw (only drawing needs its many points)
     DT.convSyncW(s);
     const C = s.conv, k = 1 / (DT.doc.mmPerUnit || 1);
     const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy);
@@ -91,7 +92,7 @@
     const up = n.y < -1e-9 || (Math.abs(n.y) <= 1e-9 && n.x < 0) ? 1 : -1; // n * up points up on the paper (a vertical one: to the left)
     // local (a along the axis from the start, b across, + = up on the paper) -> world
     const at = function (a, b) { return P(s.x1 + u.x * a + n.x * b * up, s.y1 + u.y * a + n.y * b * up); };
-    const G = { L: L, W: W, Wp: Wp, u: u, n: n, up: up, ang: ang, body: [], thin: [], circles: [], arrows: [], motor: null, label: null, at: at,
+    const G = { L: L, W: W, Wp: Wp, u: u, n: n, up: up, ang: ang, body: [], thin: [], circles: [], chevrons: [], helix: null, motor: null, label: null, at: at,
       corners: [at(0, W / 2), at(L, W / 2), at(L, -W / 2), at(0, -W / 2)] };
     if (L <= 1e-12) return G;
     const h = W / 2, th = Math.atan2(u.y, u.x);
@@ -117,7 +118,7 @@
       G.circles.push({ c: c1, r: R * 0.82 }, { c: c2, r: R * 0.82 }); // the drums inside the belt
       G.drums = [c1, c2];
       G.arrowFrom = R * 2; G.arrowTo = L - R * 2;
-    } else { // a screw: the trough (or tube) with slanted flights
+    } else { // a screw: the trough (or tube) with the helix (round 57; before: slanted flights)
       G.body = [at(0, h), at(L, h), at(L, -h), at(0, -h)];
       if (side) { band = Math.min(W, Wp); mid = -h + band / 2; } // side view: the screw lies in the bottom of the trough
       G.arrowFrom = 0; G.arrowTo = L;
@@ -138,44 +139,66 @@
       G.label = { x: lc.x + upv.x * d, y: lc.y + upv.y * d, rot: rot, w: z.w + f * 0.2, h: z.h, text: s.text, inside: inside };
       if (inside) G.gap = [L / 2 - z.w / 2 - 2 * pad, L / 2 + z.w / 2 + 2 * pad];
     }
-    // the arrows: small filled heads along the band's middle, evenly spaced (at least 8 mm apart on paper), none in the
-    // gap of the label
+    // the arrows (round 57, his pick "A · Wide chevrons"): open chevrons almost as wide as the belt (0.74 of the band in plan,
+    // 0.62 between the belts of a side view, 0.7 in a screw), a thick line with round joins and caps, evenly spaced along
+    // the band's middle, none in the gap of the label; Both = pairs pointing apart. The helix of a screw leaves them free.
     const free = G.gap ? [G.gap] : [];
     if (C.arrows && C.arrows !== 'off') {
-      const len = Math.min(3.5, Math.max(0.9, 0.45 * band)), half = Math.min(len * 0.34, band * 0.36), both = C.arrows === 'both';
-      const gapB = len * 0.9, item = both ? len * 2 + gapB : len, step = Math.max(len * 6, band * 2.5, 8);
-      const segs = [], from = G.arrowFrom + len * 0.6, to = G.arrowTo - len * 0.6;
+      const across = band * (C.kind === 'screw' ? 0.7 : side ? 0.62 : 0.74), ow = s.strokeWidth || 0.25;
+      const lw = Math.min(across * 0.16, Math.max(across * 0.09, ow * 2)); // clearly thicker than the outline
+      const dep = across * 0.42, hw = Math.max(0, across / 2 - lw / 2), both = C.arrows === 'both', gp = dep * 1.1 + lw;
+      const item = (both ? dep * 2 + gp : dep) + lw, step = Math.max(across * (C.kind === 'screw' ? 5 : 2.4), item * 2, 4);
+      G.chevW = lw;
+      const segs = [], from = G.arrowFrom + lw, to = G.arrowTo - lw;
       if (G.gap) { segs.push([from, G.gap[0]], [G.gap[1], to]); } else segs.push([from, to]);
+      // one chevron with its tip at a (along the axis), pointing d (+1 / -1)
+      const chev = function (a, d) { const b = a - d * dep; G.chevrons.push([at(b, hw), at(a, 0), at(b, -hw)]); };
       for (const sg of segs) {
         const l = sg[1] - sg[0];
         if (l < item) continue;
         const cnt2 = Math.max(1, Math.min(500, Math.floor(l / step)));
         for (let i = 0; i < cnt2; i++) {
           const c = sg[0] + (l * (i + 0.5)) / cnt2;
-          if (both) {
-            // both ways: two heads pointing away from each other, joined by a short shaft (reads as a double arrow)
-            G.arrows.push({ tip: at(c + item / 2, mid), d: 1, len: len, half: half }, { tip: at(c - item / 2, mid), d: -1, len: len, half: half });
-            G.shafts = G.shafts || [];
-            G.shafts.push([at(c - gapB / 2 - len * 0.1, mid), at(c + gapB / 2 + len * 0.1, mid), Math.max(half * 0.45, 0.05)]);
-          } else {
+          if (both) { chev(c + gp / 2 + dep, 1); chev(c - gp / 2 - dep, -1); } else {
             const d = C.arrows === 'rev' ? -1 : 1;
-            G.arrows.push({ tip: at(c + (d * len) / 2, mid), d: d, len: len, half: half });
+            chev(c + (d * dep) / 2, d);
           }
-          free.push([c - item / 2 - len * 0.25, c + item / 2 + len * 0.25]); // the flights leave it free
+          free.push([c - item / 2 - dep * 0.6, c + item / 2 + dep * 0.6]); // the helix leaves it free
         }
       }
     }
-    // the flights of a screw: lines slanted by half a pitch across (pitch = the screw diameter), kept clear of the label
-    // and of the arrows
-    if (C.kind === 'screw') {
-      const p = band, b0 = mid - band / 2, b1 = mid + band / 2, m = Math.min(band * 0.15, L * 0.1);
-      const cnt = Math.min(2000, Math.floor((L - 2 * m - p / 2) / p) + 1);
-      const rest = (L - 2 * m - p / 2) - (cnt - 1) * p, a0 = m + Math.max(0, rest) / 2; // centred along the trough
-      for (let i = 0; i < cnt; i++) {
-        const a = a0 + i * p, e = a + p / 2;
-        if (free.some(function (g) { return e > g[0] && a < g[1]; })) continue;
-        G.thin.push([at(a, b0), at(e, b1)]);
+    // the screw (round 57, his pick "F · Helix"): a continuous wave along the screw (solid) and a second one half a turn
+    // later, dashed and lighter behind it, the classic drawing of a screw; pitch = the screw diameter, the wave 0.8 of it
+    // high, kept clear of the label and of the arrows
+    if (C.kind === 'screw' && draw) {
+      const p = band, A = band * 0.4, m = Math.min(band * 0.15, L * 0.1), k2 = (2 * Math.PI) / p;
+      const parts = [[m, L - m]];
+      for (const g of free.slice().sort(function (x, y) { return x[0] - y[0]; })) {
+        const q = parts[parts.length - 1];
+        if (!q || g[1] <= q[0] || g[0] >= q[1]) continue;
+        parts.pop();
+        if (g[0] > q[0]) parts.push([q[0], g[0]]);
+        if (g[1] < q[1]) parts.push([g[1], q[1]]);
       }
+      // each wave as cubic curves, one per quarter turn (Hermite: the ends and their slopes exact; within 0.3 % of the height)
+      const H = { front: [], back: [], dash: [p * 0.09, p * 0.07] };
+      const f = function (a) { return A * Math.sin(k2 * (a - L / 2)); }, df = function (a) { return A * k2 * Math.cos(k2 * (a - L / 2)); };
+      let budget = 20000; // curves at most (a very long screw drawn very small)
+      for (const q of parts) {
+        if (q[1] - q[0] < p * 0.05) continue;
+        const cuts = [q[0]], qt = p / 4;
+        for (let x = L / 2 + Math.ceil((q[0] - L / 2) / qt + 1e-9) * qt; x < q[1] - 1e-9; x += qt) cuts.push(x);
+        cuts.push(q[1]);
+        const fr = { a: at(q[0], mid + f(q[0])), c: [] }, bk = { a: at(q[0], mid - f(q[0])), c: [] };
+        for (let i = 1; i < cuts.length && budget > 0; i++, budget--) {
+          const x0 = cuts[i - 1], x1 = cuts[i], h3 = (x1 - x0) / 3, y0 = f(x0), y1 = f(x1), s0 = df(x0) * h3, s1 = df(x1) * h3;
+          fr.c.push([at(x0 + h3, mid + y0 + s0), at(x1 - h3, mid + y1 - s1), at(x1, mid + y1)]);
+          bk.c.push([at(x0 + h3, mid - y0 - s0), at(x1 - h3, mid - y1 + s1), at(x1, mid - y1)]);
+        }
+        H.front.push(fr); H.back.push(bk);
+        if (budget <= 0) break;
+      }
+      if (H.front.length) G.helix = H;
     }
     G.mid = mid;
     return G;

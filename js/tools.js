@@ -80,7 +80,7 @@
   // the first piece of a polyline or pipe, round 45: the direction point of a construction line) that starts on a line,
   // a polyline piece, a pipe or a construction line offers the same for that piece through its start. They go to DT.snapPoint as ext lines (snap.js: after points, before outlines; along them
   // it still stops on points, outlines and level with points). Shift (15° steps) and Alt (free) are not changed.
-  const GUIDE_TYPES = new Set(['line', 'poly']);
+  const GUIDE_TYPES = new Set(['line', 'poly', 'conv']); // round 57: conveyors too (their outline and centre line)
   let guideMemo = null; // the pieces through the start point, found once per start { p, z, dirs }
   function guideSet(p, dirs, label) { // the ext list: per direction straight on and 90°, then horizontal and vertical
     const out = [], seen = [];
@@ -103,11 +103,15 @@
       if (!GUIDE_TYPES.has(s.type) || s.id === DT.plHide || dirs.length >= 6) continue;
       const bb = DT.aabb(s);
       if (p.x < bb.x - tol || p.x > bb.x + bb.w + tol || p.y < bb.y - tol || p.y > bb.y + bb.h + tol) continue;
-      for (const g of DT.snapGeom(s).segs) {
+      // round 57: a conveyor (on its outline or its centre line) gives its own direction, so "straight on" is along it
+      const conv = s.type === 'conv', segs = conv ? DT.snapGeom(s).segs.concat([[{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }]]) : DT.snapGeom(s).segs;
+      for (const g of segs) {
         const a = g[0], b = g[1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
         if (L < 1e-9) continue;
         const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (L * L)));
-        if (Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) <= tol) dirs.push([dx / L, dy / L]);
+        if (Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) > tol) continue;
+        if (conv) { const l = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if (l > 1e-9) dirs.push([(s.x2 - s.x1) / l, (s.y2 - s.y1) / l]); break; }
+        dirs.push([dx / L, dy / L]);
       }
     }
     for (const x of DT.doc.xlines || []) if (dirs.length < 6 && DT.xlineDist(x, p) <= tol) dirs.push([x.dx, x.dy]); // round 45: a construction line

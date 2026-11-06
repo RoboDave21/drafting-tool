@@ -23,11 +23,11 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgReal', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), 'hatchList', ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList: round 53
+const ALL = ['bars', ...Object.keys(CLICK), 'hatchList', ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList: round 53
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
-  : n === 'crop' ? ['#cropPop'] : n === 'ctx' ? ['#ctxPop'] : n === 'ctxSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
+  : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
   : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : n === 'hatchList' ? ['#hatchList'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
@@ -59,7 +59,7 @@ async function drawRect(b) {
 
 async function scene(b, name) {
   await mouse(b, 900, 700); await sleep(250);
-  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.sel = new Set([window.__rect]); DT.commit(); 1');
+  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.doc.shapes = DT.doc.shapes.filter(s => s.type !== "conv"); DT.sel = new Set([window.__rect]); DT.commit(); 1');
   await frames(b);
   let roots = [];
   const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
@@ -90,12 +90,17 @@ async function scene(b, name) {
       await sleep(300); await mouse(b, 900, 700); await sleep(200); roots = ['dialog#dlgPipes'];
     }
   }
-  if (name === 'ctx' || name === 'ctxSub') {
-    const c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge (it has no fill): the shape's menu
+  if (name === 'ctx' || name === 'ctxSub' || name === 'ctxConv' || name === 'ctxConvSub') {
+    let c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge (it has no fill): the shape's menu
+    if (name === 'ctxConv' || name === 'ctxConvSub') { // round 57: a conveyor's menu (Reverse direction, Arrows ▸, Hide label) below the rectangle
+      const q = await b.evalJs(`(function(){ const r = DT.canvas.getBoundingClientRect(), a = DT.fromScreen({ x: r.width * 0.45, y: r.height * 0.45 + 130 }), e = DT.fromScreen({ x: r.width * 0.45 + 200, y: r.height * 0.45 + 130 });
+        const s = DT.makeConv(a, e, DT.toolStyle('conv')); s.id = DT.newId(); DT.doc.shapes.push(s); DT.sel = new Set([s.id]); DT.commit(); return [r.left + r.width * 0.45 + 100, r.top + r.height * 0.45 + 130]; })()`);
+      await frames(b); x = q[0]; y = q[1];
+    }
     await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1 });
     await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1 });
     await sleep(300); roots = ['#ctxPop'];
-    if (name === 'ctxSub') { // the mouse onto the first entry with a submenu
+    if (name === 'ctxSub' || name === 'ctxConvSub') { // the mouse onto the first entry with a submenu (a conveyor: Arrows)
       const h = await b.evalJs('(function(){ const e = document.querySelector("#ctxBtns button.hasSub"); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()');
       for (let k = 0; h && k < 3; k++) { // (a second try: the submenu sometimes misses the first move)
         await mouse(b, h[0] + 8, h[1] + h[3] / 2 + k); await sleep(150); await mouse(b, h[0] + h[2] / 2, h[1] + h[3] / 2); await sleep(400);
