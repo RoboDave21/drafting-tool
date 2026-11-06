@@ -1300,7 +1300,7 @@
   };
   $('hatchWidth').onchange = function () {
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ hatchWidth: Math.min(20, Math.max(0.05, Math.round(v * 100) / 100)) }); else DT.refresh();
+    if (v > 0) apply({ hatchWidth: Math.min(DT.HATCH_WIDTH[1], Math.max(DT.HATCH_WIDTH[0], Math.round(v * 100) / 100)) }); else DT.refresh();
   };
   function refreshHatch(sel) {
     const own = sel.filter(DT.canHatch), s = own[0], memOk = HATCH_TOOLS.indexOf(DT.styleTool()) >= 0;
@@ -1758,7 +1758,7 @@
   stepper($('hatchAngle'), ANGLE);
   stepper($('hatchScale'), { step: 0.1, wheel: 0.5, big: 1, min: DT.HATCH_SCALE[0], max: DT.HATCH_SCALE[1], grid: 0.01 });
   stepper($('hatchOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
-  stepper($('hatchWidth'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 });
+  stepper($('hatchWidth'), { step: 0.01, wheel: 0.1, big: 1, min: DT.HATCH_WIDTH[0], max: DT.HATCH_WIDTH[1], grid: 0.01 });
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }

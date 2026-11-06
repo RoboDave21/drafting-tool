@@ -7,11 +7,13 @@
  * over its fill, cut off at its outline, under its line. Keys on the shape (missing = no hatch):
  *   hatch        '' | 'ansi31' | 'ansi33' | 'ansi37' | 'earth' | 'organic'
  *   hatchAngle   degrees, anti-clockwise as in CAD, added to the pattern's own angle (0)
- *   hatchScale   factor; 1 = the standard spacing on paper (ANSI: 1/8 inch = 3.175 mm), the same at every drawing scale (1)
+ *   hatchScale   factor; 1 = the standard size IN REALITY (ANSI 31: lines 40 mm apart), so the hatch follows the drawing
+ *                scale like the shape itself (round 53b; round 53 had it on paper, older drawings are converted: core.js)
  *   hatchColor   '' = like the line (the shape's line colour), or '#rrggbb' ('')
  *   hatchOpacity 0.1 .. 1 (1)
- *   hatchWidth   line width in mm on paper (0.13)
- * World units are mm on paper, so a hatch looks the same on paper at 1:100 and at 1:400.
+ *   hatchWidth   line width in mm on paper (0.05; round 53: 0.13)
+ * World units are mm on paper; the patterns below are in mm of the pattern, times DT.HATCH_REAL real mm at scale 1, so a
+ * 300 mm wall gets about 7 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse for walls).
  *
  * The ANSI patterns follow the AutoCAD / ANSI definitions (acadiso.pat, in mm): every family of lines is
  * [angle, x origin, y origin, shift along the line, distance to the next line, dashes (+ drawn, - gap)], in a frame with
@@ -24,8 +26,20 @@
 
   DT.HATCH_KEYS = ['hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth'];
   // the values a hatch starts with when it is switched on where there was none (like a new shadow, round 21b)
-  DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.13 };
-  DT.HATCH_SCALE = [0.1, 50]; // the factors a scale may have
+  DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05 }; // round 53b: 0.05 (was 0.13)
+  DT.HATCH_SCALE = [0.05, 200]; // the factors the Scale field allows (round 53b; round 53: 0.1 to 50)
+  DT.HATCH_WIDTH = [0.01, 20]; // the line widths the Line width field allows (round 53b; round 53: from 0.05)
+  DT.HATCH_REAL = 40 / 3.175; // real mm per mm of the pattern at scale 1: ANSI 31 lines 40 mm apart in reality (round 53b)
+  // paper mm per mm of the pattern for shape s in a drawing at 1:mmPerUnit (the menu's pictures: s.hatchPaper, on paper)
+  DT.hatchFactor = function (s, mmPerUnit) {
+    const v = +s.hatchScale, f = isFinite(v) && v > 0 ? Math.min(1e5, Math.max(1e-4, v)) : 1; // converted older hatches may lie outside the field's limits
+    return s.hatchPaper ? f : (f * DT.HATCH_REAL) / (mmPerUnit || (DT.doc && DT.doc.mmPerUnit) || 100);
+  };
+  // round 53 had the scale on paper (1 = 3.175 mm on paper): the factor that keeps such a hatch looking the same at 1:mmPerUnit
+  DT.hatchFromPaper = function (s, mmPerUnit) {
+    const v = +s.hatchScale;
+    if (isFinite(v) && v > 0) s.hatchScale = (v * (mmPerUnit || 100)) / DT.HATCH_REAL;
+  };
 
   // ---------- Organic: one tile of 24 x 24 mm, made once from a fixed seed (the same everywhere, every time) ----------
   const TILE = 24; // large enough that the repeat does not catch the eye
@@ -71,7 +85,7 @@
   const E = [6.35, -6.35];
   DT.HATCHES = [
     { key: '', name: 'Off', tip: 'No hatch' },
-    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 3.175 mm apart on paper at scale 1', step: 3.175, ink: 1 / 3.175,
+    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 40 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
       fam: [[45, 0, 0, 0, 3.175]], tile: { a: 45, g: 3.175, nw: 1, nh: 1 } },
     { key: 'ansi33', name: 'ANSI 33', tip: 'ANSI 33: lines at 45°, solid and dashed in turn (bronze, brass, copper)', step: 3.175, ink: (1 + 2 / 3) / 6.35,
       fam: [[45, 0, 0, 0, 6.35], [45, 4.490128, 0, 0, 6.35, [3.175, -1.5875]]], tile: { a: 45, g: 1.5875, nw: 3, nh: 4 } },
@@ -96,7 +110,6 @@
     if (s.hatchColor && s.hatchColor !== 'none') return s.hatchColor; // an own colour
     return s.stroke && s.stroke !== 'none' ? s.stroke : '#111827'; // like the line; a shape without a line: black
   };
-  function scaleOf(s) { const v = +s.hatchScale; return isFinite(v) && v > 0 ? Math.min(DT.HATCH_SCALE[1], Math.max(DT.HATCH_SCALE[0], v)) : 1; }
   function widthOf(s) { const v = +s.hatchWidth; return isFinite(v) && v > 0 ? v : DT.HATCH_STD.hatchWidth; }
   function opacityOf(s) { const v = +s.hatchOpacity; return isFinite(v) ? Math.min(1, Math.max(0.05, v)) : 1; }
   // where the pattern starts: the middle of a box, else the first point (so the pattern moves with the shape)
@@ -218,7 +231,7 @@
   DT.drawHatch = function (c, s, o) {
     const H = BY_KEY[DT.hatchOf(s)];
     if (!H) return;
-    const sg = scaleOf(s), th = ((H.angle || 0) + (+s.hatchAngle || 0)) * D, w = widthOf(s), lw = Math.max(w, o.minW || 0);
+    const sg = DT.hatchFactor(s), th = ((H.angle || 0) + (+s.hatchAngle || 0)) * D, w = widthOf(s), lw = Math.max(w, o.minW || 0);
     // on the screen a line is at least 1 px wide (minW); a hatch line thinner than that is drawn fainter instead (at least
     // 40 %), so a zoomed-out hatch looks light, as on paper, and not like a dark area
     const fade = o.minW ? Math.max(0.4, Math.min(1, w / o.minW)) : 1;
@@ -298,7 +311,7 @@
       }
       g.setTransform(z, 0, 0, z, dx, dy);
       DT.drawShape(g, { type: 'box', kind: 'rect', x: W / z / 2, y: Hh / z / 2, w: (W + 8) / z, h: (Hh + 8) / z, rot: 0, stroke: 'none', fill: 'none',
-        hatch: k, hatchAngle: 0, hatchScale: 1, hatchColor: col, hatchOpacity: 1, hatchWidth: 1 / z }, 0);
+        hatch: k, hatchPaper: true, hatchAngle: 0, hatchScale: 1, hatchColor: col, hatchOpacity: 1, hatchWidth: 1 / z }, 0);
     };
     draw(0, 0);
     // a sparse pattern (Organic) is moved by whole pixels so that its ink sits in the middle of the picture (and of its button)

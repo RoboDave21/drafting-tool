@@ -37,7 +37,7 @@
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
     // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
     // xlines are the construction lines (round 19), endless helper lines that are never exported
-    return { app: 'drafting-tool', version: 3, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
+    return { app: 'drafting-tool', version: 4, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
   DT.doc = DT.newDoc();
@@ -77,7 +77,7 @@
     return { stroke: '#111827', strokeOpacity: 1, strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
-      hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.13 }; // round 53 (hatch.js DT.HATCH_STD)
+      hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05 }; // round 53, 53b (hatch.js DT.HATCH_STD)
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
   const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
@@ -86,7 +86,7 @@
   let saveDue = false;
   function saveStyles() {
     saveDue = false;
-    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 2, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
+    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 3, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
   }
   function styleChanged() { // saved once after a burst of changes (and at the latest when the page is left)
     if (!saveDue) { saveDue = true; setTimeout(saveStyles, 0); }
@@ -126,6 +126,9 @@
           ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
         }
       }
+      // round 53b: the hatch scale is now in reality (1 = ANSI 31 lines 40 mm apart) and new lines are 0.05 mm: a scale
+      // remembered by round 53 (on paper, no drawing scale known) starts again at 1, its standard width 0.13 becomes 0.05
+      if (!(o.version >= 3)) for (const t of DT.STYLE_TOOLS) { ownStyle[t].hatchScale = 1; if (ownStyle[t].hatchWidth === 0.13) ownStyle[t].hatchWidth = 0.05; }
       if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) lastStyleTool = DT.styleMemoryOf(o.last);
     }
   } catch (e) { /* storage not available or broken data: the defaults */ }
@@ -290,7 +293,9 @@
     delete doc.background;
     if (!doc.origin) doc.origin = { x: 0, y: 0 }; // before round 17: the zero point was world 0,0
     if (!Array.isArray(doc.xlines)) doc.xlines = []; // before round 19: no construction lines
-    doc.version = 3;
+    // version 3 (round 53) had the hatch scale on paper; since round 53b it is in reality: converted so it looks the same
+    if (!(doc.version >= 4)) for (const s of doc.shapes) if (s.hatchScale != null) DT.hatchFromPaper(s, doc.mmPerUnit);
+    doc.version = 4;
   };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {

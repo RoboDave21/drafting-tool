@@ -1876,6 +1876,7 @@
     const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
       const s = DT.clone(o);
       DT.migrateShape(s); // may come from a drawing in an older version of the tool
+      if (!(clip.version >= 4) && s.hatchScale != null) DT.hatchFromPaper(s, clip.mmPerUnit || DT.doc.mmPerUnit); // round 53: on paper (53b)
       s.id = DT.newId();
       delete s.locked; // a copy can be moved, otherwise it would sit locked on top of the original
       if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group
@@ -1906,7 +1907,7 @@
   DT.copy = function () {
     if (!DT.sel.size) return null;
     const shapes = DT.selected().map(DT.clone);
-    clipboard = { shapes: shapes, images: DT.usedImages(shapes), plans: DT.usedPlans(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
+    clipboard = { version: 4, shapes: shapes, images: DT.usedImages(shapes), plans: DT.usedPlans(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
     pasteN = 0;
     return clipboard;
   };
@@ -1917,7 +1918,7 @@
     if (clipboard && clipboard.shapes.length) addCopies(clipboard, ++pasteN, at);
   };
   DT.canPaste = function () { return !!(clipboard && clipboard.shapes.length); };
-  DT.duplicate = function () { if (DT.sel.size) addCopies({ shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
+  DT.duplicate = function () { if (DT.sel.size) addCopies({ version: 4, shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
   DT.deleteSel = function () {
     if (DT.xsel) { // the selected construction line
       DT.doc.xlines = (DT.doc.xlines || []).filter(function (x) { return x.id !== DT.xsel; });
