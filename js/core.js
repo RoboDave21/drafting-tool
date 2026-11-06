@@ -77,7 +77,7 @@
     return { stroke: '#111827', strokeOpacity: 1, strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
-      hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05 }; // round 53, 53b (hatch.js DT.HATCH_STD)
+      hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
   const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
@@ -769,7 +769,7 @@
   // keys a shape keeps when it becomes a free shape (or a line again)
   const KEEP = ['group', 'locked', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
     'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType',
-    'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth']; // round 53
+    'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth', 'hatchAuto']; // round 53, 53d
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4
   // smooth points, rounded corners and bent lines as curves, freehand lines and combined shapes as a
   // few curves through their outline. Same id; not yet in the drawing.

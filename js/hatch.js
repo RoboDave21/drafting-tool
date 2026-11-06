@@ -12,7 +12,9 @@
  *                had it on paper, 53b ANSI 40 mm: older drawings are converted so they keep their look, DT.hatchUpgrade)
  *   hatchColor   '' = like the line (the shape's line colour), or '#rrggbb' ('')
  *   hatchOpacity 0.1 .. 1 (1)
- *   hatchWidth   line width in mm on paper (0.05; round 53: 0.13)
+ *   hatchWidth   line width in mm on paper (0.05; round 53: 0.13), used while hatchAuto is off
+ *   hatchAuto    true: the line width follows the hatch's line spacing on paper (round 53d, like a pipe's Auto width;
+ *                on for new hatches; missing = off, so older hatches keep their width): DT.hatchAutoWidth
  * World units are mm on paper; the patterns below are in mm of the pattern, times realOf (real mm per mm of the pattern at
  * scale 1), so a 300 mm wall gets about 5 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse
  * for walls; round 53c: slightly larger, his pick).
@@ -27,15 +29,30 @@
   const DT = window.DT;
   const D = Math.PI / 180;
 
-  DT.HATCH_KEYS = ['hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth'];
+  DT.HATCH_KEYS = ['hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth', 'hatchAuto'];
   // the values a hatch starts with when it is switched on where there was none (like a new shadow, round 21b)
-  DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05 }; // round 53b: 0.05 (was 0.13)
+  DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53b: 0.05 (was 0.13); 53d: Auto
   DT.HATCH_SCALE = [0.05, 200]; // the factors the Scale field allows (round 53b; round 53: 0.1 to 50)
   DT.HATCH_WIDTH = [0.01, 20]; // the line widths the Line width field allows (round 53b; round 53: from 0.05)
   // real mm per mm of the pattern at scale 1 (round 53c, his pick "slightly larger"): ANSI lines 55 mm apart in reality, Earth's
   // squares of three lines 120 mm; Organic's tile is drawn in real mm. Round 53b had 40 / 3.175 for every pattern.
   const REAL_ANSI = 55 / 3.175, REAL_EARTH = 120 / 6.35, REAL_53B = 40 / 3.175;
   function realOf(k) { return k === 'earth' ? REAL_EARTH : k === 'organic' ? 1 : REAL_ANSI; }
+  // Auto width (round 53d, his wish "like the pipe tool's Auto width"; agreed: the line width only, from the spacing): 0.1 x the
+  // spacing of the hatch's lines on paper (Earth: the lines of a group, Organic: a typical grain), at least 0.03 mm and at most
+  // 0.18 mm, in steps of 0.01 mm. ANSI at scale 1: 1:50 0.11 mm, 1:100 0.06 mm, 1:200 0.03 mm.
+  DT.HATCH_AUTO = { k: 0.1, min: 0.03, max: 0.18 };
+  function spacingOf(k) { return k === 'earth' ? 2.38125 : k === 'organic' ? 60 : 3.175; } // mm of the pattern
+  DT.hatchAutoWidth = function (s, mmPerUnit) {
+    const A = DT.HATCH_AUTO, w = A.k * spacingOf(s.hatch) * DT.hatchFactor(s, mmPerUnit);
+    return Math.min(A.max, Math.max(A.min, Math.round(w * 100 + 1e-9) / 100));
+  };
+  // the line width a hatch is drawn with now: its Auto width, or its own
+  DT.hatchWidthOf = function (s, mmPerUnit) {
+    if (s.hatchAuto && !s.hatchPaper) return DT.hatchAutoWidth(s, mmPerUnit);
+    const v = +s.hatchWidth;
+    return isFinite(v) && v > 0 ? v : DT.HATCH_STD.hatchWidth;
+  };
   // paper mm per mm of the pattern for shape s in a drawing at 1:mmPerUnit (the menu's pictures: s.hatchPaper, on paper)
   DT.hatchFactor = function (s, mmPerUnit) {
     const v = +s.hatchScale, f = isFinite(v) && v > 0 ? Math.min(1e5, Math.max(1e-4, v)) : 1; // converted older hatches may lie outside the field's limits
@@ -127,7 +144,7 @@
     if (s.hatchColor && s.hatchColor !== 'none') return s.hatchColor; // an own colour
     return s.stroke && s.stroke !== 'none' ? s.stroke : '#111827'; // like the line; a shape without a line: black
   };
-  function widthOf(s) { const v = +s.hatchWidth; return isFinite(v) && v > 0 ? v : DT.HATCH_STD.hatchWidth; }
+  function widthOf(s) { return DT.hatchWidthOf(s); }
   function opacityOf(s) { const v = +s.hatchOpacity; return isFinite(v) ? Math.min(1, Math.max(0.05, v)) : 1; }
   // where the pattern starts: the middle of a box, else the first point (so the pattern moves with the shape)
   function anchorOf(s) {

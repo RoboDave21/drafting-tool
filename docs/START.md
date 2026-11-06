@@ -81,9 +81,11 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-06, after round 53c)
+## Current state (2026-11-06, after round 53d)
 
-- Rounds 1 to 54b, 53b and 53c are built and pushed (latest app change: round 53c, his picks from a mock-up: ANSI hatches with
+- Rounds 1 to 54b and 53b to 53d are built and pushed (latest app change: round 53d, **Auto line width for hatches** like the
+  pipes' Auto width: an `Auto` tile after the hatch's Line width, on for new hatches, the width 0.1 × the hatch's line spacing on
+  paper (0.03 to 0.18 mm), a typed or stepped width turns it off; before that round 53c, his picks from a mock-up: ANSI hatches with
   lines 55 mm apart in reality at scale 1 (about 5 in a 300 mm wall), Earth squares of 120 mm, and a new plain **Organic**:
   "Mixed grains", open circles and triangles of three sizes and dots, sparse, a 4 m tile; before that round 53b, **hatches sized
   in reality**: his report, the hatches were always too large and their lines too thick; `Scale` follows the drawing scale like
@@ -159,7 +161,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 53c (hatch sizes, Organic as mixed grains), 53b (hatches sized in reality, 0.05 mm lines), 54b (Copy style a flat brush, the brush pointer), 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 53d (Auto hatch line width), 53c (hatch sizes, Organic as mixed grains), 53b (hatches sized in reality, 0.05 mm lines), 54b (Copy style a flat brush, the brush pointer), 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8

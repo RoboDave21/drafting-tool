@@ -118,7 +118,7 @@ Width in CSS px. "Changed" = what round 54 changed.
 | `hatchAngle` | Hatch menu | angle | 84 | 98 → 84 |
 | `hatchScale` | Hatch menu | factor | 84 | 98 → 84 |
 | `hatchOpacity` | Hatch menu | % | 76 | 74 → 76 |
-| `hatchWidth` | Hatch menu | line width (0.01 to 20 since round 53b) | 96 | 98 → 96 |
+| `hatchWidth` | Hatch menu | line width (0.01 to 20 since round 53b; with `Auto` since 53d: shows the Auto width, a typed or stepped one turns Auto off) | 96 | 98 → 96 |
 | `convWIn` | conveyor panel | real mm | 112 | 98 → 112 (a 4-digit width did not fit: 21 px for "1500") |
 | `convHIn` | conveyor panel | real mm | 76 | 98 → 76 |
 | `arrCols`, `arrRows`, `arrCount` | Array panel | count | 108 | 115 / 96 / 99 → 108 (Shift 10) |

@@ -644,6 +644,8 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .picPop .fld { width: 96px; } /* round 54: an icon, 4 digits and mm (PDF lines, the hatch's line width; was 98); the % and px fields 76 */
 .picPop .fld:has(input.pct) { width: 76px; }
 .picPop .fld:has(#hatchAngle), .picPop .fld:has(#hatchScale) { width: 84px; } /* an icon, the value, ° or × (the same width, one above the other) */
+.hwBox { display: flex; align-items: center; gap: 8px; } /* round 53d: the hatch's Line width and its Auto switch */
+#hatchAutoBtns > button { width: auto; padding: 0 8px; font-size: 12px; line-height: 24px; }
 .psep { height: var(--hair, 1px); margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
 .pclr { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); } /* round 42: Fill's Picked row: Clear areas and how many */
 .prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */

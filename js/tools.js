@@ -191,6 +191,7 @@
       if (!DT.canHatch(s)) return undefined;
       if (k === 'hatch') return DT.hatchOf(s);
       if (!DT.hatchOf(s)) return undefined;
+      if (k === 'hatchAuto') return !!s.hatchAuto; // round 53d: missing = off (a hatch drawn before keeps its width)
       return s[k] != null ? s[k] : DT.HATCH_STD[k];
     }
     if (k === 'strokeWidth' && s.pipe) DT.pipeSyncW(s); // round 43: an Auto pipe's width as it is drawn now
