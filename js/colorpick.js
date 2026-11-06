@@ -84,7 +84,7 @@
   const BAR_C = 0.37; // the chroma bar ends here (no screen colour has more than about 0.32)
 
   // ---------- the panel ----------
-  let el = null, sv, dot, hue, knob, eye, eyeRow, fmtBtns, wasBtn, nowEl, vals, recentBox, title, lchBox, bars = {};
+  let el = null, sv, dot, hue, knob, eye, eyeRow, fmtBtns, wasBtn, wasSw, nowEl, vals, recentBox, title, lchBox, bars = {};
   let opts = null, start = '', last = '', dragging = false, eyeBusy = false, quietUntil = 0, anchorEl = null, skipClickOn = null;
   // the colour now: its hex, the HSV of the field and the bar, and the OKLCH as typed (kept, so steps do not drift)
   const st = { hex: '#000000', h: 0, s: 0, v: 0, L: 0, C: 0, H: 0 };
@@ -131,6 +131,9 @@
     el.id = 'colourPicker';
     el.innerHTML =
       '<div class="cpTitle"></div>' +
+      // round 51b: before / now as one wide strip under the title, two equal halves, no border, a hard edge between them
+      '<div class="cpPrev"><button class="cpWas" type="button"><span class="cpSw"></span><span class="cpLbl">Before</span></button>' +
+      '<div class="cpNowBox"><span class="cpNow cpSw"></span><span class="cpLbl">Now</span></div></div>' +
       '<div class="cpHSV"><div class="cpSV" tabindex="0" title="Drag: left / right = more or less colour, up / down = lighter or darker. Arrow keys: 1 % (Shift: 10 %)."><div class="cpDot"></div></div>' +
       '<div class="cpRow cpEyeRow"><button class="cpEye" type="button"></button>' +
       '<div class="cpHue" tabindex="0" title="Hue: drag along the bar. Arrow keys: 1° (Shift: 10°)."><div class="cpKnob"></div></div></div></div>' +
@@ -147,7 +150,7 @@
       '<button type="button" data-v="hex" title="Values as a hex code (#rrggbb)">Hex</button>' +
       '<button type="button" data-v="rgb" title="Values as red, green and blue, 0 to 255">RGB</button>' +
       '<button type="button" data-v="oklch" title="Values as lightness, chroma and hue (OKLCH): even steps you can see. The colour is still stored as a normal hex colour.">OKLCH</button>' +
-      '</div><div class="cpPrev"><button class="cpWas" type="button"></button><span class="cpNow"></span></div></div>' +
+      '</div></div>' +
       '<div class="cpRow cpVals"></div>' +
       '<div class="cpRow cpRecent"><span class="plbl">Recent</span><div class="sw"></div></div>';
     document.body.appendChild(el);
@@ -161,7 +164,7 @@
       bars[r.dataset.k] = { row: r, cap: r.querySelector('.cpCap'), bar: b, cv: b.querySelector('canvas'), knob: b.querySelector('.cpKnob') };
     });
     fmtBtns = el.querySelector('.cpFmt');
-    wasBtn = el.querySelector('.cpWas'); nowEl = el.querySelector('.cpNow');
+    wasBtn = el.querySelector('.cpWas'); wasSw = wasBtn.querySelector('.cpSw'); nowEl = el.querySelector('.cpNow');
     vals = el.querySelector('.cpVals'); recentBox = el.querySelector('.cpRecent .sw');
 
     // dragging in the field and on the bar: the pointer is captured, so it keeps tracking outside; the handle stays at the edges
@@ -452,7 +455,7 @@
     eye.disabled = !window.EyeDropper;
     eye.title = window.EyeDropper ? 'Pick a colour from anywhere on the screen (Esc: stop picking)'
       : 'Not available: this browser has no eyedropper. Edge and Chrome have one.';
-    wasBtn.style.background = start;
+    wasSw.style.background = start;
     wasBtn.title = 'Before: ' + start + '. Click to go back to it.';
     st.h = 0; st.s = 0; st.v = 0; st.H = 0;
     const rgb = hex2rgb(start), hs = rgb2hsv(rgb[0], rgb[1], rgb[2]);

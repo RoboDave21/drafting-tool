@@ -57,7 +57,8 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   like the others (`--pop`, the frame, 6 px corners, the soft shadow) built from the app's parts: a 5 px cornered
   saturation / brightness field and a hue bar with round handles (white ring with a thin dark line, filled with the colour:
   they sit on colours, so the same in both modes, tokens `--cp-ring`, `--cp-ring-line`), the eyedropper as a round 46 grey
-  tile (blue while picking), the switch Hex | RGB | OKLCH (`.seg`), a before / now pill, the soft value fields (`.fld`) and
+  tile (blue while picking), the switch Hex | RGB | OKLCH (`.seg`), before / now as a wide borderless strip under the title
+  (round 51b: two equal halves on whole pixels, nothing drawn between them, a small word under each), the soft value fields (`.fld`) and
   the last 7 colours as normal colour squares. It opens beside the menu its wheel is in (top level with the menu), else under
   the wheel. Live while changing; a click outside or Enter keeps it (one undo step), Esc goes back. Details: row "Colour
   picker" in [style.md](../features/style.md).

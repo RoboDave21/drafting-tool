@@ -347,13 +347,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cpBar .cpKnob { z-index: 1; }
 .cpick.lch .cpVals .cpEye { margin-right: 4px; } /* the eyedropper and the hex code under the switch */
 .cpFmt { flex: 1; }
-/* before / now: one pill of two halves; a click on "before" goes back to it */
-.cpPrev { flex: none; display: flex; width: 52px; height: 26px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--sw-line); }
-.cpPrev > * { flex: 1; }
-.cpWas { min-width: 0; height: 26px; padding: 0; border: 0; border-radius: 0; cursor: pointer; }
-.cpWas:hover { box-shadow: inset 0 0 0 1px var(--text-3); }
-.cpNow { display: block; box-shadow: inset 0 0 0 1px var(--sw-line); }
-.cpWas { box-shadow: inset 0 0 0 1px var(--sw-line); }
+/* before / now (round 51b, his wish: larger, no border, no blurred line between the colours): one strip under the title,
+   two equal halves of 120 px (whole screen pixels at 100 / 125 / 150 %), 32 px high, 6 px outer corners, no border and
+   nothing drawn where they meet; a small word under each. A click on "Before" (the colour or its word) goes back to it. */
+.cpPrev { display: flex; margin-bottom: 8px; }
+.cpPrev > * { flex: none; width: 120px; display: flex; flex-direction: column; }
+.cpWas { height: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; text-align: left; }
+.cpSw { display: block; height: 32px; }
+.cpWas .cpSw { border-radius: 6px 0 0 6px; }
+.cpNow { border-radius: 0 6px 6px 0; }
+.cpLbl { font-size: 12px; line-height: 16px; margin-top: 3px; color: var(--text-2); }
+.cpWas:hover { background: none; }
+.cpWas:hover .cpLbl { color: var(--text); }
 .cpVals { gap: 4px; }
 .cpick .fld { flex: 1 1 0; min-width: 0; padding: .5px 6px 0; gap: 4px; }
 .cpick .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
