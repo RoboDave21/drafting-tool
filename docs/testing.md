@@ -118,6 +118,39 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   `requestAnimationFrame` and record the gaps, per phase (zoom in deep, still, pan, zoom out, two
   copies); a `PerformanceObserver` for `longtask` shows main-thread blocks.
 
+## Sharp at every scaling: the test pattern (round 52, for every round that changes anything visible)
+
+His PCs run Windows at 100 % (most), 150 % (a few) and 125 % (fewest). Every new or changed tool, icon, field, menu, panel or
+dialog is checked at all three, light and dark, before it is handed over. The rule is in
+[design/guidelines.md](design/guidelines.md), "Sharp at every scaling"; the scripts are in `tests/pixels/` (README there).
+
+1. **Build it by the rule**: heights and widths multiples of 4 (controls 24 px, square icon buttons 24 × 24), bars a whole
+   number of screen pixels high, gaps and hairlines that are not multiples of 4 in `var(--hair)` / `var(--g2)`, the existing
+   classes (so `snapIcons` and `pixelIcon` handle it), icons on the 16 px grid with 1 px lines, centred in their grid.
+2. **A new menu, panel or dialog**: add it to `CLICK` or `HOVER` (or a `dlg…` screen) in `tests/pixels/audit.js`.
+3. **Run** `node tests/pixels/audit.js` (about 15 minutes; only the changed screens: `node tests/pixels/audit.js 1,1.25,1.5
+   light,dark pipe,conv`). It must end with **No problems**: no soft edge, nothing more than 1 screen px off its middle,
+   the gap around every chosen switch pill and the chosen colour square's ring and gap the same on all four sides, icon
+   sharpness about the same at every scaling (median about 0.72).
+4. **Look at the "check" items** on the screen images it saved (path printed; zoom in, e.g. 6 times, nearest neighbour):
+   half a pixel where an odd number of pixels must be split is the known limit (guidelines, rule 7); anything else gets fixed.
+   Look at least at the changed parts at 100 % and 150 % zoomed, both modes: edges crisp, corners even, icons crisp, text and
+   icons in the middle, neighbours on one top and bottom line, equal gaps, nothing sticking out.
+5. **Measure, never guess** text nudges: if text sits high or low, change the CSS by a screen pixel (`var(--hair)`), or per
+   scaling at the end of `css/style.css` (`:root[data-px="125"] …`), and run again.
+6. **Layout unchanged elsewhere**: compare the bars with the last commit (`git archive HEAD` into a temp folder, `DTURL`):
+   the style bar keeps its 3 rows on a full-HD window (1886 px inside at 100 %; row 1 is tight), every box within 1 px.
+7. **Say what was measured** in the history entry: scalings, modes, screens, the summary's result and what is left.
+
+Pitfalls (rounds 37g, 46, 47, 51c, 52): a new headless Edge per scaling with `--force-device-scale-factor` (emulating the
+scaling with `Emulation.setDeviceMetricsOverride` places text differently); a fresh profile per run (else the crash-backup
+question); check `devicePixelRatio` (a leftover Edge on the same port once answered with the wrong scaling); the Edge started
+by Node relaunches itself, so stop every `msedge.exe` whose command line holds the profile folder (cdp.js does); headless Edge
+stops drawing now and then (focus emulation, `Page.bringToFront`, a screencast: cdp.js / audit.js do it); moving the test mouse
+across the left toolbar switches hover panels (round 49): jump straight onto a button, then into its panel; the keyboard focus
+ring of the first button of a dialog counts as ink (audit.js blurs it); Chromium snaps box backgrounds and borders to whole
+screen pixels by itself, but not text, box-shadows or SVG lines.
+
 ---
 
 ## 11. Git and GitHub

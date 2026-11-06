@@ -23,7 +23,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   (`.seg`: the grey track, the chosen option a raised pill); a setting that is on or off by itself is a button that turns
   blue (`--sel-bg`) when on, its icon or letter keeping its colour. **On / off buttons inside menus** (round 46, his choice of
   the mock-ups "grey tiles", first used for the text menu's Bold / Italic / Underline): a `.togs` row of separate tiles, each
-  30 px wide and as high as a switch track (26 px), in the track's grey (`--seg-track`) with its 6 px corners, 4 px apart,
+  30 px wide and as high as a switch track (26 px; since round 52 28 × 24), in the track's grey (`--seg-track`) with its 6 px corners, 4 px apart,
   `--btn-hover` under the mouse, `--sel-bg` when on; the row starts at the control column like the switches below it, and
   ui.js `snapIcons` puts each tile on whole screen pixels (round 46 did this in `popup`; round 47 for every control). Never put several on / off settings into one switch track: it
   reads as "only one". Details: row "Text Format: three on / off tiles" in [style.md](../features/style.md).
@@ -40,7 +40,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   buttons have their left / right gaps evened by 1 px. Measured on screen images at 100 / 125 / 150 %, light and dark: fields
   centred within half a screen pixel both ways, words and labels within 1 px; where the free pixels cannot be split evenly
   (an odd number) half a pixel stays. A new control: use the existing classes and check it the same way
-  ([testing.md](../testing.md), round 47).
+  ([testing.md](../testing.md), round 47). Since round 52 the full rule is "Sharp at every scaling" below.
 - **Buttons never change place** with the selection (row "Style bar layout" below).
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (rule below, rows
   "Light and dark mode" and the contrast table).
@@ -70,6 +70,58 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   is striped grey, never a false colour.
 - **Palettes** (the shape and text colours, the 12 places, the own colour) are described in
   [style.md](../features/style.md) (rows "Colour palette", "Two palettes", "Swatch signs").
+
+## Sharp at every scaling (round 52, a rule for everything visible)
+
+His wish (2026-11-06): "At all sizes the icons, the fields, the text, everything should stay sharp, aligned, most importantly
+aligned, centred. It should just look right." His PCs run Windows at **100 %** (most), **150 %** (a few) and **125 %**
+(fewest), Edge zoom always 100 %. All three must look right; 100 % first, then 150 %, then 125 %.
+
+**Why things go soft.** At 125 % one CSS pixel is 1.25 screen pixels, at 150 % 1.5. A size, position or line that is not a
+whole number of *screen* pixels is rounded by the browser, each edge, each text line and each icon on its own, so things land
+half a pixel or a pixel apart, edges look soft and 1 px lines smear over two pixels. Multiples of **4 CSS px** are whole at all
+three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only at 100 %.
+
+**The rules** (every new tool, icon, field, menu, panel, dialog):
+1. **Heights and widths of controls are multiples of 4 CSS px.** Fields, buttons, switch tracks, on / off tiles, size lists:
+   **24 px high** (round 52, his choice; was 26). Square icon buttons stay square: **24 × 24** (`.btns button`, Lock). Picture
+   tiles (an icon over a word) may be taller (their height comes from the content). Colour squares 20 × 20. The left toolbar's
+   buttons 36 px wide and at most 36 px high (ui.js `fitToolbar` makes them lower on a short window, always in whole screen
+   pixels and with as many free pixels above the 20 px icon as below it). The tabs 28 px, the tab row 4 + 28.
+2. **Bars are a whole number of screen pixels high**, so everything below (toolbar, canvas) starts on whole pixels: padding and
+   row gaps in multiples of 4 (top bar 6 + 24 + 6, the style bar's rows 24 with 12 between them: row gap 4 + `.brk` 4 + 4).
+   Borders are fine: the browser rounds a border to whole screen pixels (also for the layout).
+3. **Small gaps and hairlines that cannot be a multiple of 4 use screen-pixel units** (set in `index.html`, updated when the
+   scaling changes): `--hair` = exactly 1 screen pixel, `--g2` = 2 CSS px rounded to whole screen pixels (2 / 3 / 3). A 1 px
+   line drawn with `box-shadow` (the switch pill's frame, the colour picker's edges, the colour squares' inner edge, the wheel's
+   hover ring) is `var(--hair)`, never `1px` (a box-shadow is not rounded: 1.25 / 1.5 px looked soft). A 1 px high element is
+   `height: var(--hair)`. The gap around a switch pill is the option's transparent border `var(--g2)` (round 37c's idea), so it
+   is the same on all four sides at every scaling.
+4. **Every box sits on whole screen pixels**: ui.js `snapIcons` moves each field, button, switch option, group word and menu
+   label of the bars, the open menus and the open dialogs (`BOX_SEL`), then the colour squares, then the icons. A new control
+   uses the existing classes or is added to `BOX_SEL`.
+5. **Icons are drawn in screen pixels** (round 52): ui.js `pixelIcon` draws every icon of the bars, toolbar, open menus and
+   dialogs again for the scaling: line centres on pixel centres, filled edges on pixel edges, symmetric about the icon's middle,
+   lines **1 screen pixel** wide (his choice for 150 %: thin and crisp; 2 px looked bold). At 100 % nothing changes. New icons
+   still follow [icons.md](icons.md) (16 px grid, 1 px lines on half pixels, shown 1:1 with `svg(inner, size, grid)`), so they
+   are sharp at 100 % and the redraw has whole numbers to work from. Then `snapIcons` centres the icon's **drawing** (not its
+   square) in its button on whole screen pixels: up and down always, left and right when the icon is all the button shows (not
+   in picture tiles).
+6. **Text sits in the middle of its control.** Inter's digits and capitals sit high in their line, and each scaling rounds the
+   line differently. One-line word buttons: `line-height: 22px; padding-top: .5px` (top bar, dialogs, the pipe and conveyor
+   panels' buttons); switch words in menus 1 screen px lower (`.pop .seg:not(.tiles) > button`); fields `padding-top: .5px`;
+   where the three scalings need different nudges, a rule per scaling at the end of `css/style.css` (`:root[data-px="125"]`
+   ..., set in `index.html`). Letter, value and unit of a field stay on one baseline. Measure, never guess: the amounts in the
+   CSS were measured on screen images.
+7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the thinnest
+   line width sample), text widths (text is placed in fractions of a pixel from side to side), the colour squares' 2 px gaps
+   at 125 % (2.5 screen px: alternately 2 and 3), the colour picker's 12 px bars in their 24 px rows at 125 %, the handles that
+   follow a value.
+8. **Rounded colour areas that must be exact** (the before / now strip) are drawn on a canvas pixel by pixel (round 51c); the
+   browser's own rounded corners can leave a faint pixel outside the edge at 125 / 150 %.
+
+**How to check** (every round that changes anything visible): the test pattern in [testing.md](../testing.md), "Sharp at
+every scaling", with the scripts in `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark).
 
 ## Rule for interface colours (from "Rules every change must follow")
 

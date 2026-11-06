@@ -1,0 +1,65 @@
+// tests/pixels/summary.js: the verdict on a report of audit.js (round 52). Also on its own: node tests/pixels/summary.js <report.json>
+// All values in screen pixels. "Problem" = must be fixed before a round is handed over; "Check" = look at the screen image
+// (often a known limit: half a pixel where an odd number of pixels must be split, see docs/design/guidelines.md).
+// Known measuring limits, looked at on zoomed screen images in round 52 and found right: they stay "check" (with the reason).
+// Add one only after looking at it zoomed at 100 / 125 / 150 %, light and dark; say why.
+const KNOWN = [
+  [/#btnBrush|#btnStraighten|tintModeBtns button "The lines keep|textPop span "Align"|convPop span "Type"/, 'a word with g, p or y: its ink box reaches below the line'],
+  [/#btnTextColor/, 'the bar under the A is the text colour (dark on dark in dark mode is not seen as ink)'],
+  [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
+  [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],
+  [/#resizeBtns|#cropBtns/, 'menu rows with an icon and two lines of text'],
+  [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
+  [/#dashBtns button "dot"/, 'the dotted sample at 125 %: the dots cannot end evenly on both sides (whole screen pixels)'],
+];
+module.exports = function (R) {
+  const items = {}; // category -> key -> { level, values: {scale theme: v} }
+  const put = (cat, level, key, sc, v) => {
+    const kn = KNOWN.find((k) => k[0].test(key));
+    if (kn && level === 'problem' && cat.indexOf('not in the middle') >= 0) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
+    const c = (items[cat] = items[cat] || {}), it = (c[key] = c[key] || { level: 'check', v: {} });
+    if (level === 'problem') it.level = 'problem';
+    it.v[sc] = v;
+  };
+  const scaleName = (r) => r.scale * 100 + ' % ' + r.theme;
+  R.forEach((r) => {
+    const sc = scaleName(r), who = r.scene + ': ' + r.name;
+    if (r.kind === 'script error') { put('script errors on the page', 'problem', r.name, sc, 'error'); return; }
+    if (r.kind === 'switch pill gap' || r.kind === 'colour square ring') {
+      const sides = ['l', 'r', 't', 'b'].map((s) => r[s].join('+'));
+      if (new Set(sides).size > 1) put(r.kind + ' not the same on all four sides (left / right / top / bottom)', 'problem', who, sc, sides.join(' / '));
+      return;
+    }
+    if (r.edge && !r.framed) { const s = ['l', 't', 'r', 'b'].filter((k) => r.edge[k]); if (s.length) put('soft edge (a line between two colours)', 'problem', who + ' (' + s.join(',') + ')', sc, Math.max(...s.map((k) => r.edge[k]))); }
+    if (r.greyed) return;
+    // a picture tile (an icon over its word, taller than 34 px): its ink depends on the drawing, so up to 1.5 px is a check
+    const tile = r.p && (r.p[3] - r.p[1]) > 34 * r.scale && r.kind === 'option';
+    const off = (cat, v) => { if (v == null || Math.abs(v) <= 0.5) return; put(cat, Math.abs(v) > (tile ? 1.5 : 1) ? 'problem' : 'check', who + (tile ? ' (picture tile)' : ''), sc, v); };
+    off('text or icon not in the middle, up / down (+ = low)', r.vOff);
+    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows
+    off('value in a field not in the middle, up / down', r.vOffValue);
+    (r.iconSharp || []).forEach((s) => { if (s && s.vOff != null && r.kind !== 'option') off('icon not in the middle of its button, up / down', s.vOff); });
+    if (r.iconOnly && r.kind === 'button' && r.p && !/toolbar/.test(r.name) && Math.abs((r.p[2] - r.p[0]) - (r.p[3] - r.p[1])) === 1) put('icon button 1 px from square', 'check', who, sc, (r.p[2] - r.p[0]) + ' x ' + (r.p[3] - r.p[1]));
+  });
+  // icon sharpness per scaling: the share of each icon's ink in full pixels (1 = every pixel fully drawn)
+  const sharp = {};
+  R.forEach((r) => (r.iconSharp || []).forEach((s) => { if (s) (sharp[scaleName(r)] = sharp[scaleName(r)] || []).push(s.sharp); }));
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+  console.log('Icon sharpness (median share of ink in full pixels; should be about the same at every scaling, 100 %: about 0.72):');
+  Object.keys(sharp).sort().forEach((k) => {
+    const m = med(sharp[k]); console.log('   ' + k.padEnd(14) + m.toFixed(2) + '  (' + sharp[k].length + ' icons)');
+    if (m < 0.65) put('icons soft', 'problem', 'median ' + m.toFixed(2), k, m);
+  });
+  let problems = 0, checks = 0;
+  Object.keys(items).forEach((cat) => {
+    const list = Object.entries(items[cat]);
+    console.log('\n' + cat + ':');
+    list.sort((a, b) => (a[1].level === b[1].level ? 0 : a[1].level === 'problem' ? -1 : 1)).forEach(([k, it]) => {
+      if (it.level === 'problem') problems++; else checks++;
+      console.log('   ' + (it.level === 'problem' ? 'PROBLEM ' : 'check   ') + k.slice(0, 70).padEnd(70) + '  ' + Object.entries(it.v).map((e) => e[0] + ': ' + e[1]).join(', '));
+    });
+  });
+  console.log('\n' + (problems ? problems + ' problem(s)' : 'No problems') + ', ' + checks + ' to check on the screen images.');
+  return { problems, checks };
+};
+if (require.main === module) module.exports(JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8')));

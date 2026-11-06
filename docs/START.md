@@ -62,6 +62,11 @@ and [design/icons.md](design/icons.md).
   another way.
 - **Interface colours are tokens** at the top of `css/style.css` (light and dark), never hex codes in new
   controls; check both modes. **Icons** are drawn on the grid they are shown at, 1 px lines, never scaled.
+- **Sharp at every scaling** (round 52, his rule): everything visible sharp, aligned and centred at Windows scaling 100 %
+  (most of his PCs), 150 % and 125 %, light and dark: sizes in multiples of 4 px (controls 24 px high, square icon buttons
+  24 × 24), bars a whole number of screen pixels high, hairlines and small gaps in `var(--hair)` / `var(--g2)`, the existing
+  classes so `snapIcons` and `pixelIcon` place and redraw it. Rule: [design/guidelines.md](design/guidelines.md), "Sharp at
+  every scaling"; test pattern: [testing.md](testing.md), "Sharp at every scaling" (`node tests/pixels/audit.js`).
 - **One consistent design:** the soft menu style, hover panels that only close when the mouse leaves (one at a time, all
   through ui.js `hoverPanel`, round 49),
   greyed (not hidden) settings, buttons that never change place. See [design/guidelines.md](design/guidelines.md).
@@ -72,9 +77,13 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-06, after round 51c)
+## Current state (2026-11-06, after round 52)
 
-- Rounds 1 to 51 are built and pushed (latest app change: round 51c, the before / now strip drawn pixel by pixel, so its corners
+- Rounds 1 to 52 are built and pushed (latest app change: round 52, the whole interface sharp and centred at Windows scaling
+  100 / 125 / 150 %: icons drawn in screen pixels (1 px lines), fields, buttons and switches 24 px high (were 26), square icon
+  buttons 24 × 24, the gap around every switch pill the same on all four sides, hairlines one screen pixel, the bars and the
+  toolbar buttons (36 px wide) whole screen pixels, text and icons centred; the rule "Sharp at every scaling" in
+  [design/guidelines.md](design/guidelines.md) and the test `node tests/pixels/audit.js` ([testing.md](testing.md)); before that round 51c, the before / now strip drawn pixel by pixel, so its corners
   have no stray pixel at 150 %; round 51b, the colour picker's before / now as a wide borderless strip
   under the title, two equal halves with nothing between them; round 51, the colour picker in OKLCH shows three bars, Lightness, Chroma
   and Hue, instead of the big field, each painted with the colours it would give, the chroma bar striped beyond the screen's colours,
@@ -116,7 +125,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8

@@ -1,0 +1,60 @@
+# Pixel test: sharp and centred at 100 / 125 / 150 %
+
+Round 52. Not part of the app (the app itself never loads these files). It checks the rule
+"Sharp at every scaling" in [docs/design/guidelines.md](../../docs/design/guidelines.md); the step-by-step test pattern
+that uses it is in [docs/testing.md](../../docs/testing.md), "Sharp at every scaling".
+
+## Run it
+
+From the project folder (needs Node 22 or newer and Microsoft Edge; nothing to install):
+
+```
+node tests/pixels/audit.js
+```
+
+All screens, 100 / 125 / 150 %, light and dark: about 15 minutes. Only some:
+
+```
+node tests/pixels/audit.js 1.25,1.5 dark text,pipe,conv
+```
+
+(scalings, modes, screens). The screens are `bars`, the click menus `text shadow align combine resize textH unit bg lines
+fill`, the hover panels `free dim cloud arrow ellipse rect poly pipe conv xline`, `crop`, `ctx` (right-click menu),
+`pickHex pickRgb pickLch` (colour picker), `dlgScale dlgExport`. A new menu or panel: add it to `CLICK` or `HOVER` in
+`audit.js`.
+
+## What it does
+
+- A new headless Edge per scaling (`--force-device-scale-factor`, its own profile in the temp folder, deleted afterwards),
+  `index.html` from `file://`, a rectangle drawn with the mouse (and a test picture for the Image / PDF menus; never saved).
+- Each screen opened as he would (click menus by their button, hover panels by moving the mouse straight onto the button),
+  one screen image, then every control on it measured (`page-audit.js`):
+  - **soft edges**: a line between the control's fill and the background that is neither (an edge on half a pixel);
+  - **centred**: where the ink (text, icon) sits between the control's painted edges, up / down and left / right;
+    a menu label against the middle of its control; the value in a field;
+  - **icon sharpness**: how much of each icon's ink lies in fully drawn pixels (about the same at every scaling);
+  - **all four sides the same**: the gap around each chosen switch pill, the ring and white gap of the chosen colour square;
+  - **square**: icon-only buttons 1 px from square.
+- Writes `report.json` and one PNG per screen into the temp folder (the path is printed) and prints the summary
+  (`summary.js`): **PROBLEM** = must be fixed (more than 1 screen pixel off, a soft edge, uneven sides, soft icons);
+  **check** = look at the screen image (half to one pixel; often a known limit, listed in the guidelines, rule 7).
+- `node tests/pixels/summary.js <report.json>` prints the summary of an earlier run again.
+
+## Compare with an earlier version
+
+`git archive HEAD` (or a commit) into a temp folder and set `DTURL` to its `index.html`:
+
+```
+set DTURL=file:///C:/Temp/old/index.html
+node tests/pixels/audit.js
+```
+
+Other settings: `DTOUT` (output folder), `DTPORT` (first DevTools port, default 9633), `DTH` (window height, default 1100),
+`DTEDGE` (path of msedge.exe).
+
+## Files
+
+- `audit.js`: the screens and the run (the one command).
+- `page-audit.js`: the measuring, inside the page.
+- `summary.js`: the verdict.
+- `cdp.js`: starts and stops the headless Edge (DevTools protocol).

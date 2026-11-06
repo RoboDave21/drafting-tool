@@ -2305,7 +2305,7 @@
   // inside them. Also the round 37g fix of the 1/64 px jitter: the move the browser really made is read back (data-ax /
   // data-ay), a box already within 0.02 screen px of a whole pixel is left alone, and the move is asked a little away from
   // zero (the browser places in 1/64 px steps and rounds towards zero).
-  const BOX_SEL = '#topbar > button, #topbar > .fld, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open button, .pop.open .fld, .pop.open .plbl';
+  const BOX_SEL = '#topbar > button, #topbar > .fld, #stylebar .seg, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open .seg, .pop.open button, .pop.open .fld, .pop.open .plbl, dialog[open] .seg, dialog[open] button, dialog[open] .fld'; // round 52: the switch tracks too (their options inside them come second)
   const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg';
   function placeOnPixels(list, dpr) {
     const plan = [];
@@ -2315,20 +2315,27 @@
       if (!r.width && !r.height) return; // not shown
       const ax = +g.dataset.ax || 0, ay = +g.dataset.ay || 0;
       const fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
-      if (Math.abs(fx) < 0.02 && Math.abs(fy) < 0.02) return;
+      const icon = g.nodeName === 'svg' && g.parentElement && g.parentElement.matches('button, .fld .k');
+      if (!icon && Math.abs(fx) < 0.02 && Math.abs(fy) < 0.02) return;
       const bx = r.left - ax, by = r.top - ay;
       let wx = Math.abs(fx) < 0.02 ? ax : Math.round(bx * dpr) / dpr - bx, wy = Math.abs(fy) < 0.02 ? ay : Math.round(by * dpr) / dpr - by;
-      // an icon: of the two whole pixels next to it, the one that puts its drawing nearer the middle of its button (round 47:
-      // at 150 % an icon in a 26 px button lies exactly half a pixel off, and always rounding down put many 1 px low)
-      if (g.nodeName === 'svg' && g.parentElement && g.parentElement.matches('button, .fld .k')) {
-        const p = g.parentElement.getBoundingClientRect(), bb = g._bb || (g._bb = g.getBBox()), vb = g.viewBox.baseVal || { x: 0, y: 0 };
-        const best = function (b, f, w, ink, mid) {
-          if (Math.abs(f) < 0.02) return w;
-          const lo = Math.floor(b * dpr) / dpr - b, hi = Math.ceil(b * dpr) / dpr - b;
-          return Math.abs(b + lo + ink - mid) <= Math.abs(b + hi + ink - mid) ? lo : hi;
+      // an icon in a button (round 52): its drawing (getBBox, not its square) centred in the button on whole screen pixels,
+      // up and down always, left and right when the icon is all the button shows; a drawing that sits low or high in its
+      // grid (the pipe 2 px low) moves by whole screen pixels, at most 4 px.
+      // (Round 47 only chose between the two whole pixels next to it.)
+      if (icon) {
+        const pe = g.parentElement, p = pe.getBoundingClientRect(), bb = g._bb || (g._bb = g.getBBox()), vb = g.viewBox.baseVal || { x: 0, y: 0 };
+        const col = getComputedStyle(pe).flexDirection === 'column', alone = !pe.textContent.trim() && pe.children.length === 1;
+        const place = function (b, w, ink, mid) {
+          const t = Math.round((mid - ink) * dpr) / dpr - b;
+          return Math.abs(t) <= 4 ? t : w;
         };
-        if (bb.width) wx = best(bx, fx, wx, bb.x - vb.x + bb.width / 2, p.left + p.width / 2);
-        if (bb.height) wy = best(by, fy, wy, bb.y - vb.y + bb.height / 2, p.top + p.height / 2);
+        // in a picture tile (column: the icon over its word) the drawing is centred in its own square instead
+        if (bb.width && (alone || col)) wx = place(bx, wx, bb.x - vb.x + bb.width / 2, col ? bx + r.width / 2 : p.left + p.width / 2);
+        else if (Math.abs(fx) >= 0.02) wx = Math.round(bx * dpr) / dpr - bx;
+        if (bb.height) wy = place(by, wy, bb.y - vb.y + bb.height / 2, col ? by + r.height / 2 : p.top + p.height / 2);
+        else if (Math.abs(fy) >= 0.02) wy = Math.round(by * dpr) / dpr - by;
+        if (Math.abs(wx - ax) < 0.02 / dpr && Math.abs(wy - ay) < 0.02 / dpr) return; // already there
       }
       plan.push([g, bx, by, wx, wy]);
     });
@@ -2341,9 +2348,113 @@
       p[0].dataset.ax = r.left - p[1]; p[0].dataset.ay = r.top - p[2];
     });
   }
+  // Icons drawn in screen pixels (round 52, his wish: every icon sharp at 100 / 125 / 150 %). The icons are drawn on a
+  // grid of CSS pixels with 1 px lines; at 125 / 150 % a CSS px is 1.25 / 1.5 screen px, so the lines smeared over two
+  // pixels. pixelIcon draws each icon again in screen pixels: every coordinate goes through a map per axis that puts the
+  // middle of a line (x.5 on the grid) on the middle of a screen pixel and an edge of a filled part (whole numbers) on the
+  // edge of a screen pixel, symmetric about the middle of the icon (so a symmetric icon stays symmetric), and in between
+  // in proportion (slanted lines, curves); lines are 1 screen px wide (his choice for 150 %: 1 px, crisp and light; 2 px
+  // looked bold). At 100 % nothing changes (the grid already is the screen's pixels). The original drawing is kept
+  // (_src), so a change of the scaling draws it again from there.
+  function axisMap(size, d) { // grid units 0 .. size -> screen px from the icon's own left / top edge
+    const c = size / 2, C = Math.round(c * d);
+    const E = function (k) { const t = k - c; return C + Math.sign(t) * Math.round(Math.abs(t) * d); };
+    const kn = [];
+    for (let k = -4; k <= Math.ceil(size) + 4; k++) {
+      const a = E(k), b = E(k + 1);
+      kn.push([k, a], [k + 0.5, b - a <= 1 ? a + 0.5 : (k + 0.5 < c ? b - 0.5 : a + 0.5)]);
+    }
+    return function (u) {
+      for (let i = 1; i < kn.length; i++) if (u <= kn[i][0]) { const p = kn[i - 1], q = kn[i]; return p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]); }
+      const p = kn[kn.length - 1]; return p[1] + (u - p[0]) * d;
+    };
+  }
+  function mapPath(dd, fx, fy, d) {
+    const tok = dd.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || [], out = [];
+    let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0;
+    const num = function () { return parseFloat(tok[i++]); }, isNum = function () { return i < tok.length && !/[a-zA-Z]/.test(tok[i]); };
+    const P = function (X, Y) { return +fx(X).toFixed(3) + ' ' + +fy(Y).toFixed(3); };
+    while (i < tok.length) {
+      if (/[a-zA-Z]/.test(tok[i])) cmd = tok[i++];
+      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+      if (C === 'Z') { out.push('Z'); x = sx; y = sy; continue; }
+      do {
+        if (C === 'M' || C === 'L' || C === 'T') {
+          let X = num(), Y = num(); if (rel) { X += x; Y += y; }
+          out.push(C + P(X, Y)); x = X; y = Y;
+          if (C === 'M') { sx = x; sy = y; cmd = rel ? 'l' : 'L'; }
+        } else if (C === 'H') { let X = num(); if (rel) X += x; out.push('L' + P(X, y)); x = X; }
+        else if (C === 'V') { let Y = num(); if (rel) Y += y; out.push('L' + P(x, Y)); y = Y; }
+        else if (C === 'C' || C === 'S' || C === 'Q') {
+          const n = C === 'C' ? 3 : 2, a = [];
+          for (let k = 0; k < n; k++) { let X = num(), Y = num(); if (rel) { X += x; Y += y; } a.push(P(X, Y)); if (k === n - 1) { x = X; y = Y; } }
+          out.push(C + a.join(' '));
+        } else if (C === 'A') {
+          const rx = num(), ry = num(), rot = num(), la = num(), sw = num(); let X = num(), Y = num(); if (rel) { X += x; Y += y; }
+          out.push('A' + +(rx * d).toFixed(3) + ' ' + +(ry * d).toFixed(3) + ' ' + rot + ' ' + la + ' ' + sw + ' ' + P(X, Y)); x = X; y = Y;
+        } else i++;
+      } while (isNum());
+    }
+    return out.join('');
+  }
+  function pixelIcon(g, d) {
+    if (g._src == null) { // first time: keep the original drawing
+      if (!g.getAttribute('viewBox')) { g._hd = d; return; }
+      g._src = g.innerHTML; g._vb = g.getAttribute('viewBox'); g._sw = g.getAttribute('stroke-width');
+    } else { g.innerHTML = g._src; g.setAttribute('viewBox', g._vb); if (g._sw != null) g.setAttribute('stroke-width', g._sw); }
+    g._hd = d; g._bb = null;
+    const vb = g._vb.split(/[\s,]+/).map(Number), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
+    if (d === 1 || !(w === vb[2] && h === vb[3])) return; // 100 %, or an icon that is scaled anyway
+    const mx = axisMap(vb[2], d), my = axisMap(vb[3], d);
+    const fx = function (u) { return mx(u - vb[0]); }, fy = function (u) { return my(u - vb[1]); };
+    g.setAttribute('viewBox', '0 0 ' + vb[2] * d + ' ' + vb[3] * d);
+    if (g._sw != null) g.setAttribute('stroke-width', '1');
+    g.querySelectorAll('path, rect, circle, ellipse, line, polyline, polygon').forEach(function (e) {
+      const a = function (n) { return parseFloat(e.getAttribute(n)) || 0; };
+      const sw = e.getAttribute('stroke-width'); if (sw) e.setAttribute('stroke-width', Math.max(1, Math.floor(parseFloat(sw) * d + 0.01)));
+      const da = e.getAttribute('stroke-dasharray'); if (da) e.setAttribute('stroke-dasharray', da.split(/[\s,]+/).map(function (v) { return Math.max(1, Math.round(parseFloat(v) * d)); }).join(' '));
+      const n = e.nodeName;
+      if (n === 'path') e.setAttribute('d', mapPath(e.getAttribute('d'), fx, fy, d));
+      else if (n === 'rect') {
+        const x0 = fx(a('x')), x1 = fx(a('x') + a('width')), y0 = fy(a('y')), y1 = fy(a('y') + a('height'));
+        e.setAttribute('x', x0); e.setAttribute('y', y0); e.setAttribute('width', x1 - x0); e.setAttribute('height', y1 - y0);
+        if (e.hasAttribute('rx')) e.setAttribute('rx', a('rx') * d); if (e.hasAttribute('ry')) e.setAttribute('ry', a('ry') * d);
+      } else if (n === 'circle' || n === 'ellipse') {
+        const rx = n === 'circle' ? a('r') : a('rx'), ry = n === 'circle' ? a('r') : a('ry');
+        const x0 = fx(a('cx') - rx), x1 = fx(a('cx') + rx), y0 = fy(a('cy') - ry), y1 = fy(a('cy') + ry);
+        e.setAttribute('cx', (x0 + x1) / 2); e.setAttribute('cy', (y0 + y1) / 2);
+        if (n === 'circle') e.setAttribute('r', Math.min(x1 - x0, y1 - y0) / 2); else { e.setAttribute('rx', (x1 - x0) / 2); e.setAttribute('ry', (y1 - y0) / 2); }
+      } else if (n === 'line') { e.setAttribute('x1', fx(a('x1'))); e.setAttribute('x2', fx(a('x2'))); e.setAttribute('y1', fy(a('y1'))); e.setAttribute('y2', fy(a('y2'))); }
+      else {
+        const p = (e.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number), o = [];
+        for (let k = 0; k + 1 < p.length; k += 2) o.push(+fx(p[k]).toFixed(3) + ',' + +fy(p[k + 1]).toFixed(3));
+        e.setAttribute('points', o.join(' '));
+      }
+    });
+    const bb = g.getBBox(); g._bb = { x: bb.x / d, y: bb.y / d, width: bb.width / d, height: bb.height / d }; // in CSS px for placeOnPixels
+  }
+  // Round 52: the left toolbar's buttons as high as fits (at most 36 px), in whole screen pixels, with as many free pixels
+  // above the 20 px icon as below it. They used to shrink by the browser to fractions of a pixel (30.8 px), so no icon
+  // could sit exactly in the middle.
+  function fitToolbar(d) {
+    const bs = Array.from(toolbar.children).filter(function (e) { return e.offsetParent !== null; });
+    const n = bs.filter(function (e) { return e.nodeName === 'BUTTON'; }).length;
+    if (!n) return;
+    const cs = getComputedStyle(toolbar), gap = parseFloat(cs.rowGap) || 0;
+    let fixed = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + gap * (bs.length - 1);
+    bs.forEach(function (e) { if (e.nodeName === 'HR') { const m = getComputedStyle(e); fixed += e.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); } });
+    const icon = Math.round(20 * d);
+    let px = Math.floor(Math.min(36, (toolbar.parentElement.clientHeight - fixed) / n) * d + 0.001);
+    if ((px - icon) % 2) px--;
+    px = Math.max(px, icon + 2);
+    const v = px / d + 'px';
+    if (toolbar.style.getPropertyValue('--tbh') !== v) toolbar.style.setProperty('--tbh', v);
+  }
   function snapIcons() {
     snapQueued = false;
     const dpr = window.devicePixelRatio || 1;
+    fitToolbar(dpr);
+    document.querySelectorAll(ICON_SEL + ', .pop.open svg, dialog[open] svg').forEach(function (g) { if (g._hd !== dpr) pixelIcon(g, dpr); });
     const boxes = Array.from(document.querySelectorAll(BOX_SEL)).filter(function (g) {
       return !g.closest('.sw') && (g.dataset.ax != null || getComputedStyle(g).position === 'static');
     });
@@ -2359,8 +2470,9 @@
   const snapObs = new MutationObserver(function (recs) { // not for the status bar and the canvas (they change with every mouse move) nor for the icons' own move
     if (recs.some(function (r) { return !statusbar.contains(r.target) && !stage.contains(r.target) && r.target.nodeName !== 'svg'; })) queueSnap();
   });
-  snapObs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  snapObs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'open'] }); // round 52: 'open' for the dialogs
   window.addEventListener('resize', queueSnap);
+  window.addEventListener('dt-scale', queueSnap); // round 52: another screen scaling (index.html)
   if (document.fonts) document.fonts.ready.then(queueSnap); // the interface font (round 27e) changes the text widths once loaded
   queueSnap();
 

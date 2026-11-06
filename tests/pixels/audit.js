@@ -1,0 +1,129 @@
+// tests/pixels/audit.js: is the interface sharp and centred at 100 / 125 / 150 %, light and dark? (round 52)
+//
+//   node tests/pixels/audit.js                    all screens, 100 / 125 / 150 %, light and dark (about 15 minutes)
+//   node tests/pixels/audit.js 1.5 dark text,pipe  only these scalings, modes and screens
+//
+// Opens index.html from file:// in a new headless Edge per scaling (--force-device-scale-factor, its own profile, deleted
+// afterwards), opens each screen (the bars, every click menu, every hover panel, Crop, the right-click menu, the colour picker
+// in Hex / RGB / OKLCH, two dialogs), takes one screen image and measures every control on it (page-audit.js). Writes
+// report.json and one PNG per screen to a folder in the system's temp folder (printed at the end; nothing in the project),
+// then prints the summary (summary.js). Needs Node 22+ (WebSocket, fetch) and Edge. See README.md and docs/testing.md.
+const { launch, sleep } = require('./cdp.js');
+const fs = require('fs'), path = require('path'), os = require('os');
+const ROOT = path.resolve(__dirname, '..', '..');
+const URL = process.env.DTURL || 'file:///' + path.join(ROOT, 'index.html').replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:');
+const OUT = process.env.DTOUT || path.join(os.tmpdir(), 'dtool-pixels', new Date().toISOString().replace(/[:.]/g, '-'));
+fs.mkdirSync(OUT, { recursive: true });
+const PAGE = fs.readFileSync(path.join(__dirname, 'page-audit.js'), 'utf8');
+const scales = (process.argv[2] || '1,1.25,1.5').split(',').map(Number);
+const themes = (process.argv[3] || 'light,dark').split(',');
+
+const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', xline: 'xlinePop' };
+const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
+  resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'pickHex', 'pickRgb', 'pickLch', 'dlgScale', 'dlgExport'];
+const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
+
+async function ready(b) {
+  for (let i = 0; i < 100; i++) { try { if (await b.evalJs('document.readyState === "complete" && !!(window.DT && DT.ui)')) break; } catch (e) {} await sleep(150); }
+  await b.evalJs('document.fonts.ready.then(() => 1)'); await sleep(600);
+  await b.evalJs(PAGE);
+}
+const frames = (b) => b.evalJs('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => r(1), 40))))');
+const mouse = (b, x, y) => b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+const rectOf = (b, sel) => b.evalJs('(function(){ const e = document.querySelector(' + JSON.stringify(sel) + '); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()');
+
+// a rectangle drawn with the mouse (selected, so the style bar is not greyed) and a picture far away (for the Image / PDF menus)
+async function drawRect(b) {
+  await b.evalJs('DT.setTool("rect"); 1');
+  const c = await rectOf(b, '#canvas');
+  const x0 = c[0] + c[2] * 0.45, y0 = c[1] + c[3] * 0.45;
+  await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x0, y: y0, button: 'left', buttons: 1, clickCount: 1 });
+  for (let k = 1; k <= 6; k++) { await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + k * 20, y: y0 + k * 12, button: 'left', buttons: 1 }); await sleep(20); }
+  await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x0 + 120, y: y0 + 72, button: 'left', buttons: 0, clickCount: 1 });
+  await sleep(200);
+  await b.evalJs(`(async function(){ DT.setTool('select');
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 48; const x = cv.getContext('2d'); x.fillStyle = '#c8d4e0'; x.fillRect(0,0,64,48); x.fillStyle = '#334'; x.fillRect(8,8,30,20);
+    window.__rect = DT.doc.shapes[DT.doc.shapes.length - 1].id;
+    const im = new Image(); im.src = cv.toDataURL(); await im.decode();
+    const s = DT.addPicture(cv.toDataURL(), 64, 48, { x: -4000, y: -3000, w: 6400, h: 4800 }, im);
+    window.__pic = s.id; DT.sel = new Set([window.__rect]); DT.commit(); return 1; })()`);
+}
+
+async function scene(b, name) {
+  await mouse(b, 900, 700); await sleep(250);
+  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); DT.sel = new Set([window.__rect]); DT.commit(); 1');
+  await frames(b);
+  let roots = [];
+  const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
+  if (name === 'bars') roots = ['#topbar', '#stylebar', '#toolbar', '#tabbar'];
+  if (CLICK[name]) {
+    if (name === 'bg' || name === 'lines' || name === 'fill') { await b.evalJs(picSel); await frames(b); }
+    await b.evalJs('document.getElementById(' + JSON.stringify(CLICK[name][0]) + ').click(); 1'); roots = ['#' + CLICK[name][1]];
+  }
+  if (HOVER[name] || name === 'crop') { // move the mouse straight onto the button, then into its panel (never across the toolbar)
+    let btn;
+    if (name === 'crop') { await b.evalJs(picSel); await frames(b); btn = '#btnCrop'; }
+    else btn = await b.evalJs(`(function(){ const bs = Array.from(document.querySelectorAll('#toolbar button[data-tool]'));
+      const want = ${JSON.stringify(name)}; const map = { rect: ['rect','round'], poly: ['triangle','rtriangle','diamond','pentagon','hexagon','octagon'] };
+      const b = bs.find(x => (map[want] || [want]).includes(x.dataset.tool)); return b ? '#toolbar button[data-tool=' + b.dataset.tool + ']' : null; })()`);
+    const r = await rectOf(b, btn), pop = name === 'crop' ? 'cropPop' : HOVER[name];
+    await mouse(b, r[0] + r[2] / 2, r[1] + r[3] / 2); await sleep(500);
+    const p = await rectOf(b, '#' + pop);
+    if (p) { await mouse(b, p[0] + p[2] - 4, p[1] + 4); await sleep(250); }
+    roots = ['#' + pop];
+  }
+  if (name === 'ctx') {
+    const c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 60, y = c[1] + c[3] * 0.45 + 36;
+    await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1 });
+    await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1 });
+    await sleep(300); roots = ['#ctxPop'];
+  }
+  if (name.startsWith('pick')) {
+    const f = { pickHex: 'hex', pickRgb: 'rgb', pickLch: 'oklch' }[name];
+    await b.evalJs(`(function(){ const w = document.querySelector('#stylebar .sw button.wheel'); DT.colorPicker.open({ anchor: w, value: '#3d6fe5', title: 'Own colour', live(){}, done(){}, cancel(){} });
+      const bb = Array.from(document.querySelectorAll('.cpick .cpFmt button')).find(x => x.dataset.v === ${JSON.stringify(f)}); if (bb && !bb.classList.contains('active')) bb.click(); return 1; })()`);
+    roots = ['.pop.cpick'];
+  }
+  if (name.startsWith('dlg')) { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
+  await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
+  await frames(b); await sleep(250); await frames(b);
+  const list = JSON.parse(await b.evalJs('JSON.stringify(AUD.collect(' + JSON.stringify(roots) + '))'));
+  const shot = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  const url = JSON.stringify('data:image/png;base64,' + shot.data);
+  const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
+  const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ').then(JSON.stringify)'));
+  return { list, res, rings, png: shot.data };
+}
+
+(async () => {
+  let port = +(process.env.DTPORT || 9633);
+  const report = [];
+  for (const sc of scales) {
+    const b = await launch(sc, port++, 1600, +(process.env.DTH || 1100));
+    b.handlers.push((d) => { if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails; report.push({ scale: sc, theme: '-', scene: '-', kind: 'script error', name: (x.exception && x.exception.description || x.text || '').split(/\r?\n/)[0].slice(0, 150) }); } });
+    try {
+      await b.send('Page.navigate', { url: URL }); await ready(b);
+      // keeps headless Edge drawing frames (it sometimes stops: docs/testing.md, round 37g)
+      await b.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 200, maxHeight: 200, everyNthFrame: 1 }).catch(() => {});
+      for (const th of themes) {
+        await b.evalJs('localStorage.setItem("dt.theme", ' + JSON.stringify(th) + '); DT.tabs && DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false; location.reload(); 1').catch(() => {});
+        await sleep(900); await ready(b);
+        const dpr = await b.evalJs('devicePixelRatio'); if (Math.abs(dpr - sc) > 1e-6) throw new Error('wrong browser: devicePixelRatio ' + dpr + ' for ' + sc + ' (another Edge on the same port?)');
+        await drawRect(b);
+        for (const sn of SCENES) {
+          let r;
+          try { r = await scene(b, sn); } catch (e) { console.log('screen failed:', sn, e.message); continue; }
+          r.res.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
+          r.rings.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
+          fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}.png`), Buffer.from(r.png, 'base64'));
+          process.stdout.write(`${sc * 100} % ${th} ${sn}: ${r.res.length}   \r`);
+        }
+        await b.evalJs('DT.tabs && DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false; 1').catch(() => {});
+      }
+    } finally { await b.close(); }
+  }
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report));
+  console.log('\nScreen images and report.json: ' + OUT + '\n');
+  require('./summary.js')(report);
+})().catch((e) => { console.error(e); process.exit(1); });

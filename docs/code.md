@@ -22,7 +22,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | File | Content |
 |---|---|
 | `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, arrowheads (round 27), construction lines, shadow, right-click menu and its Shape submenu, the array panel, the pipe panel `#pipePop` and the pipe table window `#dlgPipes` (round 31)). Loads all scripts in order. |
-| `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]` (round 26). |
+| `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]` (round 26). Round 52: sizes in whole screen pixels (`--hair`, `--g2`, set by `index.html`), per-scaling text nudges at the end (`:root[data-px=…]`). |
 | `js/pipe.js` | Round 31: pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`dt.pipe`), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
 | `js/conveyor.js` | Round 50: conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, flights, motor, arrows, label), bounds, hit test, names, making and changing them, the bottom bar text. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
@@ -44,6 +44,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
 | `lib/` | Third-party libraries, unchanged. |
+| `tests/pixels/` | Round 52: the pixel test (not part of the app): `node tests/pixels/audit.js` opens every screen in a headless Edge at 100 / 125 / 150 %, light and dark, and measures soft edges, centring, icon sharpness and the gaps around pills and colour squares on screen images (README there; test pattern in `docs/testing.md`). |
 | `Setup.cmd`, `Uninstall.cmd` | One-time Windows setup and its undo, double-clicked by the user (CRLF line endings, see `.gitattributes`). |
 | `SetupSave.cmd`, `windows/DraftingToolSave.cs` | Optional second setup (round 16e): builds `windows/DraftingToolSave.exe` (not in Git), which opens double-clicked drawings like the first helper and also hands over their path, for the first Save. |
 | `windows/DraftingTool.cs` | Source of the Windows helper (C# 5). Built by `Setup.cmd` into `windows/DraftingTool.exe`, which is not in Git. |

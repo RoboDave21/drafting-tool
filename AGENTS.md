@@ -11,6 +11,9 @@ The essentials:
 - Plain JavaScript, no build step, no modules. The app must keep working when `index.html` is opened
   by double-click (`file://`).
 - After every finished change in the drawing call `DT.commit()` (undo step and redraw).
+- Everything visible must be sharp and centred at Windows scaling 100 %, 125 % and 150 %, light and dark: follow
+  "Sharp at every scaling" in `docs/design/guidelines.md` (sizes in multiples of 4 px, controls 24 px high) and run the test
+  pattern in `docs/testing.md` (`node tests/pixels/audit.js`) before handing over.
 - When a round of changes is done: update `README.md` (manual), the matching files under
   `docs/features/` and `docs/design/`, `docs/open-items.md`, the "Current state" part of
   `docs/START.md`, and add a history entry at the end of the newest file in `docs/history/`; then
