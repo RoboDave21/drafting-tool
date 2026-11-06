@@ -119,6 +119,21 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    follow a value.
 8. **Rounded colour areas that must be exact** (the before / now strip) are drawn on a canvas pixel by pixel (round 51c); the
    browser's own rounded corners can leave a faint pixel outside the edge at 125 / 150 %.
+9. **Pills evenly inside their grey track** (round 52b, his report on the conveyor's `Both` and `1500` pills and the triangle
+   panel; "please always keep an eye out for that"): in every switch track (`.seg`: the bars' Width / Style / Ends, every
+   menu, hover panel, the colour picker, the array panel, the dialogs; the picture tile rows; the pipe and conveyor size grids)
+   the grey from the **track's** edge to the nearest pill is the same on all four sides, and the grey between two pills is
+   the same everywhere (twice the outer gap: `--g2` on each side of a pill), at 100 / 125 / 150 %. The options of a track
+   fill it with no free space at an end: flex options as they are, grids with `1fr` columns, `var(--g2)` padding and
+   `calc(2 * var(--g2))` gaps (never fixed columns that leave the track wider than the pills). ui.js `evenPills` then gives
+   every option of every shown track a width and height of whole screen pixels that together fill the track exactly (the
+   pills change by less than a screen pixel; widths of one row may differ by one screen pixel). A new track uses `.seg`
+   inside the bars, a `.pop` or a dialog, so `evenPills` handles it.
+10. **The letter in a field is the value's size** (round 52b, his report and his offer: W, H, X, Y not in the middle at
+   100 %): `.fld .k` 13 px like the value (was 12), so letter and value have the same top and bottom at every scaling. A
+   12 px letter is a screen pixel shorter than the 13 px digits and sat 1 px low at 100 / 150 %; centring it alone would have
+   taken it off the value's line. The units stay 12 px on the value's line (`.u`: mm, m, °: lower-case, read with the number),
+   except `%` (`.u.pc`, 13 px: as high as the digits; at 12 px it sat 1 px low at 100 / 150 %). Words in a field (`Columns`, `Count`, `Other` ...) are `.k` too and 13 px.
 
 **How to check** (every round that changes anything visible): the test pattern in [testing.md](../testing.md), "Sharp at
 every scaling", with the scripts in `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark).

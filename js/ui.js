@@ -2391,7 +2391,10 @@
           out.push(C + a.join(' '));
         } else if (C === 'A') {
           const rx = num(), ry = num(), rot = num(), la = num(), sw = num(); let X = num(), Y = num(); if (rel) { X += x; Y += y; }
-          out.push('A' + +(rx * d).toFixed(3) + ' ' + +(ry * d).toFixed(3) + ' ' + rot + ' ' + la + ' ' + sw + ' ' + P(X, Y)); x = X; y = Y;
+          // round 52b: the radius grows with the ends (they move to whole pixels), so a half circle stays a half circle
+          // (with rx * d the ends of the array panel's turn arrow came out wider than its circle: a flat arc, 2 px low)
+          const ch = Math.hypot(X - x, Y - y), mc = Math.hypot(fx(X) - fx(x), fy(Y) - fy(y)), k = ch > 0.01 ? mc / ch : d;
+          out.push('A' + +(rx * k).toFixed(3) + ' ' + +(ry * k).toFixed(3) + ' ' + rot + ' ' + la + ' ' + sw + ' ' + P(X, Y)); x = X; y = Y;
         } else i++;
       } while (isNum());
     }
@@ -2450,10 +2453,75 @@
     const v = px / d + 'px';
     if (toolbar.style.getPropertyValue('--tbh') !== v) toolbar.style.setProperty('--tbh', v);
   }
+  // Round 52b (his report: in the conveyor panel the Both pill sat closer to the right edge of its track than to the top
+  // and bottom, the 1500 pill farther; the triangle panel the same). The options of a switch track had sizes in fractions
+  // of a screen pixel (equal shares of the track, the words' widths, the picture tiles' heights), and snapping each one's
+  // left / top edge to a whole pixel moved its other edge off, so the last pill of a row (and the lower row of a grid)
+  // came out a pixel too close to or too far from the track's edge. Now every option of every shown track gets a width
+  // and a height of whole screen pixels, and together they fill the track exactly (a grid: whole-pixel columns and rows
+  // between its --g2 padding and gaps), and the track itself is whole screen pixels wide: the grey from the track's edge
+  // to the pills is the same on all four sides and between the pills, at every scaling. The pills change by less than a screen pixel; a row that does not fill its track
+  // on purpose keeps its length. Back to the natural sizes first, each time (a word or the panel's width may change).
+  const TRACK_SEL = '#stylebar .seg, .pop.open .seg, dialog[open] .seg';
+  function evenPills(d) {
+    const tracks = Array.from(document.querySelectorAll(TRACK_SEL));
+    tracks.forEach(function (t) { // 1. back to the natural layout
+      if (t.dataset.pg != null) { t.style.gridTemplateColumns = t.style.gridTemplateRows = ''; delete t.dataset.pg; }
+      if (t.dataset.pt != null) { t.style.width = t.style.flex = ''; delete t.dataset.pt; }
+      Array.from(t.children).forEach(function (o) {
+        if (o.dataset.pw != null) { o.style.width = o.style.height = o.style.flex = o.style.minWidth = o.style.minHeight = ''; delete o.dataset.pw; }
+        if (o.dataset.ax != null) { o.style.position = o.style.left = o.style.top = ''; delete o.dataset.ax; delete o.dataset.ay; }
+      });
+    });
+    const plan = tracks.map(function (t) { // 2. measure (all at once: one layout)
+      const tr = t.getBoundingClientRect(); if (!tr.width || !tr.height) return null;
+      const opts = Array.from(t.children).filter(function (o) { return o.nodeName === 'BUTTON' && o.getBoundingClientRect().width > 0; });
+      if (!opts.length) return null;
+      const cs = getComputedStyle(t);
+      return { t: t, tr: tr, cs: cs, grid: cs.display === 'grid' || cs.display === 'inline-grid', opts: opts, rs: opts.map(function (o) { return o.getBoundingClientRect(); }) };
+    }).filter(Boolean);
+    const R = function (v) { return Math.round(v * d); };
+    // edges (CSS px from the track's left / top) -> sizes of whole screen pixels between them, from a to b (screen px)
+    const share = function (edges, a, b) {
+      const e0 = edges[0], e1 = edges[edges.length - 1], k = e1 > e0 ? (b - a) / (e1 - e0) : 1, out = [];
+      let prev = a;
+      for (let i = 1; i < edges.length; i++) { const e = i === edges.length - 1 ? b : Math.round(a + (edges[i] - e0) * k); out.push(e - prev); prev = e; }
+      return out;
+    };
+    const px = function (n) { return (n / d).toFixed(5) + 'px'; };
+    plan.forEach(function (p) { // 3. write
+      const t = p.t, tr = p.tr, cs = p.cs, W = Math.floor(tr.width * d + 0.01);
+      // the track itself a whole number of screen pixels wide (a stretched track can end on half a pixel: the array panel's)
+      if (tr.width * d - W > 0.01) { t.style.width = px(W); t.style.flex = '0 0 auto'; t.dataset.pt = '1'; } // (a track that grows in a row, the colour picker's Hex / RGB / OKLCH, keeps that width)
+      if (p.grid) {
+        const pl = R(parseFloat(cs.paddingLeft) || 0), pr = R(parseFloat(cs.paddingRight) || 0), pt = R(parseFloat(cs.paddingTop) || 0);
+        const gx = R(parseFloat(cs.columnGap) || 0), gy = R(parseFloat(cs.rowGap) || 0);
+        const cols = cs.gridTemplateColumns.split(' ').map(parseFloat), rows = cs.gridTemplateRows.split(' ').map(parseFloat);
+        if (cols.some(isNaN) || rows.some(isNaN)) return;
+        const inner = W - pl - pr - gx * (cols.length - 1), sum = cols.reduce(function (a, b) { return a + b; }, 0);
+        const ce = [0]; cols.forEach(function (c) { ce.push(ce[ce.length - 1] + c); });
+        const w = share(ce, 0, Math.abs(sum * d + pl + pr + gx * (cols.length - 1) - W) <= 4 * d ? inner : R(sum)); // fills the track (or keeps its length)
+        const h = rows.map(function (r) { return R(r); });
+        t.style.gridTemplateColumns = w.map(px).join(' '); t.style.gridTemplateRows = h.map(px).join(' '); t.dataset.pg = '1';
+        return;
+      }
+      // a flex track: one row of options, from the first option's left to as far from the right edge (it fills the track),
+      // or its own length (it does not)
+      const x0 = p.rs[0].left - tr.left, x1 = p.rs[p.rs.length - 1].right - tr.left;
+      const a = R(x0), b = Math.abs(x1 - (tr.width - x0)) <= 4 ? W - a : R(x1);
+      const edges = [x0]; p.rs.forEach(function (r) { edges.push(r.right - tr.left); });
+      const w = share(edges, a, b);
+      p.opts.forEach(function (o, i) {
+        const hh = R(p.rs[i].height);
+        o.style.flex = '0 0 auto'; o.style.minWidth = '0'; o.style.minHeight = '0'; o.style.width = px(w[i]); o.style.height = px(hh); o.dataset.pw = '1';
+      });
+    });
+  }
   function snapIcons() {
     snapQueued = false;
     const dpr = window.devicePixelRatio || 1;
     fitToolbar(dpr);
+    evenPills(dpr);
     document.querySelectorAll(ICON_SEL + ', .pop.open svg, dialog[open] svg').forEach(function (g) { if (g._hd !== dpr) pixelIcon(g, dpr); });
     const boxes = Array.from(document.querySelectorAll(BOX_SEL)).filter(function (g) {
       return !g.closest('.sw') && (g.dataset.ax != null || getComputedStyle(g).position === 'static');

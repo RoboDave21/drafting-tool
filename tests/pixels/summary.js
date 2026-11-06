@@ -30,6 +30,14 @@ module.exports = function (R) {
       if (new Set(sides).size > 1) put(r.kind + ' not the same on all four sides (left / right / top / bottom)', 'problem', who, sc, sides.join(' / '));
       return;
     }
+    if (r.kind === 'pills') { // round 52b: from the track's edge to the outermost pills, and between the pills
+      const o = r.outer, all = [].concat(o.l, o.r, o.t, o.b), inn = [].concat(r.inner.x, r.inner.y);
+      const uniq = (a) => Array.from(new Set(a)).sort((x, y) => x - y);
+      const bad = uniq(all).length > 1 || uniq(inn).length > 1 || r.soft;
+      if (bad) put('pills not evenly inside their track (gaps: left / right / top / bottom | between)', 'problem', who, sc,
+        ['l', 'r', 't', 'b'].map((k) => uniq(o[k]).join(',') || '-').join(' / ') + ' | ' + (uniq(inn).join(',') || '-') + (r.soft ? ' soft' : ''));
+      return;
+    }
     if (r.edge && !r.framed) { const s = ['l', 't', 'r', 'b'].filter((k) => r.edge[k]); if (s.length) put('soft edge (a line between two colours)', 'problem', who + ' (' + s.join(',') + ')', sc, Math.max(...s.map((k) => r.edge[k]))); }
     if (r.greyed) return;
     // a picture tile (an icon over its word, taller than 34 px): its ink depends on the drawing, so up to 1.5 px is a check
@@ -38,6 +46,8 @@ module.exports = function (R) {
     off('text or icon not in the middle, up / down (+ = low)', r.vOff);
     if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows
     off('value in a field not in the middle, up / down', r.vOffValue);
+    if (r.kTxt && !/[gjpqy]/.test(r.kTxt)) off('letter in a field not in the middle, up / down (+ = low)', r.vOffKey); // round 52b (a word with g, p or y, like Angle: its ink reaches below the line, so it is not measured)
+    if (r.uTxt && /[A-Z0-9%]/.test(r.uTxt)) off('unit in a field not in the middle, up / down (+ = low)', r.vOffUnit);
     (r.iconSharp || []).forEach((s) => { if (s && s.vOff != null && r.kind !== 'option') off('icon not in the middle of its button, up / down', s.vOff); });
     if (r.iconOnly && r.kind === 'button' && r.p && !/toolbar/.test(r.name) && Math.abs((r.p[2] - r.p[0]) - (r.p[3] - r.p[1])) === 1) put('icon button 1 px from square', 'check', who, sc, (r.p[2] - r.p[0]) + ' x ' + (r.p[3] - r.p[1]));
   });

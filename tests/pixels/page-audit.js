@@ -31,11 +31,14 @@
       if (getComputedStyle(e).opacity === '0') return;
       const greyed = !!e.closest('.off, :disabled, .rowOff, .prow.off') || e.disabled;
       const inp = e.querySelector('input[type=text]');
+      // round 52b: the letter (or icon) and the unit of a field, measured on their own
+      const kEl = kind === 'field' ? e.querySelector(':scope > .k') : null, uEl = kind === 'field' ? e.querySelector(':scope > .u') : null;
+      const kb = kEl && vis(kEl) && !kEl.querySelector('svg') && kEl.textContent.trim() ? box(kEl) : null, ub = uEl && vis(uEl) && uEl.textContent.trim() ? box(uEl) : null;
       const icons = Array.from(e.querySelectorAll('svg')).filter(vis).map((s) => box(s));
       const txt = (e.innerText || '').trim(), ecs = getComputedStyle(e);
       const framed = kind === 'square' && parseFloat(ecs.borderTopWidth) > 0 && ecs.borderTopColor !== 'rgba(0, 0, 0, 0)' && ecs.borderTopColor !== ecs.backgroundColor; // a frame line by design
       const rec = Object.assign({ i: LIST.length, kind, name: name(e), b: box(e, o && o.inset), r: (rad(e) - ((o && o.inset) || 0)) * dpr, greyed, txt,
-        framed, inp: inp && vis(inp) ? box(inp) : null, icons, cssH: e.getBoundingClientRect().height }, o || {});
+        framed, inp: inp && vis(inp) ? box(inp) : null, icons, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
       // the control a label belongs to (a menu row's label, a group word)
       if (kind === 'label' && e.closest('.prow.top')) return; // a label beside the first row of a colour grid (by design)
       if (kind === 'label') {
@@ -48,7 +51,7 @@
     };
     roots.forEach((root) => {
       root.querySelectorAll('.fld').forEach((e) => push(e, 'field'));
-      root.querySelectorAll('.seg').forEach((e) => push(e, 'track'));
+      root.querySelectorAll('.seg').forEach((e) => push(e, 'track', { tfill: getComputedStyle(e).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number) })); // its grey (inside, the pills could be the most common colour)
       root.querySelectorAll('.seg > button').forEach((e) => push(e, 'option', { inset: 2 }));
       root.querySelectorAll('.togs > button').forEach((e) => push(e, 'tile'));
       root.querySelectorAll('.sw > *').forEach((e) => push(e, 'square'));
@@ -77,7 +80,7 @@
       // fill: most common colour inside (2 device px in from the edge, outside the corners); background: 1 CSS px outside
       const inner = [];
       for (let y = Math.ceil(t + 2); y < Math.floor(b - 2); y++) for (let x = Math.ceil(l + Math.max(2, R)); x < Math.floor(r - Math.max(2, R)); x++) inner.push(col(x, y));
-      const fill = mode(inner);
+      const fill = e.tfill && !e.greyed ? e.tfill : mode(inner); // a greyed track is faded: its own colour is not what is painted
       const o = Math.max(1, Math.round(dpr)), ring = [];
       const xm0 = Math.ceil(l + R + 1), xm1 = Math.floor(r - R - 1), ym0 = Math.ceil(t + R + 1), ym1 = Math.floor(b - R - 1);
       for (let x = xm0; x < xm1; x++) { ring.push(col(x, Math.floor(t) - o)); ring.push(col(x, Math.ceil(b) - 1 + o)); }
@@ -112,7 +115,7 @@
         // text on light and light text on dark, and a faint hairline (the pill's frame) is not ink
         let mxd = 0;
         for (let y = Math.max(0, Math.floor(t)); y < Math.min(H, Math.ceil(b)); y++) for (let x = Math.max(0, Math.floor(l)); x < Math.min(W, Math.ceil(r)); x++) { const q = at(x, y); if (q >= 0) mxd = Math.max(mxd, Math.abs(L(D, q) - lf)); }
-        const thr = Math.max(18, 0.4 * mxd);
+        let thr = Math.max(18, 0.4 * mxd);
         const area = e.kind === 'label' ? [Math.floor(l) - 1, Math.floor(e.ctl ? Math.min(e.ctl[1], t) - 2 : t - 2), Math.ceil(r) + 1, Math.ceil(e.ctl ? Math.max(e.ctl[3], b) + 2 : b + 2)]
           : [P.l + 1, P.t + 1, P.r - 1, P.b - 1];
         const ink = (x0, x1, y0, y1) => {
@@ -139,6 +142,15 @@
             res.ink = [all.x0, all.y0, all.x1, bot];
             if (!lowerOnly || e.icons.length) res.vOff = +((all.y0 - P.t) - (P.b - bot)).toFixed(2) / 2;
             if (e.kind !== 'field') res.hOff = +((all.x0 - P.l) - (P.r - all.x1)).toFixed(2) / 2;
+            // round 52b: the letter and the unit on their own (ink of capitals and digits; lower-case only: its x-height)
+            // the letter and unit are a lighter grey than the value: measured against their own strongest contrast
+            const own = (bx) => { let m = 0; for (let y = P.t + 1; y < P.b - 1; y++) for (let x = Math.floor(bx[0]); x < Math.ceil(bx[2]); x++) { const q = at(x, y); if (q >= 0) m = Math.max(m, Math.abs(L(D, q) - lf)); } return Math.max(18, 0.4 * m); };
+            const thr0 = thr;
+            if (e.kind === 'field' && e.kb) thr = own(e.kb);
+            if (e.kind === 'field' && e.kb) { const v = ink(Math.floor(e.kb[0]), Math.ceil(e.kb[2]), P.t + 1, P.b - 1); if (v) { res.vOffKey = +((v.y0 - P.t) - (P.b - (/[gjpqy]/.test(e.kTxt) ? v.base : v.y1))).toFixed(2) / 2; res.kTxt = e.kTxt; } }
+            if (e.kind === 'field' && e.ub) thr = own(e.ub);
+            if (e.kind === 'field' && e.ub) { const v = ink(Math.floor(e.ub[0]), Math.ceil(e.ub[2]), P.t + 1, P.b - 1); if (v) { res.vOffUnit = +((v.y0 - P.t) - (P.b - v.y1)).toFixed(2) / 2; res.uTxt = e.uTxt; } }
+            thr = thr0;
             if (e.kind === 'field' && e.inp) { const v = ink(Math.round(e.inp[0]), Math.round(e.inp[2]), P.t + 1, P.b - 1); if (v && !/[gjpqy]/.test(e.el ? '' : '')) res.vOffValue = +((v.y0 - P.t) - (P.b - v.y1)).toFixed(2) / 2; }
           }
         }
@@ -176,6 +188,69 @@
       // a pill: the gap is the first run inside the element (from its edge); a square: ring and gap (the first two runs inside)
       const side = (x, y, dx, dy) => { const a = runs(x, y, dx, dy, n); return sq ? a.slice(0, 2) : a.slice(0, 1); };
       res.push({ name: name(e), kind: sq ? 'colour square ring' : 'switch pill gap', l: side(L, my, 1, 0), r: side(R - 1, my, -1, 0), t: side(mx, T, 0, 1), b: side(mx, B - 1, 0, -1) });
+    });
+    return res;
+  };
+  // Round 52b (his report: the conveyor's "Both" pill closer to the right edge of its track, the "1500" pill farther): every
+  // pill of every switch track, measured from the TRACK's edge. AUD.pillsOn(true) paints every option's pill in a test
+  // colour (the pill = the option's padding box; text and icons hidden), so one screen image shows all pill positions;
+  // AUD.tracks(png) then counts, from each pill's edge outwards along the middle of each side, the pixels of the track's
+  // grey up to the next thing: the track's edge (outer gap) or the next pill (gap between pills). Screen pixels.
+  const TEST = '#ff00ff';
+  A.pillsOn = function (on) {
+    let st = document.getElementById('audPills');
+    if (on && !st) {
+      st = document.createElement('style'); st.id = 'audPills';
+      st.textContent = '.seg > button, .seg > button:hover, .seg > button.active { background-color: ' + TEST + ' !important; box-shadow: none !important; color: transparent !important; }' +
+        '.seg > button * { visibility: hidden !important; }';
+      document.head.appendChild(st);
+    }
+    if (!on && st) st.remove();
+    return 1;
+  };
+  A.tracks = async function (dataUrl, rootSels) {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
+    const col = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return [-999, -999, -999]; const p = (y * W + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
+    const dist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+    const PILL = [255, 0, 255];
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis);
+    const res = [];
+    const tracks = new Set(); roots.forEach((r) => r.querySelectorAll('.seg').forEach((t) => { if (vis(t)) tracks.add(t); }));
+    tracks.forEach((t) => {
+      const tr = t.getBoundingClientRect();
+      const tcm = getComputedStyle(t).backgroundColor.match(/[\d.]+/g).map(Number), tc = tcm.slice(0, 3); // the track's grey (opaque)
+      const opts = Array.from(t.children).filter((o) => o.nodeName === 'BUTTON' && vis(o));
+      if (!opts.length) return;
+      const greyed = !!t.closest('.off, .rowOff, .prow.off');
+      const rec = { kind: 'pills', name: name(t), greyed, n: opts.length, outer: { l: [], r: [], t: [], b: [] }, inner: { x: [], y: [] }, pills: [], soft: 0 };
+      // walk from a pixel inside the pill outwards; returns [gap length, what ended it: 'pill' | 'edge']
+      const walk = (x, y, dx, dy) => {
+        let k = 0; while (k < 1000 && dist(col(x + dx * k, y + dy * k), PILL) <= 40) k++; // to the pill's edge
+        let n = 0; const x0 = x + dx * k, y0 = y + dy * k;
+        while (n < 40 && dist(col(x0 + dx * n, y0 + dy * n), tc) <= 6) n++;
+        const c = col(x0 + dx * n, y0 + dy * n);
+        if (dist(c, PILL) > 40 && dist(c, tc) > 6) { // neither: a soft pixel, or the track's edge
+          const c2 = col(x0 + dx * (n + 1), y0 + dy * (n + 1));
+          if (dist(c2, PILL) <= 40) { rec.soft++; return [n + 0.5, 'pill']; }
+        }
+        // a pill straight after the grey = a neighbour; else the edge of the track
+        return [n, dist(c, PILL) <= 40 ? 'pill' : 'edge'];
+      };
+      const rs = opts.map((o) => o.getBoundingClientRect()), maxR = Math.max(...rs.map((r) => r.right)), maxB = Math.max(...rs.map((r) => r.bottom));
+      opts.forEach((o, i) => {
+        const r = rs[i], mx = Math.round((r.left + r.width / 2) * d), my = Math.round((r.top + r.height / 2) * d);
+        if (dist(col(mx, my), PILL) > 40) return; // not painted (hidden under something)
+        const s = { l: walk(mx, my, -1, 0), r: walk(mx, my, 1, 0), t: walk(mx, my, 0, -1), b: walk(mx, my, 0, 1) };
+        const p = { name: name(o) }; ['l', 'r', 't', 'b'].forEach((k) => { p[k] = !s[k] ? '-' : s[k][0] + (s[k][1] === 'pill' ? '|' : ''); });
+        rec.pills.push(p);
+        // the end of a grid's short last row looks at empty track, not at the track's edge: not counted
+        if (s.r[1] === 'edge' && r.right < maxR - 1) s.r = null;
+        if (s.b[1] === 'edge' && r.bottom < maxB - 1) s.b = null;
+        ['l', 'r', 't', 'b'].forEach((k) => { if (!s[k]) return; if (s[k][1] === 'edge') rec.outer[k].push(s[k][0]); else rec.inner[k === 'l' || k === 'r' ? 'x' : 'y'].push(s[k][0]); });
+      });
+      res.push(rec);
     });
     return res;
   };

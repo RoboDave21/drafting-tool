@@ -131,11 +131,17 @@ dialog is checked at all three, light and dark, before it is handed over. The ru
 3. **Run** `node tests/pixels/audit.js` (about 15 minutes; only the changed screens: `node tests/pixels/audit.js 1,1.25,1.5
    light,dark pipe,conv`). It must end with **No problems**: no soft edge, nothing more than 1 screen px off its middle,
    the gap around every chosen switch pill and the chosen colour square's ring and gap the same on all four sides, icon
-   sharpness about the same at every scaling (median about 0.72).
+   sharpness about the same at every scaling (median about 0.72). Since round 52b also: **every pill of every track** (the
+   test paints all pills of a screen at once, in magenta, a second image `…-pills.png`) the same distance from the
+   **track's** edge on all four sides and the same distance from each other ("pills not evenly inside their track"), and
+   **the letter of every field** (W, H, X, Y, `Columns` …) on its own, and capital / % units, in the middle up / down
+   ("letter in a field not in the middle"). The Array panel is two screens (`arrRect`, `arrPolar`).
 4. **Look at the "check" items** on the screen images it saved (path printed; zoom in, e.g. 6 times, nearest neighbour):
    half a pixel where an odd number of pixels must be split is the known limit (guidelines, rule 7); anything else gets fixed.
    Look at least at the changed parts at 100 % and 150 % zoomed, both modes: edges crisp, corners even, icons crisp, text and
-   icons in the middle, neighbours on one top and bottom line, equal gaps, nothing sticking out.
+   icons in the middle, neighbours on one top and bottom line, equal gaps, nothing sticking out. **Every round: look at the
+   pills against their track** (his wish, round 52b): the last pill of each row as far from the track's right edge as the first
+   from the left edge and both from the top and bottom, in the `…-pills.png` images zoomed, at 100 % and 150 % at least.
 5. **Measure, never guess** text nudges: if text sits high or low, change the CSS by a screen pixel (`var(--hair)`), or per
    scaling at the end of `css/style.css` (`:root[data-px="125"] …`), and run again.
 6. **Layout unchanged elsewhere**: compare the bars with the last commit (`git archive HEAD` into a temp folder, `DTURL`):

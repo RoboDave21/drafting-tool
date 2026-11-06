@@ -190,10 +190,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld:has(input:disabled) { opacity: var(--fld-dis); cursor: default; }
 .fld:has(input:disabled):hover { border-color: transparent; }
 /* letter, number and unit sit on one text line (baseline); icons and the size button are centred */
-.fld .k { min-width: 12px; color: var(--text-4); font-size: 12px; line-height: 22px; text-align: left; } /* round 47: the letter at the left (was centred in its 12 px: H, X, Y sat 2-3 px further in than the unit on the right; the values still line up) */
+.fld .k { min-width: 12px; color: var(--text-4); font-size: 13px; line-height: 22px; text-align: left; } /* round 52b (his report: W, H, X, Y not in the middle of the field at 100 %; his offer: the value's size): 13 px like the value (was 12), so letter and value have the same top and bottom at 100 / 125 / 150 % (at 12 px the letter was a screen pixel shorter and sat 1 px low at 100 / 150 %) */ /* round 47: the letter at the left (was centred in its 12 px: H, X, Y sat 2-3 px further in than the unit on the right; the values still line up) */
 .fld .k:has(svg) { align-self: center; display: flex; justify-content: center; }
 .fld .k svg { display: block; }
 .fld .u { color: var(--text-4); font-size: 12px; line-height: 22px; }
+.fld .u.pc { font-size: 13px; } /* round 52b: the % as high as the digits beside it, like the letters (at 12 px it sat 1 px low at 100 / 150 %); mm, m and ° stay 12 px */
 .fld input[type=text] {
   width: 57px; height: 22px; line-height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
   font-variant-numeric: tabular-nums;
@@ -411,7 +412,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
    (was 22 high), 4 px apart, all multiples of 4, so at 100 / 125 / 150 % every pill is a whole number of screen pixels and
    starts on one (ui.js refreshPipePop places the panel so); equal-width digits; the text 1 px lower than the middle of the
    line box (Inter's digits sit high in it), which measured exactly centred */
-#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 44px); gap: 4px; padding: 2px; }
+#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2 * var(--g2, 2px)); padding: var(--g2, 2px); } /* round 52b: the gap to the track's edge --g2 (2 / 3 / 3 screen px) and between the pills twice that, like the switches; ui.js evenPills makes the columns whole screen pixels (44 px at 100 / 150 %, 43.2 at 125 %) */
 #pipeDnBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
 #pipeBendBtns button { flex-direction: column; height: auto; line-height: 16px; padding: 2px 6px; min-width: 52px; font-size: 12px; gap: 0; }
 #pipeBendBtns button span { font-size: 10px; color: var(--text-3); }
@@ -432,7 +433,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
    pixels at 100 / 125 / 150 %: 40 x 24, 4 apart); the picture tiles as the other hover panels */
 #convPop { width: 296px; }
 #convPop .prow { grid-template-columns: 44px auto; }
-#convWBtns { display: grid; grid-template-columns: repeat(5, 40px); gap: 4px; padding: 2px; }
+#convWBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2 * var(--g2, 2px)); padding: var(--g2, 2px); } /* round 52b: the pills fill the track (they left 2 px more at the right end), gaps as the pipe sizes */
 #convWBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
 #convKindBtns button, #convViewBtns button, #convArrBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
 #convMotorBtns button { font-size: 12px; }
@@ -471,6 +472,7 @@ button.dir svg { display: block; }
 #arrInfo.bad { color: var(--danger); }
 .arrActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .arrActions button { min-width: 64px; }
+.arrActions button, #arrPick { line-height: 22px; padding-top: .5px; padding-bottom: 0; } /* round 52b: one 22 px line, 0.5 px lower, like the dialogs' buttons (the words sat 1.5 screen px high at 125 %) */
 .ctxMenu hr, #combineBtns hr, #cropBtns hr { border: 0; border-top: 1px solid var(--line-soft); margin: 3px 4px; }
 
 /* ---------- main area ---------- */

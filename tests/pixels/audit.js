@@ -21,7 +21,7 @@ const themes = (process.argv[3] || 'light,dark').split(',');
 const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', xline: 'xlinePop' };
 const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'pickHex', 'pickRgb', 'pickLch', 'dlgScale', 'dlgExport'];
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', 'dlgScale', 'dlgExport'];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -52,7 +52,7 @@ async function drawRect(b) {
 
 async function scene(b, name) {
   await mouse(b, 900, 700); await sleep(250);
-  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); DT.sel = new Set([window.__rect]); DT.commit(); 1');
+  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.sel = new Set([window.__rect]); DT.commit(); 1');
   await frames(b);
   let roots = [];
   const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
@@ -85,6 +85,10 @@ async function scene(b, name) {
       const bb = Array.from(document.querySelectorAll('.cpick .cpFmt button')).find(x => x.dataset.v === ${JSON.stringify(f)}); if (bb && !bb.classList.contains('active')) bb.click(); return 1; })()`);
     roots = ['.pop.cpick'];
   }
+  if (name === 'arrRect' || name === 'arrPolar') { // the array panel (round 52b: its fields and switches too)
+    await b.evalJs(`(function(){ DT.array.start(); if (${JSON.stringify(name)} === 'arrPolar') document.querySelector('#arrTabs button[data-v=polar]').click(); return 1; })()`);
+    roots = ['#arrayPop'];
+  }
   if (name.startsWith('dlg')) { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
   await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
   await frames(b); await sleep(250); await frames(b);
@@ -93,7 +97,12 @@ async function scene(b, name) {
   const url = JSON.stringify('data:image/png;base64,' + shot.data);
   const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
   const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ').then(JSON.stringify)'));
-  return { list, res, rings, png: shot.data };
+  // round 52b: every pill of every track at once, measured from the track's edges (page-audit.js AUD.tracks)
+  await b.evalJs('AUD.pillsOn(true)'); await frames(b); await sleep(120); await frames(b);
+  const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  const tracks = JSON.parse(await b.evalJs('AUD.tracks(' + JSON.stringify('data:image/png;base64,' + shot2.data) + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
+  await b.evalJs('AUD.pillsOn(false)'); await frames(b);
+  return { list, res, rings, tracks, png: shot.data, png2: shot2.data };
 }
 
 (async () => {
@@ -116,6 +125,8 @@ async function scene(b, name) {
           try { r = await scene(b, sn); } catch (e) { console.log('screen failed:', sn, e.message); continue; }
           r.res.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
           r.rings.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
+          r.tracks.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
+          if (r.tracks.length) fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}-pills.png`), Buffer.from(r.png2, 'base64'));
           fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}.png`), Buffer.from(r.png, 'base64'));
           process.stdout.write(`${sc * 100} % ${th} ${sn}: ${r.res.length}   \r`);
         }

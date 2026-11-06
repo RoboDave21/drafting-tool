@@ -20,7 +20,7 @@ node tests/pixels/audit.js 1.25,1.5 dark text,pipe,conv
 
 (scalings, modes, screens). The screens are `bars`, the click menus `text shadow align combine resize textH unit bg lines
 fill`, the hover panels `free dim cloud arrow ellipse rect poly pipe conv xline`, `crop`, `ctx` (right-click menu),
-`pickHex pickRgb pickLch` (colour picker), `dlgScale dlgExport`. A new menu or panel: add it to `CLICK` or `HOVER` in
+`pickHex pickRgb pickLch` (colour picker), `arrRect arrPolar` (array panel, round 52b), `dlgScale dlgExport`. A new menu or panel: add it to `CLICK` or `HOVER` in
 `audit.js`.
 
 ## What it does
@@ -34,6 +34,11 @@ fill`, the hover panels `free dim cloud arrow ellipse rect poly pipe conv xline`
     a menu label against the middle of its control; the value in a field;
   - **icon sharpness**: how much of each icon's ink lies in fully drawn pixels (about the same at every scaling);
   - **all four sides the same**: the gap around each chosen switch pill, the ring and white gap of the chosen colour square;
+  - **pills evenly in their track** (round 52b): a second screen image with every pill of every switch track painted
+    magenta (`…-pills.png`); from each pill outwards, the track's grey up to the track's edge (must be the same on all four
+    sides, for every pill) and up to the next pill (the same everywhere);
+  - **the letter of a field on its own** (round 52b): W, H, X, Y, the words, and units with capitals or %, against the
+    field's middle up / down;
   - **square**: icon-only buttons 1 px from square.
 - Writes `report.json` and one PNG per screen into the temp folder (the path is printed) and prints the summary
   (`summary.js`): **PROBLEM** = must be fixed (more than 1 screen pixel off, a soft edge, uneven sides, soft icons);

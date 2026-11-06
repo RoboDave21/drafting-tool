@@ -267,7 +267,7 @@
       const lab = document.createElement('label');
       lab.className = 'fld' + (f.id === 'x' ? ' cpHex' : '');
       lab.title = f.tip;
-      lab.innerHTML = '<span class="k">' + f.k + '</span><input type="text" spellcheck="false" autocomplete="off">' + (f.u ? '<span class="u">' + f.u + '</span>' : '');
+      lab.innerHTML = '<span class="k">' + f.k + '</span><input type="text" spellcheck="false" autocomplete="off">' + (f.u ? '<span class="u' + (f.u === '%' ? ' pc' : '') + '">' + f.u + '</span>' : '');
       const inp = lab.querySelector('input');
       inp.dataset.id = f.id;
       if (f.id === 'x') inp.maxLength = 7;

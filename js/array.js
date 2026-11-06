@@ -411,8 +411,10 @@
     right: '<path d="M2.5 8.5h11M10 5l3.5 3.5L10 12"/>', left: '<path d="M13.5 8.5h-11M6 5L2.5 8.5 6 12"/>',
     up: '<path d="M8.5 13.5v-11M5 6l3.5-3.5L12 6"/>', down: '<path d="M8.5 2.5v11M5 10l3.5 3.5L12 10"/>',
     // round 22b (his feedback "looks a bit weird"): an arc over the top around a centre dot, a filled head at its end
-    cw: '<path d="M3 10.5a5 5 0 0 1 10 0"/><path d="M11 9.5h4l-2 3z" fill="currentColor"/><circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>',
-    ccw: '<path d="M13 10.5a5 5 0 0 0-10 0"/><path d="M1 9.5h4l-2 3z" fill="currentColor"/><circle cx="8" cy="10.5" r="1" fill="currentColor" stroke="none"/>'
+    // round 52b: the drawing in the middle of its 16 px square (it sat 1 px low and 1 px to the side, so at 125 / 150 % it
+    // landed 1.5 screen px low in its button)
+    cw: '<path d="M2 9.5a5 5 0 0 1 10 0"/><path d="M10 8.5h4l-2 3z" fill="currentColor"/><circle cx="7" cy="9.5" r="1" fill="currentColor" stroke="none"/>',
+    ccw: '<path d="M14 9.5a5 5 0 0 0-10 0"/><path d="M2 8.5h4l-2 3z" fill="currentColor"/><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/>'
   };
   const icon = function (k) { return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + ICON_DIR[k] + '</svg>'; };
   function setDir(id, k, title) { // only when it changes: a new icon under the mouse between press and release would lose the click
