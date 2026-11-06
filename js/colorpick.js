@@ -84,7 +84,7 @@
   const BAR_C = 0.37; // the chroma bar ends here (no screen colour has more than about 0.32)
 
   // ---------- the panel ----------
-  let el = null, sv, dot, hue, knob, eye, eyeRow, fmtBtns, wasBtn, wasSw, nowEl, vals, recentBox, title, lchBox, bars = {};
+  let el = null, sv, dot, hue, knob, eye, eyeRow, fmtBtns, wasBtn, wasSw, nowEl, strip, vals, recentBox, title, lchBox, bars = {};
   let opts = null, start = '', last = '', dragging = false, eyeBusy = false, quietUntil = 0, anchorEl = null, skipClickOn = null;
   // the colour now: its hex, the HSV of the field and the bar, and the OKLCH as typed (kept, so steps do not drift)
   const st = { hex: '#000000', h: 0, s: 0, v: 0, L: 0, C: 0, H: 0 };
@@ -132,7 +132,7 @@
     el.innerHTML =
       '<div class="cpTitle"></div>' +
       // round 51b: before / now as one wide strip under the title, two equal halves, no border, a hard edge between them
-      '<div class="cpPrev"><button class="cpWas" type="button"><span class="cpSw"></span><span class="cpLbl">Before</span></button>' +
+      '<div class="cpPrev"><canvas class="cpStrip"></canvas><button class="cpWas" type="button"><span class="cpSw"></span><span class="cpLbl">Before</span></button>' +
       '<div class="cpNowBox"><span class="cpNow cpSw"></span><span class="cpLbl">Now</span></div></div>' +
       '<div class="cpHSV"><div class="cpSV" tabindex="0" title="Drag: left / right = more or less colour, up / down = lighter or darker. Arrow keys: 1 % (Shift: 10 %)."><div class="cpDot"></div></div>' +
       '<div class="cpRow cpEyeRow"><button class="cpEye" type="button"></button>' +
@@ -164,7 +164,7 @@
       bars[r.dataset.k] = { row: r, cap: r.querySelector('.cpCap'), bar: b, cv: b.querySelector('canvas'), knob: b.querySelector('.cpKnob') };
     });
     fmtBtns = el.querySelector('.cpFmt');
-    wasBtn = el.querySelector('.cpWas'); wasSw = wasBtn.querySelector('.cpSw'); nowEl = el.querySelector('.cpNow');
+    wasBtn = el.querySelector('.cpWas'); wasSw = wasBtn.querySelector('.cpSw'); nowEl = el.querySelector('.cpNow'); strip = el.querySelector('.cpStrip');
     vals = el.querySelector('.cpVals'); recentBox = el.querySelector('.cpRecent .sw');
 
     // dragging in the field and on the bar: the pointer is captured, so it keeps tracking outside; the handle stays at the edges
@@ -367,7 +367,7 @@
     dot.style.background = st.hex;
     knob.style.left = 'calc(7px + (100% - 14px) * ' + (st.h / 360) + ')';
     knob.style.background = rgb2hex(pure[0], pure[1], pure[2]);
-    nowEl.style.background = st.hex;
+    paintStrip();
     nowEl.title = 'Now: ' + st.hex;
     fmtBtns.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === fmt); });
     inputs().forEach(function (i) {
@@ -404,6 +404,32 @@
       B.knob.style.left = 'calc(7px + (100% - 14px) * ' + clamp(pos, 0, 1) + ')';
       B.knob.style.background = st.hex;
     });
+  }
+  // round 51c: before / now drawn pixel by pixel (the browser's own rounded corners left a faint pixel above the edge at
+  // 150 %): each screen pixel gets its colour and, in the four corners, the part of it inside the 6 px curve (8 x 8 samples);
+  // nothing is ever drawn outside the strip, and the two colours meet on a whole pixel with nothing between them
+  function paintStrip() {
+    const dpr = window.devicePixelRatio || 1, w = Math.round(strip.clientWidth * dpr), h = Math.round(strip.clientHeight * dpr);
+    if (!w || !h) return;
+    if (strip.width !== w || strip.height !== h) { strip.width = w; strip.height = h; }
+    const x = strip.getContext('2d'), img = x.createImageData(w, h), d = img.data, r = 6 * dpr, half = Math.round(w / 2);
+    const a = hex2rgb(start), b = hex2rgb(st.hex), N = 8;
+    const cover = function (px, py) { // the part of pixel (px, py) inside the rounded strip, 0..1
+      const cx = px + 0.5 < r ? r : px + 0.5 > w - r ? w - r : -1, cy = py + 0.5 < r ? r : py + 0.5 > h - r ? h - r : -1;
+      if (cx < 0 || cy < 0) return 1;
+      let n = 0;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const sx = px + (i + 0.5) / N, sy = py + (j + 0.5) / N;
+        if ((sx < r || sx > w - r) && (sy < r || sy > h - r)) { const dx = sx - cx, dy = sy - cy; if (dx * dx + dy * dy <= r * r) n++; }
+        else n++;
+      }
+      return n / (N * N);
+    };
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const p = (py * w + px) * 4, c = px < half ? a : b;
+      d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = Math.round(255 * cover(px, py));
+    }
+    x.putImageData(img, 0, 0);
   }
   function emit() {
     if (!opts || st.hex === last) return;
@@ -455,7 +481,6 @@
     eye.disabled = !window.EyeDropper;
     eye.title = window.EyeDropper ? 'Pick a colour from anywhere on the screen (Esc: stop picking)'
       : 'Not available: this browser has no eyedropper. Edge and Chrome have one.';
-    wasSw.style.background = start;
     wasBtn.title = 'Before: ' + start + '. Click to go back to it.';
     st.h = 0; st.s = 0; st.v = 0; st.H = 0;
     const rgb = hex2rgb(start), hs = rgb2hsv(rgb[0], rgb[1], rgb[2]);
@@ -488,6 +513,7 @@
     x = clamp(x, 4, iw - W - 4); y = clamp(y, 4, ih - H - 4);
     el.style.left = Math.round(x * dpr) / dpr + 'px';
     el.style.top = Math.round(y * dpr) / dpr + 'px';
+    paintStrip();
   }
   function close(keep) {
     if (!opts) return;

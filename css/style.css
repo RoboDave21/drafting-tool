@@ -350,12 +350,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 /* before / now (round 51b, his wish: larger, no border, no blurred line between the colours): one strip under the title,
    two equal halves of 120 px (whole screen pixels at 100 / 125 / 150 %), 32 px high, 6 px outer corners, no border and
    nothing drawn where they meet; a small word under each. A click on "Before" (the colour or its word) goes back to it. */
-.cpPrev { display: flex; margin-bottom: 8px; }
-.cpPrev > * { flex: none; width: 120px; display: flex; flex-direction: column; }
+.cpPrev { position: relative; display: flex; margin-bottom: 8px; }
+/* round 51c: the two colours are drawn on this canvas pixel by pixel (the browser's rounded corners left a stray pixel at 150 %) */
+.cpStrip { position: absolute; left: 0; top: 0; width: 240px; height: 32px; display: block; pointer-events: none; }
+.cpPrev > .cpWas, .cpPrev > .cpNowBox { flex: none; width: 120px; display: flex; flex-direction: column; }
 .cpWas { height: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; text-align: left; }
 .cpSw { display: block; height: 32px; }
-.cpWas .cpSw { border-radius: 6px 0 0 6px; }
-.cpNow { border-radius: 0 6px 6px 0; }
 .cpLbl { font-size: 12px; line-height: 16px; margin-top: 3px; color: var(--text-2); }
 .cpWas:hover { background: none; }
 .cpWas:hover .cpLbl { color: var(--text); }

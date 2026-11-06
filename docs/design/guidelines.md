@@ -62,6 +62,8 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   the last 7 colours as normal colour squares. It opens beside the menu its wheel is in (top level with the menu), else under
   the wheel. Live while changing; a click outside or Enter keeps it (one undo step), Esc goes back. Details: row "Colour
   picker" in [style.md](../features/style.md).
+  Round 51c: rounded colour areas that must be exact (the before / now strip) are drawn on a canvas pixel by pixel; the
+  browser's own rounded corners leave a faint stray pixel outside the edge at 125 / 150 %.
   Round 51: in OKLCH the field and the hue bar give way to three bars (Lightness, Chroma, Hue) in the same space, each
   painted with the colours it would give, its name and field above it; the panel never changes size when the format
   changes, so the switch stays under the mouse. Colour bars show what you would really get; what the screen cannot show
