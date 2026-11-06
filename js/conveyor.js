@@ -122,6 +122,18 @@
       G.body = [at(0, h), at(L, h), at(L, -h), at(0, -h)];
       if (side) { band = Math.min(W, Wp); mid = -h + band / 2; } // side view: the screw lies in the bottom of the trough
       G.arrowFrom = 0; G.arrowTo = L;
+      // round 57b (his wish: the spiral along the whole length was too busy and hid the direction): the helix only as a hint,
+      // about two turns at each end inside the trough, the middle free for the arrows; on a short screw each hint at most
+      // 0.3 of the length, on a very short one (less than 2.5 turns) one hint in the middle
+      const m0 = Math.min(band * 0.15, L * 0.1), room = L - 2 * m0;
+      if (room >= band * 2.5) {
+        const hl = Math.min(band * 2, room * 0.3);
+        G.hint = [[m0, m0 + hl, m0, 1], [L - m0 - hl, L - m0, L - m0, -1]]; // [from, to, where the wave starts, its way]
+        G.arrowFrom = m0 + hl + band * 0.2; G.arrowTo = L - m0 - hl - band * 0.2;
+      } else if (room > 0) {
+        const hl = Math.min(room, band * 1.5);
+        G.hint = [[L / 2 - hl / 2, L / 2 + hl / 2, L / 2 - hl / 2, 1]];
+      }
     }
     // the motor of a screw: a circle with an M beyond the motor end, on a short shaft
     if (C.kind === 'screw') {
@@ -133,7 +145,7 @@
     if (C.label && s.text) {
       const z = DT.textExtent({ text: s.text, textH: s.textH, bold: s.bold, italic: s.italic }), f = DT.fontMm(s), pad = f * 0.25;
       const room = C.kind === 'belt' ? (side ? W * 0.9 : W) : band;
-      const inside = z.h + pad <= room * 0.85 && z.w + 4 * pad <= (G.arrowTo - G.arrowFrom) * 0.8;
+      const inside = z.h + pad <= room * 0.85 && z.w + 4 * pad <= (C.kind === 'screw' ? L : G.arrowTo - G.arrowFrom) * 0.8; // a screw: its whole trough (round 57b: its arrows now stop at the hints)
       const rot = normRot(ang), lc = at(L / 2, inside ? mid : 0);
       const upv = DT.rot(0, -1, rot), d = inside ? 0 : W / 2 + f * 0.25 + z.h / 2;
       G.label = { x: lc.x + upv.x * d, y: lc.y + upv.y * d, rot: rot, w: z.w + f * 0.2, h: z.h, text: s.text, inside: inside };
@@ -147,7 +159,7 @@
       const across = band * (C.kind === 'screw' ? 0.7 : side ? 0.62 : 0.74), ow = s.strokeWidth || 0.25;
       const lw = Math.min(across * 0.16, Math.max(across * 0.09, ow * 2)); // clearly thicker than the outline
       const dep = across * 0.42, hw = Math.max(0, across / 2 - lw / 2), both = C.arrows === 'both', gp = dep * 1.1 + lw;
-      const item = (both ? dep * 2 + gp : dep) + lw, step = Math.max(across * (C.kind === 'screw' ? 5 : 2.4), item * 2, 4);
+      const item = (both ? dep * 2 + gp : dep) + lw, step = Math.max(across * 2.4, item * 2, 4); // round 57b: screws like belts (the helix is only at the ends)
       G.chevW = lw;
       const segs = [], from = G.arrowFrom + lw, to = G.arrowTo - lw;
       if (G.gap) { segs.push([from, G.gap[0]], [G.gap[1], to]); } else segs.push([from, to]);
@@ -167,27 +179,31 @@
         }
       }
     }
-    // the screw (round 57, his pick "F · Helix"): a continuous wave along the screw (solid) and a second one half a turn
-    // later, dashed and lighter behind it, the classic drawing of a screw; pitch = the screw diameter, the wave 0.8 of it
-    // high, kept clear of the label and of the arrows
+    // the screw (round 57, his pick "F · Helix"): a wave (solid) and a second one half a turn later, dashed and lighter
+    // behind it, the classic drawing of a screw; pitch = the screw diameter, the wave 0.8 of it high, kept clear of the label
+    // and of the arrows; round 57b: only in the hints at the ends (G.hint)
     if (C.kind === 'screw' && draw) {
-      const p = band, A = band * 0.4, m = Math.min(band * 0.15, L * 0.1), k2 = (2 * Math.PI) / p;
-      const parts = [[m, L - m]];
-      for (const g of free.slice().sort(function (x, y) { return x[0] - y[0]; })) {
-        const q = parts[parts.length - 1];
-        if (!q || g[1] <= q[0] || g[0] >= q[1]) continue;
-        parts.pop();
-        if (g[0] > q[0]) parts.push([q[0], g[0]]);
-        if (g[1] < q[1]) parts.push([g[1], q[1]]);
+      const p = band, A = band * 0.4, k2 = (2 * Math.PI) / p;
+      let parts = (G.hint || []).map(function (q) { return q.slice(); }); // round 57b: the hints at the ends, minus the free gaps
+      for (const g of free) {
+        const out = [];
+        for (const q of parts) {
+          if (g[1] <= q[0] || g[0] >= q[1]) { out.push(q); continue; }
+          if (g[0] > q[0]) out.push([q[0], g[0], q[2], q[3]]);
+          if (g[1] < q[1]) out.push([g[1], q[1], q[2], q[3]]);
+        }
+        parts = out;
       }
       // each wave as cubic curves, one per quarter turn (Hermite: the ends and their slopes exact; within 0.3 % of the height)
       const H = { front: [], back: [], dash: [p * 0.09, p * 0.07] };
-      const f = function (a) { return A * Math.sin(k2 * (a - L / 2)); }, df = function (a) { return A * k2 * Math.cos(k2 * (a - L / 2)); };
       let budget = 20000; // curves at most (a very long screw drawn very small)
       for (const q of parts) {
         if (q[1] - q[0] < p * 0.05) continue;
+        // round 57b: each hint's wave starts at the trough's end (the far one mirrored), so both ends look the same
+        const o = q[2], d = q[3];
+        const f = function (a) { return A * Math.sin(k2 * d * (a - o)); }, df = function (a) { return A * k2 * d * Math.cos(k2 * d * (a - o)); };
         const cuts = [q[0]], qt = p / 4;
-        for (let x = L / 2 + Math.ceil((q[0] - L / 2) / qt + 1e-9) * qt; x < q[1] - 1e-9; x += qt) cuts.push(x);
+        for (let x = o + Math.ceil((q[0] - o) / qt + 1e-9) * qt; x < q[1] - 1e-9; x += qt) cuts.push(x);
         cuts.push(q[1]);
         const fr = { a: at(q[0], mid + f(q[0])), c: [] }, bk = { a: at(q[0], mid - f(q[0])), c: [] };
         for (let i = 1; i < cuts.length && budget > 0; i++, budget--) {
