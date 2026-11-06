@@ -130,9 +130,11 @@
     extend: '<path d="M14.5 1.5v13M1.5 8.5h3"/><path d="M6 8.5h6" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M10.5 5.5l3 3-3 3"/>',
     offset: '<path d="M2.5 14.5V2.5H14.5"/><path d="M5.5 5V14M7 5.5H15" stroke-dasharray="2 1" stroke-linecap="butt"/>',
     // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
-    // round 54 (his wish, the approved proposal): a flat format brush like Office's Format Painter instead of the paint roller:
-    // the brush head a bar on top (grey inside: the style it carries), a bent handle going down, a small filled brush tip
-    brush: '<rect x="2.5" y="1.5" width="11" height="4" rx="1" class="itone"/><path d="M9.5 5.5v2.5h-2v2"/><path d="M6 10h3v2.5l-1.5 2.5-1.5-2.5z" fill="currentColor" stroke="none"/>'
+    // round 54: a "format brush" (a head bar on top, a bent handle, a small tip), which still read as a roller (his report)
+    // round 54b (his pick, "B · Flat brush", like Office's Format Painter): a flat brush standing upright: a narrow handle on top,
+    // a white metal band, the grey bristles (the style it carries) with two V notches at the bottom (three tufts, 45° on
+    // pixel centres, so they stay crisp); 9 px wide and 13 px high, symmetric about the middle (8)
+    brush: '<rect x="6.5" y="1.5" width="3" height="5" rx="1" class="ifill"/><rect x="3.5" y="6.5" width="9" height="3" class="ifill"/><path d="M3.5 9.5h9v5l-2-2-2 2h-1l-2-2-2 2z" class="itone"/>'
   };
   // The left toolbar's own icons (round 26c): on a 20 px grid, as large as before, with the same 1 px lines
   const TOOL_ICON = {
@@ -1984,7 +1986,7 @@
     setVal($('planLineIn'), p ? DT.planLineOf(p).toFixed(2).replace(/(\.\d*?[1-9])0+$/, '$1') : '');
   }
 
-  $('btnBrush').innerHTML = svg(ICON.brush, 16); // round 54 (his wish): the icon only (a format brush), the tip says it
+  $('btnBrush').innerHTML = svg(ICON.brush, 16); // round 54 (his wish): the icon only (round 54b: a flat brush), the tip says it
   $('btnBrush').classList.add('ico');
   $('btnBrush').onclick = function () { DT.startBrush(); };
 

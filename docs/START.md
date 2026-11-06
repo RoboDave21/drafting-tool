@@ -81,9 +81,12 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-06, after round 54)
+## Current state (2026-11-06, after round 54b)
 
-- Rounds 1 to 54 are built and pushed (latest app change: round 54, **line opacity, narrower fields, icon-only Shadow and Copy
+- Rounds 1 to 54b are built and pushed (latest app change: round 54b, **Copy style a real flat brush**: his report, the round 54
+  format brush still looked like a roller; his pick "B · Flat brush", like Office's Format Painter: a narrow handle on top, a white
+  metal band, grey bristles with two V notches (three tufts), crisp at 100 / 125 / 150 %; the pointer while Copy style gives the style
+  is the same brush now (was the roller), clicking with the middle tuft's tip ([design/icons.md](design/icons.md)); before that round 54, **line opacity, narrower fields, icon-only Shadow and Copy
   style, the field rule**: a `%` field after the line colours, exactly like the fill's, for every line and outline the line colour
   is for (lines, arrows with their heads, polylines, pipes, conveyors with their details, dimensions, outlines, text borders; labels
   and the hatch keep theirs), per tool, Copy style, saved, PNG and vector PDF, older drawings 100 %, and where a line meets its
@@ -151,7 +154,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 54b (Copy style a flat brush, the brush pointer), 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
