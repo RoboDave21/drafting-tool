@@ -128,19 +128,20 @@
       <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre (Shift+A). With an array selected: change it."></button>
     </div>
   </div>
-  <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed -->
+  <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed. Round 59 (his wish):
+       Resize and Rotate by reference moved here from the third row, icons only; they need a selection and are greyed without one -->
   <div class="grp" id="gModify"><label>Modify</label>
     <div class="btns">
       <button id="btnCut" title="Cut (Shift+C): the piece of a line, pipe, conveyor or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
       <button id="btnExtend" title="Extend (Shift+E): point near the end of a line, pipe or conveyor; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
       <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
     </div>
+    <div class="btns">
+      <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale, also when the plan is locked."></button>
+      <button id="btnRotRef" aria-label="Rotate by reference" title="Rotate by reference: click the turning point, then the point that should turn (the end of a wall, the edge of a screenshot); the selection then turns with the mouse, click where it should point. Guides: horizontal, vertical, straight on, 90°; it also snaps to corners and ends of other objects. Shift: 15° steps, Alt: free, or type the angle and Enter. Esc: cancel. Also for locked plans and images."></button>
+    </div>
   </div>
-  <div class="brk"></div><!-- third row: fixing plans and screenshots -->
-  <div class="grp" id="gFix">
-    <button id="btnRealSize" class="ico menuBtn" title="Resize the selection: with two points on a distance you know, or (a PDF plan) to a scale"></button>
-    <button id="btnStraighten" class="ico" title="Straighten: click two points on a line in the selection (an edge of a screenshot, a wall of a plan). The selection turns around the first point until that line is exactly horizontal or vertical. Also for locked plans and images."></button>
-  </div>
+  <div class="brk"></div><!-- third row: images and plans -->
   <div class="grp off" id="gPic"><label>Image / PDF</label>
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
     <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
@@ -649,7 +650,7 @@
       <tr><td>Crop (free shape): Enter, right-click or the first point</td><td>Close the outline and crop</td><td>Crop (free shape): Backspace / Esc</td><td>Last point back / cancel</td></tr>
       <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>
       <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
-      <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Straighten", "Set zero point"</td></tr>
+      <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Rotate by reference", "Set zero point"</td></tr>
       <tr><td>Right-click</td><td>Menu: cut, copy, paste, shape &hellip;</td><td>Esc</td><td>Close the menu</td></tr>
       <tr><td>X</td><td>Construction line (line or cross)</td><td>Shift+X</td><td>Delete all construction lines</td></tr>
       <tr><td>E or Enter</td><td>Edit the points of the selected shape</td><td>Double-click a point</td><td>Corner &harr; smooth (curve)</td></tr>

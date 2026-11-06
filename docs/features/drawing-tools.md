@@ -29,8 +29,9 @@ of a plan in [images-pdf.md](images-pdf.md).
 - Space (short tap, round 23): repeat the last tool or command; held + drag still pans
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style; round 38: with nothing selected it starts with picking the source, eyedropper pointer),
   `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture),
-  `straighten` (Straighten button), `origin` (Set zero point); `setTool` keeps the selection for
-  `realsize`, `straighten`, `crop` and `origin`
+  `rotref` (Rotate by reference button, round 59; was `straighten`), `origin` (Set zero point); `setTool` keeps the selection for
+  `realsize`, `rotref`, `crop` and `origin`. Round 59: the typed angle box (round 28 / 44c) also serves Rotate by reference (kind `rot`,
+  one box at the mouse, the turn anticlockwise positive)
 
 After drawing a rectangle, ellipse, triangle, diamond, cloud, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension, measure and construction lines stay active for the next one.

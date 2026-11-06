@@ -92,7 +92,7 @@
     lines: '<path d="M1.5 12.5l4-7 3 5 3-8 3 6"/>',
     uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h5M8 6v5" stroke-linecap="square"/>',
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
-    straighten: '<path d="M2.5 12.5l10.5-7" stroke-dasharray="1.5 1.5"/><path d="M2.5 12.5h11"/><circle cx="2.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/>',
+    rotref: '<path d="M2.5 7.5A5 5 0 1 1 7.5 12.5H6"/><path d="M7.5 10.5l-2 2 2 2"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>', // round 59: a turning arrow around a point
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
     origin: '<circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v4M8.5 11.5v4M1.5 8.5h4M11.5 8.5h4"/>',
     planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
@@ -208,7 +208,9 @@
     brush: 'Click the object that should get this style. Esc: cancel.',
     brushpick: 'Click the object whose style you want to copy. Esc: cancel.', // round 38: Copy style with nothing selected
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
-    straighten: 'Click two points on a line that should be horizontal or vertical. The selection turns around the first point. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    rotref: 'Rotate by reference: click the turning point (it snaps). You can zoom and move the view in between. Esc: cancel.', // round 59, step by step
+    rotref1: 'Rotate by reference: click the reference point, the point that should turn (for example the end of a wall). Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    rotref2: 'Move the mouse: the selection turns with it; click where the reference should point. Guides: horizontal, vertical, straight on, 90°; corners and ends of other objects snap. Shift: 15° steps, Alt: free, type an angle (anticlockwise) and Enter. Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the image. Drag the image to move the frame over it. Enter, Esc or a click outside ends cropping.',
     fcrop: 'Crop, free shape: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',
@@ -630,7 +632,7 @@
   $('btnArray').onclick = function () { DT.array.start(); }; // round 22 (array.js)
   // Modify (round 39b, his wish: these change the drawing, they belong in the style bar next to Arrange, not with the drawing
   // tools; each its own button): Cut, Extend, Offset. They need no selection, so the group is never greyed. A second click
-  // on the button in use goes back to Select (like Crop and Straighten).
+  // on the button in use goes back to Select (like Crop and Rotate by reference).
   for (const t of ['cut', 'extend', 'offset']) {
     const b = $('btn' + t[0].toUpperCase() + t.slice(1));
     b.innerHTML = svg(ICON[t], 16);
@@ -1817,7 +1819,7 @@
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
-  $('btnRealSize').innerHTML = svg(ICON.realsize, 16) + 'Resize';
+  $('btnRealSize').innerHTML = svg(ICON.realsize, 16); // round 59: the icon only, in the Modify group
   // a single PDF plan: only it has a real scale of its own (a picture plan has none)
   function scalablePlan() { const s = single(); return DT.isPdfPlan(s) ? s : null; }
   [['two', 'realsize', 'With two points…', 'On a distance you know, for everything',
@@ -1832,8 +1834,8 @@
     });
   });
   popup($('btnRealSize'), $('resizePop'));
-  $('btnStraighten').innerHTML = svg(ICON.straighten, 16) + 'Straighten';
-  $('btnStraighten').onclick = function () { if (DT.tool === 'straighten') DT.setTool('select'); else DT.startStraighten(); };
+  $('btnRotRef').innerHTML = svg(ICON.rotref, 16); // round 59: replaces Straighten, the icon only
+  $('btnRotRef').onclick = function () { if (DT.tool === 'rotref') DT.setTool('select'); else DT.startRotRef(); };
   // ---------- Crop (round 35b, his wish): one button, its forms in a panel that shows while the mouse rests on it ----------
   // The button crops with the form chosen last (DT.cropMode, picedit.js; Rectangle at first); a click while cropping ends it.
   const cropBtn = $('btnCrop'), cropPop = $('cropPop');
@@ -2342,7 +2344,7 @@
     const locked = sel.some(function (x) { return x.locked; });
     const xs = selXline(); // a selected construction line: only Position (X, Y, angle) applies
     const drawn = !sel.length && DT.typeIn.size(); // a shape being drawn (round 28): its size shows in W / H (only shown)
-    for (const g of ['gGeo', 'gPos', 'gFix']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos') && !(drawn && g === 'gGeo'));
+    for (const g of ['gGeo', 'gPos']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos') && !(drawn && g === 'gGeo'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
     w.disabled = !many && (!one || tp === 'text' || tp === 'dim' || tp === 'snap');
     h.disabled = !many && (!boxLike && !pointShape || openPoly(one));
@@ -2358,8 +2360,8 @@
     $('btnLock').disabled = !lockables(sel).length;
     $('btnLock').classList.toggle('active', many ? allLocked(sel) : !!(one && (boxLike || pointShape) && one.lockAspect));
     $('btnRealSize').classList.toggle('active', DT.tool === 'realsize');
-    $('btnStraighten').disabled = !sel.length;
-    $('btnStraighten').classList.toggle('active', DT.tool === 'straighten');
+    $('btnRotRef').disabled = !sel.length;
+    $('btnRotRef').classList.toggle('active', DT.tool === 'rotref');
     // X and Y of the selection from the zero point (Y up); locked objects do not move, so all locked = no typing
     const ref = DT.points.ref() || (sel.length ? DT.refPoint(sel) : xs), xy = ref && DT.coordOf(ref); // Edit points: the selected points
     $('geoX').disabled = $('geoY').disabled = !xs && (!sel.length || sel.every(function (x) { return x.locked; }));
@@ -2367,7 +2369,7 @@
     else $('geoX').value = $('geoY').value = '';
     // Resize menu: two points not for locked objects; Plan scale for one PDF plan, also when locked
     const planOk = !!scalablePlan();
-    $('btnRealSize').disabled = locked && !planOk;
+    $('btnRealSize').disabled = !sel.length || (locked && !planOk); // round 59: in the Modify group, which is never greyed as a whole
     $('resizeBtns').querySelector('[data-v=two]').disabled = locked;
     $('resizeBtns').querySelector('[data-v=plan]').disabled = !planOk;
     if (!sel.length) $('resizePop').classList.remove('open');
@@ -2448,7 +2450,7 @@
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
     const gripNote = DT.segType.hint() || (DT.gripHover && (DT.tool === 'select' || DT.tool === 'node') && !DT.midAction() ? GRIP_HINT : ''); // round 43
-    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (gripNote || DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
+    $('hint').textContent = (repeatNote ? repeatNote + '   ' : '') + (gripNote || DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool === 'rotref' && DT.rotStep() ? 'rotref' + DT.rotStep() : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -2796,7 +2798,7 @@
       return r;
     };
   };
-  repeatable('startStraighten', 'Straighten');
+  repeatable('startRotRef', 'Rotate by reference');
   repeatable('startRealSize', 'Resize with two points', true); // never "also locked" (a plan's scale question)
   repeatable('startBrush', 'Copy style');
   repeatable('joinLines', 'Join lines');
@@ -2817,7 +2819,7 @@
       DT.setTool('select');
       return note(t === 'pline' ? 'Polyline finished.' : t === 'pipe' ? 'Pipe finished.' : t === 'node' ? 'Edit points finished.' : 'Cropping finished.');
     }
-    if (DT.midAction() || ['brush', 'realsize', 'straighten', 'origin', 'calibrate', 'exwin'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
+    if (DT.midAction() || ['brush', 'realsize', 'rotref', 'origin', 'calibrate', 'exwin'].indexOf(DT.tool) >= 0) return; // halfway through something: Space waits
     if (!last) return note('Space: nothing to repeat yet.');
     const l = last;
     l.run();
@@ -2874,9 +2876,9 @@
     else if (k === 'f') DT.fit();
     else if ((k === 'Delete' || k === 'Backspace') && DT.pline.active()) DT.pline.back(); // the last point of the polyline back
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
-    else if (k === 'Escape') { // cancels "Resize", "Straighten", "Set zero point" and ends cropping with the selection kept
+    else if (k === 'Escape') { // cancels "Resize", "Rotate by reference" (its turn goes back), "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'straighten', 'origin', 'crop', 'dim', 'node', 'pline', 'pipe', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
+      const keep = ['realsize', 'rotref', 'origin', 'crop', 'dim', 'node', 'pline', 'pipe', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();

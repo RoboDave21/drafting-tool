@@ -29,7 +29,8 @@ fields in [ui-bars-keys.md](ui-bars-keys.md). The rule "Styling goes through `ap
 - `Position` group (round 17, order of round 17c): X, Y (position of the selection from the zero point,
   Y up; typing moves it), angle, Lock
 - `Straighten` button next to Resize in the third row (round 17): two points, the selection turns around the first one
-  until that line is horizontal or vertical (also locked plans and pictures)
+  until that line is horizontal or vertical (also locked plans and pictures). Round 59: replaced by `Rotate by reference`, and
+  both buttons moved into the `Modify` group of the second row, icons only ([modify.md](modify.md))
 - Size fields for several shapes or a group show and change their common size
 - `Resize` menu at the start of the third row: "With two points…" (any selection: resize to a known length) and
   "Plan scale…" (one PDF plan, also locked: type its scale 1:N)

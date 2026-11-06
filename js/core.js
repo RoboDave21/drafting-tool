@@ -580,7 +580,7 @@
     } else {
       const q = f(o.x, o.y);
       t.x = q.x; t.y = q.y;
-      if (o.type !== 'snap') t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Straighten
+      if (o.type !== 'snap') t.rot = Math.round(((((o.rot || 0) + deg) % 360) + 540) % 360 * 1e6) / 1e6 - 180; // exact enough for Rotate by reference (round 59; Straighten before)
     }
   };
 

@@ -80,7 +80,7 @@ follows this file**; a field that cannot, says why in its row of the inventory b
   shown value where the kind says so (`keep`).
 - **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
   (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
-  grip's distance) are typed only, Enter / Esc / Tab as in round 28.
+  grip's distance, round 59 the angle of Rotate by reference) are typed only, Enter / Esc / Tab as in round 28.
 
 ## Adding a field (recipe)
 

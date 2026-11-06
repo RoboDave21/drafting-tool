@@ -22,6 +22,7 @@ Related: construction lines (also snap targets) in [drawing-tools.md](drawing-to
   the grid via the top left corner of the selection). Not for freehand drawing and rotation.
 - Hover with a drawing tool shows where the first point would snap
 
+- Rotate by reference (round 59): its turning point and reference point snap like Resize's; while the selection turns, the mouse gets the round 44 guides from the turning point (`straight on` = the reference direction, `90°`, `horizontal`, `vertical`) and every snap point except those of the turning selection ([modify.md](modify.md), row "Rotate by reference").
 - Conveyors (round 50): the two ends and the middle of the centre line, the corners of the body (side view belt: the drum centres) and the outline; drawing a conveyor snaps and gets the round 44 guides like a line (round 57: also when it, or a line, arrow, polyline, pipe or construction line, starts on another conveyor: its end, its edge or the middle of its centre line; the guides then follow that conveyor's direction, `straight on` along it, `90°` across); dragging an end uses its own direction as the extension guide and then stays on the axis.
 
 ## Decisions

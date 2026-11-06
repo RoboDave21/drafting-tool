@@ -1155,6 +1155,19 @@
       c.setLineDash([]);
       for (const p of [a, b]) { c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); }
     }
+    if (o.rot) { // "Rotate by reference" (round 59): where the reference was (dashed), where it points now, the turn as an arc
+      const a = DT.toScreen(o.rot.a), r0 = DT.toScreen(o.rot.r0), r = DT.toScreen(o.rot.r), z = DT.view.zoom;
+      const L = Math.hypot(r0.x - a.x, r0.y - a.y) || 1, far = Math.max(L, o.rot.far * z), t0 = Math.atan2(r0.y - a.y, r0.x - a.x), t1 = t0 + (o.rot.deg * Math.PI) / 180;
+      c.strokeStyle = '#dc2626'; c.fillStyle = '#dc2626'; c.lineWidth = 1.5; c.setLineDash([7, 4]);
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(r0.x, r0.y); c.stroke();
+      c.setLineDash([]); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(a.x + Math.cos(t1) * far, a.y + Math.sin(t1) * far); c.stroke();
+      if (Math.abs(o.rot.deg) > 0.005) { const R = Math.max(16, Math.min(40, L)); c.lineWidth = 1.5; c.beginPath(); c.arc(a.x, a.y, R, t0, t1, o.rot.deg < 0); c.stroke(); }
+      c.beginPath(); c.arc(a.x, a.y, 4, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(r.x, r.y, 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(r0.x, r0.y, 3.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
     if (o.cut) { // frame for cutting a piece out of the background plan
       const a = DT.toScreen(o.cut.a), b = DT.toScreen(o.cut.b);
       c.fillStyle = 'rgba(234,88,12,.08)'; c.strokeStyle = '#ea580c'; c.lineWidth = 1.5; c.setLineDash([6, 4]);
@@ -1204,6 +1217,7 @@
     stillTimer = setTimeout(DT.requestRender, DT.STILL_MS + 20); // once more in full quality
   }
   canvas.addEventListener('pointermove', function (e) { if (e.buttons) moved(); });
+  DT.noteMove = moved; // round 59: Rotate by reference turns the selection with the mouse but no button held: plans draw as while dragging
 
   // A plan picture halved again and again (each half averages 2 x 2 pixels and takes a few
   // ms), so the screen never shrinks a huge picture: with 'high' smoothing the browser's cost grows

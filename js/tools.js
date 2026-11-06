@@ -2,7 +2,7 @@
 /*
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
- * "Resize" (to a known length), "Straighten" (turn level with two points), setting the zero point, cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
+ * "Resize" (to a known length), "Rotate by reference" (round 59: turning point, reference point, then live with guides), setting the zero point, cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
  * the export window (round 24), plus the edit commands (copy, paste, delete, order, all of one kind).
  */
 (function () {
@@ -13,7 +13,7 @@
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
   let realA = null; // first point of "Resize"
-  let straA = null; // first point of "Straighten"
+  let rotJob = null; // "Rotate by reference" (round 59): { a: turning point, r: reference point, origs, ids, deg, ... }
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
@@ -61,7 +61,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'straighten', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'rotref', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude, ext);
@@ -321,16 +321,17 @@
     if (pl) { const j = pl; pl = null; savePline(j); } // a polyline being drawn is kept (Enter, Esc, another tool)
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
+    if (rotJob && rotJob.origs && rotJob.doc === DT.doc) rotRestore(); // round 59: a turn not placed yet goes back (Esc, another tool, a tab)
     DT.tool = t;
     if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(t)) >= 0) DT.lastStyleTool = DT.styleMemoryOf(t); // with Select and the other tools the bar shows this tool's style (round 33)
     if (DT.noteShapeChoice) DT.noteShapeChoice(t); // a form of the Rectangle or polygon button: the button shows it (round 34)
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; straA = null; xA = null; drawA = null; winA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; rotJob = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     if (DT.picEdit) DT.picEdit.reset(); // a free crop being drawn is dropped (round 35)
     if (DT.trim) DT.trim.reset(); // Cut, Extend, Offset (round 39): a stroke or an offset being placed is dropped
     DT.overlay = {};
-    // style clicks now set the style of the next shape; "Resize", "Straighten", cropping and the zero point keep the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'straighten' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
+    // style clicks now set the style of the next shape; "Resize", "Rotate by reference", cropping and the zero point keep the selection
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'rotref' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? DT.PAN_CURSOR : t === 'text' ? 'text' : 'crosshair';
     if (DT.trim && DT.trim.owns(t)) canvas.style.cursor = DT.trim.CURSORS[t]; // round 39: a pick box with its sign
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
@@ -738,28 +739,81 @@
       DT.commit();
     });
   }
-  // "Straighten": two clicks on a line in the selection (an edge of a screenshot or plan, a wall); the
-  // selection turns around the first point until that line is exactly horizontal or vertical,
-  // whichever is the smaller turn. Also for locked objects (a locked plan or picture stays locked).
-  DT.startStraighten = function () {
-    if (!DT.sel.size) return DT.toast('Select what you want to straighten first.');
-    DT.setTool('straighten');
-    DT.toast('Click two points on a line that should be horizontal or vertical. It turns around the first point.', 6000);
+  // "Rotate by reference" (round 59, his wish; replaces Straighten of round 17): click 1 = the turning point, click 2 = the
+  // reference point (both snap, Shift 15° steps, Alt free); then the selection turns live with the mouse around the turning
+  // point: the direction turning point -> reference point turns to the direction turning point -> mouse. Guides from the
+  // turning point like the line tool's (round 44): straight on (no turn), 90°, horizontal, vertical; every other snap point
+  // still counts (not the selection itself: it moves). Shift: the turn in 15° steps, Alt: free, a typed angle (anticlockwise,
+  // like the line tool's angle box; Enter places it). Click 3 places it as one undo step; Esc puts everything back. Also for
+  // locked objects (a locked plan or picture stays locked), several objects and groups.
+  DT.startRotRef = function () {
+    if (!DT.sel.size) return DT.toast('Select what you want to rotate first.');
+    DT.setTool('rotref');
+    DT.toast('Click the turning point, then the point that should turn (for example the end of a wall).', 6000);
   };
-  // the turn in degrees that makes the line a-b horizontal or vertical
-  function levelTurn(a, b) {
-    const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-    return Math.round(ang / 90) * 90 - ang;
+  DT.rotStep = function () { return DT.tool !== 'rotref' || !rotJob ? 0 : rotJob.r ? 2 : 1; }; // the bottom bar's hint (ui.js)
+  function normDeg(d) { return (((d % 360) + 540) % 360) - 180; } // -180 .. 180
+  function rotBegin(r) { // the reference point is placed: from now on the selection turns with the mouse
+    const a = rotJob.a;
+    if (Math.hypot(r.x - a.x, r.y - a.y) * DT.view.zoom < 2) return; // the same point again: wait for another one
+    const sel = DT.selected();
+    Object.assign(rotJob, { r: { x: r.x, y: r.y }, base: Math.atan2(r.y - a.y, r.x - a.x), origs: sel.map(DT.clone), ids: new Set(sel.map(function (x) { return x.id; })),
+      doc: DT.doc, md: 0, mq: { x: r.x, y: r.y }, sp: DT.toScreen(r), deg: 0 });
+    DT.overlay.real = null;
+    rotShow();
   }
-  function finishStraight(b) {
-    const a = straA;
-    straA = null; drag = null;
-    if (!(Math.hypot(b.x - a.x, b.y - a.y) > 0)) return;
-    const deg = levelTurn(a, b);
-    for (const s of DT.selected()) DT.rotateShape(s, DT.clone(s), a, deg);
-    DT.setTool('select');
+  function rotRestore() { // the selection exactly as it was before the turn
+    for (const o of rotJob.origs) {
+      const s = DT.byId(o.id);
+      if (!s) continue;
+      for (const k of Object.keys(s)) if (!(k in o)) delete s[k];
+      Object.assign(s, DT.clone(o));
+    }
+  }
+  // the turn for the mouse at wp (degrees, clockwise on the screen as DT.rotateShape takes it) and the point it aims at
+  function rotAim(e, wp) {
+    const a = rotJob.a;
+    let q = wp;
+    if (e.shiftKey) DT.overlay.snap = null;
+    else q = snapPt(e, wp, rotJob.ids, guideSet(a, [[Math.cos(rotJob.base), Math.sin(rotJob.base)]], 'straight on'));
+    if (Math.hypot(q.x - a.x, q.y - a.y) * DT.view.zoom < 1) return null; // on the turning point: no direction
+    let deg = normDeg(((Math.atan2(q.y - a.y, q.x - a.x) - rotJob.base) * 180) / Math.PI);
+    if (e.shiftKey) deg = normDeg(Math.round(deg / 15) * 15); // round 59: steps of the turn, so 15°, 30°, 45° ... exactly
+    if (Math.abs(deg) < 1e-9) deg = 0;
+    return { deg: deg, q: q };
+  }
+  function rotMouse(e, sp, wp) {
+    const m = rotAim(e, wp);
+    if (m) { rotJob.md = m.deg; rotJob.mq = m.q; }
+    rotJob.sp = sp;
+  }
+  // the turn now: a typed angle decides alone (anticlockwise positive, like the line tool's angle box), else the mouse
+  function rotDeg() { const v = typedVal(0); return tiKind() === 'rot' && v != null ? normDeg(-v) : rotJob.md; }
+  function rotText(deg) {
+    const v = Math.abs(deg);
+    return v < 0.005 ? 'No turn' : 'Turns ' + parseFloat(v.toFixed(v < 10 ? 2 : 1)) + '° ' + (deg > 0 ? 'clockwise' : 'anticlockwise');
+  }
+  // the selection turned by the current angle, with the arc, the reference line and the turn at the mouse
+  function rotShow() {
+    const j = rotJob, deg = rotDeg(), a = j.a;
+    j.deg = deg;
+    for (const o of j.origs) { const s = DT.byId(o.id); if (s) DT.rotateShape(s, o, a, deg); }
+    if (DT.noteMove) DT.noteMove(); // a plan turning: cheaper smoothing and no new sharp pictures until the mouse rests, as when dragging
+    const q = DT.rot(j.r.x - a.x, j.r.y - a.y, deg);
+    if (typedVal(0) != null) DT.overlay.snap = null; // a typed angle: the mouse no longer aims
+    DT.overlay.rot = { a: a, r0: j.r, r: { x: a.x + q.x, y: a.y + q.y }, deg: deg, far: Math.hypot(j.mq.x - a.x, j.mq.y - a.y) };
+    DT.overlay.label = { text: rotText(deg), x: j.sp.x, y: j.sp.y + 28 }; // under the angle box, which sits at the mouse (placeTypeIn)
+    DT.refresh();
+  }
+  function rotFinish() {
+    const deg = rotJob.deg;
+    if (deg === 0) rotRestore(); // no turn: exactly as before, no undo step
+    rotJob.origs = null; // placed: setTool must not put it back
+    rotJob = null; drag = null;
+    DT.setTool('select'); // the selection stays
+    if (deg === 0) return DT.toast('Not turned.');
     DT.commit();
-    DT.toast(Math.abs(deg) < 1e-9 ? 'It was already straight.' : 'Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' anticlockwise.'));
+    DT.toast('Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' anticlockwise.'));
   }
   // "Set zero point": one click (snapping) makes that point X 0, Y 0
   DT.startOrigin = function () {
@@ -793,7 +847,7 @@
   // Right-click (round 18): a menu with Cut, Copy, Paste ... (ui.js). On an object that is not selected yet it
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
-  // dimension, a measurement, Resize, Straighten, cropping and the like.
+  // dimension, a measurement, Resize, Rotate by reference, cropping and the like.
   const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
@@ -802,7 +856,7 @@
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
     if (DT.trim.owns(DT.tool) && !drag && !DT.spaceDown) return DT.trim.menu(); // Cut, Extend, Offset (round 39): done, like Enter
-    if (DT.editingId || drag || dimJob || measA || calibA || realA || straA || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || rotJob || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
@@ -856,9 +910,10 @@
       else { const q = e.shiftKey ? snapAngle(realA, wp) : sw; DT.overlay.snap = null; finishReal(q); }
       return;
     }
-    if (t === 'straighten') {
-      if (!straA) { straA = sw; drag = { mode: 'straight', sp: sp }; }
-      else { const q = e.shiftKey ? snapAngle(straA, wp) : sw; DT.overlay.snap = null; finishStraight(q); }
+    if (t === 'rotref') { // round 59: the turning point, the reference point (click both, or drag from one to the other), then where it points
+      if (!rotJob) { rotJob = { a: sw }; drag = { mode: 'rotpt', sp: sp }; DT.refresh(); } // the bottom bar asks for the reference point
+      else if (!rotJob.r) { rotBegin(e.shiftKey ? snapAngle(rotJob.a, wp) : sw); DT.overlay.snap = null; }
+      else { tiMouse(e, wp, sw); rotMouse(e, sp, wp); rotShow(); rotFinish(); }
       return;
     }
     if (t === 'origin') {
@@ -998,11 +1053,11 @@
       DT.requestRender();
       return;
     }
-    if (straA) {
-      wp = e.shiftKey ? snapAngle(straA, wp) : snapPt(e, wp);
-      DT.overlay.real = { a: straA, b: wp };
-      const deg = Math.abs(levelTurn(straA, wp));
-      DT.overlay.label = { text: deg < 0.05 ? 'Straight' : 'Turns ' + deg.toFixed(1) + '°', x: sp.x, y: sp.y };
+    if (rotJob && DT.tool === 'rotref') { // round 59: the reference point follows the mouse, then the selection turns with it
+      if (rotJob.r) { if (DT.spaceDown) return; rotMouse(e, sp, wp); rotShow(); return; }
+      wp = e.shiftKey ? snapAngle(rotJob.a, wp) : snapPt(e, wp);
+      DT.overlay.real = { a: rotJob.a, b: wp };
+      DT.overlay.label = { text: 'Click the point that should turn', x: sp.x, y: sp.y };
       DT.requestRender();
       return;
     }
@@ -1314,8 +1369,8 @@
     } else if (d.mode === 'exwin') {
       if (winA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishWin(snapPt(e, wp));
       else DT.overlay.snap = snapMark; // waiting for the second click
-    } else if (d.mode === 'straight') {
-      if (straA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishStraight(e.shiftKey ? snapAngle(straA, wp) : snapPt(e, wp));
+    } else if (d.mode === 'rotpt') { // round 59: dragged from the turning point to the reference point
+      if (rotJob && !rotJob.r && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) rotBegin(e.shiftKey ? snapAngle(rotJob.a, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
     } else if (d.mode === 'bgcut') {
       const c = DT.overlay.cut;
@@ -1507,14 +1562,18 @@
     DT.refresh();
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
-  // Resize, Straighten ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || straA || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
+  // Resize, Rotate by reference ...): Space does not repeat the last tool then (round 23)
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }
   };
   const undo0 = DT.undo;
-  DT.undo = function () { if (pl) plBack(); else undo0(); }; // like AutoCAD's PLINE: Undo takes the last point back
+  DT.undo = function () { // like AutoCAD's PLINE: Undo takes the last point back
+    if (pl) plBack();
+    else if (rotJob && DT.tool === 'rotref') DT.setTool('select'); // round 59: a turn not placed yet goes back, nothing else is undone
+    else undo0();
+  };
   // Continues line or polyline s from its end 'start' or 'end' with the polyline tool (the + at its end, the
   // right-click menu). A line, arrow or bent line becomes a polyline with exactly its look. sp: pressed there
   // (a drag from the + draws the first new piece).
@@ -1594,6 +1653,7 @@
   let ti = null; // { owner, text: [first box, second box], at: the box that takes the typing, m: mouse point, shift }
   function tiKind() {
     if (DT.editingId) return null;
+    if (rotJob && rotJob.r && DT.tool === 'rotref') return 'rot'; // round 59: one box, the turn in degrees
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
     if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line'; // round 50: a conveyor's length and angle
@@ -1603,7 +1663,7 @@
   // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline
   function tiState() {
     if (!tiKind()) return null;
-    const owner = drawA || (pl ? plLast() : xA);
+    const owner = tiKind() === 'rot' ? rotJob : drawA || (pl ? plLast() : xA);
     if (!ti || ti.owner !== owner) ti = { owner: owner, text: ['', ''], at: 0, m: null, shift: false };
     return ti;
   }
@@ -1619,7 +1679,7 @@
   function typedVal(i) {
     const t = tiState(), txt = t && t.text[i];
     if (!txt) return null;
-    const ang = (tiKind() === 'line' && i === 1) || tiKind() === 'xline', v = ang ? DT.parseAngle(txt) : DT.parseLen(txt);
+    const ang = (tiKind() === 'line' && i === 1) || tiKind() === 'xline' || tiKind() === 'rot', v = ang ? DT.parseAngle(txt) : DT.parseLen(txt);
     return isFinite(v) && (ang || v !== 0) ? v : null;
   }
   // the opposite corner of a box from a with the typed sizes; m is the mouse
@@ -1669,6 +1729,7 @@
   // after typing: the shape (or the polyline's next piece) follows the typed values at once
   function tiUpdate() {
     const t = tiState();
+    if (tiKind() === 'rot') return rotShow(); // round 59: the selection turns to the typed angle at once
     if (drawA) DT.draft = typedShape();
     else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
     else if (xA) xlineShow((t && t.m) || xA);
@@ -1679,6 +1740,12 @@
   // Enter: finishes the shape; in a polyline it places the typed piece (with nothing typed the polyline ends as before)
   function tiEnter() {
     const t = tiState();
+    if (tiKind() === 'rot') { // round 59: places the turn (the typed angle, else as the mouse shows it)
+      if (t.text[0] && typedVal(0) == null) { DT.toast('Type the angle in degrees, for example 30 (anticlockwise) or -30 (clockwise).'); return true; }
+      rotShow();
+      rotFinish();
+      return true;
+    }
     if (tiKind() === 'xline') { // round 44c: the construction line at the typed angle
       if (typedVal(0) == null) { if (t.text[0]) DT.toast('Type the angle in degrees, for example 30 or -45.'); return !!t.text[0]; }
       finishXline(xlineEnd(t.m || xA));
@@ -1706,7 +1773,7 @@
       const t = tiState();
       if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
       const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
-      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
+      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline' && tiKind() !== 'rot') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
       if (k === 'Enter') return tiEnter();
       if (k === 'Backspace') {
         if (!cur) return any; // the polyline's last point goes back only when nothing is typed
@@ -1737,16 +1804,28 @@
   const tiEls = [document.getElementById('typeIn0'), document.getElementById('typeIn1')];
   DT.placeTypeIn = function () {
     const kind = tiKind(), t = kind && tiState(), d = DT.draft;
-    if (!t || (!d && kind !== 'xline')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
+    if (!t || (!d && kind !== 'xline' && kind !== 'rot')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
     let vals, a, b;
-    if (kind === 'xline') { // round 44c: one box beside the construction line, halfway between its point and the mouse
-      const el = tiEls[0], txt = t.text[0], q = xlineEnd(t.m || xA);
-      const ang = Math.hypot(q.x - xA.x, q.y - xA.y) > 0 ? (Math.atan2(-(q.y - xA.y), q.x - xA.x) * 180) / Math.PI : 0;
+    if (kind === 'xline' || kind === 'rot') { // round 44c: one box beside the construction line, halfway between its point and the mouse
+      // round 59, Rotate by reference: the same box, with the turn, at the mouse
+      const el = tiEls[0], txt = t.text[0], rot = kind === 'rot';
+      let q, ang;
+      if (rot) ang = -rotJob.deg; // the turn, anticlockwise positive as typed
+      else {
+        q = xlineEnd(t.m || xA);
+        ang = Math.hypot(q.x - xA.x, q.y - xA.y) > 0 ? (Math.atan2(-(q.y - xA.y), q.x - xA.x) * 180) / Math.PI : 0;
+      }
       const html = '<span class="k">∠</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">°</span>';
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
-      el.querySelector('.v').textContent = txt || String(parseFloat(ang.toFixed(1)));
+      el.querySelector('.v').textContent = txt || String(parseFloat(ang.toFixed(rot && Math.abs(ang) < 10 ? 2 : 1))); // round 59: small turns with 2 decimals, as the words under it
       el.classList.add('on', 'show');
       tiEls[1].classList.remove('show');
+      if (rot) { // round 59: the box at the mouse (where the turn is shown), the words of the turn under it
+        const W = canvas.clientWidth, H = canvas.clientHeight, m = rotJob.sp;
+        el.style.left = Math.round(Math.max(4, Math.min(W - el.offsetWidth - 4, m.x + 14))) + 'px';
+        el.style.top = Math.round(Math.max(4, Math.min(H - el.offsetHeight - 4, m.y + 14))) + 'px';
+        return;
+      }
       const sa = DT.toScreen(xA), sb = DT.toScreen(q), l = Math.hypot(sb.x - sa.x, sb.y - sa.y), W = canvas.clientWidth, H = canvas.clientHeight;
       let nx = 0, ny = -1; // above the line (left of a vertical one), as the length box of a line
       if (l > 0.5) { nx = -(sb.y - sa.y) / l; ny = (sb.x - sa.x) / l; if (ny > 0.01 || (Math.abs(ny) <= 0.01 && nx > 0)) { nx = -nx; ny = -ny; } }

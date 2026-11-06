@@ -39,6 +39,9 @@ From the style bar:
   Reset crop. See-through colour (pictures): picked on the picture, tolerance. Fill inside (pictures): All or picked
   areas, opacity, gap closing, live; in all exports. Round 42: Pick areas by click or drag (Shift + click or drag empties, also
   out of All), a preview of the area under the bucket pointer, Clear areas, Close gaps usable while picking. Decisions: "Free crop, see-through colour, Fill inside".
+- Round 59: `Resize` and `Rotate by reference` (which replaced Straighten) are the last two buttons of the style bar's `Modify` group
+  (second row), icons only; the third row holds only the `Image / PDF` group. Rotate by reference straightens a turned screenshot or
+  plan with its `horizontal` / `vertical` guides, also when it is locked ([modify.md](modify.md), row "Rotate by reference").
 - Resize (to a known length): works on any selection; two clicks (snapping, Shift 15°, zoom/pan in between, dashed red
   preview with the current length), dialog with the real length and unit, scales the selection
   uniformly around the first point; one undo step; Esc cancels and keeps the selection.
