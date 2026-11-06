@@ -7,17 +7,20 @@
  * over its fill, cut off at its outline, under its line. Keys on the shape (missing = no hatch):
  *   hatch        '' | 'ansi31' | 'ansi33' | 'ansi37' | 'earth' | 'organic'
  *   hatchAngle   degrees, anti-clockwise as in CAD, added to the pattern's own angle (0)
- *   hatchScale   factor; 1 = the standard size IN REALITY (ANSI 31: lines 40 mm apart), so the hatch follows the drawing
- *                scale like the shape itself (round 53b; round 53 had it on paper, older drawings are converted: core.js)
+ *   hatchScale   factor; 1 = the standard size IN REALITY (round 53c: ANSI lines 55 mm apart, Earth squares of 120 mm,
+ *                Organic grains up to about 300 mm), so the hatch follows the drawing scale like the shape itself (round 53b; round 53
+ *                had it on paper, 53b ANSI 40 mm: older drawings are converted so they keep their look, DT.hatchUpgrade)
  *   hatchColor   '' = like the line (the shape's line colour), or '#rrggbb' ('')
  *   hatchOpacity 0.1 .. 1 (1)
  *   hatchWidth   line width in mm on paper (0.05; round 53: 0.13)
- * World units are mm on paper; the patterns below are in mm of the pattern, times DT.HATCH_REAL real mm at scale 1, so a
- * 300 mm wall gets about 7 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse for walls).
+ * World units are mm on paper; the patterns below are in mm of the pattern, times realOf (real mm per mm of the pattern at
+ * scale 1), so a 300 mm wall gets about 5 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse
+ * for walls; round 53c: slightly larger, his pick).
  *
  * The ANSI patterns follow the AutoCAD / ANSI definitions (acadiso.pat, in mm): every family of lines is
  * [angle, x origin, y origin, shift along the line, distance to the next line, dashes (+ drawn, - gap)], in a frame with
- * y upwards (CAD). EARTH is AutoCAD's EARTH turned 45°. Organic is our own: a tile of grass tufts, straw, lumps and dots.
+ * y upwards (CAD). EARTH is AutoCAD's EARTH turned 45°. Organic is our own (round 53c, his pick "F - Mixed grains"): a
+ * tile of open circles and triangles of three sizes and dots, sparse (round 53 had grass tufts and straw: too playful).
  * DT.drawHatch draws into a canvas or the PDF (pdfvector.js) alike; render.js calls it inside the shape's clip.
  */
 (function () {
@@ -29,22 +32,30 @@
   DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05 }; // round 53b: 0.05 (was 0.13)
   DT.HATCH_SCALE = [0.05, 200]; // the factors the Scale field allows (round 53b; round 53: 0.1 to 50)
   DT.HATCH_WIDTH = [0.01, 20]; // the line widths the Line width field allows (round 53b; round 53: from 0.05)
-  DT.HATCH_REAL = 40 / 3.175; // real mm per mm of the pattern at scale 1: ANSI 31 lines 40 mm apart in reality (round 53b)
+  // real mm per mm of the pattern at scale 1 (round 53c, his pick "slightly larger"): ANSI lines 55 mm apart in reality, Earth's
+  // squares of three lines 120 mm; Organic's tile is drawn in real mm. Round 53b had 40 / 3.175 for every pattern.
+  const REAL_ANSI = 55 / 3.175, REAL_EARTH = 120 / 6.35, REAL_53B = 40 / 3.175;
+  function realOf(k) { return k === 'earth' ? REAL_EARTH : k === 'organic' ? 1 : REAL_ANSI; }
   // paper mm per mm of the pattern for shape s in a drawing at 1:mmPerUnit (the menu's pictures: s.hatchPaper, on paper)
   DT.hatchFactor = function (s, mmPerUnit) {
     const v = +s.hatchScale, f = isFinite(v) && v > 0 ? Math.min(1e5, Math.max(1e-4, v)) : 1; // converted older hatches may lie outside the field's limits
-    return s.hatchPaper ? f : (f * DT.HATCH_REAL) / (mmPerUnit || (DT.doc && DT.doc.mmPerUnit) || 100);
+    return s.hatchPaper ? f : (f * realOf(s.hatch)) / (mmPerUnit || (DT.doc && DT.doc.mmPerUnit) || 100);
   };
-  // round 53 had the scale on paper (1 = 3.175 mm on paper): the factor that keeps such a hatch looking the same at 1:mmPerUnit
-  DT.hatchFromPaper = function (s, mmPerUnit) {
-    const v = +s.hatchScale;
-    if (isFinite(v) && v > 0) s.hatchScale = (v * (mmPerUnit || 100)) / DT.HATCH_REAL;
+  // a hatch from a drawing (or clip) of file version v at 1:mmPerUnit brought to version 5 so it looks the same: version 3
+  // (round 53) had the scale on paper (1 = the pattern's mm on paper), version 4 (53b) 40 / 3.175 real mm for every pattern.
+  // Organic got a new pattern (53c): it starts at the new standard, 1.
+  DT.hatchUpgrade = function (s, v, mmPerUnit) {
+    const x = +s.hatchScale;
+    if (v >= 5 || s.hatchScale == null || !(isFinite(x) && x > 0)) return;
+    if (s.hatch === 'organic') { s.hatchScale = 1; return; }
+    s.hatchScale = (v >= 4 ? x * REAL_53B : x * (mmPerUnit || 100)) / realOf(s.hatch);
   };
 
-  // ---------- Organic: one tile of 24 x 24 mm, made once from a fixed seed (the same everywhere, every time) ----------
-  const TILE = 24; // large enough that the repeat does not catch the eye
+  // ---------- Organic (round 53c, his pick "F - Mixed grains"): one tile of 4 x 4 m in real mm, made once from a fixed seed
+  // (the same everywhere, every time): open circles and open triangles of three sizes and filled dots, sparse, none too close
+  const TILE = 4000; // large enough that the repeat does not catch the eye (2 m showed in a 10 m digester)
   const ORGANIC = (function () {
-    let seed = 53;
+    let seed = 531;
     const rnd = function () { // mulberry32
       seed = (seed + 0x6d2b79f5) | 0;
       let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -57,26 +68,32 @@
       dx = Math.min(dx, TILE - dx); dy = Math.min(dy, TILE - dy);
       return Math.hypot(dx, dy);
     };
-    const kinds = ['tuft', 'straw', 'tuft', 'lump', 'straw', 'dots', 'tuft', 'straw', 'lump', 'dots'];
-    for (let n = 0, tries = 0; els.length < 60 && tries < 30000; tries++) {
-      const k = kinds[n % kinds.length];
+    const SIZES = [70, 115, 175]; // a triangle's corners from its middle (a circle: 0.7 of that), real mm
+    const CELL = 500, GN = TILE / CELL, grid = [];
+    for (let i = 0; i < GN * GN; i++) grid.push([]);
+    for (let n = 0, tries = 0; els.length < 230 && tries < 30000; tries++) {
+      const k = n % 2 ? 'dot' : (n >> 1) % 2 ? 'tri' : 'circle';
       const e = { k: k, x: rnd() * TILE, y: rnd() * TILE };
-      if (k === 'tuft') { e.a = (rnd() - 0.5) * 24 * D; e.s = 0.85 + rnd() * 0.3; e.r = 1.6 * e.s; }
-      else if (k === 'straw') { e.a = rnd() * Math.PI; e.L = 2.2 + rnd() * 0.9; e.b = (rnd() < 0.5 ? -1 : 1) * (0.35 + rnd() * 0.3); e.r = e.L / 2 + 0.2; }
-      else if (k === 'lump') { e.rr = 0.45 + rnd() * 0.3; e.r = e.rr; }
-      else { // two or three dots close together
-        e.d = [];
-        const m = rnd() < 0.5 ? 2 : 3, a0 = rnd() * Math.PI * 2;
-        for (let i = 0; i < m; i++) { const a = a0 + (i * Math.PI * 2) / m + (rnd() - 0.5) * 0.6, q = 0.45 + rnd() * 0.25; e.d.push([Math.cos(a) * q, Math.sin(a) * q]); }
-        e.r = 0.9;
+      if (k === 'dot') { e.rr = 13; e.r = 13; }
+      else {
+        e.s = SIZES[Math.floor(rnd() * SIZES.length)];
+        if (k === 'circle') { e.rr = 0.7 * e.s; e.r = e.rr; }
+        else { e.a = rnd() * Math.PI * 2; e.r = e.s; }
       }
-      if (els.some(function (o) { return wrapDist(o, e) < o.r + e.r + 0.5; })) continue;
-      els.push(e); n++;
+      // only the grains in the 3 x 3 cells around it can be too close (a cell is wider than any two grains plus the gap)
+      const gx = Math.floor(e.x / CELL), gy = Math.floor(e.y / CELL);
+      let near = false;
+      for (let i = -1; i <= 1 && !near; i++) for (let j = -1; j <= 1 && !near; j++) {
+        const list = grid[((gx + i + GN) % GN) * GN + ((gy + j + GN) % GN)];
+        for (const o of list) if (wrapDist(o, e) < o.r + e.r + 95) { near = true; break; }
+      }
+      if (near) continue;
+      els.push(e); grid[gx * GN + gy].push(e); n++;
     }
-    // ink: mm of line per mm² (the tint shown instead when it is too fine to see)
+    // ink: mm of line per mm2 (the tint shown instead when it is too fine to see); a dot counts as a short line
     let ink = 0;
-    for (const e of els) ink += e.k === 'tuft' ? 7.4 * e.s : e.k === 'straw' ? e.L : e.k === 'lump' ? Math.PI * 2 * e.rr : e.d.length * 0.6;
-    return { els: els, ink: ink / (TILE * TILE) }; // 40 symbols per tile
+    for (const e of els) ink += e.k === 'circle' ? Math.PI * 2 * e.rr : e.k === 'tri' ? 3 * Math.sqrt(3) * e.s : 4 * e.rr;
+    return { els: els, ink: ink / (TILE * TILE) }; // 230 grains per tile (made in about 13 ms at the start)
   })();
 
   // step: the finest spacing in mm at scale 1 (below about 3 screen px the screen shows an even tint instead);
@@ -85,7 +102,7 @@
   const E = [6.35, -6.35];
   DT.HATCHES = [
     { key: '', name: 'Off', tip: 'No hatch' },
-    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 40 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
+    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 55 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
       fam: [[45, 0, 0, 0, 3.175]], tile: { a: 45, g: 3.175, nw: 1, nh: 1 } },
     { key: 'ansi33', name: 'ANSI 33', tip: 'ANSI 33: lines at 45°, solid and dashed in turn (bronze, brass, copper)', step: 3.175, ink: (1 + 2 / 3) / 6.35,
       fam: [[45, 0, 0, 0, 6.35], [45, 4.490128, 0, 0, 6.35, [3.175, -1.5875]]], tile: { a: 45, g: 1.5875, nw: 3, nh: 4 } },
@@ -94,7 +111,7 @@
     { key: 'earth', name: 'Earth', tip: 'Earth: groups of three short lines at 45° and 135° in turn, like basket weave (soil, ground)', step: 2.38125, ink: 6 * 0.5 / 6.35, angle: 45,
       fam: [[0, 0, 0, 6.35, 6.35, E], [0, 0, 2.38125, 6.35, 6.35, E], [0, 0, 4.7625, 6.35, 6.35, E],
         [90, 0.79375, 5.55625, 6.35, 6.35, E], [90, 3.175, 5.55625, 6.35, 6.35, E], [90, 5.55625, 5.55625, 6.35, 6.35, E]], tile: { a: 0, g: 0.79375, nw: 16, nh: 16 } },
-    { key: 'organic', name: 'Organic', tip: 'Organic: small grass tufts, straw, lumps and dots (bushes, grass, home waste, manure in a digester)', step: 2.5, ink: ORGANIC.ink, organic: true,
+    { key: 'organic', name: 'Organic', tip: 'Organic: grains of mixed size, open circles and triangles and dots (organic matter, home waste, manure in a digester)', step: 120, ink: ORGANIC.ink, organic: true,
       tile: { a: 0, g: TILE, nw: 1, nh: 1 } }
   ];
   const BY_KEY = {};
@@ -146,7 +163,7 @@
     }
     return lines;
   }
-  // the symbols of Organic inside the circle (C, R) of the pattern frame (y up): strokes into the open path, dots into dots[]
+  // the grains of Organic inside the circle (C, R) of the pattern frame (y up): outlines into the open path, dots into dots[]
   function organic(c, sg, C, R, dots, count) {
     const T = TILE * sg, i0 = Math.floor((C.x - R) / T) - 1, i1 = Math.floor((C.x + R) / T), j0 = Math.floor((C.y - R) / T) - 1, j1 = Math.floor((C.y + R) / T);
     if (count) return (i1 - i0 + 1) * (j1 - j0 + 1) * ORGANIC.els.length * 3;
@@ -155,22 +172,13 @@
         for (const e of ORGANIC.els) {
           const X = (e.x + i * TILE) * sg, Y = (e.y + j * TILE) * sg;
           if (Math.hypot(X - C.x, Y - C.y) > R + e.r * sg) continue;
-          const ca = Math.cos(e.a || 0), sa = Math.sin(e.a || 0);
-          const P = function (dx, dy, k) { k = (k || 1) * sg; return [X + k * (dx * ca - dy * sa), Y + k * (dx * sa + dy * ca)]; };
-          const seg = function (a, b) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); };
-          if (e.k === 'tuft') { // three blades on a short base line
-            const s = e.s;
-            seg(P(-1.1, 0, s), P(1.1, 0, s));
-            seg(P(0, 0, s), P(0, 1.9, s));
-            seg(P(-0.4, 0, s), P(-1.15, 1.4, s));
-            seg(P(0.4, 0, s), P(1.15, 1.4, s));
-          } else if (e.k === 'straw') { // a short curved stroke
-            const a = P(-e.L / 2, 0), b = P(e.L / 2, 0), q = P(0, e.b);
-            c.moveTo(a[0], a[1]); c.quadraticCurveTo(q[0], q[1], b[0], b[1]);
-          } else if (e.k === 'lump') {
-            const r = e.rr * sg;
-            c.moveTo(X + r, Y); c.arc(X, Y, r, 0, Math.PI * 2);
-          } else for (const d of e.d) dots.push([X + d[0] * sg, Y + d[1] * sg]);
+          if (e.k === 'dot') { dots.push([X, Y, e.rr * sg]); continue; }
+          if (e.k === 'circle') { const r = e.rr * sg; c.moveTo(X + r, Y); c.arc(X, Y, r, 0, Math.PI * 2); c.closePath(); continue; }
+          for (let q = 0; q < 3; q++) { // an open triangle
+            const a = e.a + (q * Math.PI * 2) / 3, px = X + Math.cos(a) * e.s * sg, py = Y + Math.sin(a) * e.s * sg;
+            if (q) c.lineTo(px, py); else c.moveTo(px, py);
+          }
+          c.closePath();
         }
       }
     }
@@ -217,10 +225,9 @@
     const dots = [];
     if (H.organic) organic(c, sg, C, R, dots); else for (const f of H.fam) family(c, f, sg, C, R);
     c.stroke();
-    if (dots.length) {
-      const r = Math.max(0.2 * sg, lw * 0.8);
+    if (dots.length) { // each dot its own size, at least a little wider than the line
       c.beginPath();
-      for (const d of dots) { c.moveTo(d[0] + r, d[1]); c.arc(d[0], d[1], r, 0, Math.PI * 2); c.closePath(); }
+      for (const d of dots) { const r = Math.max(d[2], lw * 0.8); c.moveTo(d[0] + r, d[1]); c.arc(d[0], d[1], r, 0, Math.PI * 2); c.closePath(); }
       c.fill();
     }
   }
@@ -294,18 +301,18 @@
     const draw = function (dx, dy) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, W, Hh);
-      if (k === 'organic') { // a piece of the real tile is too cut up at 32 x 16 px: one of each symbol, side by side
+      if (k === 'organic') { // a piece of the real tile is too sparse at 32 x 16 px: a few grains side by side
         g.setTransform(d, 0, 0, d, dx, dy);
-        g.strokeStyle = g.fillStyle = col; g.lineWidth = 1 / d; g.lineCap = 'round';
-        const L = function (p) { g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); };
+        g.strokeStyle = g.fillStyle = col; g.lineWidth = 1 / d; g.lineJoin = 'round';
+        const tri = function (x, y, r, a) { for (let q = 0; q < 3; q++) { const b = a + (q * Math.PI * 2) / 3; g[q ? 'lineTo' : 'moveTo'](x + Math.cos(b) * r, y + Math.sin(b) * r); } g.closePath(); };
         g.beginPath();
-        L([2.5, 13, 9.5, 13]); L([6, 13, 6, 6.5]); L([4.6, 13, 2.8, 8.4]); L([7.4, 13, 9.2, 8.4]); // a grass tuft
-        g.moveTo(12, 9.5); g.quadraticCurveTo(15.5, 5.5, 19, 8.5); // straw
-        g.moveTo(25.5, 5); g.arc(23.5, 5, 2, 0, Math.PI * 2); // a lump
-        L([26.5, 13, 31, 13]); L([28.7, 13, 28.7, 9]); L([27.6, 13, 26.6, 10.3]); L([29.8, 13, 30.8, 10.3]); // a small tuft
+        tri(6, 9, 4.6, -Math.PI / 2 + 0.3); // a large triangle
+        g.moveTo(16.4, 6); g.arc(14, 6, 2.4, 0, Math.PI * 2); // a circle
+        tri(21.5, 11, 3, 0.4); // a small triangle
+        g.moveTo(29.6, 6.5); g.arc(28, 6.5, 1.6, 0, Math.PI * 2); // a small circle
         g.stroke();
         g.beginPath();
-        for (const p of [[20.5, 12.2], [23, 12.8], [21.8, 10.2]]) { g.moveTo(p[0] + 0.9, p[1]); g.arc(p[0], p[1], 0.9, 0, Math.PI * 2); } // dots
+        for (const p of [[13, 12.5], [25.5, 12.5], [20, 3.5], [30.5, 12]]) { g.moveTo(p[0] + 0.9, p[1]); g.arc(p[0], p[1], 0.9, 0, Math.PI * 2); } // dots
         g.fill();
         return;
       }

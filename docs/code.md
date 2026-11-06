@@ -127,7 +127,7 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"rtriangle"|"di
                          // shadowColor: '#rrggbb', shadowDist: mm on paper (missing = no shadow)
                          // round 53: boxes, closed free / poly, path, pipes and conveyors may have hatch: '' | 'ansi31' |
                          // 'ansi33' | 'ansi37' | 'earth' | 'organic', hatchAngle (degrees, anti-clockwise, added to the
-                         // pattern's own), hatchScale (factor, 1 = standard size in reality, round 53b: ANSI 31 40 mm apart), hatchColor ('' = like the
+                         // pattern's own), hatchScale (factor, 1 = standard size in reality, round 53c: ANSI 55 mm apart, Earth 120 mm), hatchColor ('' = like the
                          // line, or '#rrggbb'), hatchOpacity (0.1..1), hatchWidth (mm on paper) (missing = no hatch)
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd,
         arrowType,       // optional (round 27): 'filled' | 'open' | 'dot' (missing = filled), both ends

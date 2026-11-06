@@ -37,7 +37,7 @@
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
     // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
     // xlines are the construction lines (round 19), endless helper lines that are never exported
-    return { app: 'drafting-tool', version: 4, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
+    return { app: 'drafting-tool', version: 5, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
   DT.doc = DT.newDoc();
@@ -293,9 +293,9 @@
     delete doc.background;
     if (!doc.origin) doc.origin = { x: 0, y: 0 }; // before round 17: the zero point was world 0,0
     if (!Array.isArray(doc.xlines)) doc.xlines = []; // before round 19: no construction lines
-    // version 3 (round 53) had the hatch scale on paper; since round 53b it is in reality: converted so it looks the same
-    if (!(doc.version >= 4)) for (const s of doc.shapes) if (s.hatchScale != null) DT.hatchFromPaper(s, doc.mmPerUnit);
-    doc.version = 4;
+    // version 3 (round 53) had the hatch scale on paper, version 4 (53b) other standard sizes: converted so it looks the same
+    if (!(doc.version >= 5)) for (const s of doc.shapes) DT.hatchUpgrade(s, doc.version || 3, doc.mmPerUnit);
+    doc.version = 5;
   };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
