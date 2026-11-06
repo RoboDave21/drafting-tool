@@ -170,6 +170,20 @@ across the left toolbar switches hover panels (round 49): jump straight onto a b
 ring of the first button of a dialog counts as ink (audit.js blurs it); Chromium snaps box backgrounds and borders to whole
 screen pixels by itself, but not text, box-shadows or SVG lines.
 
+## The Text menu test (round 56, for every round that touches the Text menu, text styles or a new kind of object with text)
+
+`node tests/text-menu/run.js` (about 1 minute; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test
+server). A headless Edge with its own profile (deleted afterwards, `tests/pixels/cdp.js`) gets a pipe with its label, a text, a
+box with a label, a box without one, a closed polyline with a label, a conveyor, a dimension and a line, and the test clicks
+the real tiles of the Text menu with the mouse: Bold / Italic / Underline on and off again on each kind alone (the object, the
+tile blue / grey, one undo step per click with Ctrl+Z and Ctrl+Y); a pipe, a text, a conveyor, a dimension and a line together
+(the pipe first decides, a click sets all, a second click unsets all); Align greyed for pipes, conveyors and dimensions, a pipe +
+a text showing and changing the text's; Vertical greyed except for labels in shapes, a pipe + a box showing and changing the
+box's; the text colour shown from the first and set on all; every row greyed for a line alone; nothing selected (the style for
+the next text); save and open (the pipe label still bold and underlined, and Bold off again). It ends with **All passed** (143
+checks in round 56) or lists each FAIL. A new kind of object with text: add it to the objects and to `kinds` in the script.
+Against the version before round 56 (`git archive` of 1bd268b, `DTURL`) it fails 25 checks, his report among them.
+
 ---
 
 ## 11. Git and GitHub

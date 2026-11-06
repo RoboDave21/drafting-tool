@@ -81,9 +81,15 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-06, after round 55)
+## Current state (2026-11-06, after round 56)
 
-- Rounds 1 to 55 and 53b to 53d are built and pushed (latest app change: round 55, **style from the first-selected object and a
+- Rounds 1 to 56 and 53b to 53d are built and pushed (latest app change: round 56, a **bug fix in the Text menu**: his report, on a
+  pipe label Bold / Italic / Underline went on but never off again; the menu showed one object and the click read another (a
+  pipe's label is not typed text, so the click read the style for the next object); now every row shows and changes the same
+  object, the first selected one with text that takes it, on texts, labels in shapes, dimensions, pipes, conveyors and mixed
+  selections; Align is greyed for pipes, conveyors and dimensions, every row when only objects without text are selected; the new
+  test `node tests/text-menu/run.js` ([testing.md](testing.md); details: [features/style.md](features/style.md), row "Text menu
+  shows and changes the same object"); before that round 55, **style from the first-selected object and a
   live preview on hover**: Unite, Minus front, Intersect, Exclude, Divide and Join lines give the result the style of the object
   selected first (a click, then Shift + click the others), with a selection box the top one (before: the back one); while the
   mouse rests on a Combine option, Join lines or an Align / Distribute button the drawing shows the real result with the shapes as
@@ -167,7 +173,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 55 (style from the first-selected object, hover previews), 53d (Auto hatch line width), 53c (hatch sizes, Organic as mixed grains), 53b (hatches sized in reality, 0.05 mm lines), 54b (Copy style a flat brush, the brush pointer), 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 56 (Text menu: B / I / U off again on pipe labels, greyed rows), 55 (style from the first-selected object, hover previews), 53d (Auto hatch line width), 53c (hatch sizes, Organic as mixed grains), 53b (hatches sized in reality, 0.05 mm lines), 54b (Copy style a flat brush, the brush pointer), 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
@@ -197,7 +203,7 @@ and [design/icons.md](design/icons.md).
 | save / open, the file format, PNG / PDF export, tabs, crash backup, reload, Windows double-click and Greenshot, `Setup.cmd` | [features/files-export.md](features/files-export.md) |
 | the top bar, coordinates and X / Y, number fields (typing, `+30`, Up / Down), Enter in dialogs, the right-click menu, Space = repeat, the clipboard, keys | [features/ui-bars-keys.md](features/ui-bars-keys.md) |
 | code structure, the files, the data model, loading, the rules, important functions, mouse handling, recipes (new tool, new shape type, new field), pitfalls | [code.md](code.md) |
-| testing in the browser, Git and GitHub | [testing.md](testing.md) |
+| testing in the browser, the pixel test, the Text menu test, Git and GitHub | [testing.md](testing.md) |
 | what waits for his feedback, what is untested, planned, saved, under discussion, ideas, known limitations | [open-items.md](open-items.md) |
 | why something was done the way it was (the rounds, verbatim) | [history/index.md](history/index.md) |
 

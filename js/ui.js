@@ -577,10 +577,24 @@
   // text menu under the "A" button: bold, alignment (text blocks and labels), text colour.
   // Bold, Italic, Underline: three on / off tiles (round 46), each toggles on its own; Align / Vertical: switches (pick one)
   const textPop = $('textPop');
+  // Round 56 (his report: on a pipe label Bold / Italic / Underline went on but never off again): the menu shows and a
+  // click reads the SAME object, the first selected one with text that takes the setting (textOwner). Before, the tiles
+  // showed the first object with text but the click looked for one with typed text; a pipe's label ("DN250") is not
+  // typed text, so the click read the style for the next object (off) and set "on" every time. Same for boxes without
+  // a label, dimensions without own text, and a pipe selected together with a text.
+  function hasText(x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || x.type === 'conv' || (x.type === 'poly' && (x.closed || !!x.pipe)); } // a pipe's label (round 31), a conveyor's (round 50)
+  function textOwner(k, sel) {
+    return (sel || DT.selected()).find(function (x) { return hasText(x) && DT.accepts(x, k); }) || null;
+  }
+  function textOn(k, sel) { // is Bold / Italic / Underline on, as the menu shows it (and a click turns it to the opposite)
+    const s = textOwner(k, sel);
+    return !!(s ? DT.drawnStyle(s, k) : DT.style[k]);
+  }
+  DT.textOwner = textOwner; // for tests
   [['bold', 'B', 'Bold'], ['italic', '<i>I</i>', 'Italic'], ['underline', '<u>U</u>', 'Underline']].forEach(function (f) {
     addBtn($('textFmtBtns'), f[1], f[2], f[0], function () {
-      const s = DT.selected().find(function (x) { return x.text != null; }), p = {};
-      p[f[0]] = !(s ? s[f[0]] : DT.style[f[0]]);
+      const p = {};
+      p[f[0]] = !textOn(f[0]);
       apply(p);
     }).classList.add('fmt');
   });
@@ -2242,23 +2256,31 @@
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
     showEllBtn(); // circle or oval (round 30)
 
-    for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill'], ['textSw', 'textColor']]) {
-      const c = String(val(pair[1])).toLowerCase();
-      mark($(pair[0]), c);
-      if (pair[1] === 'textColor') $('textColorA').style.setProperty('--tc', c); // the bar under A (css: #textColorA::after)
-    }
-    const txt = sel.find(function (x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || x.type === 'conv' || (x.type === 'poly' && (x.closed || x.pipe)); }); // a pipe's label (round 31), a conveyor's (round 50)
+    for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill']]) mark($(pair[0]), String(val(pair[1])).toLowerCase());
+    // The text menu (round 56): every row shows the first selected object with text that takes it, the same one its
+    // click reads (textOwner); a row no selected object takes is greyed (not hidden). Nothing selected: the next object's.
+    const anyText = !sel.length || sel.some(hasText), tOwn = { textColor: textOwner('textColor', sel), align: textOwner('align', sel), valign: textOwner('valign', sel) };
+    const tc = String(tOwn.textColor ? DT.drawnStyle(tOwn.textColor, 'textColor') : sel.length ? val('textColor') : DT.style.textColor).toLowerCase();
+    mark($('textSw'), tc);
+    $('textColorA').style.setProperty('--tc', tc); // the bar under A (css: #textColorA::after)
+    rowOff($('textColRow'), !anyText, 'Only for objects with text.');
+    rowOff($('textFmtRow'), !anyText, 'Only for objects with text.');
     $('textFmtBtns').querySelectorAll('button').forEach(function (b) { // round 46: three separate on / off tiles
-      const on = !!(txt ? txt[b.dataset.v] : DT.style[b.dataset.v]);
+      const on = anyText && textOn(b.dataset.v, sel);
+      b.disabled = !anyText;
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
     });
-    mark($('textAlignBtns'), txt ? (txt.type === 'dim' ? '' : DT.alignOf(txt)) : DT.style.align);
+    // left / centre / right: texts and labels in shapes; the labels of pipes, conveyors and dimensions are always centred
+    const aOff = sel.length > 0 && !tOwn.align;
+    rowOff($('textAlignRow'), aOff, anyText ? 'The labels of pipes, conveyors and dimensions are always centred.' : 'Only for objects with text.');
+    $('textAlignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aOff; });
+    mark($('textAlignBtns'), aOff ? '' : tOwn.align ? DT.alignOf(tOwn.align) : DT.style.align);
     // top / middle / bottom only for labels inside shapes
-    const vOff = txt ? (txt.type !== 'box' && txt.type !== 'poly') || !!txt.pipe : false;
+    const vOff = sel.length > 0 && !tOwn.valign;
     rowOff($('textVRow'), vOff, 'Only for text inside a shape (a label).'); // greyed, not hidden (round 37)
     $('textVBtns').querySelectorAll('button').forEach(function (b) {
       b.disabled = vOff;
-      b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
+      b.classList.toggle('active', !vOff && b.dataset.v === (tOwn.valign ? DT.valignOf(tOwn.valign) : (DT.style.valign || 'middle')));
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
     setVal($('lineOpacity'), String(Math.round((val('strokeOpacity') == null ? 1 : val('strokeOpacity')) * 100))); // round 54

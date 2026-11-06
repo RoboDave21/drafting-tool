@@ -47,6 +47,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
 | `lib/` | Third-party libraries, unchanged. |
 | `tests/pixels/` | Round 52: the pixel test (not part of the app): `node tests/pixels/audit.js` opens every screen in a headless Edge at 100 / 125 / 150 %, light and dark, and measures soft edges, centring, icon sharpness and the gaps around pills and colour squares on screen images (README there; test pattern in `docs/testing.md`). |
+| `tests/text-menu/` | Round 56: the Text menu test (not part of the app): `node tests/text-menu/run.js` clicks Bold / Italic / Underline, Align, Vertical and the text colour with the mouse on every kind of object with text, alone and mixed, with Undo / Redo and save / open (uses `tests/pixels/cdp.js`; `docs/testing.md`). |
 | `Setup.cmd`, `Uninstall.cmd` | One-time Windows setup and its undo, double-clicked by the user (CRLF line endings, see `.gitattributes`). |
 | `SetupSave.cmd`, `windows/DraftingToolSave.cs` | Optional second setup (round 16e): builds `windows/DraftingToolSave.exe` (not in Git), which opens double-clicked drawings like the first helper and also hands over their path, for the first Save. |
 | `windows/DraftingTool.cs` | Source of the Windows helper (C# 5). Built by `Setup.cmd` into `windows/DraftingTool.exe`, which is not in Git. |

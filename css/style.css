@@ -650,7 +650,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .pclr { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); } /* round 42: Fill's Picked row: Clear areas and how many */
 .prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */
 .prow.off > .plbl { opacity: var(--off-word); } /* its small word a little stronger, as the group words of the bar */
-.prow.off > .seg, .prow.off.lock > :last-child { pointer-events: none; } /* the tip of the row (why) shows instead */
+.prow.off > .seg, .prow.off > .togs, .prow.off > .sw, .prow.off.lock > :last-child { pointer-events: none; } /* the tip of the row (why) shows instead */
 /* the see-through colour (display only): a swatch of the row, a checkerboard while there is none */
 .keySw { display: block; width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--sw-line);
   background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
