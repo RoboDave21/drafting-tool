@@ -116,7 +116,9 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
 7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the thinnest
    line width sample), text widths (text is placed in fractions of a pixel from side to side), the colour squares' 2 px gaps
    at 125 % (2.5 screen px: alternately 2 and 3), the colour picker's 12 px bars in their 24 px rows at 125 %, the handles that
-   follow a value.
+   follow a value. Text is smoothed by Windows and never as crisp as an icon (measured round 52b, share of ink in fully
+   drawn pixels: the field letters and values 0.52 to 0.68, the same at every scaling); the app puts text on whole screen
+   pixels where it can (`snapIcons`), and a message placed on half a pixel (`#toast`) measured as crisp as on whole ones.
 8. **Rounded colour areas that must be exact** (the before / now strip) are drawn on a canvas pixel by pixel (round 51c); the
    browser's own rounded corners can leave a faint pixel outside the edge at 125 / 150 %.
 9. **Pills evenly inside their grey track** (round 52b, his report on the conveyor's `Both` and `1500` pills and the triangle
@@ -136,7 +138,10 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    except `%` (`.u.pc`, 13 px: as high as the digits; at 12 px it sat 1 px low at 100 / 150 %). Words in a field (`Columns`, `Count`, `Other` ...) are `.k` too and 13 px.
 
 **How to check** (every round that changes anything visible): the test pattern in [testing.md](../testing.md), "Sharp at
-every scaling", with the scripts in `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark).
+every scaling", with the scripts in `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark). The test
+opens every menu, panel and dialog and says by itself when one is not covered (round 52b). **When something looks off
+again** (his question, round 52b): measure it first with the test, fix the cause everywhere it occurs (not only where it
+was seen), and extend `tests/pixels` so this kind of fault is caught from then on; add the rule here.
 
 ## Rule for interface colours (from "Rules every change must follow")
 

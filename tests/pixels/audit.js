@@ -21,7 +21,14 @@ const themes = (process.argv[3] || 'light,dark').split(',');
 const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', xline: 'xlinePop' };
 const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', 'dlgScale', 'dlgExport'];
+// the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
+const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgReal', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList'];
+// Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
+// all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
+const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
+  : n === 'crop' ? ['#cropPop'] : n === 'ctx' ? ['#ctxPop'] : n === 'ctxSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -61,23 +68,35 @@ async function scene(b, name) {
     if (name === 'bg' || name === 'lines' || name === 'fill') { await b.evalJs(picSel); await frames(b); }
     await b.evalJs('document.getElementById(' + JSON.stringify(CLICK[name][0]) + ').click(); 1'); roots = ['#' + CLICK[name][1]];
   }
-  if (HOVER[name] || name === 'crop') { // move the mouse straight onto the button, then into its panel (never across the toolbar)
+  if (HOVER[name] || name === 'crop' || name === 'dlgPipes') { // move the mouse straight onto the button, then into its panel (never across the toolbar)
     let btn;
     if (name === 'crop') { await b.evalJs(picSel); await frames(b); btn = '#btnCrop'; }
     else btn = await b.evalJs(`(function(){ const bs = Array.from(document.querySelectorAll('#toolbar button[data-tool]'));
-      const want = ${JSON.stringify(name)}; const map = { rect: ['rect','round'], poly: ['triangle','rtriangle','diamond','pentagon','hexagon','octagon'] };
+      const want = ${JSON.stringify(name === 'dlgPipes' ? 'pipe' : name)}; const map = { rect: ['rect','round'], poly: ['triangle','rtriangle','diamond','pentagon','hexagon','octagon'] };
       const b = bs.find(x => (map[want] || [want]).includes(x.dataset.tool)); return b ? '#toolbar button[data-tool=' + b.dataset.tool + ']' : null; })()`);
-    const r = await rectOf(b, btn), pop = name === 'crop' ? 'cropPop' : HOVER[name];
+    const r = await rectOf(b, btn), pop = name === 'crop' ? 'cropPop' : name === 'dlgPipes' ? 'pipePop' : HOVER[name];
     await mouse(b, r[0] + r[2] / 2, r[1] + r[3] / 2); await sleep(500);
     const p = await rectOf(b, '#' + pop);
     if (p) { await mouse(b, p[0] + p[2] - 4, p[1] + 4); await sleep(250); }
     roots = ['#' + pop];
+    if (name === 'dlgPipes') { // the pipe table: Edit table… in the pipe panel
+      await b.evalJs('(function(){ const e = Array.from(document.querySelectorAll("#pipeMore button")).find(x => /Edit table/.test(x.textContent)); if (e) e.click(); return 1; })()');
+      await sleep(300); await mouse(b, 900, 700); await sleep(200); roots = ['dialog#dlgPipes'];
+    }
   }
-  if (name === 'ctx') {
-    const c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 60, y = c[1] + c[3] * 0.45 + 36;
+  if (name === 'ctx' || name === 'ctxSub') {
+    const c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge (it has no fill): the shape's menu
     await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1 });
     await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1 });
     await sleep(300); roots = ['#ctxPop'];
+    if (name === 'ctxSub') { // the mouse onto the first entry with a submenu
+      const h = await b.evalJs('(function(){ const e = document.querySelector("#ctxBtns button.hasSub"); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()');
+      for (let k = 0; h && k < 3; k++) { // (a second try: the submenu sometimes misses the first move)
+        await mouse(b, h[0] + 8, h[1] + h[3] / 2 + k); await sleep(150); await mouse(b, h[0] + h[2] / 2, h[1] + h[3] / 2); await sleep(400);
+        if (await b.evalJs('document.getElementById("ctxSub").classList.contains("open")')) break;
+      }
+      roots = ['#ctxSub'];
+    }
   }
   if (name.startsWith('pick')) {
     const f = { pickHex: 'hex', pickRgb: 'rgb', pickLch: 'oklch' }[name];
@@ -89,14 +108,18 @@ async function scene(b, name) {
     await b.evalJs(`(function(){ DT.array.start(); if (${JSON.stringify(name)} === 'arrPolar') document.querySelector('#arrTabs button[data-v=polar]').click(); return 1; })()`);
     roots = ['#arrayPop'];
   }
-  if (name.startsWith('dlg')) { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
+  if (DLG.includes(name) && name !== 'dlgPipes') { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
+  if (name === 'selList') { // a dropdown of a dialog (the Export dialog's first)
+    await b.evalJs('(function(){ document.getElementById("dlgExport").showModal(); const e = document.querySelector("#dlgExport .selBtn"); if (e) e.click(); return 1; })()');
+    await sleep(200); roots = ['#dlgExport .pop.selPop.open'];
+  }
   await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
   await frames(b); await sleep(250); await frames(b);
   const list = JSON.parse(await b.evalJs('JSON.stringify(AUD.collect(' + JSON.stringify(roots) + '))'));
   const shot = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   const url = JSON.stringify('data:image/png;base64,' + shot.data);
   const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
-  const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ').then(JSON.stringify)'));
+  const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
   // round 52b: every pill of every track at once, measured from the track's edges (page-audit.js AUD.tracks)
   await b.evalJs('AUD.pillsOn(true)'); await frames(b); await sleep(120); await frames(b);
   const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -129,6 +152,11 @@ async function scene(b, name) {
           if (r.tracks.length) fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}-pills.png`), Buffer.from(r.png2, 'base64'));
           fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}.png`), Buffer.from(r.png, 'base64'));
           process.stdout.write(`${sc * 100} % ${th} ${sn}: ${r.res.length}   \r`);
+        }
+        if (ALL.every((n) => SCENES.includes(n))) { // every menu, panel and dialog covered by a screen?
+          const sel = [].concat(...ALL.map(ROOTS));
+          const miss = JSON.parse(await b.evalJs('JSON.stringify(Array.from(document.querySelectorAll(".pop, dialog")).filter(e => !' + JSON.stringify(sel) + '.some(s => e.matches(s))).map(e => e.id ? (e.nodeName === "DIALOG" ? "dialog#" : "#") + e.id : "." + Array.from(e.classList).join(".")))'));
+          Array.from(new Set(miss)).forEach((m) => report.push({ scale: sc, theme: th, scene: '-', kind: 'not tested', name: m }));
         }
         await b.evalJs('DT.tabs && DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false; 1').catch(() => {});
       }

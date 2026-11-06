@@ -173,7 +173,7 @@
   };
   // gaps on all four sides: the switch pills (track -> pill) and the chosen colour squares (ring, gap, colour), counted in
   // screen pixels from just outside the element inwards along the middle of each side; the same on every side = centred
-  A.rings = async function (dataUrl) {
+  A.rings = async function (dataUrl, rootSels) {
     const img = new Image(); img.src = dataUrl; await img.decode();
     const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
@@ -181,7 +181,9 @@
     const same = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) <= 6;
     const runs = (x, y, dx, dy, n) => { const out = []; let cur = null, len = 0; for (let k = 0; k < n; k++) { const c = col(x + dx * k, y + dy * k); if (cur && same(c, cur)) len++; else { if (cur) out.push(len); cur = c; len = 1; } } out.push(len); return out; };
     const res = [];
+    const inRoots = (e) => !rootSels || rootSels.some((s) => e.closest(s)); // only the screen's own (not the bar behind a dialog)
     document.querySelectorAll('.seg > button.active, .sw button.active:not(.none)').forEach((e) => {
+      if (!inRoots(e)) return;
       const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden') return;
       const L = Math.round(r.left * d), T = Math.round(r.top * d), R = Math.round(r.right * d), B = Math.round(r.bottom * d), mx = Math.round((L + R) / 2), my = Math.round((T + B) / 2), n = Math.round(7 * d);
       const sq = e.closest('.sw');

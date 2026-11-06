@@ -127,7 +127,8 @@ dialog is checked at all three, light and dark, before it is handed over. The ru
 1. **Build it by the rule**: heights and widths multiples of 4 (controls 24 px, square icon buttons 24 × 24), bars a whole
    number of screen pixels high, gaps and hairlines that are not multiples of 4 in `var(--hair)` / `var(--g2)`, the existing
    classes (so `snapIcons` and `pixelIcon` handle it), icons on the 16 px grid with 1 px lines, centred in their grid.
-2. **A new menu, panel or dialog**: add it to `CLICK` or `HOVER` (or a `dlg…` screen) in `tests/pixels/audit.js`.
+2. **A new menu, panel or dialog**: add it to `CLICK` or `HOVER` (a dialog to `DLG`) in `tests/pixels/audit.js`. Forgotten, the
+   test says so by itself (round 52b): a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM.
 3. **Run** `node tests/pixels/audit.js` (about 15 minutes; only the changed screens: `node tests/pixels/audit.js 1,1.25,1.5
    light,dark pipe,conv`). It must end with **No problems**: no soft edge, nothing more than 1 screen px off its middle,
    the gap around every chosen switch pill and the chosen colour square's ring and gap the same on all four sides, icon

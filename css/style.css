@@ -452,6 +452,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .ctxMenu button { height: 28px; padding: 0 10px; border-radius: 4px; justify-content: space-between; gap: 24px; }
 .ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
 .ctxMenu button .kb { color: var(--text-4); font-size: 12px; }
+.ctxMenu button .kb:has(svg) { display: flex; margin-right: -4px; } /* round 52b: the submenu arrow in the middle of its row (inline it sat on the text's base line, 2 px high) and as far from the right edge as the word from the left (its drawing leaves 4 px free at the right) */
+.ctxMenu button .kb svg { display: block; }
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
 .ctxMenu button.active { background: var(--sel-bg); }
 /* array panel (round 22) */

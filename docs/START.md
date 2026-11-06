@@ -82,7 +82,9 @@ and [design/icons.md](design/icons.md).
 
 - Rounds 1 to 52b are built and pushed (latest app change: round 52b, every pill evenly inside its grey track (the same gap to
   the track's edge on all four sides and between pills, ui.js `evenPills`), the field letters 13 px like the value, the Array
-  panel in the pixel test; the test now measures every pill against its track and each field letter on its own; before that round 52, the whole interface sharp and centred at Windows scaling
+  panel, the shape's right-click menu and its submenu, ten more dialogs and a dialog's dropdown in the pixel test, which now
+  names by itself any menu, panel or dialog it does not open; the test measures every pill against its track and each field
+  letter on its own; before that round 52, the whole interface sharp and centred at Windows scaling
   100 / 125 / 150 %: icons drawn in screen pixels (1 px lines), fields, buttons and switches 24 px high (were 26), square icon
   buttons 24 × 24, the gap around every switch pill the same on all four sides, hairlines one screen pixel, the bars and the
   toolbar buttons (36 px wide) whole screen pixels, text and icons centred; the rule "Sharp at every scaling" in

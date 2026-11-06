@@ -10,6 +10,7 @@ const KNOWN = [
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],
   [/#resizeBtns|#cropBtns/, 'menu rows with an icon and two lines of text'],
   [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
+  [/#ctxSubBtns button "(Octagon|Hexagon|Pentagon|Diamond|Right-angled|Triangle)/, 'an icon and a word with g / p / y: the ink box mixes the icon top with the word base line (the word alone measured centred within 0.5 px, round 52b)'],
   [/#dashBtns button "dot"/, 'the dotted sample at 125 %: the dots cannot end evenly on both sides (whole screen pixels)'],
 ];
 module.exports = function (R) {
@@ -24,6 +25,7 @@ module.exports = function (R) {
   const scaleName = (r) => r.scale * 100 + ' % ' + r.theme;
   R.forEach((r) => {
     const sc = scaleName(r), who = r.scene + ': ' + r.name;
+    if (r.kind === 'not tested') { put('menu, panel or dialog no screen of the test opens (add a screen in audit.js)', 'problem', r.name, sc, 'not tested'); return; }
     if (r.kind === 'script error') { put('script errors on the page', 'problem', r.name, sc, 'error'); return; }
     if (r.kind === 'switch pill gap' || r.kind === 'colour square ring') {
       const sides = ['l', 'r', 't', 'b'].map((s) => r[s].join('+'));
