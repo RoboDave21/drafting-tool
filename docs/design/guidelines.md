@@ -17,6 +17,11 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   ui.js `hoverPanel(btn, pop, set, can)`, never with its own mouse handlers (row "One hover panel at a time" below). A click menu that belongs to a tool
   in use stays open while that tool works on the drawing (round 42: the Fill menu while picking areas, so Close gaps can be changed). Tool options sit next
   to their tool and show on hover only (section "Working with David" in [START.md](../START.md)).
+- **Live preview on hover** (round 55, his wish): a menu entry that changes the drawing in one step (the Combine options,
+  Join lines, Align / Distribute) shows its real result while the mouse rests on it, the shapes as they are now at 30 %
+  behind it; leaving puts everything back, a click applies it. A new entry of that kind gets one with preview.js
+  `DT.preview.attach(btn, fn, arg)` (the command must change the drawing only through `DT.doc` / `DT.sel` and end with
+  `DT.commit()`), never its own mouse handlers; rule and details in [modify.md](../features/modify.md), row "Live preview on hover".
 - **Greyed, not hidden:** a setting that does not apply now is greyed (its tip starts with why), so no menu
   changes height (round 36; row "Image / PDF menus" in [images-pdf.md](../features/images-pdf.md)).
 - **Pick one = switch, on / off = blue** (round 37's rule, round 46 for menus): a choice of one among a few is a switch

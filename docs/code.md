@@ -31,7 +31,8 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/snap.js` | Snapping: snap points and outlines of each shape, targets in view, `snapPoint`, `snapMove`, grid spacing. |
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
 | `js/points.js` | Edit points (round 20): the tool `node` (selecting, moving, adding and removing points, handles, its right-click menu, drawing the points). tools.js passes the mouse to it while the tool is active. |
-| `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide). |
+| `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide); round 55: the order things were selected in (`DT.notePick`, `DT.styleSource`). |
+| `js/preview.js` | Round 55: the live preview on hover of the Combine options, Join lines and Align / Distribute (`DT.preview`; render.js draws `DT.preview.list()`). Loaded right after arrange.js, before ui.js. |
 | `js/array.js` | Arrays (round 22): the array panel, its live preview (render.js draws `DT.array.list()`), building the copies, `Edit array…`, the centre snap point of polar arrays (round 23). |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, see-through colour and Fill inside (round 35: gap closing, areas, caches), free crop geometry (`clip`), adding pictures, crop geometry, copy/cut/paste events (screenshots and shapes via the system clipboard). |
 | `js/trimgeom.js` | Round 39: `DT.geom`, the exact geometry of Cut, Extend and Offset: every object as its pieces (lines, arcs, elliptic arcs, cubic curves), crossings, the pieces between crossings and what stays of a cut shape, the growth of an end, parallel copies (with Clipper for combined shapes). |
@@ -225,7 +226,7 @@ toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `hatch.js` (round 53), `render.js`,
-`snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `points.js`, `arrange.js`, `preview.js` (round 55), `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 

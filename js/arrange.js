@@ -32,6 +32,36 @@
     return out;
   };
 
+  // ---------- the order things were selected in (round 55, his wish: like PowerPoint's Merge Shapes) ----------
+  // Combine and Join lines give their result the style of the object selected FIRST. Every pick gets a number: a click
+  // (also Shift / Ctrl + click, the right-click) one for the clicked object (its group mates count just after it); a
+  // selection box, Select all or "all of one kind" one number for everything it picked. What was selected some other way
+  // (a new or pasted object, Undo) counts as one pick before every later one. The style comes from the object of the
+  // lowest number; several of the same number (one box): the top one. The order belongs to the selection itself (a Set),
+  // so any other code that makes a new selection starts without one (then the top one wins).
+  const ORDER = new WeakMap(); // selection Set -> Map id -> { r: number, click: bool }
+  let pickNo = 0;
+  DT.pickOrder = function () { return ORDER.get(DT.sel) || null; };
+  DT.newPick = function () { return ++pickNo; };
+  // ids: picked together; clicked: the id clicked (null for a box); add: added to the selection (Shift); base: the
+  // order the selection had before (default the current one); r: the pick's number (default a new one)
+  DT.notePick = function (ids, clicked, add, base, r) {
+    const these = new Set(ids), m = new Map(), old = base !== undefined ? base : ORDER.get(DT.sel);
+    if (r == null) r = ++pickNo;
+    if (add) for (const id of DT.sel) if (!these.has(id)) m.set(id, (old && old.get(id)) || { r: 0, click: false });
+    for (const id of these) if (DT.sel.has(id)) m.set(id, clicked ? { r: id === clicked ? r : r + 0.5, click: id === clicked } : { r: r, click: false });
+    ORDER.set(DT.sel, m);
+  };
+  // Of shapes (back to front, all selected): the one whose style a combined or joined result gets. clicked: it was
+  // picked by a click (not only by a box).
+  DT.styleSource = function (shapes) {
+    const m = ORDER.get(DT.sel);
+    let best = null, bv = Infinity;
+    for (const s of shapes) { const o = m && m.get(s.id), v = o ? o.r : Infinity; if (!best || v <= bv) { bv = v; best = s; } } // a tie: the later (higher) one
+    const o = m && best && m.get(best.id);
+    return { shape: best, clicked: !!(o && o.click) };
+  };
+
   DT.groupSel = function () {
     const sel = DT.selected();
     if (sel.length < 2) return DT.toast('Select at least two shapes to group them.');
@@ -148,7 +178,8 @@
   // ---------- join lines (round 21, like AutoCAD's JOIN) ----------
   // Lines, arrows, bent lines and polylines whose ends touch (within 4 screen pixels) become one polyline:
   // pieces are put in order and turned round where needed, curves are kept, the joined points lie where
-  // the line joined so far ends. Style, place in the drawing order and group come from the back-most piece;
+  // the line joined so far ends. Place in the drawing order and group come from the back-most piece, the style (round 55)
+// from the piece selected first (a selection box: the top one);
   // an arrowhead stays where it was at an outer end. Ends that meet again close the line. Pieces that do
   // not touch stay as they are (shown for a moment). One undo step.
   function joinNode(a, b, at) { // a ends one piece, b starts the next; the joined point goes to "at"
@@ -162,6 +193,7 @@
     return n;
   }
   let flashTimer = 0;
+  const JOIN_LOOK = ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist']; // and the hatch (DT.HATCH_KEYS)
   DT.joinLines = function () {
     const sel = DT.selected(), lines = sel.filter(DT.joinable);
     if (lines.length < 2) return DT.toast('Select two or more lines, arrows, bent lines or polylines whose ends touch. Join lines makes one line of them.', 6000);
@@ -196,6 +228,9 @@
     if (closed) chain = [joinNode(chain[n - 1], chain[0], chain[0])].concat(chain.slice(1, -1));
     const back = first.s, res = DT.toPoly(back);
     delete res.rot;
+    // round 55: the look of the piece selected first (a box: the top one); place, id and group stay the back-most's
+    const src = DT.styleSource(pieces.filter(function (pc) { return used.has(pc); }).map(function (pc) { return pc.s; })).shape;
+    if (src && src !== back) for (const k of JOIN_LOOK.concat(DT.HATCH_KEYS)) { if (src[k] != null) res[k] = src[k]; else delete res[k]; }
     res.contours = [chain];
     res.closed = closed;
     res.arrowStart = !closed && aS; res.arrowEnd = !closed && aE;
@@ -205,6 +240,7 @@
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !gone.has(s.id); });
     DT.doc.shapes[DT.doc.shapes.indexOf(back)] = res;
     DT.sel = new Set([res.id]);
+    if (DT.previewing) return DT.commit(); // round 55: a preview (preview.js) shows the result only, no marks, no message
     clearTimeout(flashTimer);
     DT.overlay.flash = left.length ? left : null;
     if (left.length) flashTimer = setTimeout(function () { DT.overlay.flash = null; DT.requestRender(); }, 5000);
@@ -355,11 +391,14 @@
 
   // op: unite, minus (the back shape minus all shapes in front of it), intersect, exclude
   // (what is covered an odd number of times), divide (every overlap becomes its own piece).
+  // Round 55: the result gets the style of the shape selected first (DT.styleSource; a selection box: the top one). Divide:
+  // with a shape picked first by a click every piece gets its style, otherwise each piece that of the top shape over it.
+  // What is cut from what never depends on the order (minus: always the back shape minus the others).
   DT.combine = function (op) {
     const C = ClipperLib, CT = C.ClipType;
     const shapes = DT.selected().filter(DT.isClosed); // back to front
     if (shapes.length < 2) return DT.toast('Select at least two closed shapes: rectangles, circles, other forms, closed freehand shapes or already combined shapes.');
-    const areas = shapes.map(areaOf);
+    const areas = shapes.map(areaOf), src = DT.styleSource(shapes); // round 55: the style of the one selected first (a box: the top one)
     let pieces; // { paths, from: shape whose style the piece gets }
     if (op === 'divide') {
       pieces = [{ paths: areas[0], from: shapes[0] }];
@@ -385,8 +424,9 @@
         res = areas[0];
         for (let i = 1; i < areas.length; i++) res = run(op === 'intersect' ? CT.ctIntersection : CT.ctXor, res, areas[i]);
       }
-      pieces = [{ paths: res, from: shapes[0] }];
+      pieces = [{ paths: res, from: src.shape }];
     }
+    if (op === 'divide' && src.clicked) for (const p of pieces) p.from = src.shape; // one object picked first: every piece its style (PowerPoint's Fragment)
     pieces = pieces.map(function (p) { return { paths: tidy(p.paths), from: p.from }; }).filter(function (p) { return p.paths.length; });
     if (!pieces.length) return DT.toast(op === 'intersect' ? 'These shapes do not overlap, so nothing would be left.' : 'Nothing would be left of these shapes.');
 

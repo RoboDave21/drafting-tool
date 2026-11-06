@@ -667,7 +667,7 @@
     }
     if (hit && hit.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey)) {
       // a locked shape is selected by a click, like in PowerPoint; dragging on it selects with a frame
-      drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), click: DT.groupOf(hit) };
+      drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(), click: DT.groupOf(hit), clickId: hit.id, order: null, pick: DT.newPick() };
       DT.overlay.marquee = { a: wp, b: wp };
       return;
     }
@@ -678,20 +678,22 @@
       if (e.shiftKey) {
         const on = !DT.sel.has(hit.id);
         for (const id of unit) { if (on) DT.sel.add(id); else DT.sel.delete(id); }
+        if (on) DT.notePick(unit, hit.id, true); // round 55: the order things are selected in (arrange.js)
         DT.refresh();
         if (!on) return;
       } else if (ctrl || !DT.sel.has(hit.id)) {
         DT.sel = new Set(unit);
+        DT.notePick(unit, hit.id, false);
       } else if (DT.sel.size > unit.length) {
         clickSelect = unit;
       }
       const free = DT.selected().filter(function (x) { return !x.locked; }); // locked shapes stay where they are
-      drag = { mode: 'move', a: wp, sp: sp, moved: false, origs: free.map(DT.clone), clickSelect: clickSelect };
+      drag = { mode: 'move', a: wp, sp: sp, moved: false, origs: free.map(DT.clone), clickSelect: clickSelect, clickId: hit.id };
       DT.refresh();
       return;
     }
     if (!e.shiftKey) DT.sel = new Set();
-    drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(DT.sel) };
+    drag = { mode: 'marquee', a: wp, sp: sp, base: new Set(DT.sel), order: DT.pickOrder(), pick: DT.newPick() }; // round 55: one pick number for the whole box
     DT.overlay.marquee = { a: wp, b: wp };
     DT.refresh();
   }
@@ -799,7 +801,7 @@
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
-    if (hit && !DT.sel.has(hit.id)) DT.sel = new Set(DT.groupOf(hit));
+    if (hit && !DT.sel.has(hit.id)) { DT.sel = new Set(DT.groupOf(hit)); DT.notePick(DT.sel, hit.id, false); }
     DT.refresh();
     DT.ui.contextMenu(e.clientX, e.clientY, sp, !!hit, hit);
   });
@@ -1239,6 +1241,7 @@
         if (b.x <= x1 && b.x + b.w >= x0 && b.y <= y1 && b.y + b.h >= y0) DT.sel.add(t.id);
       }
       DT.sel = DT.expandGroups(DT.sel);
+      DT.notePick(Array.from(DT.sel).filter(function (id) { return !d.base.has(id); }), null, true, d.order, d.pick);
     }
     DT.refresh();
   });
@@ -1344,7 +1347,7 @@
       DT.commit();
     } else if (d.mode === 'move') {
       if (d.moved) DT.commit();
-      else if (d.clickSelect) { DT.sel = new Set(d.clickSelect); DT.refresh(); }
+      else if (d.clickSelect) { DT.sel = new Set(d.clickSelect); DT.notePick(d.clickSelect, d.clickId, false); DT.refresh(); }
       else DT.refresh();
     } else if (d.mode === 'xmove' || d.mode === 'xturn') {
       if (d.moved) DT.commit(); else DT.refresh();
@@ -1354,7 +1357,7 @@
       DT.commit();
     } else if (d.mode === 'marquee') {
       DT.overlay.marquee = null;
-      if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) DT.sel = new Set(d.click);
+      if (d.click && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) <= 3) { DT.sel = new Set(d.click); DT.notePick(d.click, d.clickId, false); }
       DT.refresh();
     } else {
       DT.commit();

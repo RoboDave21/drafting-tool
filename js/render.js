@@ -1287,6 +1287,27 @@
     c.restore();
   }
 
+  // Round 55: the shapes as they are now behind a preview's result, all at FAINT opacity as one picture (drawn into a
+  // canvas of their own first, so each shape's own opacity stays as it is and overlaps do not add up). No shadows.
+  let ghostCanvas = null;
+  function drawGhosts(list, W, H, dpr, minW) {
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (!ghostCanvas) ghostCanvas = document.createElement('canvas');
+    if (ghostCanvas.width !== pw || ghostCanvas.height !== ph) { ghostCanvas.width = pw; ghostCanvas.height = ph; }
+    const g = ghostCanvas.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, pw, ph);
+    g.setTransform(ctx.getTransform());
+    onScreen = true;
+    for (const s of list) { if (DT.isPlan(s)) continue; DT.drawShape(g, s, minW); }
+    onScreen = false;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = DT.preview.FAINT;
+    ctx.drawImage(ghostCanvas, 0, 0);
+    ctx.restore();
+  }
+
   let viewKey = '';
   function render() {
     const dpr = window.devicePixelRatio || 1, v = DT.view;
@@ -1299,7 +1320,9 @@
     const key = [v.zoom, v.ox, v.oy, W, H].join();
     if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
     if (!DT.isPlan) return; // a frame before plan.js has loaded (slow reload); the start of the app draws again
-    const plans = DT.doc.shapes.filter(DT.isPlan);
+    const pv = DT.preview && DT.preview.list(); // round 55: the result a Combine / Align option would give (preview.js)
+    const all = pv ? pv.shapes : DT.doc.shapes;
+    const plans = all.filter(DT.isPlan);
     ctx.fillStyle = plans.length ? '#d1d5db' : '#ffffff';
     ctx.fillRect(0, 0, W, H);
 
@@ -1317,7 +1340,7 @@
     const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
     hatchView = view; hatchZoom = v.zoom; // round 53: hatches only where they are seen
     shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
-    let list = DT.tool === 'array' && DT.array && DT.array.active() ? DT.array.list() : DT.doc.shapes; // the array panel: with its preview (round 22)
+    let list = DT.tool === 'array' && DT.array && DT.array.active() ? DT.array.list() : all; // the array panel: with its preview (round 22)
     if (DT.draft) list = list.concat([DT.draft]);
     if (DT.plHide) list = list.filter(function (s) { return s.id !== DT.plHide || s === DT.draft; }); // a line being continued: only its draft (round 21)
     // Shadows are drawn in batches: the shadows of a run of shapes first, then the shapes. The graphics
@@ -1337,6 +1360,7 @@
     };
     const shadows = list.some(DT.shadowOf);
     for (const s of list) {
+      if (pv && s === pv.first) { flush(); drawGhosts(pv.ghosts, W, H, dpr, minW); } // the shapes as they are now, faint, behind the result
       if (!shadows) { batch.push(s); continue; }
       // tighter than inkPad: half the line (lines and open polylines: their arrowheads, also a dot around the end), a blur
       // fades out within 2.5 sigma
@@ -1351,7 +1375,7 @@
       under.push([b.x - e, b.y - e, b.x + b.w + e, b.y + b.h + e]);
     }
     flush();
-    drawBrushHover(ctx, v.zoom);
+    if (!pv) drawBrushHover(ctx, v.zoom);
     if (DT.picEdit) DT.picEdit.drawFill(ctx); // Pick areas (round 42): the area a click would fill or empty, faintly
     trimShadows(now);
     if (shadowLate) DT.requestRender();
@@ -1361,7 +1385,7 @@
     if (DT.overlay.xline) drawXlines(ctx, W, H, DT.overlay.xline, true);
     drawSnapPts(ctx, list, W, H);
     drawPipeMarks(ctx, list); // round 31
-    drawSelection(ctx);
+    if (!pv) drawSelection(ctx); // a preview shows the result alone, no handles at the old places
     drawOverlay(ctx);
     if (DT.trim) DT.trim.draw(ctx); // Cut, Extend, Offset (round 39): the red piece, the dashed growth or copy
     if (DT.segType) DT.segType.place(); // round 43: the Distance box of a piece moved with a click on its middle grip

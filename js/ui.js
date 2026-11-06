@@ -452,7 +452,7 @@
 
   // Small menus that open under their button on a click and close on a click elsewhere.
   const POPS = [];
-  function closePops() { for (const p of POPS) p[1].classList.remove('open'); }
+  function closePops() { for (const p of POPS) p[1].classList.remove('open'); DT.preview.clear(); } // round 55: a preview goes with its menu
   // anchor: what the menu lines up with (default the button)
   function popup(btn, pop, anchor) {
     POPS.push([btn, pop]);
@@ -623,26 +623,26 @@
   $('btnUngroup').onclick = function () { DT.ungroupSel(); };
   [['left', 'Align left edges'], ['center', 'Align centres (horizontally)'], ['right', 'Align right edges'],
     ['top', 'Align top edges'], ['middle', 'Align middles (vertically)'], ['bottom', 'Align bottom edges']].forEach(function (a) {
-    addBtn($('alignBtns'), svg(ICON[a[0]], 16), a[1], a[0], function () { DT.align(a[0]); });
+    DT.preview.attach(addBtn($('alignBtns'), svg(ICON[a[0]], 16), a[1], a[0], function () { DT.align(a[0]); }), 'align', a[0]); // round 55: the result shows while the mouse rests on it
   });
-  addBtn($('distBtns'), svg(ICON.distx, 16), 'Same gaps from left to right (three or more shapes)', 'x', function () { DT.distribute('x'); });
-  addBtn($('distBtns'), svg(ICON.disty, 16), 'Same gaps from top to bottom (three or more shapes)', 'y', function () { DT.distribute('y'); });
+  DT.preview.attach(addBtn($('distBtns'), svg(ICON.distx, 16), 'Same gaps from left to right (three or more shapes)', 'x', function () { DT.distribute('x'); }), 'distribute', 'x');
+  DT.preview.attach(addBtn($('distBtns'), svg(ICON.disty, 16), 'Same gaps from top to bottom (three or more shapes)', 'y', function () { DT.distribute('y'); }), 'distribute', 'y');
   popup($('btnAlign'), $('alignPop'));
   [['unite', 'Unite', 'Merge into one shape'],
     ['minus', 'Minus front', 'Cut the front shapes out of the back one'],
     ['intersect', 'Intersect', 'Keep only where all shapes overlap'],
     ['exclude', 'Exclude', 'Remove where the shapes overlap'],
     ['divide', 'Divide', 'Split into separate pieces at every overlap']].forEach(function (c) {
-    addBtn($('combineBtns'), svg(ICON[c[0]], 20) + '<div><b>' + c[1] + '</b><span>' + c[2] + '</span></div>', c[2], c[0], function () {
+    DT.preview.attach(addBtn($('combineBtns'), svg(ICON[c[0]], 20) + '<div><b>' + c[1] + '</b><span>' + c[2] + '</span></div>', c[2], c[0], function () {
       $('combinePop').classList.remove('open');
       DT.combine(c[0]);
-    });
+    }), 'combine', c[0]);
   });
   $('combineBtns').appendChild(document.createElement('hr'));
-  addBtn($('combineBtns'), svg(ICON.join, 20) + '<div><b>Join lines</b><span>Make one line of lines whose ends touch (J)</span></div>', 'Lines, arrows, bent lines and polylines whose ends touch become one polyline', 'join', function () {
+  DT.preview.attach(addBtn($('combineBtns'), svg(ICON.join, 20) + '<div><b>Join lines</b><span>Make one line of lines whose ends touch (J)</span></div>', 'Lines, arrows, bent lines and polylines whose ends touch become one polyline', 'join', function () {
     $('combinePop').classList.remove('open');
     DT.joinLines();
-  });
+  }), 'joinLines');
   popup($('btnCombine'), $('combinePop'));
 
   // ---------- plans: import (fade, colours, crop and remove like pictures) ----------
@@ -1347,7 +1347,7 @@
   // Select all. Each entry shows its key; entries that do not apply are greyed out. Esc or a click
   // outside closes it. tools.js decides when it may open and selects the object under the mouse first.
   const ctxPop = $('ctxPop'), ctxSub = $('ctxSub');
-  function closeCtx() { ctxPop.classList.remove('open'); ctxSub.classList.remove('open'); }
+  function closeCtx() { ctxPop.classList.remove('open'); ctxSub.classList.remove('open'); DT.preview.clear(); }
   function ctxItem(box, html, key, enabled, run, sub) {
     const b = document.createElement('button');
     b.innerHTML = '<span class="ck">' + html + '</span><span class="kb">' + key + '</span>';
@@ -1448,7 +1448,7 @@
           rev.forEach(DT.reverseLine);
           DT.commit();
         });
-        if (sel.filter(DT.joinable).length > 1) ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); });
+        if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
         // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,

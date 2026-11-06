@@ -31,6 +31,7 @@ forms; replaced the Shape group of the style bar), Copy style; on empty canvas P
 `Select all dimensions` and `Apply this style to all dimensions` (round 24b: only with a dimension selected); round 24b: `Array…` / `Edit array…` removed (Array button, Shift+A)
 
 **Editing and view**
+- Round 55: the order of picking is kept (a click, Shift + click, a box: [modify.md](modify.md), row "Style from the first-selected object"); Combine and Join lines take the style of the first one.
 - Multi-select (Shift+click, marquee; both take whole groups), copy/cut/paste (pasted groups get
   a new group id), duplicate, delete, nudge with arrow keys (Shift = 10 px), bring to front/back,
   select all, undo/redo (200 steps)
