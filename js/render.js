@@ -16,8 +16,15 @@
   DT.toScreen = function (p) { return { x: p.x * DT.view.zoom + DT.view.ox, y: p.y * DT.view.zoom + DT.view.oy }; };
   DT.fromScreen = function (p) { return { x: (p.x - DT.view.ox) / DT.view.zoom, y: (p.y - DT.view.oy) / DT.view.zoom }; };
 
+  // Round 54: the line opacity of s (strokeOpacity 0.1 to 1, missing = 1): every line, outline, arrowhead and the other
+  // parts drawn in the line colour. setStroke sets it as the transparency for what follows (the fill and the hatch are
+  // drawn before, a label after it goes back to 1). Parts of one object that would lie on top of each other at less than
+  // 100 % are made to touch instead (headCut), so no darker spots show where a line meets its arrowhead.
+  function lineAlpha(s) { const a = s.strokeOpacity; return a == null || !(a < 1) ? 1 : Math.max(0.1, a); }
+  DT.lineAlpha = lineAlpha;
   function setStroke(c, s, minW) {
     const w = Math.max(s.strokeWidth, minW || 0);
+    c.globalAlpha = lineAlpha(s);
     c.strokeStyle = s.stroke;
     c.lineWidth = w;
     c.lineJoin = 'miter';
@@ -102,7 +109,9 @@
     let ax = s.x1, ay = s.y1, bx = s.x2, by = s.y2;
     if (s.arrowStart) { ax += ux * cut; ay += uy * cut; }
     if (s.arrowEnd) { bx -= ux * cut; by -= uy * cut; }
+    const m = headMask(c, s, [].concat(s.arrowEnd ? [{ x: s.x2, y: s.y2, ux: ux, uy: uy }] : [], s.arrowStart ? [{ x: s.x1, y: s.y1, ux: -ux, uy: -uy }] : []), head, w);
     c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+    endMask(c, m);
     if (s.arrowEnd) lineHead(c, s, s.x2, s.y2, ux, uy, head, w);
     if (s.arrowStart) lineHead(c, s, s.x1, s.y1, -ux, -uy, head, w);
   }
@@ -115,23 +124,77 @@
     let b1 = A.a1, b2 = A.a1 + A.dir * A.sweep;
     if (s.arrowStart) b1 += A.dir * da;
     if (s.arrowEnd) b2 -= A.dir * da;
+    const at = function (a) { return { x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }; };
+    const dirOf = function (p, back) { // pointing from the point one head length back on the arc to the tip
+      const dx = p.x - back.x, dy = p.y - back.y, l = Math.hypot(dx, dy) || 1;
+      return { x: p.x, y: p.y, ux: dx / l, uy: dy / l };
+    };
+    const tips = [].concat(s.arrowEnd ? [dirOf({ x: s.x2, y: s.y2 }, at(A.a1 + A.dir * (A.sweep - hd)))] : [], s.arrowStart ? [dirOf({ x: s.x1, y: s.y1 }, at(A.a1 + A.dir * hd))] : []);
+    const m = headMask(c, s, tips, head, w);
     c.beginPath();
     if (A.dir > 0) c.arc(A.cx, A.cy, A.r, b1, b2); else c.arc(A.cx, A.cy, A.r, b2, b1);
     c.stroke();
-    const at = function (a) { return { x: A.cx + A.r * Math.cos(a), y: A.cy + A.r * Math.sin(a) }; };
-    const tip = function (p, back) { // pointing from the point one head length back on the arc to the tip
-      const dx = p.x - back.x, dy = p.y - back.y, l = Math.hypot(dx, dy) || 1;
-      lineHead(c, s, p.x, p.y, dx / l, dy / l, head, w);
-    };
-    if (s.arrowEnd) tip({ x: s.x2, y: s.y2 }, at(A.a1 + A.dir * (A.sweep - hd)));
-    if (s.arrowStart) tip({ x: s.x1, y: s.y1 }, at(A.a1 + A.dir * hd));
+    endMask(c, m);
+    for (const t of tips) lineHead(c, s, t.x, t.y, t.ux, t.uy, head, w);
   }
 
   // The arrowheads of lines, bent lines and polylines (round 27): s.arrowType 'filled' (missing, the triangle of
   // before), 'open' (a V of two strokes, like a hand-drawn arrow) or 'dot' (a round dot on the end point).
   // Dimensions keep the filled triangle (arrowHead). How far the line stops short of its end under the head:
+  // Round 54: with a line opacity below 100 % the line and its heads must not lie on top of each other (they would show
+  // darker): under a filled head the line stops exactly at the head's base; open V and dot heads mask the line (headMask).
   function headCut(s, head, w) {
-    return s.arrowType === 'open' ? w / 2 : s.arrowType === 'dot' ? 0 : head * 0.9;
+    return s.arrowType === 'open' ? w / 2 : s.arrowType === 'dot' ? 0 : lineAlpha(s) < 1 ? head : head * 0.9;
+  }
+  // Round 54: below 100 % the line of s is drawn only outside what its open V or dot heads cover: a clip (nonzero) of a
+  // large rectangle, for each dot a reversed circle (a 64-gon just outside it), for each V a reversed circle round its arms
+  // with the inside of the V (between the arms' inner edges, from where they meet) added again. tips: the head tips with
+  // their outward directions. Exactly where the head ends the line begins, on the screen, in the PNG and in the PDF.
+  // Returns true when a clip was set (the caller ends it with endMask after the line).
+  const V_SIN = 0.42 / Math.hypot(0.42, 0.85), V_COS = 0.85 / Math.hypot(0.42, 0.85);
+  function ringArea(r) { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; }
+  function headMask(c, s, tips, head, w) {
+    if (lineAlpha(s) >= 1 || (s.arrowType !== 'open' && s.arrowType !== 'dot') || !tips.length) return false;
+    const b = DT.aabb(s), pad = head * 3 + w * 4 + 1, h = w / 2;
+    const rect = [[b.x - pad, b.y - pad], [b.x + b.w + pad, b.y - pad], [b.x + b.w + pad, b.y + b.h + pad], [b.x - pad, b.y + b.h + pad]];
+    const sign = Math.sign(ringArea(rect)), rings = [rect];
+    const orient = function (r, same) { return Math.sign(ringArea(r)) === (same ? sign : -sign) ? r : r.slice().reverse(); };
+    const circle = function (x, y, r) { const n = 64, k = r / Math.cos(Math.PI / n), o = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; o.push([x + k * Math.cos(a), y + k * Math.sin(a)]); } return o; };
+    for (const t of tips) {
+      if (s.arrowType === 'dot') { rings.push(orient(circle(t.x, t.y, head * 0.32), false)); continue; }
+      const nx = -t.uy, ny = t.ux, cx = t.x - t.ux * h, cy = t.y - t.uy * h, R = 0.85 * head + 2 * w; // the V's corner, its reach
+      const px = cx - t.ux * h / V_SIN, py = cy - t.uy * h / V_SIN, L = 3 * R / V_SIN; // where the arms' inner edges meet
+      const dx1 = -t.ux * V_COS + nx * V_SIN, dy1 = -t.uy * V_COS + ny * V_SIN, dx2 = -t.ux * V_COS - nx * V_SIN, dy2 = -t.uy * V_COS - ny * V_SIN;
+      rings.push(orient(circle(cx, cy, R), false));
+      rings.push(orient([[px, py], [px + dx1 * L, py + dy1 * L], [px + dx2 * L, py + dy2 * L]], true));
+    }
+    c.save();
+    c.beginPath();
+    for (const r of rings) { r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); }
+    c.clip('nonzero');
+    return true;
+  }
+  function endMask(c, on) { if (!on) return; if (c.endClip) c.endClip(); c.restore(); }
+  // Round 54: a conveyor's drums, flights and motor are drawn only outside the band of its outline (its outline grown and
+  // shrunk by half the drawn width w, Clipper): a clip (even-odd) of a large rectangle and the band's rings.
+  function convBandMask(c, s, G, w) {
+    const C = window.ClipperLib, K = 1e4, flat = DT.convOutline(G);
+    if (!C || flat.length < 3) return false;
+    const path = flat.map(function (p) { return { X: Math.round(p.x * K), Y: Math.round(p.y * K) }; }), rings = [];
+    for (const d of [w / 2, -w / 2]) {
+      const co = new C.ClipperOffset(4, 0.25 * K * 0.002), out = new C.Paths();
+      co.AddPath(path, C.JoinType.jtMiter, C.EndType.etClosedPolygon);
+      co.Execute(out, d * K);
+      for (const r of out) rings.push(r.map(function (p) { return [p.X / K, p.Y / K]; }));
+    }
+    if (!rings.length) return false;
+    const b = DT.aabb(s), pad = G.W + w * 4 + 1;
+    rings.unshift([[b.x - pad, b.y - pad], [b.x + b.w + pad, b.y - pad], [b.x + b.w + pad, b.y + b.h + pad], [b.x - pad, b.y + b.h + pad]]);
+    c.save();
+    c.beginPath();
+    for (const r of rings) { r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath(); }
+    c.clip('evenodd');
+    return true;
   }
   // the head of line s with its tip at (px, py), pointing in direction (ux, uy); w = the drawn line width
   function lineHead(c, s, px, py, ux, uy, head, w) {
@@ -164,7 +227,7 @@
   function drawDim(c, s, minW) {
     const g = DT.dimGeom(s);
     if (!g.len) return;
-    const w = setStroke(c, { stroke: s.stroke, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
+    const w = setStroke(c, { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
     const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(1, Math.abs(o) * 0.3), over = 1.5;
     const head = Math.min(g.len * 0.3, w * 4 + 1.5);
     c.beginPath();
@@ -174,12 +237,14 @@
         c.lineTo(p[2].x + g.nx * over * sg, p[2].y + g.ny * over * sg);
       }
     }
-    c.moveTo(g.a.x + g.ux * head * 0.9, g.a.y + g.uy * head * 0.9);
-    c.lineTo(g.b.x - g.ux * head * 0.9, g.b.y - g.uy * head * 0.9);
+    const hc = lineAlpha(s) < 1 ? head : head * 0.9; // round 54: at less than 100 % the line meets the heads' bases
+    c.moveTo(g.a.x + g.ux * hc, g.a.y + g.uy * hc);
+    c.lineTo(g.b.x - g.ux * hc, g.b.y - g.uy * hc);
     c.stroke();
     c.fillStyle = s.stroke;
     arrowHead(c, g.a.x, g.a.y, -g.ux, -g.uy, head);
     arrowHead(c, g.b.x, g.b.y, g.ux, g.uy, head);
+    c.globalAlpha = 1; // the text has its own colour, never the line opacity
     if (s.id === DT.editingId) return;
     const L = DT.dimLayout(s); // text above and below the dimension line, upright
     c.translate(L.mid.x, L.mid.y);
@@ -302,8 +367,12 @@
     if (s.closed) hatchIn(c, s, minW, trace, 'evenodd', null);
     if (stroke) {
       const w = setStroke(c, s, minW);
+      const m = headMask(c, s, tips, head, w);
+      if (m) trace(); // the mask used the path: the line again
       c.stroke();
+      endMask(c, m);
       for (const t of tips) lineHead(c, s, t.x, t.y, t.ux, t.uy, head, w);
+      c.globalAlpha = 1;
     }
     if (s.closed && s.text && s.id !== DT.editingId) {
       const lb = DT.labelBox(s);
@@ -371,6 +440,7 @@
     hatchIn(c, s, minW, trace, 'nonzero', null);
     setStroke(c, s, minW);
     c.stroke();
+    c.globalAlpha = 1; // round 54: the centre line and the label are not the line
     if (onScreen) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported
       // round 43: it follows the pipe: half as wide as the walls on the screen (1 to 2 px), and its dashes grow with the
       // pipe's diameter on the screen (at least 12 / 3 / 2 / 3 px, at most four times that)
@@ -410,22 +480,23 @@
       c.globalAlpha = 1;
     }
     hatchIn(c, s, minW, trace, 'nonzero', null);
-    setStroke(c, s, minW);
+    const ow = setStroke(c, s, minW);
     c.stroke();
-    const thin = { stroke: s.stroke, strokeWidth: DT.convDetailW(s), dash: 'solid' };
+    const thin = { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: DT.convDetailW(s), dash: 'solid' };
     if (G.thin.length || G.circles.length || G.motor) {
       setStroke(c, thin, minW);
       c.lineCap = 'round';
-      c.beginPath();
+      const m = lineAlpha(s) < 1 && convBandMask(c, s, G, ow); // round 54: below 100 % the details stop at the outline
+      c.beginPath(); // round 54: lines and circles in one path, so where they meet nothing is drawn twice
       for (const l of G.thin) { c.moveTo(l[0].x, l[0].y); c.lineTo(l[1].x, l[1].y); }
-      if (G.motor) { const m = G.motor.shaft; c.moveTo(m[0].x, m[0].y); c.lineTo(m[1].x, m[1].y); }
-      c.stroke();
+      if (G.motor) { const mt = G.motor.shaft; c.moveTo(mt[0].x, mt[0].y); c.lineTo(mt[1].x, mt[1].y); }
       for (const k of G.circles.concat(G.motor ? [G.motor] : [])) {
-        c.beginPath();
+        c.moveTo(k.c.x + k.r, k.c.y);
         c.arc(k.c.x, k.c.y, k.r, 0, Math.PI * 2);
         c.closePath();
-        c.stroke();
       }
+      c.stroke();
+      endMask(c, m);
       if (G.drums) { // the axles of the drums: a small dot
         c.fillStyle = s.stroke;
         for (const d of G.drums) { c.beginPath(); c.arc(d.x, d.y, Math.max(thin.strokeWidth, G.W * 0.045), 0, Math.PI * 2); c.closePath(); c.fill(); }
@@ -438,22 +509,27 @@
       drawTextBlock(c, { text: 'M', textH: G.motor.r * 0.95, textColor: s.stroke, align: 'center' }, 0, 0);
       c.restore();
     }
-    if (G.arrows.length) {
-      c.fillStyle = s.stroke;
-      c.beginPath();
+    if (G.arrows.length) { // round 54: heads and the shafts of both-ways arrows as one fill, all turning the same way (so
+      // at a line opacity below 100 % a shaft and its heads are not drawn on top of each other)
+      const polys = [];
       for (const a of G.arrows) {
         const ux = G.u.x * a.d, uy = G.u.y * a.d, qx = a.tip.x - ux * a.len, qy = a.tip.y - uy * a.len;
-        c.moveTo(a.tip.x, a.tip.y);
-        c.lineTo(qx - uy * a.half, qy + ux * a.half);
-        c.lineTo(qx + uy * a.half, qy - ux * a.half);
+        polys.push([[a.tip.x, a.tip.y], [qx - uy * a.half, qy + ux * a.half], [qx + uy * a.half, qy - ux * a.half]]);
+      }
+      for (const sh of G.shafts || []) { // the shaft between the two heads of a both-ways arrow
+        const dx = sh[1].x - sh[0].x, dy = sh[1].y - sh[0].y, l = Math.hypot(dx, dy) || 1, nx = -dy / l * sh[2] / 2, ny = dx / l * sh[2] / 2;
+        polys.push([[sh[0].x + nx, sh[0].y + ny], [sh[1].x + nx, sh[1].y + ny], [sh[1].x - nx, sh[1].y - ny], [sh[0].x - nx, sh[0].y - ny]]);
+      }
+      c.fillStyle = s.stroke;
+      c.beginPath();
+      for (const p of polys) {
+        const r = ringArea(p) < 0 ? p.slice().reverse() : p;
+        r.forEach(function (q, i) { if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
         c.closePath();
       }
-      c.fill();
-      for (const sh of G.shafts || []) { // the shaft between the two heads of a both-ways arrow
-        c.strokeStyle = s.stroke; c.lineWidth = sh[2]; c.lineCap = 'butt'; c.setLineDash([]);
-        c.beginPath(); c.moveTo(sh[0].x, sh[0].y); c.lineTo(sh[1].x, sh[1].y); c.stroke();
-      }
+      c.fill('nonzero');
     }
+    c.globalAlpha = 1;
     if (G.label && s.id !== DT.editingId) {
       c.save();
       c.translate(G.label.x, G.label.y);
@@ -520,6 +596,7 @@
         setStroke(c, s, minW);
         if (s.kind === 'cloud') c.lineJoin = 'round'; // the arcs meet in sharp points: no long mitre spikes
         c.stroke();
+        c.globalAlpha = 1;
       }
       if (s.text && s.id !== DT.editingId) { // text blocks align within the text, labels within the box
         drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.labelPad(s)),
@@ -1204,7 +1281,7 @@
       DT.frame(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
       c.closePath(); c.stroke();
     } else {
-      DT.drawShape(c, Object.assign(DT.clone(s), { stroke: '#2563eb', textColor: '#2563eb', fill: 'none', hatch: '', dash: 'solid', shadow: '',
+      DT.drawShape(c, Object.assign(DT.clone(s), { stroke: '#2563eb', strokeOpacity: 1, textColor: '#2563eb', fill: 'none', hatch: '', dash: 'solid', shadow: '',
         text: s.type === 'dim' ? s.text : '', strokeWidth: (s.strokeWidth || 0) + 3 / z }), 1 / z);
     }
     c.restore();

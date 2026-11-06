@@ -154,18 +154,18 @@
   const SHADOW = ['shadow', 'shadowColor', 'shadowDist']; // every type except plans (round 18)
   const HATCH = DT.HATCH_KEYS; // round 53: closed shapes, pipes and conveyors (hatch.js)
   const ACCEPTS = {
-    box: ['kind', 'bump', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
-    text: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
-    line: ['stroke', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
-    dim: ['stroke', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
-    free: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
-    path: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
+    box: ['kind', 'bump', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
+    text: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
+    line: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
+    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
+    free: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
+    path: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
-    poly: ['stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
+    poly: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
     // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
-    pipe: ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
+    pipe: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
     // conveyors (round 50): the outline's colour, width (Auto as pipes) and type, a fill inside, the label's text style
-    conv: ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
+    conv: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
@@ -174,7 +174,7 @@
   function acceptsOf(s) { return ACCEPTS[s.pipe ? 'pipe' : s.type] || []; }
   DT.accepts = function (s, k) { return acceptsOf(s).indexOf(k) >= 0; };
   // what a shape without a stored value is drawn with
-  const DRAWN = { autoW: false, fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
+  const DRAWN = { autoW: false, strokeOpacity: 1, fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
     decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled', keyColor: '', keyAuto: false, inFill: '', inFillOpacity: 1, inFillMode: 'all',
     hatch: '' }; // round 53: the other hatch keys: DT.HATCH_STD
   // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
@@ -211,6 +211,7 @@
   function withShadow(s) {
     const st = DT.style;
     if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
+    if (st.strokeOpacity != null && st.strokeOpacity < 1) s.strokeOpacity = st.strokeOpacity; // round 54: the line opacity the tool remembers (missing = 100 %)
     if (st.hatch && DT.hatchDef(st.hatch)) for (const k of HATCH) s[k] = st[k]; // round 53: the hatch the tool remembers
     return s;
   }
@@ -330,7 +331,7 @@
     DT.refresh();
   };
 
-  const BRUSH_KEYS = ['stroke', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
+  const BRUSH_KEYS = ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
     'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
     'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(DT.HATCH_KEYS); // round 53: the hatch too
   // the style Copy style takes from s, as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow"

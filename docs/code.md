@@ -110,6 +110,7 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"rtriangle"|"di
         x, y,            // centre
         w, h, rot,       // rot in degrees, clockwise
         stroke, strokeWidth, dash:"solid"|"dash"|"dot",
+        strokeOpacity,   // optional (round 54): 0.1..1, the line opacity (missing = 1); also text, line, dim, free, path, poly, conv
         fill, fillOpacity, textH, textColor, text,   // textH: capital letter height in paper mm
         bold, italic, underline, align,  // optional: true; "left"|"center"|"right" (missing = centre, DT.alignOf)
         valign,          // optional: "top"|"middle"|"bottom" (missing = middle, DT.valignOf)
@@ -325,7 +326,7 @@ not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
   table in `index.html`, behaviour in tools.js, manual in `README.md`.
 - **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
   in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
-- **New number field (round 27):** a `label.fld`, its id in the click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, { step, min, max … })`, so Up / Down and the wheel work like everywhere else. A `%` field: `{ step: 1, wheel: 5, big: 25, min, max }` (round 41: keys 1 %, wheel 5 %).
+- **New number field:** follow [design/fields.md](design/fields.md) (round 54: the width, the steps of its kind, Esc, the pixel test). Round 27: a `label.fld`, its id in the click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, { step, min, max … })`, so Up / Down and the wheel work like everywhere else. A `%` field: `{ step: 1, wheel: 5, big: 25, min, max }` (round 41: keys 1 %, wheel 5 %).
 
 ### Pitfalls
 - No ES modules, no `fetch` of local files, no Web Workers: all three fail under `file://`.

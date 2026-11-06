@@ -130,7 +130,9 @@
     extend: '<path d="M14.5 1.5v13M1.5 8.5h3"/><path d="M6 8.5h6" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M10.5 5.5l3 3-3 3"/>',
     offset: '<path d="M2.5 14.5V2.5H14.5"/><path d="M5.5 5V14M7 5.5H15" stroke-dasharray="2 1" stroke-linecap="butt"/>',
     // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
-    brush: '<rect x="2.5" y="2.5" width="9" height="4" rx="1" class="itone"/><path d="M11.5 4.5h2v4h-5v2"/><rect x="7.5" y="10.5" width="2" height="4" rx=".5" class="ifill"/>'
+    // round 54 (his wish, the approved proposal): a flat format brush like Office's Format Painter instead of the paint roller:
+    // the brush head a bar on top (grey inside: the style it carries), a bent handle going down, a small filled brush tip
+    brush: '<rect x="2.5" y="1.5" width="11" height="4" rx="1" class="itone"/><path d="M9.5 5.5v2.5h-2v2"/><path d="M6 10h3v2.5l-1.5 2.5-1.5-2.5z" fill="currentColor" stroke="none"/>'
   };
   // The left toolbar's own icons (round 26c): on a 20 px grid, as large as before, with the same 1 px lines
   const TOOL_ICON = {
@@ -678,6 +680,10 @@
     const v = opacityTyped(this);
     if (!isNaN(v)) apply({ fillOpacity: v }); else DT.refresh();
   };
+  $('lineOpacity').onchange = function () { // round 54: the line opacity, exactly like the fill's
+    const v = opacityTyped(this);
+    if (!isNaN(v)) apply({ strokeOpacity: v }); else DT.refresh();
+  };
   // Hover panels of the left toolbar in one step (round 29, his report: after picking a bump size he still had to click the
   // cloud tool before he could draw). Picking an option with no matching object selected also takes the tool, so the next
   // click or drag on the canvas draws with it. With matching objects selected the option changes them and the tool stays
@@ -1189,7 +1195,7 @@
     hard: '<rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" class="ifill"/>',
     glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" class="ifill"/>'
   };
-  $('btnShadow').innerHTML = svg(ICON.shadow, 16) + 'Shadow';
+  $('btnShadow').innerHTML = svg(ICON.shadow, 16); // round 54 (his wish): the icon only, the tip says it
   SHADOWS.forEach(function (k) {
     addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', k[2], k[0], function () { apply({ shadow: k[0] }); });
   });
@@ -1494,7 +1500,7 @@
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
-  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity',
+  ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'lineOpacity', 'picOpacity',
     'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn', 'hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth'].forEach(function (id) { // round 35, 35c; the hatch: round 53
     const el = $(id);
     let focusing = false;
@@ -1684,11 +1690,19 @@
     if (n === null || n === v) return;
     el.value = String(n);
     el.dataset.fresh = '0'; // the plain number, not "+n"
+    delete el.dataset.orig; // round 54: after a step Esc keeps the stepped value
     run(el);
     el.dataset.fresh = '';
     el.select(); // typing still replaces the value
     later();
   }
+  // round 54: the value a number field showed before typing started, for Esc (docs/design/fields.md); a step or leaving
+  // the field makes the shown value count
+  document.addEventListener('beforeinput', function (e) {
+    const t = e.target;
+    if (t.tagName === 'INPUT' && t.closest('.fld') && t.dataset.orig == null) t.dataset.orig = t.value;
+  }, true);
+  document.addEventListener('focusout', function (e) { if (e.target.dataset) delete e.target.dataset.orig; }, true);
   function stepper(el, spec) {
     let acc = 0;
     el.addEventListener('keydown', function (e) {
@@ -1722,12 +1736,16 @@
   } }, FINE));
   stepper($('geoX'), UNIT_STEP);
   stepper($('geoY'), UNIT_STEP);
-  stepper($('geoA'), { step: 1 });
+  // round 54 (docs/design/fields.md): every angle field steps 1° per key (fine) and 15° per wheel notch to the next multiple
+  // of 15 (rough: 0, 15, 30, 45, 90 …), Shift 15° for both; was 1° for keys and wheel, like the hatch angle since round 53
+  const ANGLE = { step: 1, wheel: 15, big: 15 };
+  stepper($('geoA'), ANGLE);
   stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
   stepper($('textHIn'), { list: TEXT_HEIGHTS });
   stepper($('gridSize'), Object.assign({ pos: true }, FINE));
   // the % fields (round 41, his wish): Up / Down 1 %, the wheel 5 % (to the next multiple of 5); Shift as before
   stepper($('fillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
+  stepper($('lineOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 }); // round 54
   stepper($('picOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
   stepper($('inFillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 }); // round 35
   stepper($('keyTol'), { step: 1, wheel: 5, big: 5, min: 0, max: 60 });
@@ -1735,7 +1753,7 @@
   stepper($('planLineIn'), { list: DT.PLAN_LINES });
   stepper($('inGapIn'), { step: 1, big: 5, min: 0, max: DT.IN_GAPS });
   // round 53, the hatch: angle 1° (the wheel to the next 15°), scale 0.1 (the wheel 0.5), opacity as the % fields, width as the bar's
-  stepper($('hatchAngle'), { step: 1, wheel: 15, big: 15 });
+  stepper($('hatchAngle'), ANGLE);
   stepper($('hatchScale'), { step: 0.1, wheel: 0.5, big: 1, min: DT.HATCH_SCALE[0], max: DT.HATCH_SCALE[1], grid: 0.01 });
   stepper($('hatchOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
   stepper($('hatchWidth'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 });
@@ -1966,7 +1984,7 @@
     setVal($('planLineIn'), p ? DT.planLineOf(p).toFixed(2).replace(/(\.\d*?[1-9])0+$/, '$1') : '');
   }
 
-  $('btnBrush').innerHTML = svg(ICON.brush, 16) + 'Copy style';
+  $('btnBrush').innerHTML = svg(ICON.brush, 16); // round 54 (his wish): the icon only (a format brush), the tip says it
   $('btnBrush').classList.add('ico');
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
@@ -2120,6 +2138,15 @@
     });
   }
   $('btnScale').onclick = function () { scaleDialog(); };
+  // round 54 (docs/design/fields.md): the number fields of the dialogs step too. A scale through the usual scales, the
+  // resolution through the usual DPI, the pixel width 10 px per key and 100 px per wheel notch (Shift 100). The typed lengths of the calibration and of
+  // Resize do not step: they are read off a plan and typed exactly, and the field starts empty.
+  const SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
+  const DIALOG_RUN = function (el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  stepper($('scaleN'), { list: SCALES, run: DIALOG_RUN, commit: false });
+  stepper($('planScaleN'), { list: SCALES, run: DIALOG_RUN, commit: false });
+  stepper($('exDpi'), { list: [72, 96, 150, 200, 300, 400, 600, 1200], run: DIALOG_RUN, commit: false });
+  stepper($('exPx'), { step: 10, wheel: 100, big: 100, min: 100, run: DIALOG_RUN, commit: false });
   $('btnCalibrate').onclick = function () {
     $('dlgScale').close('calib');
     DT.setTool('calibrate');
@@ -2222,6 +2249,7 @@
       b.classList.toggle('active', !vOff && b.dataset.v === (txt ? DT.valignOf(txt) : (DT.style.valign || 'middle')));
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
+    setVal($('lineOpacity'), String(Math.round((val('strokeOpacity') == null ? 1 : val('strokeOpacity')) * 100))); // round 54
     // round 43d: Auto width of pipes is switched in the pipe panel; while it is on, no width of the bar is raised
     const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe || x.type === 'conv'; }) : DT.styleTool() === 'pipe' || DT.styleTool() === 'conv'; // round 50: conveyors too
     mark($('widthBtns'), pipeW && val('autoW') ? 'auto' : val('strokeWidth'));
@@ -2741,6 +2769,12 @@
     const t = e.target, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, ctrl = e.ctrlKey || e.metaKey;
     if (t.tagName === 'TEXTAREA') return;
     if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type === 'text')) {
+      if (k === 'Escape' && t.closest('.fld') && t.dataset.orig != null) { // round 54: Esc throws away what was typed (steps stay)
+        t.value = t.dataset.orig;
+        delete t.dataset.orig;
+        t.dataset.fresh = '0';
+        t.dispatchEvent(new Event('input')); // the array panel's preview follows its fields' text
+      }
       if (k === 'Enter' || k === 'Escape') t.blur();
       return;
     }

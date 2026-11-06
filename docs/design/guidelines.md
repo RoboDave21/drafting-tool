@@ -41,6 +41,9 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
   centred within half a screen pixel both ways, words and labels within 1 px; where the free pixels cannot be split evenly
   (an odd number) half a pixel stays. A new control: use the existing classes and check it the same way
   ([testing.md](../testing.md), round 47). Since round 52 the full rule is "Sharp at every scaling" below.
+- **Number fields** (round 54, his wish): every number field follows [fields.md](fields.md): a fixed width (a multiple of 4 px, just
+  wide enough for its longest standard value, `20.00 mm`; longer values scroll inside), the unit inside, the steps of its kind (the
+  wheel rough, Up / Down fine, Shift bigger), Enter / Tab take, Esc throws away what was typed, greyed never hidden.
 - **Buttons never change place** with the selection (row "Style bar layout" below).
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (rule below, rows
   "Light and dark mode" and the contrast table).
@@ -96,7 +99,8 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    line drawn with `box-shadow` (the switch pill's frame, the colour picker's edges, the colour squares' inner edge, the wheel's
    hover ring) is `var(--hair)`, never `1px` (a box-shadow is not rounded: 1.25 / 1.5 px looked soft). A 1 px high element is
    `height: var(--hair)`. The gap around a switch pill is the option's transparent border `var(--g2)` (round 37c's idea), so it
-   is the same on all four sides at every scaling.
+   is the same on all four sides at every scaling. The 2 px between the buttons of a set (`.btns`: Arrange's order, mirror and
+   group buttons, Modify, the Align menu) is `var(--g2)` since round 54 (at 125 % 2 px alternated 2 and 3 screen px).
 4. **Every box sits on whole screen pixels**: ui.js `snapIcons` moves each field, button, switch option, group word and menu
    label of the bars, the open menus and the open dialogs (`BOX_SEL`), then the colour squares, then the icons. A new control
    uses the existing classes or is added to `BOX_SEL`.
@@ -136,6 +140,8 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    12 px letter is a screen pixel shorter than the 13 px digits and sat 1 px low at 100 / 150 %; centring it alone would have
    taken it off the value's line. The units stay 12 px on the value's line (`.u`: mm, m, °: lower-case, read with the number),
    except `%` (`.u.pc`, 13 px: as high as the digits; at 12 px it sat 1 px low at 100 / 150 %). Words in a field (`Columns`, `Count`, `Other` ...) are `.k` too and 13 px.
+11. **Fields have fixed widths, multiples of 4** (round 54): the table in [fields.md](fields.md); the pixel test measures every field
+   ("number field not a multiple of 4 px", "number field too narrow for its longest standard value").
 
 **How to check** (every round that changes anything visible): the test pattern in [testing.md](../testing.md), "Sharp at
 every scaling", with the scripts in `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark). The test

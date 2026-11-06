@@ -218,7 +218,7 @@
     const nodes = s.type === 'line' ? [{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }] : s.contours[0].map(function (n) { return { x: n.x, y: n.y }; });
     const p = { id: s.id, type: 'poly', contours: [nodes], closed: false, stroke: s.stroke && s.stroke !== 'none' ? s.stroke : '#111827',
       strokeWidth: s.strokeWidth, dash: s.dash || 'solid', pipe: DT.newPipeSpec() };
-    for (const k of ['group', 'shadow', 'shadowColor', 'shadowDist', 'arr', 'array']) if (s[k] != null) p[k] = s[k];
+    for (const k of ['group', 'strokeOpacity', 'shadow', 'shadowColor', 'shadowDist', 'arr', 'array']) if (s[k] != null) p[k] = s[k];
     Object.assign(p, DT.pipeTextStyle());
     if (DT.toolStyle('pipe').autoW) { p.autoW = true; DT.pipeSyncW(p); } // round 43: Auto, as the Pipe tool draws them
     const sh = DT.doc.shapes;

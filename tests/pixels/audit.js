@@ -131,7 +131,8 @@ async function scene(b, name) {
   const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   const tracks = JSON.parse(await b.evalJs('AUD.tracks(' + JSON.stringify('data:image/png;base64,' + shot2.data) + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
   await b.evalJs('AUD.pillsOn(false)'); await frames(b);
-  return { list, res, rings, tracks, png: shot.data, png2: shot2.data };
+  const fields = JSON.parse(await b.evalJs('JSON.stringify(AUD.fields(' + JSON.stringify(roots) + '))')); // round 54
+  return { list, res, rings, tracks, fields, png: shot.data, png2: shot2.data };
 }
 
 (async () => {
@@ -155,6 +156,7 @@ async function scene(b, name) {
           r.res.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
           r.rings.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
           r.tracks.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
+          r.fields.forEach((x) => report.push(Object.assign({ scale: sc, theme: th, scene: sn }, x)));
           if (r.tracks.length) fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}-pills.png`), Buffer.from(r.png2, 'base64'));
           fs.writeFileSync(path.join(OUT, `s${sc}-${th}-${sn}.png`), Buffer.from(r.png, 'base64'));
           process.stdout.write(`${sc * 100} % ${th} ${sn}: ${r.res.length}   \r`);

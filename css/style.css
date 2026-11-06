@@ -196,14 +196,20 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld .u { color: var(--text-4); font-size: 12px; line-height: 22px; }
 .fld .u.pc { font-size: 13px; } /* round 52b: the % as high as the digits beside it, like the letters (at 12 px it sat 1 px low at 100 / 150 %); mm, m and ° stay 12 px */
 .fld input[type=text] {
-  width: 57px; height: 22px; line-height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
+  width: auto; flex: 1 1 0; min-width: 0; height: 22px; line-height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
   font-variant-numeric: tabular-nums;
 }
-.fld input[type=text].s { width: 42px; } /* round 27e: as many digits as before in Inter (52 / 38 px with Segoe UI) */
-/* % fields (round 37b, his wish: the menu look everywhere): the whole number, the % as the muted unit on the right, only as
-   wide as "100" needs; Close gaps (px, at most 12) the same width */
-.fld:has(input.pct) { width: 74px; }
-.fld input[type=text].pct { width: auto; flex: 1; min-width: 0; }
+/* Round 54 (his wish: narrower fields; the rule in docs/design/fields.md): every number field has a fixed width, a multiple of
+   4 px (sharp at 100 / 125 / 150 %), the value fills what the letter / icon and the unit leave and scrolls inside when it is
+   longer (the field never grows). The widths hold 4 digits and a decimal point with the longest unit (20.00 mm, 99.5 mm),
+   Size and Position 6 digits (123456 mm), % fields 100 %. Measured in Inter 13 px: a digit 7.6 px, the point 3.6, "mm" 19.4.
+   Before: the value 57 / 42 px wide, the field as wide as its content (82 to 115 px, wider in mm than in m). */
+.fld { width: 76px; } /* a value and its unit (line width, grid spacing, the conveyor's height) */
+.fld:has(input.pct) { width: 76px; } /* % (and Close gaps' px): "100" and the % (was 74 px, not a multiple of 4) */
+#gGeo .fld, #gPos .fld:has(#geoX), #gPos .fld:has(#geoY) { width: 104px; } /* W, H, X, Y: a letter, 6 digits, the unit (was 104.7 in m, 115 in mm) */
+#gGeo .fld:has(#geoR) { width: 96px; } /* the corner radius: its icon, the value, the unit */
+#gPos .fld:has(#geoA) { width: 80px; } /* the angle: its icon, the value, the degree sign */
+.fld:has(#textHIn) { width: 96px; } /* text height: the value, mm and the list button (was 100.4) */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
 .fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
@@ -216,7 +222,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .grp.hide { display: none; }
 #stylebar .brk { flex-basis: 100%; height: 4px; } /* round 52: 4 + 4 + 4 = 12 px between the three rows (as before: 6 + 6), all multiples of 4: whole screen pixels */
 #stylebar input[type=range] { margin: 0; } /* the browser's own margin made the gaps around sliders uneven (round 18b) */
-.btns { display: flex; gap: 2px; }
+.btns { display: flex; gap: var(--g2, 2px); } /* round 54: 2 px in whole screen pixels (2 / 3 / 3), so the buttons of a set are evenly apart at 125 % too (2 px there alternated 2 and 3 screen px) */
 .btns button { padding: 0 3px; min-width: 24px; display: flex; align-items: center; justify-content: center; }
 .btns svg { display: block; }
 /* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (6 px corners), the options as plain
@@ -364,7 +370,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .cpWas:hover { background: none; }
 .cpWas:hover .cpLbl { color: var(--text); }
 .cpVals { gap: 4px; }
-.cpick .fld { flex: 1 1 0; min-width: 0; padding: .5px 6px 0; gap: 4px; }
+.cpick:not(.lch) .cpVals { gap: 6px; } /* round 54: R, G, B each 76 px (3 x 76 + 2 x 6 = 240; with 4 px gaps 77.33, not whole) */
+.cpick .fld { flex: none; min-width: 0; padding: .5px 6px 0; gap: 4px; }
+/* round 54: fixed widths (multiples of 4), not shared out: at 125 / 150 % the panel's 1 px frame is one screen pixel (0.8 / 0.67 CSS
+   px), so the inside is 240.4 px and shared widths became fractions (240.4, 76.14, 204.4) */
+.cpick .fld.cpHex { width: 240px; }
+.cpick.lch .fld.cpHex { width: 204px; }
+.cpick .cpVals .fld:not(.cpHex) { width: 76px; }
 .cpick .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
 .cpick .fld.cpHex input[type=text] { letter-spacing: .02em; }
 .cpRecent { gap: 12px; }
@@ -437,8 +449,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #convWBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
 #convKindBtns button, #convViewBtns button, #convArrBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
 #convMotorBtns button { font-size: 12px; }
-#convPop .fld { width: 98px; }
-#convPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+#convPop .fld:has(#convWIn) { width: 112px; } /* round 54: the word Other, 4 digits and mm (at 98 px "1500" did not fit) */
+#convPop .fld:has(#convHIn) { width: 76px; }
 #convMore button { font-size: 12px; padding: .5px 8px 0; line-height: 22px; }
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
 #headBtns button { flex-direction: column; height: auto; padding: calc(1px + var(--tn, 0px)) 6px calc(6px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 1px; }
@@ -464,11 +476,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #arrTabs { margin-bottom: 8px; }
 .seg.small button { flex: none; padding: 0 10px; }
 .arrRow { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-.arrRow .fld input[type=text] { width: 59px; }
-.arrRow .fld input[type=text].s { width: 44px; }
+.arrRow .fld { width: 108px; } /* round 54: two columns, the second starts at 152 px (a field 108, its direction button 24) */
+.arrRow .fld:has(#arrCols), .arrRow .fld:has(#arrCount) { margin-right: 40px; } /* Rows and Angle start the second column */
+.arrRow .fld:has(#arrDiam) { width: 136px; } /* the long word, as wide as a field with its direction button */
+.arrRow .fld:has(#arrCx), .arrRow .fld:has(#arrCy) { width: 104px; } /* after the word Centre (40 px), Y again at 152 px */
 .arrRow .check { display: flex; align-items: center; gap: 5px; margin-left: 8px; font-size: 13px; }
-.arrLbl { font-size: 12px; color: var(--text-2); margin-right: 2px; }
-button.dir { flex: none; width: 24px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; margin-right: 6px; }
+.arrLbl { font-size: 12px; color: var(--text-2); width: 40px; flex: none; } /* round 54: 40 px, so the centre's Y starts the second column */
+button.dir { flex: none; width: 24px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; margin-right: 12px; } /* round 54: 12 (was 6), so the second column starts at 152 px */
 button.dir svg { display: block; }
 #arrInfo { min-height: 16px; }
 #arrInfo.bad { color: var(--danger); }
@@ -586,8 +600,9 @@ table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
 button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
 /* round 47: buttons whose icon drawing starts 1-2 px inside its 16 px square, measured on screen images: the gap on the left
    2-3 px wider than on the right; 1 px moved from the left to the right */
-#btnPin, #btnSnap, #btnGrid, #btnAxes, #btnShadow, #btnBrush { padding-left: 6px; padding-right: 8px; }
-#btnAlign, #btnCombine, #btnHatch { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5; the Hatch button (round 53) the same */
+#btnPin, #btnSnap, #btnGrid, #btnAxes { padding-left: 6px; padding-right: 8px; }
+#btnAlign, #btnCombine, #btnHatch, #btnShadow { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5; the Hatch button (round 53) the same; Shadow since round 54 (the icon only) */
+#btnBrush { width: 24px; min-width: 0; padding: 0; justify-content: center; } /* round 54: Copy style the icon only, a square 24 x 24 button like Lock */
 
 button.menuBtn { display: inline-flex; align-items: center; }
 button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: var(--text-3); margin: 4px 0 0 3px; }
@@ -626,8 +641,9 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .prow.top { align-items: start; } /* a colour grid of two rows: its label beside the first row */
 .prow.top > .plbl { line-height: 20px; }
 .plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; padding-top: 1px; } /* round 47: 0.5 px lower, level with the middle of its control (it sat 1 px high, 1.5 screen px at 125 %) */
-.picPop .fld { width: 98px; } /* the mm field; the %, px fields are 74 px (round 37b) */
-.picPop .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+.picPop .fld { width: 96px; } /* round 54: an icon, 4 digits and mm (PDF lines, the hatch's line width; was 98); the % and px fields 76 */
+.picPop .fld:has(input.pct) { width: 76px; }
+.picPop .fld:has(#hatchAngle), .picPop .fld:has(#hatchScale) { width: 84px; } /* an icon, the value, ° or × (the same width, one above the other) */
 .psep { height: var(--hair, 1px); margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
 .pclr { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); } /* round 42: Fill's Picked row: Clear areas and how many */
 .prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */

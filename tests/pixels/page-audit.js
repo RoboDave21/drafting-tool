@@ -256,4 +256,25 @@
     });
     return res;
   };
+  // Round 54 (the field rule, docs/design/fields.md): every number field of the open scene, in CSS px: its width and height
+  // multiples of 4 (sharp at 100 / 125 / 150 %), and its longest standard value fitting without scrolling: data-fit on the
+  // input if set, else by its unit (% and px: "100"; no unit, a count: "100"; any other: 4 digits and a point, "20.00").
+  A.fields = function (rootSels) {
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
+    roots.forEach((root) => root.querySelectorAll('.fld').forEach((f) => {
+      if (seen.has(f) || !vis(f)) return; seen.add(f);
+      const inp = f.querySelector('input[type=text]'); if (!inp) return;
+      const u = f.querySelector(':scope > .u'), unit = u ? u.textContent.trim() : '', r = f.getBoundingClientRect(), cs = getComputedStyle(inp);
+      const fit = inp.dataset.fit || (unit === '%' || unit === 'px' || !unit ? '100' : '20.00');
+      const sp = document.createElement('span'); // measured as the field draws it (a canvas knows no font-size-adjust)
+      sp.textContent = fit;
+      for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontSizeAdjust', 'fontFeatureSettings', 'fontVariantNumeric', 'letterSpacing']) sp.style[k] = cs[k];
+      sp.style.position = 'absolute'; sp.style.whiteSpace = 'pre'; sp.style.visibility = 'hidden';
+      document.body.appendChild(sp);
+      const need = sp.getBoundingClientRect().width + 1; // + the caret
+      sp.remove();
+      res.push({ kind: 'field size', name: name(inp), w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, fit, need: Math.round(need * 10) / 10, have: Math.round(inp.clientWidth * 10) / 10 });
+    }));
+    return res;
+  };
 })();

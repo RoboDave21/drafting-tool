@@ -392,7 +392,7 @@
 
     const made = pieces.map(function (p) {
       const f = p.from, m = { id: DT.newId(), type: 'path', rings: fromClip(p.paths),
-        stroke: f.stroke || '#111827', strokeWidth: f.strokeWidth, dash: f.dash || 'solid',
+        stroke: f.stroke || '#111827', strokeWidth: f.strokeWidth, dash: f.dash || 'solid', strokeOpacity: f.strokeOpacity == null ? 1 : f.strokeOpacity,
         fill: f.fill || 'none', fillOpacity: f.fillOpacity == null ? 1 : f.fillOpacity };
       if (f.shadow) { m.shadow = f.shadow; m.shadowColor = f.shadowColor; m.shadowDist = f.shadowDist; }
       if (DT.hatchOf(f)) for (const k of DT.HATCH_KEYS) if (f[k] != null) m[k] = f[k]; // round 53: and its hatch

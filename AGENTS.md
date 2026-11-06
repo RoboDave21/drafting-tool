@@ -17,6 +17,9 @@ The essentials:
   inside its grey track (the same gap to the track's edge on all four sides, round 52b). When he reports that something
   visible looks off: "When something looks off again" in `docs/design/guidelines.md` (measure, fix the cause everywhere,
   extend the test).
+- Every number field (new or changed) follows `docs/design/fields.md` (round 54): fixed width in multiples of 4 px for its longest
+  standard value, the unit inside, the steps of its kind (the wheel rough, Up / Down fine, Shift bigger), Enter / Tab / Esc, limits,
+  greyed never hidden; add it to the inventory there.
 - When a round of changes is done: update `README.md` (manual), the matching files under
   `docs/features/` and `docs/design/`, `docs/open-items.md`, the "Current state" part of
   `docs/START.md`, and add a history entry at the end of the newest file in `docs/history/`; then

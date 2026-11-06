@@ -1,0 +1,135 @@
+# Number fields: the rule for every field
+
+Part of the handover notes: start at [START.md](../START.md). Written in round 54 (2026-11-06, his wish: "a field guideline for
+the future", after the Array panel's fields had been forgotten in the rounds that set the steps). **Every new number field
+follows this file**; a field that cannot, says why in its row of the inventory below. The overall look is in
+[guidelines.md](guidelines.md) ("Sharp at every scaling" applies to fields too); typing, `+30` and the clipboard in
+[features/ui-bars-keys.md](../features/ui-bars-keys.md).
+
+## How a field looks
+
+- **One soft box** (`label.fld`, css "number fields like in Figma"): the field fill `--field`, no frame (a faint frame on hover,
+  blue while typing), 5 px corners, **24 px high**. Inside from the left: the letter, word or small icon (`.k`, 13 px, `--text-4`;
+  an icon on the 13 px grid), the value (13 px, `--text`, equal-width digits), the unit (`.u`, 12 px, `--text-4`; `%` is `.u.pc`,
+  13 px). Letter, value and unit on one base line (`align-items: baseline`); 7 px inside on both sides, 5 px between the parts.
+- **The unit is inside the field**, always on the right, never a word after the field (the bar, menus and panels). Lengths show the
+  drawing's unit (`.unitLen`: m, cm or mm), line widths and text sizes `mm` (on paper), angles `°`, opacities `%`, factors `×`.
+  Dialogs (scale, calibration, Resize, Export) keep their own row look (a label, the field `input.num`, a muted word after it): they
+  are forms, not tools; their fields step like the others where it makes sense (inventory).
+- **A fixed width, a multiple of 4 px** (round 54, his wish: narrower). The value fills what the letter and the unit leave
+  (`flex: 1 1 0`) and **scrolls inside** when it is longer: the field never grows, also not when the unit changes from m to mm.
+  The width is chosen so the **longest standard value** fits without scrolling:
+
+  | Kind | Longest standard value | Width |
+  |---|---|---|
+  | a value and its unit (line width, grid spacing, a height in mm) | 4 digits and a point: `20.00 mm`, `99.5 mm` | 76 px |
+  | the same with an icon (corner radius, the menus' mm fields: PDF lines, hatch line width) | `20.00 mm` | 96 px |
+  | the same with the list button (text height) | `99.5 mm` | 96 px |
+  | an angle with its icon (Position) | `359.5 °` | 80 px |
+  | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `20.00 °` / `12.50 ×` | 84 px |
+  | `%` (all opacity fields, Tolerance, Turns black) and Close gaps (px) | `100 %` | 76 px |
+  | a letter, a length (Size W / H, Position X / Y) | 6 digits: `123456 mm` | 104 px |
+  | a word and a value (the Array panel: Columns, Rows, Count, Angle, X, Y) | 6 digits (lengths), `1000` (counts) | 108 px (Diameter 136, the centre's X / Y 104) |
+  | a word and mm (the conveyor's `Other` width) | `1500 mm` | 112 px |
+
+  Measured in Inter 13 px: a digit 7.6 px, the point 3.6 px, `mm` (12 px) 19.4 px. A field whose longest value is not one of these
+  gives it on its input as `data-fit="…"` (for example `data-fit="123456"` on W, H, X, Y; `data-fit="12"` on Close gaps); the pixel
+  test reads it.
+- **Sharp at 100 / 125 / 150 %**: width and height multiples of 4, the existing classes (`.fld`, `.k`, `.u`), inside the bars, a
+  `.pop` or a dialog, so ui.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
+- **Greyed, never hidden**: a field that does not apply now is `disabled` (the box fades, `--fld-dis`; in a menu row `rowOff` with
+  the reason in its tip), so nothing moves.
+- **The tip says the steps**: "Click into it, then the mouse wheel: … per notch (rough), Up / Down: … per press (fine). Shift: …".
+
+## How a field works
+
+- **A click selects the whole value**, so typing replaces it (round 17b; the field's id in the click-selects-all list of ui.js, or
+  its own listener as in array.js). A second click places the cursor.
+- **Typing**: `500` sets it, `+500` / `-500` add or take away, `=-500` is exactly -500 (`DT.parseEntry`); calculations and units
+  work in length fields (`2 m + 50 cm`, `DT.calc`); comma or point. Typing into the shown value (after a second click) works out
+  the whole text (`4+3`).
+- **Enter, Tab or a click elsewhere** take what was typed (the field's `change`). **Esc** throws away what was typed and shows the
+  value from before (round 54: ui.js keeps it in `data-orig` from the first key; steps already made stay). Exceptions: the Array
+  panel (Esc cancels the array, Enter makes it: agreed in round 22) and the colour picker (Esc goes back to the colour from before,
+  round 48).
+- **Up / Down and the mouse wheel** step the value once the field has the cursor (`stepper(el, spec)` in ui.js, `DT.ui.stepper`);
+  over a field without the cursor the wheel does nothing, over the drawing it zooms. The steps work from the value the field shows.
+  The drawing follows at once; a row of steps is **one Undo step** (800 ms after the last step, or when the field is left). His rule
+  (rounds 41, 43b, 43c): **the wheel rough, the keys fine**; Shift bigger. Per kind:
+
+  | Kind | Up / Down | Wheel | Shift | Spec |
+  |---|---|---|---|---|
+  | distance in the drawing's unit (W, H, R, X, Y, grid, the Array's X / Y / Diameter / centre) | 0.1 unit | 1 unit (decimals kept) | keys 1, wheel 10 units | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui.js `FINE`, array.js `DIST`) |
+  | line width in mm on paper (Width, hatch Line width) | 0.01 mm | 0.1 mm to the next 0.1 | 1 mm | `{ step: 0.01, wheel: 0.1, big: 1, grid: 0.01, min: 0.05, max: 20 }` |
+  | % (every opacity, Turns black, Tolerance) | 1 % | 5 % to the next multiple of 5 | 25 % (Tolerance 5 %) | `{ step: 1, wheel: 5, big: 25, min: 10, max: 100 }` |
+  | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
+  | angle (Position angle, the Array's Angle, hatch Angle) | 1° | 15° to the next multiple of 15 | 15° | `{ step: 1, wheel: 15, big: 15 }` (ui.js `ANGLE`, array.js `ANGLE`) |
+  | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
+  | a value with standard sizes (text height, PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
+  | a size in real mm with a standard grid (the conveyor's width and height) | 10 mm | 50 mm | 100 mm | `{ step: 10, wheel: 50, big: 100 }` |
+  | colour values (the colour picker) | 1 (C 0.005) | 5 to the next multiple of 5 (C 0.01) | 10 (C 0.05) | colorpick.js `FIELDS` (round 48) |
+  | dialogs: a scale, a resolution | the next usual value | the same | the same | `{ list: SCALES }`, the DPI list |
+  | dialogs: a pixel width | 10 px | 100 px to the next 100 | 100 px | `{ step: 10, wheel: 100, big: 100 }` |
+
+- **Limits and clamping**: a step beyond a limit stops at the limit; from the limit nothing happens. A typed value beyond the limits
+  is clamped and the field shows what counts (`150 %` shows `100`). Sizes never 0 or below (`pos`), the corner radius at most half the
+  shorter side, line widths 0.05 to 20 mm, opacities 10 to 100 %. A value that is not a number shows the old value again.
+- **Decimals shown**: lengths as the drawing shows them (`DT.fmt`: up to 3 decimals in m, 2 in cm, 1 in mm, no trailing zeros), line
+  widths at most 2 decimals (a typed 0.356 becomes 0.36), % whole numbers, the Position angle 1 decimal (hatch and construction
+  lines 2), counts whole. A step keeps the decimals of the
+  shown value where the kind says so (`keep`).
+- **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
+  (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
+  grip's distance) are typed only, Enter / Esc / Tab as in round 28.
+
+## Adding a field (recipe)
+
+1. HTML: `<label class="fld" title="what it is. Click into it, then …"><span class="k">…</span><input type="text" id="…"><span class="u">…</span></label>`
+   (a `%` field: `class="pct"` on the input and `<span class="u pc">%</span>`; a length: `class="u unitLen"`).
+2. CSS: give it a width from the table above (by id, `:has(#id)`, or its menu's rule); never a width on the input.
+3. ui.js: its id in the click-selects-all list, an `onchange` handler that ends with `apply(patch)` or `DT.commit()` (with
+   `typed(el, now, parse)` for `+n`), `setVal` in `refresh`, and `stepper($('id'), spec)` with the spec of its kind (table above).
+4. If its longest value is not the one of its kind: `data-fit="…"` on the input.
+5. Pixel test: a field inside a screen the test opens is checked by itself (its width and height multiples of 4, its longest value
+   fitting: "number field not a multiple of 4 px", "number field too narrow"); a field in a new menu or panel needs that menu in
+   `tests/pixels/audit.js` (`CLICK`, `HOVER` or `DLG`; forgotten, the test names it). Run `node tests/pixels/audit.js` (docs/testing.md).
+6. Manual (README.md) and the inventory below.
+
+## Inventory (round 54): every number field of the app
+
+Width in CSS px. "Changed" = what round 54 changed.
+
+| Field | Where | Kind | Width | Changed in round 54 |
+|---|---|---|---|---|
+| `lineOpacity` | style bar, Line | % | 76 | new (line opacity) |
+| `fillOpacity` | style bar, Fill | % | 76 | 74 → 76 |
+| `widthIn` | style bar, Width | line width | 76 | 82.4 → 76 |
+| `textHIn` | style bar, Text | list | 96 | 100.4 → 96 |
+| `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | 104.7 (m) / 115 (mm) → 104 |
+| `geoR` | Size | distance | 96 | 90.7 / 101 → 96 |
+| `geoA` | Position | angle | 80 | 86 → 80; wheel 1° → 15° to the next multiple of 15, Shift 10° → 15° |
+| `gridSize` | top bar | distance | 76 | 72.7 / 83 → 76 |
+| `picOpacity` | Image / PDF | % | 76 | 74 → 76 |
+| `keyTol` | Background menu | % | 76 | 74 → 76 |
+| `bwLevelIn` | Lines menu | % | 76 | 74 → 76 |
+| `planLineIn` | Lines menu | list | 96 | 98 → 96 |
+| `inFillOpacity` | Fill menu | % | 76 | 74 → 76 |
+| `inGapIn` | Fill menu | count (px) | 76 | 74 → 76 |
+| `hatchAngle` | Hatch menu | angle | 84 | 98 → 84 |
+| `hatchScale` | Hatch menu | factor | 84 | 98 → 84 |
+| `hatchOpacity` | Hatch menu | % | 76 | 74 → 76 |
+| `hatchWidth` | Hatch menu | line width | 96 | 98 → 96 |
+| `convWIn` | conveyor panel | real mm | 112 | 98 → 112 (a 4-digit width did not fit: 21 px for "1500") |
+| `convHIn` | conveyor panel | real mm | 76 | 98 → 76 |
+| `arrCols`, `arrRows`, `arrCount` | Array panel | count | 108 | 115 / 96 / 99 → 108 (Shift 10) |
+| `arrDx`, `arrDy` | Array panel | distance | 108 | 106.7 → 108; steps 1 unit → wheel 1 / keys 0.1 |
+| `arrFill` | Array panel | angle | 108 | 108 → 108; wheel 1° → 15° to the next multiple of 15, Shift 15° |
+| `arrDiam` | Array panel | distance | 136 | 145.8 → 136; steps as distances |
+| `arrCx`, `arrCy` | Array panel | distance | 104 | 106.7 → 104; steps as distances |
+| colour picker R, G, B | colour picker | colour value | 76 | 77.33 → 76 (gaps 6 px) |
+| colour picker Hex, L / C / H | colour picker | colour value | 240 / 92 | unchanged |
+| `scaleN`, `planScaleN` | Drawing scale, Plan scale dialogs | list of scales | 68 (dialog) | now steps through 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000 |
+| `exDpi` | Export dialog | list | 68 (dialog) | now steps through 72, 96, 150, 200, 300, 400, 600, 1200 |
+| `exPx` | Export dialog | pixels | 68 (dialog) | now steps 10 / 100 px |
+| `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | unchanged: typed exactly, no steps |
+| pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | unchanged: a table to type in |

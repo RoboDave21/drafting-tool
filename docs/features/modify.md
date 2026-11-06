@@ -32,6 +32,7 @@ From the shape list:
 - Combined shapes (results of Combine): any outline with holes; line, fill, width, dash; resize and
   rotate handles on the bounding box like freehand lines; no label
 
+- The Array panel's fields (round 54): two tidy columns, every width a multiple of 4; `Columns`, `Rows`, `Count` step 1 (Shift 10), the spacing / gap `X` and `Y`, `Diameter` and the centre's `X` / `Y` like Size and Position (the wheel 1 unit, Up / Down 0.1 unit), `Angle` like every angle field (Up / Down 1°, the wheel 15° to the next multiple of 15); rule: [design/fields.md](../design/fields.md)
 - Conveyors (round 50) are not taken by Cut, Extend, Offset or Edit points (agreed: a later option); mirror, align, arrays, groups and Lock work on them, mirroring keeps the label readable.
 
 ## Decisions

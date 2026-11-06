@@ -68,6 +68,9 @@ and [design/icons.md](design/icons.md).
   classes so `snapIcons` and `pixelIcon` place and redraw it; every pill evenly inside its grey track, the gap to the track's
   edge the same on all four sides (round 52b, his wish: check it every round). Rule: [design/guidelines.md](design/guidelines.md), "Sharp at
   every scaling"; test pattern: [testing.md](testing.md), "Sharp at every scaling" (`node tests/pixels/audit.js`).
+- **Number fields** (round 54): every new or changed number field follows [design/fields.md](design/fields.md) (fixed width, a
+  multiple of 4 px, for its longest standard value; the unit inside; the steps of its kind: the wheel rough, Up / Down fine, Shift
+  bigger; Enter / Tab take, Esc throws away; limits; greyed never hidden; add it to the inventory there and to the pixel test).
 - **One consistent design:** the soft menu style, hover panels that only close when the mouse leaves (one at a time, all
   through ui.js `hoverPanel`, round 49),
   greyed (not hidden) settings, buttons that never change place. See [design/guidelines.md](design/guidelines.md).
@@ -78,9 +81,19 @@ and [design/icons.md](design/icons.md).
   `docs/`, [open-items.md](open-items.md), the "Current state" below, and add a history entry at the end of
   the newest file in [history/](history/index.md); then commit and push to GitHub (`origin`, branch `main`).
 
-## Current state (2026-11-06, after round 53)
+## Current state (2026-11-06, after round 54)
 
-- Rounds 1 to 53 are built and pushed (latest app change: round 53, **hatches**: a menu behind the hatched-square button at the
+- Rounds 1 to 54 are built and pushed (latest app change: round 54, **line opacity, narrower fields, icon-only Shadow and Copy
+  style, the field rule**: a `%` field after the line colours, exactly like the fill's, for every line and outline the line colour
+  is for (lines, arrows with their heads, polylines, pipes, conveyors with their details, dimensions, outlines, text borders; labels
+  and the hatch keep theirs), per tool, Copy style, saved, PNG and vector PDF, older drawings 100 %, and where a line meets its
+  arrowhead (or a conveyor's drum its outline) nothing is drawn twice, so no darker spots; every number field a fixed width, a
+  multiple of 4 px, for 4 digits, a point and the unit (`20.00 mm`), longer values scroll inside; Shadow and Copy style without
+  their words, Copy style with a new icon, a flat format brush like Office's Format Painter; the Array panel in two tidy columns
+  with the agreed steps (distances wheel 1 / keys 0.1 unit, counts 1, the angle 1° / wheel 15°), every angle field 1° per key and
+  15° per wheel notch, the dialogs' scale, DPI and pixel width step too, Esc in a field throws away what was typed; the new rule
+  [design/fields.md](design/fields.md) with the inventory of every field, and a field check in the pixel test); before that round
+  53, **hatches**: a menu behind the hatched-square button at the
   end of the `Fill` group (not a group of its own: row 1 had no room on a full-HD screen at 100 %): Pattern (a dropdown with a
   picture of each: Off, ANSI 31, ANSI 33, ANSI 37 by the CAD definitions, Earth = AutoCAD's EARTH at 45°, Organic = our own tile
   of grass tufts, straw, lumps and dots), Angle (anti-clockwise, added to the pattern's own), Scale (1 = the standard spacing on
@@ -138,7 +151,7 @@ and [design/icons.md](design/icons.md).
   them, Shift empties them (also out of All), a preview of the area under the paint bucket pointer, Clear areas, Close
   gaps usable while picking; before that round 41, % fields step 1 % with Up / Down and 5 % with the wheel). Round 40 only split these
   notes into `docs/`; no app code changed then.
-- **Waiting for David's feedback** on nearly every round since round 8, newest first: 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
+- **Waiting for David's feedback** on nearly every round since round 8, newest first: 54 (line opacity, narrower fields, icon-only Shadow / Copy style with the format brush, Array panel and field steps, the field rule), 53 (hatches), 52b (pills even in their track, field letters 13 px), 52 (sharp and centred at 100 / 125 / 150 %, 24 px controls), 51c (clean corners of the strip), 51b (the wide before / now strip), 51 (the OKLCH bars in the colour picker), 50 (the conveyor tool), 49 (one hover panel at a time, the Pick colour pointer), 48 (the app's own colour picker), 47 (text and icons centred in fields and buttons), 46 (Bold / Italic / Underline as on / off tiles), 45c (contrast ring on the chosen colour), 45 (the chosen colour square), 44c (typed angle for construction lines), 44b (guides for construction lines), 44 (direction guides while drawing, wheel double-click = Fit), 43e (pipe size pills centred), 43d (Auto width in the pipe panel), 43c (Size / Position / grid steps), 43b (width steps, 2 decimals), 43 (pipes in Modify, Auto width, typed middle grips), 42b (bucket pointer), 42 (Pick areas), 41 (% fields), 37f, 39b (the `Modify`
   group), 39 (Cut, Extend, Offset), 38 (Copy style pick step, finer shadows), 37 to 37e (soft menus, Crop
   panel), 36, 35 to 35d (free crop, Image / PDF group), 34 and 34b, 33 to 33c (style per tool), 32, 31
   (pipes), 30, 29, 28, 27, 26 (dark mode, flat look, icons), 25, 24, 23, 22, 21, 20, 19, 18, 17, and rounds 8
@@ -158,6 +171,7 @@ and [design/icons.md](design/icons.md).
 | If your task touches … | Read |
 |---|---|
 | anything visible (bars, menus, panels, colours, fonts, spacing) | [design/guidelines.md](design/guidelines.md) |
+| a number field (new or changed: its width, unit, steps, Enter / Esc, limits) | [design/fields.md](design/fields.md) |
 | a button icon or a mouse pointer | [design/icons.md](design/icons.md) |
 | drawing shapes, polygons, lines, polylines, bent lines, freehand, pipes, conveyors, text, dimensions, measuring, construction lines, clouds, typed sizes while drawing | [features/drawing-tools.md](features/drawing-tools.md) |
 | Cut, Extend, Offset, Edit points, free shapes, middle grips, order, mirror, Lock, groups, Align, Combine, Join, Array, Straighten | [features/modify.md](features/modify.md) |
@@ -180,6 +194,7 @@ Most tasks need START.md, one or two feature files, the design files for anythin
 |---|---|
 | `START.md` | This file: the app, how David works, the rules, the current state, the map. |
 | [design/guidelines.md](design/guidelines.md) | The look: font, flat style, light and dark mode, colour tokens, soft menus and switches, hover panels, bar layout and spacing, toolbar groups, contrast levels. |
+| [design/fields.md](design/fields.md) | The rule for every number field (round 54): look, widths, steps per kind, Enter / Esc, limits, decimals, how to add one, the inventory of every field. |
 | [design/icons.md](design/icons.md) | Icon rules (1 px on the pixel grid, grey inside), the Copy style icon, own mouse pointers, the hand for moving the view. |
 | [features/drawing-tools.md](features/drawing-tools.md) | The drawing tools and shapes: features, decisions, code. |
 | [features/modify.md](features/modify.md) | Cut, Extend, Offset, Edit points, Arrange (order, mirror, Lock, groups, align, Combine, Array), Straighten, middle grips. |

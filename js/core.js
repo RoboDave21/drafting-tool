@@ -74,7 +74,7 @@
   const STYLE_KEY = 'dt.styles';
   const SHARED_DEFAULT = { textH: 3.5 };
   function defaultStyle(t) {
-    return { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
+    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.13 }; // round 53 (hatch.js DT.HATCH_STD)
@@ -122,7 +122,7 @@
         const s = tl[t];
         if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
         for (const k in ownStyle[t]) {
-          if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0)) continue; // a width must be > 0
+          if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0) || k === 'strokeOpacity' && !(s[k] >= 0.1 && s[k] <= 1)) continue; // a width must be > 0, an opacity 10 to 100 % (round 54)
           ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
         }
       }
@@ -762,7 +762,7 @@
     return nodesOf(pieces, closed);
   }
   // keys a shape keeps when it becomes a free shape (or a line again)
-  const KEEP = ['group', 'locked', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
+  const KEEP = ['group', 'locked', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
     'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType',
     'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth']; // round 53
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4

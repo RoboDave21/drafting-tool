@@ -342,10 +342,14 @@
       get: function (st) { return DT.coordOf(centreOf(st, srcShapes())).y; },
       set: function (st, v) { st.cy = DT.originOf().y - v - middle(srcShapes()).y; } }
   };
-  // how the fields step (DT.ui.stepper): spacing and gap not below 0 (typing a negative value still turns them round)
+  // how the fields step (DT.ui.stepper): spacing and gap not below 0 (typing a negative value still turns them round).
+  // Round 54 (his wish: like the other fields, docs/design/fields.md): the counts by 1 (whole numbers only, Shift 10); the
+  // distances like Size and Position: the wheel 1 unit, Up / Down 0.1 unit, Shift 10 / 1, the decimals kept; the angle like
+  // the angle fields: 1° per key, 15° per wheel notch to the next multiple of 15, Shift 15°. Before: 1 for all of them.
+  const DIST = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }, ANGLE = { step: 1, wheel: 15, big: 15 };
   const STEPS = { arrCols: { step: 1, min: 1 }, arrRows: { step: 1, min: 1 }, arrCount: { step: 1, min: 1 },
-    arrDx: { step: 1, min: 0 }, arrDy: { step: 1, min: 0 }, arrFill: { step: 1, min: 1, max: 360 },
-    arrDiam: { step: 1, pos: true }, arrCx: { step: 1 }, arrCy: { step: 1 } };
+    arrDx: Object.assign({ min: 0 }, DIST), arrDy: Object.assign({ min: 0 }, DIST), arrFill: Object.assign({ min: 1, max: 360 }, ANGLE),
+    arrDiam: Object.assign({ pos: true }, DIST), arrCx: DIST, arrCy: DIST };
   function text(f, v) {
     if (f.len) return DT.fmt(v, false);
     if (f.angle) return String(Math.round(v * 1e4) / 1e4);
@@ -399,8 +403,8 @@
     });
     el.addEventListener('change', function () { if (job) { show(); el.value = text(FIELDS[id], FIELDS[id].get(job.set)); mark(el); } }); // an entry that did not count shows the value again
     el.addEventListener('blur', function () { delete el.dataset.base; }); // the next typing starts from what it shows then
-    // Up / Down and the mouse wheel step the value (round 27, as in the style bar): counts by 1, lengths by 1 unit of
-    // the drawing, the angle by 1°; Shift 10 times. The preview follows; nothing is in the drawing before OK.
+    // Up / Down and the mouse wheel step the value (round 27, as in the style bar; the steps of round 54 in STEPS).
+    // The preview follows; nothing is in the drawing before OK.
     DT.ui.stepper(el, Object.assign({ commit: false, run: function () {
       if (!job) return;
       el.dispatchEvent(new Event('input'));

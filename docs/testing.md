@@ -145,7 +145,10 @@ dialog is checked at all three, light and dark, before it is handed over. The ru
    test paints all pills of a screen at once, in magenta, a second image `…-pills.png`) the same distance from the
    **track's** edge on all four sides and the same distance from each other ("pills not evenly inside their track"), and
    **the letter of every field** (W, H, X, Y, `Columns` …) on its own, and capital / % units, in the middle up / down
-   ("letter in a field not in the middle"). The Array panel is two screens (`arrRect`, `arrPolar`).
+   ("letter in a field not in the middle"). The Array panel is two screens (`arrRect`, `arrPolar`). Since round 54 also **every
+   number field** (`AUD.fields`): its width and height multiples of 4 CSS px ("number field not a multiple of 4 px") and its longest
+   standard value fitting the value's space without scrolling ("number field too narrow"; `data-fit` on the input, else by its
+   unit, [design/fields.md](design/fields.md)).
 4. **Look at the "check" items** on the screen images it saved (path printed; zoom in, e.g. 6 times, nearest neighbour):
    half a pixel where an odd number of pixels must be split is the known limit (guidelines, rule 7); anything else gets fixed.
    Look at least at the changed parts at 100 % and 150 % zoomed, both modes: edges crisp, corners even, icons crisp, text and

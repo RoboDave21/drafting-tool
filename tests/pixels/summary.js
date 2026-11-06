@@ -12,6 +12,7 @@ const KNOWN = [
   [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
   [/#ctxSubBtns button "(Octagon|Hexagon|Pentagon|Diamond|Right-angled|Triangle)/, 'an icon and a word with g / p / y: the ink box mixes the icon top with the word base line (the word alone measured centred within 0.5 px, round 52b)'],
   [/#dashBtns button "dot"/, 'the dotted sample at 125 %: the dots cannot end evenly on both sides (whole screen pixels)'],
+  [/#hatchColBtns button "The hatch in its own c"/, 'light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the measured pill starts 1 px early (looked at zoomed, round 54: the pill crisp, 3 px of track on both sides, the word 22 px from both edges)'],
 ];
 module.exports = function (R) {
   const items = {}; // category -> key -> { level, values: {scale theme: v} }
@@ -38,6 +39,12 @@ module.exports = function (R) {
       const bad = uniq(all).length > 1 || uniq(inn).length > 1 || r.soft;
       if (bad) put('pills not evenly inside their track (gaps: left / right / top / bottom | between)', 'problem', who, sc,
         ['l', 'r', 't', 'b'].map((k) => uniq(o[k]).join(',') || '-').join(' / ') + ' | ' + (uniq(inn).join(',') || '-') + (r.soft ? ' soft' : ''));
+      return;
+    }
+    if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
+      const m4 = (v) => Math.abs(v / 4 - Math.round(v / 4)) < 0.01;
+      if (!m4(r.w) || !m4(r.h)) put('number field not a multiple of 4 px (width x height, CSS px)', 'problem', who, sc, r.w + ' x ' + r.h);
+      if (r.need > r.have + 0.05) put('number field too narrow for its longest standard value (needed / there, CSS px)', 'problem', who + ' "' + r.fit + '"', sc, r.need + ' / ' + r.have);
       return;
     }
     if (r.edge && !r.framed) { const s = ['l', 't', 'r', 'b'].filter((k) => r.edge[k]); if (s.length) put('soft edge (a line between two colours)', 'problem', who + ' (' + s.join(',') + ')', sc, Math.max(...s.map((k) => r.edge[k]))); }

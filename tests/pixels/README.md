@@ -37,6 +37,8 @@ fill`, `hatchList` (the Hatch menu's list of patterns, round 53), the hover pane
   - **pills evenly in their track** (round 52b): a second screen image with every pill of every switch track painted
     magenta (`…-pills.png`); from each pill outwards, the track's grey up to the track's edge (must be the same on all four
     sides, for every pill) and up to the next pill (the same everywhere);
+  - **number fields** (round 54): every field's width and height a multiple of 4 CSS px, and its longest standard value (`data-fit`
+    on the input, else `100` for % / px / counts and `20.00` for the rest) fitting without scrolling (docs/design/fields.md);
   - **the letter of a field on its own** (round 52b): W, H, X, Y, the words, and units with capitals or %, against the
     field's middle up / down;
   - **square**: icon-only buttons 1 px from square.
