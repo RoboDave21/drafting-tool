@@ -26,6 +26,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/pipe.js` | Round 31: pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`dt.pipe`), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
 | `js/conveyor.js` | Round 50: conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, flights, motor, arrows, label), bounds, hit test, names, making and changing them, the bottom bar text. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
+| `js/hatch.js` | Round 53: hatches: the patterns (ANSI 31 / 33 / 37 by the CAD definitions, Earth, the Organic tile), which objects take one (`DT.canHatch`), drawing a hatch inside a clipped shape (`DT.drawHatch`, for the screen, PNG and PDF; on the screen a tint when too fine and repeating tiles at mid zoom), the small pictures of the Hatch menu. |
 | `js/render.js` | Drawing of all shape types (`DT.drawShape`, shared by screen and export), selection handles (also around several shapes), grid, snap marks, overlays, zoom and fit. |
 | `js/snap.js` | Snapping: snap points and outlines of each shape, targets in view, `snapPoint`, `snapMove`, grid spacing. |
 | `js/tools.js` | Mouse handling on the canvas for all tools, text editing, which style values each shape type accepts, edit commands. |
@@ -123,6 +124,10 @@ box:  { id, type:"box", kind:"rect"|"round"|"ellipse"|"triangle"|"rtriangle"|"di
                          // from the middle of the originals, world), turn }; Ungroup and grouping with others drop both
                          // every shape except plans may have (round 18) shadow: ''|'soft'|'hard'|'glow',
                          // shadowColor: '#rrggbb', shadowDist: mm on paper (missing = no shadow)
+                         // round 53: boxes, closed free / poly, path, pipes and conveyors may have hatch: '' | 'ansi31' |
+                         // 'ansi33' | 'ansi37' | 'earth' | 'organic', hatchAngle (degrees, anti-clockwise, added to the
+                         // pattern's own), hatchScale (factor, 1 = standard spacing on paper), hatchColor ('' = like the
+                         // line, or '#rrggbb'), hatchOpacity (0.1..1), hatchWidth (mm on paper) (missing = no hatch)
 line: { id, type:"line", x1, y1, x2, y2, stroke, strokeWidth, dash, arrowStart, arrowEnd,
         arrowType,       // optional (round 27): 'filled' | 'open' | 'dot' (missing = filled), both ends
         bend }           // optional (round 16): circular arc; distance of its middle from the middle of
@@ -210,14 +215,14 @@ Files saved before round 5 have no `grid`, files before round 6 no `images`;
 
 **Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
 colour (kept in the browser's `localStorage` under `dt.custom`), the 12 places of the colour palette (`dt.palette`, round 20; since round 25 the shape palette, with the text palette in `dt.paletteText` and its own colour in `dt.customText`), the Snap toggle (`dt.snap`), the Axes
-toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b).
+toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b), the own hatch colour used last (`dt.lastHatchColor`, round 53, for `Own colour`).
 
 ---
 
 ## 9. How the code works
 
 ### Loading and global state
-Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `render.js`,
+Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `hatch.js` (round 53), `render.js`,
 `snap.js`, `tools.js`, `points.js`, `arrange.js`, `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.

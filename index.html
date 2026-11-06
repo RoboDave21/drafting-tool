@@ -77,6 +77,8 @@
   <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div></div>
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
     <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100)"><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"><span class="u pc">%</span></label>
+    <!-- round 53: the hatch, next to the fill (a group of its own would push Copy style to a fourth row on a full-HD screen) -->
+    <button id="btnHatch" class="menuBtn" title="Hatch: lines or a pattern inside the shape, over its fill (ANSI 31, 33, 37, Earth, Organic), with its angle, scale, colour, opacity and line width. For the selection, or, when nothing is selected, for the next shapes of the tool in use."></button>
   </div>
   <div class="grp"><label>Width</label><div class="seg" id="widthBtns"></div>
     <label class="fld" title="Line width in mm on paper. Click into it, then Up / Down: 0.01 mm per press (fine), the mouse wheel: 0.1 mm per notch (rough). Shift: 1 mm. Pipes: Auto width is in the panel of the Pipe tool."><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
@@ -281,6 +283,35 @@
     <div class="prow top lock" id="shadowColRow" data-tip="The colour of the shadow or glow."><span class="plbl">Colour</span><div class="sw" id="shadowSw"></div></div>
     <div class="prow lock" id="shadowDistRow" data-tip="How far the shadow falls (glow: how far it reaches), in mm on paper. Lines, outlines without a fill and text without a background get a closer shadow that follows their line width."><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
   </div>
+</div>
+
+<!-- Hatch menu (round 53), under the Hatch button at the end of the Fill group -->
+<div id="hatchPop" class="pop picPop">
+  <div class="popHead"><span>Hatch</span><span id="hatchNote" class="muted"></span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Pattern</span><button type="button" id="btnHatchPat" class="menuBtn hatchSel" title="The hatch pattern. Off = no hatch."></button></div>
+    <div class="prow" id="hatchAngRow" data-tip="Angle in degrees, anti-clockwise as in CAD, added to the pattern's own angle (ANSI 31 at 0 = lines at 45°). Type +15 to turn it further.">
+      <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle"><span class="u">&deg;</span></label>
+    </div>
+    <div class="prow" id="hatchScRow" data-tip="Scale of the pattern: 1 = the standard spacing on paper (ANSI: 3.175 mm), the same at every drawing scale; 2 = twice as wide, 0.5 = half (0.1 to 50).">
+      <span class="plbl">Scale</span><label class="fld"><span class="k sck"></span><input type="text" id="hatchScale"><span class="u">&times;</span></label>
+    </div>
+    <div class="psep"></div>
+    <div class="prow" id="hatchColModeRow" data-tip="Like the line: the hatch has the colour of the shape's line (and follows it). Own colour: the colour below.">
+      <span class="plbl">Colour</span><div class="seg" id="hatchColBtns"></div>
+    </div>
+    <div class="prow top" id="hatchSwRow" data-tip="The colour of the hatch. A click on a colour also switches to Own colour.">
+      <span></span><div class="sw" id="hatchSw"></div>
+    </div>
+    <div class="prow" id="hatchOpRow" data-tip="Opacity of the hatch in % (10 to 100).">
+      <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="hatchOpacity" class="pct"><span class="u pc">%</span></label>
+    </div>
+    <div class="prow" id="hatchWRow" data-tip="Line width of the hatch in mm on paper (0.05 to 20). Up / Down: 0.01 mm, the mouse wheel: 0.1 mm, Shift: 1 mm.">
+      <span class="plbl">Line width</span><label class="fld"><span class="k hwk"></span><input type="text" id="hatchWidth"><span class="u">mm</span></label>
+    </div>
+  </div>
+  <!-- the list of patterns, with a small picture of each (opened by the Pattern button) -->
+  <div id="hatchList" class="pop selPop"><div class="sizeList" id="hatchListBtns"></div></div>
 </div>
 
 <!-- Right-click menu on the canvas, and its submenu with the forms of a shape -->
@@ -659,6 +690,7 @@
 <script src="js/core.js"></script>
 <script src="js/pipe.js"></script>
 <script src="js/conveyor.js"></script>
+<script src="js/hatch.js"></script>
 <script src="js/render.js"></script>
 <script src="js/snap.js"></script>
 <script src="js/tools.js"></script>

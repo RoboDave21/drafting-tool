@@ -49,6 +49,8 @@
     // across and three down, the frame 13 x 9 on half pixels (1.5 / 14.5, 3.5 / 12.5)
     cloud: cloudIcon(13, 9, 2.6),
     shadow: '<rect x="5" y="5" width="10" height="10" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" class="ifill"/>',
+    // round 53: a square with lines at 45° (ANSI 31), every line through the centres of the pixels it crosses, ending on the frame
+    hatch: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 5.5l3-3M2.5 9.5l7-7M2.5 13.5l11-11M6.5 13.5l7-7M10.5 13.5l3-3"/>',
     line: '<path d="M2.5 13.5l11-11"/>',
     // polyline (round 21): straight pieces through clicked points
     pline: '<path d="M1.5 13.5l4-8 5 6 4-9"/><rect x="4.5" y="4.5" width="2" height="2" class="ifill"/><rect x="9.5" y="10.5" width="2" height="2" class="ifill"/>',
@@ -265,7 +267,7 @@
     } catch (e) { /* storage not available or damaged: the defaults */ }
   }
   // which palette a colour row uses
-  const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text', inFill: 'shape' }; // inFill: Fill inside of pictures (round 35)
+  const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text', inFill: 'shape', hatchColor: 'shape' }; // inFill: Fill inside of pictures (round 35); hatchColor: round 53
   const WIDTHS = [0.25, 0.5, 1, 2, 3];
   const TEXT_HEIGHTS = [1, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, ISO 3098 (1 and 1.4 since round 33)
 
@@ -282,6 +284,7 @@
     } else {
       const st = DT.style;
       if (patch.shadow && !st.shadow) { st.shadowColor = DT.SHADOW_COLOR; st.shadowDist = DT.SHADOW_DIST; } // a new shadow: the standard one (round 21b)
+      if (patch.hatch && !st.hatch) for (const k in DT.HATCH_STD) st[k] = DT.HATCH_STD[k]; // a new hatch: the standard settings (round 53)
       for (const k in patch) if (k in st) st[k] = patch[k];
     }
     if (commit === false) DT.refresh(); else DT.commit();
@@ -392,7 +395,7 @@
     const keepMem = function (t) { if (t && !was.mems[t]) was.mems[t] = Object.assign({}, DT.toolStyle(t)); };
     sel.forEach(function (x) { keepMem(DT.styleToolOf(x)); });
     if (!sel.length) keepMem(DT.styleTool());
-    const rowName = { stroke: 'Line', fill: 'Fill', textColor: 'Text', shadowColor: 'Shadow', tint: 'Line colour', inFill: 'Fill inside' }[key] || '';
+    const rowName = { stroke: 'Line', fill: 'Fill', textColor: 'Text', shadowColor: 'Shadow', tint: 'Line colour', inFill: 'Fill inside', hatchColor: 'Hatch' }[key] || '';
     const set = function (c, commit) { box.last = own; setCustom(id, c); const p = {}; p[key] = c; apply(p, commit); };
     DT.colorPicker.open({ anchor: wheel, value: startC, late: late, title: 'Own colour' + (rowName ? ' \u00b7 ' + rowName : ''),
       live: function (c) { set(c, false); },
@@ -1212,6 +1215,115 @@
     $('shadowNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : 'For the next ' + STYLE_NAMES[DT.styleTool()];
   }
 
+  // ---------- hatch: a menu at the end of the Fill group (round 53, hatch.js) ----------
+  // Pattern (a list with a small picture of each), angle, scale; then its own colour (like the line, or any colour),
+  // opacity and line width. For the selection (the objects that can show a fill), or the next shapes of the tool in use.
+  // Like the shadow: switched on where there was none it starts with the standard settings; greyed rows while Off.
+  const HATCH_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'pline', 'pipe', 'conv', 'free']; // tools whose shapes can be hatched
+  const hatchPop = $('hatchPop'), hatchList = $('hatchList'), patBtn = $('btnHatchPat');
+  $('btnHatch').innerHTML = svg(ICON.hatch, 16);
+  $('btnHatch').dataset.tip = $('btnHatch').title;
+  // the icons inside the fields (13 px grid like the other field icons): the angle as in the Position group, the scale as
+  // a double arrow, the line width as a short bar
+  document.querySelector('.angk').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
+  document.querySelector('.sck').innerHTML = svg('<path d="M1.5 6.5h10M1.5 6.5l2.5-2.5M1.5 6.5l2.5 2.5M11.5 6.5l-2.5-2.5M11.5 6.5l-2.5 2.5"/>', 13, 13);
+  document.querySelector('.hwk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
+  function hatchables() { return DT.selected().filter(DT.canHatch); }
+  // the small pictures: drawn by hatch.js in screen pixels, in the text colour of their button (light and dark)
+  function hatchPic(k) { const c = document.createElement('canvas'); c.className = 'hpic'; c.dataset.k = k; return c; }
+  function paintPics(box) {
+    box.querySelectorAll('canvas.hpic').forEach(function (c) { DT.hatchPreview(c, c.dataset.k, getComputedStyle(c.parentNode).color, 32, 16); });
+  }
+  // the Pattern button: the picture and the name of the pattern now; all names stacked (only one shown), so it never resizes
+  patBtn.appendChild(hatchPic(''));
+  const patLbls = document.createElement('span');
+  patLbls.className = 'selLbls';
+  DT.HATCHES.forEach(function (h) { const t = document.createElement('span'); t.textContent = h.name; t.dataset.k = h.key; patLbls.appendChild(t); });
+  patBtn.appendChild(patLbls);
+  DT.HATCHES.forEach(function (h) {
+    const b = addBtn($('hatchListBtns'), '', h.tip, h.key, function () { closeHatchList(); patBtn.focus(); apply({ hatch: h.key }); });
+    b.type = 'button';
+    b.appendChild(hatchPic(h.key));
+    const t = document.createElement('span'); t.className = 'hname'; t.textContent = h.name; b.appendChild(t);
+  });
+  function closeHatchList() { hatchList.classList.remove('open'); patBtn.classList.remove('active'); }
+  patBtn.onclick = function () {
+    if (hatchList.classList.contains('open')) return closeHatchList();
+    hatchList.classList.add('open');
+    patBtn.classList.add('active');
+    const r = patBtn.getBoundingClientRect();
+    hatchList.style.minWidth = r.width + 'px';
+    hatchList.style.left = Math.max(4, Math.min(r.left, window.innerWidth - hatchList.offsetWidth - 4)) + 'px';
+    hatchList.style.top = (r.bottom + 4 + hatchList.offsetHeight > window.innerHeight - 4 ? r.top - 4 - hatchList.offsetHeight : r.bottom + 4) + 'px';
+    paintPics(hatchList);
+  };
+  patBtn.addEventListener('keydown', function (e) { // Up / Down step through the patterns, as the dialogs' dropdowns
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const ks = DT.HATCHES.map(function (h) { return h.key; }), i = ks.indexOf(patBtn.dataset.v || '');
+    const n = ks[Math.max(0, Math.min(ks.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+    if (n !== ks[i]) apply({ hatch: n });
+  });
+  document.addEventListener('mousedown', function (e) { if (!hatchList.contains(e.target) && !patBtn.contains(e.target)) closeHatchList(); });
+  popup($('btnHatch'), hatchPop);
+  $('btnHatch').addEventListener('click', function () { closeHatchList(); if (hatchPop.classList.contains('open')) paintPics(hatchPop); });
+  // colour: like the line ('' = the shape's line colour, it follows the line) or an own one (the colour row below)
+  let lastHatchColor = '';
+  try { lastHatchColor = localStorage.getItem('dt.lastHatchColor') || ''; } catch (e) { /* storage not available */ }
+  addBtn($('hatchColBtns'), 'Like the line', "The hatch has the colour of the shape's line", '', function () { apply({ hatchColor: '' }); });
+  addBtn($('hatchColBtns'), 'Own colour', 'The hatch in its own colour: pick it below', 'own', function () {
+    const s = hatchables()[0], now = s ? DT.drawnStyle(s, 'hatchColor') : DT.style.hatchColor;
+    if (now) return;
+    apply({ hatchColor: /^#[0-9a-f]{6}$/.test(lastHatchColor) ? lastHatchColor : PALETTES.shape.cur[0] });
+  });
+  buildSwatches($('hatchSw'), 'hatchColor', false);
+  $('hatchAngle').onchange = function () {
+    const s = hatchables()[0], now = s ? DT.drawnStyle(s, 'hatchAngle') || 0 : DT.style.hatchAngle;
+    const v = typed(this, now, DT.parseAngle);
+    if (isFinite(v)) apply({ hatchAngle: Math.round(((((v % 360) + 540) % 360) - 180) * 100) / 100 }); else DT.refresh(); // -180 .. 180
+  };
+  $('hatchScale').onchange = function () {
+    const v = DT.parseNum(this.value);
+    if (v > 0) apply({ hatchScale: Math.min(DT.HATCH_SCALE[1], Math.max(DT.HATCH_SCALE[0], Math.round(v * 100) / 100)) }); else DT.refresh();
+  };
+  $('hatchOpacity').onchange = function () {
+    const v = opacityTyped(this);
+    if (!isNaN(v)) apply({ hatchOpacity: v }); else DT.refresh();
+  };
+  $('hatchWidth').onchange = function () {
+    const v = DT.parseNum(this.value);
+    if (v > 0) apply({ hatchWidth: Math.min(20, Math.max(0.05, Math.round(v * 100) / 100)) }); else DT.refresh();
+  };
+  function refreshHatch(sel) {
+    const own = sel.filter(DT.canHatch), s = own[0], memOk = HATCH_TOOLS.indexOf(DT.styleTool()) >= 0;
+    const kind = s ? DT.hatchOf(s) : memOk ? DT.style.hatch || '' : '';
+    const v = function (k) { if (!s) return DT.style[k]; const x = DT.drawnStyle(s, k); return x === undefined ? DT.HATCH_STD[k] : x; };
+    const btn = $('btnHatch');
+    btn.disabled = sel.length ? !own.length : !memOk;
+    btn.title = (btn.disabled ? (sel.length ? 'Only for shapes that can have a fill: rectangles, circles, polygons, clouds, closed polylines and freehand shapes, combined shapes, pipes and conveyors. '
+      : 'Not for lines, arrows, text and dimensions: take a shape tool or select a shape. ') : '') + btn.dataset.tip;
+    if (btn.disabled) { hatchPop.classList.remove('open'); closeHatchList(); }
+    btn.classList.toggle('active', !!kind);
+    patBtn.dataset.v = kind;
+    patBtn.querySelector('canvas').dataset.k = kind;
+    patLbls.querySelectorAll('span').forEach(function (t) { t.classList.toggle('off', t.dataset.k !== kind); });
+    mark($('hatchListBtns'), kind);
+    if (hatchPop.classList.contains('open')) paintPics(hatchPop);
+    const col = kind ? String(v('hatchColor') || '').toLowerCase() : '';
+    if (col) { lastHatchColor = col; try { localStorage.setItem('dt.lastHatchColor', col); } catch (e) { /* this window only */ } }
+    mark($('hatchColBtns'), col ? 'own' : '');
+    mark($('hatchSw'), col);
+    const why = 'Only with a hatch: choose a pattern first.';
+    for (const id of ['hatchAngRow', 'hatchScRow', 'hatchColModeRow', 'hatchOpRow', 'hatchWRow']) rowOff($(id), !kind, why);
+    rowOff($('hatchSwRow'), !kind || !col, kind ? "Like the line: the hatch has the colour of the shape's line." : why);
+    for (const id of ['hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth']) $(id).disabled = !kind;
+    setVal($('hatchAngle'), String(parseFloat(Number(v('hatchAngle') || 0).toFixed(2))));
+    setVal($('hatchScale'), String(parseFloat(Number(v('hatchScale') || 1).toFixed(2))));
+    setVal($('hatchOpacity'), String(Math.round((v('hatchOpacity') == null ? 1 : v('hatchOpacity')) * 100)));
+    setVal($('hatchWidth'), String(parseFloat(Number(v('hatchWidth') || DT.HATCH_STD.hatchWidth).toFixed(2))));
+    $('hatchNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : memOk ? 'For the next ' + STYLE_NAMES[DT.styleTool()] : '';
+  }
+
   // ---------- right-click menu (round 18) ----------
   // On objects: Cut, Copy, Paste, Duplicate, Delete, Shape (other form), Copy style; on empty canvas: Paste,
   // Select all. Each entry shows its key; entries that do not apply are greyed out. Esc or a click
@@ -1383,7 +1495,7 @@
   // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
   // click): the whole text is worked out, so "38+3" = 41.
   ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'picOpacity',
-    'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn'].forEach(function (id) { // the last five: round 35, 35c
+    'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn', 'hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth'].forEach(function (id) { // round 35, 35c; the hatch: round 53
     const el = $(id);
     let focusing = false;
     el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
@@ -1622,6 +1734,11 @@
   stepper($('bwLevelIn'), { step: 1, wheel: 5, big: 25, min: 5, max: 95 }); // round 35c: fields instead of sliders
   stepper($('planLineIn'), { list: DT.PLAN_LINES });
   stepper($('inGapIn'), { step: 1, big: 5, min: 0, max: DT.IN_GAPS });
+  // round 53, the hatch: angle 1° (the wheel to the next 15°), scale 0.1 (the wheel 0.5), opacity as the % fields, width as the bar's
+  stepper($('hatchAngle'), { step: 1, wheel: 15, big: 15 });
+  stepper($('hatchScale'), { step: 0.1, wheel: 0.5, big: 1, min: DT.HATCH_SCALE[0], max: DT.HATCH_SCALE[1], grid: 0.01 });
+  stepper($('hatchOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
+  stepper($('hatchWidth'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 });
 
   // ---------- pictures and plans ----------
   function pictures() { return DT.selected().filter(function (x) { return x.type === 'image'; }); }
@@ -2125,6 +2242,7 @@
     refreshConvPop(); // round 50
     showConvBtn();
     refreshShadow(sel);
+    refreshHatch(sel); // round 53
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : line.arrowStart ? 'start' : 'none');
 
     const w = $('geoW'), h = $('geoH'), a = $('geoA'), many = sel.length > 1;

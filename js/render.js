@@ -26,6 +26,21 @@
     return w;
   }
 
+  // Round 53: the hatch of s (hatch.js), over its fill and under its line: the path again as a clip (trace() draws it),
+  // the pattern inside, then the path once more for the line. rule: the fill rule of the shape; rot: the box's own frame
+  // (null: c is the world frame). On the screen only the part in view is drawn (hatchView), never in shadows.
+  let noHatch = false, hatchView = null, hatchZoom = 0;
+  function hatchIn(c, s, minW, trace, rule, rot) {
+    if (noHatch || !DT.hatchOf(s)) return;
+    c.save();
+    trace();
+    c.clip(rule || 'nonzero');
+    DT.drawHatch(c, s, { minW: minW, local: rot != null, view: onScreen ? hatchView : null, zoom: hatchZoom });
+    if (c.endClip) c.endClip(); // the PDF ends its clip explicitly (pdfvector.js)
+    c.restore();
+    trace();
+  }
+
   function boxPath(c, s) {
     const w = s.w, h = s.h, x = -w / 2, y = -h / 2;
     c.beginPath();
@@ -189,20 +204,24 @@
   function drawFree(c, s, minW) {
     const p = s.pts;
     if (!p || p.length < 2) return;
-    c.beginPath();
-    c.moveTo(p[0][0], p[0][1]);
-    for (let i = 1; i < p.length - 1; i++) {
-      c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
-    }
-    c.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+    const trace = function () {
+      c.beginPath();
+      c.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length - 1; i++) {
+        c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      }
+      c.lineTo(p[p.length - 1][0], p[p.length - 1][1]);
+      if (s.closed) c.closePath();
+    };
+    trace();
     if (s.closed) {
-      c.closePath();
       if (s.fill && s.fill !== 'none') {
         c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
         c.fillStyle = s.fill;
         c.fill();
         c.globalAlpha = 1;
       }
+      hatchIn(c, s, minW, trace, 'nonzero', null);
     }
     if (s.stroke && s.stroke !== 'none') {
       setStroke(c, s, minW);
@@ -214,17 +233,21 @@
 
   // Combined shape (result of unite, minus ...): outer rings and holes, filled even-odd.
   function drawPath(c, s, minW) {
-    c.beginPath();
-    for (const r of s.rings) {
-      r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
-      c.closePath();
-    }
+    const trace = function () {
+      c.beginPath();
+      for (const r of s.rings) {
+        r.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+        c.closePath();
+      }
+    };
+    trace();
     if (s.fill && s.fill !== 'none') {
       c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
       c.fillStyle = s.fill;
       c.fill('evenodd');
       c.globalAlpha = 1;
     }
+    hatchIn(c, s, minW, trace, 'evenodd', null);
     if (s.stroke && s.stroke !== 'none') { setStroke(c, s, minW); c.stroke(); }
   }
 
@@ -260,19 +283,23 @@
       if (s.arrowEnd) { const k = segs.length - 1; tips.push(tip(segs[k])); if (cut) segs[k] = cutEnd(segs[k], cut); }
       if (s.arrowStart) { tips.push(tip(flip(segs[0]))); if (cut) segs[0] = flip(cutEnd(flip(segs[0]), cut)); }
     }
-    c.beginPath();
-    for (const segs of cons) {
-      if (!segs.length) continue;
-      c.moveTo(segs[0].a.x, segs[0].a.y);
-      for (const g of segs) { if (g.curve) c.bezierCurveTo(g.c1.x, g.c1.y, g.c2.x, g.c2.y, g.b.x, g.b.y); else c.lineTo(g.b.x, g.b.y); }
-      if (s.closed) c.closePath();
-    }
+    const trace = function () {
+      c.beginPath();
+      for (const segs of cons) {
+        if (!segs.length) continue;
+        c.moveTo(segs[0].a.x, segs[0].a.y);
+        for (const g of segs) { if (g.curve) c.bezierCurveTo(g.c1.x, g.c1.y, g.c2.x, g.c2.y, g.b.x, g.b.y); else c.lineTo(g.b.x, g.b.y); }
+        if (s.closed) c.closePath();
+      }
+    };
+    trace();
     if (s.closed && s.fill && s.fill !== 'none') {
       c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
       c.fillStyle = s.fill;
       c.fill('evenodd');
       c.globalAlpha = 1;
     }
+    if (s.closed) hatchIn(c, s, minW, trace, 'evenodd', null);
     if (stroke) {
       const w = setStroke(c, s, minW);
       c.stroke();
@@ -328,16 +355,20 @@
   function drawPipe(c, s, minW) {
     const G = DT.pipeGeom(s);
     if (G.pts.length < 2) return;
-    c.beginPath();
-    stepsPath(c, G.left, true);
-    stepsPath(c, backSteps(G.right), false);
-    c.closePath();
+    const trace = function () {
+      c.beginPath();
+      stepsPath(c, G.left, true);
+      stepsPath(c, backSteps(G.right), false);
+      c.closePath();
+    };
+    trace();
     if (s.fill && s.fill !== 'none') {
       c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
       c.fillStyle = s.fill;
       c.fill();
       c.globalAlpha = 1;
     }
+    hatchIn(c, s, minW, trace, 'nonzero', null);
     setStroke(c, s, minW);
     c.stroke();
     if (onScreen) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported
@@ -370,15 +401,15 @@
   function drawConv(c, s, minW) {
     const G = DT.convGeom(s);
     if (G.L <= 1e-12) return;
-    c.beginPath();
-    stepsPath(c, G.body, true);
-    c.closePath();
+    const trace = function () { c.beginPath(); stepsPath(c, G.body, true); c.closePath(); };
+    trace();
     if (s.fill && s.fill !== 'none') {
       c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
       c.fillStyle = s.fill;
       c.fill();
       c.globalAlpha = 1;
     }
+    hatchIn(c, s, minW, trace, 'nonzero', null);
     setStroke(c, s, minW);
     c.stroke();
     const thin = { stroke: s.stroke, strokeWidth: DT.convDetailW(s), dash: 'solid' };
@@ -484,6 +515,7 @@
         c.fill();
         c.globalAlpha = 1;
       }
+      if (s.type === 'box') hatchIn(c, s, minW, function () { boxPath(c, s); }, 'nonzero', s.rot || 0);
       if (s.stroke && s.stroke !== 'none') {
         setStroke(c, s, minW);
         if (s.kind === 'cloud') c.lineJoin = 'round'; // the arcs meet in sharp points: no long mitre spikes
@@ -524,7 +556,9 @@
     a.width = W; a.height = H;
     const ac = a.getContext('2d');
     ac.setTransform(ppu, 0, 0, ppu, (g.dx - x0) * ppu, (g.dy - y0) * ppu);
+    noHatch = true; // round 53: a shadow is the shape's outline and fill, not its hatch lines
     DT.drawShape(ac, s, minW);
+    noHatch = false;
     ac.setTransform(1, 0, 0, 1, 0, 0);
     ac.globalCompositeOperation = 'source-in'; // everything drawn, in one colour
     ac.fillStyle = s.shadowColor || DT.SHADOW_COLOR;
@@ -585,7 +619,9 @@
       c.fill();
       t.fill = t.stroke = 'none'; // only a label is left to draw
     }
+    noHatch = true;
     if (s.type !== 'image') DT.drawShape(c, t, 0);
+    noHatch = false;
     c.restore();
   }
   // The shadow of s for an export: into the PNG canvas or the PDF (c.isPdf), ppu = pixels per world
@@ -1168,7 +1204,7 @@
       DT.frame(s).forEach(function (p, i) { if (i) c.lineTo(p.x, p.y); else c.moveTo(p.x, p.y); });
       c.closePath(); c.stroke();
     } else {
-      DT.drawShape(c, Object.assign(DT.clone(s), { stroke: '#2563eb', textColor: '#2563eb', fill: 'none', dash: 'solid', shadow: '',
+      DT.drawShape(c, Object.assign(DT.clone(s), { stroke: '#2563eb', textColor: '#2563eb', fill: 'none', hatch: '', dash: 'solid', shadow: '',
         text: s.type === 'dim' ? s.text : '', strokeWidth: (s.strokeWidth || 0) + 3 / z }), 1 / z);
     }
     c.restore();
@@ -1202,6 +1238,7 @@
       ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
     const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
+    hatchView = view; hatchZoom = v.zoom; // round 53: hatches only where they are seen
     shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
     let list = DT.tool === 'array' && DT.array && DT.array.active() ? DT.array.list() : DT.doc.shapes; // the array panel: with its preview (round 22)
     if (DT.draft) list = list.concat([DT.draft]);

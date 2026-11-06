@@ -19,16 +19,16 @@ const scales = (process.argv[2] || '1,1.25,1.5').split(',').map(Number);
 const themes = (process.argv[3] || 'light,dark').split(',');
 
 const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', xline: 'xlinePop' };
-const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
+const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], hatch: ['btnHatch', 'hatchPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgReal', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList'];
+const ALL = ['bars', ...Object.keys(CLICK), 'hatchList', ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList: round 53
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
   : n === 'crop' ? ['#cropPop'] : n === 'ctx' ? ['#ctxPop'] : n === 'ctxSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
-  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : [];
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : n === 'hatchList' ? ['#hatchList'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -64,6 +64,12 @@ async function scene(b, name) {
   let roots = [];
   const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
   if (name === 'bars') roots = ['#topbar', '#stylebar', '#toolbar', '#tabbar'];
+  // round 53: the hatch menu with a hatch on (its rows not greyed), its own colour, and the list of patterns
+  if (name === 'hatch' || name === 'hatchList') { await b.evalJs('(function(){ const s = DT.byId(window.__rect); Object.assign(s, { hatch: "ansi31", hatchColor: "#e32824" }); DT.commit(); return 1; })()'); await frames(b); }
+  if (name === 'hatchList') {
+    await b.evalJs('document.getElementById("btnHatch").click(); 1'); await frames(b);
+    await b.evalJs('document.getElementById("btnHatchPat").click(); 1'); roots = ['#hatchList'];
+  }
   if (CLICK[name]) {
     if (name === 'bg' || name === 'lines' || name === 'fill') { await b.evalJs(picSel); await frames(b); }
     await b.evalJs('document.getElementById(' + JSON.stringify(CLICK[name][0]) + ').click(); 1'); roots = ['#' + CLICK[name][1]];

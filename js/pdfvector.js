@@ -184,8 +184,12 @@
       path = keep;
     };
     // everything after this is cut off outside the current path (until the matching endClip)
-    ctx.clip = function () { out('q'); out(path.join('\n')); out('W n'); path = []; };
-    ctx.endClip = function () { out('Q'); alpha = -1; };
+    // Round 53: Q brings back the transparency from before q, but jsPDF still thinks the one set inside is active (it skips a
+    // GState equal to the one it set last): so the transparency of before is set again, which also tells jsPDF (a fill at 25 %
+    // followed by a hatch at 100 % drew the outline after it at 25 %).
+    const clipAlpha = [];
+    ctx.clip = function (rule) { clipAlpha.push(alpha); out('q'); out(path.join('\n')); out(rule === 'evenodd' ? 'W* n' : 'W n'); path = []; }; // even-odd: holes of combined shapes (round 53)
+    ctx.endClip = function () { out('Q'); const a = clipAlpha.pop(); alpha = -1; setAlpha(a == null || a < 0 ? 1 : a); };
 
     // Helvetica in the weight and slant of the canvas font (italic = Helvetica-Oblique)
     function setFont() {

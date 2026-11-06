@@ -25,6 +25,7 @@ pictures in [images-pdf.md](images-pdf.md).
   PDF: shapes and text as vectors, plan as a picture underneath
 
 - Conveyors (round 50) are saved in the drawing as shapes of type `conv` (width and height in real mm); PNG and PDF draw them through `DT.drawShape` like everything else (PDF as vectors, the label and the M as text). The choice for the next conveyors is kept in the browser (`localStorage` `dt.conv`), not in the drawing.
+- Hatches (round 53) are six keys on the shape (`hatch`, `hatchAngle`, `hatchScale`, `hatchColor`, `hatchOpacity`, `hatchWidth`; missing = no hatch, so older drawings open unchanged and an older copy of the tool simply shows no hatch). PNG and PDF draw them through `DT.drawShape`: always as exact lines (never the screen's tint or tiles), in the PDF as vector lines inside a clip of the shape's outline (`q … W n` / `W* n` for combined shapes with holes … `Q`). Tested: the PDF rendered back with pdf.js against the PNG at 200 DPI, 0.05 % of the pixels differ (edge smoothing only), every pattern on rectangle, turned rectangle, circle, hexagon, closed polyline, cloud with fill, combined shape with a hole, pipe and conveyor; the same picture at 1:100 and 1:400.
 
 ## Decisions
 
@@ -59,7 +60,9 @@ save/restore, translate/rotate/scale, moveTo, lineTo, quadraticCurveTo (as cubic
 (full only), arc, arcTo (rounded corners), fill (also `'evenodd'`), stroke, fillRect, setLineDash,
 globalAlpha and rgba colours (through jsPDF `GState`), fillText (jsPDF `text` with Helvetica, size,
 angle, alignment and the canvas 'middle' baseline computed from `TextMetrics`), drawImage (the source
-part copied into a canvas, placed with a `cm` matrix around `addImage` on a 1 mm unit square). A new
+part copied into a canvas, placed with a `cm` matrix around `addImage` on a 1 mm unit square), clip
+(`q`, the path, `W n`, or `W* n` for `clip('evenodd')`, round 53) and `endClip` (`Q`; it sets the transparency from before
+the clip again, because jsPDF skips a GState equal to the one it set last, which after `Q` is no longer true). A new
 canvas feature used in `drawShape` must be added there too, or it will be missing in PDFs. jsPDF's own
 `context2d` was tried first and rejected: it gets scaled text sizes wrong.
 Canvas size is capped at 16000 px per side and 120 megapixels; the dialog says when the resolution

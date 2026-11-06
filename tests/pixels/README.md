@@ -18,8 +18,8 @@ All screens, 100 / 125 / 150 %, light and dark: about 15 minutes. Only some:
 node tests/pixels/audit.js 1.25,1.5 dark text,pipe,conv
 ```
 
-(scalings, modes, screens). The screens are `bars`, the click menus `text shadow align combine resize textH unit bg lines
-fill`, the hover panels `free dim cloud arrow ellipse rect poly pipe conv xline`, `crop`, `ctx` (right-click menu),
+(scalings, modes, screens). The screens are `bars`, the click menus `text shadow hatch align combine resize textH unit bg lines
+fill`, `hatchList` (the Hatch menu's list of patterns, round 53), the hover panels `free dim cloud arrow ellipse rect poly pipe conv xline`, `crop`, `ctx` (right-click menu),
 `ctxSub` (its submenu), `pickHex pickRgb pickLch` (colour picker), `arrRect arrPolar` (array panel, round 52b), the dialogs `dlgScale dlgPlanScale dlgCalib dlgReal dlgSnapName dlgPipes dlgRestore dlgPalReset dlgStyleReset dlgCloseTab dlgExport dlgHelp`, `selList` (a dialog's dropdown). **A run of all screens checks itself** (round 52b): every menu, panel and dialog of the page (`.pop`, `dialog`) that no screen opens is a PROBLEM ("no screen of the test opens"). A new menu or panel: add it to `CLICK` or `HOVER` (a dialog to `DLG`) in
 `audit.js`.
 

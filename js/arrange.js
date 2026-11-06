@@ -395,6 +395,7 @@
         stroke: f.stroke || '#111827', strokeWidth: f.strokeWidth, dash: f.dash || 'solid',
         fill: f.fill || 'none', fillOpacity: f.fillOpacity == null ? 1 : f.fillOpacity };
       if (f.shadow) { m.shadow = f.shadow; m.shadowColor = f.shadowColor; m.shadowDist = f.shadowDist; }
+      if (DT.hatchOf(f)) for (const k of DT.HATCH_KEYS) if (f[k] != null) m[k] = f[k]; // round 53: and its hatch
       return m;
     });
     if (made.length > 1) { const gid = 'g' + DT.newId(); for (const m of made) m.group = gid; } // the pieces of "divide"

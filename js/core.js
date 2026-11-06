@@ -76,7 +76,8 @@
   function defaultStyle(t) {
     return { stroke: '#111827', strokeWidth: 0.5, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null,
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
-      autoW: t === 'pipe' || t === 'conv' }; // round 43: pipes start with the Auto line width (round 50: conveyors too)
+      autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
+      hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.13 }; // round 53 (hatch.js DT.HATCH_STD)
   }
   const sharedStyle = Object.assign({}, SHARED_DEFAULT);
   const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
@@ -762,7 +763,8 @@
   }
   // keys a shape keeps when it becomes a free shape (or a line again)
   const KEEP = ['group', 'locked', 'stroke', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
-    'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType'];
+    'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType',
+    'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth']; // round 53
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4
   // smooth points, rounded corners and bent lines as curves, freehand lines and combined shapes as a
   // few curves through their outline. Same id; not yet in the drawing.
@@ -1109,7 +1111,7 @@
     if (s.type === 'free') {
       const pts = s.pts.map(function (q) { return { x: q[0], y: q[1] }; });
       for (let i = 1; i < pts.length; i++) if (distSeg(p, pts[i - 1], pts[i]) <= tol + sw) return true;
-      return !!s.closed && s.fill !== 'none' && inPoly(p, pts);
+      return !!s.closed && (s.fill !== 'none' || !!DT.hatchOf(s)) && inPoly(p, pts);
     }
     if (s.type === 'path') { // combined shape: outer rings and holes
       let inside = false;
@@ -1118,7 +1120,7 @@
         for (let i = 0; i < pts.length; i++) if (distSeg(p, pts[i], pts[(i + 1) % pts.length]) <= tol + sw) return true;
         if (inPoly(p, pts)) inside = !inside;
       }
-      return inside && s.fill !== 'none';
+      return inside && (s.fill !== 'none' || !!DT.hatchOf(s));
     }
     if (s.pipe) return DT.pipeHit(s, p, tol); // a pipe (round 31): all of it
     if (s.type === 'conv') return DT.convHit(s, p, tol); // a conveyor (round 50): all of it
@@ -1128,7 +1130,7 @@
         for (let i = 1; i < pts.length; i++) if (distSeg(p, pts[i - 1], pts[i]) <= tol + sw) return true;
         if (s.closed && inPoly(p, pts)) inside = !inside;
       }
-      return inside && ((s.fill && s.fill !== 'none') || !!s.text);
+      return inside && ((s.fill && s.fill !== 'none') || !!s.text || !!DT.hatchOf(s)); // round 53: a hatched shape inside too
     }
     const l = DT.toLocal(s, p), poly = DT.roundedPoly(s); // a rounded polygon: its rounded line (round 34b)
     if (s.type === 'text' || DT.isPic(s)) { // the whole area can be grabbed
@@ -1143,7 +1145,7 @@
     let edge = Infinity;
     for (let i = 0; i < poly.length; i++) edge = Math.min(edge, distSeg(l, poly[i], poly[(i + 1) % poly.length]));
     if (edge <= tol + sw) return true;
-    return (s.fill !== 'none' || !!s.text) && inPoly(l, poly);
+    return (s.fill !== 'none' || !!s.text || !!DT.hatchOf(s)) && inPoly(l, poly);
   };
 
   // ---------- snap points (round 23) ----------
