@@ -80,7 +80,9 @@ follows this file**; a field that cannot, says why in its row of the inventory b
   shown value where the kind says so (`keep`).
 - **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
   (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
-  grip's distance, round 59 the angle of Rotate by reference) are typed only, Enter / Esc / Tab as in round 28.
+  grip's distance, round 59 the angle of Rotate by reference, round 60 the factor of Resize by a factor) are typed only, Enter / Esc / Tab
+  as in round 28 (the factor box: `× 1` at the mouse, `2`, `0.5`, `1,5`, `150%`; no width of its own, it grows with what is typed like the
+  other `.typein` boxes; a factor of 0 or below is not taken, the box waits).
 
 ## Adding a field (recipe)
 
@@ -133,3 +135,4 @@ Width in CSS px. "Changed" = what round 54 changed.
 | `exPx` | Export dialog | pixels | 68 (dialog) | now steps 10 / 100 px |
 | `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | unchanged: typed exactly, no steps |
 | pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | unchanged: a table to type in |
+| `typeIn0` as the factor box (round 60) | at the mouse, Resize → By a factor… | factor (`×`, `%` allowed) | grows with the text (`.typein`) | new in round 60: typed only, no steps (the mouse never scales; his choice), Enter applies, Esc puts back |

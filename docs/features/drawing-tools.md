@@ -31,7 +31,8 @@ of a plan in [images-pdf.md](images-pdf.md).
   `realsize` (from the Resize button), `crop` (Crop button or double-click on a picture),
   `rotref` (Rotate by reference button, round 59; was `straighten`), `origin` (Set zero point); `setTool` keeps the selection for
   `realsize`, `rotref`, `crop` and `origin`. Round 59: the typed angle box (round 28 / 44c) also serves Rotate by reference (kind `rot`,
-  one box at the mouse, the turn anticlockwise positive)
+  one box at the mouse, the turn anticlockwise positive); round 60 Resize by a factor (tool `scalef`, kept selection; kind `fac`, one box
+  `× 1` at the mouse, the factor with `%` allowed, live, typed only: [modify.md](modify.md), row "Resize by a factor")
 
 After drawing a rectangle, ellipse, triangle, diamond, cloud, line, arrow or text, the tool switches back to
 Select with the new shape selected. Freehand, dimension, measure and construction lines stay active for the next one.

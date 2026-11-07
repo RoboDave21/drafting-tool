@@ -1168,6 +1168,14 @@
       c.fillStyle = '#fff'; c.lineWidth = 1.5;
       c.beginPath(); c.arc(r0.x, r0.y, 3.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
+    if (o.fac) { // "Resize by a factor" (round 60): the selection's frame before (dashed) and the point that stays put
+      const p = DT.toScreen({ x: o.fac.b0.x, y: o.fac.b0.y }), q = DT.toScreen({ x: o.fac.b0.x + o.fac.b0.w, y: o.fac.b0.y + o.fac.b0.h }), a = DT.toScreen(o.fac.a);
+      c.strokeStyle = '#dc2626'; c.fillStyle = '#dc2626'; c.lineWidth = 1; c.setLineDash([6, 4]);
+      c.strokeRect(Math.round(Math.min(p.x, q.x)) + 0.5, Math.round(Math.min(p.y, q.y)) + 0.5, Math.round(Math.abs(q.x - p.x)), Math.round(Math.abs(q.y - p.y)));
+      c.setLineDash([]);
+      c.beginPath(); c.arc(a.x, a.y, 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(a.x, a.y, 1.5, 0, Math.PI * 2); c.fill();
+    }
     if (o.cut) { // frame for cutting a piece out of the background plan
       const a = DT.toScreen(o.cut.a), b = DT.toScreen(o.cut.b);
       c.fillStyle = 'rgba(234,88,12,.08)'; c.strokeStyle = '#ea580c'; c.lineWidth = 1.5; c.setLineDash([6, 4]);

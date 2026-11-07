@@ -14,6 +14,7 @@
   let calibA = null; // first calibration point
   let realA = null; // first point of "Resize"
   let rotJob = null; // "Rotate by reference" (round 59): { a: turning point, r: reference point, origs, ids, deg, ... }
+  let facJob = null, facMouse = null; // "Resize by a factor" (round 60): { a: the point that stays put, origs, doc, sp: the mouse, k, b0 }; the mouse before it
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
@@ -61,7 +62,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'rotref', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'rotref', 'scalef', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude, ext);
@@ -322,16 +323,17 @@
     if (t !== 'array' && DT.array) DT.array.stop(); // the array panel (round 22) goes without making anything
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     if (rotJob && rotJob.origs && rotJob.doc === DT.doc) rotRestore(); // round 59: a turn not placed yet goes back (Esc, another tool, a tab)
+    if (facJob && facJob.origs && facJob.doc === DT.doc) facRestore(); // round 60: a factor not applied yet goes back the same way
     DT.tool = t;
     if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(t)) >= 0) DT.lastStyleTool = DT.styleMemoryOf(t); // with Select and the other tools the bar shows this tool's style (round 33)
     if (DT.noteShapeChoice) DT.noteShapeChoice(t); // a form of the Rectangle or polygon button: the button shows it (round 34)
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; rotJob = null; xA = null; drawA = null; winA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; rotJob = null; facJob = null; xA = null; drawA = null; winA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     if (DT.picEdit) DT.picEdit.reset(); // a free crop being drawn is dropped (round 35)
     if (DT.trim) DT.trim.reset(); // Cut, Extend, Offset (round 39): a stroke or an offset being placed is dropped
     DT.overlay = {};
-    // style clicks now set the style of the next shape; "Resize", "Rotate by reference", cropping and the zero point keep the selection
-    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'rotref' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
+    // style clicks now set the style of the next shape; "Resize" (also by a factor), "Rotate by reference", cropping and the zero point keep the selection
+    if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'rotref' && t !== 'scalef' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? DT.PAN_CURSOR : t === 'text' ? 'text' : 'crosshair';
     if (DT.trim && DT.trim.owns(t)) canvas.style.cursor = DT.trim.CURSORS[t]; // round 39: a pick box with its sign
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
@@ -815,6 +817,80 @@
     DT.commit();
     DT.toast('Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' anticlockwise.'));
   }
+  // "Resize by a factor" (round 60, his wish: "often I just want it twice as big"; his pick of three options): click the point
+  // that stays put (it snaps, Alt free) or Enter = the middle of the selection; then a box at the mouse takes the factor (2, 0.5,
+  // 150 %), the selection follows as it is typed, Enter (or a click) applies it as one undo step, Esc puts everything back. Typed
+  // only: the mouse does not scale. Not for locked objects (as With two points); several objects and groups scale together.
+  DT.startScaleFactor = function () {
+    if (!DT.sel.size) return DT.toast('Select what you want to resize first.');
+    if (DT.selected().some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
+    DT.setTool('scalef');
+    DT.toast('Click the point that stays put, or press Enter for the middle. Then type the factor: 2 = double, 0.5 = half.', 6000);
+  };
+  DT.facStep = function () { return DT.tool !== 'scalef' ? 0 : facJob ? 2 : 1; }; // the bottom bar's hint (ui.js)
+  DT.facMiddle = function () { // Enter before the click: around the middle of the selection
+    if (DT.tool !== 'scalef' || facJob) return false;
+    const b = DT.boundsOf(DT.selected());
+    if (!b) return false;
+    const m = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+    facBegin(m, facMouse || DT.toScreen(m));
+    return true;
+  };
+  function facBegin(a, sp) { // the point that stays put is known: from now on the box takes the factor
+    const sel = DT.selected();
+    if (!sel.length) { DT.setTool('select'); return DT.toast('Select what you want to resize first.'); }
+    facJob = { a: { x: a.x, y: a.y }, origs: sel.map(DT.clone), doc: DT.doc, sp: sp, k: 1, b0: DT.boundsOf(sel) };
+    DT.overlay.snap = null;
+    facShow();
+  }
+  function facRestore() { // the selection exactly as it was before (as rotRestore)
+    for (const o of facJob.origs) {
+      const s = DT.byId(o.id);
+      if (!s) continue;
+      for (const k of Object.keys(s)) if (!(k in o)) delete s[k];
+      Object.assign(s, DT.clone(o));
+    }
+  }
+  // the typed factor: null = nothing typed, NaN = not a factor (0, negative, letters); "150 %" = 1.5, "1/3", "2,5" work
+  function facParse(txt) {
+    if (!txt) return null;
+    let t = String(txt).replace(/\s+/g, ''), pc = false;
+    if (/%$/.test(t)) { pc = true; t = t.slice(0, -1); }
+    if (t.indexOf('%') >= 0) return NaN;
+    const v = DT.calc(t, function (k) { return k ? NaN : 1; }) / (pc ? 100 : 1);
+    return isFinite(v) && v > 0 ? v : NaN;
+  }
+  function facNum(k) { return String(parseFloat(k.toPrecision(4))); }
+  function facText(k) {
+    if (k == null) return 'Type the factor: 2 = double, 0.5 = half, 150 % (Enter: apply)';
+    if (!(k > 0)) return 'Not a factor: type for example 2, 0.5 or 150 %';
+    if (k === 1) return 'Same size';
+    return k > 1 ? 'Enlarges ' + facNum(k) + ' times' : 'Reduces to ' + facNum(k * 100) + ' %';
+  }
+  // the selection at the typed factor around the point that stays put (from the copies taken at the start, so nothing drifts)
+  function facShow() {
+    const j = facJob, t = tiState(), v = facParse(t && t.text[0]), k = v > 0 ? v : 1, a = j.a;
+    if (k === 1) facRestore();
+    else for (const o of j.origs) { const s = DT.byId(o.id); if (s) DT.scaleShape(s, o, a.x, a.y, k, k); }
+    j.k = k;
+    if (DT.noteMove) DT.noteMove(); // a plan changing size: cheaper smoothing until it rests, as when dragging
+    DT.overlay.fac = { a: a, b0: j.b0 };
+    DT.overlay.label = { text: facText(v), x: j.sp.x, y: j.sp.y + 28 }; // under the factor box, which sits at the mouse (placeTypeIn)
+    DT.refresh();
+  }
+  function facApply() { // Enter or a click: the typed factor counts; nothing typed or a wrong value: a hint, it waits
+    const t = tiState(), v = facParse(t && t.text[0]);
+    if (!(v > 0)) { DT.toast('Type the factor, for example 2 (double), 0.5 (half) or 150 %, then Enter.'); return; }
+    facShow();
+    const k = facJob.k;
+    if (k === 1) facRestore(); // the same size: exactly as before, no undo step
+    facJob.origs = null; // applied: setTool must not put it back
+    facJob = null;
+    DT.setTool('select'); // the selection stays
+    if (k === 1) return DT.toast('Not resized.');
+    DT.commit();
+    DT.toast(k > 1 ? 'Enlarged ' + facNum(k) + ' times.' : 'Reduced to ' + facNum(k * 100) + ' %.');
+  }
   // "Set zero point": one click (snapping) makes that point X 0, Y 0
   DT.startOrigin = function () {
     DT.setTool('origin');
@@ -856,7 +932,7 @@
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
     if (DT.trim.owns(DT.tool) && !drag && !DT.spaceDown) return DT.trim.menu(); // Cut, Extend, Offset (round 39): done, like Enter
-    if (DT.editingId || drag || dimJob || measA || calibA || realA || rotJob || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
@@ -914,6 +990,10 @@
       if (!rotJob) { rotJob = { a: sw }; drag = { mode: 'rotpt', sp: sp }; DT.refresh(); } // the bottom bar asks for the reference point
       else if (!rotJob.r) { rotBegin(e.shiftKey ? snapAngle(rotJob.a, wp) : sw); DT.overlay.snap = null; }
       else { tiMouse(e, wp, sw); rotMouse(e, sp, wp); rotShow(); rotFinish(); }
+      return;
+    }
+    if (t === 'scalef') { // round 60: the point that stays put; then a click applies the typed factor, like Enter
+      if (!facJob) facBegin(sw, sp); else facApply();
       return;
     }
     if (t === 'origin') {
@@ -1058,6 +1138,14 @@
       wp = e.shiftKey ? snapAngle(rotJob.a, wp) : snapPt(e, wp);
       DT.overlay.real = { a: rotJob.a, b: wp };
       DT.overlay.label = { text: 'Click the point that should turn', x: sp.x, y: sp.y };
+      DT.requestRender();
+      return;
+    }
+    if (DT.tool === 'scalef') { // round 60: before the click the point snaps; then the factor box follows the mouse (the mouse does not scale)
+      if (facJob) { if (!DT.spaceDown) { facJob.sp = sp; if (DT.overlay.label) { DT.overlay.label.x = sp.x; DT.overlay.label.y = sp.y + 28; } DT.requestRender(); } return; }
+      facMouse = sp;
+      snapPt(e, wp);
+      DT.overlay.label = { text: 'Click the point that stays put (Enter: the middle)', x: sp.x, y: sp.y };
       DT.requestRender();
       return;
     }
@@ -1563,7 +1651,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Rotate by reference ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }
@@ -1572,6 +1660,7 @@
   DT.undo = function () { // like AutoCAD's PLINE: Undo takes the last point back
     if (pl) plBack();
     else if (rotJob && DT.tool === 'rotref') DT.setTool('select'); // round 59: a turn not placed yet goes back, nothing else is undone
+    else if (facJob && DT.tool === 'scalef') DT.setTool('select'); // round 60: the same for a factor not applied yet
     else undo0();
   };
   // Continues line or polyline s from its end 'start' or 'end' with the polyline tool (the + at its end, the
@@ -1654,6 +1743,7 @@
   function tiKind() {
     if (DT.editingId) return null;
     if (rotJob && rotJob.r && DT.tool === 'rotref') return 'rot'; // round 59: one box, the turn in degrees
+    if (facJob && DT.tool === 'scalef') return 'fac'; // round 60: one box, the factor
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
     if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line'; // round 50: a conveyor's length and angle
@@ -1663,7 +1753,7 @@
   // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline
   function tiState() {
     if (!tiKind()) return null;
-    const owner = tiKind() === 'rot' ? rotJob : drawA || (pl ? plLast() : xA);
+    const owner = tiKind() === 'rot' ? rotJob : tiKind() === 'fac' ? facJob : drawA || (pl ? plLast() : xA);
     if (!ti || ti.owner !== owner) ti = { owner: owner, text: ['', ''], at: 0, m: null, shift: false };
     return ti;
   }
@@ -1730,6 +1820,7 @@
   function tiUpdate() {
     const t = tiState();
     if (tiKind() === 'rot') return rotShow(); // round 59: the selection turns to the typed angle at once
+    if (tiKind() === 'fac') return facShow(); // round 60: the selection changes size as the factor is typed
     if (drawA) DT.draft = typedShape();
     else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
     else if (xA) xlineShow((t && t.m) || xA);
@@ -1740,6 +1831,7 @@
   // Enter: finishes the shape; in a polyline it places the typed piece (with nothing typed the polyline ends as before)
   function tiEnter() {
     const t = tiState();
+    if (tiKind() === 'fac') { facApply(); return true; } // round 60
     if (tiKind() === 'rot') { // round 59: places the turn (the typed angle, else as the mouse shows it)
       if (t.text[0] && typedVal(0) == null) { DT.toast('Type the angle in degrees, for example 30 (anticlockwise) or -30 (clockwise).'); return true; }
       rotShow();
@@ -1773,16 +1865,16 @@
       const t = tiState();
       if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
       const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
-      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline' && tiKind() !== 'rot') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
+      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline' && tiKind() !== 'rot' && tiKind() !== 'fac') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
       if (k === 'Enter') return tiEnter();
       if (k === 'Backspace') {
-        if (!cur) return any; // the polyline's last point goes back only when nothing is typed
+        if (!cur) return any || tiKind() === 'fac' || tiKind() === 'rot'; // the polyline's last point goes back only when nothing is typed; round 60: never deletes the selection being resized or turned
         t.text[t.at] = cur.slice(0, -1);
         tiUpdate();
         return true;
       }
       if (k.length !== 1 || k === ' ') return false; // Space still moves the view (and finishes a polyline)
-      if (cur ? /[0-9.,+\-*/()mc]/i.test(k) : /[0-9.,-]/.test(k)) {
+      if (tiKind() === 'fac' ? (cur ? /[0-9.,+\-*/()%]/.test(k) : /[0-9.,-]/.test(k)) : cur ? /[0-9.,+\-*/()mc]/i.test(k) : /[0-9.,-]/.test(k)) { // round 60: a factor takes %, no units
         t.text[t.at] = cur + k.toLowerCase();
         tiUpdate();
         return true;
@@ -1804,7 +1896,19 @@
   const tiEls = [document.getElementById('typeIn0'), document.getElementById('typeIn1')];
   DT.placeTypeIn = function () {
     const kind = tiKind(), t = kind && tiState(), d = DT.draft;
-    if (!t || (!d && kind !== 'xline' && kind !== 'rot')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
+    if (!t || (!d && kind !== 'xline' && kind !== 'rot' && kind !== 'fac')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
+    if (kind === 'fac') { // round 60, Resize by a factor: one box at the mouse, "× 1" until a factor is typed; the words under it (facShow)
+      const el = tiEls[0], txt = t.text[0];
+      const html = '<span class="k">×</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span>';
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      el.querySelector('.v').textContent = txt || '1';
+      el.classList.add('on', 'show');
+      tiEls[1].classList.remove('show');
+      const W = canvas.clientWidth, H = canvas.clientHeight, m = facJob.sp;
+      el.style.left = Math.round(Math.max(4, Math.min(W - el.offsetWidth - 4, m.x + 14))) + 'px';
+      el.style.top = Math.round(Math.max(4, Math.min(H - el.offsetHeight - 4, m.y + 14))) + 'px';
+      return;
+    }
     let vals, a, b;
     if (kind === 'xline' || kind === 'rot') { // round 44c: one box beside the construction line, halfway between its point and the mouse
       // round 59, Rotate by reference: the same box, with the turn, at the mouse

@@ -287,7 +287,7 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
   Private: `setStroke`, `boxPath`, `drawTextBlock`, `drawLine`, `arrowHead` (filled, also dimensions), `lineHead` and `headCut` (round 27: the three looks of line heads, how far the line stops short), `drawDim`, `drawFree`,
   `drawPath`, `boxHandles`, `drawSelection`, `drawGrid` (through the zero point), `drawAxes`, `drawSnap`, `drawOverlay`, `drawPlan`,
   `drawBgPic`, `level`, `moved`.
-- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush` (round 38: no selection = the pick step; `brushPicking()`, private `styleOf`, `brushHoverAt`), `startRealSize`, `startRotRef` (round 59; was `startStraighten`), `rotStep`,
+- **tools.js:** `setTool`, `applyTo`, `startTextEdit`, `startBrush` (round 38: no selection = the pick step; `brushPicking()`, private `styleOf`, `brushHoverAt`), `startRealSize`, `startRotRef` (round 59; was `startStraighten`), `rotStep`, `startScaleFactor`, `facStep`, `facMiddle` (round 60, Resize by a factor),
   `startOrigin` (round 17), `copy`
   (returns the clip object), `paste(clip?)`, `duplicate`, `deleteSel`, `selectAll`, `nudge`, `order`
   (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`; round 18: `accepts(s, key)`, round 21b: `drawnStyle(s, key)`,
@@ -308,7 +308,7 @@ act on it. Modes: `pan`, `draw`, `move`, `resize`, `rotate`, `endpoint`, `marque
 `measure`, `dimpt`, `plpt` (round 21: a polyline point, a drag adds the next one), `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes), `real`,
 `crop`, `cropmove`, `bgcut`, `rotpt` (round 59: dragged from the turning point to the reference point; was `straight` of round 17), `radius` (round 28: a corner dot of a rectangle), `seg` (round 32: a middle grip of a polyline or pipe piece), `xpt` (round 19: dragged from the first point of a
 construction line), `exwin` (round 24: the export window dragged). Multi-click tools keep their own state:
-`calibA` (calibration), `realA` (Resize), `rotJob` (Rotate by reference, round 59: `a` turning point, `r` reference point, `origs` the shapes before the turn, `ids`, `md` / `mq` the mouse's turn and point, `deg`; was `straA` of Straighten), `xA` (construction line), `drawA` (first corner of a shape drawn with two clicks, round 19b), drag modes `xmove` and `xturn` (construction lines, round 19c), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
+`calibA` (calibration), `realA` (Resize), `rotJob` (Rotate by reference, round 59: `a` turning point, `r` reference point, `origs` the shapes before the turn, `ids`, `md` / `mq` the mouse's turn and point, `deg`; was `straA` of Straighten), `facJob` (Resize by a factor, round 60: `a` the point that stays put, `origs` the shapes before, `sp` the mouse for the box, `k`, `b0` the frame before), `xA` (construction line), `drawA` (first corner of a shape drawn with two clicks, round 19b), drag modes `xmove` and `xturn` (construction lines, round 19c), `measA` (measurement), `dimJob` (dimension: stage 1 second point, stage 2
 offset), `brushStyle` (Copy style). Panning is handled first in `pointermove`, so it works in every tool. Round 44: a `pan` drag of the middle button also counts wheel clicks (`midClick`): two short ones = Fit.
 
 Handle ids from `DT.handles`: `size` and `rot` (boxes, text), `p1` and `p2` (lines, dimensions),
