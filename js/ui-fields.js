@@ -37,11 +37,16 @@
 
   function single() { const s = DT.selected(); return s.length === 1 ? s[0] : null; }
   function lineLen(s) { return Math.hypot(s.x2 - s.x1, s.y2 - s.y1); }
-  function lineAng(s) { return (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI; }
+  // round 74 (his rule, the Einheitskreis): every angle he sees or types counts counter-clockwise, 0° to the right, 90° up.
+  // The drawing keeps its own numbers (world y points down, so a shape's `rot` turns clockwise on the screen); only the
+  // fields and labels show them with the sign turned (shownRot, rotOfShown).
+  function lineAng(s) { return (Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI; } // Y up, -180 .. 180
   function setLine(s, len, ang) {
     const a = (ang * Math.PI) / 180;
-    s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 + Math.sin(a) * len;
+    s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 - Math.sin(a) * len;
   }
+  function shownRot(rot) { let v = -(rot || 0) || 0; while (v > 180) v -= 360; while (v <= -180) v += 360; return v; } // a shape's rot as shown: -180 < v <= 180
+  function rotOfShown(v) { return -v || 0; }
   // Number fields of the bars. A click selects the whole value, so typing replaces it (round 17b: the
   // cursor landed in front of the number, and "+3" became "+34"). In the size and position fields:
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
@@ -143,8 +148,8 @@
       if (!isNaN(v)) { const a = (v * Math.PI) / 180; xs.dx = Math.cos(a); xs.dy = -Math.sin(a); delete xs.x2; delete xs.y2; }
       return DT.commit();
     }
-    const s = single(), ln = s && (s.type === 'line' || s.type === 'conv'), v = s ? typed(this, ln ? lineAng(s) : s.rot || 0, DT.parseAngle) : NaN;
-    if (s && !isNaN(v)) { if (ln) setLine(s, lineLen(s), v); else s.rot = v; }
+    const s = single(), ln = s && (s.type === 'line' || s.type === 'conv'), v = s ? typed(this, ln ? lineAng(s) : shownRot(s.rot), DT.parseAngle) : NaN;
+    if (s && !isNaN(v)) { if (ln) setLine(s, lineLen(s), v); else s.rot = rotOfShown(v); } // round 74: counter-clockwise
     DT.commit();
   };
   // X and Y: moves the selection so that its reference point (DT.refPoint) gets the typed position;
@@ -283,9 +288,9 @@
   } }, FINE));
   stepper($('geoX'), UNIT_STEP);
   stepper($('geoY'), UNIT_STEP);
-  // round 54 (docs/design/fields.md): every angle field steps 1° per key (fine) and 15° per wheel notch to the next multiple
-  // of 15 (rough: 0, 15, 30, 45, 90 …), Shift 15° for both; was 1° for keys and wheel, like the hatch angle since round 53
-  const ANGLE = { step: 1, wheel: 15, big: 15 };
+  // round 74 (docs/design/fields.md, his wish): every angle field steps 0.1° per key (fine) and 1° per wheel notch (rough),
+  // keeping the decimals; Shift ten times (keys 1°, wheel 10°), like Size and Position. Round 54 to 73: 1° / 15°.
+  const ANGLE = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true };
   stepper($('geoA'), ANGLE);
   stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
   // round 66, his wish: the wheel walks the list (0.7, 1.0, 1.2, 1.4 …), Up / Down 0.1 mm (fine; first agreed 0.01, then his
@@ -310,5 +315,5 @@
   // for the other ui files
   Object.assign(U, { allLocked: allLocked, cornerBoxes: cornerBoxes, lineAng: lineAng, lineLen: lineLen,
     lockables: lockables, opacityTyped: opacityTyped, openPoly: openPoly, pctOf: pctOf, selXline: selXline,
-    setVal: setVal, single: single, stepper: stepper, typed: typed, xlineAng: xlineAng });
+    setVal: setVal, shownRot: shownRot, single: single, stepper: stepper, typed: typed, xlineAng: xlineAng });
 })();

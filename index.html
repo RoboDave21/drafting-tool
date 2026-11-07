@@ -106,7 +106,7 @@
   <div class="grp" id="gPos"><label>Position</label>
     <label class="fld" title="Bottom left corner of the selection (of a line or dimension: its first point), from the zero point. Type +30 or -30 to move by 30, =-30 for the position -30. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">X</span><input type="text" id="geoX" data-fit="123456"><span class="u unitLen">m</span></label>
     <label class="fld" title="Y goes up, as in CAD. Type +30 or -30 to move by 30, =-30 for the position -30. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">Y</span><input type="text" id="geoY" data-fit="123456"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Angle in degrees. +15 turns 15° further, -15 back, =-30 sets -30°. Click into it, then Up / Down: 1° per press (fine), the mouse wheel: 15° per notch (rough, to the next multiple of 15). Shift: 15°."><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s"><span class="u">&deg;</span></label>
+    <label class="fld" title="Angle in degrees, counter-clockwise: 0° to the right, 90° up. +15 turns 15° further counter-clockwise, -15 back, =-30 sets -30°. Click into it, then the mouse wheel: 1° per notch (rough), Up / Down: 0.1° per press (fine). Shift: 10° per notch, 1° per press."><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s"><span class="u">&deg;</span></label>
     <button id="btnPin" title="Lock: the selection can no longer be moved, resized or turned by accident. Click it to select it, click Lock again to unlock."></button>
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
@@ -294,7 +294,7 @@
   <div class="pform">
     <!-- round 63: the six patterns as picture tiles right in the menu (was a dropdown): one click picks one, Off removes the hatch -->
     <div class="prow top" id="hatchPatRow"><span class="plbl">Pattern</span><div class="seg tiles" id="hatchPatBtns"></div></div>
-    <div class="prow" id="hatchAngRow" data-tip="Angle in degrees, anti-clockwise as in CAD, added to the pattern's own angle (ANSI 31 at 0 = lines at 45°). Type +15 to turn it further.">
+    <div class="prow" id="hatchAngRow" data-tip="Angle in degrees, counter-clockwise (0° to the right, 90° up), added to the pattern's own angle (ANSI 31 at 0 = lines at 45°). Type +15 to turn it further. Click into it, then the mouse wheel: 1° per notch, Up / Down: 0.1° per press; Shift: 10° / 1°.">
       <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle"><span class="u">&deg;</span></label>
     </div>
     <div class="prow" id="hatchScRow" data-tip="Scale of the pattern, in reality like the shape: 1 = the standard size (ANSI: lines 55 mm apart, about 5 lines in a 300 mm wall; Earth: squares of 120 mm; Organic: grains up to about 30 cm), so it follows the drawing scale; 2 = twice as wide, 0.5 = half (0.05 to 200).">
@@ -420,7 +420,7 @@
   <div id="arrPolar">
     <div class="arrRow">
       <label class="fld" title="Number of items around the centre, the original included. Up / Down or the mouse wheel: one more or less (Shift: 10)."><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
-      <label class="fld" title="Angle to fill: 360 = a full circle, less = an arc with a copy at both ends. Click into it, then Up / Down: 1° per press (fine), the mouse wheel: 15° per notch (rough, to the next multiple of 15). Shift: 15°."><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
+      <label class="fld" title="Angle to fill: 360 = a full circle, less = an arc with a copy at both ends; the button beside it: counter-clockwise (the standard) or clockwise. Click into it, then the mouse wheel: 1° per notch (rough), Up / Down: 0.1° per press (fine). Shift: 10° per notch, 1° per press."><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
       <button type="button" id="arrDirA" class="dir"></button>
     </div>
     <div class="arrRow">

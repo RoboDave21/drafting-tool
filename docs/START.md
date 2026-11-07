@@ -69,17 +69,15 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 73 are built and pushed. The latest change the user sees is round 67 (commit 2d98425, note 544dae9): the
-  drawing's font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (daf9cab) restructured these
-  notes; round 69 (4612986) added the render test `tests/render/`; round 70 (a3d7a41) split `js/ui.js` into twelve
-  files by topic (`ui.js` and `ui-*.js`, [code.md](code.md) "Files"), the code moved unchanged, nothing visible changed;
-  round 71 (fa6f081) audited the architecture: [architecture.md](architecture.md) holds the shared systems, the capability
-  matrix of the tools and the checklist for new work; round 73 moved the stateless parts of `js/tools.js` (pointers, style
-  keys, guide helpers, edit commands) into `tools-*.js`, unchanged, nothing visible changed.
+- Rounds 1 to 74 are built and pushed. The latest change the user sees is round 74: every angle counts counter-clockwise
+  (0° right, 90° up; the Position angle of a shape was clockwise), angle fields step 1° per wheel notch, 0.1° per key.
+  Round 68 (daf9cab) restructured these notes; round 69 (4612986) added the render test `tests/render/`; round 70
+  (a3d7a41) split `js/ui.js` into `ui.js` and `ui-*.js` ([code.md](code.md) "Files"); round 71 (fa6f081) audited the
+  architecture: [architecture.md](architecture.md) holds the shared systems, the capability matrix of the tools and the
+  checklist for new work; round 73 (cd24cdd) moved the stateless parts of `js/tools.js` into `tools-*.js`.
 - **Feedback conversation, 2026-11-07** (round 72, 279ff29): he answered every open question; what he confirmed is in
   the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
-- **Planned next** (agreed, in this order): rounds 74 to 81 (angles counter-clockwise; Auto sizes
-  for text and lines; hatches twice as large; tool choices per drawing; guides everywhere; live preview for every one-click
+- **Planned next** (agreed, in this order): rounds 75 to 81 (Auto sizes for text and lines; hatches twice as large; tool choices per drawing; guides everywhere; live preview for every one-click
   change; three small ones; plans and objects), then the template library, layers, process flow diagrams; later an
   Electron app. Details: [open-items.md](open-items.md), "Planned next".
 - What every round changed: [history/index.md](history/index.md).

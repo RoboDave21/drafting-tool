@@ -113,9 +113,11 @@
     return dirs.length ? guideSet(a, dirs, 'straight on') : [];
   }
   function snapDraw(e, wp) { return snapPt(e, wp, undefined, drawGuides()); }
-  function lineAngle(s) {
-    return Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10;
+  function lineAngle(s) { // round 74: counter-clockwise, 0° to the right (Y up), as the Position field shows it
+    return Math.round(((Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10 || 0;
   }
+  // round 74: a turn or a shape's rot (clockwise on the screen, world y down) as shown: counter-clockwise, -180 < v <= 180
+  function ccwText(a) { let v = -a; while (v > 180) v -= 360; while (v <= -180) v += 360; return parseFloat(v.toFixed(1)) + '°'; }
   function sizeLabel(s) {
     if (s.type === 'line' && DT.arcOf(s)) return DT.fmt(DT.lineLen(s)) + '   R ' + DT.fmt(DT.arcOf(s).r);
     if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
@@ -591,7 +593,7 @@
   function rotDeg() { const v = typedVal(0); return tiKind() === 'rot' && v != null ? normDeg(-v) : rotJob.md; }
   function rotText(deg) {
     const v = Math.abs(deg);
-    return v < 0.005 ? 'No turn' : 'Turns ' + parseFloat(v.toFixed(v < 10 ? 2 : 1)) + '° ' + (deg > 0 ? 'clockwise' : 'anticlockwise');
+    return v < 0.005 ? 'No turn' : 'Turns ' + parseFloat(v.toFixed(v < 10 ? 2 : 1)) + '° ' + (deg > 0 ? 'clockwise' : 'counter-clockwise');
   }
   // the selection turned by the current angle, with the arc, the reference line and the turn at the mouse
   function rotShow() {
@@ -613,7 +615,7 @@
     DT.setTool('select'); // the selection stays
     if (deg === 0) return DT.toast('Not turned.');
     DT.commit();
-    DT.toast('Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' anticlockwise.'));
+    DT.toast('Turned by ' + parseFloat(Math.abs(deg).toFixed(3)) + '°' + (deg > 0 ? ' clockwise.' : ' counter-clockwise.'));
   }
   // "Resize by a factor" (round 60, his wish: "often I just want it twice as big"; his pick of three options): click the point
   // that stays put (it snaps, Alt free) or Enter = the middle of the selection; then a box at the mouse takes the factor (2, 0.5,
@@ -1078,7 +1080,7 @@
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a * 10) / 10;
       if (a > 180) a -= 360;
       s.rot = a;
-      DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+      DT.overlay.label = { text: ccwText(a), x: sp.x, y: sp.y };
     } else if (d.mode === 'callend') { // round 64: one end of a callout; the text end gets the guides from the tip
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       if (!d.moved) return;
@@ -1133,7 +1135,7 @@
       DT.mapPts(s, d.o, function (p) { const r = DT.rot(p[0] - d.c.x, p[1] - d.c.y, a); return [d.c.x + r.x, d.c.y + r.y]; });
       if (s.type === 'poly') s.rot = DT.turnAngle((d.o.rot || 0) + a); // a free shape's label turns with it
       a = ((a % 360) + 540) % 360 - 180;
-      DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+      DT.overlay.label = { text: ccwText(a), x: sp.x, y: sp.y };
     } else if (d.mode === 'mresize') { // several shapes: scale away from the opposite side
       wp = snapPt(e, wp, DT.sel);
       const b = d.box;
@@ -1154,7 +1156,7 @@
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a);
       for (const o of d.origs) DT.rotateShape(DT.byId(o.id), o, d.c, a);
       a = ((a % 360) + 540) % 360 - 180;
-      DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+      DT.overlay.label = { text: ccwText(a), x: sp.x, y: sp.y };
     } else if (d.mode === 'crop') { // picture: the frame edge follows the mouse, the image stays put
       wp = snapPt(e, wp, [s.id]);
       const o = d.o, f = DT.fullFrame(o, true), q = DT.toLocal(o, wp), c = o.crop.slice(), im = o.type === 'image' && DT.doc.images[o.img];
@@ -1664,7 +1666,7 @@
     const t = tiState();
     if (tiKind() === 'fac') { facApply(); return true; } // round 60
     if (tiKind() === 'rot') { // round 59: places the turn (the typed angle, else as the mouse shows it)
-      if (t.text[0] && typedVal(0) == null) { DT.toast('Type the angle in degrees, for example 30 (anticlockwise) or -30 (clockwise).'); return true; }
+      if (t.text[0] && typedVal(0) == null) { DT.toast('Type the angle in degrees, for example 30 (counter-clockwise) or -30 (clockwise).'); return true; }
       rotShow();
       rotFinish();
       return true;

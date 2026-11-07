@@ -39,6 +39,8 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   `.pop` or a dialog, so ui-pixels.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
 - **Greyed, never hidden**: a field that does not apply now is `disabled` (the box fades, `--fld-dis`; in a menu row `rowOff` with
   the reason in its tip), so nothing moves.
+- **Angles count counter-clockwise** (round 74, his rule, the Einheitskreis): 0° to the right, 90° up, in every field, typed
+  box, label and toast; a field shows the drawing's clockwise `rot` with its sign turned.
 - **The tip says the steps**: "Click into it, then the mouse wheel: … per notch (rough), Up / Down: … per press (fine). Shift: …".
 
 ## How a field works
@@ -62,7 +64,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   | line width in mm on paper (Width, hatch Line width) | 0.01 mm | 0.1 mm to the next 0.1 | 1 mm | `{ step: 0.01, wheel: 0.1, big: 1, grid: 0.01, min: 0.05, max: 20 }` (hatch width 0.01 to 20) |
   | % (every opacity, Turns black, Tolerance) | 1 % | 5 % to the next multiple of 5 | 25 % (Tolerance 5 %) | `{ step: 1, wheel: 5, big: 25, min: 10, max: 100 }` (Turns black 5 to 95, Tolerance 0 to 60) |
   | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
-  | angle (Position angle, the Array's Angle, hatch Angle) | 1° | 15° to the next multiple of 15 | 15° | `{ step: 1, wheel: 15, big: 15 }` (ui-fields.js `ANGLE`, array.js `ANGLE`) |
+  | angle (Position angle, the Array's Angle, hatch Angle; round 74, his wish, was 1° / 15°) | 0.1° | 1° (decimals kept) | keys 1°, wheel 10° | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `ANGLE`, array.js `ANGLE`, the same as a distance) |
   | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
   | a value with standard sizes (PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
   | text height (his wish) | 0.1 mm (a value between goes to the next 0.1 first) | the next size of its list | keys 1 mm, wheel the list | `{ list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 }`: the list only on the wheel (ui-fields.js `nextValue`: a list with its own `step`) |
@@ -77,7 +79,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   value again.
 - **Decimals shown**: lengths as the drawing shows them (`DT.fmt`: up to 3 decimals in m, 2 in cm, 1 in mm, no trailing zeros), line
   widths at most 2 decimals (a typed 0.356 becomes 0.36), text heights up to 2 decimals, % whole numbers, the Position angle 1 decimal
-  (hatch and construction lines 2), counts whole. A step keeps the decimals of the shown value where the kind says so (`keep`).
+  (hatch and construction lines 2, the Array's Angle as typed, up to 4), counts whole. A step keeps the decimals of the shown value where the kind says so (`keep`).
 - **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
   (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
   grip's distance, the angle of Rotate by reference, the factor of Resize by a factor) are typed only, Enter / Esc / Tab as in
@@ -111,7 +113,7 @@ Width in CSS px.
 | `textHIn` | style bar, Text | text height | 96 | the wheel walks the list (0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm; new text 1.4), Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (`14.15 mm` fits, measured); the only text-height field |
 | `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | `data-fit="123456"`; W / H read-only while a shape is drawn (they show the typed size) |
 | `geoR` | Size | distance | 96 | the corner radius; its stepper stops at `DT.maxCornerR` |
-| `geoA` | Position | angle | 80 | |
+| `geoA` | Position | angle | 80 | counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
 | `gridSize` | top bar | distance | 76 | |
 | `picOpacity` | Image / PDF | % | 76 | |
 | `keyTol` | Background menu | % | 76 | Tolerance, 0 to 60, Shift 5 |
@@ -119,7 +121,7 @@ Width in CSS px.
 | `planLineIn` | Lines menu | list | 96 | PDF lines: steps through `DT.PLAN_LINES`, takes any typed value from 0.02 to 1 mm |
 | `inFillOpacity` | Fill menu | % | 76 | |
 | `inGapIn` | Fill menu | count (px) | 76 | Close gaps 0 to 12, `data-fit="12"` |
-| `hatchAngle` | Hatch menu | angle | 84 | |
+| `hatchAngle` | Hatch menu | angle | 84 | counter-clockwise, 2 decimals shown |
 | `hatchScale` | Hatch menu | factor | 84 | 0.05 to 200 |
 | `hatchOpacity` | Hatch menu | % | 76 | |
 | `hatchWidth` | Hatch menu | line width | 96 | 0.01 to 20; with `Auto` on it shows the Auto width, a typed or stepped one turns Auto off |
@@ -127,7 +129,7 @@ Width in CSS px.
 | `convHIn` | conveyor panel | real mm | 76 | side view only, else greyed |
 | `arrCols`, `arrRows`, `arrCount` | Array panel | count | 108 | Shift 10 |
 | `arrDx`, `arrDy` | Array panel | distance | 108 | spacing or gap; a direction button beside each |
-| `arrFill` | Array panel | angle | 108 | 1 to 360 |
+| `arrFill` | Array panel | angle | 108 | 1 to 360, an amount (the direction button beside it: counter-clockwise by default) |
 | `arrDiam` | Array panel | distance | 136 | |
 | `arrCx`, `arrCy` | Array panel | distance | 104 | |
 | colour picker R, G, B | colour picker | colour value | 76 | gaps 6 px |

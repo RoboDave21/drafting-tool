@@ -164,7 +164,7 @@
     } else {
       const z = DT.size(one);
       setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false));
-      setVal(a, parseFloat((one.rot || 0).toFixed(1)));
+      setVal(a, parseFloat(U.shownRot(one.rot).toFixed(1)) || 0); // round 74: counter-clockwise
     }
 
     $('btnUndo').disabled = !DT.canUndo();

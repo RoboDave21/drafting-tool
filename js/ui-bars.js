@@ -50,7 +50,7 @@
     scalef2: 'Type the factor: 2 = double, 0.5 = half, 150 % (Backspace corrects). The selection follows as you type; Enter or a click applies it. Esc: cancel.',
     rotref: 'Rotate by reference: click the turning point (it snaps). You can zoom and move the view in between. Esc: cancel.', // round 59, step by step
     rotref1: 'Rotate by reference: click the reference point, the point that should turn (for example the end of a wall). Shift: 15° steps, Alt: no snapping, Esc: cancel.',
-    rotref2: 'Move the mouse: the selection turns with it; click where the reference should point. Guides: horizontal, vertical, straight on, 90°; corners and ends of other objects snap. Shift: 15° steps, Alt: free, type an angle (anticlockwise) and Enter. Esc: cancel.',
+    rotref2: 'Move the mouse: the selection turns with it; click where the reference should point. Guides: horizontal, vertical, straight on, 90°; corners and ends of other objects snap. Shift: 15° steps, Alt: free, type an angle (counter-clockwise) and Enter. Esc: cancel.',
     origin: 'Click the point that should become the zero point (X 0, Y 0). Points snap; Alt: no snapping, Esc: cancel.',
     crop: 'Drag the handles to crop the image. Drag the image to move the frame over it. Enter, Esc or a click outside ends cropping.',
     fcrop: 'Crop, free shape: click points around the part to keep, or hold the mouse button and draw; both mixed. Click the first point, Enter or right-click: crop. Backspace: last point back, Esc: cancel. Points snap; Shift: 15\u00b0 steps, Alt: no snapping.',

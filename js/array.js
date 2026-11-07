@@ -345,8 +345,8 @@
   // how the fields step (DT.ui.stepper): spacing and gap not below 0 (typing a negative value still turns them round).
   // Round 54 (his wish: like the other fields, docs/design/fields.md): the counts by 1 (whole numbers only, Shift 10); the
   // distances like Size and Position: the wheel 1 unit, Up / Down 0.1 unit, Shift 10 / 1, the decimals kept; the angle like
-  // the angle fields: 1° per key, 15° per wheel notch to the next multiple of 15, Shift 15°. Before: 1 for all of them.
-  const DIST = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }, ANGLE = { step: 1, wheel: 15, big: 15 };
+  // the angle fields: round 74, 0.1° per key, 1° per wheel notch, Shift 1° / 10° (rounds 54 to 73: 1° / 15°).
+  const DIST = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }, ANGLE = DIST;
   const STEPS = { arrCols: { step: 1, min: 1 }, arrRows: { step: 1, min: 1 }, arrCount: { step: 1, min: 1 },
     arrDx: Object.assign({ min: 0 }, DIST), arrDy: Object.assign({ min: 0 }, DIST), arrFill: Object.assign({ min: 1, max: 360 }, ANGLE),
     arrDiam: Object.assign({ pos: true }, DIST), arrCx: DIST, arrCy: DIST };
