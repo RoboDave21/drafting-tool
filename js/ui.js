@@ -2974,4 +2974,15 @@
   window.addEventListener('beforeunload', function (e) {
     if (DT.tabs.anyDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
+  // Round 67: a typed or pasted ⌀ (U+2300) or ∅ (U+2205), which Arimo lacks, becomes Ø (U+00D8) in every text field (the text
+  // editor of texts, labels, dimensions and callouts, the pipe table, names ...), before the field's own handlers see it; the
+  // cursor stays where it was (each sign is one character, like Ø)
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (!(t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && /^(text|search)$/.test(t.type)))) return;
+    if (t.value.search(DT.DIA_RE) < 0) return;
+    const a = t.selectionStart, b = t.selectionEnd;
+    t.value = DT.fixDia(t.value);
+    try { t.setSelectionRange(a, b); } catch (err) { /* not every field has a cursor */ }
+  }, true);
 })();

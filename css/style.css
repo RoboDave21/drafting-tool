@@ -82,8 +82,13 @@
 
 /* The interface font (round 27e, his choice): Inter, the font of Figma's interface, made for screens. Stored in lib/ (works
    offline and from file://, nothing is asked from Google); Segoe UI if it cannot be read. One file holds every weight.
-   The text in the drawing stays Arial (screen, PNG) and Helvetica (PDF): DT.FONT. */
+   The text in the drawing is Arimo (round 67): DT.FONT. */
 @font-face { font-family: "Inter"; src: url("../lib/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+/* The drawing's font (round 67, his choice): Arimo, Google's free twin of Arial (the same widths), the variable font (weights
+   400 to 700, bold = 700), stored in lib/ like Inter. core.js DT.fontsLoaded loads it before the first frame and every export;
+   the PDF embeds the static Arimo files (lib/arimo-pdf.js). */
+@font-face { font-family: "Arimo"; src: url("../lib/ArimoVariable.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: block; }
+@font-face { font-family: "Arimo"; src: url("../lib/ArimoVariable-Italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: block; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
@@ -510,7 +515,7 @@ button.dir svg { display: block; }
 #textedit {
   display: none; position: absolute; transform: translate(-50%, -50%);
   min-width: 60px; padding: 2px 4px; border: 1px solid #2563eb; border-radius: 2px; outline: 0;
-  background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arial */
+  background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: "Arimo", Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arimo (round 67) */
   resize: none; overflow: hidden; white-space: pre; text-align: center;
 }
 /* typed sizes while drawing (round 28): two small fields on the shape (W / H, or length / angle), placed by tools.js.

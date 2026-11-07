@@ -34,12 +34,14 @@
   }
   DT.pipeTable = load('dt.pipeTable', null);
   if (!DT.pipeTable || !Array.isArray(DT.pipeTable.rows) || !Array.isArray(DT.pipeTable.bends) || !DT.pipeTable.rows.length) DT.pipeTable = DT.pipeStandard();
+  else for (const r of DT.pipeTable.rows) r.dn = DT.fixDia(r.dn); // round 67: ⌀ and ∅ become Ø (core.js DT.fixDia), like in the drawings
   DT.savePipeTable = function (t) {
     DT.pipeTable = t;
     try { localStorage.setItem('dt.pipeTable', JSON.stringify(t)); } catch (e) { /* ignore */ }
   };
   // the next pipe: size, bend type, label (remembered in the browser)
   DT.pipeStyle = Object.assign({ dn: 'DN250', bend: '3D', label: false }, load('dt.pipe', {}));
+  DT.pipeStyle.dn = DT.fixDia(DT.pipeStyle.dn); // round 67: like the table
   DT.savePipeStyle = function () {
     try { localStorage.setItem('dt.pipe', JSON.stringify(DT.pipeStyle)); } catch (e) { /* ignore */ }
   };

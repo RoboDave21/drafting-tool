@@ -11,7 +11,8 @@
 
   DT.PT_MM = 25.4 / 72; // one typographic point in mm
   // Text height as in CAD (ISO 3098): the height of a capital letter, in mm on paper. A capital
-  // of Arial (and of the PDF's Helvetica) is 0.716 of the font size.
+  // of Arial (and of the PDF's Helvetica) is 0.716 of the font size. Round 67: the drawing's font is Arimo (Arial's widths),
+  // whose capitals are 0.688 of the font size; the font size is kept (so every text keeps its width and place), see docs.
   DT.CAP = 0.716;
   DT.KINDS = ['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud'];
   // Box forms that are a polygon fitted to the width and height (round 34: right-angled triangle, pentagon, hexagon with flat
@@ -271,20 +272,31 @@
   };
 
   const mctx = document.createElement('canvas').getContext('2d');
-  DT.FONT = 'Arial, sans-serif';
+  // Round 67: the drawing's font is Arimo (lib/ArimoVariable*.woff2, css/style.css), Google's free twin of Arial with the
+  // same letter widths; Arial only until it has loaded (nothing is drawn before, see DT.fontsLoaded) or if it cannot load.
+  DT.FONT = '"Arimo", Arial, sans-serif';
+  // Loads the four looks (regular, bold, italic, bold italic) before the first frame (render.js waits for DT.fontsReady) and
+  // before every export (io.js awaits it); a font the page has not used yet would else be drawn in Arial once. Works from file://.
+  DT.fontsReady = false;
+  DT.fontsLoaded = (function () {
+    const done = function () { DT.fontsReady = true; if (DT.requestRender) DT.requestRender(); };
+    if (!document.fonts || !document.fonts.load) { done(); return Promise.resolve(); }
+    const all = Promise.all(['', 'bold ', 'italic ', 'italic bold '].map(function (st) { return document.fonts.load(st + '100px "Arimo"', 'HØ'); }));
+    return Promise.race([all.catch(function () {}), new Promise(function (r) { setTimeout(r, 4000); })]).then(done);
+  })();
   // font size (em) in mm from the text height (capital letter height)
   DT.fontMm = function (s) { return (s.textH || 3.5) / DT.CAP; };
   DT.textLines = function (s) { return String(s.text || '').split('\n'); };
   // canvas font at 100px (text is drawn at 100px and scaled, see render.js)
   DT.fontCss = function (s) { return (s.italic ? 'italic ' : '') + (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
-  // where the alphabetic baseline lies below the middle of a text line, in font sizes (canvas 'middle')
-  DT.TEXT_MID = (function () {
-    mctx.font = '100px ' + DT.FONT;
-    mctx.textBaseline = 'middle';
-    const m = mctx.measureText('H');
-    mctx.textBaseline = 'alphabetic';
-    return m.alphabeticBaseline != null ? -m.alphabeticBaseline / 100 : 0.33;
-  })();
+  // where the alphabetic baseline lies below the middle of a text line, in font sizes. Until round 67 measured from Arial's
+  // canvas 'middle' (0.27578125); Arimo's 'middle' lies elsewhere (0.31), so the value is kept fixed and text is drawn on its
+  // alphabetic baseline: every line sits exactly where it did (render.js drawTextBlock, pdfvector.js).
+  DT.TEXT_MID = 0.27578125;
+  // Round 67: the diameter signs ⌀ (U+2300) and ∅ (U+2205), which Arimo lacks, become Ø (U+00D8): when typed or pasted into any
+  // field (ui.js), and in drawings and clipboards from before (DT.migrateShape), the pipe table (pipe.js)
+  DT.DIA_RE = /[⌀∅]/g;
+  DT.fixDia = function (t) { return typeof t === 'string' && t.search(DT.DIA_RE) >= 0 ? t.replace(DT.DIA_RE, 'Ø') : t; };
   // left, center or right; text blocks are left-aligned and labels centred unless set otherwise
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
   // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
@@ -351,6 +363,9 @@
     doc.palettes = DT.cleanPalettes(doc.palettes);
   };
   DT.migrateShape = function (s) {
+    if (s.text != null) s.text = DT.fixDia(s.text); // round 67: ⌀ and ∅ become Ø (see DT.fixDia)
+    if (s.name != null) s.name = DT.fixDia(s.name);
+    if (s.pipe && s.pipe.dn != null) s.pipe.dn = DT.fixDia(s.pipe.dn);
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
       if (s.textH == null) s.textH = (s.fontSize || 12) * DT.PT_MM * DT.CAP;
       delete s.fontSize;

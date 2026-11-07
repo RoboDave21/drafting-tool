@@ -289,6 +289,7 @@
 
   // planOnly: only the plans (for the PDF, where the shapes are added as vectors)
   async function renderExport(p, transparent, planOnly) {
+    await DT.fontsLoaded; // round 67: never a picture with the fallback font
     const c = document.createElement('canvas');
     c.width = p.W; c.height = p.H;
     const cx = c.getContext('2d');
@@ -308,6 +309,9 @@
 
   // PDF: the plan as one picture at the chosen resolution, the shapes on top as vector lines and text
   async function exportPdf(p) {
+    await DT.fontsLoaded;
+    // round 67: the static Arimo files for the PDF, loaded on the first PDF export (lib/arimo-pdf.js); missing: Helvetica
+    if (!(await DT.loadPdfFonts())) DT.toast('The font file lib/arimo-pdf.js is missing: the PDF uses Helvetica.', 6000);
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [p.pw, p.ph], orientation: p.pw > p.ph ? 'landscape' : 'portrait', compress: true });
     const a0 = p.area;
     if (DT.doc.shapes.some(function (s) { const b = DT.aabb(s); return DT.isPlan(s) && b.x < a0.x + a0.w && b.x + b.w > a0.x && b.y < a0.y + a0.h && b.y + b.h > a0.y; })) {

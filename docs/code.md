@@ -13,7 +13,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step, no installation. |
 | Browser | Edge or Chrome (the native Save/Open dialogs need them). Firefox falls back to downloads. |
 | Language | English user interface. |
-| Libraries | Stored in `lib/` so the tool works offline: Inter (round 27e, the interface font), pdf.js 3.11.174 (reads PDFs), jsPDF 2.5.1 (writes PDFs), Clipper 6.4.2 (`clipper.js`, Boost licence; unite/minus/intersect/exclude/divide). No drawing library; the canvas code is our own. |
+| Libraries | Stored in `lib/` so the tool works offline: Inter (round 27e, the interface font), Arimo (round 67, the drawing's font: the variable woff2 files for the screen, `arimo-pdf.js` with the static TTFs for the PDF), pdf.js 3.11.174 (reads PDFs), jsPDF 2.5.1 (writes PDFs), Clipper 6.4.2 (`clipper.js`, Boost licence; unite/minus/intersect/exclude/divide). No drawing library; the canvas code is our own. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (modules do not load from `file://`). Everything hangs off one global object `DT`. |
 | Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m. Chosen in the top bar after `Scale` (round 29d, his report: the browser's own dropdown did not fit the design): `#btnUnit`, a `menuBtn` (the unit and the small triangle, 58 px wide like the `<select>` it replaced, so nothing moved) that opens `#unitPop`, a `.sizeList` like the text heights (unit, then its name in `--text-4`; the current one in `--sel-bg`; `popup()`, so a click elsewhere or Esc closes it); a pick sets `DT.doc.unit` and is one undo step (none when it is the same unit). **Dialog dropdowns (round 29e, his wish "match them"):** every `<select>` inside a `<dialog>` is dressed at start-up by ui.js `dressSelect`: the select stays (hidden, `select.dressed`) and holds the value, so dialogs and io.js read, set and listen to it unchanged; its own `value` / `selectedIndex` setters are wrapped so a programmatic change updates the button; a `button.menuBtn.selBtn` after it shows the chosen option (all options stacked in one grid cell, only the chosen one visible: as wide as the longest, never resizing); a click opens a `.pop.selPop` with a `.sizeList` of the options (disabled ones greyed, the chosen one `--sel-bg`), appended to the dialog itself because a modal dialog is in the top layer (a list in `<body>` would be hidden behind it); it opens above the button when there is no room below; a pick sets the value and sends `input` and `change`. Up / Down on the button step through the enabled options, Enter on it is OK (the dialogs' Enter rule now also takes `.selBtn`), Esc closes an open list before the dialog (`cancel` prevented once), a click elsewhere in the dialog or its closing closes the list. A new `<select>` in a dialog gets this look by itself. |
 
@@ -47,7 +47,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
-| `lib/` | Third-party libraries, unchanged. |
+| `lib/` | Third-party libraries, unchanged. Round 67: `ArimoVariable.woff2`, `ArimoVariable-Italic.woff2`, `Arimo-LICENSE.txt` and `arimo-pdf.js` (the four static Arimo TTFs as base64 in `window.DT_ARIMO_PDF`, made from the official files unchanged with a few lines of Node: `fs.readFileSync(ttf).toString('base64')`; loaded only by the first PDF export). |
 | `tests/pixels/` | Round 52: the pixel test (not part of the app): `node tests/pixels/audit.js` opens every screen in a headless Edge at 100 / 125 / 150 %, light and dark, and measures soft edges, centring, icon sharpness and the gaps around pills and colour squares on screen images (README there; test pattern in `docs/testing.md`). |
 | `tests/text-menu/` | Round 56: the Text menu test (not part of the app): `node tests/text-menu/run.js` clicks Bold / Italic / Underline, Align, Vertical and the text colour with the mouse on every kind of object with text, alone and mixed, with Undo / Redo and save / open (uses `tests/pixels/cdp.js`; `docs/testing.md`). |
 | `Setup.cmd`, `Uninstall.cmd` | One-time Windows setup and its undo, double-clicked by the user (CRLF line endings, see `.gitattributes`). |
@@ -275,7 +275,7 @@ text is being edited), `cropId` (picture or plan in crop mode), `planDetails` (s
 - **core.js:** `newDoc`, `commit`, `undo`, `redo`, `resetHistory`, `rot`, `toLocal`, `toWorld`,
   `size`, `frame`, `aabb`, `localPoly`, `hit`, `distSeg`, `measureText`, `textExtent`, `textColorOf`,
   `fontCss` (canvas font with bold and italic), `fontMm` (font size from `textH`), `CAP`, `TEXT_MID`
-  (baseline below the middle of a line, also used by pdfvector.js), `alignOf`, `bgOpacity`,
+  (baseline below the middle of a line, also used by pdfvector.js; round 67 fixed at Arial's 0.27578125), round 67: `FONT` (Arimo), `fontsLoaded` / `fontsReady` (the drawing's font loaded: the first frame and every export wait), `fixDia` / `DIA_RE` (⌀ ∅ → Ø), `alignOf`, `bgOpacity`,
   `dimGeom`, `dimLayout` (dimension text lines and their places), `dimLineW`, `dimLabel` (frame around
   all of it), `dimText`, `moveFrom`, `scalePts`, `mapPts`, `scaleShape`, `rotateShape`
   (several shapes at once), `isPointShape` (free and path), `isClosed`, `smoothPts`, `simplify`,
@@ -359,5 +359,6 @@ not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
 - The keyboard handler ignores keys while a dialog is open or a text field has focus.
 - Lines on screen are drawn at least 1 pixel wide (`minW`); the export uses exact widths.
 - Text is drawn at a 100 px font and scaled, which keeps very small text sizes exact.
+- Round 67: canvas text in a font the page has not used yet is drawn in the fallback font once (the browser loads it only then). The drawing's font is loaded first (`DT.fontsLoaded`); a new place that draws drawing text outside `render()` / the exports must await it too. Text blocks are drawn on their alphabetic baseline (`DT.TEXT_MID`), not with `textBaseline = 'middle'`, which lies elsewhere in Arimo.
 
 ---

@@ -84,15 +84,15 @@
     c.scale(k, k);
     c.font = DT.fontCss(s);
     c.fillStyle = DT.textColorOf(s);
-    c.textBaseline = 'middle';
+    c.textBaseline = 'alphabetic'; // round 67: on the baseline Arial's 'middle' gave (DT.TEXT_MID), so text keeps its place in Arimo
     c.textAlign = align;
     const x = align === 'center' ? 0 : (align === 'left' ? -half : half) / k;
     for (let i = 0; i < lines.length; i++) {
-      const y = ((dy || 0) - z.h / 2 + (i + 0.5) * f * 1.25) / k;
+      const y = ((dy || 0) - z.h / 2 + (i + 0.5) * f * 1.25) / k + DT.TEXT_MID * 100; // the baseline
       c.fillText(lines[i], x, y);
       if (s.underline && lines[i]) { // like Arial's own underline: 0.1 below the baseline, 0.07 thick
         const w = c.measureText(lines[i]).width;
-        c.fillRect(align === 'center' ? x - w / 2 : align === 'left' ? x : x - w, y + DT.TEXT_MID * 100 + 10, w, 7);
+        c.fillRect(align === 'center' ? x - w / 2 : align === 'left' ? x : x - w, y + 10, w, 7);
       }
     }
     c.restore();
@@ -1420,6 +1420,7 @@
     const key = [v.zoom, v.ox, v.oy, W, H].join();
     if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
     if (!DT.isPlan) return; // a frame before plan.js has loaded (slow reload); the start of the app draws again
+    if (!DT.fontsReady) return; // round 67: not before the drawing's font (Arimo) has loaded (core.js DT.fontsLoaded draws again)
     const pv = DT.preview && DT.preview.list(); // round 55: the result a Combine / Align option would give (preview.js)
     const all = pv ? pv.shapes : DT.doc.shapes;
     const plans = all.filter(DT.isPlan);

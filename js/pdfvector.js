@@ -7,15 +7,55 @@
  * paths with lines, curves, rectangles, ellipses and rounded corners, fill (also even-odd), stroke,
  * dashes, transparency, text and pictures. Coordinates are page millimetres, y downwards, like the
  * canvas; they are converted to PDF points (y upwards) when written.
- * Text uses the PDF's built-in Helvetica (same letter widths as Arial), which knows Western European
- * characters only.
+ * Text (round 67): Arimo, the drawing's font, embedded in the PDF (the static files in lib/arimo-pdf.js, loaded on the first
+ * PDF export by DT.loadPdfFonts; jsPDF embeds only the letters used), so every character Arimo has stays real, searchable
+ * text. A line with a character Arimo lacks becomes a sharp picture. Without the font file: the PDF's built-in Helvetica (the
+ * same widths), which knows Western European characters only.
  */
 (function () {
   const DT = window.DT;
 
-  const MID = DT.TEXT_MID; // where the baseline lies below the middle of the text, in font sizes
+  // Round 67: the static Arimo fonts for the PDF (about 2.6 MB of base64), loaded only when a PDF is exported, with a <script>
+  // tag (works from file://, fetch would not). Resolves true when they are there.
+  let fontsPending = null;
+  DT.loadPdfFonts = function () {
+    if (window.DT_ARIMO_PDF) return Promise.resolve(true);
+    if (!fontsPending) {
+      fontsPending = new Promise(function (resolve) {
+        const sc = document.createElement('script');
+        sc.src = 'lib/arimo-pdf.js';
+        sc.onload = function () { resolve(!!window.DT_ARIMO_PDF); };
+        sc.onerror = function () { fontsPending = null; sc.remove(); resolve(false); };
+        document.head.appendChild(sc);
+      });
+    }
+    return fontsPending;
+  };
+  const mctx = document.createElement('canvas').getContext('2d'); // measures with the screen's font (round 67)
+  // adds one style of Arimo to a jsPDF document the first time a text uses it (an unused style would still cost about 28 KB);
+  // jsPDF embeds only the letters used. False: no font file (or it failed), so Helvetica.
+  function addArimo(doc, st) {
+    const F = window.DT_ARIMO_PDF;
+    if (!F || !F[st]) return false;
+    doc.dtArimo = doc.dtArimo || {};
+    if (doc.dtArimo[st] == null) {
+      try { doc.addFileToVFS('Arimo-' + st + '.ttf', F[st]); doc.addFont('Arimo-' + st + '.ttf', 'Arimo', st, undefined, 'Identity-H'); doc.dtArimo[st] = true; } catch (e) { doc.dtArimo[st] = false; }
+    }
+    return doc.dtArimo[st];
+  }
+  // true when the font now set has every character of the text (characters outside the Basic Multilingual Plane: never)
+  function fontHas(doc, text) {
+    const meta = doc.getFont().metadata, map = meta && meta.cmap && meta.cmap.unicode && meta.cmap.unicode.codeMap;
+    if (!map) return false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdfff) return false;
+      if (!map[c]) return false;
+    }
+    return true;
+  }
 
-  // characters the PDF's built-in fonts have (Windows Western European)
+  // characters the PDF's built-in fonts have (Windows Western European; only used without the Arimo file)
   const PDF_CHARS = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
 
   function parseColor(v) {
@@ -191,34 +231,69 @@
     ctx.clip = function (rule) { clipAlpha.push(alpha); out('q'); out(path.join('\n')); out(rule === 'evenodd' ? 'W* n' : 'W n'); path = []; }; // even-odd: holes of combined shapes (round 53)
     ctx.endClip = function () { out('Q'); const a = clipAlpha.pop(); alpha = -1; setAlpha(a == null || a < 0 ? 1 : a); };
 
-    // Helvetica in the weight and slant of the canvas font (italic = Helvetica-Oblique)
+    // Arimo (round 67; without its file Helvetica, italic = Helvetica-Oblique) in the weight and slant of the canvas font
+    const arimo = !!window.DT_ARIMO_PDF;
+    let onArimo = false; // the font set last is Arimo (a style that failed to embed: Helvetica)
     function setFont() {
-      const b = /\bbold\b/.test(ctx.font), i = /\bitalic\b/.test(ctx.font);
-      doc.setFont('helvetica', b && i ? 'bolditalic' : b ? 'bold' : i ? 'italic' : 'normal');
+      const b = /\bbold\b/.test(ctx.font), i = /\bitalic\b/.test(ctx.font), st = b && i ? 'bolditalic' : b ? 'bold' : i ? 'italic' : 'normal';
+      onArimo = arimo && addArimo(doc, st);
+      doc.setFont(onArimo ? 'Arimo' : 'helvetica', st);
     }
-    ctx.measureText = function (t) { setFont(); return { width: doc.getStringUnitWidth(String(t)) * (parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10) }; };
+    // Round 67: with Arimo the widths come from the screen's own font (the same file's widths, with its kerning: AV, Ty, Wa
+    // ... sit closer), so a line is exactly as wide in the PDF as on the screen (before, the PDF had no kerning and a text could
+    // run past its frame); an underline gets the same width too
+    function screenW(t) { mctx.font = ctx.font; return mctx.measureText(t).width; } // in the current px units
+    ctx.measureText = function (t) {
+      if (arimo) return { width: screenW(String(t)) };
+      setFont(); return { width: doc.getStringUnitWidth(String(t)) * (parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10) };
+    };
     ctx.fillText = function (text, x, y) {
       text = String(text);
       if (!text) return;
       const px = parseFloat(/([\d.]+)px/.exec(ctx.font)[1]) || 10;
       const s = scaleOf(), size = px * s; // font size on the page in mm
       if (!(size > 0)) return;
-      if (!PDF_CHARS.test(text)) return textPicture(text, x, y, px, s);
       setFont();
+      if (onArimo ? !fontHas(doc, text) : !PDF_CHARS.test(text)) return textPicture(text, x, y, px, s);
       doc.setFontSize((size * 72) / 25.4);
       const c = parseColor(ctx.fillStyle);
       setAlpha(ctx.globalAlpha * c[3]);
       doc.setTextColor(c[0], c[1], c[2]);
       const ux = m[0] / s, uy = m[1] / s, dx = m[2] / s, dy = m[3] / s; // text direction and "down" on the page
-      const w = doc.getStringUnitWidth(text) * size;
+      const w = onArimo ? (screenW(text) / px) * size : doc.getStringUnitWidth(text) * size;
       const along = ctx.textAlign === 'center' ? -w / 2 : ctx.textAlign === 'right' || ctx.textAlign === 'end' ? -w : 0;
-      const down = ctx.textBaseline === 'middle' ? MID * size : ctx.textBaseline === 'top' ? 0.75 * size : 0;
-      const p = tr(x, y);
+      const down = ctx.textBaseline === 'middle' ? DT.TEXT_MID * size : ctx.textBaseline === 'top' ? 0.75 * size : 0;
+      const p = tr(x, y), q = { x: p.x + ux * along + dx * down, y: p.y + uy * along + dy * down };
+      if (onArimo) return kernedText(text, q, [ux, uy, dx, dy], size, px, c);
       const angle = (-Math.atan2(uy, ux) * 180) / Math.PI;
-      doc.text(text, p.x + ux * along + dx * down, p.y + uy * along + dy * down, angle ? { angle: angle } : undefined);
+      doc.text(text, q.x, q.y, angle ? { angle: angle } : undefined);
     };
+    // One text object with the kerning of the screen: each letter's place is the screen's (the width of the text before it),
+    // the differences to the font's plain widths written as TJ adjustments (thousandths of the font size). One line stays one
+    // piece of searchable text (jsPDF's pdfEscape16 picks the glyphs, notes them for the embedded subset and for copying text).
+    function kernedText(text, q, dir, size, px, c) {
+      const f = doc.getFont(), parts = [];
+      let pdfAt = 0, run = '';
+      for (let i = 0; i < text.length; i++) {
+        // where the screen puts this letter (with the kerning to the one before it), in thousandths of the size
+        const at = i ? ((screenW(text.slice(0, i + 1)) - screenW(text[i])) / px) * 1000 : 0;
+        const adj = Math.round((pdfAt - at) * 100) / 100;
+        if (i > 0 && Math.abs(adj) >= 0.5) { parts.push('<' + run + '>', num(adj)); run = ''; pdfAt = at; }
+        run += doc.pdfEscape16(text[i], f);
+        pdfAt += doc.getStringUnitWidth(text[i]) * 1000;
+      }
+      parts.push('<' + run + '>');
+      const X = q.x * k, Y = (H - q.y) * k;
+      out('BT');
+      out('/' + f.id + ' ' + num((size * 72) / 25.4) + ' Tf');
+      out(rgb(c) + ' rg');
+      // text space: x along the line, y up from the baseline (the page's y points down, the PDF's up)
+      out([dir[0], -dir[1], -dir[2], dir[3]].map(num).join(' ') + ' ' + num(X) + ' ' + num(Y) + ' Tm');
+      out('[' + parts.join(' ') + '] TJ');
+      out('ET');
+    }
 
-    // A line with characters the PDF font does not have (⌀, ≈, Greek ...) becomes a sharp picture
+    // A line with characters the PDF font does not have (round 67: Arimo lacks e.g. ✓ ⌀ ∅ and emoji) becomes a sharp picture
     // of about 600 DPI, drawn with the same font as on screen.
     function textPicture(text, x, y, px, s) {
       const g0 = document.createElement('canvas').getContext('2d');
@@ -229,10 +304,10 @@
       c.width = Math.max(1, Math.ceil(w * ppu)); c.height = Math.max(1, Math.ceil(h * ppu));
       const g = c.getContext('2d');
       g.scale(ppu, ppu);
-      g.font = ctx.font; g.fillStyle = ctx.fillStyle; g.textBaseline = 'middle'; g.textAlign = 'left';
-      g.fillText(text, 0, h / 2);
+      g.font = ctx.font; g.fillStyle = ctx.fillStyle; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillText(text, 0, h / 2 + DT.TEXT_MID * px); // round 67: on the baseline of the line's middle (DT.TEXT_MID)
       const left = ctx.textAlign === 'center' ? x - w / 2 : ctx.textAlign === 'right' || ctx.textAlign === 'end' ? x - w : x;
-      const top = ctx.textBaseline === 'middle' ? y - h / 2 : ctx.textBaseline === 'top' ? y : y - px * (MID + 0.625);
+      const top = ctx.textBaseline === 'middle' ? y - h / 2 : ctx.textBaseline === 'top' ? y : y - px * (DT.TEXT_MID + 0.625);
       ctx.drawImage(c, left, top, c.width / ppu, c.height / ppu);
     }
 

@@ -8,6 +8,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 ## 5. Open items
 
 ### Waiting for the user's feedback
+- Round 67 (the drawing's text in Arimo on the screen, in the PNG and in the PDF, the PDF with Arimo embedded and its special characters as real text, the PDF's letters spaced exactly as on the screen; ⌀ and ∅ become Ø): built and tested by the AI. Ask: do the letters look good on his screen and on paper; is a 1.4 mm text with 1.35 mm capitals right for him (kept so nothing moves), or should the capitals be exactly the size shown (all text 4 % bigger, old labels and note wraps move); is the PDF size fine (+28 KB per text style used).
 - Round 66 (Offset on construction lines; dimensions with the arrows' heads, Filled / Open / Dot in the dimension panel, the extension lines 1.5 mm beyond as before round 58, also on dimensions drawn since round 58; the text size field: the wheel the list, Up / Down 0.1 mm, Shift 1 mm): built and tested by the AI. Ask: do the dimensions look right now with thin and thick lines (the 1.6 mm heads at 0.25 mm)? Is 0.1 mm per key press right for the text size? Should a line lying on a construction line keep priority for Offset (now the line is taken there)? Not tested: his own screen, mouse and plans, printing on paper.
 - Round 65 (the Keyboard shortcuts window: six categories in a pill switch, two columns with key caps, a search field, the last category remembered): built and tested by the AI. Ask: is it easy to read and to find something now? Are the six names and the grouping right (`View & snap`, `While drawing` as its own group)? Is the search useful (the cursor is in it when the window opens)? Anything missing, or a row in the wrong group? Any of the AI's choices in the round 65 history entry to change. Round 65b (wider window, the mouse's wheel centred): does it still scroll on his screen? If so, which screen and Windows scaling.
 - Round 64 (the Callout tool: number in a circle, number on a line, note with an arrow): built and tested by the AI. Ask: do the sizes look right on his plans (the circle 3.5 mm across for one digit at 1.4 mm text, the dot, the 40 mm note width)? Should the next number fill gaps (now: highest + 1)? Should a copy keep its number instead of getting the next one? Should the tool stay after a callout (now yes, like dimensions)? Is N a good key, and the button's place under Text? Should notes get `Align` (now on the side of the arrow)? Any of the AI's choices in the round 64 history entry to change.
@@ -336,8 +337,8 @@ the plan's lines could also become snap targets (`DT.snapTargets` in snap.js).
 - Crash backup in a browser without Web Locks (very old ones): a tab counts as closed after 10 s
   without a sign of life, and background tabs report only about once a minute, so a drawing still
   open elsewhere can be offered for restore. Edge and Chrome have Web Locks (fixed 2026-11-01).
-- In the PDF export the plans are one raster picture. Text uses Helvetica (same widths as
-  Arial, so positions match); lines with characters such as ⌀, ≈ or Greek letters become pictures.
+- In the PDF export the plans are one raster picture. Text uses Arimo, embedded (round 67; before: Helvetica);
+  only lines with a character Arimo lacks (✓, emoji) become pictures. Text extraction by pdf.js gives µ as the Greek μ.
 - The crash backup needs a browser that allows IndexedDB for the page; if it does not, the tool
   works without backup (only a console warning). Two tabs on the same drawing make two backups.
 - After a big zoom change a detailed plan looks soft until the user holds still and it is redrawn
