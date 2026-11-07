@@ -436,15 +436,11 @@
   // the length of an arrowhead of a line, bent line or polyline with the drawn width w (before the half-length limit):
   // 4 × w + 1.5 mm before, 4 × w + 0.6 mm (0.43 of the 1.4 mm text) now: 0.1 mm → 1.0 mm (his plan's arrows 0.95 mm), 0.25 → 1.6
   DT.headLen = function (s, w) { return w * 4 + (DT.newRules(s) ? 0.6 : 1.5); };
-  // a dimension's parts in mm on paper (w = the drawn line width): the arrowhead's length and half width (of its length), how far
-  // the extension lines go beyond the dimension line and their gap at the measured points (at most). Before: 4w + 1.5, 0.36,
-  // 1.5, 1 (made for the 3.5 mm text); now these follow the dimension's own text height t (k = t / 3.5, the same at 3.5 mm),
-  // and the head is slender like in CAD (his plan: 0.95 × 0.32 mm with 1.3 mm text)
-  DT.dimParts = function (s, w) {
-    if (!DT.newRules(s)) return { head: w * 4 + 1.5, half: 0.36, over: 1.5, gap: 1 };
-    const k = (s.textH || 3.5) / 3.5;
-    return { head: w * 4 + 1.5 * k, half: 0.22, over: 1.5 * k, gap: k };
-  };
+  // a dimension's extension lines in mm on paper: how far they go beyond the dimension line, and their gap at the measured points
+  // (at most). Round 66 (his wish): as before round 58 for every dimension; its arrowheads are those of arrows (DT.headLen and the
+  // arrowhead look, render.js drawDim). Round 58's DT.dimParts (slender heads, parts following the text height) is gone.
+  DT.DIM_OVER = 1.5;
+  DT.DIM_GAP = 1;
   // the thickness the shadow of a line-only object follows, in mm on paper: its line width; a text block without a
   // background its letters' strokes (about a tenth of the font size, bold a sixth), or its border if that is thicker
   DT.shadowLineW = function (s) {

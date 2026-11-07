@@ -457,7 +457,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #callPop .prow { grid-template-columns: 40px auto; }
 #callKindBtns button, #callHeadBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
-#headBtns button { flex-direction: column; height: auto; padding: calc(1px + var(--tn, 0px)) 6px calc(6px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 1px; }
+#headBtns button, #dimHeadBtns button { flex-direction: column; height: auto; padding: calc(1px + var(--tn, 0px)) 6px calc(6px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 1px; }
 /* shadow menu (round 18; rows like the Image / PDF menus since round 37) */
 #shadowPop .popHead .muted { font-size: 11px; }
 #shadowKindBtns { display: grid; grid-template-columns: repeat(4, 1fr); }

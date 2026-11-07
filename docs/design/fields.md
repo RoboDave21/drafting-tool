@@ -65,7 +65,8 @@ follows this file**; a field that cannot, says why in its row of the inventory b
   | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
   | angle (Position angle, the Array's Angle, hatch Angle) | 1° | 15° to the next multiple of 15 | 15° | `{ step: 1, wheel: 15, big: 15 }` (ui.js `ANGLE`, array.js `ANGLE`) |
   | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
-  | a value with standard sizes (text height, PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
+  | a value with standard sizes (PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
+  | text height (round 66, his wish) | 0.1 mm (a value between goes to the next 0.1 first) | the next size of its list | keys 1 mm, wheel the list | `{ list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 }`: the list only on the wheel (ui.js `nextValue`: a list with its own `step`) |
   | a size in real mm with a standard grid (the conveyor's width and height) | 10 mm | 50 mm | 100 mm | `{ step: 10, wheel: 50, big: 100 }` |
   | colour values (the colour picker) | 1 (C 0.005) | 5 to the next multiple of 5 (C 0.01) | 10 (C 0.05) | colorpick.js `FIELDS` (round 48) |
   | dialogs: a scale, a resolution | the next usual value | the same | the same | `{ list: SCALES }`, the DPI list |
@@ -75,7 +76,7 @@ follows this file**; a field that cannot, says why in its row of the inventory b
   is clamped and the field shows what counts (`150 %` shows `100`). Sizes never 0 or below (`pos`), the corner radius at most half the
   shorter side, line widths 0.05 to 20 mm, opacities 10 to 100 %. A value that is not a number shows the old value again.
 - **Decimals shown**: lengths as the drawing shows them (`DT.fmt`: up to 3 decimals in m, 2 in cm, 1 in mm, no trailing zeros), line
-  widths at most 2 decimals (a typed 0.356 becomes 0.36), % whole numbers, the Position angle 1 decimal (hatch and construction
+  widths at most 2 decimals (a typed 0.356 becomes 0.36), text heights up to 2 decimals (round 66), % whole numbers, the Position angle 1 decimal (hatch and construction
   lines 2), counts whole. A step keeps the decimals of the
   shown value where the kind says so (`keep`).
 - **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
@@ -106,7 +107,7 @@ Width in CSS px. "Changed" = what round 54 changed.
 | `lineOpacity` | style bar, Line | % | 76 | new (line opacity) |
 | `fillOpacity` | style bar, Fill | % | 76 | 74 → 76 |
 | `widthIn` | style bar, Width | line width (round 58: the five buttons beside it 0.1 / 0.25 / 0.5 / 1 / 2 mm, new lines 0.25; no list, any width typed) | 76 | 82.4 → 76 |
-| `textHIn` | style bar, Text | list (round 58: 0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm; new text 1.4) | 96 | 100.4 → 96 |
+| `textHIn` | style bar, Text | text height: the wheel walks the list (round 58: 0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm; new text 1.4), round 66 Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (typed 1.45; `14.15 mm` fits, measured); the only text-height field (the panels have none) | 96 | 100.4 → 96 |
 | `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | 104.7 (m) / 115 (mm) → 104 |
 | `geoR` | Size | distance | 96 | 90.7 / 101 → 96 |
 | `geoA` | Position | angle | 80 | 86 → 80; wheel 1° → 15° to the next multiple of 15, Shift 10° → 15° |

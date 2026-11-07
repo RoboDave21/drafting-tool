@@ -165,7 +165,7 @@
     box: ['kind', 'bump', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
     text: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
     line: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
-    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals'].concat(SHADOW),
+    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals', 'arrowType'].concat(SHADOW), // round 66: arrowType
     free: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
     path: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
@@ -196,6 +196,7 @@
     if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv' && s.type !== 'call') return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
     if (k === 'arrowType' && s.type === 'call') return s.kind === 'note' ? s.arrowType || 'filled' : undefined; // round 64: only a note has an arrowhead (a number a dot)
+    if (k === 'arrowType' && s.type === 'dim') return s.arrowType || 'filled'; // round 66: a dimension always shows its two heads
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
     if (HATCH.indexOf(k) >= 0) { // round 53: only where a hatch can show; its settings only while it has one
@@ -222,7 +223,7 @@
   // the shadow of the style for the next shape (none: nothing stored)
   function withShadow(s) {
     const st = DT.style;
-    s.sizeRules = DT.SIZE_RULES; // round 58: drawn with the new size rules (arrowheads, dimension parts; core.js DT.newRules)
+    s.sizeRules = DT.SIZE_RULES; // round 58: drawn with the new size rules (arrowheads of lines, arrows and dimensions; core.js DT.newRules)
     if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
     if (st.strokeOpacity != null && st.strokeOpacity < 1) s.strokeOpacity = st.strokeOpacity; // round 54: the line opacity the tool remembers (missing = 100 %)
     if (st.hatch && DT.hatchDef(st.hatch)) for (const k of HATCH) s[k] = st[k]; // round 53: the hatch the tool remembers
@@ -306,7 +307,7 @@
     return withShadow({ type: 'dim', x1: a.x, y1: a.y, x2: b.x, y2: b.y, offset: 0, text: '',
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth,
       fill: st.fill, fillOpacity: st.fillOpacity, textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline,
-      decimals: st.decimals });
+      decimals: st.decimals, arrowType: st.arrowType || 'filled' }); // round 66: the arrowhead look the tool remembers
   }
   // raw = points as drawn, sample = their spacing in world units
   function makeFree(raw, sample, closed) {

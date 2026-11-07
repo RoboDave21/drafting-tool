@@ -241,7 +241,7 @@
     // round 39 (trim.js); Shift swaps the hints of Cut and Extend with the tools
     cut: 'Cut: the piece under the mouse, up to the next crossings, shows red; click to remove it. Drag across several pieces to cut them all. A line, pipe or conveyor that crosses nothing goes whole. A pipe or conveyor is cut on its centre line; a crossing in a bend takes the whole bend. Shift: extend instead. Enter or Esc: done.',
     extend: 'Extend: point near the end of a line, pipe or conveyor; it grows to the next object in its direction (dashed; a pipe along its last straight piece, a conveyor along its axis). Click to extend it, or drag across several lines. Shift: cut instead. Enter or Esc: done.',
-    offset: 'Offset: click the line, polyline, pipe, bent line, freehand line or shape you want a parallel copy of. A pipe is copied whole, centre line to centre line.',
+    offset: 'Offset: click the line, polyline, pipe, bent line, freehand line, shape or construction line you want a parallel copy of. A pipe is copied whole, centre line to centre line.',
     offsetside: 'Offset: type the distance (or delete it and move the mouse: the copy goes through the mouse), then click the side where the copy goes. Enter: on the side of the mouse. Esc: another object.'
   };
   // round 43: the bottom bar while the mouse rests on a middle grip
@@ -774,6 +774,15 @@
       apply({ decimals: d[0] === 'auto' ? null : +d[0] });
     });
   });
+  // round 66: the dimensions' arrowheads, the same three as the Arrow tool's and the callout notes'
+  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
+    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+    addBtn($('dimHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', 'The arrowheads of the dimension: ' + d[2].toLowerCase(), d[0], function () {
+      panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
+      apply({ arrowType: d[0] });
+    });
+  });
   function refreshDimPop() {
     dimPop.classList.toggle('open', dimHover);
     if (!dimHover) return;
@@ -783,6 +792,7 @@
     const dims = DT.selected().filter(function (x) { return x.type === 'dim'; });
     const v = dims.length ? dims[0].decimals : DT.toolStyle('dim').decimals, auto = !(v >= 0 && v !== null);
     mark($('decBtns'), auto ? 'auto' : v);
+    mark($('dimHeadBtns'), dims.length ? dims[0].arrowType || 'filled' : DT.toolStyle('dim').arrowType || 'filled');
     $('decVal').textContent = auto ? 'auto' : v;
     $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
       DT.fmt(dims.length ? DT.dimGeom(dims[0]).len : 12345.678 / DT.doc.mmPerUnit, true, auto ? null : v);
@@ -1752,7 +1762,7 @@
   }
   function limit(v) { return typeof v === 'function' ? v() : v; }
   function nextValue(spec, v, dir, shift, wheel) {
-    if (spec.list) {
+    if (spec.list && (wheel || !spec.step)) { // round 66: a list with its own `step` (text height): the list on the wheel only
       const l = spec.list.filter(function (x) { return dir > 0 ? x > v + 1e-9 : x < v - 1e-9; });
       return l.length ? l[dir > 0 ? 0 : l.length - 1] : null;
     }
@@ -1843,7 +1853,9 @@
   const ANGLE = { step: 1, wheel: 15, big: 15 };
   stepper($('geoA'), ANGLE);
   stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
-  stepper($('textHIn'), { list: TEXT_HEIGHTS });
+  // round 66, his wish: the wheel walks the list (0.7, 1.0, 1.2, 1.4 …), Up / Down 0.1 mm (fine; first agreed 0.01, then his
+  // change to 0.1 in the same round), Shift + Up / Down 1 mm; a typed value between (1.45) goes to the next 0.1 first
+  stepper($('textHIn'), { list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 });
   stepper($('gridSize'), Object.assign({ pos: true }, FINE));
   // the % fields (round 41, his wish): Up / Down 1 %, the wheel 5 % (to the next multiple of 5); Shift as before
   stepper($('fillOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });

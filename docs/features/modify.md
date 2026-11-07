@@ -14,7 +14,7 @@ Related: Join lines and Continue line are part of the polyline decisions in
 From the tool list:
 
 - Cut (Shift+C) and Extend (Shift+E) (round 39; round 39b: buttons in the style bar's `Modify` group, not in this toolbar): Cut: the red piece up to the next crossings, a click or a stroke removes it; Extend: the end nearer the mouse grows to the next object (dashed preview); Shift swaps them
-- Offset (Shift+O, round 39; round 39b: the `Modify` group): click the object, type the distance (remembered), click the side; a parallel copy, bigger or smaller for boxes, polygons and circles
+- Offset (Shift+O, round 39; round 39b: the `Modify` group): click the object, type the distance (remembered), click the side; a parallel copy, bigger or smaller for boxes, polygons and circles; round 66: also on construction lines (the copy another endless construction line, its point moved the distance across, the direction kept; trim.js `offTarget` takes objects first, then construction lines, `xlineOffset`; the hovered one drawn blue, the copy dashed blue across the view; one undo step)
 - Cut, Extend and Offset on pipes (round 43): Cut on the centre line (a crossing in a bend takes the whole bend), Extend along the last straight piece, Offset copies the whole pipe centre line to centre line with standard bends
 - Middle grips with a typed distance (round 43): a click on a middle grip, then type the distance and Enter (Esc / right-click: back)
 - Resize by a factor (round 60): Resize → `By a factor…`: click the point that stays put (or Enter = the middle), type the factor (2, 0.5, 150 %) in a box at the mouse, the selection follows as typed, Enter applies (one undo step), Esc puts it back; not for locked objects; Space repeats it

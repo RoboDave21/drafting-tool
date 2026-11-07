@@ -190,8 +190,20 @@
   function offTarget(wp) {
     const tol = 5 / DT.view.zoom, sh = DT.doc.shapes;
     for (let i = sh.length - 1; i >= 0; i--) if (G.offsettable(sh[i]) && DT.hit(sh[i], wp, tol)) return sh[i];
+    const xl = DT.doc.xlines || []; // round 66: construction lines too (objects first, so a line lying on one stays reachable)
+    for (let i = xl.length - 1; i >= 0; i--) if (DT.xlineDist(xl[i], wp) <= tol) return xl[i];
     return null;
   }
+  // round 66: Offset of a construction line: the same endless line, its point moved d to the side of m (null: m on the line)
+  function xlineOffset(x, m, d) {
+    const side = (m.x - x.x) * -x.dy + (m.y - x.y) * x.dx;
+    if (!side) return null;
+    const k = side > 0 ? d : -d, c = DT.clone(x);
+    delete c.id; delete c.x2; delete c.y2; // a round-19 line's old second point is not part of it
+    c.x = x.x - x.dy * k; c.y = x.y + x.dx * k;
+    return { xline: c };
+  }
+  function offObj(id) { return DT.byId(id) || DT.xlineById(id); }
   function typedDist() {
     const t = off && off.text != null ? String(off.text).trim() : '';
     if (!t) return null;
@@ -207,15 +219,16 @@
       DT.requestRender();
       return;
     }
-    const s = DT.byId(off.id);
+    const s = offObj(off.id);
     if (!s) { off = null; DT.brushHover = null; DT.refresh(); return; }
+    const isX = !DT.byId(off.id);
     const typed = typedDist();
     let m = mouse.wp;
     if (typed == null && DT.snapOn && !mouse.alt) m = DT.snapPoint(m, [off.id]); // the copy through the mouse: it snaps
     else DT.overlay.snap = null;
     off.m = m;
-    off.d = typed != null ? typed : G.distTo(s, m);
-    off.res = off.d > 0 ? G.offset(s, m, off.d) : null;
+    off.d = typed != null ? typed : isX ? DT.xlineDist(s, m) : G.distTo(s, m);
+    off.res = off.d > 0 ? (isX ? xlineOffset(s, m, off.d) : G.offset(s, m, off.d)) : null;
     canvas.style.cursor = 'crosshair';
     DT.requestRender();
   }
@@ -227,10 +240,11 @@
     DT.refresh();
   }
   function makeOffset() {
-    const s = off && DT.byId(off.id), r = off && off.res;
+    const s = off && offObj(off.id), r = off && off.res;
     if (!s) { off = null; return DT.refresh(); }
     if (!r || r.err) return DT.toast(r ? r.err : 'Type the distance, or move the mouse to where the copy should go.');
-    DT.doc.shapes.splice(DT.doc.shapes.indexOf(s) + 1, 0, r.shape); // just above the original
+    if (r.xline) { r.xline.id = DT.newId(); DT.doc.xlines.splice(DT.doc.xlines.indexOf(s) + 1, 0, r.xline); } // round 66
+    else DT.doc.shapes.splice(DT.doc.shapes.indexOf(s) + 1, 0, r.shape); // just above the original
     keepDist(off.d);
     off = null;
     DT.brushHover = null; DT.overlay.snap = null;
@@ -371,6 +385,9 @@
     } else if (hover && !hover.locked) {
       if (hover.mode === 'cut') drawCut(c, hover.id, [hover.piece], z); else drawExtend(c, hover.res, z);
     }
+    const hx = DT.brushHover && !DT.byId(DT.brushHover) && DT.xlineById(DT.brushHover);
+    if (hx) xlineTrace(c, hx, '#2563eb', 2, null); // round 66: the construction line a click takes (or took), blue like a selected one
+    if (off && off.res && off.res.xline) { xlineTrace(c, off.res.xline, '#fff', 3.5, null); xlineTrace(c, off.res.xline, '#2563eb', 1.5, [6, 4]); }
     if (off && off.res && off.res.shape) { // the copy, dashed
       c.lineCap = 'butt'; c.setLineDash([6, 4]);
       for (const pts of outlineOf(off.res.shape)) {
@@ -383,6 +400,12 @@
     c.restore();
     placeField();
   };
+  function xlineTrace(c, x, col, lw, dash) { // a construction line across the whole view, in screen pixels
+    const a = DT.toScreen(x), seg = DT.xlineSeg({ x: a.x, y: a.y, dx: x.dx, dy: x.dy }, { x: 0, y: 0, w: canvas.clientWidth, h: canvas.clientHeight });
+    c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash || []);
+    c.beginPath(); c.moveTo(seg[0].x, seg[0].y); c.lineTo(seg[1].x, seg[1].y); c.stroke();
+    c.setLineDash([]);
+  }
   // the distance field of Offset, next to where the object was clicked (like the typed sizes of round 28)
   function placeField() {
     if (!off) { field.classList.remove('show'); return; }

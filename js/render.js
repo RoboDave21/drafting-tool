@@ -140,7 +140,7 @@
 
   // The arrowheads of lines, bent lines and polylines (round 27): s.arrowType 'filled' (missing, the triangle of
   // before), 'open' (a V of two strokes, like a hand-drawn arrow) or 'dot' (a round dot on the end point).
-  // Dimensions keep the filled triangle (arrowHead). How far the line stops short of its end under the head:
+  // Round 66: dimensions take them too (before: always the filled triangle). How far the line stops short of its end under the head:
   // Round 54: with a line opacity below 100 % the line and its heads must not lie on top of each other (they would show
   // darker): under a filled head the line stops exactly at the head's base; open V and dot heads mask the line (headMask).
   function headCut(s, head, w) {
@@ -228,22 +228,31 @@
     const g = DT.dimGeom(s);
     if (!g.len) return;
     const w = setStroke(c, { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
-    const D = DT.dimParts(s, w), o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(D.gap, Math.abs(o) * 0.3), over = D.over;
-    const head = Math.min(g.len * 0.3, D.head);
-    c.beginPath();
-    if (Math.abs(o) > gap) { // from just off the measured point to just beyond the dimension line
-      for (const p of [[s.x1, s.y1, g.a], [s.x2, s.y2, g.b]]) {
+    // round 66 (his wish): the arrowheads of arrows and callout notes (s.arrowType: filled, open V or dot; the size from the line
+    // width, DT.headLen), the extension lines 1.5 mm beyond the dimension line and at most 1 mm off the measured points, as before
+    // round 58 (round 58's slender heads and parts that followed the text height are gone, also on dimensions drawn since then)
+    const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(DT.DIM_GAP, Math.abs(o) * 0.3), over = DT.DIM_OVER;
+    const head = Math.min(g.len * 0.3, DT.headLen(s, w)), hc = headCut(s, head, w);
+    const tips = [{ x: g.a.x, y: g.a.y, ux: -g.ux, uy: -g.uy }, { x: g.b.x, y: g.b.y, ux: g.ux, uy: g.uy }];
+    // below 100 % open V or dot heads mask the line (headMask): a V's mask would also cut the extension lines (it covers the round
+    // its arms), so they are drawn first, unmasked; a dot's covers only the dot, so they go inside it and nothing shows darker there
+    const masked = lineAlpha(s) < 1 && (s.arrowType === 'open' || s.arrowType === 'dot');
+    const extLines = function () {
+      if (Math.abs(o) <= gap) return;
+      for (const p of [[s.x1, s.y1, g.a], [s.x2, s.y2, g.b]]) { // from just off the measured point to just beyond the dimension line
         c.moveTo(p[0] + g.nx * gap * sg, p[1] + g.ny * gap * sg);
         c.lineTo(p[2].x + g.nx * over * sg, p[2].y + g.ny * over * sg);
       }
-    }
-    const hc = lineAlpha(s) < 1 ? head : head * 0.9; // round 54: at less than 100 % the line meets the heads' bases
+    };
+    if (masked && s.arrowType === 'open') { c.beginPath(); extLines(); c.stroke(); }
+    const m = masked && headMask(c, s, tips, head, w);
+    c.beginPath();
+    if (!masked || s.arrowType === 'dot') extLines();
     c.moveTo(g.a.x + g.ux * hc, g.a.y + g.uy * hc);
     c.lineTo(g.b.x - g.ux * hc, g.b.y - g.uy * hc);
     c.stroke();
-    c.fillStyle = s.stroke;
-    arrowHead(c, g.a.x, g.a.y, -g.ux, -g.uy, head, D.half);
-    arrowHead(c, g.b.x, g.b.y, g.ux, g.uy, head, D.half);
+    endMask(c, m);
+    for (const t of tips) lineHead(c, s, t.x, t.y, t.ux, t.uy, head, w);
     c.globalAlpha = 1; // the text has its own colour, never the line opacity
     if (s.id === DT.editingId) return;
     const L = DT.dimLayout(s); // text above and below the dimension line, upright
