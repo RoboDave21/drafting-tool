@@ -1,7 +1,6 @@
 # History: rounds 1 to 16 (2026-10-10 to 2026-11-01)
 
-Part of the handover notes: start at [START.md](../START.md). History of the rounds, verbatim from section 6 of the old `PROJECT.md`, sorted by round. An archive: read it only when a task needs to know why something is the way it is. Index: [index.md](index.md).
-Text moved here verbatim from the old `PROJECT.md`. References in it such as "see Decisions", "section 5" or "this file" mean the old sections; the table "Where the old sections went" in [START.md](../START.md) shows where each one is now.
+Part of the handover notes: start at [START.md](../START.md). An archive, read only when a task needs to know why something is the way it is; index: [index.md](index.md). The entries were written as the rounds happened and are kept unchanged. Until round 40 all notes were one file, `PROJECT.md`, so an older entry may say "see Decisions", "section 5" or "this file": its sections were 3 Decisions, 4 Features, 5 Open items, 6 History, 7 Files, 8 Data model, 9 How the code works, 10 Testing (now the feature files, open-items.md, this history, code.md and testing.md). A paragraph *Questions for David, never answered* under an entry was moved there from open-items.md in round 68, verbatim.
 
 **Round 1, 2026-10-10: version 1 ("smaller first test", chosen by the user).** Tools, one-click style
 bar, typed sizes, rotation, labels, PDF/image background with scale and calibration, save/open,
@@ -20,6 +19,9 @@ move. Reworked into large kept pictures with margin and look-ahead drawing; whol
 larger. Added the measuring tool. Pushed to GitHub for the first time.
 
 **Round 3, 2026-10-29.** Dimension tool and freehand tool. Panning now also works in the middle of a
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Dimension and freehand tools (round 3) and the freehand smoothing (round 4) have not been tested
+by him yet. Ask whether the default smoothing (5) feels right.
 measurement, calibration or dimension. Documentation rewritten into this structure.
 
 **Round 4, 2026-10-30.** The user found freehand lines drawn with the mouse too shaky. Added
@@ -31,6 +33,10 @@ changed afterwards. The preview while drawing is smoothed the same way as the re
 list of smaller ideas was saved as tasks (section 5).
 
 **Round 5, 2026-10-30.** The user asked for grouping, aligning, snapping and "the typical tools like
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 5 (snapping, grid, groups, align, combine, multi resize/rotate) is untested by him. Ask in
+particular whether snapping feels helpful or too "sticky" (radius 8 px, `RADIUS` in snap.js), and
+whether Align/Combine as menus are fine or should be visible buttons.
 unite, minus, exclude". Built: snapping (points, outlines, guide lines, optional grid; Alt = free),
 groups (Ctrl+G), align and distribute (menu), combine (menu: unite, minus front, intersect, exclude,
 divide) with the Clipper library, and resize/rotate of several shapes at once (one of the saved
@@ -43,6 +49,11 @@ Undo and Redo in the top bar are now icons (curved arrows) instead of words, at 
 (Redo changed to a round arrow in round 8).
 
 **Round 6, 2026-10-30: plan A step 1.** The user wants to paste AutoCAD screenshots and reuse
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Rounds 6 and 7: on 2026-11-01 he tested "most of the stuff and most of it works". He did not
+understand what the scissors (cut a piece out of the plan) are for; it was explained to him. Ask
+whether he wants to keep that tool. Still open: does the PDF print right, is the white threshold
+right (`LO`/`HI` in picture.js).
 objects across drawings at real size. Discussed options; he chose "plan A": one drawing scale,
 every object real size. Built: pictures as drawing objects (Ctrl+V of a screenshot, all normal
 editing, saved and exported), "Real size" for any selection, non-destructive crop, white
@@ -56,6 +67,8 @@ bold text and alignment in the `A` menu, a fade slider for the plan (also in exp
 backup with a restore question on start (one backup).
 
 **Round 8, 2026-11-01.** The user tested rounds 6 and 7: "most of it works". His points: labels in
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 8 (top/middle/bottom for labels, new Redo icon, `Plan` menu arrow) is untested by him.
 shapes should also go to the top or bottom, so text can sit in any corner (added top/middle/bottom
 in the `A` menu); the Redo icon looked too much like a mirrored Undo (now a round clockwise arrow,
 Undo stays the curved back arrow); the little menu arrow on `Plan` sat above the word because menu
@@ -63,6 +76,12 @@ buttons in the top bar were not laid out like those in the style bar (fixed). He
 scissors are for; explained (cut a piece of the plan into a picture).
 
 **Round 9, 2026-11-01: open files from Windows.** The user wanted a double-click on `.dtool` files
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 9 (open files from Windows): **test on the work PC** (no admin rights, IT blocks installing
+programs). He should update the folder there, run `Setup.cmd`, and report: did setup say "Done"
+or switch to "the PowerShell way" or say both are blocked (send its text)? Did "Windows protected
+your PC" appear? Does double-click on a `.dtool` open it? Does Greenshot's "Drafting tool" open a
+screenshot? On the development PC it is installed and tested; he wanted to try it there first.
 to open the tool, and Greenshot's menu to send a screenshot straight to it (as the background plan,
 his choice). His work PC has no admin rights. Built a helper (C# source in the repo, compiled on each
 PC by `Setup.cmd` with the compiler of .NET Framework 4) with a PowerShell stand-in for PCs where
@@ -73,6 +92,10 @@ folder with spaces and umlauts, with the tool already open, the PowerShell way, 
 uninstall. Left installed there for the user to try. Waiting for the test on his work PC.
 
 **Round 10, same day: background and pictures, Lock, drawing order.** The user found the scale
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 10 (Background menu, pictures without scale question, Lock, four order buttons): he said
+"everything works great". He also asked again what the scissors are for (explained: they copy a piece of the
+background into a movable picture, the background stays). Ask whether he keeps them.
 question after a Greenshot screenshot pointless (a screenshot never has a scale) and found the word
 "plan" for the background confusing. Agreed after a discussion of background versus locked picture
 (see Decisions): `Plan` and `Import PDF / image` became one `Background` menu (import, fade,
@@ -89,6 +112,9 @@ is now called "Resize" with a new icon (small box growing into a big one); inter
 `realsize` / `btnRealSize`.
 
 **Round 11, 2026-11-01: PDF background fade and smooth moving.** The user tested an A0 plan with
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 11 (fade without shadow, smooth moving on a large PDF): does moving feel smooth on his real
+A0 plan, also on the work PC? Is the slightly rougher look while moving acceptable?
 very many lines and found two problems. With the fade slider below 100 % lines had a "shadow" next
 to them (the soft whole-page picture showed through beside the sharp one); now the plan is drawn
 opaque and faded with white on top, which gives the same colours without the shadow. Moving was
@@ -105,6 +131,9 @@ see-through parts, Remove, replacing the PDF, scissors, PNG/PDF export, no conso
 change; Setup.cmd need not run again.
 
 **Round 12, 2026-11-01: Save after double-click.** The user asked why `Save` asks for a location
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Own window (Edge app window, shortcuts): he wants to see how it works; then decide whether
+Electron (step 2, see Decisions) is worth it.
 again for a drawing opened by double-click. Explained: the helper hands over a copy of the content,
 not the browser's write permission, and a known path does not give a web page permission to write
 (asked about passing the path along: same answer; writing would need the helper again at save time,
@@ -115,6 +144,12 @@ as); exports use their own id `exports`. A `.dtool` dropped from Explorer keeps 
 (`getAsFileSystemHandle`), so `Save` writes straight back to it.
 
 **Round 13, 2026-11-01: six smaller wishes.** Agreed with the user as a numbered list ("all OK"):
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 13 (colours, dimension text, mirror, text in mm, italic/underline, order buttons): untested by
+him. Ask in particular whether the black-and-white default (0.5) and Invert work on his real
+AutoCAD screenshots and scans, whether 3.5 mm is a good default text height, and whether lines
+below the dimension line are what he expected. Remind him to update the tool folder on the work PC
+(new drawings show wrong text sizes in older copies).
 1. Colours for pictures (menu in the Picture group) and for the background (section in the
    `Background` menu): Original, Grey, Black and white with a slider, Invert (hue-keeping, for black
    AutoCAD backgrounds); in screen, PNG, PDF and in cut-out pieces. 2. Dimension text like AutoCAD
@@ -128,6 +163,15 @@ as); exports use their own id `exports`. A `.dtool` dropped from Explorer keeps 
    window (nothing new loads files, so no difference expected), real AutoCAD screenshots and scans.
 
 **Round 14, 2026-11-01 (step A of three).** Bug: a background chosen for dimension text before
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 14 B (several plans): confirm the three choices the AI made (picture files through `Import`
+become plans, a dragged PDF becomes a plan, plans locked when imported) and try it with two or
+three of his real A0 plans: is moving still smooth?
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 14 A (dimension text background): does it now behave as he expected?
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 14 C (tabs): does the tab row look and work as he wanted? Does a double-clicked drawing join
+his open window on the work PC as well (it needs no new setup)?
 drawing was ignored, and after setting it on a dimension the next one had none again (`makeDim`
 always used no fill). Dimensions now remember their own last text background, separate from the
 fill of shapes (`DT.style.dimFill`; `apply` in ui.js decides which one a click changes). Tested in
@@ -168,6 +212,11 @@ the helper with his own Edge profile (same Edge calls, so no difference expected
 tabs (a frozen window does not answer, then the file opens in its own window as before).
 
 **Round 15, 2026-11-01: plan lines, plan scale, smoother zooming.** The user sent a customer A0
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 15 (plan lines, Plan scale, smoother zooming): he found it "a lot smoother"; default set to
+0.10 mm at his request. Is the longer wait for a sharp picture (a few seconds on a dense A0) acceptable now
+that the screen no longer stops? Does it feel smooth on his PC (the measurements ran on the
+development PC with a 32 Hz screen)? Does "Plan scale…" in the Resize menu fit his workflow?
 (about 211,000 lines, every line width 0 = "hairline") and found the lines patchy, sharp pictures
 faint after zooming back out, exports looking the same way, and zooming still a bit jerky. Agreed:
 1. Plan lines with a thickness in mm on paper: every line of a PDF plan thinner than the per-plan
@@ -196,6 +245,9 @@ faint after zooming back out, exports looking the same way, and zooming still a 
    get thicker lines), a real file dialog.
 
 **Round 16, same day: bent line, area, decimal places.** The user found zooming "a lot smoother",
+
+*Questions for David, never answered (moved here from open-items.md in round 68, verbatim):* Round 16 (bent line, area in the bottom bar, decimal places of dimensions): built as the AI
+decided ("I will let you decide and then we will iterate"); ask how they feel.
 wanted plan lines at 0.10 mm by default, and asked for three more things, leaving the design to the
 AI ("I will let you decide and then we will iterate"): a bent line like a bow, the area of closed
 shapes in the bottom bar in the current unit, and the number of decimal places of dimensions in a
