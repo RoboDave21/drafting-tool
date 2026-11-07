@@ -40,10 +40,13 @@ He has used the app since round 1 without reporting problems, but did not say wh
 
 ## Planned next (agreed with him, in this order)
 
-1. **Round 71: split `js/tools.js`** (about 2,300 lines) into smaller files by tool, no change in behaviour, the way round 70
-   split `js/ui.js` (classic scripts, the load order in `index.html`, `docs/code.md` "Files" updated; the render test, the
-   full pixel test and the Text menu test must pass unchanged).
-2. **A feedback conversation** with him: the master chat goes through [questions-for-david.md](questions-for-david.md).
+1. **Round 72: split `js/tools.js`** (about 2,300 lines) along the lines of the round 71 audit (history entry of round 71,
+   finding f: step A the pure moves `cursors.js`, `style-keys.js`, `editcmds.js`, the stateless guide functions into
+   `snap.js`; step B one tool per later round in the delegated-tool pattern of [architecture.md](architecture.md)), no change
+   in behaviour, the way round 70 split `js/ui.js` (classic scripts, the load order in `index.html`, `docs/code.md` "Files"
+   updated; the render test, the full pixel test and the Text menu test must pass unchanged).
+2. **A feedback conversation** with him: the master chat goes through [questions-for-david.md](questions-for-david.md)
+   (with A1 to A8 of the round 71 audit).
 3. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

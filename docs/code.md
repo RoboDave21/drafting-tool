@@ -47,7 +47,7 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels one at a time (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |
 | `js/ui-bars.js` | Builds the toolbar (`TOOLS`, the hints `HINTS`), the style bar and its menus (widths, ends, Text with `textOwner`, Arrange, Modify, Resize, Snap / Grid, Shadow, Hatch, text heights, Copy style) and the top bar (light / dark, unit). |
 | `js/ui-fields.js` | The number fields of the bars: typing (`typed`), W / H / R / X / Y / angle, the click-selects-all list, Up / Down and the wheel (`nextValue`, `stepper`, the steps of every bar field), `setVal`. |
-| `js/ui-panels.js` | The hover panels of the left toolbar (freehand, dimension, cloud, arrowheads, circle / oval, the box forms, pipes with the pipe table, conveyors, callouts, construction lines), `panelTool`. |
+| `js/ui-panels.js` | The hover panels of the left toolbar (freehand, dimension, cloud, arrowheads, circle / oval, the box forms, pipes with the pipe table, conveyors, callouts, construction lines), `panelTool`, `DT.noteShapeChoice`. |
 | `js/ui-pictures.js` | The Image / PDF menus: Crop (its hover panel), Background, Lines, Fill inside, opacity, the thinnest line of PDF plans. |
 | `js/ui-dialogs.js` | `openDialog`, Cancel and Enter in dialogs, `dressSelect`, the scale, calibration, Resize and snap point name dialogs, `DT.toast`. |
 | `js/ui-refresh.js` | `refresh()` (`DT.ui.refresh()`): every control follows the selection and the tool; the bottom bar; at its end `DT.ui`. |
@@ -324,7 +324,7 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
   clip object), `paste(clip, at)`, `canPaste()`, `duplicate`, `deleteSel`, `selectAll`, `selectKind`, `kindOf`, `nudge`,
   `order` (all the way), `orderStep` (one step, over runs of the same group), `toggleLock`, `accepts(s, key)`,
   `drawnStyle(s, key)`, `rememberStyle`, `styleToolOf`, `typeIn` (typed sizes), `placeTypeIn`, `xlineKind`,
-  `setXlineKind(k)`, `clearXlines()`, `ellipseMode`, `setEllipseMode`, `noteShapeChoice`, `continueLine`, `midAction()`,
+  `setXlineKind(k)`, `clearXlines()`, `ellipseMode`, `setEllipseMode`, `continueLine`, `midAction()`,
   the own pointers (`cursorSvg`, `cursorCss`, `rotateCursor`, `PAN_CURSOR`, `PAN_DRAG_CURSOR`, `BRUSH_CURSOR`,
   `PICK_CURSOR`); the canvas `contextmenu` handler (`MENU_TOOLS`). Private: `makeShape`, `makeDim`, `makeFree`,
   `makePline`, `pick`, `snapAngle`, `snapPt` (snaps unless Snap is off or Alt is held), `snapDraw`, `drawGuides`,

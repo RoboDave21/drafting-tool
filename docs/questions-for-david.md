@@ -70,3 +70,27 @@ remove it here.
     say; does a double-click on a `.dtool` open it; does Greenshot's "Drafting tool" work)? Does he keep the scissors (cut a
     piece out of the plan) now that he knows what they do? Confirm three choices the AI made: picture files through `Import`
     become plans, a dragged PDF becomes a plan, plans are locked when imported.
+
+## Architecture (round 71)
+
+From the audit ([architecture.md](architecture.md), the matrix): places where related tools differ and nobody decided it.
+Nothing changes before he answers.
+
+- **A1. Direction guides for more tools** (rounds 44, 44b, 57, 59, 64 gave them to lines, arrows, polylines, pipes,
+  conveyors, construction lines, callouts and Rotate by reference): should the second point of a dimension, the measuring
+  tool and the ends of a bent line get them too, and a dragged dimension end the extension guide like a line end?
+- **A2. Guides in Edit points:** a dragged point keeps its neighbours' extensions, but gets no 90° / horizontal / vertical
+  from a neighbour (round 44 left it out). Wanted?
+- **A3. Esc after a callout** clears the selection; after a dimension or a snap point the new one stays selected (so Ctrl+C
+  or Ctrl+G work at once; rounds 17, 23). Callouts the same as dimensions (round 64)?
+- **A4. Live preview on hover** (round 55: Combine, Join lines, Align, Distribute). Should other one-click changes show it
+  too: Mirror, the order buttons, Remove fill / hatch, Reverse direction, Make pipe, `Shape ▸`, Apply this style to all?
+- **A5. Freehand lines** cannot be joined (J), continued (+) or reversed like lines and polylines (round 21). Should they?
+- **A6. Resize with two points** asks the real length in a dialog; Resize by a factor, Offset and the middle grip take a
+  typed value in a box at the mouse (rounds 39, 43, 60). A box at the mouse for it too?
+- **A7. Where choices are kept:** how a tool draws (colours, widths, arrowheads, cloud bumps, dimension decimals) is kept per
+  drawing (round 61); which form comes next (pipe size and bends, conveyor type and size, callout kind, Circle / Oval,
+  construction line kind, the Offset distance) stays on the PC. Is that the rule for new tools? (Question 11 asks the pipe
+  and conveyor part.)
+- **A8. Typed values for callouts:** round 28 left typed sizes out for dimensions, bent lines, freehand and text on purpose;
+  callouts (round 64) have none either, never discussed. Keep it so?

@@ -61,7 +61,7 @@ The manual [README.md](../README.md) says what the user sees and how to use it. 
 a few lines, with the reason in its Decisions table. The history entry holds the full story: agreed, built, the AI's own
 choices, what was tested and why, what was not. [open-items.md](open-items.md) holds only the questions for David and the
 agreed plan. [design/fields.md](design/fields.md) gets every field, [design/icons.md](design/icons.md) every icon or
-pointer. Nothing is written twice.
+pointer, [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
 **Size budgets:** this file at most about 3,000 tokens (12,000 characters), each feature file 8,000 tokens (32,000
 characters), [open-items.md](open-items.md) 5,000 tokens (20,000 characters). Rounds are told in the history, never retold
@@ -69,16 +69,18 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 70 are built and pushed. The latest change the user sees is round 67 (commit 2d98425, note 544dae9): the
+- Rounds 1 to 71 are built and pushed. The latest change the user sees is round 67 (commit 2d98425, note 544dae9): the
   drawing's font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (daf9cab) restructured these
-  notes; round 69 (4612986) added the render test `tests/render/`; round 70 (this commit) split `js/ui.js` into twelve
-  files by topic (`ui.js` and `ui-*.js`, [code.md](code.md) "Files"), the code moved unchanged, nothing visible changed.
+  notes; round 69 (4612986) added the render test `tests/render/`; round 70 (a3d7a41) split `js/ui.js` into twelve
+  files by topic (`ui.js` and `ui-*.js`, [code.md](code.md) "Files"), the code moved unchanged, nothing visible changed;
+  round 71 (this commit) audited the architecture: [architecture.md](architecture.md) holds the shared systems, the capability
+  matrix of the tools and the checklist for new work; its questions are A1 to A8 in [questions-for-david.md](questions-for-david.md).
 - Rounds 63 to 67 wait for his feedback: [open-items.md](open-items.md), "Waiting for the user's feedback". The questions
   that still matter from all rounds are collected in [questions-for-david.md](questions-for-david.md) for a feedback
   conversation with him.
-- **Planned next** (agreed, in this order): round 71 splits `js/tools.js` (about 2,300 lines) into smaller files the way
-  round 70 split `js/ui.js`, no behaviour change (the render test, the full pixel test and the Text menu test must pass
-  unchanged); then the feedback conversation; then plan A step 2, the template library
+- **Planned next** (agreed, in this order): round 72 splits `js/tools.js` (about 2,300 lines) into smaller files along the
+  lines of the round 71 audit (its history entry, finding f), no behaviour change (the render test, the full pixel test and
+  the Text menu test must pass unchanged); then the feedback conversation; then plan A step 2, the template library
   (agree first how the panel looks and works), layers, process flow diagrams. Details: [open-items.md](open-items.md),
   "Planned next".
 - What every round changed: [history/index.md](history/index.md).
@@ -94,8 +96,9 @@ here or in a feature file. A session that makes a file grow past its budget move
 | a new or changed number field | [design/fields.md](design/fields.md) | plus the field rule and its inventory; the pixel test for its screen | the inventory in [design/fields.md](design/fields.md) |
 | text styling, the Text menu, or a new kind of object with text | [features/style.md](features/style.md) | plus `node tests/text-menu/run.js` (a new kind of object: add it to the script) | [features/style.md](features/style.md) |
 | drawing, rendering, the file format, export | [features/drawing-tools.md](features/drawing-tools.md), [features/files-export.md](features/files-export.md), [code.md](code.md) "Data model" | plus the **render test** `node tests/render/run.js` (every kind of object rendered, saved and reopened, compared pixel by pixel, the PDF against the PNG; an agreed look change: `--update` after looking at the diff); a format change gets its conversion in `DT.migrate` | the data model in [code.md](code.md); the feature file |
-| code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
+| code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md); [architecture.md](architecture.md) and the round 71 history entry (how tools.js should be split) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
 | the bars, CSS tokens, fonts, icons in general, shared styling | [design/guidelines.md](design/guidelines.md), [design/icons.md](design/icons.md) | the **full** `node tests/pixels/audit.js` | [design/guidelines.md](design/guidelines.md) |
+| a new tool, a new capability of a tool, or anything several tools share | [architecture.md](architecture.md) (the shared systems, the matrix, the checklist); ask David the sibling question there before building | the shared systems it must use (no second copy) | the matrix and the shared-systems table in [architecture.md](architecture.md) |
 | shapes, lines, polylines, freehand, pipes, conveyors, text, callouts, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |
 | Cut, Extend, Offset, Edit points, middle grips, order, mirror, Lock, groups, Align, Combine, Array, Rotate by reference, Resize | [features/modify.md](features/modify.md) | | the same file |
 | the style bar, line / fill / width / dashes / ends, arrowheads, shadows, hatches, palettes, the colour picker, tool styles, Copy style | [features/style.md](features/style.md) | | the same file |
