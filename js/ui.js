@@ -2104,7 +2104,7 @@
   $('btnUndo').onclick = function () { DT.undo(); };
   $('btnRedo').onclick = function () { DT.redo(); };
   $('btnFit').onclick = function () { DT.fit(); };
-  $('btnHelp').onclick = function () { $('dlgHelp').showModal(); };
+  // the ? button: help.js (round 65)
 
   // ---------- light or dark interface (round 26) ----------
   // The choice of the sun / moon button is kept in the browser (dt.theme); without one the Windows setting is

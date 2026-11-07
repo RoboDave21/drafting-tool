@@ -631,62 +631,16 @@
   </form>
 </dialog>
 
-<!-- Help dialog -->
+<!-- Help dialog (round 65: categories, search, key caps; built by js/help.js) -->
 <dialog id="dlgHelp">
   <form method="dialog">
-    <h3>Keyboard and mouse</h3>
-    <table class="keys">
-      <tr><td>V</td><td>Select</td><td>H or hold Space</td><td>Move the view</td></tr>
-      <tr><td>R</td><td>Rectangle (rest the mouse on its button: rounded rectangle)</td><td>Mouse wheel</td><td>Zoom</td></tr>
-      <tr><td>C</td><td>Circle from the centre</td><td>Middle mouse button</td><td>Move the view</td></tr>
-      <tr><td>L</td><td>Line</td><td>F, or double-click the mouse wheel</td><td>Fit everything</td></tr>
-      <tr><td>B</td><td>Bent line (bow)</td><td>K</td><td>Revision cloud</td></tr>
-      <tr><td>A</td><td>Arrow</td><td>Shift while drawing</td><td>Square, circle, equal sides, 15&deg; steps (still snapping along the line onto objects; Circle tool: an oval from the centre)</td></tr>
-      <tr><td>D</td><td>Dimension</td><td>P</td><td>Freehand line</td></tr>
-      <tr><td>M</td><td>Measure a distance</td><td>Esc</td><td>Back to Select</td></tr>
-      <tr><td>T</td><td>Text</td><td>Shift + click</td><td>Add to selection</td></tr>
-      <tr><td>Double-click</td><td>Edit text / label</td><td>Arrow keys</td><td>Nudge selection</td></tr>
-      <tr><td>Ctrl+Z / Ctrl+Y</td><td>Undo / redo</td><td>Delete</td><td>Delete selection</td></tr>
-      <tr><td>Ctrl+C / V / X</td><td>Copy / paste / cut</td><td>Ctrl+D</td><td>Duplicate</td></tr>
-      <tr><td>Ctrl+A</td><td>Select all</td><td>PageUp / PageDown</td><td>One step forward / back</td></tr>
-      <tr><td>Home / End</td><td>To the very front / back</td><td>Click a locked object</td><td>Select it (to unlock it)</td></tr>
-      <tr><td>Ctrl+S / Ctrl+O</td><td>Save / open</td><td>Ctrl+E</td><td>Export</td></tr>
-      <tr><td>Enter</td><td>Finish text</td><td>Shift+Enter</td><td>New line in text</td></tr>
-      <tr><td>Ctrl+G</td><td>Group</td><td>Ctrl+Shift+G</td><td>Ungroup</td></tr>
-      <tr><td>Ctrl + click</td><td>Pick one shape inside a group</td><td>Alt while drawing or dragging</td><td>No snapping</td></tr>
-      <tr><td>Ctrl+V with a screenshot</td><td>Paste it as an image</td><td>Double-click an image</td><td>Crop it</td></tr>
-      <tr><td>Enter or Esc</td><td>Finish cropping</td><td>Esc</td><td>Cancel "Resize"</td></tr>
-      <tr><td>Crop (free shape): Enter, right-click or the first point</td><td>Close the outline and crop</td><td>Crop (free shape): Backspace / Esc</td><td>Last point back / cancel</td></tr>
-      <tr><td>Shift+H</td><td>Mirror left - right</td><td>Shift+V</td><td>Mirror top - bottom</td></tr>
-      <tr><td>+30 / -30 in a size field</td><td>30 more / 30 less</td><td>=-30 in X or Y</td><td>Exactly at -30</td></tr>
-      <tr><td>Enter in a dialog</td><td>OK</td><td>Esc</td><td>Cancel "Rotate by reference", "Set zero point"</td></tr>
-      <tr><td>Right-click</td><td>Menu: cut, copy, paste, shape &hellip;</td><td>Esc</td><td>Close the menu</td></tr>
-      <tr><td>X</td><td>Construction line (line or cross)</td><td>Shift+X</td><td>Delete all construction lines</td></tr>
-      <tr><td>E or Enter</td><td>Edit the points of the selected shape</td><td>Double-click a point</td><td>Corner &harr; smooth (curve)</td></tr>
-      <tr><td>Click an edge (Edit points)</td><td>Add a point</td><td>Delete (Edit points)</td><td>Remove the selected points</td></tr>
-      <tr><td>Shift + click a point</td><td>Add it to the selected points</td><td>Alt + drag a handle</td><td>Bend one side only</td></tr>
-      <tr><td>Right-click a colour</td><td>Edit colour&hellip; (this drawing)</td><td>Esc or Enter</td><td>Finish editing points</td></tr>
-      <tr><td>Shift+L</td><td>Polyline: click point after point</td><td>Enter, double-click or right-click</td><td>Finish the polyline</td></tr>
-      <tr><td>Backspace (polyline)</td><td>Take the last point back</td><td>J</td><td>Join the selected lines into one</td></tr>
-      <tr><td>+ at an end of a selected line</td><td>Continue the line from there</td><td>Right-click a point (Edit points)</td><td>Split line here</td></tr>
-      <tr><td>Shift+A</td><td>Array of the selection (or change the selected array)</td><td>Enter / Esc (array panel)</td><td>Make the copies / cancel</td></tr>
-      <tr><td>S</td><td>Snap point (Esc keeps the new one selected)</td><td>Double-click a snap point</td><td>Give it a name</td></tr>
-      <tr><td>Space (short tap)</td><td>Repeat the last tool or command</td><td>Space (while drawing a polyline)</td><td>Finish it, like Enter</td></tr>
-      <tr><td>Right-click an object</td><td>Select all of its kind / apply its style to all of its kind</td><td>Esc (drawing the export window)</td><td>Back to Export without a change</td></tr>
-      <tr><td>Up / Down or wheel in a number field</td><td>One step more / less (Shift: 10 steps)</td><td>Rest the mouse on the arrow tool</td><td>Arrowheads: filled, open, dot</td></tr>
-      <tr><td>Type a number after the first click</td><td>Exact size (W / H, or length / angle; a construction line: its angle)</td><td>Tab / Enter (while typing a size)</td><td>Next box / finish the shape</td></tr>
-      <tr><td>Drag a dot inside a selected rectangle, triangle or polygon</td><td>Round all its corners</td><td>Shift (dragging a corner dot)</td><td>Whole units</td></tr>
-      <tr><td>I</td><td>Pipe: click the corners of the centre line, bends come by themselves</td><td>Rest the mouse on the pipe tool</td><td>Size (DN), bends 2D / 3D / 5D, label, the table</td></tr>
-      <tr><td>U</td><td>Conveyor: click the start, then the end; always straight</td><td>Rest the mouse on the conveyor tool</td><td>Belt or screw, plan or side view, width, height, arrows, motor end, label</td></tr>
-      <tr><td>N</td><td>Callout: click the object, then where the number or note goes; type it</td><td>Rest the mouse on the callout tool</td><td>Number in a circle, number on a line, note with an arrow</td></tr>
-      <tr><td>Right-click a corner of a pipe</td><td>Another bend just for that corner</td><td>Right-click a line or polyline</td><td>Make pipe</td></tr>
-      <tr><td>O</td><td>Oval: corner to corner</td><td>C, click, type 0.5, Enter</td><td>A circle of exactly &Oslash; 0.5 around the click</td></tr>
-      <tr><td>Right-click a line, arrow or polyline</td><td>Reverse direction (the arrowheads swap ends)</td><td>Style bar with nothing selected</td><td>The style of the tool in use (each tool has its own)</td></tr>
-      <tr><td>Rest the mouse on the triangle button</td><td>Triangle, right-angled triangle, diamond, pentagon, hexagon, octagon</td><td>Space (short tap)</td><td>The same form again</td></tr>
-      <tr><td>Shift+C</td><td>Cut: click the red piece of a line or shape, or drag across pieces</td><td>Shift+E</td><td>Extend: click near the end of a line, it grows to the next object</td></tr>
-      <tr><td>Shift (in Cut or Extend)</td><td>The other one while it is held</td><td>Shift+O</td><td>Offset: click the object, type the distance, click the side</td></tr>
-    </table>
-    <div class="actions"><button value="ok" class="primary">Close</button></div>
+    <div class="hHead">
+      <h3>Keyboard shortcuts</h3>
+      <label class="fld" id="helpFindF" title="Type a word (cut, zoom, paste) or a key (Ctrl+Z, Shift): the shortcuts of every category that match. Esc clears it."><span class="k" id="helpLens"></span><input type="text" id="helpFind" placeholder="Search" autocomplete="off" spellcheck="false" data-fit="Rotate by ref"></label>
+    </div>
+    <div class="seg" id="helpCats"></div>
+    <div id="helpList"></div>
+    <div class="actions"><span class="hHint">Rest the mouse on a tool button for its options.</span><button value="ok" class="primary">Close</button></div>
   </form>
 </dialog>
 
@@ -719,6 +673,7 @@
 <script src="js/pdfvector.js"></script>
 <script src="js/colorpick.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/help.js"></script>
 <script src="js/array.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/io.js"></script>

@@ -23,12 +23,12 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgReal', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
   : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
-  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : [];
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : n === 'selList' ? ['.pop.selPop'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -116,7 +116,11 @@ async function scene(b, name) {
     await b.evalJs(`(function(){ DT.array.start(); if (${JSON.stringify(name)} === 'arrPolar') document.querySelector('#arrTabs button[data-v=polar]').click(); return 1; })()`);
     roots = ['#arrayPop'];
   }
-  if (DLG.includes(name) && name !== 'dlgPipes') { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
+  if (name === 'dlgHelp' || name === 'helpFind') { // round 65: opened with the ? button (help.js fills it), helpFind with a search typed
+    await b.evalJs('document.getElementById("btnHelp").click(); 1');
+    if (name === 'helpFind') await b.evalJs('(function(){ const f = document.getElementById("helpFind"); f.value = "cut"; f.dispatchEvent(new Event("input")); return 1; })()');
+    roots = ['dialog#dlgHelp'];
+  } else if (DLG.includes(name) && name !== 'dlgPipes') { await b.evalJs('document.getElementById(' + JSON.stringify(name) + ').showModal(); 1'); roots = ['dialog#' + name]; }
   if (name === 'selList') { // a dropdown of a dialog (the Export dialog's first)
     await b.evalJs('(function(){ document.getElementById("dlgExport").showModal(); const e = document.querySelector("#dlgExport .selBtn"); if (e) e.click(); return 1; })()');
     await sleep(200); roots = ['#dlgExport .pop.selPop.open'];

@@ -43,6 +43,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `js/tabs.js` | Tabs: one drawing per tab, swapping the global state, the tab row, closing with the save question, joining a newer window (BroadcastChannel). |
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export. |
 | `js/colorpick.js` | Round 48: `DT.colorPicker`, the app's own colour picker (saturation / brightness field, hue bar, eyedropper, Hex / RGB / OKLCH fields, before / now, recent colours; the colour maths incl. OKLCH into sRGB by lowering chroma). ui.js opens it from the colour wheels and `Edit colour…`. |
+| `js/help.js` | Round 65: the Keyboard shortcuts window (`#dlgHelp`, the `?` button): the list of every shortcut in six categories (`CATS`), the category switch (remembered in `dt.helpCat`), the search, the two balanced columns, key caps. A new shortcut gets a row here. |
 | `js/ui.js` | Builds toolbar and style bar, pop-up menus, Snap/Grid buttons, `DT.ui.refresh()`, size fields, scale and calibration dialogs, toast, keyboard shortcuts. |
 | `js/io.js` | New/open/save, importing plans and the scale question, export dialog and rendering, app start. |
 | `js/backup.js` | Crash backup in IndexedDB and the restore question on start. |
@@ -244,7 +245,7 @@ toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for
 
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `callout.js` (round 64), `hatch.js` (round 53), `render.js`,
-`snap.js`, `tools.js`, `points.js`, `arrange.js`, `preview.js` (round 55), `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
+`snap.js`, `tools.js`, `points.js`, `arrange.js`, `preview.js` (round 55), `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `help.js` (round 65), `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.
 
@@ -342,8 +343,8 @@ not block what lies inside). Click tolerance is 5 screen pixels, handles 8.
   `DT.snapGeom` (snap.js); `DT.isClosed` and `DT.outlineRings` if it can be combined (arrange.js);
   `ACCEPTS`, creation in `pointerdown`/`pointerup`, handle dragging (tools.js); size fields and
   `refresh` (ui.js); data model in this file.
-- **New tool:** icon in `ICON` (or `TOOL_ICON`, 20 px grid), entry in `TOOLS`, hint in `HINTS`, key in `TOOL_KEYS` (ui.js), help
-  table in `index.html`, behaviour in tools.js, manual in `README.md`.
+- **New tool:** icon in `ICON` (or `TOOL_ICON`, 20 px grid), entry in `TOOLS`, hint in `HINTS`, key in `TOOL_KEYS` (ui.js), a row
+  in the Keyboard shortcuts window (`CATS` in `js/help.js`, round 65), behaviour in tools.js, manual in `README.md`.
 - **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display
   in `refresh()` (ui.js), key in `ACCEPTS` (tools.js), use it in `DT.drawShape`.
 - **New number field:** follow [design/fields.md](design/fields.md) (round 54: the width, the steps of its kind, Esc, the pixel test). Round 27: a `label.fld`, its id in the click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, { step, min, max … })`, so Up / Down and the wheel work like everywhere else. A `%` field: `{ step: 1, wheel: 5, big: 25, min, max }` (round 41: keys 1 %, wheel 5 %).

@@ -136,3 +136,4 @@ Width in CSS px. "Changed" = what round 54 changed.
 | `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | unchanged: typed exactly, no steps |
 | pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | unchanged: a table to type in |
 | `typeIn0` as the factor box (round 60) | at the mouse, Resize → By a factor… | factor (`×`, `%` allowed) | grows with the text (`.typein`) | new in round 60: typed only, no steps (the mouse never scales; his choice), Enter applies, Esc puts back |
+| `helpFind` (round 65) | Keyboard shortcuts window | a text field (the search), not a number | 200 | new: the soft field look (`.fld`, 24 px, the magnifier where the letter goes), no steps; Enter does not close the window, Esc clears it first |

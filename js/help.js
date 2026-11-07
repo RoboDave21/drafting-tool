@@ -1,0 +1,274 @@
+/*
+ * help.js - the Keyboard shortcuts window behind the `?` button (round 65).
+ *
+ * Round 65 (his report: the window was a wall of text, hard to read and to find something; the design left to the AI):
+ * a pill switch at the top picks one of six categories, the window shows only that one, in two columns of short
+ * sections; each row is the action on the left and its keys on the right, drawn as small key caps (mouse actions with
+ * a small mouse in front). A search field above the switch finds shortcuts in every category (also by the keys, by
+ * the notes and a few other words such as "straighten" or "trim"); clearing it returns to the category. The window
+ * remembers the last category on this PC (localStorage `dt.helpCat`). Every shortcut is listed once; the list was
+ * checked against the code (ui.js keyboard handler, tools.js, points.js, trim.js, picedit.js, array.js, tabs.js).
+ *
+ * Writing the keys: each entry of `k` is one way to do it ("or" between them); inside one, " + " joins keys pressed
+ * together; "*Wheel" is a mouse action, "~hold" plain words, "/" a slash between two keys instead of "or".
+ */
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const dlg = $('dlgHelp');
+  if (!dlg) return;
+
+  // [action, keys, note (shown small after the action), other words for the search]
+  const CATS = [
+    { id: 'general', name: 'General', secs: [
+      ['Files', [
+        ['Save', ['Ctrl + S']],
+        ['Save as a new file', ['Ctrl + Shift + S']],
+        ['Open a drawing', ['Ctrl + O']],
+        ['Export PNG or PDF', ['Ctrl + E']],
+        ['Back to Export, no change', ['Esc'], 'drawing the export window', 'window area'],
+        ['Close a drawing tab', ['*Middle-click the tab'], '', 'tabs']]],
+      ['Undo and repeat', [
+        ['Undo', ['Ctrl + Z']],
+        ['Redo', ['Ctrl + Y', 'Ctrl + Shift + Z']],
+        ['Repeat the last tool or command', ['Space'], 'a short tap', 'again same form']]],
+      ['Clipboard', [
+        ['Copy', ['Ctrl + C']],
+        ['Cut out to the clipboard', ['Ctrl + X'], '', 'cut'],
+        ['Paste', ['Ctrl + V']],
+        ['Paste a screenshot as a picture', ['Ctrl + V'], '', 'image greenshot'],
+        ['Duplicate', ['Ctrl + D'], '', 'copy']]],
+      ['Menus and dialogs', [
+        ['Menu: cut, copy, paste …', ['*Right-click'], 'Esc closes it', 'context shape'],
+        ['OK / cancel in a dialog', ['Enter', '/', 'Esc']],
+        ['Edit a colour of this drawing', ['*Right-click the colour'], '', 'palette swatch']]],
+      ['Number fields', [
+        ['One step more / less', ['↑', '/', '↓', '*Wheel'], '', 'number field clicked first up down'],
+        ['Bigger steps', ['~hold', 'Shift'], 'with ↑ ↓ or the wheel'],
+        ['30 more / 30 less', ['+30', '/', '-30'], 'typed', 'type plus minus'],
+        ['Exactly at -30 (X or Y)', ['=-30'], 'typed', 'type equals position'],
+        ['Throw away what was typed', ['Esc']]]]] },
+    { id: 'view', name: 'View & snap', secs: [
+      ['View', [
+        ['Zoom at the mouse', ['*Wheel']],
+        ['Move the view', ['Space + *Drag', '*Drag with the wheel'], '', 'pan middle button'],
+        ['Move the view (tool)', ['H'], '', 'pan hand'],
+        ['Fit everything', ['F', '*Double-click the wheel'], '', 'zoom all']]],
+      ['Snapping', [
+        ['No snapping', ['~hold', 'Alt'], 'drawing or dragging', 'snap free'],
+        ['Snap point', ['S'], 'Esc keeps the new one selected'],
+        ['Name a snap point', ['*Double-click it']]]],
+      ['Helpers', [
+        ['Measure a distance', ['M']],
+        ['Construction line or cross', ['X'], 'rest on its button: line or cross', 'xline helper'],
+        ['Delete all construction lines', ['Shift + X'], '', 'xline']]]] },
+    { id: 'draw', name: 'Draw', secs: [
+      ['Shapes', [
+        ['Rectangle', ['R'], 'rest on its button: rounded', 'box'],
+        ['Circle from the centre', ['C'], 'C, click, 0.5, Enter: Ø 0.5', 'diameter'],
+        ['Oval, corner to corner', ['O'], '', 'ellipse'],
+        ['Triangle, diamond, polygons', ['*Rest on the triangle button'], '', 'pentagon hexagon octagon right-angled'],
+        ['Revision cloud', ['K']],
+        ['Text', ['T']],
+        ['Callout', ['N'], 'number, on a line, note', 'position number label leader']]],
+      ['Lines', [
+        ['Line', ['L']],
+        ['Polyline', ['Shift + L'], 'click point after point'],
+        ['Bent line (bow)', ['B'], '', 'arc'],
+        ['Arrow', ['A'], 'rest on its button: arrowheads', 'filled open dot'],
+        ['Freehand line', ['P'], '', 'pencil smoothing'],
+        ['Dimension', ['D'], '', 'measure size'],
+        ['Pipe', ['I'], 'rest on its button: size, bends', 'dn label table'],
+        ['Conveyor', ['U'], 'rest on its button: belt, screw', 'motor arrows']]]] },
+    { id: 'drawing', name: 'While drawing', secs: [
+      ['Shapes and lines', [
+        ['Square, circle, equal sides, 15° steps', ['~hold', 'Shift'], 'Circle tool: an oval', 'angle constrain'],
+        ['No snapping', ['~hold', 'Alt'], 'also while dragging', 'snap free'],
+        ['Exact size or length', ['~type a number'], 'after the first click', 'typed width height angle'],
+        ['Next box', ['Tab'], 'while typing a size'],
+        ['Finish the shape', ['Enter'], 'while typing a size']]],
+      ['Polyline and pipe', [
+        ['Take the last point back', ['Backspace']],
+        ['Finish', ['Enter', 'Space', '*Double-click', '*Right-click'], '', 'end']]],
+      ['Text', [
+        ['Finish the text', ['Enter'], '', 'label'],
+        ['New line', ['Shift + Enter']],
+        ['Throw away the changes', ['Esc']],
+        ['In a note callout: new line', ['Enter']],
+        ['In a note callout: finish', ['Esc', '*Click outside']]]]] },
+    { id: 'select', name: 'Select & edit', secs: [
+      ['Select', [
+        ['Select (tool)', ['V']],
+        ['Back to Select', ['Esc'], '', 'cancel tool'],
+        ['Add to the selection', ['Shift + *Click']],
+        ['Select all', ['Ctrl + A']],
+        ['One shape inside a group', ['Ctrl + *Click']],
+        ['Select a locked object', ['*Click it'], 'to unlock it', 'lock'],
+        ['Nudge', ['←', '↑', '→', '↓'], 'Shift: 10 px', 'move arrow keys'],
+        ['Delete', ['Delete', 'Backspace'], '', 'remove']]],
+      ['Edit', [
+        ['Edit a text or label', ['*Double-click']],
+        ['Continue a line', ['*Click the +'], 'at its end', 'extend polyline'],
+        ['Round all corners', ['*Drag the inner dot'], '', 'radius rectangle triangle polygon'],
+        ['Whole units', ['~hold', 'Shift'], 'dragging a corner dot', 'radius'],
+        ['Crop a picture', ['*Double-click it'], 'Enter or Esc finishes', 'image pdf plan crop'],
+        ['Free crop: close the outline', ['Enter', '*Right-click'], '', 'crop first point'],
+        ['Free crop: point back / cancel', ['Backspace', '/', 'Esc'], '', 'crop last']]],
+      ['Edit points', [
+        ['Edit points', ['E', 'Enter'], 'Esc or Enter finishes', 'nodes vertices one shape selected'],
+        ['Corner ↔ smooth (curve)', ['*Double-click a point']],
+        ['Add a point', ['*Click an edge']],
+        ['Add to the selected points', ['Shift + *Click a point']],
+        ['All points', ['Ctrl + A']],
+        ['Remove the selected points', ['Delete']],
+        ['Bend one side only', ['Alt + *Drag a handle']],
+        ['Split the line here', ['*Right-click a point'], '', 'break']]]] },
+    { id: 'modify', name: 'Arrange & modify', secs: [
+      ['Arrange', [
+        ['One step forward / back', ['PgUp', '/', 'PgDn'], '', 'order page up down'],
+        ['To the very front / back', ['Home', '/', 'End'], '', 'order'],
+        ['Mirror left – right', ['Shift + H'], '', 'flip'],
+        ['Mirror top – bottom', ['Shift + V'], '', 'flip'],
+        ['Group', ['Ctrl + G']],
+        ['Ungroup', ['Ctrl + Shift + G']],
+        ['Join lines into one', ['J'], '', 'join'],
+        ['Array of the selection', ['Shift + A'], 'or change the selected array', 'copies grid polar'],
+        ['Array panel: make / cancel', ['Enter', '/', 'Esc']]]],
+      ['Cut, Extend, Offset', [
+        ['Cut', ['Shift + C'], 'click the red piece', 'trim'],
+        ['Extend', ['Shift + E'], 'click near the end', 'lengthen'],
+        ['The other one while held', ['Shift'], 'in Cut or Extend'],
+        ['Offset', ['Shift + O'], 'type the distance', 'parallel copy']]],
+      ['Rotate and resize', [
+        ['Rotate by reference: 15° steps', ['~hold', 'Shift'], '', 'straighten turn'],
+        ['Resize by a factor: the middle', ['Enter'], 'before the click', 'scale'],
+        ['Apply a typed angle or factor', ['Enter'], '', 'rotate resize scale'],
+        ['Cancel Rotate, Resize, zero point', ['Esc'], 'everything goes back', 'straighten scale']]],
+      ['Right-click an object', [
+        ['Select all of its kind', ['*Right-click'], 'or apply its style to all'],
+        ['Reverse direction', ['*Right-click'], 'line, arrow, polyline, conveyor', 'arrowheads swap'],
+        ['Make pipe', ['*Right-click a line']],
+        ['Another bend for one corner', ['*Right-click a pipe corner'], '', 'pipe']]]] }
+  ];
+
+  const MOUSE = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="0.5" width="6" height="11" rx="3"/><path d="M5.5 2.5v2"/></svg>';
+  const LENS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="9" height="9" rx="3"/><path d="M11 11l2.5 2.5"/></svg>';
+  const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+
+  // the text with every searched word marked
+  function mark(text, words) {
+    let h = esc(text);
+    if (!words.length) return h;
+    const re = new RegExp('(' + words.map(function (w) { return esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return h.replace(re, '<mark>$1</mark>');
+  }
+  function keyHtml(alt) {
+    if (alt[0] === '~') return '<span class="hW">' + esc(alt.slice(1)) + '</span>';
+    return alt.split(' + ').map(function (p) {
+      if (p[0] === '*') return '<kbd class="m">' + MOUSE + '<span>' + esc(p.slice(1)) + '</span></kbd>';
+      return '<kbd>' + esc(p) + '</kbd>';
+    }).join('<span class="hW">+</span>');
+  }
+  function keysHtml(k) {
+    let h = '';
+    k.forEach(function (a, i) {
+      if (a === '/') { h += '<span class="hW">/</span>'; return; }
+      if (i > 0 && k[i - 1] !== '/' && k[i - 1][0] !== '~' && a[0] !== '~') h += '<span class="hW">or</span>';
+      h += keyHtml(a);
+    });
+    return h;
+  }
+  function keyWords(k) {
+    return k.map(function (a) { return a.replace(/[*~]/g, '') + ' ' + a.replace(/[*~]/g, '').replace(/ \+ /g, '+'); }).join(' ');
+  }
+  function rowHtml(r, words) {
+    return '<div class="hRow"><div class="hAct">' + mark(r[0], words) + (r[2] ? ' <span class="hNote">' + mark(r[2], words) + '</span>' : '') + '</div>' +
+      '<div class="hKeys">' + keysHtml(r[1]) + '</div></div>';
+  }
+
+  // sections [{ title, rows }] into two columns of about the same height; a section cut in two shows its heading again
+  // at the top of the second column
+  function show(secs, words) {
+    const list = $('helpList');
+    if (!secs.length) { list.innerHTML = '<div class="hNone">No shortcut found. Esc clears the search.</div>'; return; }
+    const items = []; // [section index, html] in order; a heading has row index -1
+    secs.forEach(function (s, i) {
+      items.push([i, -1, '<div class="hSec">' + esc(s.title) + '</div>']);
+      s.rows.forEach(function (r, j) { items.push([i, j, rowHtml(r, words)]); });
+    });
+    list.innerHTML = '<div class="hCol">' + items.map(function (it) { return it[2]; }).join('') + '</div>';
+    const els = Array.from(list.firstChild.children), end = list.firstChild.offsetHeight, top0 = els[0].offsetTop;
+    const head = els[0].offsetHeight; // a repeated heading on top of the second column
+    let best = items.length, bestH = Infinity;
+    for (let i = 1; i < items.length; i++) {
+      if (items[i - 1][1] === -1) continue; // never right after a heading
+      const a = els[i].offsetTop - top0, b = end - a + (items[i][1] > 0 ? head : 0), h = Math.max(a, b);
+      if (h < bestH - 0.5) { bestH = h; best = i; }
+    }
+    const first = items.slice(0, best).map(function (it) { return it[2]; }).join('');
+    let second = items.slice(best).map(function (it) { return it[2]; }).join('');
+    if (best < items.length && items[best][1] > 0) second = '<div class="hSec">' + esc(secs[items[best][0]].title) + '</div>' + second;
+    list.innerHTML = '<div class="hCol">' + first + '</div><div class="hCol">' + second + '</div>';
+  }
+
+  const catBtns = $('helpCats'), find = $('helpFind');
+  let cat = 'general';
+  try { const c = localStorage.getItem('dt.helpCat'); if (CATS.some(function (x) { return x.id === c; })) cat = c; } catch (e) { /* storage not available */ }
+  CATS.forEach(function (c) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = c.name; b.dataset.cat = c.id;
+    b.onclick = function () { pick(c.id); };
+    catBtns.appendChild(b);
+  });
+  $('helpLens').innerHTML = LENS;
+
+  function secsOf(c) { return c.secs.map(function (s) { return { title: s[0], rows: s[1] }; }); }
+  function pick(id) {
+    cat = id;
+    try { localStorage.setItem('dt.helpCat', id); } catch (e) { /* this window only */ }
+    if (find.value) find.value = '';
+    render();
+  }
+  function render() {
+    const q = find.value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
+    catBtns.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', !q && b.dataset.cat === cat); });
+    dlg.classList.toggle('searching', !!q);
+    if (!q) { show(secsOf(CATS.find(function (c) { return c.id === cat; })), []); return; }
+    const out = [];
+    CATS.forEach(function (c) {
+      c.secs.forEach(function (s) {
+        const rows = s[1].filter(function (r) {
+          const hay = (r[0] + ' ' + (r[2] || '') + ' ' + (r[3] || '') + ' ' + keyWords(r[1])).toLowerCase();
+          return words.every(function (w) { return hay.indexOf(w) >= 0; });
+        });
+        if (rows.length) out.push({ title: c.name + ' · ' + s[0], rows: rows });
+      });
+    });
+    show(out, words);
+  }
+  // the list as high as the tallest category, so the window does not change size with the switch (a longer search
+  // result scrolls inside); measured each time the window opens (the font may have loaded since)
+  function fitHeight() {
+    const list = $('helpList');
+    list.style.height = 'auto';
+    let h = 0;
+    CATS.forEach(function (c) { show(secsOf(c), []); h = Math.max(h, list.scrollHeight); });
+    list.style.height = Math.ceil(h / 4) * 4 + 'px';
+  }
+  find.addEventListener('input', render);
+  find.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); } // not "Close" (the dialog's Enter = its blue button)
+    if (e.key === 'Escape' && find.value) { e.preventDefault(); e.stopPropagation(); find.value = ''; render(); }
+  });
+  dlg.addEventListener('cancel', function (e) { // Esc: first clears the search, then closes
+    if (find.value) { e.preventDefault(); find.value = ''; render(); }
+  });
+  $('btnHelp').onclick = function () {
+    find.value = '';
+    dlg.showModal();
+    fitHeight();
+    render();
+    find.focus();
+  };
+  DT.help = { cats: CATS, pick: pick }; // for tests
+})();

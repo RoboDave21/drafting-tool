@@ -555,9 +555,37 @@ select.dressed { display: none; }
 dialog .check { display: flex; align-items: center; gap: 6px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 #exInfo { max-width: 380px; }
-table.keys { border-collapse: collapse; }
-table.keys td { padding: 3px 14px 3px 0; }
-table.keys td:nth-child(odd) { font-weight: 600; white-space: nowrap; }
+/* the Keyboard shortcuts window (round 65, his report: a wall of text; the design the AI's): the title and a search
+   field, a switch of six categories, two columns of short sections (a small heading, rows of the action on the left and
+   its keys on the right as flat key caps), Close. The list keeps the height of the tallest category (help.js), so the
+   window never changes size; a longer search result scrolls inside. */
+#dlgHelp { width: 760px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; overflow: hidden; }
+#dlgHelp > form { display: flex; flex-direction: column; max-height: calc(100vh - 68px); }
+#dlgHelp .hHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+#dlgHelp h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+#helpFindF { width: 200px; }
+#helpFindF .k { display: flex; align-self: center; min-width: 16px; }
+#helpFindF .k svg { display: block; }
+#helpFindF input::placeholder { color: var(--text-4); opacity: 1; }
+#helpCats { flex: none; margin-bottom: 4px; }
+#helpList { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
+#helpList .hCol { min-width: 0; }
+#helpList .hCol > .hSec:first-child { padding-top: 4px; }
+#helpList .hSec { padding: 8px 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-3); }
+#helpList .hRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; padding: 2px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
+#helpList .hSec + .hRow { border-top: 0; }
+#helpList .hAct { min-width: 0; line-height: 18px; }
+#helpList .hNote { color: var(--text-3); font-size: 12px; }
+#helpList .hKeys { flex: none; max-width: 62%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; }
+#helpList kbd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px;
+  background: var(--btn); color: var(--text); font: inherit; font-size: 12px; font-weight: 550; line-height: 20px; white-space: nowrap; }
+#helpList kbd.m { font-weight: 450; color: var(--text-2); padding-left: 5px; }
+#helpList kbd.m svg { flex: none; display: block; color: var(--text-3); }
+#helpList .hW { color: var(--text-3); font-size: 12px; }
+#helpList mark { background: var(--sel-bg); color: inherit; border-radius: 2px; }
+#helpList .hNone { grid-column: 1 / -1; padding: 24px 0; color: var(--text-3); text-align: center; }
+#dlgHelp .actions { align-items: center; margin-top: 12px; }
+#dlgHelp .hHint { margin-right: auto; color: var(--text-3); font-size: 12px; }
 
 /* ---------- text colour menu, text size, proportion lock ---------- */
 .pop {
