@@ -61,6 +61,8 @@
         const o = DT.convOutline(G);
         ring(o);
       }
+    } else if (s.type === 'call') { // a callout (round 64): its tip, the landing or the circle's centre, the far end of its line
+      DT.callSnap(s, P, segs);
     } else if (s.type === 'poly') { // free shape (round 20): its points (open: the two ends) and its outline
       for (const r of s.contours) r.forEach(function (n, i) { P(n, !s.closed && (i === 0 || i === r.length - 1) ? 'end' : 'corner'); });
       for (const p of DT.polyFlat(s)) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);

@@ -24,6 +24,7 @@ Text moved here verbatim from the old `PROJECT.md`. References in it such as "se
 | `index.html` | Page layout: top bar (with Snap, Grid), style bar (with Arrange), toolbar, canvas, text editor, dialogs (scale, calibration, real size, restore backup, export, help), Picture group, pop-ups (text menu, plan fade, align, combine, freehand smoothing, cloud bumps, arrowheads (round 27), construction lines, shadow, right-click menu and its Shape submenu, the array panel, the pipe panel `#pipePop` and the pipe table window `#dlgPipes` (round 31)). Loads all scripts in order. |
 | `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]` (round 26). Round 52: sizes in whole screen pixels (`--hair`, `--g2`, set by `index.html`), per-scaling text nudges at the end (`:root[data-px=…]`). |
 | `js/pipe.js` | Round 31: pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`dt.pipe`), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
+| `js/callout.js` | Round 64: callouts (number in a circle, number on a line, note with an arrow): the layout and word wrap (`DT.callGeom`), bounds, hit test, snap points, the next free number, making them, changing their style, the bottom bar text, the style shown on the button (`DT.callStyle`, `dt.callout`). |
 | `js/conveyor.js` | Round 50: conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, the screw's helix and the chevrons (round 57; before: flights and filled arrowheads), motor, label), bounds, hit test, names, making and changing them, the bottom bar text. |
 | `js/core.js` | Global `DT`, document model, undo history, geometry, hit testing, units, dimension geometry, migration of old files. |
 | `js/hatch.js` | Round 53: hatches: the patterns (ANSI 31 / 33 / 37 by the CAD definitions, Earth, the Organic tile), which objects take one (`DT.canHatch`), drawing a hatch inside a clipped shape (`DT.drawHatch`, for the screen, PNG and PDF; on the screen a tint when too fine and repeating tiles at mid zoom), the small pictures of the Hatch menu. |
@@ -192,6 +193,13 @@ conv:  { id, type:"conv", x1, y1, x2, y2,   // round 50, a conveyor: start and e
                 arrows: 'off'|'one'|'rev'|'both', motor: 'end'|'start', label: true|false },
         text,                      // the label ("Conveyor 1", "Screw 1"; kept when the label is off)
         stroke, strokeWidth, autoW, dash, fill, fillOpacity, textH, textColor, bold, italic, underline }  // + shadow
+call:  { id, type:"call", kind: 'circle'|'line'|'note',   // round 64, a callout
+        x1, y1,                    // the tip on the object (a dot; a note: the arrowhead's tip)
+        x2, y2,                    // circle: its centre; line, note: the landing (the end of the line under the text nearest the tip)
+        w,                         // note: the wrap width in mm on paper (missing = DT.CALL_W 40)
+        text, textH, textColor, bold, italic, underline, stroke, strokeOpacity, strokeWidth,
+        arrowType,                 // note: 'filled' | 'open' | 'dot' (a number always has a dot)
+        fill, fillOpacity }        // + shadow, sizeRules; fill = the circle's inside or the text's background
 snap:  { id, type:"snap", x, y,     // a snap point (round 23): screen only, never exported; no style, size or angle
         name }                      // optional short name (missing = none)
 plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
@@ -228,14 +236,14 @@ Files saved before round 5 have no `grid`, files before round 6 no `images`;
 
 **Not saved:** selection, tool, view, the rendered plan pictures, the measurement (the tool memories ARE saved since round 61: `toolStyles` above; before that they were in `localStorage` `dt.styles`, removed once by round 61), the
 palettes and own colours (saved since round 62: `palettes` above; before that in the browser's `localStorage` `dt.palette`, `dt.custom`, `dt.paletteText`, `dt.customText`, removed once by round 62), the colour picker's recent colours and format (`dt.recentColours`, `dt.colourFormat`, round 48), the Snap toggle (`dt.snap`), the Axes
-toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b), the own hatch colour used last (`dt.lastHatchColor`, round 53, for `Own colour`).
+toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the callout style shown on its button (`dt.callout`, round 64), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b), the own hatch colour used last (`dt.lastHatchColor`, round 53, for `Own colour`).
 
 ---
 
 ## 9. How the code works
 
 ### Loading and global state
-Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `hatch.js` (round 53), `render.js`,
+Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js` (round 31), `conveyor.js` (round 50), `callout.js` (round 64), `hatch.js` (round 53), `render.js`,
 `snap.js`, `tools.js`, `points.js`, `arrange.js`, `preview.js` (round 55), `picture.js`, `plan.js`, `picedit.js` (round 35), `trimgeom.js` and `trim.js` (round 39), `pdfvector.js`, `colorpick.js` (round 48), `ui.js`, `array.js` (round 22), `tabs.js`, `io.js`, `backup.js`. Each file is an immediately invoked function that adds to `window.DT`. `io.js`
 starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and
 checks for a backup to offer.

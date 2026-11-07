@@ -18,7 +18,7 @@ const PAGE = fs.readFileSync(path.join(__dirname, 'page-audit.js'), 'utf8');
 const scales = (process.argv[2] || '1,1.25,1.5').split(',').map(Number);
 const themes = (process.argv[3] || 'light,dark').split(',');
 
-const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', xline: 'xlinePop' };
+const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrowPop', ellipse: 'ellipsePop', rect: 'rectPop', poly: 'polyPop', pipe: 'pipePop', conv: 'convPop', call: 'callPop', xline: 'xlinePop' }; // call: round 64
 const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], hatch: ['btnHatch', 'hatchPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)

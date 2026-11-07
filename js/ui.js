@@ -172,7 +172,12 @@
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
     free: '<path d="M3 15c2.2-6.2 4.5-8.8 6.8-5.5s3.4 4.5 5.6 0S17.2 3.5 18 3.5"/>',
-    text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>', // round 34 (his wish: a clearer T): a plain block capital T
+    text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>',
+    // round 64: callouts. A number in a circle (a 1 in it) with its leader to a dot; a number over a short line; a note: two
+    // text lines over a line, the leader to an open arrowhead. Lines on half pixels, the leaders at 45° through pixel centres.
+    call: '<circle cx="12.5" cy="7.5" r="4"/><path d="M12.5 5.5v4M11.5 6.5l1-1M9.5 10.5l-4 4"/><rect x="3" y="14" width="3" height="3" fill="currentColor" stroke="none"/>',
+    callLine: '<path d="M8 11.5H18M13.5 4.5v4M12.5 5.5l1-1M8.5 11.5l-4 4"/><rect x="2" y="15" width="3" height="3" fill="currentColor" stroke="none"/>',
+    callNote: '<path d="M8 12.5H18M10 6.5H18M10 9.5H15M8.5 12.5l-5 5M3.5 17.5h4M3.5 17.5v-4"/>', // round 34 (his wish: a clearer T): a plain block capital T
     dim: '<path d="M2.5 5.5v10M17.5 5.5v10M2.5 10.5h15M2.5 10.5l3-2.5M2.5 10.5l3 2.5M17.5 10.5l-3-2.5M17.5 10.5l-3 2.5"/>',
     measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
     xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',
@@ -185,7 +190,7 @@
     ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
     ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
     ['conv', 'Conveyor (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
-    ['text', 'Text (T)', 't'], null,
+    ['text', 'Text (T)', 't'], ['call', 'Callout (N): a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'], null,
     ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
     ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
     ['snappt', 'Snap point (S): click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
@@ -196,6 +201,7 @@
     node: 'Click a shape to see its points. Drag points (Shift + click or a frame: several). Click an edge: new point. Double-click a point: corner / curve. Delete removes points. Esc: done.',
     pan: 'Drag to move the view.',
     text: 'Click where the text should go.',
+    call: 'Callout: click the object (the dot or the arrow goes there), then where the number or the note goes, or drag from one to the other. Guides: horizontal, vertical, straight on, 90°; Shift: 15° steps, Alt: no snapping. Then type: Enter keeps the number; in a note Enter is a new line, Esc or a click outside finishes it. Style: rest the mouse on the Callout button.',
     line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     arrow: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',
@@ -576,7 +582,7 @@
   // showed the first object with text but the click looked for one with typed text; a pipe's label ("DN250") is not
   // typed text, so the click read the style for the next object (off) and set "on" every time. Same for boxes without
   // a label, dimensions without own text, and a pipe selected together with a text.
-  function hasText(x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || x.type === 'conv' || (x.type === 'poly' && (x.closed || !!x.pipe)); } // a pipe's label (round 31), a conveyor's (round 50)
+  function hasText(x) { return x.type === 'box' || x.type === 'text' || x.type === 'dim' || x.type === 'conv' || x.type === 'call' || (x.type === 'poly' && (x.closed || !!x.pipe)); } // a pipe's label (round 31), a conveyor's (round 50)
   function textOwner(k, sel) {
     return (sel || DT.selected()).find(function (x) { return hasText(x) && DT.accepts(x, k); }) || null;
   }
@@ -1145,6 +1151,71 @@
     convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ' (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows';
   }
   showConvBtn();
+
+  // ---------- callouts (round 64): a number in a circle, a number on a line, a note with an arrow ----------
+  // A hover panel (round 49 rules): Style as three picture tiles, Arrow (the arrowhead of a note; greyed for numbers, which
+  // have a dot). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
+  // style for the next one is remembered in the browser (DT.callStyle, callout.js); the button shows it.
+  const callPop = $('callPop'), callBtn = document.querySelector('#toolbar [data-tool=call]');
+  let callHover = false, callShown = '';
+  hoverPanel(callBtn, callPop, function (on) { callHover = on; refreshCallPop(); });
+  function selCalls() { return DT.selected().filter(DT.isCall); }
+  const CALL_NAMES = { circle: 'Callout, number in a circle', line: 'Callout, number on a line', note: 'Callout, note with an arrow' };
+  const CALL_ICONS = { circle: 'call', line: 'callLine', note: 'callNote' };
+  [['circle', 'Number', 'A position number in a circle: click the object (a dot goes there), then where the number goes. It is the next free number of this drawing.'],
+    ['line', 'On a line', 'A position number over a short line: click the object (a dot goes there), then where the line starts. The next free number of this drawing.'],
+    ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.']].forEach(function (k) {
+    addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickCall(k[0]); });
+  });
+  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
+    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+    addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', 'The arrowhead of the note: ' + d[2].toLowerCase(), d[0], function () {
+      const notes = selCalls().filter(function (x) { return x.kind === 'note'; });
+      panelTool('call', notes.length);
+      apply({ arrowType: d[0] });
+    });
+  });
+  function pickCall(kind) {
+    const cs = selCalls(), free = cs.filter(function (x) { return !x.locked; });
+    DT.callStyle.kind = kind;
+    DT.saveCallStyle();
+    showCallBtn();
+    if (cs.length) {
+      for (const x of free) DT.setCallKind(x, kind, DT.toolStyle('call'));
+      if (!free.length) DT.toast('The selected callout is locked. Unlock it first (Lock).'); else DT.commit();
+      return;
+    }
+    const d = DT.draft;
+    if (d && d.type === 'call') { // being placed: it changes at once
+      DT.setCallKind(d, kind, DT.toolStyle('call'));
+      d.text = kind === 'note' ? '' : DT.callNextNum();
+    }
+    if (DT.tool !== 'call') DT.setTool('call'); else DT.refresh();
+  }
+  // the Callout button shows the style chosen last
+  function showCallBtn() {
+    const k = DT.callStyle.kind;
+    if (callShown === k) return;
+    callShown = k;
+    callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20, 20);
+    callBtn.title = CALL_NAMES[k] + ' (N): click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes. Rest the mouse here for the style';
+  }
+  showCallBtn();
+  function refreshCallPop() {
+    callPop.classList.toggle('open', callHover);
+    if (!callHover) return;
+    const r = callBtn.getBoundingClientRect();
+    callPop.style.left = r.right + 10 + 'px';
+    callPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - callPop.offsetHeight - 4)) + 'px';
+    const cs = selCalls(), kind = cs.length ? cs[0].kind : DT.callStyle.kind;
+    const notes = cs.filter(function (x) { return x.kind === 'note'; }), headOn = cs.length ? notes.length > 0 : kind === 'note';
+    mark($('callKindBtns'), kind);
+    rowOff($('callHeadRow'), !headOn, 'Only for notes (a number has a dot).');
+    $('callHeadBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !headOn; });
+    mark($('callHeadBtns'), notes.length ? notes[0].arrowType || 'filled' : DT.toolStyle('call').arrowType || 'filled');
+    $('callNote').textContent = cs.length ? 'Changes the selected callout' + (cs.length > 1 ? 's' : '') + '. Double-click one to change its text.' : 'For the next callouts';
+  }
   function refreshConvPop() {
     convPop.classList.toggle('open', convHover);
     if (!convHover) return;
@@ -2238,7 +2309,7 @@
   const END_TOOLS = ['line', 'pline', 'arrow', 'arc']; // tools that draw lines with ends (Ends in the bar)
   // "For the next ..." in the Shadow menu: which tool's memory a change with nothing selected goes to (round 33)
   const STYLE_NAMES = { rect: 'rectangles and rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles, diamonds and polygons',
-    cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions' };
+    cloud: 'revision clouds', line: 'lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', arrow: 'arrows', arc: 'bent lines', free: 'freehand lines', text: 'texts', dim: 'dimensions', call: 'callouts' };
   function setVal(el, v) { if (document.activeElement !== el || el === stepEl) el.value = v; }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
   // report: a palette place and the own colour with the same colour lit up together and looked like one button).
@@ -2281,7 +2352,7 @@
     });
     // left / centre / right: texts and labels in shapes; the labels of pipes, conveyors and dimensions are always centred
     const aOff = sel.length > 0 && !tOwn.align;
-    rowOff($('textAlignRow'), aOff, anyText ? 'The labels of pipes, conveyors and dimensions are always centred.' : 'Only for objects with text.');
+    rowOff($('textAlignRow'), aOff, anyText ? 'The labels of pipes, conveyors, callouts and dimensions are always centred (a note: on the side of its arrow).' : 'Only for objects with text.');
     $('textAlignBtns').querySelectorAll('button').forEach(function (b) { b.disabled = aOff; });
     mark($('textAlignBtns'), aOff ? '' : tOwn.align ? DT.alignOf(tOwn.align) : DT.style.align);
     // top / middle / bottom only for labels inside shapes
@@ -2312,6 +2383,8 @@
     refreshPipePop();
     refreshConvPop(); // round 50
     showConvBtn();
+    refreshCallPop(); // round 64
+    showCallBtn();
     refreshShadow(sel);
     refreshHatch(sel); // round 53
     mark($('endBtns'), !line ? '' : line.arrowStart && line.arrowEnd ? 'both' : line.arrowEnd ? 'end' : line.arrowStart ? 'start' : 'none');
@@ -2322,9 +2395,9 @@
     const drawn = !sel.length && DT.typeIn.size(); // a shape being drawn (round 28): its size shows in W / H (only shown)
     for (const g of ['gGeo', 'gPos']) $(g).classList.toggle('off', !sel.length && !(xs && g === 'gPos') && !(drawn && g === 'gGeo'));
     const tp = one ? one.type : '', pointShape = one && DT.isPointShape(one), boxLike = tp === 'box' || tp === 'image' || tp === 'plan';
-    w.disabled = !many && (!one || tp === 'text' || tp === 'dim' || tp === 'snap');
+    w.disabled = !many && (!one || tp === 'text' || tp === 'dim' || tp === 'snap' || tp === 'call'); // a callout (round 64): its size follows its text
     h.disabled = !many && (!boxLike && !pointShape || openPoly(one));
-    a.disabled = !one || tp === 'dim' || tp === 'snap' || pointShape;
+    a.disabled = !one || tp === 'dim' || tp === 'snap' || tp === 'call' || pointShape;
     if (locked) w.disabled = h.disabled = a.disabled = true;
     w.readOnly = h.readOnly = !!drawn;
     if (drawn) { w.disabled = false; h.disabled = drawn.h == null; }
@@ -2382,7 +2455,7 @@
     } else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
       if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
-    } else if (tp === 'snap') { w.value = h.value = a.value = ''; // a snap point: only X and Y
+    } else if (tp === 'snap' || tp === 'call') { w.value = h.value = a.value = ''; // a snap point, a callout (round 64): only X and Y
     } else if (openPoly(one)) { // a polyline: its length along all its pieces (round 21)
       setVal(w, DT.fmt(DT.pathLen(one), false)); h.value = a.value = '';
     } else if (pointShape) {
@@ -2435,6 +2508,7 @@
     else if (one && one.type === 'dim') info = 'Dimension ' + DT.fmt(lineLen(one), true, one.decimals);
     else if (one && one.pipe) info = DT.pipeInfo(one); // round 31
     else if (one && tp === 'conv') info = DT.convInfo(one); // round 50
+    else if (one && tp === 'call') info = DT.callInfo(one); // round 64
     else if (one && tp === 'poly') { // round 21: the length along it, its segments; the one under the mouse
       const n = DT.segCount(one), z = DT.size(one), piece = DT.hoverPiece();
       info = (one.closed ? 'Outline ' : 'Polyline, length ') + DT.fmt(DT.pathLen(one)) + ', ' + n + (n === 1 ? ' segment' : ' segments') +
@@ -2765,6 +2839,7 @@
     if (REPEAT_TOOLS[t]) remember(REPEAT_TOOLS[t], function () { DT.setTool(t); });
     else if (t === 'xline') { const k = DT.xlineKind; remember(k === 'cross' ? 'Construction cross' : 'Construction line', function () { DT.setXlineKind(k); }); }
     else if (t === 'ellipse') { const k = DT.ellipseMode; remember(k === 'circle' ? 'Circle' : 'Oval', function () { DT.setEllipseMode(k); }); } // round 30
+    else if (t === 'call') { const k = DT.callStyle.kind; remember(CALL_NAMES[k], function () { DT.callStyle.kind = k; DT.saveCallStyle(); DT.setTool('call'); }); } // round 64: with its style
   };
   // commands: remembered when they are used (with what they were used with)
   const repeatable = function (fn, name, noArg) {
@@ -2804,7 +2879,7 @@
     note('Repeat: ' + l.name);
   }
 
-  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', i: 'pipe', u: 'conv', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
+  const TOOL_KEYS = { e: 'node', v: 'select', h: 'pan', r: 'rect', k: 'cloud', l: 'line', i: 'pipe', u: 'conv', n: 'call', a: 'arrow', b: 'arc', t: 'text', m: 'measure', p: 'free', d: 'dim', x: 'xline', s: 'snappt' };
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('dialog[open]')) return;
     if (ctxPop.classList.contains('open')) { // the right-click menu: Esc closes only the menu, other keys close it and work as usual

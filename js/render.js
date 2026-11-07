@@ -544,6 +544,62 @@
   }
   let onScreen = false; // true while render() draws the shapes on the screen (not exports, shadow pictures, previews of Copy style)
   // corners of pipes whose bend does not fit (screen only, never in exports): a red ring
+  // A callout (round 64, callout.js DT.callGeom): the background (Fill), the leader with its dot or arrowhead, the circle
+  // or the line under the text (one stroke with the leader, so a line opacity below 100 % shows no darker spot), the text.
+  function drawCall(c, s, minW) {
+    const G = DT.callGeom(s);
+    if (s.fill && s.fill !== 'none') {
+      c.globalAlpha = s.fillOpacity == null ? 1 : s.fillOpacity;
+      c.fillStyle = s.fill;
+      c.beginPath();
+      if (G.circle) c.arc(G.circle.c.x, G.circle.c.y, G.circle.r, 0, Math.PI * 2); else c.rect(G.bg.x, G.bg.y, G.bg.w, G.bg.h);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+    if (s.stroke && s.stroke !== 'none') {
+      const L = DT.callLeader(s, G), w = setStroke(c, { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
+      c.lineCap = 'butt'; c.lineJoin = 'miter';
+      let tip = null;
+      if (L) { // from the leader's start to just short of the tip (under the head), as drawLine does
+        const dx = L.x2 - L.x1, dy = L.y2 - L.y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+        const head = Math.min(len * 0.5, DT.headLen(L, w)), cut = headCut(L, head, w);
+        let ax = L.x1, ay = L.y1;
+        if (G.circle) { ax += ux * w / 2; ay += uy * w / 2; } // it starts where the circle's line ends
+        tip = { ux: ux, uy: uy, head: head, bx: L.x2 - ux * cut, by: L.y2 - uy * cut, a: { x: ax, y: ay } };
+      }
+      const bb = DT.callBox(s), mk = L && Object.assign({}, L, { x1: bb.x, y1: bb.y, x2: bb.x + bb.w, y2: bb.y + bb.h }); // the mask covers all of it
+      const m = L && headMask(c, mk, [{ x: L.x2, y: L.y2, ux: tip.ux, uy: tip.uy }], tip.head, w);
+      c.beginPath();
+      if (G.bar) { // the line under the text and the leader as one line
+        c.moveTo(G.bar[1].x, G.bar[1].y); c.lineTo(G.bar[0].x, G.bar[0].y);
+        if (tip) c.lineTo(tip.bx, tip.by);
+      } else if (tip) { c.moveTo(tip.a.x, tip.a.y); c.lineTo(tip.bx, tip.by); }
+      c.stroke();
+      endMask(c, m);
+      if (G.circle) { c.beginPath(); c.arc(G.circle.c.x, G.circle.c.y, G.circle.r, 0, Math.PI * 2); c.stroke(); }
+      if (L) lineHead(c, L, L.x2, L.y2, tip.ux, tip.uy, tip.head, w);
+      c.globalAlpha = 1;
+    }
+    if (s.id === DT.editingId) return; // the editor shows the text while it is typed
+    const k = G.f / 100;
+    c.save();
+    c.scale(k, k);
+    c.font = DT.fontCss(s);
+    c.fillStyle = DT.textColorOf(s);
+    c.textBaseline = 'alphabetic';
+    c.textAlign = G.align;
+    for (const l of G.lines) {
+      if (!l.text) continue;
+      const x = l.x / k, y = l.y / k;
+      c.fillText(l.text, x, y);
+      if (s.underline) { // like the text blocks: 0.1 below the baseline, 0.07 thick
+        const tw = c.measureText(l.text).width;
+        c.fillRect(G.align === 'center' ? x - tw / 2 : G.align === 'left' ? x : x - tw, y + 10, tw, 7);
+      }
+    }
+    c.restore();
+  }
+
   function drawPipeMarks(c, list) {
     for (const s of list) {
       if (!s.pipe) continue;
@@ -579,6 +635,8 @@
       if (s.pipe) drawPipe(c, s, minW); else drawPoly(c, s, minW);
     } else if (s.type === 'conv') {
       drawConv(c, s, minW); // round 50
+    } else if (s.type === 'call') {
+      drawCall(c, s, minW); // round 64
     } else {
       c.translate(s.x, s.y);
       c.rotate(((s.rot || 0) * Math.PI) / 180);
@@ -820,6 +878,13 @@
       out.push({ id: 'crot', x: t.x + d.x * 24, y: t.y + d.y * 24, tx: t.x, ty: t.y });
       return out;
     }
+    if (s.type === 'call') { // round 64: the tip, the text end (the circle's centre, the landing), a note's width beside its text
+      const G = DT.callGeom(s), a = DT.toScreen(G.tip), b = DT.toScreen(G.land);
+      out.push({ id: 'p1', x: a.x, y: a.y });
+      if (!G.circle) out.push({ id: 'p2', x: b.x, y: b.y }); // a circle is its own handle (a dot in its middle would hide the number)
+      if (G.grip) { const g = DT.toScreen(G.grip); out.push({ id: 'cw', x: g.x, y: g.y }); }
+      return out;
+    }
     if (DT.isPointShape(s)) return boxHandles(DT.aabb(s), 'fsize', 'frot'); // on the straight bounding box
     const z = DT.size(s);
     if (s.type === 'box' || DT.isPic(s)) {
@@ -923,7 +988,7 @@
         if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot' || h.id === 'crot') {
           c.moveTo(h.tx, h.ty); c.lineTo(h.x, h.y); c.stroke();
           c.beginPath(); c.arc(h.x, h.y, 5, 0, Math.PI * 2);
-        } else if (h.id === 'size' || h.id === 'fsize' || h.id === 'msize') {
+        } else if (h.id === 'size' || h.id === 'fsize' || h.id === 'msize' || h.id === 'cw') {
           c.rect(h.x - 4, h.y - 4, 8, 8);
         } else {
           c.arc(h.x, h.y, 5, 0, Math.PI * 2);

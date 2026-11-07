@@ -20,6 +20,8 @@
   let brushStyle = null; // style picked up by "Copy style"
   let xA = null; // first point of a construction line being placed
   let drawA = null; // first corner (or end) of a shape or line placed with a click: the next click finishes it (round 19b)
+  let callA = null; // the tip of a callout being placed (round 64): the next click places its text
+  let callNew = null; // the id of the callout just placed, while its text is typed (round 64)
   let winA = null, winJob = null; // the export window (round 24): its first corner, and what gets the finished window
   // polyline being drawn (round 21): { nodes: its points so far, src: id of the line it continues (null: a new
   // one), poly: that line as a free shape, back: continued from its start, base: how many points it had,
@@ -62,7 +64,7 @@
     return null;
   }
   // tools whose points snap (see snap.js); Alt held = no snapping
-  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'dim', 'measure', 'calibrate', 'realsize', 'rotref', 'scalef', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
+  const SNAP_TOOLS = new Set(['rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'text', 'call', 'dim', 'measure', 'calibrate', 'realsize', 'rotref', 'scalef', 'origin', 'bgcut', 'xline', 'snappt', 'exwin']);
   function snapPt(e, wp, exclude, ext) { // ext: extension lines of a dragged end (round 32, snap.js)
     if (!DT.snapOn || e.altKey) { DT.overlay.snap = null; return wp; }
     return DT.snapPoint(wp, exclude, ext);
@@ -137,6 +139,7 @@
       return dirs.length ? guideSet(pl.nodes[0], dirs, 'straight on') : [];
     }
     if (DT.tool === 'xline' && xA) { const dirs = piecesAt(xA); return dirs.length ? guideSet(xA, dirs, 'straight on') : []; } // round 45: its direction point
+    if (DT.tool === 'call') { if (!callA) return []; const dirs = piecesAt(callA); return guideSet(callA, dirs, 'straight on'); } // round 64: a callout's text from its tip: horizontal, vertical (and straight on, 90° on a line)
     if (DT.tool !== 'line' && DT.tool !== 'arrow' && DT.tool !== 'conv') return []; // round 50: a conveyor like a line
     const a = drawA || (drag && drag.mode === 'draw' ? drag.a : null);
     if (!a) return [];
@@ -171,6 +174,8 @@
     pipe: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
     // conveyors (round 50): the outline's colour, width (Auto as pipes) and type, a fill inside, the label's text style
     conv: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
+    // callouts (round 64): the leader, circle and line in the line colour, a background (Fill), the text style, a note's arrowhead
+    call: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'arrowType'].concat(SHADOW),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
@@ -188,8 +193,9 @@
   // The bars show this and Copy style copies it, so neither shows nor carries a value the shape does not have.
   DT.drawnStyle = function (s, k) {
     if (!DT.accepts(s, k)) return undefined;
-    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv') return undefined;
+    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv' && s.type !== 'call') return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
+    if (k === 'arrowType' && s.type === 'call') return s.kind === 'note' ? s.arrowType || 'filled' : undefined; // round 64: only a note has an arrowhead (a number a dot)
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
     if (HATCH.indexOf(k) >= 0) { // round 53: only where a hatch can show; its settings only while it has one
@@ -227,7 +233,7 @@
     for (const k in p) {
       if (ok.indexOf(k) < 0) continue;
       // no "no line" for shapes that consist only of their line
-      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'conv' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
+      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'conv' || s.type === 'call' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
       // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
       // colour and distance of an older shadow, or none, and the menu showed another one)
       if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
@@ -274,6 +280,26 @@
     DT.overlay.circ = { c: c, p: shift && dia == null ? null : d > 1e-12 ? { x: c.x + (p.x - c.x) * r / d, y: c.y + (p.y - c.y) * r / d } : { x: c.x + r, y: c.y } };
     return s;
   }
+
+  // ---------- callouts (round 64, callout.js) ----------
+  // the text end of the callout being placed: Shift 15° steps from the tip, else snapped, with the guides from the tip
+  // (horizontal, vertical; straight on and 90° when the tip lies on a line), Alt free
+  function callPoint(e, wp) { return e.shiftKey ? snapAngle(callA, wp) : snapDraw(e, wp); }
+  function callDraft(b) { return withShadow(DT.makeCall(callA, b, DT.style)); }
+  // click 2: the callout goes into the drawing and its text opens at once (a number: the next free one, selected); the
+  // undo step comes when the text is finished. The tool stays for the next one (like dimensions).
+  function finishCall(e, wp) {
+    const b = callPoint(e, wp);
+    if (Math.hypot(b.x - callA.x, b.y - callA.y) * DT.view.zoom < 2) return; // the same point: wait for another one
+    const s = callDraft(b);
+    s.id = DT.newId();
+    DT.doc.shapes.push(s);
+    callA = null; DT.draft = null; DT.overlay.snap = null; DT.overlay.label = null;
+    DT.sel = new Set([s.id]);
+    callNew = s.id;
+    DT.startTextEdit(s);
+  }
+  DT.callPlacing = function () { return !!callA; }; // for the bottom bar
 
   function makeDim(a, b) {
     const st = DT.style;
@@ -327,7 +353,7 @@
     DT.tool = t;
     if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(t)) >= 0) DT.lastStyleTool = DT.styleMemoryOf(t); // with Select and the other tools the bar shows this tool's style (round 33)
     if (DT.noteShapeChoice) DT.noteShapeChoice(t); // a form of the Rectangle or polygon button: the button shows it (round 34)
-    calibA = null; measA = null; dimJob = null; drag = null; realA = null; rotJob = null; facJob = null; xA = null; drawA = null; winA = null;
+    calibA = null; measA = null; dimJob = null; drag = null; realA = null; rotJob = null; facJob = null; xA = null; drawA = null; winA = null; callA = null;
     DT.draft = null; DT.cropId = null; DT.xlineFirst = null; DT.xsel = null; DT.brushHover = null;
     if (DT.picEdit) DT.picEdit.reset(); // a free crop being drawn is dropped (round 35)
     if (DT.trim) DT.trim.reset(); // Cut, Extend, Offset (round 39): a stroke or an offset being placed is dropped
@@ -367,7 +393,7 @@
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors',
+    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', call: 'callouts',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'images',
     plan: 'plans', snap: 'snap points' };
   DT.kindOf = function (s) {
@@ -423,9 +449,39 @@
 
   // ---------- text editing ----------
   let editOrig = '';
+  // Round 64: a callout's editor sits on its text: a number centred on it, a note's text from its top with the note's
+  // width (it wraps as the note will; Enter = a new line). The callout follows the typing (circle, line, leader).
+  function placeCallEditor(s) {
+    const G = DT.callGeom(s), z = DT.view.zoom, fpx = G.f * z, fs = Math.max(11, fpx), k = fs / fpx;
+    ta.style.fontSize = fs + 'px';
+    ta.style.fontWeight = s.bold ? 'bold' : '';
+    ta.style.fontStyle = s.italic ? 'italic' : '';
+    ta.style.textDecoration = s.underline ? 'underline' : '';
+    if (s.kind === 'note') { // as many rows as the editor wraps the text into, its last line on the line under the note
+      const at = DT.toScreen(G.land), W = G.wrap * z * k, lh = fs * 1.25;
+      ta.style.transform = 'none';
+      ta.style.whiteSpace = 'pre-wrap';
+      ta.style.textAlign = G.align;
+      ta.style.width = W + 10 + 'px';
+      ta.style.left = (G.dir > 0 ? at.x - 5 : at.x - W - 5) + 'px';
+      ta.rows = 1;
+      ta.rows = Math.max(1, Math.round((ta.scrollHeight - 4) / lh));
+      const bottom = at.y - (0.35 - 0.22) * G.f * z * k + 3; // the last baseline 0.35 font sizes above the line, 0.22 below it to the line box's end
+      ta.style.top = bottom - ta.offsetHeight + 'px';
+      return;
+    }
+    const l = G.lines[0], p = DT.toScreen({ x: l.x, y: l.y - G.cap / 2 }), lines = ta.value.split('\n');
+    ta.style.left = p.x + 'px';
+    ta.style.top = p.y + 'px';
+    ta.style.textAlign = 'center';
+    ta.rows = 1;
+    ta.cols = Math.max(4, Math.max.apply(null, lines.map(function (x) { return x.length; })) + 2);
+  }
   function placeEditor() {
     const s = DT.byId(DT.editingId);
     if (!s) return;
+    ta.style.transform = ta.style.whiteSpace = ta.style.width = ''; // round 64: a callout's editor sets them
+    if (s.type === 'call') return placeCallEditor(s);
     const lb = DT.labelBox(s); // a free shape: the frame of its label (round 20)
     const at = s.type === 'dim' ? DT.dimLabel(s) : s.type === 'conv' ? DT.convGeom(s).label || { x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 } // round 50
       : (lb.type === 'box' ? DT.toWorld(lb, { x: 0, y: DT.labelOffset(lb) }) : s);
@@ -443,6 +499,7 @@
   DT.startTextEdit = function (s) {
     if (s.type === 'conv' && s.locked) return;
     if (s.type === 'conv' && (!s.conv.label || !s.text)) DT.setConv(s, { label: true }); // round 50: a double-click brings the label back
+    if (s.type === 'call' && s.locked) return;
     DT.editingId = s.id;
     editOrig = s.text || '';
     ta.value = s.type === 'dim' ? editOrig || '<>' : editOrig; // a dimension shows its "<>" (the measured length)
@@ -460,8 +517,15 @@
     const s = DT.byId(DT.editingId);
     DT.editingId = null;
     ta.style.display = 'none';
+    const fresh = callNew; callNew = null;
     if (s) {
       s.text = keep ? ta.value.replace(/\s+$/, '') : editOrig;
+      if (s.type === 'call' && s.kind !== 'note') s.text = s.text.replace(/\s*\n\s*/g, ' ').trim(); // round 64: a number is one line
+      if (s.type === 'call' && !s.text) { // round 64: a callout without text goes (like an empty text block)
+        DT.doc.shapes.splice(DT.doc.shapes.indexOf(s), 1);
+        DT.sel.delete(s.id);
+        if (fresh === s.id) { DT.refresh(); return; } // it was never there: no undo step
+      }
       if (s.type === 'dim' && s.text === '<>') s.text = ''; // only the length
       if (s.type === 'conv' && !s.text) { s.conv.label = false; s.text = editOrig || DT.convNextName(s.conv.kind, s); } // round 50: an empty label = no label
       if (s.type === 'text' && !s.text) {
@@ -472,10 +536,16 @@
     DT.commit();
   }
   ta.addEventListener('blur', function () { finishEdit(true); });
-  ta.addEventListener('input', placeEditor);
+  ta.addEventListener('input', function () {
+    const s = DT.byId(DT.editingId);
+    if (s && s.type === 'call') { s.text = s.kind === 'note' ? ta.value : ta.value.replace(/\n/g, ' '); DT.refresh(); } // round 64: the callout follows the typing
+    placeEditor();
+  });
   ta.addEventListener('keydown', function (e) {
+    const s = DT.byId(DT.editingId), note = s && s.type === 'call' && s.kind === 'note';
+    if (note && e.key === 'Enter') return; // round 64: in a note Enter starts a new line; Esc or a click outside finishes it
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); }
-    else if (e.key === 'Escape') finishEdit(false);
+    else if (e.key === 'Escape') { if (note) ta.blur(); else finishEdit(false); }
   });
 
   // ---------- mouse ----------
@@ -594,6 +664,8 @@
     if (h.id === 'rot') return rotateCursor(sel[0].rot || 0); // the arrow curves round the shape's middle (round 34)
     if (h.id === 'frot' || h.id === 'mrot') return rotateCursor(0);
     if (h.id === 'crot') return rotateCursor(DT.convLabelRot(DT.convGeom(sel[0]))); // round 50
+    if (h.id === 'cw') return resizeCursor(1, 0); // round 64: a note's width
+    if (sel[0].type === 'call') return 'move'; // round 64: an end of a callout moves
     if ((h.id === 'p1' || h.id === 'p2') && sel[0].type === 'conv') { const t = sel[0]; return resizeCursor(t.x2 - t.x1, t.y2 - t.y1); } // along its axis
     if (h.id === 'size') { const d = DT.rot(h.hx, h.hy, sel[0].rot || 0); return resizeCursor(d.x, d.y); }
     if (h.id === 'fsize' || h.id === 'msize') return resizeCursor(h.hx, h.hy);
@@ -610,6 +682,19 @@
     if (Math.hypot(a.x - sp.x, a.y - sp.y) <= 8) return { x: x, which: 'point' };
     const h = DT.xlineHandles(x).find(function (h) { const q = DT.toScreen(h); return Math.hypot(q.x - sp.x, q.y - sp.y) <= 8; });
     return h ? { x: x, which: 'turn', side: h.side } : null;
+  }
+  // Round 64: a selected callout: the dot (or arrowhead) moves the tip, the text (or its handle) moves the text end, the
+  // leader follows; the handle beside a note's text sets its width. Dragging the leader moves all of it.
+  DT.callTextAt = function (s, p) {
+    const G = DT.callGeom(s), t = 3 / DT.view.zoom;
+    if (G.circle) return Math.hypot(p.x - G.circle.c.x, p.y - G.circle.c.y) <= G.circle.r + t;
+    const b = G.bg;
+    return p.x >= b.x - t && p.x <= b.x + b.w + t && p.y >= b.y - t && p.y <= b.y + b.h + t;
+  };
+  function callDrag(s, which, wp, sp) {
+    if (which === 'cw') return { mode: 'callw', s: s, sp: sp, moved: false };
+    const end = which === 'p1' ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 };
+    return { mode: 'callend', s: s, which: which, sp: sp, moved: false, off: { x: end.x - wp.x, y: end.y - wp.y } };
   }
   function downSelect(e, sp, wp) {
     const cm = !e.shiftKey && DT.contAt(sp);
@@ -636,6 +721,7 @@
       const h = DT.handles(s).find(function (h) { return Math.hypot(h.x - sp.x, h.y - sp.y) <= 8; });
       const gr = DT.segGripAt(s, sp); // the middle grip of a piece of a polyline or pipe (round 32); wins when nearer than a handle
       if (gr && (!h || gr.d <= Math.hypot(h.x - sp.x, h.y - sp.y))) { drag = DT.segStart(s, gr, wp); drag.s = s; drag.sp = sp; return; }
+      if (h && s.type === 'call') { drag = callDrag(s, h.id, wp, sp); return; } // round 64: its tip, its text end, a note's width
       if (h) {
         if (h.id === 'rot') drag = { mode: 'rotate', s: s };
         else if (h.id === 'crot') { // a conveyor (round 50): turns around its middle
@@ -657,6 +743,7 @@
         }
         return;
       }
+      if (s.type === 'call' && !s.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey) && DT.callTextAt(s, wp)) { drag = callDrag(s, 'p2', wp, sp); return; } // round 64: its text moves that end
       const rd = radiusDotAt(sp); // a corner dot of the rectangle (round 28): rounds all four corners (Shift held: whole units)
       if (rd) {
         const o = DT.clone(s);
@@ -924,7 +1011,7 @@
   // becomes the selection first (whole group, as a left click). Not while a text is edited (the editor
   // keeps the browser's own menu with the spelling suggestions), not halfway through a drag, a
   // dimension, a measurement, Resize, Rotate by reference, cropping and the like.
-  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
+  const MENU_TOOLS = new Set(['select', 'pan', 'rect', 'round', 'ellipse', 'triangle', 'rtriangle', 'diamond', 'pentagon', 'hexagon', 'octagon', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'call', 'dim', 'measure', 'bgcut', 'xline', 'snappt']);
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (DT.segType.active() && !DT.spaceDown) return DT.segType.cancel(); // round 43: a right-click puts the piece back
@@ -932,7 +1019,7 @@
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
     if (DT.trim.owns(DT.tool) && !drag && !DT.spaceDown) return DT.trim.menu(); // Cut, Extend, Offset (round 39): done, like Enter
-    if (DT.editingId || drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
+    if (DT.editingId || drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || callA || DT.spaceDown || !MENU_TOOLS.has(DT.tool)) return;
     const sp = pos(e), hit = pick(DT.fromScreen(sp));
     if (DT.tool !== 'select') DT.setTool('select');
     DT.overlay.snap = null;
@@ -943,6 +1030,7 @@
 
   canvas.addEventListener('pointerdown', function (e) {
     if (e.button === 2) return; // right button: the menu above (and a text being edited stays open)
+    if (DT.editingId && DT.tool === 'call' && e.button === 0) { ta.blur(); return; } // round 64: a click outside finishes the callout's text, nothing more
     if (DT.editingId) ta.blur();
     const sp = pos(e), wp = DT.fromScreen(sp), t = DT.tool;
     if (e.button === 1 || (e.button === 0 && (DT.spaceDown || t === 'pan'))) {
@@ -1084,6 +1172,12 @@
       DT.draft = makeFree(drag.pts, drag.sample, false);
       return;
     }
+    if (t === 'call') { // round 64: click the tip on the object, then where the text goes (or drag from one to the other)
+      if (!callA) { callA = sw; DT.sel = new Set(); DT.draft = callDraft(sw, e); drag = { mode: 'callpt', sp: sp }; }
+      else drag = { mode: 'callpt2', sp: sp }; // placed when the button comes up (the editor must keep the focus)
+      DT.refresh();
+      return;
+    }
     if (t === 'text') { drag = { mode: 'text', a: sw }; return; }
     if (drawA) { // second click of a shape started with a click; typed sizes (round 28) count, the mouse gives the rest
       tiMouse(e, wp, sw);
@@ -1111,6 +1205,12 @@
     if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (DT.picEdit.owns(DT.tool) && !drag) return DT.picEdit.move(e, sp, wp); // round 35 (picedit.js)
     if (DT.trim.owns(DT.tool) && !drag) return DT.trim.move(e, sp, wp); // round 39 (trim.js)
+    if (callA && DT.tool === 'call' && DT.draft && (!drag || drag.mode === 'callpt' || drag.mode === 'callpt2')) { // round 64: the text end follows the mouse
+      const b = callPoint(e, wp);
+      DT.draft.x2 = b.x; DT.draft.y2 = b.y;
+      DT.requestRender();
+      return;
+    }
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
@@ -1268,6 +1368,17 @@
       if (a > 180) a -= 360;
       s.rot = a;
       DT.overlay.label = { text: a + '°', x: sp.x, y: sp.y };
+    } else if (d.mode === 'callend') { // round 64: one end of a callout; the text end gets the guides from the tip
+      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
+      if (!d.moved) return;
+      const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
+      let q = { x: wp.x + d.off.x, y: wp.y + d.off.y };
+      q = e.shiftKey ? snapAngle(other, q, [s.id]) : snapPt(e, q, [s.id], d.which === 'p2' ? guideSet(other, piecesAt(other), 'straight on') : null);
+      if (d.which === 'p1') { s.x1 = q.x; s.y1 = q.y; } else { s.x2 = q.x; s.y2 = q.y; }
+    } else if (d.mode === 'callw') { // round 64: the width of a note; its text wraps, its height follows
+      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 1) d.moved = true;
+      const G = DT.callGeom(s);
+      s.w = Math.round(Math.max(DT.CALL_MIN_W * G.f, (wp.x - s.x2) * G.dir) * 100) / 100;
     } else if (d.mode === 'endpoint' && s.type === 'conv') { // a conveyor (round 50): the end moves only along its axis, the width stays
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 }, en = d.ext[0].b;
       const L0 = Math.hypot(en.x - other.x, en.y - other.y) || 1, ux = (en.x - other.x) / L0, uy = (en.y - other.y) / L0;
@@ -1423,6 +1534,15 @@
     if (d.mode === 'pan') {
       canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : 'default';
       if (d.mid) midClick(d, sp);
+    } else if (d.mode === 'callpt2') { // round 64: the second click of a callout
+      if (callA) finishCall(e, wp);
+      DT.refresh();
+    } else if (d.mode === 'callpt') { // round 64: dragged from the tip to where the text goes
+      if (callA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishCall(e, wp);
+      else DT.overlay.snap = snapMark;
+      DT.refresh();
+    } else if (d.mode === 'callend' || d.mode === 'callw') { // round 64: an end or the width of a callout
+      if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'dimpt') {
       if (dimJob && dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
         dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp));
@@ -1651,7 +1771,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Rotate by reference ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || callA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }
@@ -2089,6 +2209,7 @@
     for (const s of copies) {
       DT.moveFrom(s, s, dx, dy);
       if (s.type === 'conv' && DT.convAutoName(s.text)) s.text = DT.convNextName(s.conv.kind); // round 50: a copy gets the next number
+      if (DT.callIsNum(s) && DT.callAutoNum(s.text)) s.text = DT.callNextNum(); // round 64: a position number too
       DT.doc.shapes.push(s);
       ids.push(s.id);
     }

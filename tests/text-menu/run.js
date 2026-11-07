@@ -68,11 +68,13 @@ function check(ok, what) { if (ok) passes++; else fails++; console.log((ok ? '  
         empty: add(Object.assign({}, st, { type: 'box', kind: 'rect', x: 3500, y: 1500, w: 800, h: 600, rot: 0, text: '', align: '', valign: '' })),
         poly: add(Object.assign({}, st, { type: 'poly', closed: true, contours: [[{ x: 0, y: 2500 }, { x: 1000, y: 2500 }, { x: 500, y: 3300 }]], text: 'Silo', align: '', valign: '' })),
         conv: add(DT.makeConv({ x: 0, y: 4500 }, { x: 4000, y: 4500 }, DT.toolStyle('conv'))),
+        call: add(Object.assign(DT.makeCall({ x: 5000, y: 2000 }, { x: 5600, y: 1400 }, DT.toolStyle('call'), 'circle'), { textH: 3.5 })), // round 64: callouts
+        note: add(Object.assign(DT.makeCall({ x: 5000, y: 4000 }, { x: 5600, y: 3500 }, DT.toolStyle('call'), 'note'), { textH: 3.5, text: 'Pump house' })),
         dim: add(Object.assign({}, st, { type: 'dim', x1: 0, y1: 6000, x2: 3000, y2: 6000, offset: 0, text: '', decimals: null })),
         line: add({ type: 'line', x1: 0, y1: 7000, x2: 3000, y2: 7000, stroke: '#111827', strokeWidth: 0.5, dash: 'solid' })
       };
       DT.commit(); DT.fit(); return r; })()`);
-    const kinds = { pipe: 'a pipe label', text: 'a text', box: 'a label in a box', empty: 'a box without a label', poly: 'a label in a closed polyline', conv: 'a conveyor label', dim: 'a dimension' };
+    const kinds = { pipe: 'a pipe label', text: 'a text', box: 'a label in a box', empty: 'a box without a label', poly: 'a label in a closed polyline', conv: 'a conveyor label', call: 'a callout number', note: 'a callout note', dim: 'a dimension' };
 
     // 1. Bold / Italic / Underline on and off on each kind alone, one undo step per click, Undo / Redo with the keys
     for (const kd of Object.keys(kinds)) {
@@ -94,15 +96,15 @@ function check(ok, what) { if (ok) passes++; else fails++; console.log((ok ? '  
     }
 
     // 2. several selected at once, of mixed kinds (the pipe first): the first one decides what shows, a click sets the opposite on all
-    console.log('Format on a pipe + a text + a conveyor + a dimension + a line (the pipe first)');
+    console.log('Format on a pipe + a text + a conveyor + a callout + a dimension + a line (the pipe first)');
     await js('(function(){ DT.byId(' + JSON.stringify(ids.text) + ').bold = true; DT.commit(); return 1; })()'); // the text bold, the pipe not
-    const mix = [ids.pipe, ids.text, ids.conv, ids.dim, ids.line];
+    const mix = [ids.pipe, ids.text, ids.conv, ids.call, ids.dim, ids.line];
     await select(mix);
     check(!(await tileOn('textFmtBtns', 'bold')), 'bold shows the pipe\'s (off), not the text\'s');
     await click(tile('textFmtBtns', 'bold'));
-    check((await prop(ids.pipe, 'bold')) && (await prop(ids.text, 'bold')) && (await prop(ids.conv, 'bold')) && (await prop(ids.dim, 'bold')) && (await tileOn('textFmtBtns', 'bold')), 'first click: all bold, tile blue');
+    check((await prop(ids.pipe, 'bold')) && (await prop(ids.text, 'bold')) && (await prop(ids.conv, 'bold')) && (await prop(ids.call, 'bold')) && (await prop(ids.dim, 'bold')) && (await tileOn('textFmtBtns', 'bold')), 'first click: all bold, tile blue');
     await click(tile('textFmtBtns', 'bold'));
-    check(!(await prop(ids.pipe, 'bold')) && !(await prop(ids.text, 'bold')) && !(await prop(ids.conv, 'bold')) && !(await prop(ids.dim, 'bold')) && !(await tileOn('textFmtBtns', 'bold')), 'second click: none bold, tile grey');
+    check(!(await prop(ids.pipe, 'bold')) && !(await prop(ids.text, 'bold')) && !(await prop(ids.conv, 'bold')) && !(await prop(ids.call, 'bold')) && !(await prop(ids.dim, 'bold')) && !(await tileOn('textFmtBtns', 'bold')), 'second click: none bold, tile grey');
     for (const k of ['italic', 'underline']) {
       await click(tile('textFmtBtns', k)); const on = (await prop(ids.pipe, k)) && (await prop(ids.text, k)) && (await tileOn('textFmtBtns', k));
       await click(tile('textFmtBtns', k)); const off = !(await prop(ids.pipe, k)) && !(await prop(ids.text, k)) && !(await tileOn('textFmtBtns', k));
@@ -111,7 +113,7 @@ function check(ok, what) { if (ok) passes++; else fails++; console.log((ok ? '  
 
     // 3. Align: shows and changes the first object that takes it; greyed where none does (pipe, conveyor, dimension labels are centred)
     console.log('Align');
-    for (const kd of ['pipe', 'conv', 'dim']) { await select([ids[kd]]); check(await rowOff('textAlignRow'), 'greyed for ' + kinds[kd] + ' alone'); }
+    for (const kd of ['pipe', 'conv', 'call', 'note', 'dim']) { await select([ids[kd]]); check(await rowOff('textAlignRow'), 'greyed for ' + kinds[kd] + ' alone'); }
     await select([ids.pipe, ids.text]);
     check(!(await rowOff('textAlignRow')) && (await tileOn('textAlignBtns', 'left')), 'a pipe + a text: shows the text\'s (left)');
     await click(tile('textAlignBtns', 'right'));
@@ -126,7 +128,7 @@ function check(ok, what) { if (ok) passes++; else fails++; console.log((ok ? '  
 
     // 4. Vertical: only labels in shapes; a pipe or text selected with a box does not grey it
     console.log('Vertical');
-    for (const kd of ['pipe', 'text', 'conv', 'dim']) { await select([ids[kd]]); check(await rowOff('textVRow'), 'greyed for ' + kinds[kd] + ' alone'); }
+    for (const kd of ['pipe', 'text', 'conv', 'call', 'note', 'dim']) { await select([ids[kd]]); check(await rowOff('textVRow'), 'greyed for ' + kinds[kd] + ' alone'); }
     await select([ids.pipe, ids.box]);
     check(!(await rowOff('textVRow')) && (await tileOn('textVBtns', 'middle')), 'a pipe + a box: not greyed, shows the box\'s (middle)');
     await click(tile('textVBtns', 'top'));

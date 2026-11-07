@@ -379,6 +379,16 @@
   <div id="convNote" class="popExample"></div>
 </div>
 
+<!-- Callout: number in a circle, number on a line, note with an arrow; appear next to the callout tool (round 64) -->
+<div id="callPop" class="pop side">
+  <div class="popHead"><span>Callout</span></div>
+  <div class="pform">
+    <div class="prow"><span class="plbl">Style</span><div class="seg tiles" id="callKindBtns"></div></div>
+    <div class="prow lock" id="callHeadRow" data-tip="The arrowhead of a note."><span class="plbl">Arrow</span><div class="seg tiles" id="callHeadBtns"></div></div>
+  </div>
+  <div id="callNote" class="popExample"></div>
+</div>
+
 <!-- Construction line options: appear next to the construction line tool (round 19) -->
 <div id="xlinePop" class="pop side">
   <div class="popHead"><span>Construction lines</span></div>
@@ -668,6 +678,7 @@
       <tr><td>Drag a dot inside a selected rectangle, triangle or polygon</td><td>Round all its corners</td><td>Shift (dragging a corner dot)</td><td>Whole units</td></tr>
       <tr><td>I</td><td>Pipe: click the corners of the centre line, bends come by themselves</td><td>Rest the mouse on the pipe tool</td><td>Size (DN), bends 2D / 3D / 5D, label, the table</td></tr>
       <tr><td>U</td><td>Conveyor: click the start, then the end; always straight</td><td>Rest the mouse on the conveyor tool</td><td>Belt or screw, plan or side view, width, height, arrows, motor end, label</td></tr>
+      <tr><td>N</td><td>Callout: click the object, then where the number or note goes; type it</td><td>Rest the mouse on the callout tool</td><td>Number in a circle, number on a line, note with an arrow</td></tr>
       <tr><td>Right-click a corner of a pipe</td><td>Another bend just for that corner</td><td>Right-click a line or polyline</td><td>Make pipe</td></tr>
       <tr><td>O</td><td>Oval: corner to corner</td><td>C, click, type 0.5, Enter</td><td>A circle of exactly &Oslash; 0.5 around the click</td></tr>
       <tr><td>Right-click a line, arrow or polyline</td><td>Reverse direction (the arrowheads swap ends)</td><td>Style bar with nothing selected</td><td>The style of the tool in use (each tool has its own)</td></tr>
@@ -692,6 +703,7 @@
 <script src="js/core.js"></script>
 <script src="js/pipe.js"></script>
 <script src="js/conveyor.js"></script>
+<script src="js/callout.js"></script>
 <script src="js/hatch.js"></script>
 <script src="js/render.js"></script>
 <script src="js/snap.js"></script>

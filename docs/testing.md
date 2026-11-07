@@ -214,7 +214,7 @@ tile blue / grey, one undo step per click with Ctrl+Z and Ctrl+Y); a pipe, a tex
 a text showing and changing the text's; Vertical greyed except for labels in shapes, a pipe + a box showing and changing the
 box's; the text colour shown from the first and set on all; every row greyed for a line alone; nothing selected (the style for
 the next text); save and open (the pipe label still bold and underlined, and Bold off again). It ends with **All passed** (143
-checks in round 56) or lists each FAIL. A new kind of object with text: add it to the objects and to `kinds` in the script.
+checks in round 56; 179 since round 64, which added a callout number and a note) or lists each FAIL. A new kind of object with text: add it to the objects and to `kinds` in the script.
 Against the version before round 56 (`git archive` of 1bd268b, `DTURL`) it fails 25 checks, his report among them.
 
 ---

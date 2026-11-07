@@ -99,7 +99,7 @@
   };
   // a point that turns with the shape (for finding the centre of a polar array again)
   function anchor(s) {
-    if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') return { x: s.x1, y: s.y1 };
+    if (s.type === 'line' || s.type === 'dim' || s.type === 'conv' || s.type === 'call') return { x: s.x1, y: s.y1 };
     if (s.type === 'free') return { x: s.pts[0][0], y: s.pts[0][1] };
     if (s.type === 'path') return { x: s.rings[0][0][0], y: s.rings[0][0][1] };
     if (s.type === 'poly') return { x: s.contours[0][0].x, y: s.contours[0][0].y };
