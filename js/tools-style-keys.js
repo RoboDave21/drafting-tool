@@ -14,20 +14,20 @@
   const SHADOW = ['shadow', 'shadowColor', 'shadowDist']; // every type except plans (round 18)
   const HATCH = DT.HATCH_KEYS; // round 53: closed shapes, pipes and conveyors (hatch.js)
   const ACCEPTS = {
-    box: ['kind', 'bump', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
-    text: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
-    line: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
-    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals', 'arrowType'].concat(SHADOW), // round 66: arrowType
-    free: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
-    path: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
+    box: ['kind', 'bump', 'stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
+    text: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
+    line: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
+    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'decimals', 'arrowType'].concat(SHADOW), // round 66: arrowType
+    free: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
+    path: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
     // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
-    poly: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
+    poly: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
     // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
-    pipe: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
+    pipe: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
     // conveyors (round 50): the outline's colour, width (Auto as pipes) and type, a fill inside, the label's text style
-    conv: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
+    conv: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
     // callouts (round 64): the leader, circle and line in the line colour, a background (Fill), the text style, a note's arrowhead
-    call: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'arrowType'].concat(SHADOW),
+    call: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'arrowType'].concat(SHADOW),
     // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
     image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
     plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
@@ -58,8 +58,9 @@
       if (k === 'hatchAuto') return !!s.hatchAuto; // round 53d: missing = off (a hatch drawn before keeps its width)
       return s[k] != null ? s[k] : DT.HATCH_STD[k];
     }
-    if (k === 'strokeWidth' && s.pipe) DT.pipeSyncW(s); // round 43: an Auto pipe's width as it is drawn now
-    if (k === 'strokeWidth' && s.type === 'conv') DT.convSyncW(s); // round 50: a conveyor's too
+    // round 43: an Auto pipe's width as it is drawn now (round 50: a conveyor's too; round 75: every Auto width and text)
+    if ((k === 'strokeWidth' || k === 'textH') && (s.autoW || s.textAuto)) DT.syncAuto(s);
+    if (k === 'autoW' || k === 'textAuto') return !!s[k]; // round 75: missing = off (drawn before: its mm on paper)
     if (s[k] != null) return s[k];
     if (k === 'textColor') return DT.textColorOf(s);
     if (k === 'bump') return DT.BUMP;
@@ -79,6 +80,7 @@
     if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
     if (st.strokeOpacity != null && st.strokeOpacity < 1) s.strokeOpacity = st.strokeOpacity; // round 54: the line opacity the tool remembers (missing = 100 %)
     if (st.hatch && DT.hatchDef(st.hatch)) for (const k of HATCH) s[k] = st[k]; // round 53: the hatch the tool remembers
+    DT.autoFromStyle(s, st); // round 75: Auto text and width as the tool remembers them, sized at once
     return s;
   }
   DT.applyTo = function (s, p) {
@@ -92,13 +94,17 @@
       if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
       // round 53: a hatch switched on where there was none starts with the standard settings, like a new shadow (the patch's own ones follow)
       if (k === 'hatch' && p.hatch && !DT.hatchOf(s)) Object.assign(s, DT.HATCH_STD);
-      if (k === 'strokeWidth' && (s.pipe || s.type === 'conv') && !('autoW' in p)) delete s.autoW; // round 43: a width chosen for a pipe is a fixed width (round 50: a conveyor too)
-      if (k === 'autoW') { if (p[k]) s.autoW = true; else delete s.autoW; DT.pipeSyncW(s); DT.convSyncW(s); continue; }
+      // round 43: a width chosen for a pipe is a fixed width (round 50: a conveyor too; round 75: every object, and a text
+      // height chosen turns Auto text off)
+      if (k === 'strokeWidth' && !('autoW' in p)) delete s.autoW;
+      if (k === 'textH' && !('textAuto' in p)) delete s.textAuto;
+      if (k === 'autoW' || k === 'textAuto') { if (p[k]) s[k] = true; else delete s[k]; continue; } // off keeps the size it has
       s[k] = p[k];
       if (k === 'smooth') DT.resmooth(s);
     }
+    DT.syncAuto(s); // round 75: Auto on sizes it at once
   };
-  const BRUSH_KEYS = ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
+  const BRUSH_KEYS = ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
     'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
     'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(DT.HATCH_KEYS); // round 53: the hatch too
   // the style Copy style takes from s, as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow"
@@ -141,6 +147,9 @@
     const ks = Object.keys(keys);
     if (ks.some(function (k) { return SHADOW.indexOf(k) >= 0; })) for (const k of SHADOW) if (ks.indexOf(k) < 0) ks.push(k);
     if (ks.some(function (k) { return HATCH.indexOf(k) >= 0; })) for (const k of HATCH) if (ks.indexOf(k) < 0) ks.push(k); // round 53: all of the hatch
+    for (const pair of [['strokeWidth', 'autoW'], ['textH', 'textAuto']]) { // round 75: a size and its Auto go together
+      if (ks.indexOf(pair[0]) >= 0 || ks.indexOf(pair[1]) >= 0) for (const k of pair) if (ks.indexOf(k) < 0) ks.push(k);
+    }
     for (let i = sel.length - 1; i >= 0; i--) {
       const s = sel[i], t = DT.styleToolOf(s);
       if (!t) continue;

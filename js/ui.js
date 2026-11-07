@@ -25,6 +25,8 @@
       if ('textH' in patch) DT.style.textH = patch.textH; // shared, also when the selection does not take it
     } else {
       const st = DT.style;
+      if ('strokeWidth' in patch && !('autoW' in patch)) st.autoW = false; // round 75: a size chosen turns Auto off
+      if ('textH' in patch && !('textAuto' in patch)) st.textAuto = false;
       if (patch.shadow && !st.shadow) { st.shadowColor = DT.SHADOW_COLOR; st.shadowDist = DT.SHADOW_DIST; } // a new shadow: the standard one (round 21b)
       if (patch.hatch && !st.hatch) for (const k in DT.HATCH_STD) st[k] = DT.HATCH_STD[k]; // a new hatch: the standard settings (round 53)
       for (const k in patch) if (k in st) st[k] = patch[k];

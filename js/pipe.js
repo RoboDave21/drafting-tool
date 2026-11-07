@@ -211,7 +211,7 @@
   // the label's text style for a new pipe (its label is off unless chosen)
   DT.pipeTextStyle = function () {
     const st = DT.style;
-    return { textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
+    return Object.assign({ textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline }, DT.toolStyle('pipe').textAuto ? { textAuto: true } : {}); // round 75: Auto text, as the Pipe tool remembers it
   };
   // Make pipe (right-click on a line or an open polyline): the same points become the corners of the centre line
   // (curves are straightened: a pipe's bends come from its corners); its line colour, width and type stay.
@@ -222,7 +222,8 @@
       strokeWidth: s.strokeWidth, dash: s.dash || 'solid', pipe: DT.newPipeSpec() };
     for (const k of ['group', 'sizeRules', 'strokeOpacity', 'shadow', 'shadowColor', 'shadowDist', 'arr', 'array']) if (s[k] != null) p[k] = s[k];
     Object.assign(p, DT.pipeTextStyle());
-    if (DT.toolStyle('pipe').autoW) { p.autoW = true; DT.pipeSyncW(p); } // round 43: Auto, as the Pipe tool draws them
+    if (DT.toolStyle('pipe').autoW) p.autoW = true; // round 43: Auto, as the Pipe tool draws them
+    DT.syncAuto(p); // round 75: and its Auto label
     const sh = DT.doc.shapes;
     sh[sh.indexOf(s)] = p;
     return p;

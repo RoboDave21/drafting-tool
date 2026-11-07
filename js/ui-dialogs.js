@@ -98,12 +98,30 @@
   document.querySelectorAll('dialog select').forEach(dressSelect);
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
+  // Round 75: the annotation scale ("Annotations as at"), the scale Auto text (1.4 m) and Auto lines (0.2 m in the plant)
+  // are sized for; "same as the drawing" names the scale typed above it; the note says what Auto gives.
+  const AS = $('annoScale');
+  function annoShow() {
+    const n = DT.parseNum($('scaleN').value), a = Number(AS.value) || (n > 0 ? n : DT.doc.mmPerUnit), nice = function (v) { return parseFloat(v.toFixed(2)); };
+    AS.options[0].text = 'same as the drawing (1:' + (n > 0 ? parseFloat(n.toFixed(n < 10 ? 2 : 1)) : scaleText()) + ')';
+    AS.value = AS.value; // the dressed button shows the new words
+    const d = { annoScale: a, mmPerUnit: a };
+    $('annoNote').textContent = 'Auto text ' + nice(DT.autoTextH(d)) + ' mm and Auto lines ' + nice(DT.autoLineW(d)) + ' mm on paper (1.4 m and 0.2 m in the plant).';
+  }
+  $('scaleN').addEventListener('input', annoShow);
+  AS.addEventListener('change', annoShow);
   function scaleDialog() {
     $('scaleN').value = scaleText();
+    const a0 = DT.doc.annoScale || 0;
+    AS.value = DT.ANNO_SCALES.indexOf(a0) >= 0 ? String(a0) : '0';
+    annoShow();
     return openDialog($('dlgScale')).then(function (r) {
       if (r !== 'ok') return;
-      const n = DT.parseNum($('scaleN').value);
-      if (n > 0) { DT.doc.mmPerUnit = n; DT.commit(); }
+      const n = DT.parseNum($('scaleN').value), a = Number(AS.value) || 0;
+      if (n > 0) DT.doc.mmPerUnit = n;
+      DT.doc.annoScale = a;
+      DT.commit(); // one undo step for both (none when nothing changed); every Auto text and line follows (DT.syncAutoAll)
+      if (a !== a0) DT.toast('Annotations as at ' + (a ? '1:' + a : 'the drawing scale') + ': every Auto text and line follows.');
     });
   }
   $('btnScale').onclick = function () { scaleDialog(); };

@@ -38,7 +38,8 @@
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
     // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
     // xlines are the construction lines (round 19), endless helper lines that are never exported
-    return { app: 'drafting-tool', version: 5, mmPerUnit: 100, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
+    // annoScale (round 75): the scale the Auto text and lines are sized for; 0 = the same as the drawing (DT.annoScale)
+    return { app: 'drafting-tool', version: 5, mmPerUnit: 100, annoScale: 0, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
   DT.doc = DT.newDoc();
@@ -80,16 +81,50 @@
   // Round 58 (his reference plan, A0 at 1:400: labels 1.5 mm, dimensions 1.3 mm, hairlines): new text starts at 1.4 mm and
   // new lines at 0.25 mm (were 3.5 mm and 0.5 mm). Sizes stay in mm on paper. Objects without a stored value are still drawn
   // with the old values (DT.fontMm 3.5, tools-style-keys.js DRAWN), so older drawings look the same.
+  // Round 75: these stay the fixed sizes of a drawing from before; a new drawing starts with Auto (below).
   DT.TEXT_H = 1.4;
   DT.LINE_W = 0.25;
-  const SHARED_DEFAULT = { textH: DT.TEXT_H };
+  // Round 75 (his finding of 2026-11-07: the sizes he likes are constant in the plant, not on paper): Auto text is 1.4 m
+  // high (the capital) and an Auto line 0.2 m wide IN THE PLANT; on paper that is divided by the annotation scale: at 1:400
+  // 3.5 mm and 0.5 mm, at 1:150 9.33 mm and 1.33 mm, at 1:100 14 mm and 2 mm. The annotation scale is the drawing's own
+  // (DT.doc.annoScale, the scale dialog's "Annotations as at:"), 0 = the same as the drawing. An object with textAuto /
+  // autoW keeps the flag AND the size it gives now (textH / strokeWidth, mm on paper), so an older version of the app, the
+  // PNG and the PDF draw the right size; DT.syncAuto puts the size right after every change (DT.commit, opening a file, a
+  // new object). Pipes and conveyors keep their own Auto width, which follows their real size (pipe.js, conveyor.js).
+  DT.AUTO_TEXT = 1400; // real mm
+  DT.AUTO_LINE = 200;
+  DT.ANNO_SCALES = [100, 150, 200, 300, 400, 500]; // the choices of "Annotations as at:"
+  DT.annoScale = function (d) { d = d || DT.doc; return d.annoScale > 0 ? d.annoScale : d.mmPerUnit || 1; };
+  DT.autoTextH = function (d) { return Math.min(150, Math.max(0.3, DT.AUTO_TEXT / DT.annoScale(d))); }; // within the text field's limits
+  DT.autoLineW = function (d) { return Math.min(20, Math.max(0.05, DT.AUTO_LINE / DT.annoScale(d))); }; // within the width field's limits
+  const AUTO_W = { box: 1, text: 1, line: 1, dim: 1, free: 1, path: 1, poly: 1, call: 1 }; // pipes and conveyors: their own rule
+  const AUTO_T = { box: 1, text: 1, dim: 1, poly: 1, conv: 1, call: 1 }; // the labels of shapes, pipes and conveyors too
+  DT.syncAuto = function (s, d) {
+    if (s.autoW) {
+      if (s.pipe) DT.pipeSyncW(s); else if (s.type === 'conv') DT.convSyncW(s);
+      else if (AUTO_W[s.type]) { const w = DT.autoLineW(d); if (s.strokeWidth !== w) s.strokeWidth = w; }
+    }
+    if (s.textAuto && AUTO_T[s.type]) { const h = DT.autoTextH(d); if (s.textH !== h) s.textH = h; }
+    return s;
+  };
+  DT.syncAutoAll = function (d) {
+    d = d || DT.doc;
+    for (const s of d.shapes) if (s.autoW || s.textAuto) DT.syncAuto(s, d);
+  };
+  // the Auto flags of the style st on a new object s that has the size (its maker gave it strokeWidth / textH)
+  DT.autoFromStyle = function (s, st) {
+    if (st.autoW && s.strokeWidth != null && (AUTO_W[s.type] || s.type === 'conv')) s.autoW = true;
+    if (st.textAuto && s.textH != null && AUTO_T[s.type]) s.textAuto = true;
+    return DT.syncAuto(s);
+  };
+  const SHARED_DEFAULT = { textH: DT.TEXT_H }; // the fixed text height is shared (round 33c); Auto text is per tool (round 75)
   function defaultStyle(t) {
     return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
-      autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
+      autoW: true, textAuto: true, // round 43: pipes start with the Auto line width (round 50: conveyors too); round 75: every tool, and Auto text
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
   }
-  const STYLE_VERSION = 1; // of DT.doc.toolStyles (round 61)
+  const STYLE_VERSION = 2; // of DT.doc.toolStyles (round 61; 2 = round 75, Auto text and widths)
   // the memories of a new drawing: every tool's defaults
   DT.newToolStyles = function () {
     const tools = {};
@@ -106,6 +141,9 @@
   // the memories stored in a drawing (from a file, a backup or another window) laid over the defaults; none: the defaults
   DT.cleanToolStyles = function (o) {
     const m = DT.newToolStyles();
+    if (!isObj(o) || !(o.version >= 2)) { // round 75: a drawing from before keeps drawing in mm on paper (Auto off; pipes and conveyors as stored)
+      for (const t of DT.STYLE_TOOLS) { m.tools[t].textAuto = false; if (t !== 'pipe' && t !== 'conv') m.tools[t].autoW = false; }
+    }
     if (!isObj(o)) return m;
     const sh = isObj(o.shared) ? o.shared : {};
     for (const k in m.shared) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) m.shared[k] = sh[k];
@@ -225,11 +263,12 @@
   DT.getHistory = function () { return hist; };
   DT.setHistory = function (h) { hist = h; };
   function snap() {
-    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 }, xlines: DT.doc.xlines || [] });
+    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, annoScale: DT.doc.annoScale || 0, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 }, xlines: DT.doc.xlines || [] });
   }
   // Call after every finished change. Records an undo step and redraws.
   DT.commit = function () {
     if (DT.plansFirst) DT.plansFirst();
+    DT.syncAutoAll(); // round 75: Auto text and widths follow the scale and the annotation scale
     const s = snap();
     if (hist.stack[hist.idx] !== s) {
       hist.stack.length = hist.idx + 1;
@@ -361,6 +400,10 @@
     doc.toolStyles = DT.cleanToolStyles(doc.toolStyles);
     // round 62: the palettes saved in the drawing (a drawing saved before round 62 has none: the standard palettes)
     doc.palettes = DT.cleanPalettes(doc.palettes);
+    // round 75: the annotation scale (missing = the same as the drawing); the Auto sizes put right (an older version of the
+    // app may have changed the scale of a drawing with Auto objects)
+    if (!(doc.annoScale > 0)) doc.annoScale = 0;
+    DT.syncAutoAll(doc);
   };
   DT.migrateShape = function (s) {
     if (s.text != null) s.text = DT.fixDia(s.text); // round 67: ⌀ and ∅ become Ø (see DT.fixDia)
@@ -854,7 +897,7 @@
     return nodesOf(pieces, closed);
   }
   // keys a shape keeps when it becomes a free shape (or a line again)
-  const KEEP = ['group', 'locked', 'sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline',
+  const KEEP = ['group', 'locked', 'sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'text', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', // autoW, textAuto: round 75
     'align', 'valign', 'shadow', 'shadowColor', 'shadowDist', 'lockAspect', 'arrowStart', 'arrowEnd', 'arrowType',
     'hatch', 'hatchAngle', 'hatchScale', 'hatchColor', 'hatchOpacity', 'hatchWidth', 'hatchAuto']; // round 53, 53d
   // Shape s as a free shape with exactly its look: a rectangle 4 corners, a triangle 3, a diamond 4, a circle 4
@@ -916,7 +959,7 @@
     const a = p.contours[0][0], b = p.contours[0][1];
     if (a.o || b.i) return p;
     const s = { id: p.id, type: 'line', x1: a.x, y1: a.y, x2: b.x, y2: b.y };
-    for (const k of KEEP) if (p[k] != null && ['fill', 'fillOpacity', 'text', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'lockAspect'].indexOf(k) < 0) s[k] = p[k];
+    for (const k of KEEP) if (p[k] != null && ['fill', 'fillOpacity', 'text', 'textH', 'textAuto', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'lockAspect'].indexOf(k) < 0) s[k] = p[k];
     if (s.arrowStart == null) s.arrowStart = false;
     if (s.arrowEnd == null) s.arrowEnd = false;
     return s;

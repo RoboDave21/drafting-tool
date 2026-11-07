@@ -24,7 +24,10 @@ const URL = process.env.DTURL || 'file:///' + path.join(ROOT, 'index.html').repl
 const OUT = process.env.DTOUT || path.join(__dirname, 'out');
 const REF = path.join(__dirname, 'reference.json');
 const UPDATE = process.argv.includes('--update'), NO_PDF = process.argv.includes('--no-pdf');
-const SCALES = [100, 400]; // 1:100 and 1:400: pipes, conveyors and hatches follow the scale
+// 1:100 and 1:400: pipes, conveyors and hatches follow the scale; round 75: 'auto' = the same drawing at 1:100 with every
+// object in Auto (1.4 m text, 0.2 m lines in the plant) and the annotation scale 1:500 (2.8 mm text, 0.4 mm lines). At 1:400
+// the fine hatches fell on another sub-pixel phase of the bigger picture and the PDF check differed by 0.8 % (0.18 % without them).
+const SCALES = [100, 400, 'auto'];
 const PPU = 8; // pixels per mm on paper (about 203 DPI)
 const PDF_MAX = 0.5; // % of pixels that may differ between the PDF rendered back and the PNG
 const DRAWING = fs.readFileSync(path.join(__dirname, 'drawing.js'), 'utf8');
@@ -133,10 +136,10 @@ const HELPERS = `(function () {
     fs.mkdirSync(OUT, { recursive: true });
 
     for (const mm of SCALES) {
-      const name = '1-' + mm;
-      console.log('Drawing at 1:' + mm);
+      const auto = mm === 'auto', name = auto ? 'auto-1-100-at-500' : '1-' + mm;
+      console.log(auto ? 'Drawing at 1:100, every object in Auto, annotations as at 1:500' : 'Drawing at 1:' + mm);
       await js('DT.tabs.add(); 1'); // a fresh drawing
-      const made = await js('(' + DRAWING + ')(' + mm + ')');
+      const made = await js('(' + DRAWING + ')(' + (auto ? '100, 500' : mm) + ')');
       check(made.shapes >= 50 && made.xlines === 2, 'built ' + made.shapes + ' objects of ' + Object.keys(made.types).length + ' kinds, ' + made.xlines + ' construction lines');
       const p = await js('JSON.stringify(__rt.plan(' + PPU + '))');
       const r1 = await js('__rt.render(' + p + ')');

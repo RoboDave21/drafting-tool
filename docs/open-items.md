@@ -32,42 +32,31 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 75 to 81 (rounds 73, the safe tools.js move, and 74, angles counter-clockwise, are done): agreed in the feedback
+Rounds 76 to 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, and 75, Auto sizes and the annotation scale, are done): agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build them in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
-1. **Round 75: Auto sizes for text and lines.** His finding: the sizes he likes are constant in the plant, not on paper
-   (about 1.4 m text, 0.2 m line, 0.35 m conveyor label at 1:100 to 1:400; his readings: the round 72 history entry); mm on
-   paper felt wrong for every new drawing. Text and line width get Auto like the pipes' Auto width: Auto = text 1.4 m high
-   and lines 0.2 m wide in the plant (about double the plan's own labels, so his annotations stand out from the AutoCAD
-   ones, on purpose). An "Auto" entry at the top of the text size list showing the mm it gives ("Auto · 3.5 mm") and an Auto
-   tile in front of the width buttons; with Auto on the field shows the resulting mm greyed; typing, stepping or a width
-   button turns Auto off for that object or tool, clicking Auto turns it on again and re-sizes. Dimensions and callouts the
-   same; conveyor labels keep fitting inside as now. New drawings start with Auto on, old drawings keep their mm; Auto
-   objects follow a later scale change. One control per drawing next to the drawing scale, "Annotations as at: same as the
-   drawing / 1:100 / 1:150 / 1:200 / 1:300 / 1:400 / 1:500", which every Auto text and line follows. One Auto for everything
-   (for a 300 mm wall he clicks a thinner width, Auto goes off for that tool, the drawing remembers it per tool).
-2. **Round 76: hatches twice as large, the Auto hatch width rule.** He tested every pattern at Scale 2: all look best, so
+1. **Round 76: hatches twice as large, the Auto hatch width rule.** He tested every pattern at Scale 2: all look best, so
    the standard spacing of every pattern doubles (ANSI, Earth, Organic); old hatches keep their look (converted on open, as
    round 53b did). Auto hatch line width: 0.1 mm at 1:100 (his test: perfect; 0.3 too big), proportional with the scale in
    both directions down to 1:1000 (the largest he ever drew); the upper limit 0.18 mm stays, the lower limit goes; 3
    decimals shown; checked again after the doubled spacing.
-3. **Round 77: tool choices per drawing.** The pipe size and bends, the conveyor's type and width, the callout kind, Circle /
+2. **Round 77: tool choices per drawing.** The pipe size and bends, the conveyor's type and width, the callout kind, Circle /
    Oval, the construction line kind and the last Offset distance move from the PC into the drawing (the round 61 pattern:
    saved in the `.dtool`, crash backup, swapped with the tab, a new drawing starts with the standard). The rule for new tools:
    everything a tool remembers lives in the drawing; the PC keeps only preferences (dark mode, Snap, Axes, recent colours,
    Hex / RGB / OKLCH, help category). Four memories his list did not name:
    [questions-for-david.md](questions-for-david.md).
-4. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
+3. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
    vertical) for the dimension's second point and the extension guide on a dragged dimension end, for the measuring tool and
    for the ends of a bent line; in Edit points a dragged point gets the 90° / horizontal / vertical guides from a neighbour
    (not only the neighbours' extensions; the guide helpers: tools-guides.js); a newly placed callout stays selected like a dimension (Esc keeps the selection).
-5. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
+4. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
    direction, Make pipe, `Shape ▸`, Apply this style to all, all through `DT.preview.attach`, like Combine / Join / Align.
-6. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
+5. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
    with two points takes the length in a box at the mouse instead of the dialog (like Resize by a factor, Offset, the middle
    grip); bent lines get one typed value while drawing / editing: the radius.
-7. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
+6. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
    always lie on the lowest layer, right for drawing on, but a PDF of a machine, cut to size, cannot be placed anywhere in the
    drawing, and the later template library could not use PDFs. Agreed: the import route decides nothing; every picture or
    PDF page is one kind of object with a role he chooses: "Plan" (locked at the bottom, scaled with the drawing, as plans are
@@ -75,14 +64,14 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build them i
    comes into an empty drawing starts as a plan and asks the scale, everything else starts as an object; a right-click entry
    "Use as plan" / "Use as object" switches any of them at any time; a piece cut out of a plan with the scissors is an
    object. Agreed in principle: the build session works out the details and lists its choices.
-8. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
+7. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
    drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
    export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
-9. **Layers.**
-10. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
+8. **Layers.**
+9. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
 ## Planned later
 

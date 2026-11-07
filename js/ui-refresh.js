@@ -64,13 +64,22 @@
     });
     setVal($('fillOpacity'), String(Math.round(val('fillOpacity') * 100)));
     setVal($('lineOpacity'), String(Math.round((val('strokeOpacity') == null ? 1 : val('strokeOpacity')) * 100))); // round 54
-    // round 43d: Auto width of pipes is switched in the pipe panel; while it is on, no width of the bar is raised
-    const pipeW = sel.length ? sel.some(function (x) { return !!x.pipe || x.type === 'conv'; }) : DT.styleTool() === 'pipe' || DT.styleTool() === 'conv'; // round 50: conveyors too
-    mark($('widthBtns'), pipeW && val('autoW') ? 'auto' : val('strokeWidth'));
-    setVal($('widthIn'), !sel.length && pipeW && DT.style.autoW ? (DT.styleTool() === 'conv' ? DT.convAutoWidth(DT.newConvSpec().w) : DT.pipeAutoWidth((DT.newPipeSpec() || {}).od)) : val('strokeWidth')); // Auto: the width the next pipe (conveyor) gets
+    // round 75: Auto width and Auto text (round 43d: pipes, round 50: conveyors; their Auto follows their size): the Auto
+    // pill of Width or the Auto entry of the text list is marked, and the field shows the size it gives now, greyed
+    const autoW = !!val('autoW'), autoT = !!val('textAuto'), two = function (v) { return parseFloat(Number(v).toFixed(2)); };
+    mark($('widthBtns'), autoW ? 'auto' : val('strokeWidth'));
+    let wNow = val('strokeWidth');
+    if (!sel.length && autoW) { // the width the next object gets
+      const t = DT.styleTool();
+      wNow = t === 'conv' ? DT.convAutoWidth(DT.newConvSpec().w) : t === 'pipe' ? DT.pipeAutoWidth((DT.newPipeSpec() || {}).od) : DT.autoLineW();
+    }
+    setVal($('widthIn'), two(wNow));
+    $('widthIn').closest('.fld').classList.toggle('auto', autoW);
     mark($('dashBtns'), val('dash'));
-    setVal($('textHIn'), parseFloat(Number(val('textH')).toFixed(2)));
-    mark($('textHBtns'), val('textH'));
+    setVal($('textHIn'), two(autoT && !sel.length ? DT.autoTextH() : val('textH')));
+    $('textHIn').closest('.fld').classList.toggle('auto', autoT);
+    mark($('textHBtns'), autoT ? 'auto' : val('textH'));
+    $('textHBtns').querySelector('[data-v=auto]').innerHTML = 'Auto · ' + two(DT.autoTextH()) + '<span>mm</span>';
 
     const line = sel.find(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }) || // open free shapes have ends too (pipes no heads)
       (!sel.length && END_TOOLS.indexOf(DT.styleTool()) >= 0 ? DT.style : null); // nothing selected: the ends the line tools remember (round 33)

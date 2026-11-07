@@ -24,7 +24,10 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   keeping its colour; actions stay plain buttons. **On / off buttons inside menus** (the text menu's Bold / Italic /
   Underline, the hatch's `Auto`): a `.togs` row of separate tiles, 28 × 24 px, in the track's grey (`--seg-track`) with
   6 px corners, 4 px apart, `--btn-hover` under the mouse, `--sel-bg` when on; the row starts at the control column like
-  the switches. Never put several on / off settings into one switch track: it reads as "only one".
+  the switches. Never put several on / off settings into one switch track: it reads as "only one". **Auto among sizes**
+  (round 75): where Auto and fixed sizes exclude each other, Auto is the first choice of the same switch (`Width`: a word
+  pill `Auto` before the samples) or the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives
+  greyed ([fields.md](fields.md)); a menu with no switch of sizes keeps an on / off tile (the hatch's `Auto`).
 - **Number fields:** every number field follows [fields.md](fields.md): a fixed width (a multiple of 4 px, just wide enough
   for its longest standard value), the unit inside, the steps of its kind (the wheel rough, Up / Down fine, Shift bigger),
   Enter / Tab take, Esc throws away what was typed, greyed never hidden.

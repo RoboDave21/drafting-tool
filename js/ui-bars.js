@@ -91,6 +91,8 @@
     b.onclick = function () { DT.setTool(b.dataset.tool); }; // the Rectangle and polygon buttons change their tool (round 34)
     toolbar.appendChild(b);
   }
+  // round 75 (his finding: the sizes he likes are constant in the plant): Auto in front of the widths, one choice of the switch
+  addBtn($('widthBtns'), 'Auto', 'Auto: the line is 0.2 m wide in the plant, so it fits every scale (on paper 0.2 m at the annotation scale: 0.5 mm at 1:400, 2 mm at 1:100; Scale button, "Annotations as at"). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
   WIDTHS.forEach(function (w, i) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
     addBtn($('widthBtns'), '<span class="wline" style="height:' + [1, 2, 3, 4, 6][i] + 'px"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
@@ -349,17 +351,22 @@
 
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
   $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
+  // round 75: Auto at the top (1.4 m high in the plant), showing the height it gives in this drawing (refresh: autoLabel)
+  addBtn($('textHBtns'), 'Auto', 'Auto: the text is 1.4 m high in the plant (the capital), so it fits every scale (on paper 1.4 m at the annotation scale: 3.5 mm at 1:400, 14 mm at 1:100; Scale button, "Annotations as at"). A height chosen, typed or stepped turns Auto off.', 'auto', function () {
+    $('textHPop').classList.remove('open');
+    apply({ textAuto: true });
+  }).classList.add('auto');
   for (const f of TEXT_HEIGHTS) {
     const t = f === 1 ? '1.0' : String(f); // round 58: 1.0 like the list he agreed
     addBtn($('textHBtns'), t + '<span>mm</span>', 'Text height ' + t + ' mm', f, function () {
       $('textHPop').classList.remove('open');
-      apply({ textH: f });
+      apply({ textH: f, textAuto: false });
     });
   }
   popup($('btnTextH'), $('textHPop'), $('textHIn').closest('.fld'));
   $('textHIn').onchange = function () {
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)) }); else DT.refresh();
+    if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)), textAuto: false }); else DT.refresh();
   };
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16); // round 59: the icon only, in the Modify group
   // a single PDF plan: only it has a real scale of its own (a picture plan has none)

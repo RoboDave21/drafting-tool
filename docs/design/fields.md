@@ -37,6 +37,9 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   test reads it.
 - **Sharp at 100 / 125 / 150 %**: width and height multiples of 4, the existing classes (`.fld`, `.k`, `.u`), inside the bars, a
   `.pop` or a dialog, so ui-pixels.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
+- **Auto shows greyed** (round 75): a field whose value Auto gives (Width, the text height) shows that value with the faded
+  value of a disabled field (`.fld.auto`, `--fld-dis` on the value only), but takes typing and steps; while it has the cursor
+  the value is plain, and a typed or stepped value turns Auto off.
 - **Greyed, never hidden**: a field that does not apply now is `disabled` (the box fades, `--fld-dis`; in a menu row `rowOff` with
   the reason in its tip), so nothing moves.
 - **Angles count counter-clockwise** (round 74, his rule, the Einheitskreis): 0° to the right, 90° up, in every field, typed
@@ -109,8 +112,8 @@ Width in CSS px.
 |---|---|---|---|---|
 | `lineOpacity` | style bar, Line | % | 76 | |
 | `fillOpacity` | style bar, Fill | % | 76 | |
-| `widthIn` | style bar, Width | line width | 76 | the five buttons beside it 0.1 / 0.25 / 0.5 / 1 / 2 mm, new lines 0.25; no list, any width typed; a step on an Auto pipe or hatch gives it a fixed width |
-| `textHIn` | style bar, Text | text height | 96 | the wheel walks the list (0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm; new text 1.4), Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (`14.15 mm` fits, measured); the only text-height field |
+| `widthIn` | style bar, Width | line width | 76 | the switch beside it: `Auto` (round 75: 0.2 m in the plant; a word pill 36 px wide) then 0.1 / 0.25 / 0.5 / 1 / 2 mm; no list, any width typed; shown with up to 2 decimals; with Auto on the width Auto gives, greyed; a typed or stepped width turns Auto off (also a pipe's, a conveyor's) |
+| `textHIn` | style bar, Text | text height | 96 | the list behind its arrow starts with `Auto · n mm` (round 75: 1.4 m in the plant, the height it gives here); the wheel walks the sizes (0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20 mm), Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (`14.15 mm` fits, measured); with Auto on the height Auto gives, greyed; a typed or stepped height turns Auto off; the only text-height field |
 | `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | `data-fit="123456"`; W / H read-only while a shape is drawn (they show the typed size) |
 | `geoR` | Size | distance | 96 | the corner radius; its stepper stops at `DT.maxCornerR` |
 | `geoA` | Position | angle | 80 | counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
@@ -135,6 +138,7 @@ Width in CSS px.
 | colour picker R, G, B | colour picker | colour value | 76 | gaps 6 px |
 | colour picker Hex, L / C / H | colour picker | colour value | 240 / 92 | Hex one field with `#` as its letter; L %, C, H ° |
 | `scaleN`, `planScaleN` | Drawing scale, Plan scale dialogs | list of scales | 68 (dialog) | 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000 |
+| `annoScale` (a dropdown, not a number field) | Drawing scale dialog, `Annotations as at` (round 75) | list | as wide as its longest choice | the dialogs' dropdown (`dressSelect`): `same as the drawing (1:n)`, 1:100, 1:150, 1:200, 1:300, 1:400, 1:500; Up / Down on it step the choice; the note under it says what Auto gives on paper |
 | `exDpi` | Export dialog | list | 68 (dialog) | 72, 96, 150, 200, 300, 400, 600, 1200 |
 | `exPx` | Export dialog | pixels | 68 (dialog) | 10 / 100 px |
 | `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | typed exactly, no steps |

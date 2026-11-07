@@ -18,3 +18,13 @@ New questions go here.
    drawing"): the form each shape button shows (`dt.shapeGroups`), the crop form, the hatch's last own colour and a
    picture's last line colour are also kept on the PC, and his list for round 77 did not name them. By his rule ("everything
    a tool remembers lives in the drawing") they would move into the drawing too: all four?
+
+## From round 75 (Auto sizes)
+
+1. **Conveyor labels in Auto:** Auto text is 1.4 m in the plant for every label, conveyor labels too (as agreed). His
+   readings of 2026-11-07 put conveyor labels at about 0.35 m in the plant (1 / 1.2 / 3.5 mm): at 1:400 an Auto conveyor
+   label is 3.5 mm and goes above an 800 belt (2 mm wide) instead of inside. Keep 1.4 m, or give conveyor labels their own
+   Auto of 0.35 m (it would then fit inside most belts again)?
+2. **A size given to a selected object also becomes the tool's next size** (the round 33 rule for every style, kept for
+   Auto): one label typed to 2 mm makes the Text tool draw 2 mm (Auto off) from then on, until `Auto` is clicked with
+   nothing selected. Is that right for sizes, or should a size typed for a selection leave the tool on Auto?

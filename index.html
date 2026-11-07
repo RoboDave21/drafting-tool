@@ -82,13 +82,13 @@
     <button id="btnHatch" class="menuBtn" title="Hatch: lines or a pattern inside the shape, over its fill (ANSI 31, 33, 37, Earth, Organic), with its angle, scale, colour, opacity and line width. For the selection, or, when nothing is selected, for the next shapes of the tool in use."></button>
   </div>
   <div class="grp"><label>Width</label><div class="seg" id="widthBtns"></div>
-    <label class="fld" title="Line width in mm on paper. Click into it, then Up / Down: 0.01 mm per press (fine), the mouse wheel: 0.1 mm per notch (rough). Shift: 1 mm. Pipes: Auto width is in the panel of the Pipe tool."><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
+    <label class="fld" title="Line width in mm on paper (greyed while Auto is on: the width Auto gives; typing or stepping turns Auto off). Click into it, then Up / Down: 0.01 mm per press (fine), the mouse wheel: 0.1 mm per notch (rough). Shift: 1 mm."><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
   </div>
   <div class="grp"><label>Style</label><div class="seg" id="dashBtns"></div></div>
   <div class="grp" id="gEnds"><label>Ends</label><div class="seg" id="endBtns"></div></div>
   <div class="grp"><label>Text</label>
     <button id="btnTextColor" class="menuBtn" title="Text: colour, bold, italic, underline and alignment"><span id="textColorA"></span></button>
-    <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD. Click into it, then the mouse wheel: the next common height (rough), Up / Down: 0.1 mm per press (fine). Shift + Up / Down: 1 mm."><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Common text heights (ISO)"></button></label>
+    <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD (greyed while Auto is on: the height Auto gives; typing or stepping turns Auto off). Click into it, then the mouse wheel: the next common height (rough), Up / Down: 0.1 mm per press (fine). Shift + Up / Down: 1 mm."><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Auto and the common text heights (ISO)"></button></label>
   </div>
   <div class="grp" id="gShadow">
     <button id="btnShadow" class="ico menuBtn" aria-label="Shadow" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or, when nothing is selected, for the next shapes of the tool in use (every tool remembers its own style)."></button>
@@ -455,6 +455,13 @@
     <p class="row">1 : <input type="text" id="scaleN" class="num wide" title="Up / Down or the mouse wheel: the next usual scale"></p>
     <p>If you do not know it, measure a known distance on a plan.</p>
     <p><button type="button" id="btnCalibrate">Set scale with two points</button></p>
+    <!-- round 75: the annotation scale of the drawing, which Auto text (1.4 m) and Auto lines (0.2 m in the plant) follow -->
+    <p class="row" id="annoRow"><label>Annotations as at</label>
+      <select id="annoScale" title="The scale Auto text and Auto lines are sized for: text 1.4 m high and lines 0.2 m wide in the plant at this scale. Same as the drawing, or a scale of its own (like the annotation scale in AutoCAD).">
+        <option value="0">same as the drawing</option><option value="100">1:100</option><option value="150">1:150</option><option value="200">1:200</option>
+        <option value="300">1:300</option><option value="400">1:400</option><option value="500">1:500</option>
+      </select></p>
+    <p id="annoNote" class="muted"></p>
     <div class="actions">
       <button type="button" class="cancel">Cancel</button>
       <button value="ok" class="primary" id="scaleOk">OK</button>

@@ -41,7 +41,12 @@ set DTURL=http://localhost:8765/index.html & node tests/render/run.js     from t
   Earth, Organic; own colour, angle, scale, opacity, a fixed line width), shadows of every kind (soft, hard with an own
   colour, glow), line opacity, mirrored forms, turned objects, one locked object, one line and one dimension drawn with the
   rules from before round 58. No plan and no file of David's.
-- Twice, at **1:100 and 1:400** (pipes, conveyors and hatches follow the scale). For each drawing three checks:
+- Three times: at **1:100 and 1:400** (pipes, conveyors and hatches follow the scale) as a drawing from before round 75 (its
+  tool memories in mm on paper, no object with an Auto flag: proves that older drawings look exactly as before), and
+  (round 75) **`auto-1-100-at-500`**: the same drawing at 1:100 with every object that has a line width or a text height in
+  Auto and the annotation scale 1:500 (text 2.8 mm, lines 0.4 mm on paper). At 1:400 that drawing's fine hatches fell on
+  another sub-pixel phase and its PDF check differed by 0.8 % (0.18 % without the hatches), so it is drawn at 1:100. For each
+  drawing three checks:
   1. **Pixels:** `DT.io.renderExport` of the whole drawing at 8 px/mm (about 203 DPI, 2448 × 1478 px), a SHA-256 of every
      pixel against `reference.json`. A failure writes `<name>-new.png` and `<name>-diff.png` (the picture faded, every
      differing pixel red) into the output folder and prints how many pixels differ and where the first ones are.
@@ -68,5 +73,5 @@ pictures, then `--update`.
 
 - `run.js`: the run (the one command), the checks, the helpers it puts into the page.
 - `drawing.js`: the test drawing, built in the page.
-- `reference.json`: the stored hashes per drawing (`1-100`, `1-400`), the picture size, the Edge version.
+- `reference.json`: the stored hashes per drawing (`1-100`, `1-400`, `auto-1-100-at-500`), the picture size, the Edge version.
 - `out/`: reference, new and diff pictures (ignored by Git).

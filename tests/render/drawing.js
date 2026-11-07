@@ -1,13 +1,18 @@
 // tests/render/drawing.js: the synthetic test drawing of the render test (round 69). Not part of the app.
-// run.js reads this file and runs it inside the page: (function (mmPerUnit) { ... })(100). It builds one object of every
+// run.js reads this file and runs it inside the page: (function (mmPerUnit, auto) { ... })(100). It builds one object of every
 // kind the app has, with the public functions the tools use (DT.newId, DT.makePipe, DT.makeConv, DT.makeCall, DT.combine,
 // DT.smoothPts, DT.addPicture, DT.commit), in the open (empty) drawing, and returns what it made.
 // Coordinates are world units = mm on paper, so the layout is the same at 1:100 and 1:400; only the real-size things
 // (pipes, conveyors, hatches) change with the scale. No plan and no file of David's: the picture is a canvas drawn here.
-(function (mmPerUnit) {
+// Round 75: built as a drawing from before round 75 (its tool memories in mm on paper, Auto off), so 1:100 and 1:400 prove
+// that objects without the Auto flags look exactly as before. auto (a scale, e.g. 500): afterwards every object that has a
+// line width or a text height gets Auto (pipes and conveyors keep their own Auto width; their labels get Auto text) and the
+// drawing its annotation scale; DT.commit sizes them (1.4 m text, 0.2 m lines in the plant at that scale).
+(function (mmPerUnit, auto) {
   const doc = DT.doc;
   doc.mmPerUnit = mmPerUnit;
   doc.unit = 'm';
+  if (DT.cleanToolStyles) doc.toolStyles = DT.cleanToolStyles(null); // the memories of a drawing from before (round 75)
   const add = function (s) { if (!s.id) s.id = DT.newId(); doc.shapes.push(s); return s; };
   const st = { stroke: '#111827', strokeWidth: 0.25, dash: 'solid', fill: 'none', fillOpacity: 1, textH: 1.4, textColor: '#111827',
     bold: false, italic: false, underline: false, sizeRules: 2 };
@@ -117,6 +122,13 @@
   doc.xlines.push({ id: DT.newId(), x: 10, y: 10, dx: 1, dy: 0 }, { id: DT.newId(), x: 10, y: 10, dx: Math.SQRT1_2, dy: Math.SQRT1_2 }); // never exported
   doc.grid = { show: true, size: 1000 };
   doc.origin = { x: 10, y: 190 };
+  if (auto) { // round 75: every object in Auto, the annotation scale of the drawing
+    doc.annoScale = auto;
+    for (const s of doc.shapes) {
+      if (s.strokeWidth != null && DT.accepts(s, 'autoW') && !s.pipe && s.type !== 'conv') s.autoW = true;
+      if (s.textH != null && DT.accepts(s, 'textAuto')) s.textAuto = true;
+    }
+  }
   DT.commit();
   DT.fit();
   const types = {};
