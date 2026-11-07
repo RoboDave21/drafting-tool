@@ -161,19 +161,26 @@
     pop.style.left = Math.max(4, x + w > window.innerWidth - 4 ? (alt != null ? alt - w : window.innerWidth - 4 - w) : x) + 'px';
     pop.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px';
   }
+  // Round 79: the one-click entries find their objects when they run (DT.selected()), not when the menu opens, so the live
+  // preview (preview.js) can run them on copies; each gets DT.preview.attach(button, run, key).
+  function selBoxes() { return DT.selected().filter(function (x) { return x.type === 'box'; }); }
+  function selConvs() { return DT.selected().filter(DT.isConv); }
   function shapeSub(btn) { // the forms of the selected boxes
-    const box = $('ctxSubBtns'), boxes = DT.selected().filter(function (x) { return x.type === 'box'; });
+    const box = $('ctxSubBtns'), boxes = selBoxes();
     box.innerHTML = '';
     [['rect', 'Rectangle'], ['round', 'Rounded rectangle'], ['ellipse', 'Circle / oval'], ['triangle', 'Triangle'], ['rtriangle', 'Right-angled triangle'], ['diamond', 'Diamond'],
       ['pentagon', 'Pentagon'], ['hexagon', 'Hexagon'], ['octagon', 'Octagon'], ['cloud', 'Revision cloud']].forEach(function (k) {
-      const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, function () {
+      const run = function () {
+        const boxes = selBoxes();
         for (const x of boxes) if (k[0] === 'cloud' && x.bump == null) x.bump = DT.toolStyle('cloud').bump;
         for (const x of boxes) if (DT.POLY_KINDS.has(k[0]) && x.kind !== k[0]) { // a polygon keeps the rounding it shows (round 34b)
           const r = DT.cornerR(x);
           if (r > 0) x.radius = r; else delete x.radius;
         }
         apply({ kind: k[0] });
-      });
+      };
+      const b = ctxItem(box, svg(ICON[k[0]], 16) + k[1], '', true, run);
+      DT.preview.attach(b, run, 'shape:' + k[0]);
       b.classList.toggle('active', boxes.length > 0 && boxes.every(function (x) { return x.kind === k[0]; }));
     });
     const r = btn.getBoundingClientRect();
@@ -197,10 +204,12 @@
     const box = $('ctxSubBtns');
     box.innerHTML = '';
     [['off', 'Off'], ['one', 'One way'], ['rev', 'Reverse'], ['both', 'Both']].forEach(function (k) {
-      const b = ctxItem(box, k[1], '', true, function () {
-        for (const x of convs) DT.setConv(x, { arrows: k[0] });
+      const run = function () {
+        for (const x of selConvs()) DT.setConv(x, { arrows: k[0] });
         DT.commit();
-      });
+      };
+      const b = ctxItem(box, k[1], '', true, run);
+      DT.preview.attach(b, run, 'convArrows:' + k[0]);
       b.classList.toggle('active', convs.every(function (x) { return x.conv.arrows === k[0]; }));
     });
     const r = btn.getBoundingClientRect();
@@ -243,41 +252,48 @@
         if (corner > 0) ctxItem(box, 'Bend at this corner', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, function (btn) { bendSub(btn, hit, corner); });
         const toPipe = sel.filter(pipeable);
         if (hit && pipeable(hit) && toPipe.length) {
-          ctxItem(box, toPipe.length > 1 ? 'Make pipes' : 'Make pipe', '', !toPipe.some(function (x) { return x.locked; }), function () {
-            const made = toPipe.map(DT.makePipe).filter(Boolean);
+          const makePipes = function () {
+            const made = DT.selected().filter(pipeable).map(DT.makePipe).filter(Boolean);
             DT.sel = new Set(made.map(function (x) { return x.id; }));
             DT.commit();
             DT.toast((made.length > 1 ? made.length + ' pipes ' : 'Pipe ') + (made[0] ? made[0].pipe.dn + ', bends ' + made[0].pipe.bend : '') + '. Size and bends: rest the mouse on the pipe tool (I).');
-          });
+          };
+          DT.preview.attach(ctxItem(box, toPipe.length > 1 ? 'Make pipes' : 'Make pipe', '', !toPipe.some(function (x) { return x.locked; }), makePipes), makePipes, 'makePipe');
         }
         // round 33: lines, arrows, bent lines and polylines the other way round (the arrowheads swap ends)
         // round 57: on conveyors it turns their arrows round (One way <-> Reverse; Off and Both stay), on all selected ones
         const rev = sel.filter(DT.reversible), convs = sel.filter(DT.isConv), locked = function (x) { return x.locked; };
-        const cflip = convs.filter(function (x) { return x.conv.arrows === 'one' || x.conv.arrows === 'rev'; });
-        if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit))) ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), function () {
-          rev.forEach(DT.reverseLine);
-          for (const x of cflip) x.conv.arrows = x.conv.arrows === 'one' ? 'rev' : 'one';
+        const flips = function (x) { return x.conv.arrows === 'one' || x.conv.arrows === 'rev'; }, cflip = convs.filter(flips);
+        const reverse = function () {
+          const now = DT.selected();
+          now.filter(DT.reversible).forEach(DT.reverseLine);
+          for (const x of now.filter(DT.isConv).filter(flips)) x.conv.arrows = x.conv.arrows === 'one' ? 'rev' : 'one';
           DT.commit();
-        });
+        };
+        if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit))) DT.preview.attach(ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), reverse), reverse, 'reverse');
         if (hit && DT.isConv(hit) && convs.length) { // round 57: the arrows (submenu) and the label of the selected conveyors
           const cl = !convs.some(locked);
           ctxItem(box, 'Arrows', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), cl, null, function (btn) { convArrowSub(btn, convs); });
           const shown = convs.every(function (x) { return x.conv.label && !!x.text; });
-          ctxItem(box, shown ? 'Hide label' : 'Show label', '', cl, function () {
-            for (const x of convs) DT.setConv(x, { label: !shown });
+          const label = function () {
+            for (const x of selConvs()) DT.setConv(x, { label: !shown });
             DT.commit();
-          });
+          };
+          DT.preview.attach(ctxItem(box, shown ? 'Hide label' : 'Show label', '', cl, label), label, 'convLabel:' + !shown);
         }
         if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         // round 63 (his wish): one click takes the fill or the hatch off; shown when a selected object has one (like Join lines,
         // Shape), on all selected objects that have it (the others stay as they are), one undo step; as choosing no fill / Off
         // in the bar (the tool that draws each kind remembers it), also on locked objects (style changes work on them)
-        const filled = sel.filter(function (x) { const f = DT.drawnStyle(x, 'fill'); return !!f && f !== 'none'; });
-        const hatched = sel.filter(function (x) { return DT.canHatch(x) && !!DT.hatchOf(x); });
-        const takeOff = function (list, patch) { for (const x of list) DT.applyTo(x, patch); DT.rememberStyle(list, patch); DT.commit(); };
-        if (filled.length) ctxItem(box, 'Remove fill', '', true, function () { takeOff(filled, { fill: 'none' }); });
-        if (hatched.length) ctxItem(box, 'Remove hatch', '', true, function () { takeOff(hatched, { hatch: '' }); });
+        const hasFill = function (x) { const f = DT.drawnStyle(x, 'fill'); return !!f && f !== 'none'; };
+        const hasHatch = function (x) { return DT.canHatch(x) && !!DT.hatchOf(x); };
+        const takeOff = function (which, patch) {
+          return function () { const list = DT.selected().filter(which); for (const x of list) DT.applyTo(x, patch); DT.rememberStyle(list, patch); DT.commit(); };
+        };
+        const noFill = takeOff(hasFill, { fill: 'none' }), noHatch = takeOff(hasHatch, { hatch: '' });
+        if (sel.some(hasFill)) DT.preview.attach(ctxItem(box, 'Remove fill', '', true, noFill), noFill, 'removeFill');
+        if (sel.some(hasHatch)) DT.preview.attach(ctxItem(box, 'Remove hatch', '', true, noHatch), noHatch, 'removeHatch');
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
         // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,
         // also inside groups and locked ones); its style onto all of its kind (round 30b, his wish: for every kind, not
@@ -286,7 +302,11 @@
         box.appendChild(document.createElement('hr'));
         ctxItem(box, 'Select all', 'Ctrl+A', true, function () { DT.selectAll(); });
         if (kind) ctxItem(box, 'Select all ' + DT.kindOf(kind).name, '', true, function () { DT.selectKind(kind); });
-        if (kind && kind.type !== 'snap') ctxItem(box, 'Apply this style to all ' + DT.kindOf(kind).name, '', DT.countKind(kind) > 1, function () { DT.styleToKind(kind); });
+        if (kind && kind.type !== 'snap') { // round 79: it changes objects that are not selected, so its preview copies all of that kind
+          const kk = DT.kindOf(kind).key, toKind = function () { DT.styleToKind(DT.doc.shapes.find(function (x) { return x.id === kind.id; }) || kind); };
+          DT.preview.attach(ctxItem(box, 'Apply this style to all ' + DT.kindOf(kind).name, '', DT.countKind(kind) > 1, toKind), toKind, 'styleToKind:' + kind.id,
+            function (x) { return DT.kindOf(x).key === kk; });
+        }
       } else {
         ctxItem(box, 'Paste', 'Ctrl+V', pasteOk, function () { DT.menuPaste(sp); });
         ctxItem(box, 'Select all', 'Ctrl+A', DT.doc.shapes.some(function (x) { return !DT.isPlan(x); }), function () { DT.selectAll(); });

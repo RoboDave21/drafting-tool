@@ -13,10 +13,11 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   registered with ui-popups.js `hoverPanel(btn, pop, set, can)`, never with its own mouse handlers. A click menu that belongs to a
   tool in use stays open while that tool works on the drawing (the Fill menu while picking areas). Tool options sit next to
   their tool and show on hover only ([START.md](../START.md), "Working with David").
-- **Live preview on hover:** a menu entry that changes the drawing in one step (the Combine options, Join lines, Align /
-  Distribute) shows its real result while the mouse rests on it, the shapes as they are now at 30 % behind it; leaving puts
+- **Live preview on hover:** a button or menu entry that changes the drawing in one click (round 79: every one, David
+  2026-11-07) shows its real result while the mouse rests on it, the shapes as they are now at 30 % behind it; leaving puts
   everything back, a click applies it. A new entry of that kind gets one with preview.js `DT.preview.attach(btn, fn, arg)`
-  (the command must change the drawing only through `DT.doc` / `DT.sel` and end with `DT.commit()`); details in
+  or `attach(btn, run, key, touches)` (the command must change the drawing only through `DT.doc` / `DT.sel`, find its objects
+  through `DT.selected()` when it runs, and end with `DT.commit()`); details in
   [modify.md](../features/modify.md), row "Live preview on hover".
 - **Greyed, not hidden:** a setting that does not apply now is greyed (its tip starts with why), so no menu changes height.
 - **Pick one = switch, on / off = blue:** a choice of one among a few is a switch (`.seg`: the grey track, the chosen option

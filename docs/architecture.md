@@ -21,7 +21,7 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | Hover panels | Tool options next to the tool, one at a time | ui-popups.js `hoverPanel(btn, pop, set, can)`; ui-panels.js `panelTool` (a pick with nothing matching selected takes the tool) | freehand, dimension, cloud, arrow, circle / oval, rectangle, polygons, pipe, conveyor, callout, construction line; Crop | Options change the selected objects of that kind, else the next ones. Never own mouse handlers. |
 | Click menus | Menus behind bar buttons | ui-popups.js `popup`, `closePops` | the style bar's menus | |
 | Right-click menu | Edit entries, then entries of the clicked kind | tools.js canvas `contextmenu` (`MENU_TOOLS`, the busy checks); ui-popups.js `contextMenu`, `menu(x, y, items)`, submenus `shapeSub`, `bendSub`, `convArrowSub` | all objects; Edit points has its own (`DT.points.menu`) | Entries of a kind are shown only when such an object is selected; greyed when locked. Entries list: [features/ui-bars-keys.md](features/ui-bars-keys.md). |
-| Live preview on hover | The real result while the mouse rests on an entry | preview.js `DT.preview.attach(btn, fn, arg)`, `simulate`; render.js `drawGhosts` | Align, Distribute, the Combine options, Join lines (bar and right-click) | [design/guidelines.md](design/guidelines.md): a one-step entry gets one (David, 2026-11-07: every one-click change; the missing ones get it in round 79). |
+| Live preview on hover | The real result while the mouse rests on an entry | preview.js `DT.preview.attach(btn, fn, arg)`, `simulate`; render.js `drawGhosts` | Align, Distribute, the Combine options, Join lines (bar and right-click); round 79: the order and Mirror buttons, right-click `Shape ▸` forms, Remove fill / hatch, Reverse direction, Make pipe, a conveyor's `Arrows ▸` and label, Apply this style to all (`attach(btn, run, key, touches)`) | [design/guidelines.md](design/guidelines.md): a one-step entry gets one (David, 2026-11-07, A4: "Yes, all of them"; done in round 79). |
 | Pixel placing | Sharp at 100 / 125 / 150 % | ui-pixels.js `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills` | every control with the existing classes | [design/guidelines.md](design/guidelines.md), "Sharp at every scaling". |
 | Cut / Extend / Offset geometry | Exact pieces, crossings, growth, parallel copies | trimgeom.js `DT.geom` (`chainOf`, `cutAway`, `extendable`, `extend`, `offsettable`, `offset`, `distTo`); trim.js `cuttable` | Cut, Extend, Offset | A new kind: decide Cut / Extend / Offset with David, then add it to `chainOf` and the three tests. |
 | Edit points, middle grips | Points, handles, adding, removing; a piece moved sideways | core.js `DT.toPoly`, `DT.EDITABLE`, `DT.canEditPoints`; points.js `DT.points.*`, `DT.segGrips`, `DT.segStart`, `DT.segMove`, `DT.segType` | boxes, lines, freehand, combined, free shapes, pipes, a free crop outline; grips on open polylines and pipes | |
@@ -81,7 +81,8 @@ Key in the shortcuts window):
 | Rotate by reference | y | y | – | y | ∠ | 15° of the turn | y | y | back | no | – | – | y |
 | Resize by a factor / with two points | y | y | – | – | factor box / dialog·G → R80 (box) | no·I6 / 15° | y | y | back | no | – | – | y |
 
-**The object afterwards** (CS Copy style source and target, RC right-click entries of its own, Txt the Text menu, C/E Cut /
+**The object afterwards** (CS Copy style source and target, RC right-click entries of its own (every one-click one, and
+Mir, with the live preview since round 79, question A4), Txt the Text menu, C/E Cut /
 Extend, Off Offset, EP Edit points, MG middle grips, Grp groups, Arr arrays, Mir mirror, Lck lock, Exp PNG / PDF, RT in the
 render test drawing):
 

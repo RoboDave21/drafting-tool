@@ -148,11 +148,11 @@
   $('textColorA').innerHTML = svg('<path d="M3.5 10.5L8 1.5l4.5 9M5 7.5h6"/><rect class="tcBar" x="2.5" y="12.5" width="11" height="3" rx=".5"/>', 16);
 
   // ---------- arrange: group, align, combine ----------
-  [['btnToFront', 'toFront', function () { DT.order(true); }], ['btnForward', 'forward', function () { DT.orderStep(true); }],
-    ['btnBackward', 'backward', function () { DT.orderStep(false); }], ['btnToBack', 'toBack', function () { DT.order(false); }],
-    ['btnMirrorH', 'mirrorH', function () { DT.mirror(true); }], ['btnMirrorV', 'mirrorV', function () { DT.mirror(false); }]].forEach(function (b) {
+  [['btnToFront', 'toFront', 'order', true], ['btnForward', 'forward', 'orderStep', true], ['btnBackward', 'backward', 'orderStep', false],
+    ['btnToBack', 'toBack', 'order', false], ['btnMirrorH', 'mirrorH', 'mirror', true], ['btnMirrorV', 'mirrorV', 'mirror', false]].forEach(function (b) {
     $(b[0]).innerHTML = svg(ICON[b[1]], 16);
-    $(b[0]).onclick = b[2];
+    $(b[0]).onclick = function () { DT[b[2]](b[3]); };
+    DT.preview.attach($(b[0]), b[2], b[3]); // round 79: the result shows while the mouse rests on it
   });
   $('btnPin').innerHTML = svg(ICON.pin, 16) + 'Lock';
   $('btnPin').classList.add('ico');

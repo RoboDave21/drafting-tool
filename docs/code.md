@@ -36,7 +36,7 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | `js/tools-edit-commands.js` | The edit commands: copy, paste, duplicate, delete, select all, nudge, the drawing order, lock; its own state the window's clipboard. |
 | `js/points.js` | Edit points (the tool `node`: selecting, moving, adding and removing points, handles, its right-click menu, drawing the points), middle grips and the typed distance. tools.js passes the mouse to it while the tool is active. |
 | `js/arrange.js` | Groups, align and distribute, combining shapes with Clipper (outline conversion, divide), Join lines, the order things were selected in (`DT.notePick`, `DT.styleSource`). |
-| `js/preview.js` | The live preview on hover of the Combine options, Join lines and Align / Distribute (`DT.preview`; render.js draws `DT.preview.list()`). |
+| `js/preview.js` | The live preview on hover of every one-click change: Combine, Join lines, Align / Distribute, order, Mirror and the right-click entries (`DT.preview`; render.js draws `DT.preview.list()`). |
 | `js/array.js` | Arrays: the Array panel, its live preview (render.js draws `DT.array.list()`), building the copies, `Edit array…`, the centre snap point of polar arrays. |
 | `js/picture.js` | Pictures: image store, loading cache, white see-through, see-through colour and Fill inside (gap closing, areas, caches), free crop geometry (`clip`), adding pictures, crop geometry, copy / cut / paste events (screenshots and shapes via the system clipboard). |
 | `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
