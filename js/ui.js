@@ -244,36 +244,18 @@
   // the Text colour and the line colour of pictures and plans (more contrast: text must be legible, and the thinnest
   // plan lines must stay visible on white). The same hue per colour in both, so a red line and red text belong
   // together. Each has 12 places and one own colour; a place changes only by right-clicking it ("Edit colour…").
-  // Kept in the browser (per PC and browser). Defaults: his own hex codes, made in OKLCH and checked with APCA:
-  // black, grey and white as before, then red, orange, yellow, green, cyan, blue, purple, pink and brown.
+  // Round 62: kept per drawing (core.js DT.palettes(), DT.doc.palettes); the standard is fixed (core.js DT.PALETTE_STD: his
+  // own hex codes, made in OKLCH and checked with APCA: black, grey and white, then red, orange, yellow, green, cyan, blue,
+  // purple, pink and brown). P.cur (the 12 places) and P.own (the own colour) read and write the open drawing's.
   const PALETTES = {
-    // round 25b: his new shape colours (lighter red, orange, green, blue, purple; a real yellow, APCA Lc 31 on purpose)
-    shape: { name: 'shape palette', rows: 'Line, Fill and Shadow', key: 'dt.palette', ownKey: 'dt.custom',
-      def: ['#111827', '#6b7280', '#ffffff', '#e32824', '#e47000', '#e3c300', '#33a340', '#00a7c2', '#3571e7', '#9554db', '#d64b98', '#844f27'],
-      old: [ // the defaults of the one palette of rounds 20, 20b, 20c and 20d and of the shape palette of round 25:
-        // places still on them get the new defaults
-        ['#111827', '#6b7280', '#ffffff', '#dc2626', '#ea580c', '#facc15', '#16a34a', '#0d9488', '#2563eb', '#7c3aed', '#92400e', '#0ea5e9'],
-        ['#111827', '#6b7280', '#ffffff', '#c62828', '#e8741c', '#ab8d00', '#2e7d32', '#00978f', '#1565c0', '#7e3fbf', '#d23f8c', '#6b4520'],
-        ['#111827', '#6b7280', '#ffffff', '#db232f', '#de7300', '#a98800', '#1a8c2d', '#008d89', '#156cdd', '#8d40d8', '#db2c87', '#7e4917'],
-        ['#111827', '#6b7280', '#ffffff', '#d01d21', '#d16100', '#cfa508', '#2b8a36', '#0092b1', '#245fd4', '#8845cb', '#ca358b', '#7a4b29'],
-        ['#111827', '#6b7280', '#ffffff', '#d01d21', '#e06d00', '#d9ad09', '#2f9f3d', '#00a7c2', '#306ce2', '#914fd6', '#d44996', '#844f27']] },
-    text: { name: 'text palette', rows: 'Text and the line colour of images and plans', key: 'dt.paletteText', ownKey: 'dt.customText',
-      def: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826'],
-      old: [] }
+    shape: { name: 'shape palette', rows: 'Line, Fill and Shadow', def: DT.PALETTE_STD.shape },
+    text: { name: 'text palette', rows: 'Text and the line colour of images and plans', def: DT.PALETTE_STD.text }
   };
-  // Places he set himself in the one palette stay in the shape palette (it keeps its storage key); the text palette
-  // starts with its defaults, its own colour with the own colour he had.
   for (const id in PALETTES) {
-    const P = PALETTES[id];
-    P.cur = P.def.slice();
-    P.own = '#0ea5e9';
-    try {
-      const p = JSON.parse(localStorage.getItem(P.key) || 'null');
-      if (Array.isArray(p) && p.length === 12 && p.every(function (c) { return /^#[0-9a-f]{6}$/.test(c); })) {
-        P.cur = p.map(function (c, i) { return P.old.some(function (o) { return o[i] === c; }) ? P.def[i] : c; });
-      }
-      P.own = localStorage.getItem(P.ownKey) || localStorage.getItem('dt.custom') || P.own;
-    } catch (e) { /* storage not available or damaged: the defaults */ }
+    Object.defineProperty(PALETTES[id], 'cur', { get: function () { return DT.palettes()[id].places; },
+      set: function (v) { DT.palettes()[id].places = v; } });
+    Object.defineProperty(PALETTES[id], 'own', { get: function () { return DT.palettes()[id].own; },
+      set: function (v) { DT.palettes()[id].own = v; } });
   }
   // which palette a colour row uses
   const PAL_OF = { stroke: 'shape', fill: 'shape', shadowColor: 'shape', textColor: 'text', tint: 'text', inFill: 'shape', hatchColor: 'shape' }; // inFill: Fill inside of pictures (round 35); hatchColor: round 53
@@ -336,36 +318,41 @@
   $('geoALabel').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
   $('btnLock').innerHTML = svg('<path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/>', 16);
 
-  // the own colour of one palette, in all its rows
+  // the own colour of one palette, in all its rows (round 62: of the open drawing; a change marks it unsaved, no undo step)
   function setCustom(id, c) {
     const P = PALETTES[id];
-    P.own = c.toLowerCase();
-    document.querySelectorAll('.sw[data-pal=' + id + '] button.custom').forEach(function (b) { b.dataset.v = P.own; b.style.setProperty('--c', P.own); });
+    c = c.toLowerCase();
+    if (P.own !== c) { P.own = c; DT.dirty = true; }
+    paintPalette();
   }
-  // the 12 places in every colour row of their palette at once (shapes already drawn keep their colours)
+  // the 12 places and the own colour in every colour row of their palette (shapes already drawn keep their colours).
+  // Round 62: the palettes belong to the open drawing, so refresh() calls this too: another tab, a new or opened drawing,
+  // a restored backup show their own palettes. Only repainted when something changed.
   function placeTip(id, c) { return c + '. Right-click to change this place of the ' + PALETTES[id].name + '.'; }
-  function showPalette() {
+  let shownPal = '';
+  function paintPalette() {
+    const sig = JSON.stringify(DT.palettes());
+    if (sig === shownPal) return;
+    shownPal = sig;
     document.querySelectorAll('.sw button.place').forEach(function (b) {
       const id = b.parentNode.dataset.pal, c = PALETTES[id].cur[+b.dataset.i];
       b.dataset.v = c; b.style.setProperty('--c', c); b.title = placeTip(id, c);
     });
-    DT.refresh();
+    document.querySelectorAll('.sw button.custom').forEach(function (b) { const c = PALETTES[b.parentNode.dataset.pal].own; b.dataset.v = c; b.style.setProperty('--c', c); });
   }
-  function savePalette(id) {
-    try { localStorage.setItem(PALETTES[id].key, JSON.stringify(PALETTES[id].cur)); } catch (e) { /* ignore */ }
-    showPalette();
-  }
+  function showPalette() { paintPalette(); DT.refresh(); }
   // Right-click on a swatch: "Edit colour…" for one of the 12 places (opens the colour picker for it), and
   // "Reset to default colours" of that row's palette (asks first). The own colour keeps its own picker.
   // Round 48: the app's own colour picker (colorpick.js) instead of the browser's; the place changes live in every row of
   // its palette, a click outside or Enter keeps it, Esc brings the old colour back. Drawn objects keep their colours.
+  // Round 62: both change the open drawing's palette only and mark it unsaved (Esc: as it was).
   DT.colorPicker.eyeIcon = svg(ICON.picker, 16);
   function editPlace(id, i, rect) {
-    const P = PALETTES[id], was = P.cur[i];
+    const P = PALETTES[id], was = P.cur[i], dirty = DT.dirty;
     DT.colorPicker.open({ rect: rect, value: was, title: 'Place ' + (i + 1) + ' of the ' + P.name,
       live: function (c) { P.cur[i] = c; showPalette(); },
-      done: function (c) { P.cur[i] = c; savePalette(id); },
-      cancel: function () { P.cur[i] = was; showPalette(); } });
+      done: function (c) { P.cur[i] = c; if (c !== was) DT.dirty = true; showPalette(); },
+      cancel: function () { P.cur[i] = was; DT.dirty = dirty; showPalette(); } });
   }
   function swatchMenu(e, b) {
     e.preventDefault();
@@ -377,7 +364,7 @@
       ['Reset to default colours', '', P.cur.join() !== P.def.join(), function () {
         $('palResetName').textContent = P.name;
         $('palResetRows').textContent = P.rows;
-        openDialog($('dlgPalReset')).then(function (r) { if (r === 'ok') { P.cur = P.def.slice(); savePalette(id); } });
+        openDialog($('dlgPalReset')).then(function (r) { if (r === 'ok') { P.cur = P.def.slice(); DT.dirty = true; showPalette(); } });
       }]
     ]);
   }
@@ -411,8 +398,7 @@
     DT.colorPicker.open({ anchor: wheel, value: startC, late: late, title: 'Own colour' + (rowName ? ' \u00b7 ' + rowName : ''),
       live: function (c) { set(c, false); },
       done: function (c) {
-        set(c, true); // one undo step
-        try { localStorage.setItem(P.ownKey, P.own); } catch (e) { /* ignore */ }
+        set(c, true); // one undo step (round 62: the own colour is kept in the drawing, not on the PC)
         popSwatch(own);
       },
       cancel: function () {
@@ -2285,6 +2271,7 @@
   }
   function refresh() {
     const sel = DT.selected(), s = sel[0] || null, one = sel.length === 1 ? s : null;
+    paintPalette(); // round 62: the palettes of the open drawing (another tab, a new or opened drawing)
     // the value of the first selected object that has k, as it is drawn (round 21b: a missing value showed the style
     // for the next shape, and a line selected first hid the fill of a box selected with it); else the next shape's
     const val = function (k) {

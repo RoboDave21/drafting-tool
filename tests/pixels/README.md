@@ -2,7 +2,9 @@
 
 Round 52. Not part of the app (the app itself never loads these files). It checks the rule
 "Sharp at every scaling" in [docs/design/guidelines.md](../../docs/design/guidelines.md); the step-by-step test pattern
-that uses it is in [docs/testing.md](../../docs/testing.md), "Sharp at every scaling".
+that uses it is in [docs/testing.md](../../docs/testing.md), "Sharp at every scaling". When to run it (round 62): only when
+something visible changed, and then only the changed screens; all screens when the bars or shared styling changed
+([docs/testing.md](../../docs/testing.md), "Which tests to run").
 
 ## Run it
 

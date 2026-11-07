@@ -160,6 +160,46 @@
   DT.styleTool = function () { const m = DT.styleMemoryOf(DT.tool); return toolStyles[m] ? m : DT.lastStyleTool; };
   Object.defineProperty(DT, 'style', { enumerable: true, get: function () { return toolStyles[DT.styleTool()]; } });
 
+  // Round 62 (agreed with him, the same rule as the tool styles of round 61): the colour palettes are kept PER DRAWING.
+  // The standard palettes below are fixed (his hex codes of round 25b, made in OKLCH; ui.js PALETTES names the rows);
+  // every new drawing starts with them, and so does a drawing saved before round 62 (none stored). `Edit colour…` and the
+  // own colour (the square before the colour wheel) change the open drawing's only: DT.doc.palettes = { version,
+  // shape: { places: [12 × '#rrggbb'], own: '#rrggbb' }, text: { … } }, saved in the .dtool, kept in the crash backup and
+  // swapped with the drawing when another tab is shown. A change marks the drawing unsaved, never an undo step. Drawn
+  // objects keep their colours. The palettes kept on the PC until round 61 (localStorage dt.palette, dt.paletteText,
+  // dt.custom, dt.customText) are no longer read and are removed at the start (so once). The colour picker's recent
+  // colours and its Hex / RGB / OKLCH choice stay on the PC (colorpick.js).
+  DT.PALETTE_STD = {
+    shape: ['#111827', '#6b7280', '#ffffff', '#e32824', '#e47000', '#e3c300', '#33a340', '#00a7c2', '#3571e7', '#9554db', '#d64b98', '#844f27'],
+    text: ['#111827', '#6b7280', '#ffffff', '#d01d21', '#c85d00', '#ad8604', '#248430', '#008197', '#245fd4', '#8643ca', '#c43086', '#774826']
+  };
+  DT.OWN_STD = '#0ea5e9'; // the own colour of a new drawing (as before)
+  const PALETTE_VERSION = 1; // of DT.doc.palettes (round 62)
+  const isHex = function (c) { return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c); };
+  DT.newPalettes = function () {
+    const m = { version: PALETTE_VERSION };
+    for (const id in DT.PALETTE_STD) m[id] = { places: DT.PALETTE_STD[id].slice(), own: DT.OWN_STD };
+    return m;
+  };
+  // the palettes stored in a drawing (from a file, a backup or another window) laid over the standard, place by place
+  DT.cleanPalettes = function (o) {
+    const m = DT.newPalettes();
+    if (!isObj(o)) return m;
+    for (const id in DT.PALETTE_STD) {
+      const p = isObj(o[id]) ? o[id] : {}, pl = Array.isArray(p.places) ? p.places : [];
+      m[id].places = m[id].places.map(function (c, i) { return isHex(pl[i]) ? pl[i].toLowerCase() : c; });
+      if (isHex(p.own)) m[id].own = p.own.toLowerCase();
+    }
+    return m;
+  };
+  // the palettes of the open drawing (made when first needed, so every drawing has them)
+  DT.palettes = function () {
+    const d = DT.doc, m = d.palettes;
+    if (!isObj(m) || !isObj(m.shape) || !isObj(m.text) || !Array.isArray(m.shape.places) || !Array.isArray(m.text.places)) d.palettes = DT.newPalettes();
+    return d.palettes;
+  };
+  try { ['dt.palette', 'dt.paletteText', 'dt.custom', 'dt.customText'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* storage not available */ }
+
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
   DT.syncIds = function () {
@@ -307,6 +347,8 @@
     doc.version = 5;
     // round 61: the tool memories saved in the drawing, laid over the defaults (a drawing saved before round 61 has none: the defaults)
     doc.toolStyles = DT.cleanToolStyles(doc.toolStyles);
+    // round 62: the palettes saved in the drawing (a drawing saved before round 62 has none: the standard palettes)
+    doc.palettes = DT.cleanPalettes(doc.palettes);
   };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {

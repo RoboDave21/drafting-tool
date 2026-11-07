@@ -3,6 +3,24 @@
 Part of the handover notes: start at [START.md](START.md). Read this before testing a change in the browser, and before committing.
 Text moved here verbatim from the old `PROJECT.md`. References in it such as "see Decisions", "section 5" or "this file" mean the old sections; the table "Where the old sections went" in [START.md](START.md) shows where each one is now.
 
+## Which tests to run (round 62, his rule)
+
+His words: "why run a pixel test when nothing visible changed? It needs to be logical." It replaces "run the pixel test before
+every handover" (rounds 52 to 61). Decide by what the round changed:
+
+| The round changed … | Run |
+|---|---|
+| anything at all | the change itself in a browser with real mouse and keys, on the test server and from `file://` (section 10 below); older drawings unchanged by a drawing comparison when drawing or file code changed (round 58: a hash of every pixel of `renderExport`) |
+| **nothing visible** (only behaviour, data, saving, opening behind the UI) | **no pixel test** |
+| **something visible** (a menu, panel, dialog, its text, a field, an icon of one control) | the pixel test **only for the screens that changed**: `node tests/pixels/audit.js 1,1.25,1.5 light,dark <screens>` (the screen names: `CLICK`, `HOVER`, `DLG` … in `tests/pixels/audit.js`; `bars` for the bars); a new menu, panel or dialog is added to the test first |
+| **the bars or shared styling** (CSS tokens, spacing, fonts, icons in general, `snapIcons`, `evenPills`, the soft menu look) | the **full run**: `node tests/pixels/audit.js` (about 15 minutes) |
+| **text styling or the Text menu** (also a new kind of object with text, or the text colour row) | the **Text menu test**: `node tests/text-menu/run.js` (about 1 minute) |
+
+Exceptions are judged sensibly (a change whose reach is unclear gets the larger test). The report to David and the history entry
+say which tests ran and why, and which did not. Round 62 as the first example: the palettes per drawing changed behaviour and
+saving only (no pixel test for that), but two dialog texts changed (`dlgPalReset`, a line of `dlgHelp`): the pixel test for those
+two screens; the Text menu test because its colour row reads the text palette, which moved into the drawing.
+
 ## 10. Testing
 
 Serve the folder (`python -m http.server 8765`, or `.claude/launch.json` in Claude Code) and drive the
@@ -121,6 +139,12 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   multiply rectangles by `page.rotation_matrix` to get what the page shows (get_pixmap clips are in those coordinates). The plan
   is a customer's: keep it and any picture of it out of the repository (pictures to the session notes).
 - Round 61 (tool memories per drawing): Save and Open with the real keys (Ctrl+S, Ctrl+O) by replacing `window.showSaveFilePicker` (a fake handle whose `createWritable().write(blob)` keeps `await blob.text()`) and `window.showOpenFilePicker` (returns `[{ name, getFile: async () => new File([text], name) }]`); the saved JSON then holds `toolStyles`. An older drawing: built in the last commit (`git archive HEAD`, port 8766), taken as `JSON.stringify(DT.docForSave())`, opened in the new version through the fake open picker; pixel-identical by a hash of `renderExport` at 12 px/mm. Reload: `Page.reload` with `Page.javascriptDialogOpening` answered by `Page.handleJavaScriptDialog` `{ accept: true }` (the leave question), after `await DT.backup.tick()`. Crash: navigate the tab to another file of the same origin, remove `sessionStorage` `dt.win` there, open `index.html` again: a new window. Its own start check may still see the old window's lock (released a moment later; not rechecked when locks exist), so call `DT.backup.offer(false)` if `#dlgRestore` is not open. The script was a scratch file (56 checks), not in the repository.
+- Round 62 (palettes per drawing): right-click on a palette place with `Input.dispatchMouseEvent` `button: 'right'`, then click the
+  menu entry found by its text in `#ctxBtns` (wait until it has a size: the entries of an earlier menu stay in the DOM while it is
+  closed); a right-click within about 0.3 s after the colour picker closed with Enter or Esc opened no menu in the test (a
+  person cannot be that quick; wait 0.3 s). The picker's hex field is `.pop.cpick.open input[data-id=x]`, typed with key events,
+  Enter keeps, Esc goes back. Tab names show without `.dtool`. Two test scripts sharing one `python -m http.server` at the same
+  time made scripts fail to load (one request at a time): run them one after another. The script was a scratch file (71 checks).
 - If another session already runs the test server on port 8765 in this folder, use that one
   (`preview_start` moves to another port, but `launch.json` passes 8765 to Python, so the new
   server cannot start).
@@ -136,7 +160,7 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   `requestAnimationFrame` and record the gaps, per phase (zoom in deep, still, pan, zoom out, two
   copies); a `PerformanceObserver` for `longtask` shows main-thread blocks.
 
-## Sharp at every scaling: the test pattern (round 52, for every round that changes anything visible)
+## Sharp at every scaling: the test pattern (round 52; since round 62 only the changed screens, the full run for the bars and shared styling: "Which tests to run" above)
 
 His PCs run Windows at 100 % (most), 150 % (a few) and 125 % (fewest). Every new or changed tool, icon, field, menu, panel or
 dialog is checked at all three, light and dark, before it is handed over. The rule is in
@@ -147,8 +171,8 @@ dialog is checked at all three, light and dark, before it is handed over. The ru
    classes (so `snapIcons` and `pixelIcon` handle it), icons on the 16 px grid with 1 px lines, centred in their grid.
 2. **A new menu, panel or dialog**: add it to `CLICK` or `HOVER` (a dialog to `DLG`) in `tests/pixels/audit.js`. Forgotten, the
    test says so by itself (round 52b): a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM.
-3. **Run** `node tests/pixels/audit.js` (about 15 minutes; only the changed screens: `node tests/pixels/audit.js 1,1.25,1.5
-   light,dark pipe,conv`). It must end with **No problems**: no soft edge, nothing more than 1 screen px off its middle,
+3. **Run** the changed screens: `node tests/pixels/audit.js 1,1.25,1.5 light,dark pipe,conv` (round 62); the full run
+   `node tests/pixels/audit.js` (about 15 minutes) when the bars or shared styling changed. It must end with **No problems**: no soft edge, nothing more than 1 screen px off its middle,
    the gap around every chosen switch pill and the chosen colour square's ring and gap the same on all four sides, icon
    sharpness about the same at every scaling (median about 0.72). Since round 52b also: **every pill of every track** (the
    test paints all pills of a screen at once, in magenta, a second image `…-pills.png`) the same distance from the
@@ -179,7 +203,7 @@ across the left toolbar switches hover panels (round 49): jump straight onto a b
 ring of the first button of a dialog counts as ink (audit.js blurs it); Chromium snaps box backgrounds and borders to whole
 screen pixels by itself, but not text, box-shadows or SVG lines.
 
-## The Text menu test (round 56, for every round that touches the Text menu, text styles or a new kind of object with text)
+## The Text menu test (round 56, only for a round that touches the Text menu, text styles or a new kind of object with text; round 62: "Which tests to run" above)
 
 `node tests/text-menu/run.js` (about 1 minute; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test
 server). A headless Edge with its own profile (deleted afterwards, `tests/pixels/cdp.js`) gets a pipe with its label, a text, a
