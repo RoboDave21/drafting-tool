@@ -309,7 +309,7 @@
     g.clearRect(0, 0, W, Hh);
     if (!BY_KEY[k]) { // Off: the sign for none, as the colour rows have it
       g.strokeStyle = col; g.lineWidth = 1; g.globalAlpha = 0.7;
-      const cx = W / 2, cy = Hh / 2, r = Math.round(4.5 * d) + 0.5;
+      const cx = W / 2, cy = Hh / 2, r = Math.round(6 * d) + 0.5; // round 63: 6 px (was 4.5) for the 40 x 20 tile picture
       g.beginPath(); g.arc(Math.round(cx), Math.round(cy), r - 0.5, 0, Math.PI * 2); g.stroke();
       g.beginPath(); g.moveTo(Math.round(cx) - r * 0.7, Math.round(cy) + r * 0.7); g.lineTo(Math.round(cx) + r * 0.7, Math.round(cy) - r * 0.7); g.stroke();
       return;

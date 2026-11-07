@@ -292,7 +292,8 @@
 <div id="hatchPop" class="pop picPop">
   <div class="popHead"><span>Hatch</span><span id="hatchNote" class="muted"></span></div>
   <div class="pform">
-    <div class="prow"><span class="plbl">Pattern</span><button type="button" id="btnHatchPat" class="menuBtn hatchSel" title="The hatch pattern. Off = no hatch."></button></div>
+    <!-- round 63: the six patterns as picture tiles right in the menu (was a dropdown): one click picks one, Off removes the hatch -->
+    <div class="prow top" id="hatchPatRow"><span class="plbl">Pattern</span><div class="seg tiles" id="hatchPatBtns"></div></div>
     <div class="prow" id="hatchAngRow" data-tip="Angle in degrees, anti-clockwise as in CAD, added to the pattern's own angle (ANSI 31 at 0 = lines at 45°). Type +15 to turn it further.">
       <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle"><span class="u">&deg;</span></label>
     </div>
@@ -313,8 +314,6 @@
       <span class="plbl">Line width</span><div class="hwBox"><label class="fld"><span class="k hwk"></span><input type="text" id="hatchWidth"><span class="u">mm</span></label><div class="togs" id="hatchAutoBtns"></div></div>
     </div>
   </div>
-  <!-- the list of patterns, with a small picture of each (opened by the Pattern button) -->
-  <div id="hatchList" class="pop selPop"><div class="sizeList" id="hatchListBtns"></div></div>
 </div>
 
 <!-- Right-click menu on the canvas, and its submenu with the forms of a shape -->

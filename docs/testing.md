@@ -129,7 +129,7 @@ page in a browser. Lessons from earlier sessions with Claude's built-in browser 
   (the file itself is compressed, so a text search in `output()` finds nothing). "Same on paper at 1:100 and 1:400": export a
   window around shapes whose size is in paper mm (not pipes and conveyors, whose size is in real mm) at both scales and compare
   the PNGs. Compare the screen's tiles with exact lines by drawing the same view with `DT.drawShape` into a canvas (no `onScreen`,
-  so no tiles). The pixel test has the screens `hatch` (a hatch and an own colour on, so no row is greyed) and `hatchList`.
+  so no tiles). The pixel test has the screens `hatch` (a hatch and an own colour on, so no row is greyed) and `hatchList` (round 63: `hatchList` gone, the patterns are tiles in `hatch`; the screen `ctx` now gives the rectangle a fill and a hatch, so `Remove fill` and `Remove hatch` are measured).
 - Round 58 (sizes): "old drawings unchanged" was checked as pixel-identical: the last commit (`git archive HEAD`) served on port
   8766, a drawing built there (objects of every kind with stored sizes, some without a stored width or text height, and some drawn
   with its real tools), taken as JSON, opened in the new version with `DT.io.loadDoc(obj, name)`, both rendered with

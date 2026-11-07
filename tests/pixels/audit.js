@@ -23,12 +23,12 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgReal', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), 'hatchList', ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList: round 53
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
   : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
-  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : n === 'hatchList' ? ['#hatchList'] : [];
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'selList' ? ['.pop.selPop'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -64,12 +64,8 @@ async function scene(b, name) {
   let roots = [];
   const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
   if (name === 'bars') roots = ['#topbar', '#stylebar', '#toolbar', '#tabbar'];
-  // round 53: the hatch menu with a hatch on (its rows not greyed), its own colour, and the list of patterns
-  if (name === 'hatch' || name === 'hatchList') { await b.evalJs('(function(){ const s = DT.byId(window.__rect); Object.assign(s, { hatch: "ansi31", hatchColor: "#e32824" }); DT.commit(); return 1; })()'); await frames(b); }
-  if (name === 'hatchList') {
-    await b.evalJs('document.getElementById("btnHatch").click(); 1'); await frames(b);
-    await b.evalJs('document.getElementById("btnHatchPat").click(); 1'); roots = ['#hatchList'];
-  }
+  // round 53: the hatch menu with a hatch on (its rows not greyed) and its own colour; round 63: the pattern tiles in it
+  if (name === 'hatch') { await b.evalJs('(function(){ const s = DT.byId(window.__rect); Object.assign(s, { hatch: "ansi31", hatchColor: "#e32824" }); DT.commit(); return 1; })()'); await frames(b); }
   if (CLICK[name]) {
     if (name === 'bg' || name === 'lines' || name === 'fill') { await b.evalJs(picSel); await frames(b); }
     await b.evalJs('document.getElementById(' + JSON.stringify(CLICK[name][0]) + ').click(); 1'); roots = ['#' + CLICK[name][1]];
@@ -91,7 +87,8 @@ async function scene(b, name) {
     }
   }
   if (name === 'ctx' || name === 'ctxSub' || name === 'ctxConv' || name === 'ctxConvSub') {
-    let c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge (it has no fill): the shape's menu
+    let c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge: the shape's menu
+    if (name === 'ctx') { await b.evalJs('(function(){ const s = DT.byId(window.__rect); Object.assign(s, { fill: "#93c5fd", hatch: "ansi31" }); DT.commit(); return 1; })()'); await frames(b); } // round 63: with Remove fill and Remove hatch
     if (name === 'ctxConv' || name === 'ctxConvSub') { // round 57: a conveyor's menu (Reverse direction, Arrows ▸, Hide label) below the rectangle
       const q = await b.evalJs(`(function(){ const r = DT.canvas.getBoundingClientRect(), a = DT.fromScreen({ x: r.width * 0.45, y: r.height * 0.45 + 130 }), e = DT.fromScreen({ x: r.width * 0.45 + 200, y: r.height * 0.45 + 130 });
         const s = DT.makeConv(a, e, DT.toolStyle('conv')); s.id = DT.newId(); DT.doc.shapes.push(s); DT.sel = new Set([s.id]); DT.commit(); return [r.left + r.width * 0.45 + 100, r.top + r.height * 0.45 + 130]; })()`);

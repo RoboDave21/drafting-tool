@@ -657,16 +657,16 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
   background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
 #cropBtns button:disabled { opacity: var(--dis); }
 #cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
-/* ---------- round 53: the hatch menu ----------
-   Pattern: a dropdown like the dialogs' (the picture of the pattern, its name, the arrow at the right) over the control column;
-   the pictures are canvases of 32 x 16 drawn in screen pixels (hatch.js DT.hatchPreview), 4 px from the edge of their button
-   and 4 px from its top (multiples of 4: whole screen pixels at 100 / 125 / 150 %). */
-#btnHatchPat { display: flex; align-items: center; gap: 8px; padding: .5px 3px 0; line-height: 22px; text-align: left; } /* as wide as the longest name; 3 + 1 px on both sides */
-#btnHatchPat .selLbls { flex: 1; }
-#btnHatchPat::after { margin-left: 4px; }
+/* ---------- round 53: the hatch menu; round 63: the patterns as picture tiles ----------
+   Pattern (round 63, agreed with him: two clicks for a hatch instead of three): six picture tiles in one grey track, 3 x 2,
+   like the pipe sizes and the shadow kinds: the picture of the pattern over its name, the chosen one the raised pill; Off shows
+   the sign for none. The pictures are canvases of 40 x 20 drawn in screen pixels (hatch.js DT.hatchPreview); padding, picture,
+   gap and the 16 px line of the name are multiples of 4 (whole screen pixels at 100 / 125 / 150 %), ui.js evenPills makes the
+   columns and rows whole screen pixels. */
+#hatchPatBtns { display: grid; grid-template-columns: repeat(3, 1fr); }
+#hatchPatBtns button { flex-direction: column; height: auto; padding: calc(5px + var(--tn, 0px)) 0 calc(3px - var(--tn, 0px)); /* 1 px lower than the middle: the six pictures and names then sit within 1 px of it (measured) */  min-width: 0; font-size: 11px; line-height: 16px; gap: 0; }
 canvas.hpic { display: block; flex: none; }
-#hatchList { padding: 4px; z-index: 21; }
-#hatchList .sizeList button { display: flex; align-items: center; gap: 8px; padding: .5px 12px 0 4px; }
+#hatchPatRow > .plbl { line-height: calc(44px + 2 * var(--g2, 2px)); } /* level with the middle of the first row of tiles */
 #resizePop .menu button:disabled { opacity: var(--dis); }
 
 /* ---------- a window whose drawings moved to another window ---------- */

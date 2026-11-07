@@ -1237,7 +1237,7 @@
   // opacity and line width. For the selection (the objects that can show a fill), or the next shapes of the tool in use.
   // Like the shadow: switched on where there was none it starts with the standard settings; greyed rows while Off.
   const HATCH_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'pline', 'pipe', 'conv', 'free']; // tools whose shapes can be hatched
-  const hatchPop = $('hatchPop'), hatchList = $('hatchList'), patBtn = $('btnHatchPat');
+  const hatchPop = $('hatchPop');
   $('btnHatch').innerHTML = svg(ICON.hatch, 16);
   $('btnHatch').dataset.tip = $('btnHatch').title;
   // the icons inside the fields (13 px grid like the other field icons): the angle as in the Position group, the scale as
@@ -1246,44 +1246,21 @@
   document.querySelector('.sck').innerHTML = svg('<path d="M1.5 6.5h10M1.5 6.5l2.5-2.5M1.5 6.5l2.5 2.5M11.5 6.5l-2.5-2.5M11.5 6.5l-2.5 2.5"/>', 13, 13);
   document.querySelector('.hwk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
   function hatchables() { return DT.selected().filter(DT.canHatch); }
-  // the small pictures: drawn by hatch.js in screen pixels, in the text colour of their button (light and dark)
+  // the small pictures: drawn by hatch.js in screen pixels, in the text colour of their tile (light and dark; the chosen one darker)
   function hatchPic(k) { const c = document.createElement('canvas'); c.className = 'hpic'; c.dataset.k = k; return c; }
   function paintPics(box) {
-    box.querySelectorAll('canvas.hpic').forEach(function (c) { DT.hatchPreview(c, c.dataset.k, getComputedStyle(c.parentNode).color, 32, 16); });
+    box.querySelectorAll('canvas.hpic').forEach(function (c) { DT.hatchPreview(c, c.dataset.k, getComputedStyle(c.parentNode).color, 40, 20); });
   }
-  // the Pattern button: the picture and the name of the pattern now; all names stacked (only one shown), so it never resizes
-  patBtn.appendChild(hatchPic(''));
-  const patLbls = document.createElement('span');
-  patLbls.className = 'selLbls';
-  DT.HATCHES.forEach(function (h) { const t = document.createElement('span'); t.textContent = h.name; t.dataset.k = h.key; patLbls.appendChild(t); });
-  patBtn.appendChild(patLbls);
+  // round 63 (agreed with him: a hatch in two clicks): the six patterns as picture tiles right in the menu, 3 x 2 in one grey
+  // track (was a dropdown with a list): the picture over the name, the chosen one the raised pill; Off removes the hatch
   DT.HATCHES.forEach(function (h) {
-    const b = addBtn($('hatchListBtns'), '', h.tip, h.key, function () { closeHatchList(); patBtn.focus(); apply({ hatch: h.key }); });
+    const b = addBtn($('hatchPatBtns'), '', h.tip, h.key, function () { apply({ hatch: h.key }); });
     b.type = 'button';
     b.appendChild(hatchPic(h.key));
-    const t = document.createElement('span'); t.className = 'hname'; t.textContent = h.name; b.appendChild(t);
+    const t = document.createElement('span'); t.textContent = h.name; b.appendChild(t);
   });
-  function closeHatchList() { hatchList.classList.remove('open'); patBtn.classList.remove('active'); }
-  patBtn.onclick = function () {
-    if (hatchList.classList.contains('open')) return closeHatchList();
-    hatchList.classList.add('open');
-    patBtn.classList.add('active');
-    const r = patBtn.getBoundingClientRect();
-    hatchList.style.minWidth = r.width + 'px';
-    hatchList.style.left = Math.max(4, Math.min(r.left, window.innerWidth - hatchList.offsetWidth - 4)) + 'px';
-    hatchList.style.top = (r.bottom + 4 + hatchList.offsetHeight > window.innerHeight - 4 ? r.top - 4 - hatchList.offsetHeight : r.bottom + 4) + 'px';
-    paintPics(hatchList);
-  };
-  patBtn.addEventListener('keydown', function (e) { // Up / Down step through the patterns, as the dialogs' dropdowns
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const ks = DT.HATCHES.map(function (h) { return h.key; }), i = ks.indexOf(patBtn.dataset.v || '');
-    const n = ks[Math.max(0, Math.min(ks.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
-    if (n !== ks[i]) apply({ hatch: n });
-  });
-  document.addEventListener('mousedown', function (e) { if (!hatchList.contains(e.target) && !patBtn.contains(e.target)) closeHatchList(); });
   popup($('btnHatch'), hatchPop);
-  $('btnHatch').addEventListener('click', function () { closeHatchList(); if (hatchPop.classList.contains('open')) paintPics(hatchPop); });
+  $('btnHatch').addEventListener('click', function () { if (hatchPop.classList.contains('open')) paintPics(hatchPop); });
   // colour: like the line ('' = the shape's line colour, it follows the line) or an own one (the colour row below)
   let lastHatchColor = '';
   try { lastHatchColor = localStorage.getItem('dt.lastHatchColor') || ''; } catch (e) { /* storage not available */ }
@@ -1325,12 +1302,9 @@
     btn.disabled = sel.length ? !own.length : !memOk;
     btn.title = (btn.disabled ? (sel.length ? 'Only for shapes that can have a fill: rectangles, circles, polygons, clouds, closed polylines and freehand shapes, combined shapes, pipes and conveyors. '
       : 'Not for lines, arrows, text and dimensions: take a shape tool or select a shape. ') : '') + btn.dataset.tip;
-    if (btn.disabled) { hatchPop.classList.remove('open'); closeHatchList(); }
+    if (btn.disabled) hatchPop.classList.remove('open');
     btn.classList.toggle('active', !!kind);
-    patBtn.dataset.v = kind;
-    patBtn.querySelector('canvas').dataset.k = kind;
-    patLbls.querySelectorAll('span').forEach(function (t) { t.classList.toggle('off', t.dataset.k !== kind); });
-    mark($('hatchListBtns'), kind);
+    mark($('hatchPatBtns'), kind);
     if (hatchPop.classList.contains('open')) paintPics(hatchPop);
     const col = kind ? String(v('hatchColor') || '').toLowerCase() : '';
     if (col) { lastHatchColor = col; try { localStorage.setItem('dt.lastHatchColor', col); } catch (e) { /* this window only */ } }
@@ -1486,6 +1460,14 @@
         }
         if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
+        // round 63 (his wish): one click takes the fill or the hatch off; shown when a selected object has one (like Join lines,
+        // Shape), on all selected objects that have it (the others stay as they are), one undo step; as choosing no fill / Off
+        // in the bar (the tool that draws each kind remembers it), also on locked objects (style changes work on them)
+        const filled = sel.filter(function (x) { const f = DT.drawnStyle(x, 'fill'); return !!f && f !== 'none'; });
+        const hatched = sel.filter(function (x) { return DT.canHatch(x) && !!DT.hatchOf(x); });
+        const takeOff = function (list, patch) { for (const x of list) DT.applyTo(x, patch); DT.rememberStyle(list, patch); DT.commit(); };
+        if (filled.length) ctxItem(box, 'Remove fill', '', true, function () { takeOff(filled, { fill: 'none' }); });
+        if (hatched.length) ctxItem(box, 'Remove hatch', '', true, function () { takeOff(hatched, { hatch: '' }); });
         ctxItem(box, 'Copy style', '', any, function () { DT.startBrush(); });
         // Select all, and all objects of the right-clicked object's kind (round 24c, his wish: all rectangles, all texts …,
         // also inside groups and locked ones); its style onto all of its kind (round 30b, his wish: for every kind, not
