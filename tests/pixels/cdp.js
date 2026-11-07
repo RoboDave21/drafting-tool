@@ -8,12 +8,13 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const EDGE = process.env.DTEDGE || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function launch(scale, port, w = 1600, h = 1000) {
+// extra: more Edge flags (the render test, round 69: software drawing, so every run gives the same pixels)
+async function launch(scale, port, w = 1600, h = 1000, extra = []) {
   const prof = path.join(os.tmpdir(), 'dtool-pixels-prof-' + port + '-' + Date.now());
   fs.mkdirSync(prof, { recursive: true });
   const proc = spawn(EDGE, ['--headless=new', '--remote-debugging-port=' + port, '--force-device-scale-factor=' + scale,
     '--user-data-dir=' + prof, '--window-size=' + w + ',' + h, '--no-first-run', '--disable-extensions', '--hide-scrollbars',
-    '--disable-features=msEdgeSidebarV2,msUndersideButton', 'about:blank'], { stdio: 'ignore' });
+    '--disable-features=msEdgeSidebarV2,msUndersideButton'].concat(extra, ['about:blank']), { stdio: 'ignore' });
   let tgt;
   await sleep(300);
   for (let i = 0; i < 100; i++) {

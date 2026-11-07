@@ -17,8 +17,9 @@ The essentials (each rule's home is linked; the home has the details):
   measure, fix the cause everywhere, extend the test ("When something looks off again" there).
 - Which tests to run (his rule: "it needs to be logical"): always the change itself; nothing visible changed,
   no pixel test; something visible changed, the pixel test only for those screens; the bars or shared
-  styling changed, the full run; text styling or the Text menu, the Text menu test. Home: `docs/testing.md`,
-  "Which tests to run"; the START.md map says what each kind of change needs.
+  styling changed, the full run; text styling or the Text menu, the Text menu test; drawing, rendering, the file
+  format or export, the render test (`node tests/render/run.js`); code moved or restructured, all three tests
+  unchanged. Home: `docs/testing.md`, "Which tests to run"; the START.md map says what each kind of change needs.
 - Every number field follows `docs/design/fields.md`; every icon or pointer `docs/design/icons.md`.
 - When a round is done: update the files the map's Document column names (the manual, the feature file,
   `docs/open-items.md`, "Current state" in `docs/START.md`, a history entry at the end of the newest file in

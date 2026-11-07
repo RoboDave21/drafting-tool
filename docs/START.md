@@ -69,14 +69,15 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 68 are built and pushed. The latest app change is round 67 (commit 2d98425, note 544dae9): the drawing's
-  font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (this commit) restructured these notes
-  only; no app code changed.
+- Rounds 1 to 69 are built and pushed. The latest app change is round 67 (commit 2d98425, note 544dae9): the drawing's
+  font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (daf9cab) restructured these notes;
+  round 69 (this commit) added the render test `tests/render/` (no app code changed).
 - Rounds 63 to 67 wait for his feedback: [open-items.md](open-items.md), "Waiting for the user's feedback". The questions
   that still matter from all rounds are collected in [questions-for-david.md](questions-for-david.md) for a feedback
   conversation with him.
-- **Planned next** (agreed, in this order): round 69, splitting the large code files (`js/ui.js` about 3,000 lines,
-  `js/tools.js` about 2,300) into smaller files; then the feedback conversation; then plan A step 2, the template library
+- **Planned next** (agreed, in this order): round 70 splits `js/ui.js` (about 3,000 lines) and round 71 `js/tools.js` (about
+  2,300) into smaller files, no behaviour change (the render test, the full pixel test and the Text menu test must pass
+  unchanged); then the feedback conversation; then plan A step 2, the template library
   (agree first how the panel looks and works), layers, process flow diagrams. Details: [open-items.md](open-items.md),
   "Planned next".
 - What every round changed: [history/index.md](history/index.md).
@@ -91,7 +92,8 @@ here or in a feature file. A session that makes a file grow past its budget move
 | a new icon or mouse pointer | [design/icons.md](design/icons.md) | plus the icon rules: 1 px lines on the pixel grid, drawn at the size it is shown, compared next to its neighbours; the pixel test for its screen | [design/icons.md](design/icons.md) (every icon and pointer) |
 | a new or changed number field | [design/fields.md](design/fields.md) | plus the field rule and its inventory; the pixel test for its screen | the inventory in [design/fields.md](design/fields.md) |
 | text styling, the Text menu, or a new kind of object with text | [features/style.md](features/style.md) | plus `node tests/text-menu/run.js` (a new kind of object: add it to the script) | [features/style.md](features/style.md) |
-| drawing, rendering, the file format, export | [features/drawing-tools.md](features/drawing-tools.md), [features/files-export.md](features/files-export.md), [code.md](code.md) "Data model" | plus the regression "older drawings pixel-identical" (a hash of every pixel of `renderExport` on a drawing from before the change) and the PDF rendered back against the PNG; a format change gets its conversion in `DT.migrate` | the data model in [code.md](code.md); the feature file |
+| drawing, rendering, the file format, export | [features/drawing-tools.md](features/drawing-tools.md), [features/files-export.md](features/files-export.md), [code.md](code.md) "Data model" | plus the **render test** `node tests/render/run.js` (every kind of object rendered, saved and reopened, compared pixel by pixel, the PDF against the PNG; an agreed look change: `--update` after looking at the diff); a format change gets its conversion in `DT.migrate` | the data model in [code.md](code.md); the feature file |
+| code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
 | the bars, CSS tokens, fonts, icons in general, shared styling | [design/guidelines.md](design/guidelines.md), [design/icons.md](design/icons.md) | the **full** `node tests/pixels/audit.js` | [design/guidelines.md](design/guidelines.md) |
 | shapes, lines, polylines, freehand, pipes, conveyors, text, callouts, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |
 | Cut, Extend, Offset, Edit points, middle grips, order, mirror, Lock, groups, Align, Combine, Array, Rotate by reference, Resize | [features/modify.md](features/modify.md) | | the same file |

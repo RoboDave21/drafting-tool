@@ -40,8 +40,9 @@ He has used the app since round 1 without reporting problems, but did not say wh
 
 ## Planned next (agreed with him, in this order)
 
-1. **Round 69: split the large code files** (`js/ui.js` about 3,000 lines, `js/tools.js` about 2,300) into smaller files, no
-   change in behaviour (classic scripts, the load order in `index.html`, `docs/code.md` "Files" updated).
+1. **Rounds 70 and 71: split the large code files** (round 70 `js/ui.js` about 3,000 lines, round 71 `js/tools.js` about
+   2,300) into smaller files, no change in behaviour (classic scripts, the load order in `index.html`, `docs/code.md` "Files"
+   updated; the render test of round 69, the full pixel test and the Text menu test must pass unchanged).
 2. **A feedback conversation** with him: the master chat goes through [questions-for-david.md](questions-for-david.md).
 3. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×

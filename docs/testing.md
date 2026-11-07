@@ -13,7 +13,8 @@ the rule "Which tests to run" and of the clean-up rule; the START.md map says pe
 | **a new icon or mouse pointer** | the rules in [design/icons.md](design/icons.md) (1 px lines on the pixel grid, drawn at the size it is shown, compared enlarged next to its neighbours at 100 / 125 / 150 %, light and dark); the pixel test for its screen |
 | **a new or changed number field** | [design/fields.md](design/fields.md) and its inventory; the pixel test for its screen (it measures every field) |
 | **text styling or the Text menu** (also a new kind of object with text, or the text colour row) | the **Text menu test**: `node tests/text-menu/run.js` (about 1 minute; a new kind of object: add it to the script) |
-| **drawing, rendering, the file format, export** | the regression **older drawings pixel-identical**: a drawing built in the last commit (`git archive HEAD` served on another port) opened in the new version, both rendered with `DT.io.renderExport(p)` at 12 px/mm and compared by a hash of every pixel; the vector PDF rendered back with pdf.js against the PNG (about 0.1 to 0.3 % of pixels differ, all edge smoothing); a format change gets its conversion in `DT.migrate` and a test with an old file |
+| **drawing, rendering, the file format, export** | the **render test**: `node tests/render/run.js` (about 10 seconds; one object of every kind at 1:100 and 1:400 rendered, saved, reopened and compared pixel by pixel, the PDF rendered back against the PNG; an agreed rendering change: look at the diff pictures, then `--update`; a new kind of object: add it to `tests/render/drawing.js`); a format change gets its conversion in `DT.migrate` and a test with an old file |
+| **code moved or restructured** (files split, functions moved, no behaviour change) | the render test, the **full** pixel test and the Text menu test must all pass **unchanged** (no `--update`, no new reference); `node --check` on every changed `.js`; the app opened from `file://` and from the test server without errors |
 | **the bars or shared styling** (CSS tokens, spacing, fonts, icons in general, `snapIcons`, `evenPills`, the soft menu look) | the **full run**: `node tests/pixels/audit.js` (about 15 minutes) |
 
 Exceptions are judged sensibly (a change whose reach is unclear gets the larger test). The report to David and the history
@@ -76,6 +77,20 @@ decides, a click sets all, a second click unsets all); Align greyed for pipes, c
 except for labels in shapes; the text colour shown from the first and set on all; every row greyed for a line alone; nothing
 selected (the style for the next text); save and open. It ends with **All passed (179 checks)** or lists each FAIL. A new
 kind of object with text: add it to the objects and to `kinds` in the script.
+
+## The render test
+
+`node tests/render/run.js` (about 10 seconds; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test
+server; README in `tests/render/`). A headless Edge drawing in software (`tests/pixels/cdp.js` with `--disable-gpu`: with the
+graphics card a few blended pixels differed by one level from run to run) gets a drawing built by code in the page
+(`tests/render/drawing.js`: 59 objects of 26 kinds, every form, hatch, shadow, head and text style, a synthetic picture, a
+group, a combined shape, arrays), once at 1:100 and once at 1:400. Each: `DT.io.renderExport` at 8 px/mm hashed (SHA-256 of
+every pixel) against `tests/render/reference.json`; saved (`DT.docForSave`), opened (`DT.io.loadDoc`), saved again: the same
+text and the same pixels; the vector PDF rendered back with pdf.js (at three times the size, scaled down, so hairlines keep
+their weight) against the PNG, under 0.5 % of the pixels differing by more than 40. A failure writes the new picture and a
+diff picture (differing pixels red) and says how many pixels and where. `--update` stores new hashes after an agreed change
+(it prints what changed first); with no reference stored it stores one. Proven in round 69: an arrowhead 0.3 mm longer fails
+it with 1,761 pixels, all on the heads.
 
 ## Testing in the browser: lessons
 
