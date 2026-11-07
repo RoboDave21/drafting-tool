@@ -239,6 +239,81 @@
   };
   try { ['dt.palette', 'dt.paletteText', 'dt.custom', 'dt.customText'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* storage not available */ }
 
+  // Round 77 (his decision of 2026-11-07, "In the drawing"; the rule for every tool from now on: everything a tool remembers
+  // lives in the drawing, the PC keeps preferences only, architecture.md): the tool choices that are not a style are kept
+  // PER DRAWING, like the tool styles (round 61) and the palettes (round 62): DT.doc.toolChoices, saved in the .dtool, kept
+  // in the crash backup, swapped with the tab; a new drawing and a drawing saved before round 77 start with the standard
+  // below. A change marks the drawing unsaved (never an undo step); two kinds of entry change quietly: the form a toolbar
+  // button shows (`shapes`, set by choosing a tool: choosing a tool changes nothing, as in round 61) and the colours
+  // remembered from what is shown (`hatchColor`, `tint`). Until round 76 they were kept on the PC (localStorage dt.pipe,
+  // dt.conv, dt.callout, dt.ellipse, dt.xkind, dt.offset, dt.shapeGroups, dt.cropMode, dt.lastHatchColor, dt.lastTint);
+  // those keys are removed at the start (so once) and not carried into any drawing (agreed: start clean).
+  const CHOICE_VERSION = 1; // of DT.doc.toolChoices (round 77)
+  DT.newToolChoices = function () {
+    return { version: CHOICE_VERSION,
+      pipe: { dn: 'DN250', bend: '3D', label: false }, // the next pipe (pipe.js; the sizes come from the PC's pipe table)
+      conv: { kind: 'belt', view: 'plan', belt: 800, screw: 400, arrows: 'one', motor: 'end', label: true, h: {} }, // the next conveyor (h: a side height per type typed with nothing selected)
+      call: { kind: 'circle' }, // the next callout (callout.js)
+      ellipse: 'circle', // Circle or Oval (tools.js)
+      xline: 'line', // the construction line kind: 'line' or 'cross' (tools.js)
+      crop: 'rect', // the crop form: 'rect' or 'free' (picedit.js)
+      shapes: { rect: 'rect', poly: 'triangle' }, // the form the Rectangle and polygon buttons show (ui-panels.js)
+      offset: 0, // Offset's last distance, real mm (0 = none yet; trim.js)
+      hatchColor: '', // the hatch's last own colour (ui-bars.js)
+      tint: '' }; // a picture's or plan's last line colour (ui-pictures.js)
+  };
+  const oneOf = function (v, list, def) { return list.indexOf(v) >= 0 ? v : def; };
+  const posNum = function (v, def, max) { return typeof v === 'number' && isFinite(v) && v > 0 && v <= max ? v : def; };
+  const hexOr = function (v) { return isHex(v) ? v.toLowerCase() : ''; };
+  // the choices stored in a drawing (a file, a backup, another window) laid over the standard, entry by entry
+  DT.cleanToolChoices = function (o) {
+    const m = DT.newToolChoices();
+    if (!isObj(o)) return m;
+    const p = isObj(o.pipe) ? o.pipe : {}, c = isObj(o.conv) ? o.conv : {}, sh = isObj(o.shapes) ? o.shapes : {};
+    if (typeof p.dn === 'string' && p.dn.trim()) m.pipe.dn = DT.fixDia ? DT.fixDia(p.dn) : p.dn;
+    if (typeof p.bend === 'string' && p.bend.trim()) m.pipe.bend = p.bend;
+    if (typeof p.label === 'boolean') m.pipe.label = p.label;
+    m.conv.kind = oneOf(c.kind, ['belt', 'screw'], 'belt');
+    m.conv.view = oneOf(c.view, ['plan', 'side'], 'plan');
+    m.conv.belt = posNum(c.belt, 800, 5000); m.conv.screw = posNum(c.screw, 400, 5000);
+    m.conv.arrows = oneOf(c.arrows, ['off', 'one', 'rev', 'both'], 'one');
+    m.conv.motor = oneOf(c.motor, ['start', 'end'], 'end');
+    if (typeof c.label === 'boolean') m.conv.label = c.label;
+    if (isObj(c.h)) for (const k of ['belt', 'screw']) { const v = posNum(c.h[k], 0, 5000); if (v) m.conv.h[k] = v; }
+    m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note'], 'circle');
+    m.ellipse = oneOf(o.ellipse, ['circle', 'oval'], 'circle');
+    m.xline = oneOf(o.xline, ['line', 'cross'], 'line');
+    m.crop = oneOf(o.crop, ['rect', 'free'], 'rect');
+    for (const id in m.shapes) m.shapes[id] = oneOf(sh[id], DT.SHAPE_GROUPS[id], m.shapes[id]);
+    m.offset = posNum(o.offset, 0, 1e9);
+    m.hatchColor = hexOr(o.hatchColor);
+    m.tint = hexOr(o.tint);
+    return m;
+  };
+  // the choices of the open drawing (made when first needed, so every drawing has them)
+  DT.toolChoices = function () {
+    const d = DT.doc, m = d.toolChoices;
+    if (!isObj(m) || !isObj(m.pipe) || !isObj(m.conv) || !isObj(m.call) || !isObj(m.shapes)) d.toolChoices = DT.newToolChoices();
+    return d.toolChoices;
+  };
+  // DT.pipeStyle, DT.convStyle, DT.callStyle: accessor objects over the open drawing's choices (a change of a value marks
+  // the drawing unsaved, prop() above), so pipe.js, conveyor.js, callout.js and the panels keep reading them as before
+  for (const part of [['pipeStyle', 'pipe'], ['convStyle', 'conv'], ['callStyle', 'call']]) {
+    const m = {}, read = function () { return DT.toolChoices()[part[1]]; };
+    for (const k in DT.newToolChoices()[part[1]]) prop(m, k, read);
+    Object.defineProperty(DT, part[0], { enumerable: true, value: m });
+  }
+  // a single choice: DT.choice('xline'); DT.setChoice('xline', 'cross') marks the drawing unsaved when it changed,
+  // DT.setChoice(k, v, true) quietly (the button forms, the colours remembered from what is shown)
+  DT.choice = function (k) { return DT.toolChoices()[k]; };
+  DT.setChoice = function (k, v, quiet) {
+    const m = DT.toolChoices();
+    if (m[k] === v) return;
+    m[k] = v;
+    if (!quiet) DT.dirty = true;
+  };
+  try { ['dt.pipe', 'dt.conv', 'dt.callout', 'dt.ellipse', 'dt.xkind', 'dt.offset', 'dt.shapeGroups', 'dt.cropMode', 'dt.lastHatchColor', 'dt.lastTint'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* storage not available */ }
+
   let nextId = 1;
   DT.newId = function () { return 's' + nextId++; };
   DT.syncIds = function () {
@@ -401,6 +476,8 @@
     doc.toolStyles = DT.cleanToolStyles(doc.toolStyles);
     // round 62: the palettes saved in the drawing (a drawing saved before round 62 has none: the standard palettes)
     doc.palettes = DT.cleanPalettes(doc.palettes);
+    // round 77: the tool choices saved in the drawing (a drawing saved before round 77 has none: the standard choices)
+    doc.toolChoices = DT.cleanToolChoices(doc.toolChoices);
     // round 75: the annotation scale (missing = the same as the drawing); the Auto sizes put right (an older version of the
     // app may have changed the scale of a drawing with Auto objects)
     if (!(doc.annoScale > 0)) doc.annoScale = 0;

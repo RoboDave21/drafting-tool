@@ -38,13 +38,9 @@
   }
   function lockedNote(s) { return (s.type === 'plan' ? 'The plan' : 'The image') + ' is locked. Unlock it first (Lock).'; }
 
-  // ---------- the form of Crop (round 35b): 'rect' (standard) or 'free', the one chosen last, kept in the browser ----------
-  DT.cropMode = 'rect';
-  try { if (localStorage.getItem('dt.cropMode') === 'free') DT.cropMode = 'free'; } catch (e) { /* storage not available */ }
-  DT.setCropMode = function (m) {
-    DT.cropMode = m === 'free' ? 'free' : 'rect';
-    try { localStorage.setItem('dt.cropMode', DT.cropMode); } catch (e) { /* this window only */ }
-  };
+  // ---------- the form of Crop (round 35b): 'rect' (standard) or 'free', the one chosen last, kept in the drawing (round 77) ----------
+  Object.defineProperty(DT, 'cropMode', { enumerable: true, get: function () { return DT.choice('crop'); } });
+  DT.setCropMode = function (m) { DT.setChoice('crop', m === 'free' ? 'free' : 'rect'); };
   // the Crop button and a double-click on a picture or plan: crop with the form chosen last
   DT.startCropMode = function (s) { if (DT.cropMode === 'free') DT.startFreeCrop(s); else DT.startCrop(s); };
 

@@ -33,21 +33,17 @@
   let pl = null;
   DT.spaceDown = false;
   // construction lines (round 19): 'line' = through two clicked points, 'cross' = one click, a horizontal
-  // and a vertical line; remembered in the browser
-  DT.xlineKind = 'line';
-  try { if (localStorage.getItem('dt.xkind') === 'cross') DT.xlineKind = 'cross'; } catch (e) { /* storage not available */ }
+  // and a vertical line; kept in the drawing since round 77 (core.js DT.toolChoices)
+  Object.defineProperty(DT, 'xlineKind', { enumerable: true, get: function () { return DT.choice('xline'); } });
   DT.setXlineKind = function (k) {
-    DT.xlineKind = k;
-    try { localStorage.setItem('dt.xkind', k); } catch (e) { /* ignore */ }
+    DT.setChoice('xline', k === 'cross' ? 'cross' : 'line');
     DT.setTool('xline');
   };
   // the ellipse tool (round 30, his wish: circles were hard to draw): 'circle' = from the centre, one size (the diameter);
-  // 'oval' = corner to corner as before; remembered in the browser
-  DT.ellipseMode = 'circle';
-  try { if (localStorage.getItem('dt.ellipse') === 'oval') DT.ellipseMode = 'oval'; } catch (e) { /* storage not available */ }
+  // 'oval' = corner to corner as before; kept in the drawing since round 77
+  Object.defineProperty(DT, 'ellipseMode', { enumerable: true, get: function () { return DT.choice('ellipse'); } });
   DT.setEllipseMode = function (k) {
-    DT.ellipseMode = k;
-    try { localStorage.setItem('dt.ellipse', k); } catch (e) { /* ignore */ }
+    DT.setChoice('ellipse', k === 'oval' ? 'oval' : 'circle');
     DT.setTool('ellipse');
   };
   function circleTool() { return DT.tool === 'ellipse' && DT.ellipseMode === 'circle'; }

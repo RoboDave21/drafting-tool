@@ -286,13 +286,13 @@
   popup($('btnHatch'), hatchPop);
   $('btnHatch').addEventListener('click', function () { if (hatchPop.classList.contains('open')) paintPics(hatchPop); });
   // colour: like the line ('' = the shape's line colour, it follows the line) or an own one (the colour row below)
-  let lastHatchColor = '';
-  try { lastHatchColor = localStorage.getItem('dt.lastHatchColor') || ''; } catch (e) { /* storage not available */ }
+  // the last own colour: kept in the drawing since round 77 (core.js DT.toolChoices, quietly: it follows what is shown)
   addBtn($('hatchColBtns'), 'Like the line', "The hatch has the colour of the shape's line", '', function () { apply({ hatchColor: '' }); });
   addBtn($('hatchColBtns'), 'Own colour', 'The hatch in its own colour: pick it below', 'own', function () {
     const s = hatchables()[0], now = s ? DT.drawnStyle(s, 'hatchColor') : DT.style.hatchColor;
     if (now) return;
-    apply({ hatchColor: /^#[0-9a-f]{6}$/.test(lastHatchColor) ? lastHatchColor : PALETTES.shape.cur[0] });
+    const last = DT.choice('hatchColor');
+    apply({ hatchColor: /^#[0-9a-f]{6}$/.test(last) ? last : PALETTES.shape.cur[0] });
   });
   buildSwatches($('hatchSw'), 'hatchColor', false);
   $('hatchAngle').onchange = function () {
@@ -331,7 +331,7 @@
     mark($('hatchPatBtns'), kind);
     if (hatchPop.classList.contains('open')) paintPics(hatchPop);
     const col = kind ? String(v('hatchColor') || '').toLowerCase() : '';
-    if (col) { lastHatchColor = col; try { localStorage.setItem('dt.lastHatchColor', col); } catch (e) { /* this window only */ } }
+    if (/^#[0-9a-f]{6}$/.test(col)) DT.setChoice('hatchColor', col, true);
     mark($('hatchColBtns'), col ? 'own' : '');
     mark($('hatchSw'), col);
     const why = 'Only with a hatch: choose a pattern first.';

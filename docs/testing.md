@@ -123,7 +123,8 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
 - **In the page:** `node --check js/<file>.js` first. Synthetic `PointerEvent`s work after stubbing
   `DT.canvas.setPointerCapture = () => {}`; unfilled boxes can only be grabbed on their outline; `altKey: true` tests
   without snapping. Typing while the text editor is not open triggers tool shortcuts. The construction line kind, the
-  circle / oval choice and the other PC preferences are in `localStorage`: set them at the start of a test. Geometry is
+  circle / oval choice and the other tool choices are in the drawing (round 77, `DT.toolChoices()`); the PC preferences (theme,
+  Snap, Axes …) are in `localStorage`: set them at the start of a test. Geometry is
   checked best inside the page through `DT.geom` (exact values, not pixels). A dialog's `close` event (and `DT.ui.openDialog`)
   only fires once the page renders. The right-click menu is built after a promise: wait about 50 ms after a synthetic
   `contextmenu` before reading `#ctxBtns` (the entries of an earlier menu stay in the DOM while it is closed: wait until one

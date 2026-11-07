@@ -159,7 +159,7 @@
 
   // ---------- circle or oval: a panel next to the ellipse tool (round 30) ----------
   // Like the construction line panel: shows while the mouse rests on the tool button or the panel. Picking one takes the
-  // tool; the button shows the one chosen last (remembered in the browser). Circle (C): from the centre, one size, the
+  // tool; the button shows the one chosen last (kept in the drawing since round 77). Circle (C): from the centre, one size, the
   // diameter. Oval (O): corner to corner as before. Both make the same ellipse shape.
   const ellPop = $('ellipsePop'), ellBtn = document.querySelector('#toolbar [data-tool=ellipse]');
   let ellHover = false, ellShown = '';
@@ -189,7 +189,7 @@
 
   // ---------- the Rectangle and polygon buttons: their forms in a panel next to them (round 34) ----------
   // Like the Circle / Oval panel: shows while the mouse rests on the button or the panel; picking a form takes it as the tool.
-  // The button shows the form chosen last (by the panel, R or Space), remembered in the browser.
+  // The button shows the form chosen last (by the panel, R or Space), kept in the drawing since round 77.
   const SHAPE_PANELS = {
     rect: { pop: 'rectPop', btns: 'rectBtns', note: 'rectNote', items: [
       ['rect', 'Rectangle', 'Rectangle (R): corner to corner; Shift for a square'],
@@ -204,11 +204,11 @@
   };
   const SHAPE_NAMES = { rect: 'Rectangle', round: 'Rounded rectangle', triangle: 'Triangle', rtriangle: 'Right-angled triangle', diamond: 'Diamond',
     pentagon: 'Pentagon', hexagon: 'Hexagon', octagon: 'Octagon' };
-  const shapeChoice = { rect: 'rect', poly: 'triangle' };
-  try {
-    const g = JSON.parse(localStorage.getItem('dt.shapeGroups') || 'null');
-    for (const id in shapeChoice) if (g && DT.SHAPE_GROUPS[id].indexOf(g[id]) >= 0) shapeChoice[id] = g[id];
-  } catch (e) { /* storage not available: the first forms */ }
+  // the form each button shows: kept in the drawing since round 77 (core.js DT.toolChoices().shapes; set by choosing a tool,
+  // so quietly: choosing a tool changes nothing)
+  const shapeChoice = {};
+  for (const id in DT.SHAPE_GROUPS) Object.defineProperty(shapeChoice, id, { enumerable: true, get: function () { return DT.toolChoices().shapes[id]; } });
+  const shapeShown = {};
   function shapeGroupOf(t) { for (const id in DT.SHAPE_GROUPS) if (DT.SHAPE_GROUPS[id].indexOf(t) >= 0) return id; return null; }
   for (const id in SHAPE_PANELS) {
     const P = SHAPE_PANELS[id];
@@ -230,6 +230,8 @@
   // the button shows the form chosen last
   function showShapeBtn(id) {
     const P = SHAPE_PANELS[id], t = shapeChoice[id];
+    if (shapeShown[id] === t) return;
+    shapeShown[id] = t;
     P.btn.dataset.tool = t;
     P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
     P.btn.title = SHAPE_NAMES[t] + (t === 'rect' ? ' (R)' : '') + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
@@ -240,16 +242,17 @@
   DT.noteShapeChoice = function (t) {
     const id = shapeGroupOf(t);
     if (!id || shapeChoice[id] === t) return;
-    shapeChoice[id] = t;
-    try { localStorage.setItem('dt.shapeGroups', JSON.stringify(shapeChoice)); } catch (e) { /* this window only */ }
+    DT.toolChoices().shapes[id] = t;
     showShapeBtn(id);
   };
-  for (const id in SHAPE_PANELS) showShapeBtn(id);
+  // the buttons show the open drawing's forms (round 77: refresh() calls it, so another tab shows its own)
+  function showShapeBtns() { for (const id in SHAPE_PANELS) showShapeBtn(id); }
+  showShapeBtns();
 
   // ---------- pipes: size, bends, label, in a panel next to the pipe tool (round 31) ----------
   // Like the cloud panel: shows while the mouse rests on the tool button or the panel. With pipes selected it changes them
   // (their corners stay where they are), otherwise it sets the next pipes (and takes the tool, round 29). Edit table… opens
-  // the table window. The choice for the next pipes is remembered in the browser (DT.pipeStyle, pipe.js).
+  // the table window. The choice for the next pipes is kept in the drawing (round 77; DT.pipeStyle, core.js DT.toolChoices).
   const pipePop = $('pipePop'), pipeBtn = document.querySelector('#toolbar [data-tool=pipe]');
   let pipeHover = false, pipeBuilt = '';
   hoverPanel(pipeBtn, pipePop, function (on) { pipeHover = on; refreshPipePop(); });
@@ -258,8 +261,7 @@
   function pickPipe(patch) {
     const ps = selPipes();
     panelTool('pipe', ps.length);
-    Object.assign(DT.pipeStyle, patch);
-    DT.savePipeStyle();
+    Object.assign(DT.pipeStyle, patch); // the open drawing's choice (round 77)
     const free = ps.filter(function (x) { return !x.locked; });
     for (const x of free) DT.setPipe(x, patch);
     if (ps.length && !free.length) DT.toast('The selected pipe is locked. Unlock it first (Lock).');
@@ -386,7 +388,6 @@
       DT.savePipeTable(t);
       if (!DT.pipeRow(DT.pipeStyle.dn)) DT.pipeStyle.dn = t.rows[0].dn;
       if (t.bends.indexOf(DT.pipeStyle.bend) < 0) DT.pipeStyle.bend = t.bends[0];
-      DT.savePipeStyle();
       DT.refresh();
     });
   }
@@ -394,7 +395,7 @@
   // ---------- conveyors (round 50): type, view, width, side height, arrows, motor end, label, Auto width ----------
   // A hover panel like the pipe panel (round 49 rules, ui.js hoverPanel): rows of a word and its control. With conveyors
   // selected it changes them (one undo step each pick), otherwise it sets the next conveyors (and takes the tool, round 29).
-  // The choice for the next ones is remembered in the browser (DT.convStyle, conveyor.js). The button shows the type used last.
+  // The choice for the next ones is kept in the drawing (round 77; DT.convStyle, core.js DT.toolChoices). The button shows the type used last.
   const convPop = $('convPop'), convBtn = document.querySelector('#toolbar [data-tool=conv]');
   let convHover = false, convShown = '', convWBuilt = '';
   hoverPanel(convBtn, convPop, function (on) { convHover = on; refreshConvPop(); });
@@ -406,10 +407,10 @@
     panelTool('conv', cs.length);
     const kind = patch.kind || C.kind;
     if (patch.kind) st.kind = patch.kind;
-    if (patch.w > 0) { st[kind] = patch.w; if (st.h) delete st.h[kind]; } // a new width: the standard height of it
-    if (patch.h > 0 && !cs.length) { st.h = st.h || {}; st.h[kind] = patch.h; }
+    const h = Object.assign({}, st.h);
+    if (patch.w > 0) { st[kind] = patch.w; if (h[kind]) { delete h[kind]; st.h = h; } } // a new width: the standard height of it
+    if (patch.h > 0 && !cs.length && h[kind] !== patch.h) { h[kind] = patch.h; st.h = h; }
     for (const k of ['view', 'arrows', 'motor', 'label']) if (patch[k] != null) st[k] = patch[k];
-    DT.saveConvStyle();
     const free = cs.filter(function (x) { return !x.locked; });
     for (const x of free) DT.setConv(x, patch);
     if (cs.length && !free.length) DT.toast('The selected conveyor is locked. Unlock it first (Lock).');
@@ -478,7 +479,7 @@
   // ---------- callouts (round 64): a number in a circle, a number on a line, a note with an arrow ----------
   // A hover panel (round 49 rules): Style as three picture tiles, Arrow (the arrowhead of a note; greyed for numbers, which
   // have a dot). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
-  // style for the next one is remembered in the browser (DT.callStyle, callout.js); the button shows it.
+  // style for the next one is kept in the drawing (round 77; DT.callStyle, core.js DT.toolChoices); the button shows it.
   const callPop = $('callPop'), callBtn = document.querySelector('#toolbar [data-tool=call]');
   let callHover = false, callShown = '';
   hoverPanel(callBtn, callPop, function (on) { callHover = on; refreshCallPop(); });
@@ -501,8 +502,7 @@
   });
   function pickCall(kind) {
     const cs = selCalls(), free = cs.filter(function (x) { return !x.locked; });
-    DT.callStyle.kind = kind;
-    DT.saveCallStyle();
+    DT.callStyle.kind = kind; // the open drawing's choice (round 77)
     showCallBtn();
     if (cs.length) {
       for (const x of free) DT.setCallKind(x, kind, DT.toolStyle('call'));
@@ -593,5 +593,5 @@
   Object.assign(U, { CALL_NAMES: CALL_NAMES, refreshArrowPop: refreshArrowPop, refreshCallPop: refreshCallPop,
     refreshCloudPop: refreshCloudPop, refreshConvPop: refreshConvPop, refreshDimPop: refreshDimPop,
     refreshFreePop: refreshFreePop, refreshPipePop: refreshPipePop, refreshXlinePop: refreshXlinePop,
-    showCallBtn: showCallBtn, showConvBtn: showConvBtn, showEllBtn: showEllBtn });
+    showCallBtn: showCallBtn, showConvBtn: showConvBtn, showEllBtn: showEllBtn, showShapeBtns: showShapeBtns });
 })();

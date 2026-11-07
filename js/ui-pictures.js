@@ -94,7 +94,7 @@
     mark($('linesModeBtns'), (o && o.colors) || '');
     // round 37: Original or One colour; on Original the colours are greyed (a click on one still gives the lines that colour)
     const tint = DT.tintOf(o);
-    if (tint) { lastTint = tint; try { localStorage.setItem('dt.lastTint', tint); } catch (e) { /* this window only */ } }
+    if (/^#[0-9a-f]{6}$/i.test(tint)) DT.setChoice('tint', tint.toLowerCase(), true); // round 77: kept in the drawing, quietly
     mark($('tintModeBtns'), tint ? 'one' : '');
     mark($('picTintSw'), tint);
     rowOff($('tintSwRow'), !tint, 'Original: the lines keep their own colours.');
@@ -117,9 +117,7 @@
   };
   // line colour (round 19): the lines in one colour, on top of the colours above. Round 37 (his wish): a switch Original /
   // One colour instead of the "none" square. One colour takes the colour the image had before Original was chosen (this
-  // session), else the line colour used last, else the black of the text palette.
-  let lastTint = '';
-  try { lastTint = DT.tintOf({ tint: localStorage.getItem('dt.lastTint') }); } catch (e) { /* storage not available */ }
+  // session), else the line colour used last (kept in the drawing since round 77), else the black of the text palette.
   const tintWas = {}; // id -> its colour before Original
   function tintables() { return DT.selected().filter(function (x) { return DT.accepts(x, 'tint'); }); }
   addBtn($('tintModeBtns'), 'Original', 'The lines keep their own colours', '', function () {
@@ -129,7 +127,7 @@
   addBtn($('tintModeBtns'), 'One colour', 'The lines in one colour: pick it below', 'one', function () {
     const o = tintables()[0];
     if (o && DT.tintOf(o)) return;
-    apply({ tint: (o && tintWas[o.id]) || lastTint || PALETTES.text.cur[0] });
+    apply({ tint: (o && tintWas[o.id]) || DT.choice('tint') || PALETTES.text.cur[0] });
   });
   buildSwatches($('picTintSw'), 'tint', false, null, '', true);
   // ---------- round 35: tolerance of the see-through colour, and Fill inside (pictures) ----------

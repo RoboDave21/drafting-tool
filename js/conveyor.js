@@ -26,17 +26,8 @@
     screw: { sizes: [300, 400, 500, 600, 700], def: 400, name: 'Screw', word: 'Screw' }
   };
   DT.CONV_KINDS = ['belt', 'screw'];
-  function load(key, def) {
-    try { const v = JSON.parse(localStorage.getItem(key)); if (v && typeof v === 'object') return v; } catch (e) { /* storage not available */ }
-    return def;
-  }
-  // the next conveyor (remembered in the browser): type, view, the width of each type, arrows, motor end, label
-  DT.convStyle = Object.assign({ kind: 'belt', view: 'plan', belt: 800, screw: 400, arrows: 'one', motor: 'end', label: true }, load('dt.conv', {}));
-  if (DT.CONV_KINDS.indexOf(DT.convStyle.kind) < 0) DT.convStyle.kind = 'belt';
-  for (const k of DT.CONV_KINDS) if (!(DT.convStyle[k] > 0)) DT.convStyle[k] = DT.CONV[k].def;
-  DT.saveConvStyle = function () {
-    try { localStorage.setItem('dt.conv', JSON.stringify(DT.convStyle)); } catch (e) { /* ignore */ }
-  };
+  // the next conveyor: type, view, the width of each type, arrows, motor end, label: DT.convStyle, kept in the drawing
+  // since round 77 (core.js DT.toolChoices)
   DT.isConv = function (s) { return !!s && s.type === 'conv'; };
   // the standard side view height of a conveyor of this kind and width (real mm)
   DT.convStdHeight = function (kind, w) {

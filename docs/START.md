@@ -69,9 +69,10 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 76 are built and pushed. The latest change the user sees is round 76: every hatch pattern twice as large
-  (ANSI 110 mm, Earth 240 mm, Organic 8 m) and the Auto hatch width 0.1 mm at 1:100, following the drawing scale; older
-  drawings keep their hatches' look (file version 6). Round 75 (8ac9b3c): text and lines **Auto**, sized in the plant
+- Rounds 1 to 77 are built and pushed. The latest change the user sees is round 77: what each tool offers next (pipe size,
+  conveyor, callout kind, Circle / Oval, construction line kind, Offset distance …) is kept **in each drawing**, not on the PC; the rule for new work is in
+  [architecture.md](architecture.md), "Where a tool remembers something". Round 76 (7d4d0e5): hatches twice as large, the
+  Auto hatch width 0.1 mm at 1:100 (file version 6). Round 75 (8ac9b3c): text and lines **Auto**, sized in the plant
   through the annotation scale. Round 74 (cb6039b): every angle counter-clockwise.
   Round 68 (daf9cab) restructured these notes; round 69 (4612986) added the render test `tests/render/`; round 70
   (a3d7a41) split `js/ui.js` into `ui.js` and `ui-*.js` ([code.md](code.md) "Files"); round 71 (fa6f081) audited the
@@ -79,7 +80,7 @@ here or in a feature file. A session that makes a file grow past its budget move
   checklist for new work; round 73 (cd24cdd) moved the stateless parts of `js/tools.js` into `tools-*.js`.
 - **Feedback conversation, 2026-11-07** (round 72, 279ff29): he answered every open question; what he confirmed is in
   the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
-- **Planned next** (agreed, in this order): rounds 77 to 81 (tool choices per drawing; guides everywhere; live preview for every one-click
+- **Planned next** (agreed, in this order): rounds 78 to 81 (guides everywhere; live preview for every one-click
   change; three small ones; plans and objects), then the template library, layers, process flow diagrams; later an
   Electron app. Details: [open-items.md](open-items.md), "Planned next".
 - What every round changed: [history/index.md](history/index.md).

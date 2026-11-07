@@ -17,7 +17,7 @@
     refreshShadow = U.refreshShadow, refreshXlinePop = U.refreshXlinePop, rowOff = U.rowOff,
     scalablePlan = U.scalablePlan, scaleDialog = U.scaleDialog, scaleText = U.scaleText, selXline = U.selXline,
     setVal = U.setVal, showCallBtn = U.showCallBtn, showColorPanel = U.showColorPanel, showConvBtn = U.showConvBtn,
-    showCropBtn = U.showCropBtn, showEllBtn = U.showEllBtn, showPicFill = U.showPicFill, showPlanLine = U.showPlanLine,
+    showCropBtn = U.showCropBtn, showEllBtn = U.showEllBtn, showShapeBtns = U.showShapeBtns, showPicFill = U.showPicFill, showPlanLine = U.showPlanLine,
     stepper = U.stepper, textOn = U.textOn, textOwner = U.textOwner, xlineAng = U.xlineAng;
 
   // ---------- keep all controls in sync ----------
@@ -35,6 +35,7 @@
 
     document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
     showEllBtn(); // circle or oval (round 30)
+    showShapeBtns(); // round 77: the forms of the Rectangle and polygon buttons of the open drawing (another tab)
 
     for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill']]) mark($(pair[0]), String(val(pair[1])).toLowerCase());
     // The text menu (round 56): every row shows the first selected object with text that takes it, the same one its

@@ -40,7 +40,7 @@
     if (REPEAT_TOOLS[t]) remember(REPEAT_TOOLS[t], function () { DT.setTool(t); });
     else if (t === 'xline') { const k = DT.xlineKind; remember(k === 'cross' ? 'Construction cross' : 'Construction line', function () { DT.setXlineKind(k); }); }
     else if (t === 'ellipse') { const k = DT.ellipseMode; remember(k === 'circle' ? 'Circle' : 'Oval', function () { DT.setEllipseMode(k); }); } // round 30
-    else if (t === 'call') { const k = DT.callStyle.kind; remember(CALL_NAMES[k], function () { DT.callStyle.kind = k; DT.saveCallStyle(); DT.setTool('call'); }); } // round 64: with its style
+    else if (t === 'call') { const k = DT.callStyle.kind; remember(CALL_NAMES[k], function () { DT.callStyle.kind = k; DT.setTool('call'); }); } // round 64: with its style
   };
   // commands: remembered when they are used (with what they were used with)
   const repeatable = function (fn, name, noArg) {

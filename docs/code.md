@@ -22,8 +22,8 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 |---|---|
 | `index.html` | Page layout: tab row, top bar (with Snap, Grid, Axes, the zero point), style bar (with Arrange, Modify, Image / PDF), toolbar, canvas, text editor, dialogs, the pop-up menus and hover panels, the Array panel, the pipe table window, the Keyboard shortcuts window. Loads all scripts in order. A small script in its `<head>` sets `data-theme` and the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
 | `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]`; per-scaling text nudges at the end (`:root[data-px=…]`). |
-| `js/core.js` | Global `DT`, the document model, undo history, geometry, hit testing, units, text measuring and the drawing font, dimension geometry, the tool style memories and palettes of the drawing, migration of old files. |
-| `js/pipe.js` | Pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`dt.pipe`), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
+| `js/core.js` | Global `DT`, the document model, undo history, geometry, hit testing, units, text measuring and the drawing font, dimension geometry, the tool style memories, palettes and tool choices of the drawing, migration of old files. |
+| `js/pipe.js` | Pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`DT.pipeStyle`, in the drawing), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
 | `js/conveyor.js` | Conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, the screw's helix, the chevrons, motor, label), bounds, hit test, names, making and changing them, the bottom bar text. |
 | `js/callout.js` | Callouts (number in a circle, number on a line, note with an arrow): the layout and word wrap (`DT.callGeom`), bounds, hit test, snap points, the next free number, making them, changing their style, the bottom bar text, the style shown on the button (`DT.callStyle`, `dt.callout`). |
 | `js/hatch.js` | Hatches: the patterns (ANSI 31 / 33 / 37 by the CAD definitions, Earth, the Organic tile), which objects take one (`DT.canHatch`), drawing a hatch inside a clipped shape (`DT.drawHatch`, for the screen, PNG and PDF; on the screen a tint when too fine and repeating tiles at mid zoom), the pictures of the Hatch menu. |
@@ -107,6 +107,11 @@ shape uses):
                            // version 2 (round 75): autoW / textAuto per tool, on in a new drawing; below 2 they open as off
   palettes: {              // the colour palettes of this drawing (missing = the standard); not part of undo
     version: 1, shape: { places: [12 × "#rrggbb"], own: "#rrggbb" }, text: { places, own } }  // core.js DT.cleanPalettes, DT.PALETTE_STD
+  toolChoices: {           // round 77: what each tool offers next in this drawing (missing = the standard); not part of undo
+    version: 1, pipe: { dn, bend, label }, conv: { kind, view, belt, screw, arrows, motor, label, h: { belt?, screw? } },
+    call: { kind }, ellipse: 'circle' | 'oval', xline: 'line' | 'cross', crop: 'rect' | 'free', shapes: { rect, poly },
+    offset,                // Offset's last distance in real mm (0 = none)
+    hatchColor, tint }     // the hatch's last own colour, a picture's last line colour ('' = none); core.js DT.cleanToolChoices
   xlines: [                // construction lines (missing = none); part of undo, never exported
     { id, x, y,            // the clicked point (snap point)
       dx, dy }             // direction, length 1 (very old lines may also hold x2, y2, unused)
@@ -241,20 +246,18 @@ in `stroke`; freehand lines without `raw` (get `raw = pts`, `smooth = 0`); text 
 fontSize x PT_MM x CAP`, the same look); an old `background` (becomes a locked plan shape at the start of `shapes`); hatch
 scales of versions 3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (become
 Ø); Auto sizes put right for the drawing's scale and annotation scale (`DT.syncAutoAll`, round 75; a missing `annoScale` = 0);
-missing `grid`, `images`, `toolStyles`, `palettes` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
+missing `grid`, `images`, `toolStyles`, `palettes`, `toolChoices` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
 functions fill in the defaults). **Any future change to the format must keep old files opening: add the conversion to
 `DT.migrate`.** An older copy of the tool ignores keys it does not know and keeps them when it saves; it cannot show shape
 types it does not know (free shapes, snap points, conveyors, callouts).
 
 **Not saved** (PC preferences in `localStorage`): the theme (`dt.theme`), Snap (`dt.snap`), Axes (`dt.axes`), the colour
-picker's format and recent colours (`dt.colourFormat`, `dt.recentColours`), the pipe table and the next pipe (`dt.pipeTable`,
-`dt.pipe`), the next conveyor (`dt.conv`), the callout style shown on its button (`dt.callout`), Circle / Oval (`dt.ellipse`),
-the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`), the construction line kind (`dt.xkind`), the form of
-Crop (`dt.cropMode`), the last Offset distance (`dt.offset`), the hatch's last own colour (`dt.lastHatchColor`), a picture's
-last line colour (`dt.lastTint`), the help window's category (`dt.helpCat`). Also not saved: selection, tool, view, the
+picker's format and recent colours (`dt.colourFormat`, `dt.recentColours`), his pipe table (`dt.pipeTable`, a library for
+every drawing), the help window's category (`dt.helpCat`). Also not saved: selection, tool, view, the
 rendered plan pictures, the measurement. The window id is in `sessionStorage` (`dt.win`). The old keys `dt.styles`,
-`dt.palette`, `dt.paletteText`, `dt.custom`, `dt.customText` are removed at every start (tool styles and palettes are in the
-drawing now).
+`dt.palette`, `dt.paletteText`, `dt.custom`, `dt.customText` and (round 77) `dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`,
+`dt.xkind`, `dt.offset`, `dt.shapeGroups`, `dt.cropMode`, `dt.lastHatchColor`, `dt.lastTint` are removed at every start (tool
+styles, palettes and tool choices are in the drawing now).
 
 ## How the code works
 
@@ -286,7 +289,7 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
   scripts added to `index.html` in load order; a new place that draws drawing text outside `render()` or the exports awaits
   `DT.fontsLoaded`.
 - **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale, annotation scale, unit, zero
-  point, construction lines; not the files of plans and pictures, not the tool memories or palettes), first moves plans below
+  point, construction lines; not the files of plans and pictures, not the tool memories, palettes or tool choices), first moves plans below
   everything (`DT.plansFirst`) and puts every Auto size right (`DT.syncAutoAll`, round 75), marks the file as changed and redraws. While dragging, call `DT.refresh()` instead (redraw
   and update the bars, no undo step). A tool with a live preview that is not yet applied (Rotate by reference, Resize by a
   factor) works on copies and puts everything back on Esc.
@@ -326,7 +329,8 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
   `maxCornerR`, `polyCorners`, `polyArcs`, `roundedPoly`; free shapes `toPoly`, `polyTidy`, `polySegs`, `polyFlat`,
   `polyBox`, `polyFrame`, `labelBox`; the tool memories `STYLE_TOOLS`, `toolStyle(t)`, `styleTool()`, `lastStyleTool`,
   `defaultStyle`, `cleanToolStyles`, `resetToolStyles`, `stylesAreDefault`; the palettes `PALETTE_STD`, `OWN_STD`,
-  `palettes()`, `cleanPalettes`.
+  `palettes()`, `cleanPalettes`; the tool choices (round 77) `newToolChoices`, `cleanToolChoices`, `toolChoices()`, `choice(k)`,
+  `setChoice(k, v, quiet)`, the accessor objects `pipeStyle`, `convStyle`, `callStyle`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also used for clicking), `multiHandles` (around
   several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`, `moving`, `lastMove`, `STILL_MS`, `axesOn`,
   `setAxes(on)`, `drawShadow(c, s, minW, ppu, clip)` (exports), `drawXlines`, `drawSnapPts`, `radiusHandles`,

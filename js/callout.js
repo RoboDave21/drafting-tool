@@ -20,16 +20,8 @@
   DT.CALL_KINDS = ['circle', 'line', 'note'];
   DT.CALL_W = 40; // the wrap width of a new note, mm on paper (about 25 characters at 1.4 mm)
   DT.CALL_MIN_W = 4; // the narrowest a note can be made with its width handle, in font sizes
-  function load(key, def) {
-    try { const v = JSON.parse(localStorage.getItem(key)); if (v && typeof v === 'object') return v; } catch (e) { /* storage not available */ }
-    return def;
-  }
-  // the kind of the next callout (remembered in the browser, like the conveyor's type): the toolbar button shows it
-  DT.callStyle = Object.assign({ kind: 'circle' }, load('dt.callout', {}));
-  if (DT.CALL_KINDS.indexOf(DT.callStyle.kind) < 0) DT.callStyle.kind = 'circle';
-  DT.saveCallStyle = function () {
-    try { localStorage.setItem('dt.callout', JSON.stringify(DT.callStyle)); } catch (e) { /* ignore */ }
-  };
+  // the kind of the next callout: DT.callStyle, kept in the drawing since round 77 (core.js DT.toolChoices); the toolbar
+  // button shows it
   DT.isCall = function (s) { return !!s && s.type === 'call'; };
   DT.callIsNum = function (s) { return DT.isCall(s) && s.kind !== 'note'; };
 

@@ -144,5 +144,5 @@ Width in CSS px.
 | `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | typed exactly, no steps |
 | pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | a table to type in |
 | `typeIn0`, `typeIn1` | at the mouse while drawing | typed box (`.typein`) | grows with the text | sizes, lengths, angles, the diameter, the angle of Rotate by reference, the factor of Resize by a factor (`×`, `%` allowed); typed only, Enter applies, Esc puts back |
-| `offsetIn`, `segIn` | at the mouse | typed box (`.typein`) | grows with the text | the Offset distance (remembered, `dt.offset`) and a middle grip's distance; typed only |
+| `offsetIn`, `segIn` | at the mouse | typed box (`.typein`) | grows with the text | the Offset distance (remembered in the drawing, `toolChoices.offset`) and a middle grip's distance; typed only |
 | `helpFind` | Keyboard shortcuts window | a text field (the search), not a number | 200 | the soft field look (`.fld`, 24 px, the magnifier where the letter goes), no steps; Enter does not close the window, Esc clears it first |

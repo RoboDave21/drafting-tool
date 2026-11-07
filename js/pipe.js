@@ -39,12 +39,8 @@
     DT.pipeTable = t;
     try { localStorage.setItem('dt.pipeTable', JSON.stringify(t)); } catch (e) { /* ignore */ }
   };
-  // the next pipe: size, bend type, label (remembered in the browser)
-  DT.pipeStyle = Object.assign({ dn: 'DN250', bend: '3D', label: false }, load('dt.pipe', {}));
-  DT.pipeStyle.dn = DT.fixDia(DT.pipeStyle.dn); // round 67: like the table
-  DT.savePipeStyle = function () {
-    try { localStorage.setItem('dt.pipe', JSON.stringify(DT.pipeStyle)); } catch (e) { /* ignore */ }
-  };
+  // the next pipe: size, bend type, label: DT.pipeStyle, kept in the drawing since round 77 (core.js DT.toolChoices); the
+  // pipe table above stays on the PC (his own library of standard values, for every drawing)
   // the radius of a bend type without a value in the table: the number in its name / 2 × Ø (2D = 1 × Ø, 5D = 2.5 × Ø)
   function ruleR(bend, od) {
     const m = /^\s*(\d+(?:[.,]\d+)?)\s*D\s*$/i.exec(bend || '');

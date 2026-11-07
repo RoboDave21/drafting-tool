@@ -26,7 +26,8 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | Cut / Extend / Offset geometry | Exact pieces, crossings, growth, parallel copies | trimgeom.js `DT.geom` (`chainOf`, `cutAway`, `extendable`, `extend`, `offsettable`, `offset`, `distTo`); trim.js `cuttable` | Cut, Extend, Offset | A new kind: decide Cut / Extend / Offset with David, then add it to `chainOf` and the three tests. |
 | Edit points, middle grips | Points, handles, adding, removing; a piece moved sideways | core.js `DT.toPoly`, `DT.EDITABLE`, `DT.canEditPoints`; points.js `DT.points.*`, `DT.segGrips`, `DT.segStart`, `DT.segMove`, `DT.segType` | boxes, lines, freehand, combined, free shapes, pipes, a free crop outline; grips on open polylines and pipes | |
 | Selection, hit testing | What is under the mouse, handles, groups, the pick order | core.js `DT.hit`, `DT.aabb`; render.js `DT.handles`, `DT.multiHandles`; tools.js `pick` (5 px), `downSelect` (handles 8 px); arrange.js `DT.groupOf`, `expandGroups`, `notePick`, `styleSource` | Select, right-click, Copy style; Cut / Offset pick their own (trim.js `lineAt`, `offTarget`) | |
-| Tool memories, the style shown | Each tool's style per drawing; with nothing selected the bars show the last tool's | core.js `DT.STYLE_TOOLS`, `STYLE_SHARE`, `styleMemoryOf`, `toolStyle(t)`, `DT.style` (getter), `lastStyleTool`, `defaultStyle`; tools-style-keys.js `rememberStyle`, `styleToolOf`, `withShadow`; ui.js `apply(patch)` | every drawing tool in `STYLE_TOOLS` | Forms chosen for the next object are still on the PC (`dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`, `dt.xkind`, `dt.shapeGroups`, `dt.offset`). David's rule (2026-11-07): everything a tool remembers lives in the drawing, the PC keeps only preferences; round 77 moves them. |
+| Tool memories, the style shown | Each tool's style per drawing; with nothing selected the bars show the last tool's | core.js `DT.STYLE_TOOLS`, `STYLE_SHARE`, `styleMemoryOf`, `toolStyle(t)`, `DT.style` (getter), `lastStyleTool`, `defaultStyle`; tools-style-keys.js `rememberStyle`, `styleToolOf`, `withShadow`; ui.js `apply(patch)` | every drawing tool in `STYLE_TOOLS` | The choices for the next object are in the drawing too (round 77, the next row). The rule for new work: "Where a tool remembers something" below. |
+| Tool choices (round 77) | What each tool offers next, per drawing: the pipe, the conveyor panel, the callout kind, Circle / Oval, the construction line kind, the crop form, the shape buttons' forms, Offset's distance, the hatch's own colour, a picture's line colour | core.js `DT.toolChoices()`, `newToolChoices`, `cleanToolChoices` (from `DT.migrate`), `choice(k)` / `setChoice(k, v, quiet)`; the accessor objects `DT.pipeStyle`, `convStyle`, `callStyle` | pipe, conveyor, callout, circle / oval, construction line, rectangle and polygon buttons, Crop, Offset, Hatch, Lines of pictures | A new memory gets an entry here (standard, clean, accessor), never a `localStorage` key. |
 | What an object takes | Style keys per kind, the value it is drawn with | tools-style-keys.js `ACCEPTS`, `DT.accepts`, `DT.drawnStyle`, `DRAWN`, `DT.applyTo` | the bars, Copy style, tool memories | A new style key: the recipe in [code.md](code.md). |
 | Auto sizes (round 75) | Text 1.4 m and lines 0.2 m in the plant, on paper through the drawing's annotation scale; pipes and conveyors their own real-size Auto width | core.js `DT.annoScale`, `DT.autoTextH`, `DT.autoLineW`, `DT.syncAuto` / `DT.syncAutoAll` (run by `DT.commit` and `DT.migrate`), `DT.autoFromStyle` (from `withShadow`); the flags `autoW`, `textAuto` in `ACCEPTS`, `BRUSH_KEYS`, `KEEP`, every tool memory | every object with a line width or a text height; the Width pill, the text list, the scale dialog | A new kind with a width or a text: its type in core.js `AUTO_W` / `AUTO_T`, its maker gives `strokeWidth` / `textH` and goes through `withShadow`; never compute an Auto size elsewhere. |
 | Copy style, all of one kind | Pick, then give; a style onto all of a kind | tools-style-keys.js `BRUSH_KEYS`, `styleOf`, `KIND_NAMES`, `DT.kindOf`, `selectKind`, `styleToKind`; tools.js `DT.startBrush`, tool `brush`, `brushHoverAt` (`DT.brushHover`, the blue outline Offset reuses) | every object with a style | |
@@ -56,7 +57,7 @@ Key in the shortcuts window):
 | Select (V) | y (moving) | y | – | – | – | y (x or y) | y | – | clears | – | – | – | y |
 | Rectangle, rounded | y | y | – | – | W H | square | y | y | Sel | no | y (shared) | y | y |
 | Polygons (6 forms) | y | y | – | – | W H | equal sides | y | y | Sel | no | y (shared) | y | no key·I1 |
-| Circle / oval | y | y | – | – | Ø / W H | oval / circle | y | y | Sel | no | y (Circle / Oval on the PC·G → R77) | y | y |
+| Circle / oval | y | y | – | – | Ø / W H | oval / circle | y | y | Sel | no | y (Circle / Oval too, R77) | y | y |
 | Cloud | y | y | – | – | W H | square | y | y | Sel | no | y | y | y |
 | Line | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | – | y |
 | Arrow | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | y | y |
@@ -70,11 +71,11 @@ Key in the shortcuts window):
 | Measure | y | y | – | no·G → R78 | – | 15° | y | y | Sel (gone) | y | – | – | y |
 | Construction line | y | y | – | y | ∠ | 15° | y | y | Sel | y | –·I5 | y | y |
 | Snap point | y | y | – | – | – | – | y | y | Sel+ | y | – | – | y |
-| Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size on the PC·G → R77) | y | y |
-| Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type on the PC·G → R77) | y | y |
-| Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | **Sel**·G → R78 (Sel+) | y | y (kind on the PC·G → R77) | y | y |
+| Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size too, R77) | y | y |
+| Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type too, R77) | y | y |
+| Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | **Sel**·G → R78 (Sel+) | y | y (kind too, R77) | y | y |
 | Cut / Extend | own pick | – | – | – | – | swaps them | – | y | stroke, then Sel | y | – | – | y |
-| Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | distance on the PC·G → R77 | – | y |
+| Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | y (distance, R77) | – | y |
 | Edit points | y | y | y | no·G → R78 | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
 | Rotate by reference | y | y | – | y | ∠ | 15° of the turn | y | y | back | no | – | – | y |
 | Resize by a factor / with two points | y | y | – | – | factor box / dialog·G → R80 (box) | no·I6 / 15° | y | y | back | no | – | – | y |
@@ -105,12 +106,12 @@ render test drawing):
 only; dimensions, bent lines, freehand and text left out on purpose (round 28); confirmed by David on 2026-11-07, also no
 typed values for callouts, except that bent lines get a typed radius (round 80). I4 freehand never snaps
 ([features/snapping.md](features/snapping.md), "Used by"). I5 construction lines are not shapes: one fixed red look, never in
-groups, arrays, copies or exports (round 19); their kind is still on the PC (→ R77). I6 one point has no direction (round 60). I7 middle grips only on open
+groups, arrays, copies or exports (round 19); their kind is kept in the drawing (round 77). I6 one point has no direction (round 60). I7 middle grips only on open
 polylines and pipes; closed shapes are an open question ([features/modify.md](features/modify.md), row "Middle grips").
 I8 Cut ignores texts and callouts and takes dimensions and construction lines only as edges (round 39). I9 Edit points
 refuses text, dimensions and pictures (round 20). I10 Offset and Edit points on conveyors: a later option, agreed (round 50).
 I11 not for callouts (round 64). Not confirmed by running the app: none of the cells needed it; every cell was read in the
-code (round 71); the cells marked "on the PC" are `localStorage` keys.
+code (round 71).
 
 ## Conventions for new work
 
@@ -144,5 +145,16 @@ tool), update the column.
 **A new right-click entry:** in ui-popups.js `contextMenu`, only when an object of its kind is selected, greyed (not hidden)
 when locked; one undo step; a one-step change gets `DT.preview.attach` (David, 2026-11-07: every one-click change); a
 command that may be repeated goes through `repeatable` in ui-keys.js; a key gets a row in help.js `CATS`.
+
+**Where a tool remembers something** (David, 2026-11-07, round 77: "In the drawing"): everything a tool remembers lives in
+the drawing; the PC keeps preferences only. **In the drawing** (`DT.doc`, saved in the `.dtool`, the crash backup, swapped
+with the tab, a new drawing the standard, never an undo step): the tool styles (`toolStyles`, round 61), the palettes and
+own colours (`palettes`, round 62), the tool choices (`toolChoices`, round 77: the next pipe's size, bend and label, the
+conveyor panel, the callout kind, Circle / Oval, the construction line kind, the crop form, the forms the shape buttons show,
+Offset's last distance, the hatch's last own colour, a picture's last line colour). **On the PC** (`localStorage`, for every
+drawing): dark mode (`dt.theme`), Snap (`dt.snap`), Axes (`dt.axes`), the shortcuts window's category (`dt.helpCat`), the
+recent colours (`dt.recentColours`), Hex / RGB / OKLCH (`dt.colourFormat`), the window id (`dt.win`, `sessionStorage`) and
+his pipe table (`dt.pipeTable`: a library of standard values, not a choice). A new memory goes into the drawing (a key of
+`toolChoices` or a tool style); a new `localStorage` key only for a preference, named in this list.
 
 **Keeping this file true:** a round that changes a capability updates its cell and, for a new shared system, a row above.

@@ -12,13 +12,6 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
-## For round 77 (tool choices per drawing)
-
-1. **Four more memories on the PC** (found by round 72 in [features/style.md](features/style.md), row "Tool styles per
-   drawing"): the form each shape button shows (`dt.shapeGroups`), the crop form, the hatch's last own colour and a
-   picture's last line colour are also kept on the PC, and his list for round 77 did not name them. By his rule ("everything
-   a tool remembers lives in the drawing") they would move into the drawing too: all four?
-
 ## From round 75 (Auto sizes)
 
 1. **Conveyor labels in Auto:** Auto text is 1.4 m in the plant for every label, conveyor labels too (as agreed). His

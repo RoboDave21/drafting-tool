@@ -20,9 +20,9 @@
   let off = null; // Offset once the object is clicked: { id, at (world), text, fresh, m, d, res }
   let note = ''; // a hint for the bottom bar instead of the tool's own (nothing ahead, locked)
 
-  // the distance of the last offset, in real mm (kept in the browser, like the other tool choices)
-  function lastDist() { try { const v = parseFloat(localStorage.getItem('dt.offset')); return v > 0 ? v : 0; } catch (e) { return 0; } }
-  function keepDist(world) { try { localStorage.setItem('dt.offset', String(world * DT.doc.mmPerUnit)); } catch (e) { /* this window only */ } }
+  // the distance of the last offset, in real mm (kept in the drawing since round 77, like the other tool choices)
+  function lastDist() { return DT.choice('offset') || 0; } // real mm, kept in the drawing since round 77 (core.js DT.toolChoices)
+  function keepDist(world) { DT.setChoice('offset', world * DT.doc.mmPerUnit); }
 
   function mode() { // what the mouse does now: Shift swaps Cut and Extend
     if (DT.tool === 'offset') return 'offset';
