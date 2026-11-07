@@ -81,6 +81,8 @@ A project file (`.dtool`) is `JSON.stringify(DT.doc)`:
   origin: { x, y },        // zero point of X and Y in world units (round 17; missing = 0,0); part of undo
   exportWin: { x, y, w, h }, // round 24: the export window in world units (missing = none); not part of undo
   exportDims: false,       // round 24: export without dimensions (missing = with them); not part of undo
+  toolStyles: {            // round 61: the tool memories of this drawing (missing = the defaults); not part of undo
+    version: 1, shared: { textH }, tools: { <tool>: { stroke, strokeWidth, fill, ... } }, last: <tool> }  // core.js DT.cleanToolStyles
   xlines: [                // construction lines (round 19; missing = none); part of undo, never exported
     { id, x, y,            // the clicked point (snap point)
       dx, dy }             // direction, length 1; round 19 lines may also hold x2, y2 (the second click, unused since round 19b)
@@ -222,7 +224,7 @@ must keep old files opening: add the conversion to `DT.migrate`.
 Files saved before round 5 have no `grid`, files before round 6 no `images`;
 `Object.assign(DT.newDoc(), file)` in io.js fills in the defaults.
 
-**Not saved:** selection, tool, view, the rendered plan pictures, the measurement, the own
+**Not saved:** selection, tool, view, the rendered plan pictures, the measurement (the tool memories ARE saved since round 61: `toolStyles` above; before that they were in `localStorage` `dt.styles`, removed once by round 61), the own
 colour (kept in the browser's `localStorage` under `dt.custom`), the 12 places of the colour palette (`dt.palette`, round 20; since round 25 the shape palette, with the text palette in `dt.paletteText` and its own colour in `dt.customText`), the Snap toggle (`dt.snap`), the Axes
 toggle (`dt.axes`, round 17), the pipe table (`dt.pipeTable`) and the choice for the next pipe (`dt.pipe`, round 31), the choice for the next conveyor (`dt.conv`, round 50), the forms shown on the Rectangle and Triangle buttons (`dt.shapeGroups`, round 34), the form of Crop (`dt.cropMode`, round 35b), the own hatch colour used last (`dt.lastHatchColor`, round 53, for `Own colour`).
 

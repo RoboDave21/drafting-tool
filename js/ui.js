@@ -402,7 +402,7 @@
   function ownPicker(box, key, own, wheel, late) {
     const id = PAL_OF[key], P = PALETTES[id], sel = DT.selected();
     const cur = String(rowColour(key) || '').toLowerCase(), startC = /^#[0-9a-f]{6}$/.test(cur) ? cur : P.own;
-    const was = { own: P.own, last: box.last, objs: sel.map(function (x) { return [x, Object.prototype.hasOwnProperty.call(x, key), x[key]]; }), mems: {} };
+    const was = { own: P.own, last: box.last, objs: sel.map(function (x) { return [x, Object.prototype.hasOwnProperty.call(x, key), x[key]]; }), mems: {}, dirty: DT.dirty }; // dirty: round 61 (a memory change marks the drawing unsaved)
     const keepMem = function (t) { if (t && !was.mems[t]) was.mems[t] = Object.assign({}, DT.toolStyle(t)); };
     sel.forEach(function (x) { keepMem(DT.styleToolOf(x)); });
     if (!sel.length) keepMem(DT.styleTool());
@@ -419,6 +419,7 @@
         setCustom(id, was.own); box.last = was.last;
         was.objs.forEach(function (o) { if (o[1]) o[0][key] = o[2]; else delete o[0][key]; });
         for (const t in was.mems) { const m = DT.toolStyle(t); for (const k in was.mems[t]) if (m[k] !== was.mems[t][k]) m[k] = was.mems[t][k]; }
+        DT.dirty = was.dirty; // Esc: nothing changed, so not unsaved because of the live colour (round 61)
         DT.refresh();
       } });
   }
@@ -1514,14 +1515,14 @@
         if ((DT.doc.xlines || []).length) ctxItem(box, 'Delete all construction lines', 'Shift+X', true, function () { DT.clearXlines(); });
         // round 38: Copy style with nothing selected starts by picking the object whose style is copied
         ctxItem(box, 'Copy style', '', DT.doc.shapes.some(function (x) { return x.type !== 'snap'; }), function () { DT.startBrush(); });
-        // round 33b: the styles the tools remember (kept in the browser) back to the first-start ones, after asking
+        // round 33b: the styles the tools remember back to the first-start ones, after asking (round 61: those of this drawing)
         box.appendChild(document.createElement('hr'));
         ctxItem(box, 'Reset styles of all tools', '', !DT.stylesAreDefault(), function () {
           openDialog($('dlgStyleReset')).then(function (r) {
             if (r !== 'ok') return;
             DT.resetToolStyles();
             DT.refresh();
-            DT.toast('Every tool draws with its first style again. The drawing is unchanged.');
+            DT.toast('Every tool draws with its first style again in this drawing. The objects already drawn are unchanged.');
           });
         });
       }

@@ -60,18 +60,22 @@
   // Circle and oval are one tool (one memory). A dimension's fill is the background behind its text (it used to be
   // the separate dimFill). DT.style is the memory of the tool in use, or of the drawing tool used last while a tool
   // that draws nothing (Select, Edit points, Move view …) is active.
-  // Round 33b (his answer: "each tool should remember them"): the memories, the shared text height and the
-  // drawing tool used last are kept in the browser (localStorage dt.styles, per PC, never in a drawing). Every change
-  // saves them; at the start the stored values are laid over the defaults below, key by key, so keys added later get
-  // their default and a stored value of the wrong kind (or broken data, or no storage at all) simply gives the default.
+  // Round 33b (his answer: "each tool should remember them"): the memories, the shared text height and the drawing tool
+  // used last are kept. Round 61 (his report: a rectangle in a new drawing got the fill of an earlier drawing): they are
+  // kept PER DRAWING, inside the drawing (DT.doc.toolStyles = { version, shared: { textH }, tools: { <tool>: { <key>: value } },
+  // last: <tool> }), so they are saved in the .dtool file, kept in the crash backup and swapped with the drawing when
+  // another tab is shown. They are no longer kept in the browser for all drawings (localStorage dt.styles of rounds 33b to
+  // 60, removed once at the start). A new drawing starts with the defaults below, and so does a drawing saved before round 61
+  // (none stored). When a drawing is opened (DT.migrate) its stored values are laid over the defaults, key by key, so keys
+  // added later get their default and a stored value of the wrong kind (or broken data) simply gives the default.
+  // A memory changed by him (the style bar or a hover panel with nothing selected, Reset styles) marks the drawing as not
+  // saved, like the grid (it is part of the file); choosing a tool (the drawing tool used last) does not. Memories are
+  // never an undo step (the history holds only the objects, the scale and the zero point).
   // Round 34: the forms of one toolbar button share one memory, like Circle and Oval: Rectangle and Rounded rectangle the
   // rectangle's, the polygons (triangle, right-angled triangle, diamond, pentagon, hexagon, octagon) the triangle's.
-  // Memories stored by round 33b under 'round' and 'diamond' are no longer read (the group keeps the rectangle's and the
-  // triangle's); the tool used last, if it was one of them, becomes its group's.
   DT.STYLE_TOOLS = ['rect', 'ellipse', 'triangle', 'cloud', 'line', 'pline', 'pipe', 'conv', 'arrow', 'arc', 'free', 'text', 'dim']; // conv: round 50
   const STYLE_SHARE = { round: 'rect', rtriangle: 'triangle', diamond: 'triangle', pentagon: 'triangle', hexagon: 'triangle', octagon: 'triangle' };
   DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
-  const STYLE_KEY = 'dt.styles';
   // Round 58 (his reference plan, A0 at 1:400: labels 1.5 mm, dimensions 1.3 mm, hairlines): new text starts at 1.4 mm and
   // new lines at 0.25 mm (were 3.5 mm and 0.5 mm). Sizes stay in mm on paper. Objects without a stored value are still drawn
   // with the old values (DT.fontMm 3.5, tools.js DRAWN), so older drawings look the same.
@@ -84,75 +88,72 @@
       autoW: t === 'pipe' || t === 'conv', // round 43: pipes start with the Auto line width (round 50: conveyors too)
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
   }
-  const sharedStyle = Object.assign({}, SHARED_DEFAULT);
-  const ownStyle = {}; // the values of each tool's memory (toolStyles[t] reads and writes them)
-  const toolStyles = {};
-  let lastStyleTool = 'rect';
-  let saveDue = false;
-  function saveStyles() {
-    saveDue = false;
-    try { localStorage.setItem(STYLE_KEY, JSON.stringify({ version: 4, shared: sharedStyle, tools: ownStyle, last: lastStyleTool })); } catch (e) { /* storage not available: this window only */ }
-  }
-  function styleChanged() { // saved once after a burst of changes (and at the latest when the page is left)
-    if (!saveDue) { saveDue = true; setTimeout(saveStyles, 0); }
-  }
-  window.addEventListener('pagehide', function () { if (saveDue) saveStyles(); });
-  function prop(m, store, k) {
-    Object.defineProperty(m, k, { enumerable: true, get: function () { return store[k]; }, set: function (v) { if (store[k] !== v) { store[k] = v; styleChanged(); } } });
-  }
-  function newToolStyle(t) {
-    const m = {};
-    ownStyle[t] = defaultStyle(t);
-    for (const k in ownStyle[t]) prop(m, ownStyle[t], k);
-    for (const k in sharedStyle) prop(m, sharedStyle, k);
-    return m;
-  }
-  for (const t of DT.STYLE_TOOLS) toolStyles[t] = newToolStyle(t);
+  const STYLE_VERSION = 1; // of DT.doc.toolStyles (round 61)
+  // the memories of a new drawing: every tool's defaults
+  DT.newToolStyles = function () {
+    const tools = {};
+    for (const t of DT.STYLE_TOOLS) tools[t] = defaultStyle(t);
+    return { version: STYLE_VERSION, shared: Object.assign({}, SHARED_DEFAULT), tools: tools, last: 'rect' };
+  };
   // a stored value if it is of the same kind as the default (decimals: Auto = null or a number)
   function storedOr(def, v) {
     if (typeof v === 'number' && !isFinite(v)) return def;
     if (def === null) return v === null || typeof v === 'number' ? v : def;
     return typeof v === typeof def ? v : def;
   }
-  try {
-    const o = JSON.parse(localStorage.getItem(STYLE_KEY) || 'null');
-    if (o && typeof o === 'object') {
-      const sh = o.shared && typeof o.shared === 'object' ? o.shared : {};
-      for (const k in sharedStyle) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) sharedStyle[k] = sh[k];
-      // round 33c: the shared line width stored by round 33b becomes the start width of every tool
-      const w = sh.strokeWidth;
-      if (typeof w === 'number' && w > 0 && isFinite(w)) for (const t of DT.STYLE_TOOLS) ownStyle[t].strokeWidth = w;
-      const tl = o.tools && typeof o.tools === 'object' ? o.tools : {};
-      for (const t of DT.STYLE_TOOLS) {
-        const s = tl[t];
-        if (!s || typeof s !== 'object' || Array.isArray(s)) continue;
-        for (const k in ownStyle[t]) {
-          if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0) || k === 'strokeOpacity' && !(s[k] >= 0.1 && s[k] <= 1)) continue; // a width must be > 0, an opacity 10 to 100 % (round 54)
-          ownStyle[t][k] = storedOr(ownStyle[t][k], s[k]);
-        }
+  const isObj = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  // the memories stored in a drawing (from a file, a backup or another window) laid over the defaults; none: the defaults
+  DT.cleanToolStyles = function (o) {
+    const m = DT.newToolStyles();
+    if (!isObj(o)) return m;
+    const sh = isObj(o.shared) ? o.shared : {};
+    for (const k in m.shared) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) m.shared[k] = sh[k];
+    const tl = isObj(o.tools) ? o.tools : {};
+    for (const t of DT.STYLE_TOOLS) {
+      const s = tl[t];
+      if (!isObj(s)) continue;
+      for (const k in m.tools[t]) {
+        if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0) || k === 'strokeOpacity' && !(s[k] >= 0.1 && s[k] <= 1)) continue; // a width must be > 0, an opacity 10 to 100 % (round 54)
+        m.tools[t][k] = storedOr(m.tools[t][k], s[k]);
       }
-      // round 53b: the hatch scale is now in reality (1 = ANSI 31 lines 40 mm apart) and new lines are 0.05 mm: a scale
-      // remembered by round 53 (on paper, no drawing scale known) starts again at 1, its standard width 0.13 becomes 0.05
-      if (!(o.version >= 3)) for (const t of DT.STYLE_TOOLS) { ownStyle[t].hatchScale = 1; if (ownStyle[t].hatchWidth === 0.13) ownStyle[t].hatchWidth = 0.05; }
-      // round 58: the memories start fresh once with the new sizes: every tool's line width 0.25 mm and the shared text
-      // height 1.4 mm; colours and every other remembered choice stay (an Auto pipe or conveyor stays Auto)
-      if (!(o.version >= 4)) { for (const t of DT.STYLE_TOOLS) ownStyle[t].strokeWidth = DT.LINE_W; sharedStyle.textH = DT.TEXT_H; styleChanged(); }
-      if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) lastStyleTool = DT.styleMemoryOf(o.last);
     }
-  } catch (e) { /* storage not available or broken data: the defaults */ }
-  // the drawing tool used last (tools.js setTool), remembered with the styles
-  Object.defineProperty(DT, 'lastStyleTool', { enumerable: true, get: function () { return lastStyleTool; },
-    set: function (t) { if (t !== lastStyleTool) { lastStyleTool = t; styleChanged(); } } });
-  // true while every tool and the text height are as at the very first start
-  DT.stylesAreDefault = function () {
-    if (JSON.stringify(sharedStyle) !== JSON.stringify(SHARED_DEFAULT)) return false;
-    return DT.STYLE_TOOLS.every(function (t) { return JSON.stringify(ownStyle[t]) === JSON.stringify(defaultStyle(t)); });
+    if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(o.last)) >= 0) m.last = DT.styleMemoryOf(o.last);
+    return m;
   };
-  // Reset styles of all tools (round 33b, right-click on the empty drawing): every memory back to the defaults
+  // the memories of the open drawing (made when first needed, so every drawing has them)
+  function mem() {
+    const d = DT.doc, m = d.toolStyles;
+    if (!m || !isObj(m.tools) || !isObj(m.shared)) d.toolStyles = DT.newToolStyles();
+    return d.toolStyles;
+  }
+  // every key of a tool's memory (and the shared text height) is an accessor over the open drawing's memories
+  function prop(m, k, read) {
+    Object.defineProperty(m, k, { enumerable: true, get: function () { return read()[k]; },
+      set: function (v) { const o = read(); if (o[k] !== v) { o[k] = v; DT.dirty = true; } } });
+  }
+  const toolStyles = {};
+  for (const t of DT.STYLE_TOOLS) {
+    const m = {};
+    const own = function () { const all = mem().tools; return all[t] || (all[t] = defaultStyle(t)); };
+    for (const k in defaultStyle(t)) prop(m, k, own);
+    for (const k in SHARED_DEFAULT) prop(m, k, function () { return mem().shared; });
+    toolStyles[t] = m;
+  }
+  // round 61: the memory of rounds 33b to 60, one for all drawings in this browser, is dropped
+  try { localStorage.removeItem('dt.styles'); } catch (e) { /* storage not available */ }
+  // the drawing tool used last (tools.js setTool), kept with the memories of the drawing; choosing a tool is no change
+  Object.defineProperty(DT, 'lastStyleTool', { enumerable: true, get: function () { return mem().last; },
+    set: function (t) { mem().last = t; } });
+  // true while every tool and the text height of this drawing are as in a new drawing
+  DT.stylesAreDefault = function () {
+    const m = mem(), d = DT.newToolStyles();
+    if (JSON.stringify(m.shared) !== JSON.stringify(d.shared)) return false;
+    return DT.STYLE_TOOLS.every(function (t) { return JSON.stringify(m.tools[t]) === JSON.stringify(d.tools[t]); });
+  };
+  // Reset styles of all tools (round 33b, right-click on the empty drawing): every memory of this drawing back to the defaults
   DT.resetToolStyles = function () {
     for (const t of DT.STYLE_TOOLS) { const d = defaultStyle(t); for (const k in d) toolStyles[t][k] = d[k]; }
-    for (const k in SHARED_DEFAULT) sharedStyle[k] = SHARED_DEFAULT[k];
-    styleChanged();
+    for (const k in SHARED_DEFAULT) toolStyles.rect[k] = SHARED_DEFAULT[k];
   };
   DT.toolStyle = function (t) { return toolStyles[DT.styleMemoryOf(t)] || toolStyles[DT.lastStyleTool]; };
   // the memory the style bar shows and changes while nothing is selected
@@ -304,6 +305,8 @@
     // version 3 (round 53) had the hatch scale on paper, version 4 (53b) other standard sizes: converted so it looks the same
     if (!(doc.version >= 5)) for (const s of doc.shapes) DT.hatchUpgrade(s, doc.version || 3, doc.mmPerUnit);
     doc.version = 5;
+    // round 61: the tool memories saved in the drawing, laid over the defaults (a drawing saved before round 61 has none: the defaults)
+    doc.toolStyles = DT.cleanToolStyles(doc.toolStyles);
   };
   DT.migrateShape = function (s) {
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {
