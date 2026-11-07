@@ -21,12 +21,12 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | Hover panels | Tool options next to the tool, one at a time | ui-popups.js `hoverPanel(btn, pop, set, can)`; ui-panels.js `panelTool` (a pick with nothing matching selected takes the tool) | freehand, dimension, cloud, arrow, circle / oval, rectangle, polygons, pipe, conveyor, callout, construction line; Crop | Options change the selected objects of that kind, else the next ones. Never own mouse handlers. |
 | Click menus | Menus behind bar buttons | ui-popups.js `popup`, `closePops` | the style bar's menus | |
 | Right-click menu | Edit entries, then entries of the clicked kind | tools.js canvas `contextmenu` (`MENU_TOOLS`, the busy checks); ui-popups.js `contextMenu`, `menu(x, y, items)`, submenus `shapeSub`, `bendSub`, `convArrowSub` | all objects; Edit points has its own (`DT.points.menu`) | Entries of a kind are shown only when such an object is selected; greyed when locked. Entries list: [features/ui-bars-keys.md](features/ui-bars-keys.md). |
-| Live preview on hover | The real result while the mouse rests on an entry | preview.js `DT.preview.attach(btn, fn, arg)`, `simulate`; render.js `drawGhosts` | Align, Distribute, the Combine options, Join lines (bar and right-click) | [design/guidelines.md](design/guidelines.md): a one-step entry gets one (which ones: question A4). |
+| Live preview on hover | The real result while the mouse rests on an entry | preview.js `DT.preview.attach(btn, fn, arg)`, `simulate`; render.js `drawGhosts` | Align, Distribute, the Combine options, Join lines (bar and right-click) | [design/guidelines.md](design/guidelines.md): a one-step entry gets one (David, 2026-11-07: every one-click change; the missing ones get it in round 79). |
 | Pixel placing | Sharp at 100 / 125 / 150 % | ui-pixels.js `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills` | every control with the existing classes | [design/guidelines.md](design/guidelines.md), "Sharp at every scaling". |
 | Cut / Extend / Offset geometry | Exact pieces, crossings, growth, parallel copies | trimgeom.js `DT.geom` (`chainOf`, `cutAway`, `extendable`, `extend`, `offsettable`, `offset`, `distTo`); trim.js `cuttable` | Cut, Extend, Offset | A new kind: decide Cut / Extend / Offset with David, then add it to `chainOf` and the three tests. |
 | Edit points, middle grips | Points, handles, adding, removing; a piece moved sideways | core.js `DT.toPoly`, `DT.EDITABLE`, `DT.canEditPoints`; points.js `DT.points.*`, `DT.segGrips`, `DT.segStart`, `DT.segMove`, `DT.segType` | boxes, lines, freehand, combined, free shapes, pipes, a free crop outline; grips on open polylines and pipes | |
 | Selection, hit testing | What is under the mouse, handles, groups, the pick order | core.js `DT.hit`, `DT.aabb`; render.js `DT.handles`, `DT.multiHandles`; tools.js `pick` (5 px), `downSelect` (handles 8 px); arrange.js `DT.groupOf`, `expandGroups`, `notePick`, `styleSource` | Select, right-click, Copy style; Cut / Offset pick their own (trim.js `lineAt`, `offTarget`) | |
-| Tool memories, the style shown | Each tool's style per drawing; with nothing selected the bars show the last tool's | core.js `DT.STYLE_TOOLS`, `STYLE_SHARE`, `styleMemoryOf`, `toolStyle(t)`, `DT.style` (getter), `lastStyleTool`, `defaultStyle`; tools.js `rememberStyle`, `styleToolOf`, `withShadow`; ui.js `apply(patch)` | every drawing tool in `STYLE_TOOLS` | Forms chosen for the next object stay on the PC (`dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`, `dt.xkind`, `dt.shapeGroups`, `dt.offset`; question A7). |
+| Tool memories, the style shown | Each tool's style per drawing; with nothing selected the bars show the last tool's | core.js `DT.STYLE_TOOLS`, `STYLE_SHARE`, `styleMemoryOf`, `toolStyle(t)`, `DT.style` (getter), `lastStyleTool`, `defaultStyle`; tools.js `rememberStyle`, `styleToolOf`, `withShadow`; ui.js `apply(patch)` | every drawing tool in `STYLE_TOOLS` | Forms chosen for the next object are still on the PC (`dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`, `dt.xkind`, `dt.shapeGroups`, `dt.offset`). David's rule (2026-11-07): everything a tool remembers lives in the drawing, the PC keeps only preferences; round 77 moves them. |
 | What an object takes | Style keys per kind, the value it is drawn with | tools.js `ACCEPTS`, `DT.accepts`, `DT.drawnStyle`, `DRAWN`, `DT.applyTo` | the bars, Copy style, tool memories | A new style key: the recipe in [code.md](code.md). |
 | Copy style, all of one kind | Pick, then give; a style onto all of a kind | tools.js `BRUSH_KEYS`, `styleOf`, `DT.startBrush`, tool `brush`, `brushHoverAt` (`DT.brushHover`, the blue outline Offset reuses); `KIND_NAMES`, `DT.kindOf`, `selectKind`, `styleToKind` | every object with a style | |
 | Space = repeat | The last tool or command again | ui-keys.js `REPEAT_TOOLS`, the `DT.setTool` wrapper, `repeatable(fn, name)`, `DT.remember`; `spaceTap` waits while `DT.midAction()` | every drawing tool, Cut / Extend / Offset, Edit points, Copy style, Rotate, Resize, Join, Group, Mirror, Combine, Align, Array | |
@@ -36,14 +36,14 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | PNG / PDF | One drawing function for screen and export | render.js `DT.drawShape`; pdfvector.js `DT.pdfCanvas` | every object; screen only: snap points, construction lines, the pipe centre line, measuring | |
 | Pointers | Own mouse pointers, sharp at every scaling | tools.js `cursorSvg`, `cursorCss`, `rotateCursor`, `resizeCursor`; also used by trim.js, picedit.js | | [design/icons.md](design/icons.md). |
 | Keys and the shortcuts window | Tool keys, the toolbar, the list | ui-keys.js `TOOL_KEYS`; ui-bars.js `TOOLS`, `HINTS`; help.js `CATS` | | Every new key gets a row in `CATS`. |
-| Delegated tools | A tool with its own file takes the mouse and keys through one object | `DT.trim`, `DT.points`, `DT.picEdit`, `DT.array`: `owns`, `down`, `move`, `up`, `key`, `leave`, `menu`, `busy`, `reset`, `draw` | Cut / Extend / Offset, Edit points, free crop and picking, Array | The pattern for new tools and for the split of tools.js (round 72 onwards). |
+| Delegated tools | A tool with its own file takes the mouse and keys through one object | `DT.trim`, `DT.points`, `DT.picEdit`, `DT.array`: `owns`, `down`, `move`, `up`, `key`, `leave`, `menu`, `busy`, `reset`, `draw` | Cut / Extend / Offset, Edit points, free crop and picking, Array | The pattern for new tools and for the split of tools.js (round 73 onwards). |
 | Test drawing builders | One object of every kind, by code | tests/render/drawing.js; tests/text-menu/run.js | the render test, the Text menu test | A new object kind gets an object there. |
 
 ## The capability matrix of the drawing tools
 
 Confirmed in the code (round 71). In two halves so it fits a screen; the rows are the same.
-**y** yes, **–** does not apply, **no·I** no on purpose (note), **no·G** a gap: needs David's decision (question A*n* in
-[questions-for-david.md](questions-for-david.md), group "Architecture (round 71)"). Esc: **Sel** back to Select, nothing
+**y** yes, **–** does not apply, **no·I** no on purpose (note), **no·G** a gap (questions A1 to A8 of round 71, all
+answered by David on 2026-11-07; **→ R*nn*** the round of [open-items.md](open-items.md) "Planned next" that closes it). Esc: **Sel** back to Select, nothing
 selected; **Sel+** back to Select, the new object stays selected; **back** everything as before.
 
 **While drawing** (Snp snapping, Grd grid, Ext extension guide when its end is dragged later, Dir direction guides, Typ typed
@@ -55,28 +55,28 @@ Key in the shortcuts window):
 | Select (V) | y (moving) | y | – | – | – | y (x or y) | y | – | clears | – | – | – | y |
 | Rectangle, rounded | y | y | – | – | W H | square | y | y | Sel | no | y (shared) | y | y |
 | Polygons (6 forms) | y | y | – | – | W H | equal sides | y | y | Sel | no | y (shared) | y | no key·I1 |
-| Circle / oval | y | y | – | – | Ø / W H | oval / circle | y | y | Sel | no | y | y | y |
+| Circle / oval | y | y | – | – | Ø / W H | oval / circle | y | y | Sel | no | y (Circle / Oval on the PC·G → R77) | y | y |
 | Cloud | y | y | – | – | W H | square | y | y | Sel | no | y | y | y |
 | Line | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | – | y |
 | Arrow | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | y | y |
 | Polyline | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y | – | y |
-| Bent line | y | y | no·I2 | no·G (A1) | no·I3 | 15° (chord) | y | y | Sel | no | y | – | y |
+| Bent line | y | y | no·I2 | no·G → R78 | no·G → R80 (radius) | 15° (chord) | y | y | Sel | no | y | – | y |
 | Freehand | no·I4 | no·I4 | – | – | no·I3 | – | – | y | Sel | y | y | y | y |
 | Free shape (closed polyline, Edit points) | – | – | in Edit points | – | – | – | – | – | – | – | the polyline's | – | – |
 | Text | y | y | – | – | – | – | y | y | Sel; in the editor Esc drops the typing | no | y | Text menu | y |
 | Label in a shape | – (double-click) | – | – | – | – | – | – | – | drops the typing | – | the shape's | Text menu | y |
-| Dimension | y (not the line's offset) | y | no·G (A1) | no·G (A1) | no·I3 | 15° | y | y | Sel+ | y | y | y | y |
-| Measure | y | y | – | no·G (A1) | – | 15° | y | y | Sel (gone) | y | – | – | y |
+| Dimension | y (not the line's offset) | y | no·G → R78 | no·G → R78 | no·I3 | 15° | y | y | Sel+ | y | y | y | y |
+| Measure | y | y | – | no·G → R78 | – | 15° | y | y | Sel (gone) | y | – | – | y |
 | Construction line | y | y | – | y | ∠ | 15° | y | y | Sel | y | –·I5 | y | y |
 | Snap point | y | y | – | – | – | – | y | y | Sel+ | y | – | – | y |
-| Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size on the PC, A7) | y | y |
-| Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type on the PC, A7) | y | y |
-| Callout | y | y | – | y (from the tip) | no·G (A8) | 15° | y | y | **Sel**·G (A3) | y | y (kind on the PC) | y | y |
+| Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size on the PC·G → R77) | y | y |
+| Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type on the PC·G → R77) | y | y |
+| Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | **Sel**·G → R78 (Sel+) | y | y (kind on the PC·G → R77) | y | y |
 | Cut / Extend | own pick | – | – | – | – | swaps them | – | y | stroke, then Sel | y | – | – | y |
-| Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | – | – | y |
-| Edit points | y | y | y | no·G (A2) | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
+| Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | distance on the PC·G → R77 | – | y |
+| Edit points | y | y | y | no·G → R78 | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
 | Rotate by reference | y | y | – | y | ∠ | 15° of the turn | y | y | back | no | – | – | y |
-| Resize by a factor / with two points | y | y | – | – | factor box / dialog·G (A6) | no·I6 / 15° | y | y | back | no | – | – | y |
+| Resize by a factor / with two points | y | y | – | – | factor box / dialog·G → R80 (box) | no·I6 / 15° | y | y | back | no | – | – | y |
 
 **The object afterwards** (CS Copy style source and target, RC right-click entries of its own, Txt the Text menu, C/E Cut /
 Extend, Off Offset, EP Edit points, MG middle grips, Grp groups, Arr arrays, Mir mirror, Lck lock, Exp PNG / PDF, RT in the
@@ -88,7 +88,7 @@ render test drawing):
 | Line, arrow | y | Continue, Make pipe, Reverse, Join, Edit points | – | y / y | y | y | – | y | y | y | y | y | y |
 | Polyline | y | as line | – | y / y | y | y | y | y | y | y | y | y | y |
 | Bent line | y | as line | – | y / y (along its circle) | y | y | – | y | y | y | y | y | y |
-| Freehand | y | Edit points (no Join, Continue, Reverse·G A5) | – | y / y | y | y | – | y | y | y | y | y | y |
+| Freehand | y | Edit points (no Join, Continue, Reverse·G → R80) | – | y / y | y | y | – | y | y | y | y | y | y |
 | Free shape (closed) | y | Edit points, Remove fill / hatch | y (label) | y (one outline) / – | y | y | no·I7 | y | y | y | y | y | y |
 | Text | y | – | y | no·I8 (ignored) | – | no·I9 | – | y | y | y (stays readable) | y | y | y |
 | Dimension | y | – | y | edge only·I8 | – | no·I9 | – | y | y | y | y | y (unless left out) | y |
@@ -101,9 +101,10 @@ render test drawing):
 
 **Notes:** I1 the polygons have no key, R and the button bring them (round 34). I2 an arc has no straight extension
 ([features/snapping.md](features/snapping.md), row "Extension guide"). I3 typed sizes were built for boxes and straight lines
-only; dimensions, bent lines, freehand and text left out on purpose (round 28). I4 freehand never snaps
+only; dimensions, bent lines, freehand and text left out on purpose (round 28); confirmed by David on 2026-11-07, also no
+typed values for callouts, except that bent lines get a typed radius (round 80). I4 freehand never snaps
 ([features/snapping.md](features/snapping.md), "Used by"). I5 construction lines are not shapes: one fixed red look, never in
-groups, arrays, copies or exports (round 19). I6 one point has no direction (round 60). I7 middle grips only on open
+groups, arrays, copies or exports (round 19); their kind is still on the PC (→ R77). I6 one point has no direction (round 60). I7 middle grips only on open
 polylines and pipes; closed shapes are an open question ([features/modify.md](features/modify.md), row "Middle grips").
 I8 Cut ignores texts and callouts and takes dimensions and construction lines only as edges (round 39). I9 Edit points
 refuses text, dimensions and pictures (round 20). I10 Offset and Edit points on conveyors: a later option, agreed (round 50).
@@ -140,7 +141,7 @@ tool), update the column.
 [code.md](code.md). **A new hover panel:** `hoverPanel` (recipe in [code.md](code.md)), a screen in the pixel test.
 
 **A new right-click entry:** in ui-popups.js `contextMenu`, only when an object of its kind is selected, greyed (not hidden)
-when locked; one undo step; a one-step change gets `DT.preview.attach` if David wants previews there (question A4); a
+when locked; one undo step; a one-step change gets `DT.preview.attach` (David, 2026-11-07: every one-click change); a
 command that may be repeated goes through `repeatable` in ui-keys.js; a key gets a row in help.js `CATS`.
 
 **Keeping this file true:** a round that changes a capability updates its cell and, for a new shared system, a row above.

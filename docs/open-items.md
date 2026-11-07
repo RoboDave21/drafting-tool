@@ -1,20 +1,14 @@
 # Open items
 
-Part of the handover notes: start at [START.md](START.md). This file holds only what is open: the questions for David (the
-last rounds here, the ones that still matter from every round in [questions-for-david.md](questions-for-david.md); the older
-rounds' questions are under their history entries), what the AI never tested, the agreed plan, ideas and the known
-limitations. Budget: about 5,000 tokens (20,000 characters); a session that would make it longer moves text into the history.
+Part of the handover notes: start at [START.md](START.md). This file holds only what is open: what waits for David's
+feedback (his open questions are in [questions-for-david.md](questions-for-david.md); the older rounds' questions are under
+their history entries), what the AI never tested, the agreed plan, ideas and the known limitations. Budget: about 5,000
+tokens (20,000 characters); a session that would make it longer moves text into the history.
 
 ## Waiting for the user's feedback
 
-Rounds 63 to 67: built and tested by the AI, not yet tried by him. Everything older waits too (nearly every round since 8);
-the questions that still matter are in [questions-for-david.md](questions-for-david.md), all of them under the history entries.
-
-- Round 67 (the drawing's text in Arimo on the screen, in the PNG and in the PDF, the PDF with Arimo embedded and its special characters as real text, the PDF's letters spaced exactly as on the screen; ⌀ and ∅ become Ø): built and tested by the AI. Ask: do the letters look good on his screen and on paper; (decided during the round, his choice A: the font size kept so nothing moves, a 1.4 mm text has 1.35 mm capitals); is the PDF size fine (+28 KB per text style used).
-- Round 66 (Offset on construction lines; dimensions with the arrows' heads, Filled / Open / Dot in the dimension panel, the extension lines 1.5 mm beyond as before round 58, also on dimensions drawn since round 58; the text size field: the wheel the list, Up / Down 0.1 mm, Shift 1 mm): built and tested by the AI. Ask: do the dimensions look right now with thin and thick lines (the 1.6 mm heads at 0.25 mm)? Is 0.1 mm per key press right for the text size? Should a line lying on a construction line keep priority for Offset (now the line is taken there)? Not tested: his own screen, mouse and plans, printing on paper.
-- Round 65 (the Keyboard shortcuts window: six categories in a pill switch, two columns with key caps, a search field, the last category remembered): built and tested by the AI. Ask: is it easy to read and to find something now? Are the six names and the grouping right (`View & snap`, `While drawing` as its own group)? Is the search useful (the cursor is in it when the window opens)? Anything missing, or a row in the wrong group? Any of the AI's choices in the round 65 history entry to change. Round 65b (wider window, the mouse's wheel centred): does it still scroll on his screen? If so, which screen and Windows scaling.
-- Round 64 (the Callout tool: number in a circle, number on a line, note with an arrow): built and tested by the AI. Ask: do the sizes look right on his plans (the circle 3.5 mm across for one digit at 1.4 mm text, the dot, the 40 mm note width)? Should the next number fill gaps (now: highest + 1)? Should a copy keep its number instead of getting the next one? Should the tool stay after a callout (now yes, like dimensions)? Is N a good key, and the button's place under Text? Should notes get `Align` (now on the side of the arrow)? Any of the AI's choices in the round 64 history entry to change.
-- Round 63 (the Hatch menu's patterns as six picture tiles, 3 × 2, a hatch in two clicks, Off removes it; right-click `Remove fill` / `Remove hatch` on one or several objects): built and tested by the AI. Ask: are the tiles big enough and easy to tell apart (the pictures 40 × 20 px)? Is it right that the menu stays open after a tile? Should `Remove fill` / `Remove hatch` also make the next shapes of that tool unfilled / unhatched (now yes, like the style bar), and is their place in the menu (after `Shape`) good?
+Nothing. Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
+round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
 
 ## Never tested by the AI
 
@@ -33,39 +27,82 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 - The native Save / Open / Export dialogs (replaced by stand-ins), drag and drop of files, multi-page PDFs, Firefox, a
   real hardware Ctrl+C between two windows (the events were sent through DevTools), two real Edge windows handing drawings
   over, Edge's "Allow" for the clipboard on `file://`, the title bar colour of his app window, keyboard focus rings by Tab.
-- The Windows setup on his work PC (no admin rights, IT blocks installing programs): the real click on "Drafting tool" in
-  Greenshot's menu, the new icon in Explorer, a real company block, Windows 10, a folder from a GitHub ZIP.
-
-He has used the app since round 1 without reporting problems, but did not say which of these he tried.
+- The Windows setup on his work PC (it worked, then his IT department blocked it, 2026-11-07): the real click on "Drafting
+  tool" in Greenshot's menu, the new icon in Explorer, Windows 10, a folder from a GitHub ZIP.
 
 ## Planned next (agreed with him, in this order)
 
-1. **Round 72: split `js/tools.js`** (about 2,300 lines) along the lines of the round 71 audit (history entry of round 71,
-   finding f: step A the pure moves `cursors.js`, `style-keys.js`, `editcmds.js`, the stateless guide functions into
-   `snap.js`; step B one tool per later round in the delegated-tool pattern of [architecture.md](architecture.md)), no change
-   in behaviour, the way round 70 split `js/ui.js` (classic scripts, the load order in `index.html`, `docs/code.md` "Files"
-   updated; the render test, the full pixel test and the Text menu test must pass unchanged).
-2. **A feedback conversation** with him: the master chat goes through [questions-for-david.md](questions-for-david.md)
-   (with A1 to A8 of the round 71 audit).
-3. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
-   whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
-   `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
-   drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
-   export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
-   the clipboard format (`DT.copy` / `addCopies` in tools.js already rescale by `mmPerUnit`).
-4. **Layers.**
-5. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
+Rounds 73 to 81: agreed in the feedback conversation of 2026-11-07 (his words: the round 72 history entry); build them in
+the shared systems ([architecture.md](architecture.md)) and list the AI's own choices.
 
-He decided on 2026-10-30 to leave the PDF import as it is for now ("tackle it another time").
+1. **Round 73: the safe tools.js move** (no behaviour change). The parts the round 71 audit (its history entry, finding f,
+   step A) found movable as pure moves: the pointers, the style keys, the edit commands, the guide helpers, into named
+   files (the names and load order there), the method of round 70. The render test, the full pixel test and the Text menu
+   test pass unchanged.
+2. **Round 74: angles counter-clockwise everywhere.** His words: "in Germany and Austria the Einheitskreis decides, angles
+   always go counter-clockwise; clockwise is just wrong, prone to misunderstanding; change it everywhere it occurs". Every
+   angle field and every typed angle (the Position angle of shapes, arrays, construction lines, hatches, Rotate by reference,
+   line angles …) counts counter-clockwise; old drawings look exactly the same, only shown numbers change sign where they were
+   clockwise. Every angle field steps 1° per wheel notch and 0.1° per key, Shift bigger (was 15° / 1°).
+3. **Round 75: Auto sizes for text and lines.** His finding: the sizes he likes are constant in the plant, not on paper
+   (about 1.4 m text, 0.2 m line, 0.35 m conveyor label at 1:100 to 1:400; his readings: the round 72 history entry); mm on
+   paper felt wrong for every new drawing. Text and line width get Auto like the pipes' Auto width: Auto = text 1.4 m high
+   and lines 0.2 m wide in the plant (about double the plan's own labels, so his annotations stand out from the AutoCAD
+   ones, on purpose). An "Auto" entry at the top of the text size list showing the mm it gives ("Auto · 3.5 mm") and an Auto
+   tile in front of the width buttons; with Auto on the field shows the resulting mm greyed; typing, stepping or a width
+   button turns Auto off for that object or tool, clicking Auto turns it on again and re-sizes. Dimensions and callouts the
+   same; conveyor labels keep fitting inside as now. New drawings start with Auto on, old drawings keep their mm; Auto
+   objects follow a later scale change. One control per drawing next to the drawing scale, "Annotations as at: same as the
+   drawing / 1:100 / 1:150 / 1:200 / 1:300 / 1:400 / 1:500", which every Auto text and line follows. One Auto for everything
+   (for a 300 mm wall he clicks a thinner width, Auto goes off for that tool, the drawing remembers it per tool).
+4. **Round 76: hatches twice as large, the Auto hatch width rule.** He tested every pattern at Scale 2: all look best, so
+   the standard spacing of every pattern doubles (ANSI, Earth, Organic); old hatches keep their look (converted on open, as
+   round 53b did). Auto hatch line width: 0.1 mm at 1:100 (his test: perfect; 0.3 too big), proportional with the scale in
+   both directions down to 1:1000 (the largest he ever drew); the upper limit 0.18 mm stays, the lower limit goes; 3
+   decimals shown; checked again after the doubled spacing.
+5. **Round 77: tool choices per drawing.** The pipe size and bends, the conveyor's type and width, the callout kind, Circle /
+   Oval, the construction line kind and the last Offset distance move from the PC into the drawing (the round 61 pattern:
+   saved in the `.dtool`, crash backup, swapped with the tab, a new drawing starts with the standard). The rule for new tools:
+   everything a tool remembers lives in the drawing; the PC keeps only preferences (dark mode, Snap, Axes, recent colours,
+   Hex / RGB / OKLCH, help category). Four memories his list did not name:
+   [questions-for-david.md](questions-for-david.md).
+6. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
+   vertical) for the dimension's second point and the extension guide on a dragged dimension end, for the measuring tool and
+   for the ends of a bent line; in Edit points a dragged point gets the 90° / horizontal / vertical guides from a neighbour
+   (not only the neighbours' extensions); a newly placed callout stays selected like a dimension (Esc keeps the selection).
+7. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
+   direction, Make pipe, `Shape ▸`, Apply this style to all, all through `DT.preview.attach`, like Combine / Join / Align.
+8. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
+   with two points takes the length in a box at the mouse instead of the dialog (like Resize by a factor, Offset, the middle
+   grip); bent lines get one typed value while drawing / editing: the radius.
+9. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
+   always lie on the lowest layer, right for drawing on, but a PDF of a machine, cut to size, cannot be placed anywhere in the
+   drawing, and the later template library could not use PDFs. Agreed: the import route decides nothing; every picture or
+   PDF page is one kind of object with a role he chooses: "Plan" (locked at the bottom, scaled with the drawing, as plans are
+   now) or "Object" (free in the order like any shape, cropped, copied, later in the template library). A PDF or picture that
+   comes into an empty drawing starts as a plan and asks the scale, everything else starts as an object; a right-click entry
+   "Use as plan" / "Use as object" switches any of them at any time; a piece cut out of a plan with the scissors is an
+   object. Agreed in principle: the build session works out the details and lists its choices.
+10. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
+    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
+    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
+    drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
+    export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
+    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
+11. **Layers.**
+12. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed by him)
+## Planned later
 
-Whether vector content of a PDF can become vectors (pictures stay pictures), to fix speed and sharpness. The AI's answer:
-possible with pdf.js (`page.getOperatorList()` gives the paths, text and images); sharpness and the vector PDF export
-improve; speed only together with tricks (draw only the lines inside the view, keep the raster picture when zoomed out);
-the biggest win would be snapping to the plan's own lines and corners (`DT.snapTargets` in snap.js); limits: scanned PDFs
-are one picture, text, patterns and clipping need fallbacks; several rounds of work. Suggested: a quick feasibility check on
-one of his real plans, then combine it with the snapping work.
+- **An Electron app** (his plan, 2026-11-07, at a later date, together with the AI): `Setup.cmd` worked on his work PC, then
+  his IT department blocked it; Electron apps such as Obsidian install there without admin rights. Not in the plan for now
+  (the costs: [features/files-export.md](features/files-export.md), row "Own window").
+
+## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
+
+Whether the vector content of a PDF can become vectors (pictures stay pictures), for sharpness, speed and snapping to the
+plan's own lines. Possible with pdf.js, several rounds of work; suggested: a quick feasibility check on one of his real plans
+first. The AI's whole answer: the round 72 history entry.
 
 ## Ideas (not agreed yet; offer, do not just build)
 
@@ -73,23 +110,23 @@ one of his real plans, then combine it with the snapping work.
   in two with a motor only on one piece; a drive symbol for belts; inclined conveyors in the side view; inlet / outlet stubs
   on screws; a numbering per type that also renumbers after deleting.
 - Direction guides also from the polyline's first point (close a rectangle exactly) or from other points near the mouse
-  (AutoCAD's object snap tracking); guides in Edit points; perpendicular, tangent and parallel snapping; Shift while moving
+  (AutoCAD's object snap tracking); perpendicular, tangent and parallel snapping; Shift while moving
   whole shapes stopping on outlines.
-- Hatch: a gap around a label inside the shape (as CAD does); a hatch angle that turns with a turned shape; more patterns
+- Hatch: a gap around a label inside the shape (as CAD does); more patterns
   (concrete, gravel, water, insulation); a hatch for the areas of `Fill inside`.
 - Colour: a saved set of own colours per drawing, if one own colour is too few (the picker keeps the last 7 mixed colours
   on the PC); an opacity bar in the colour picker; copying the hex code with one click; the eyedropper as a key inside the
   picker; a dark canvas as an option.
-- Pictures: insert a picture from a file as a picture (today `Import` makes a plan of it; dropping it makes a picture); a
-  threshold slider for White see-through; import all pages of a multi-page PDF at once, side by side.
-- Dimension styles (ticks instead of arrows), chain dimensions; typed sizes also for dimensions, bent lines (chord, bend)
-  and relative coordinates (`@3,2`) as in AutoCAD.
+- Pictures: a threshold slider for White see-through; import all pages of a multi-page PDF at once, side by side.
+- Dimension styles (ticks instead of arrows), chain dimensions; relative coordinates (`@3,2`) as in AutoCAD.
 - Nested groups; aligning a single shape to the page; snapping while rotating; middle grips on closed shapes (a rectangle
   edited as a free shape would get four).
 - An "outline" of a line as a closed shape around it (Clipper can do it); Edit points: pulling handles out of a corner with
   Alt + drag (Illustrator), a pen tool that draws curves while clicking; a pipe-run report (lengths per colour or line
-  style); Electron as the app shell (step 2 of the own window, only if he wants it); pdf.js in a real background worker
+  style); pdf.js in a real background worker
   (only if redrawing is still too slow; needs a server).
+- From the round 71 audit (its finding g): a check script for the tool lists; one snapping and one 15° helper; one helper
+  for the typed boxes; step B of the tools.js split.
 
 ## Known limitations
 
@@ -114,7 +151,7 @@ one of his real plans, then combine it with the snapping work.
 - **Hatch:** on the screen, between "too fine" (a tint) and "close up" (exact lines), a hatch is drawn from repeating tiles: a
   touch softer than the exact lines, its spacing up to half a pixel per repeat off (PNG and PDF are always exact). Lines
   thinner than a screen pixel are drawn fainter. A hatch casts no shadow of its own. Pictures get no hatch. The pattern does
-  not turn with a turned shape. Over 400,000 lines in one exported shape become an even tint.
+  not turn with a turned shape (confirmed by him, like CAD). Over 400,000 lines in one exported shape become an even tint.
 - **Sharp at every scaling:** half a screen pixel stays where an odd number of pixels must be split: the thinnest line width
   sample, the dotted sample at 125 %, the colour squares' 2 px gaps at 125 %, the colour picker's 12 px bars at 125 %, text
   from side to side, the value in a field half a pixel low at 100 / 150 %; picture tiles within 1.5 px; the pills of one row
