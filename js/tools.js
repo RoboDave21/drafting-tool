@@ -3,12 +3,16 @@
  * tools.js - everything the mouse does on the canvas: drawing, selecting, moving,
  * resizing, rotating, text editing, calibration, measuring, dimensions, freehand lines,
  * "Resize" (to a known length), "Rotate by reference" (round 59: turning point, reference point, then live with guides), setting the zero point, cropping pictures and plans, cutting pictures out of a plan, snapping while doing so,
- * the export window (round 24), plus the edit commands (copy, paste, delete, order, all of one kind).
+ * the export window (round 24). Round 73 moved the parts without tool state into tools-pointers.js,
+ * tools-style-keys.js, tools-guides.js (they load before this file) and tools-edit-commands.js (after it).
  */
 (function () {
   const DT = window.DT;
   const canvas = DT.canvas;
   const ta = document.getElementById('textedit');
+  const T = DT.toolsShared; // from tools-pointers.js, tools-style-keys.js and tools-guides.js (round 73)
+  const BRUSH_CURSOR = T.BRUSH_CURSOR, PICK_CURSOR = T.PICK_CURSOR, guideSet = T.guideSet, piecesAt = T.piecesAt,
+    resizeCursor = T.resizeCursor, rotateCursor = T.rotateCursor, styleOf = T.styleOf, withShadow = T.withShadow;
 
   let drag = null; // what the current mouse drag is doing
   let calibA = null; // first calibration point
@@ -83,44 +87,6 @@
   // the first piece of a polyline or pipe, round 45: the direction point of a construction line) that starts on a line,
   // a polyline piece, a pipe or a construction line offers the same for that piece through its start. They go to DT.snapPoint as ext lines (snap.js: after points, before outlines; along them
   // it still stops on points, outlines and level with points). Shift (15° steps) and Alt (free) are not changed.
-  const GUIDE_TYPES = new Set(['line', 'poly', 'conv']); // round 57: conveyors too (their outline and centre line)
-  let guideMemo = null; // the pieces through the start point, found once per start { p, z, dirs }
-  function guideSet(p, dirs, label) { // the ext list: per direction straight on and 90°, then horizontal and vertical
-    const out = [], seen = [];
-    const add = function (ux, uy, lab) {
-      if (seen.some(function (v) { return Math.abs(v[0] * uy - v[1] * ux) < 1e-9; })) return; // the same line already
-      seen.push([ux, uy]);
-      out.push({ a: p, b: { x: p.x + ux, y: p.y + uy }, dir: true, label: lab });
-    };
-    for (const d of dirs) { add(d[0], d[1], label); add(-d[1], d[0], '90°'); }
-    add(1, 0, 'horizontal'); add(0, 1, 'vertical');
-    return out;
-  }
-  // the directions of the lines, polyline pieces and pipes (outline or centre line) that p lies on, and (round 45) of the
-  // construction lines through it
-  function piecesAt(p) {
-    const z = DT.view.zoom;
-    if (guideMemo && guideMemo.p === p && guideMemo.z === z) return guideMemo.dirs;
-    const tol = 0.5 / z, dirs = [];
-    for (const s of DT.doc.shapes) {
-      if (!GUIDE_TYPES.has(s.type) || s.id === DT.plHide || dirs.length >= 6) continue;
-      const bb = DT.aabb(s);
-      if (p.x < bb.x - tol || p.x > bb.x + bb.w + tol || p.y < bb.y - tol || p.y > bb.y + bb.h + tol) continue;
-      // round 57: a conveyor (on its outline or its centre line) gives its own direction, so "straight on" is along it
-      const conv = s.type === 'conv', segs = conv ? DT.snapGeom(s).segs.concat([[{ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }]]) : DT.snapGeom(s).segs;
-      for (const g of segs) {
-        const a = g[0], b = g[1], dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy);
-        if (L < 1e-9) continue;
-        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (L * L)));
-        if (Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y) > tol) continue;
-        if (conv) { const l = Math.hypot(s.x2 - s.x1, s.y2 - s.y1); if (l > 1e-9) dirs.push([(s.x2 - s.x1) / l, (s.y2 - s.y1) / l]); break; }
-        dirs.push([dx / L, dy / L]);
-      }
-    }
-    for (const x of DT.doc.xlines || []) if (dirs.length < 6 && DT.xlineDist(x, p) <= tol) dirs.push([x.dx, x.dy]); // round 45: a construction line
-    guideMemo = { p: p, z: z, dirs: dirs };
-    return dirs;
-  }
   // the direction at the end of the last piece of the polyline being drawn (a curve: its tangent there)
   function lastDir() {
     const n = pl.nodes, b = n[n.length - 1], a = n[n.length - 2];
@@ -155,97 +121,6 @@
     if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
     return DT.fmt(s.w, false) + ' × ' + DT.fmt(s.h);
   }
-
-  // Apply style values to one shape; values that make no sense for its type are skipped.
-  // For dimensions "fill" is the background behind the text; for freehand lines it only shows
-  // when the line is closed.
-  const SHADOW = ['shadow', 'shadowColor', 'shadowDist']; // every type except plans (round 18)
-  const HATCH = DT.HATCH_KEYS; // round 53: closed shapes, pipes and conveyors (hatch.js)
-  const ACCEPTS = {
-    box: ['kind', 'bump', 'stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
-    text: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align'].concat(SHADOW),
-    line: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'arrowStart', 'arrowEnd', 'arrowType'].concat(SHADOW),
-    dim: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'decimals', 'arrowType'].concat(SHADOW), // round 66: arrowType
-    free: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'smooth'].concat(SHADOW, HATCH),
-    path: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity'].concat(SHADOW, HATCH),
-    // free shapes (round 20, Edit points): open ones take arrowheads, closed ones a fill and a label
-    poly: ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'arrowStart', 'arrowEnd', 'arrowType', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign'].concat(SHADOW, HATCH),
-    // pipes (round 31): line colour, width and type for the outline, a fill between the outlines, the text style of the label
-    pipe: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
-    // conveyors (round 50): the outline's colour, width (Auto as pipes) and type, a fill inside, the label's text style
-    conv: ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline'].concat(SHADOW, HATCH),
-    // callouts (round 64): the leader, circle and line in the line colour, a background (Fill), the text style, a note's arrowhead
-    call: ['stroke', 'strokeOpacity', 'strokeWidth', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'arrowType'].concat(SHADOW),
-    // round 35: the see-through colour and Fill inside (its clicked areas, inSeeds, are not a style)
-    image: ['opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(SHADOW),
-    plan: ['opacity', 'colors', 'bwLevel', 'tint', 'lineW'],
-    snap: [] // a snap point (round 23) has no style
-  };
-  function acceptsOf(s) { return ACCEPTS[s.pipe ? 'pipe' : s.type] || []; }
-  DT.accepts = function (s, k) { return acceptsOf(s).indexOf(k) >= 0; };
-  // what a shape without a stored value is drawn with
-  const DRAWN = { autoW: false, strokeOpacity: 1, fill: 'none', fillOpacity: 1, dash: 'solid', textH: 3.5, bold: false, italic: false, underline: false, align: '', valign: '',
-    decimals: null, opacity: 1, whiteKey: false, colors: '', tint: '', arrowType: 'filled', keyColor: '', keyAuto: false, inFill: '', inFillOpacity: 1, inFillMode: 'all',
-    hatch: '' }; // round 53: the other hatch keys: DT.HATCH_STD
-  // The value of style key k that shape s is drawn with (round 21b): stored, or the default it is drawn with when
-  // nothing is stored. Undefined when s does not take k or does not show it (the fill of a line or an open
-  // polyline, the bumps of a box that is no cloud, the shadow colour and distance while it has no shadow).
-  // The bars show this and Copy style copies it, so neither shows nor carries a value the shape does not have.
-  DT.drawnStyle = function (s, k) {
-    if (!DT.accepts(s, k)) return undefined;
-    if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv' && s.type !== 'call') return undefined;
-    if (k === 'bump' && s.kind !== 'cloud') return undefined;
-    if (k === 'arrowType' && s.type === 'call') return s.kind === 'note' ? s.arrowType || 'filled' : undefined; // round 64: only a note has an arrowhead (a number a dot)
-    if (k === 'arrowType' && s.type === 'dim') return s.arrowType || 'filled'; // round 66: a dimension always shows its two heads
-    if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
-    if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
-    if (HATCH.indexOf(k) >= 0) { // round 53: only where a hatch can show; its settings only while it has one
-      if (!DT.canHatch(s)) return undefined;
-      if (k === 'hatch') return DT.hatchOf(s);
-      if (!DT.hatchOf(s)) return undefined;
-      if (k === 'hatchAuto') return !!s.hatchAuto; // round 53d: missing = off (a hatch drawn before keeps its width)
-      return s[k] != null ? s[k] : DT.HATCH_STD[k];
-    }
-    if (k === 'strokeWidth' && s.pipe) DT.pipeSyncW(s); // round 43: an Auto pipe's width as it is drawn now
-    if (k === 'strokeWidth' && s.type === 'conv') DT.convSyncW(s); // round 50: a conveyor's too
-    if (s[k] != null) return s[k];
-    if (k === 'textColor') return DT.textColorOf(s);
-    if (k === 'bump') return DT.BUMP;
-    if (k === 'bwLevel') return DT.BW_LEVEL;
-    if (k === 'lineW') return DT.PLAN_LINE;
-    if (k === 'keyTol') return DT.keyColorOf(s) ? DT.KEY_TOL : undefined; // round 35: only with a see-through colour
-    if (k === 'inGap') return DT.inFillOf(s) ? DT.IN_GAP : undefined;
-    if (k === 'shadow') return '';
-    if (k === 'shadowColor') return DT.SHADOW_COLOR;
-    if (k === 'shadowDist') return DT.SHADOW_DIST;
-    return DRAWN[k];
-  };
-  // the shadow of the style for the next shape (none: nothing stored)
-  function withShadow(s) {
-    const st = DT.style;
-    s.sizeRules = DT.SIZE_RULES; // round 58: drawn with the new size rules (arrowheads of lines, arrows and dimensions; core.js DT.newRules)
-    if (st.shadow) { s.shadow = st.shadow; s.shadowColor = st.shadowColor; s.shadowDist = st.shadowDist; }
-    if (st.strokeOpacity != null && st.strokeOpacity < 1) s.strokeOpacity = st.strokeOpacity; // round 54: the line opacity the tool remembers (missing = 100 %)
-    if (st.hatch && DT.hatchDef(st.hatch)) for (const k of HATCH) s[k] = st[k]; // round 53: the hatch the tool remembers
-    return s;
-  }
-  DT.applyTo = function (s, p) {
-    const ok = acceptsOf(s);
-    for (const k in p) {
-      if (ok.indexOf(k) < 0) continue;
-      // no "no line" for shapes that consist only of their line
-      if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'conv' || s.type === 'call' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
-      // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
-      // colour and distance of an older shadow, or none, and the menu showed another one)
-      if (k === 'shadow' && p.shadow && !DT.shadowOf(s)) { s.shadowColor = DT.SHADOW_COLOR; s.shadowDist = DT.SHADOW_DIST; }
-      // round 53: a hatch switched on where there was none starts with the standard settings, like a new shadow (the patch's own ones follow)
-      if (k === 'hatch' && p.hatch && !DT.hatchOf(s)) Object.assign(s, DT.HATCH_STD);
-      if (k === 'strokeWidth' && (s.pipe || s.type === 'conv') && !('autoW' in p)) delete s.autoW; // round 43: a width chosen for a pipe is a fixed width (round 50: a conveyor too)
-      if (k === 'autoW') { if (p[k]) s.autoW = true; else delete s.autoW; DT.pipeSyncW(s); DT.convSyncW(s); continue; }
-      s[k] = p[k];
-      if (k === 'smooth') DT.resmooth(s);
-    }
-  };
 
   function makeShape(tool, a, b, shift) {
     const st = DT.style;
@@ -367,19 +242,6 @@
     DT.refresh();
   };
 
-  const BRUSH_KEYS = ['stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'textH', 'textColor', 'bold', 'italic', 'underline', 'align', 'valign', 'smooth',
-    'opacity', 'whiteKey', 'colors', 'bwLevel', 'tint', 'lineW', 'decimals', 'bump', 'shadow', 'shadowColor', 'shadowDist', 'arrowType',
-    'keyColor', 'keyAuto', 'keyTol', 'inFill', 'inFillOpacity', 'inFillMode', 'inGap'].concat(DT.HATCH_KEYS); // round 53: the hatch too
-  // the style Copy style takes from s, as it is drawn (round 21b): "Auto" decimals, "Original" colours and "no shadow"
-  // are copied too; a fill that does not show (an open line) is not. null when s has none (a snap point).
-  function styleOf(s) {
-    const st = {};
-    for (const k of BRUSH_KEYS) {
-      const v = DT.drawnStyle(s, k);
-      if (v !== undefined) st[k] = v;
-    }
-    return Object.keys(st).length ? st : null;
-  }
   // Round 38 (his wish): with nothing selected Copy style starts with a pick step (no style yet): a click on an object
   // takes its style, then the give step as before. Plans are no source there (a click beside the objects would land on
   // the plan below them); a selected plan still gives its settings.
@@ -389,64 +251,6 @@
     DT.setTool('brush');
   };
   DT.brushPicking = function () { return DT.tool === 'brush' && !brushStyle; };
-
-  // ---------- all objects of one kind (round 24): select them, or give them the style of one ----------
-  // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
-  // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
-  const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', call: 'callouts',
-    poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'images',
-    plan: 'plans', snap: 'snap points' };
-  DT.kindOf = function (s) {
-    const k = s.type === 'box' ? s.kind : s.type === 'line' ? (DT.arcOf(s) ? 'arc' : s.arrowStart || s.arrowEnd ? 'arrow' : 'line')
-      : s.type === 'poly' ? (s.pipe ? 'pipe' : s.closed ? 'poly' : 'pline') : s.type;
-    return { key: k, name: KIND_NAMES[k] || 'objects' };
-  };
-  function allOfKind(s) {
-    const k = DT.kindOf(s).key;
-    return DT.doc.shapes.filter(function (x) { return DT.kindOf(x).key === k; });
-  }
-  // the drawing tool whose style memory a shape belongs to (round 33): the tool that draws its kind; none for combined
-  // shapes, pictures, plans and snap points. Closed free shapes (Edit points, closed polylines) go with the polyline.
-  const KIND_TOOL = { poly: 'pline' };
-  DT.styleToolOf = function (s) {
-    const k = DT.kindOf(s).key, t = DT.styleMemoryOf(KIND_TOOL[k] || k);
-    return DT.STYLE_TOOLS.indexOf(t) >= 0 ? t : null;
-  };
-  // A style change on selected shapes also becomes the memory of the tool that draws each of them (round 33, only that
-  // tool): keys is the patch that was applied. The first selected shape of a kind wins (it is what the bar shows).
-  // A line that gets arrowheads is an arrow afterwards, so Ends changed on a line go to the Arrow tool, not the Line tool.
-  DT.rememberStyle = function (sel, keys) {
-    const ks = Object.keys(keys);
-    if (ks.some(function (k) { return SHADOW.indexOf(k) >= 0; })) for (const k of SHADOW) if (ks.indexOf(k) < 0) ks.push(k);
-    if (ks.some(function (k) { return HATCH.indexOf(k) >= 0; })) for (const k of HATCH) if (ks.indexOf(k) < 0) ks.push(k); // round 53: all of the hatch
-    for (let i = sel.length - 1; i >= 0; i--) {
-      const s = sel[i], t = DT.styleToolOf(s);
-      if (!t) continue;
-      const m = DT.toolStyle(t);
-      for (const k of ks) {
-        if (!(k in m) || !DT.accepts(s, k)) continue;
-        const v = k === 'arrowStart' || k === 'arrowEnd' ? !!s[k] : k === 'arrowType' ? s[k] || 'filled' : DT.drawnStyle(s, k);
-        if (v !== undefined) m[k] = v;
-      }
-    }
-  };
-  DT.countKind = function (s) { return allOfKind(s).length; };
-  DT.selectKind = function (s) {
-    DT.sel = new Set(allOfKind(s).map(function (x) { return x.id; }));
-    DT.refresh();
-  };
-  // the style of s as Copy style takes it (not its text, size, place or points) onto all objects of its kind,
-  // in one undo step; it also becomes the style of the next ones
-  DT.styleToKind = function (s) {
-    const p = {};
-    Object.assign(p, styleOf(s));
-    const all = allOfKind(s);
-    for (const x of all) if (x !== s) DT.applyTo(x, p);
-    DT.rememberStyle([s], p); // the memory of the tool that draws this kind (round 33)
-    DT.commit();
-    DT.toast('All ' + all.length + ' ' + DT.kindOf(s).name + ' have this style now, and the next ones get it too. Undo brings the old styles back.', 5000);
-  };
 
   // ---------- text editing ----------
   let editOrig = '';
@@ -550,87 +354,6 @@
   });
 
   // ---------- mouse ----------
-  // Mouse pointer over a handle, like in other programs: double arrows along the direction a size
-  // handle pulls (turned with the shape), a round arrow on turning handles, a cross on line ends.
-  // Our own pointers (round 34, his wish: like Windows' own, not grainy): white with a crisp black edge and the size and
-  // weight of Windows' resize arrows, like the "Windows Aero" pointers his Windows uses (white with a black edge; the
-  // standard pointers stay the browser's). Each is drawn on a 32 px square for every screen scaling in CURSOR_SCALES
-  // (image-set): coordinates are given at 100 % and rounded to whole screen pixels of that scaling, the black edge is
-  // 1 px (2 px from 200 %), so the pointer is as sharp at 150 % as at 100 %. The parts melt into one outline: all of
-  // them are drawn black and a little larger first, then white. The hot spot is in CSS pixels (the middle, 16 16).
-  // Parts: r: [x0, y0, x1, y1, corner radius] a rectangle, p: [[x, y] …] a polygon, l: [x0, y0, x1, y1, width] a thick
-  // line with round ends, a: [cx, cy, r, from°, to°, width] an arc, cut: [x, y0, x, y1] a black gap (between fingers).
-  // A polygon with snap: true has its corners rounded to whole screen pixels like the rectangles (round 54b).
-  const CURSOR_SCALES = [1, 1.25, 1.5, 2, 3];
-  function cursorSvg(parts, k, turn) {
-    const n = Math.round(32 * k), e = Math.max(1, Math.floor(k)), R = function (v) { return Math.round(v * k); }, F = function (v) { return +(v * k).toFixed(2); };
-    let black = '', white = '', cuts = '';
-    for (const q of parts) {
-      if (q.r) {
-        const x = R(q.r[0]), y = R(q.r[1]), el = '<rect x="' + x + '" y="' + y + '" width="' + (R(q.r[2]) - x) + '" height="' + (R(q.r[3]) - y) + '" rx="' + F(q.r[4] || 0) + '"/>';
-        black += el; white += el;
-      } else if (q.p) {
-        const P = q.snap ? R : F; // snap: the corners on whole screen pixels (round 54b, the brush's straight edges stay crisp)
-        const el = '<path d="M' + q.p.map(function (c) { return P(c[0]) + ' ' + P(c[1]); }).join('L') + 'Z"/>';
-        black += el; white += el;
-      } else if (q.l || q.a) {
-        let d;
-        if (q.l) d = 'M' + F(q.l[0]) + ' ' + F(q.l[1]) + 'L' + F(q.l[2]) + ' ' + F(q.l[3]);
-        else {
-          const c = q.a, at = function (deg) { const t = (deg * Math.PI) / 180; return F(c[0] + c[2] * Math.cos(t)) + ' ' + F(c[1] + c[2] * Math.sin(t)); };
-          d = 'M' + at(c[3]) + 'A' + F(c[2]) + ' ' + F(c[2]) + ' 0 0 1 ' + at(c[4]);
-        }
-        const w = (q.l ? q.l[4] : q.a[5]) * k;
-        black += '<path d="' + d + '" fill="none" stroke-width="' + (w + 2 * e) + '"/>';
-        white += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + w + '"/>';
-      } else if (q.cut) {
-        const x = R(q.cut[0]), y = R(q.cut[1]);
-        cuts += '<rect x="' + x + '" y="' + y + '" width="' + e + '" height="' + (R(q.cut[3]) - y) + '"/>';
-      }
-    }
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + n + '" height="' + n + '" viewBox="0 0 ' + n + ' ' + n + '" stroke-linecap="round" stroke-linejoin="round">' +
-      '<g' + (turn ? ' transform="rotate(' + turn + ' ' + n / 2 + ' ' + n / 2 + ')"' : '') + '>' +
-      '<g fill="#000" stroke="#000" stroke-width="' + 2 * e + '">' + black + '</g><g fill="#fff" stroke="none">' + white + '</g><g fill="#000">' + cuts + '</g></g></svg>';
-  }
-  DT.cursorSvg = cursorSvg; // for tests
-  function cursorCss(parts, fallback, turn, hot) { // hot: the hot spot in CSS px ('x y'), else the middle (round 54b)
-    const set = CURSOR_SCALES.map(function (k) { return 'url("data:image/svg+xml,' + encodeURIComponent(cursorSvg(parts, k, turn)) + '") ' + k + 'x'; }).join(', ');
-    hot = hot || '16 16';
-    for (const f of ['image-set', '-webkit-image-set']) {
-      const v = f + '(' + set + ') ' + hot + ', ' + fallback;
-      if (window.CSS && CSS.supports('cursor', v)) return v;
-    }
-    return 'url("data:image/svg+xml,' + encodeURIComponent(cursorSvg(parts, 1, turn)) + '") ' + hot + ', ' + fallback; // a browser without image-set
-  }
-  // Turning handles (round 34): a curved double-headed arrow around the middle of what turns, turned towards the handle
-  // (deg: the direction from the middle to the handle, 0 = up, clockwise), in 15° steps
-  const ROT_PARTS = (function () {
-    const cx = 16, cy = 23, r = 10, out = [{ a: [cx, cy, r, -140, -40, 2] }];
-    for (const end of [[-140, -1], [-40, 1]]) { // the heads, along the arc beyond its ends
-      const t = (end[0] * Math.PI) / 180, px = cx + r * Math.cos(t), py = cy + r * Math.sin(t);
-      const dx = -Math.sin(t) * end[1], dy = Math.cos(t) * end[1], nx = dy, ny = -dx;
-      out.push({ p: [[px + dx * 5.5, py + dy * 5.5], [px - dx + nx * 4.5, py - dy + ny * 4.5], [px - dx - nx * 4.5, py - dy - ny * 4.5]] });
-    }
-    return out;
-  })();
-  const rotCursors = {};
-  function rotateCursor(deg) {
-    const a = ((Math.round((deg || 0) / 15) * 15) % 360 + 360) % 360;
-    return rotCursors[a] || (rotCursors[a] = cursorCss(ROT_PARTS, 'crosshair', a));
-  }
-  DT.rotateCursor = rotateCursor;
-  // Copy style (round 24b; round 34 a paint roller like its button) over the object that would get the style. Round 54b (his
-  // wish: a brush, not a roller, like the button): a flat brush standing upright, a narrow handle, the band, the bristles with
-  // two V notches (three tufts); each part its own outline, so a black line runs between them; the hot spot is the middle tuft's
-  // tip, where the brush touches the object (the roller's was the middle of the roller)
-  const BRUSH_PARTS = [{ r: [14, 2, 18, 11, 2] }, { r: [9, 12, 23, 16] },
-    { p: [[9, 17], [23, 17], [23, 24], [20, 21], [16, 24], [12, 21], [9, 24]], snap: true }];
-  const BRUSH_CURSOR = cursorCss(BRUSH_PARTS, 'pointer', 0, '16 24');
-  DT.BRUSH_CURSOR = BRUSH_CURSOR; // for tests
-  // Copy style's pick step (round 38): an eyedropper over the object whose style a click takes (take = eyedropper, give =
-  // brush, round 54b; the roller before); the hot spot is its tip
-  const PICK_CURSOR = cursorCss([{ l: [17.5, 14.5, 23, 9, 3] }, { l: [21, 7, 25, 11, 3] }, { l: [24.5, 7.5, 27, 5, 5] }, { l: [16, 16, 18, 14, 1.5] }], 'pointer');
-  DT.PICK_CURSOR = PICK_CURSOR; // for tests
   // Copy style: the object a click at wp would take the style from (pick step) or give it to (round 24b), drawn over in
   // blue, and the pointer; elsewhere the plain arrow
   function brushHoverAt(wp) {
@@ -640,19 +363,6 @@
     canvas.style.cursor = ok ? (brushStyle ? BRUSH_CURSOR : PICK_CURSOR) : 'default';
     if (ok !== DT.brushHover) { DT.brushHover = ok; DT.requestRender(); }
   }
-  // Moving the view (round 29c, his report: the browser's hand took the lime pointer colour of his Windows accessibility
-  // settings; round 34 drawn like Windows' pointers): an open hand while waiting, a gripping hand while dragging
-  const PALM = { r: [9, 14, 24, 26, 5] };
-  DT.PAN_CURSOR = cursorCss([PALM, { r: [9, 7, 13, 21, 2] }, { r: [13, 5, 17, 21, 2] }, { r: [17, 6, 21, 21, 2] }, { r: [21, 9, 24, 21, 1.5] },
-    { l: [10.5, 21.5, 5.5, 16.5, 4] }, { cut: [13, 9, 13, 17] }, { cut: [17, 8, 17, 17] }, { cut: [21, 11, 21, 17] }], 'default');
-  DT.PAN_DRAG_CURSOR = cursorCss([PALM, { r: [9, 11, 13, 21, 2] }, { r: [13, 10, 17, 21, 2] }, { r: [17, 10, 21, 21, 2] }, { r: [21, 12, 24, 21, 1.5] },
-    { l: [11, 22, 8, 19, 4] }, { cut: [13, 12, 13, 17] }, { cut: [17, 12, 17, 17] }, { cut: [21, 14, 21, 17] }], 'default');
-  const RESIZE_CURSORS =['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
-  function resizeCursor(dx, dy) { // dx, dy: direction in which the handle pulls
-    const a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 180;
-    return RESIZE_CURSORS[Math.round(a / 45) % 4];
-  }
-  DT.resizeCursor = resizeCursor;
   function handleCursor(sp) {
     const sel = DT.selected();
     const gr = sel.length === 1 && !DT.editingId && DT.segGripAt(sel[0], sp); // a middle grip (round 32): moves its piece sideways
@@ -2178,117 +1888,4 @@
     else if (r > 0) { s.kind = 'round'; s.radius = r; } else { s.kind = 'rect'; delete s.radius; }
     return r;
   }
-
-  // ---------- edit commands ----------
-  // clip = { shapes, images and plans (files by id), mmPerUnit (scale of the drawing they come from), key }
-  let clipboard = null, pasteN = 0;
-  // at: world point where the middle of the copies goes (Paste in the right-click menu)
-  function addCopies(clip, n, at) {
-    for (const id in clip.images || {}) if (!DT.doc.images[id]) DT.doc.images[id] = clip.images[id];
-    for (const id in clip.plans || {}) if (!DT.doc.plans[id]) DT.doc.plans[id] = clip.plans[id];
-    const ids = [], groups = {}, copies = clip.shapes.map(function (o) {
-      const s = DT.clone(o);
-      DT.migrateShape(s); // may come from a drawing in an older version of the tool
-      DT.hatchUpgrade(s, clip.version || 3, clip.mmPerUnit || DT.doc.mmPerUnit); // a clip of round 53 / 53b (another window)
-      s.id = DT.newId();
-      delete s.locked; // a copy can be moved, otherwise it would sit locked on top of the original
-      if (s.group) s.group = groups[s.group] || (groups[s.group] = 'g' + DT.newId()); // copies form their own group
-      return s;
-    });
-    const k = (clip.mmPerUnit || DT.doc.mmPerUnit) / DT.doc.mmPerUnit; // other drawing scale: keep the real size
-    let b = DT.boundsOf(copies);
-    if (Math.abs(k - 1) > 1e-9) {
-      for (const s of copies) DT.scaleShape(s, DT.clone(s), b.x + b.w / 2, b.y + b.h / 2, k, k);
-      b = DT.boundsOf(copies);
-    }
-    let dx = (12 * n) / DT.view.zoom, dy = dx;
-    const v0 = DT.fromScreen({ x: 0, y: 0 }), v1 = DT.fromScreen({ x: canvas.clientWidth, y: canvas.clientHeight });
-    if (at) { dx = at.x - (b.x + b.w / 2); dy = at.y - (b.y + b.h / 2); }
-    else if (b.x > v1.x || b.x + b.w < v0.x || b.y > v1.y || b.y + b.h < v0.y) { // not in view (another drawing): to the middle
-      dx = (v0.x + v1.x) / 2 - (b.x + b.w / 2); dy = (v0.y + v1.y) / 2 - (b.y + b.h / 2);
-    }
-    for (const s of copies) {
-      DT.moveFrom(s, s, dx, dy);
-      if (s.type === 'conv' && DT.convAutoName(s.text)) s.text = DT.convNextName(s.conv.kind); // round 50: a copy gets the next number
-      if (DT.callIsNum(s) && DT.callAutoNum(s.text)) s.text = DT.callNextNum(); // round 64: a position number too
-      DT.doc.shapes.push(s);
-      ids.push(s.id);
-    }
-    DT.setTool('select');
-    DT.sel = new Set(ids);
-    DT.commit();
-  }
-  DT.copy = function () {
-    if (!DT.sel.size) return null;
-    const shapes = DT.selected().map(DT.clone);
-    clipboard = { version: 5, shapes: shapes, images: DT.usedImages(shapes), plans: DT.usedPlans(shapes), mmPerUnit: DT.doc.mmPerUnit, key: Math.random().toString(36).slice(2) };
-    pasteN = 0;
-    return clipboard;
-  };
-  // clip: shapes from the system clipboard (see picture.js); without it the last copy in this window.
-  // at: world point for the middle of the copies (right-click menu), otherwise a little beside the last ones
-  DT.paste = function (clip, at) {
-    if (clip && (!clipboard || clip.key !== clipboard.key)) { clipboard = clip; pasteN = 0; }
-    if (clipboard && clipboard.shapes.length) addCopies(clipboard, ++pasteN, at);
-  };
-  DT.canPaste = function () { return !!(clipboard && clipboard.shapes.length); };
-  DT.duplicate = function () { if (DT.sel.size) addCopies({ version: 5, shapes: DT.selected(), mmPerUnit: DT.doc.mmPerUnit }, 1); };
-  DT.deleteSel = function () {
-    if (DT.xsel) { // the selected construction line
-      DT.doc.xlines = (DT.doc.xlines || []).filter(function (x) { return x.id !== DT.xsel; });
-      DT.xsel = null;
-      return DT.commit();
-    }
-    if (DT.tool === 'node') return DT.points.remove(); // Edit points: Delete removes the selected points, never the shape
-    if (!DT.sel.size) return;
-    if (DT.tool === 'crop') DT.setTool('select');
-    DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
-    DT.sel = new Set();
-    DT.commit();
-  };
-  DT.selectAll = function () { // everything except the plans (as before, when the plan was the background) and the construction lines
-    DT.xsel = null;
-    DT.sel = new Set(DT.doc.shapes.filter(function (s) { return !DT.isPlan(s); }).map(function (s) { return s.id; }));
-    DT.refresh();
-  };
-  DT.nudge = function (dx, dy) {
-    const k = 1 / DT.view.zoom, xs = !DT.sel.size && DT.xsel && DT.xlineById(DT.xsel);
-    if (xs) { DT.moveXline(xs, dx * k, dy * k); return DT.commit(); } // a construction line moves too
-    if (DT.tool === 'node' && DT.points.moveBy(dx * k, dy * k)) return; // Edit points: the selected points
-    if (!DT.sel.size) return;
-    for (const s of DT.selected()) if (!s.locked) DT.moveFrom(s, s, dx * k, dy * k);
-    DT.commit();
-  };
-  // all the way to the front or back
-  DT.order = function (front) {
-    if (!DT.sel.size) return;
-    const a = DT.doc.shapes.filter(function (s) { return DT.sel.has(s.id); });
-    const b = DT.doc.shapes.filter(function (s) { return !DT.sel.has(s.id); });
-    DT.doc.shapes = front ? b.concat(a) : a.concat(b);
-    DT.commit();
-  };
-  // one step forward or back: past the next shape, or past a whole group as one
-  DT.orderStep = function (up) {
-    if (!DT.sel.size) return;
-    const runs = []; // drawing order in runs of shapes with the same group and selection
-    for (const s of DT.doc.shapes) {
-      const on = DT.sel.has(s.id), last = runs[runs.length - 1];
-      if (last && s.group && last.group === s.group && last.on === on) last.shapes.push(s);
-      else runs.push({ group: s.group, on: on, shapes: [s] });
-    }
-    const swap = function (i) { const t = runs[i]; runs[i] = runs[i + 1]; runs[i + 1] = t; };
-    if (up) { for (let i = runs.length - 2; i >= 0; i--) if (runs[i].on && !runs[i + 1].on) swap(i); }
-    else { for (let i = 1; i < runs.length; i++) if (runs[i].on && !runs[i - 1].on) swap(i - 1); }
-    DT.doc.shapes = [].concat.apply([], runs.map(function (r) { return r.shapes; }));
-    DT.commit();
-  };
-  // locks the selection, or unlocks it if everything in it is locked already
-  DT.toggleLock = function () {
-    const sel = DT.selected();
-    if (!sel.length) return;
-    const lock = !sel.every(function (s) { return s.locked; });
-    if (lock && DT.tool === 'crop') DT.setTool('select');
-    for (const s of sel) { if (lock) s.locked = true; else delete s.locked; }
-    DT.commit();
-  };
 })();

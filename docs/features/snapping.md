@@ -66,7 +66,7 @@ mouse move for single points (fine for hundreds of shapes; cache them if large d
   in `ok`; ui-icons.js `ICON.snappt`, ui-bars.js `TOOLS`, `HINTS`, ui-keys.js `TOOL_KEYS.s`, ui-dialogs.js `nameSnap` (`DT.ui.nameSnap`,
   dialog `dlgSnapName`),
   `Name…` in the right-click menu.
-- **direction guides:** tools.js `GUIDE_TYPES` (line, poly, conv), `guideMemo`, `guideSet(p, dirs, label)`, `piecesAt(p)`
-  (also `DT.doc.xlines`; a conveyor gives its axis direction once), `lastDir()`, `drawGuides()`, `snapDraw(e, wp)` (the
+- **direction guides:** tools-guides.js `GUIDE_TYPES` (line, poly, conv), `guideMemo`, `guideSet(p, dirs, label)`, `piecesAt(p)`
+  (also `DT.doc.xlines`; a conveyor gives its axis direction once); tools.js `lastDir()`, `drawGuides()`, `snapDraw(e, wp)` (the
   polyline / pipe rubber band and clicks, the second point of lines, arrows, conveyors and callouts, the construction line's
   second point); render.js `drawSnap` (the guide names).

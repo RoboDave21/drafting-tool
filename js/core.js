@@ -79,7 +79,7 @@
   DT.styleMemoryOf = function (t) { return STYLE_SHARE[t] || t; };
   // Round 58 (his reference plan, A0 at 1:400: labels 1.5 mm, dimensions 1.3 mm, hairlines): new text starts at 1.4 mm and
   // new lines at 0.25 mm (were 3.5 mm and 0.5 mm). Sizes stay in mm on paper. Objects without a stored value are still drawn
-  // with the old values (DT.fontMm 3.5, tools.js DRAWN), so older drawings look the same.
+  // with the old values (DT.fontMm 3.5, tools-style-keys.js DRAWN), so older drawings look the same.
   DT.TEXT_H = 1.4;
   DT.LINE_W = 0.25;
   const SHARED_DEFAULT = { textH: DT.TEXT_H };

@@ -39,7 +39,7 @@
     return mode();
   };
 
-  // ---------- pointers: white with a black edge like the others (tools.js); a pick box with a small sign ----------
+  // ---------- pointers: white with a black edge like the others (tools-pointers.js); a pick box with a small sign ----------
   function cursor(parts, fallback) {
     const box = [{ l: [11.5, 11.5, 20.5, 11.5, 1] }, { l: [20.5, 11.5, 20.5, 20.5, 1] }, { l: [20.5, 20.5, 11.5, 20.5, 1] }, { l: [11.5, 20.5, 11.5, 11.5, 1] }];
     const all = box.concat(parts), set = [1, 1.25, 1.5, 2, 3].map(function (k) { return 'url("data:image/svg+xml,' + encodeURIComponent(DT.cursorSvg(all, k)) + '") ' + k + 'x'; }).join(', ');

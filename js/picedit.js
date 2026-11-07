@@ -134,7 +134,7 @@
   let memo = { id: '', seeds: null, key: '', set: NONE };
   // pointers: a paint bucket, tipped over, the paint dropping at the bottom left: the drop is the hot spot (HOT, CSS px),
   // where a click fills; + (adds) or − (removes) at the upper right, away from the drop (round 42b, his report: the sign
-  // under the bucket looked like the point that clicks). White with a black edge like the other pointers (tools.js
+  // under the bucket looked like the point that clicks). White with a black edge like the other pointers (tools-pointers.js
   // cursorSvg), the signs on whole pixels at every scaling.
   const BUCKET = [{ p: [[17, 12], [24, 19], [17, 26], [10, 19]] }, { a: [17, 19, 7, 180, 270, 1] }, { l: [10, 19, 10, 21.5, 1.5] },
     { r: [8.5, 21.5, 11.5, 25.5, 1.5] }];
