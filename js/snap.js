@@ -255,7 +255,7 @@
       if (d <= r) hits.push({ x: x, q: q, d: d });
     }
     if (!hits.length) return null;
-    hits.sort(function (u, v) { return u.d - v.d; });
+    hits.sort(function (u, v) { return (u.x.dir ? 1 : 0) - (v.x.dir ? 1 : 0) || u.d - v.d; }); // round 78: an extension before a direction guide (Edit points has both)
     if (hits.length > 1) { // two extensions: where they cross
       const c = crossLines(hits[0].x.a, hits[0].x.b, hits[1].x.a, hits[1].x.b);
       if (c && Math.hypot(c.x - p.x, c.y - p.y) <= r) {

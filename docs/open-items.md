@@ -32,20 +32,16 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 78 to 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, 75, Auto sizes and the annotation scale, 76, hatches twice as large, and 77, tool choices per drawing, are done): agreed in the feedback
+Rounds 79 to 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, 75, Auto sizes and the annotation scale, 76, hatches twice as large, 77, tool choices per drawing, and 78, guides everywhere and the callout staying selected, are done): agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build them in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
-1. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
-   vertical) for the dimension's second point and the extension guide on a dragged dimension end, for the measuring tool and
-   for the ends of a bent line; in Edit points a dragged point gets the 90° / horizontal / vertical guides from a neighbour
-   (not only the neighbours' extensions; the guide helpers: tools-guides.js); a newly placed callout stays selected like a dimension (Esc keeps the selection).
-2. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
+1. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
    direction, Make pipe, `Shape ▸`, Apply this style to all, all through `DT.preview.attach`, like Combine / Join / Align.
-3. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
+2. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
    with two points takes the length in a box at the mouse instead of the dialog (like Resize by a factor, Offset, the middle
    grip); bent lines get one typed value while drawing / editing: the radius.
-4. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
+3. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
    always lie on the lowest layer, right for drawing on, but a PDF of a machine, cut to size, cannot be placed anywhere in the
    drawing, and the later template library could not use PDFs. Agreed: the import route decides nothing; every picture or
    PDF page is one kind of object with a role he chooses: "Plan" (locked at the bottom, scaled with the drawing, as plans are
@@ -53,14 +49,14 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build them i
    comes into an empty drawing starts as a plan and asks the scale, everything else starts as an object; a right-click entry
    "Use as plan" / "Use as object" switches any of them at any time; a piece cut out of a plan with the scissors is an
    object. Agreed in principle: the build session works out the details and lists its choices.
-5. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
+4. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
    drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
    export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
-6. **Layers.**
-7. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
+5. **Layers.**
+6. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
 ## Planned later
 

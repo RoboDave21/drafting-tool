@@ -102,6 +102,10 @@
     }
     if (DT.tool === 'xline' && xA) { const dirs = piecesAt(xA); return dirs.length ? guideSet(xA, dirs, 'straight on') : []; } // round 45: its direction point
     if (DT.tool === 'call') { if (!callA) return []; const dirs = piecesAt(callA); return guideSet(callA, dirs, 'straight on'); } // round 64: a callout's text from its tip: horizontal, vertical (and straight on, 90° on a line)
+    if (DT.tool === 'dim' || DT.tool === 'arc' || DT.tool === 'measure') { // round 78: the second point of a dimension, a bent line, a measurement:
+      const a = DT.tool === 'measure' ? measA : dimJob && dimJob.stage === 1 ? dimJob.a : null; // horizontal, vertical (and straight on, 90° on a line)
+      return a ? guideSet(a, piecesAt(a), 'straight on') : [];
+    }
     if (DT.tool !== 'line' && DT.tool !== 'arrow' && DT.tool !== 'conv') return []; // round 50: a conveyor like a line
     const a = drawA || (drag && drag.mode === 'draw' ? drag.a : null);
     if (!a) return [];
@@ -448,7 +452,7 @@
         else {
           const p1 = h.id === 'p1', end = p1 ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 }, other = p1 ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
           drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0,
-            ext: (s.type === 'line' && !DT.arcOf(s)) || s.type === 'conv' ? [{ a: other, b: end }] : null }; // a straight line: its own direction (round 32)
+            ext: (s.type === 'line' && !DT.arcOf(s)) || s.type === 'conv' || s.type === 'dim' ? [{ a: other, b: end }] : null }; // a straight line: its own direction (round 32; a dimension too, round 78)
         }
         return;
       }
@@ -922,7 +926,7 @@
     }
     if (dimJob) {
       const s = DT.draft;
-      if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp); s.x2 = b.x; s.y2 = b.y; }
+      if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapDraw(e, wp); s.x2 = b.x; s.y2 = b.y; } // round 78: with the guides
       else if (dimJob.arc) { setBend(s, snapPt(e, wp)); DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y }; }
       else { const g = DT.dimGeom(s); s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny; }
       DT.refresh();
@@ -965,7 +969,7 @@
       return;
     }
     if (measA) {
-      DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : snapPt(e, wp);
+      DT.overlay.measure.b = e.shiftKey ? snapAngle(measA, wp) : snapDraw(e, wp); // round 78: with the guides
       DT.refresh();
       return;
     }
@@ -1254,7 +1258,7 @@
       if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'dimpt') {
       if (dimJob && dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
-        dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : snapPt(e, wp));
+        dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : snapDraw(e, wp));
         DT.overlay.snap = null;
         DT.refresh();
       }

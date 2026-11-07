@@ -13,8 +13,8 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | System | What it does | Where (entry) | Users | Rule |
 |---|---|---|---|---|
 | Snapping | Snaps one point: snap points, points / crossings, guides, outlines, x / y guides, grid; draws the mark through `DT.overlay.snap` | snap.js `DT.snapPoint(p, exclude, ext)`; candidates of each kind `DT.snapGeom(s)`; `snapTargets`, `snapMove` (moving), `snapAlong` (along Shift or a guide) | every tool in `SNAP_TOOLS` (tools.js `snapPt` / `snapDraw`), handles in Select, moving (`snapMove`), Edit points and middle grips (points.js), Offset (trim.js), Pick centre (array.js), free crop (picedit.js) | Every point placed or dragged snaps through `DT.snapPoint`; Snap off or Alt = free. A new object kind lists its points and outline in `DT.snapGeom`. |
-| Direction guides while drawing | Endless guides `90°`, `straight on`, `horizontal`, `vertical` through the start or last point | built in tools-guides.js `guideSet` (the guide lines through a point), `piecesAt` (the directions there), `GUIDE_TYPES` (shared with tools.js through `DT.toolsShared`); which tool gets them: tools.js `drawGuides` (per tool!), plus Rotate by reference and a callout's text end; snapped in snap.js `onExt`; drawn by render.js `drawSnap` (the names) | line, arrow, conveyor, polyline, pipe, construction line, callout, Rotate by reference, dragging a callout's text end | A new tool that places a second point after a first is added to `drawGuides` only after David says so (matrix column "Dir"). |
-| Extension guide | A dragged end locks onto the line of its piece | the `ext` list of `DT.snapPoint`; tools.js `downSelect` (`drag.ext`), points.js `nodeDrag` | end handles of straight lines, arrows, conveyors; Edit points | |
+| Direction guides while drawing | Endless guides `90°`, `straight on`, `horizontal`, `vertical` through the start or last point | built in tools-guides.js `guideSet` (the guide lines through a point), `piecesAt` (the directions there), `GUIDE_TYPES` (shared with tools.js through `DT.toolsShared`); which tool gets them: tools.js `drawGuides` (per tool!), plus Rotate by reference and a callout's text end, and points.js `nodeDrag` (Edit points, round 78); snapped in snap.js `onExt` (an extension before a direction guide); drawn by render.js `drawSnap` (the names) | line, arrow, conveyor, polyline, pipe, construction line, callout, dimension, measuring, bent line (round 78), Rotate by reference, dragging a callout's text end, Edit points (from the neighbours, round 78) | A new tool that places a second point after a first is added to `drawGuides` only after David says so (matrix column "Dir"). |
+| Extension guide | A dragged end locks onto the line of its piece | the `ext` list of `DT.snapPoint`; tools.js `downSelect` (`drag.ext`), points.js `nodeDrag` | end handles of straight lines, arrows, conveyors, dimensions (round 78); Edit points | |
 | Shift = 15° | Steps from the start point, still snapping along | tools.js `snapAngle` (calls `snapAlong`); own copies in points.js and picedit.js | all two-point tools, polyline / pipe pieces, Edit points | |
 | Typed values at the mouse | Boxes on the shape: W / H, Ø, L / ∠, ∠, factor; digits start typing, Tab, Enter, Backspace | tools.js `DT.typeIn` (`tiKind`, `tiState`, `typedVal`, `boxEnd`, `lineEnd`), `DT.placeTypeIn` (render.js calls it every frame); values `DT.parseLen` / `parseAngle` / `calc` | box forms, circle, line, arrow, conveyor, polyline, pipe, construction line, Rotate by reference, Resize by a factor; **own boxes** with the same look: Offset (trim.js `#offsetIn`), the middle grip (points.js `DT.segType`, `#segIn`) | A new typed value is a kind in `tiKind` and `placeTypeIn`; values always through `DT.parseLen` (units, calculations). |
 | Number fields | Steps, wheel, typing, Esc | ui-fields.js `stepper(el, spec)`, `nextValue`, the click-selects-all list | every bar field, panel fields (conveyor width / height), the Array panel, dialogs; the colour picker has its own (`FIELDS`) | [design/fields.md](design/fields.md): every field follows it and is in its inventory. |
@@ -45,7 +45,8 @@ Names are functions in the code (line numbers drift; search for the name). "User
 
 Confirmed in the code (round 71). In two halves so it fits a screen; the rows are the same.
 **y** yes, **–** does not apply, **no·I** no on purpose (note), **no·G** a gap (questions A1 to A8 of round 71, all
-answered by David on 2026-11-07; **→ R*nn*** the round of [open-items.md](open-items.md) "Planned next" that closes it). Esc: **Sel** back to Select, nothing
+answered by David on 2026-11-07; **→ R*nn*** the round of [open-items.md](open-items.md) "Planned next" that closes it;
+A1 to A3 closed by round 78, marked **(R78)**). Esc: **Sel** back to Select, nothing
 selected; **Sel+** back to Select, the new object stays selected; **back** everything as before.
 
 **While drawing** (Snp snapping, Grd grid, Ext extension guide when its end is dragged later, Dir direction guides, Typ typed
@@ -62,21 +63,21 @@ Key in the shortcuts window):
 | Line | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | – | y |
 | Arrow | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | y | y |
 | Polyline | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y | – | y |
-| Bent line | y | y | no·I2 | no·G → R78 | no·G → R80 (radius) | 15° (chord) | y | y | Sel | no | y | – | y |
+| Bent line | y | y | no·I2 | y (R78) | no·G → R80 (radius) | 15° (chord) | y | y | Sel | no | y | – | y |
 | Freehand | no·I4 | no·I4 | – | – | no·I3 | – | – | y | Sel | y | y | y | y |
 | Free shape (closed polyline, Edit points) | – | – | in Edit points | – | – | – | – | – | – | – | the polyline's | – | – |
 | Text | y | y | – | – | – | – | y | y | Sel; in the editor Esc drops the typing | no | y | Text menu | y |
 | Label in a shape | – (double-click) | – | – | – | – | – | – | – | drops the typing | – | the shape's | Text menu | y |
-| Dimension | y (not the line's offset) | y | no·G → R78 | no·G → R78 | no·I3 | 15° | y | y | Sel+ | y | y | y | y |
-| Measure | y | y | – | no·G → R78 | – | 15° | y | y | Sel (gone) | y | – | – | y |
+| Dimension | y (not the line's offset) | y | y (R78) | y (R78) | no·I3 | 15° | y | y | Sel+ | y | y | y | y |
+| Measure | y | y | – | y (R78) | – | 15° | y | y | Sel (gone) | y | – | – | y |
 | Construction line | y | y | – | y | ∠ | 15° | y | y | Sel | y | –·I5 | y | y |
 | Snap point | y | y | – | – | – | – | y | y | Sel+ | y | – | – | y |
 | Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size too, R77) | y | y |
 | Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type too, R77) | y | y |
-| Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | **Sel**·G → R78 (Sel+) | y | y (kind too, R77) | y | y |
+| Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | Sel+ (R78) | y | y (kind too, R77) | y | y |
 | Cut / Extend | own pick | – | – | – | – | swaps them | – | y | stroke, then Sel | y | – | – | y |
 | Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | y (distance, R77) | – | y |
-| Edit points | y | y | y | no·G → R78 | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
+| Edit points | y | y | y | y (from the neighbours, R78) | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
 | Rotate by reference | y | y | – | y | ∠ | 15° of the turn | y | y | back | no | – | – | y |
 | Resize by a factor / with two points | y | y | – | – | factor box / dialog·G → R80 (box) | no·I6 / 15° | y | y | back | no | – | – | y |
 

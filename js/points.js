@@ -8,7 +8,7 @@
  * 'poly', core.js) with exactly its look. tools.js passes the mouse to this file while the tool is active.
  */
 (function () {
-  const DT = window.DT;
+  const DT = window.DT, T = DT.toolsShared; // T.guideSet (tools-guides.js, round 78)
   const canvas = DT.canvas;
   let ed = null; // { id: the shape being edited, sel: Set of points 'contour:index' }
   let pd = null; // what the current mouse drag does here
@@ -307,19 +307,34 @@
   }
   // a drag of the selected points, grabbed at point k
   function nodeDrag(p, k, wp, sp) {
-    const q = parse(k), n = nodeOf(p, k), r = p.contours[q.c], len = r.length, nb = [], ext = [], pipe = DT.isPipe(p);
+    const q = parse(k), n = nodeOf(p, k), r = p.contours[q.c], len = r.length, nb = [], ext = [], guides = [], pipe = DT.isPipe(p);
     for (const j of [q.i - 1, q.i + 1]) { // the neighbours that stay where they are (Shift: 15° steps from them)
       const i = p.closed ? (j + len) % len : j;
       if (i >= 0 && i < len && i !== q.i && !ed.sel.has(key(q.c, i))) {
-        nb.push({ x: r[i].x, y: r[i].y });
+        const m = r[i], at = { x: m.x, y: m.y };
+        nb.push(at);
         // round 32: a straight piece to it offers its extension (the point keeps that piece's angle)
-        const straight = pipe || (j < q.i ? !r[i].o && !n.i : !n.o && !r[i].i);
-        if (straight) ext.push({ a: { x: r[i].x, y: r[i].y }, b: { x: n.x, y: n.y } });
+        const straight = pipe || (j < q.i ? !m.o && !n.i : !n.o && !m.i);
+        if (straight) ext.push({ a: at, b: { x: n.x, y: n.y } });
+        // round 78: the direction guides from the neighbour (tools-guides.js): 90° to its other piece (when that piece
+        // stays put), horizontal and vertical; a guide on the same line as this neighbour's extension is left out
+        const s1 = j - q.i, k2 = p.closed ? (i + s1 + len) % len : i + s1;
+        let dir = [];
+        if (k2 >= 0 && k2 < len && k2 !== q.i && !ed.sel.has(key(q.c, k2))) {
+          const c = r[k2], h = s1 > 0 ? m.o || c.i || [c.x, c.y] : m.i || c.o || [c.x, c.y]; // its other piece's direction at the neighbour
+          const dx = m.x - h[0], dy = m.y - h[1], L = Math.hypot(dx, dy);
+          if (L > 1e-9) dir = [[dx / L, dy / L]];
+        }
+        const ex = straight ? [n.x - m.x, n.y - m.y] : null;
+        for (const g of T.guideSet(at, dir, null)) {
+          if (ex && Math.abs(ex[0] * (g.b.y - at.y) - ex[1] * (g.b.x - at.x)) < 1e-6 * Math.hypot(ex[0], ex[1])) continue;
+          guides.push(g);
+        }
       }
     }
     const extra = []; // the points that stay are snap targets
     p.contours.forEach(function (rr, c) { rr.forEach(function (m, i) { if (!ed.sel.has(key(c, i))) extra.push({ x: m.x, y: m.y, k: 'corner' }); }); });
-    return { mode: 'nodes', keys: Array.from(ed.sel), grab: { x: n.x, y: n.y }, nb: nb, ext: ext, extra: extra, a: wp, sp: sp, moved: false };
+    return { mode: 'nodes', keys: Array.from(ed.sel), grab: { x: n.x, y: n.y }, nb: nb, ext: ext, guides: ext.concat(guides), extra: extra, a: wp, sp: sp, moved: false };
   }
   DT.points.down = function (e, sp, wp) {
     pd = null;
@@ -369,7 +384,7 @@
         let best = null;
         for (const f of from) { const c = snapAngle(f, t), dd = Math.hypot(c.x - t.x, c.y - t.y); if (!best || dd < best.d) best = { p: c, d: dd, f: f }; }
         t = DT.snapAlong(best.f, best.p, [ed.id], e.altKey, d.ext); // and along that direction onto outlines, points (round 30d) and the other piece's extension (round 32)
-      } else t = snap(e, t, d.ext);
+      } else t = snap(e, t, d.guides); // the extensions and (round 78) the direction guides from the neighbours
       shift(p, d.orig, d.keys, t.x - d.grab.x, t.y - d.grab.y);
       syncPic();
       const c = DT.coordOf(t);

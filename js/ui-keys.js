@@ -132,7 +132,7 @@
     else if (k === 'Delete' || k === 'Backspace') DT.deleteSel();
     else if (k === 'Escape') { // cancels "Resize" (by a factor: its size goes back, round 60), "Rotate by reference" (its turn goes back), "Set zero point" and ends cropping with the selection kept
       closePops();
-      const keep = ['realsize', 'rotref', 'scalef', 'origin', 'crop', 'dim', 'node', 'pline', 'pipe', 'snappt', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23)
+      const keep = ['realsize', 'rotref', 'scalef', 'origin', 'crop', 'dim', 'node', 'pline', 'pipe', 'snappt', 'call', 'exwin'].indexOf(DT.tool) >= 0; // dim: the dimension just drawn stays selected; pline: the polyline just finished; snappt: the point just placed (round 23); call: the callout just placed (round 78)
       DT.setTool('select');
       if (!keep) DT.sel = new Set();
       DT.refresh();

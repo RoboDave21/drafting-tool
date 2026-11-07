@@ -11,14 +11,16 @@
 
   const GUIDE_TYPES = new Set(['line', 'poly', 'conv']); // round 57: conveyors too (their outline and centre line)
   let guideMemo = null; // the pieces through the start point, found once per start { p, z, dirs }
-  function guideSet(p, dirs, label) { // the ext list: per direction straight on and 90°, then horizontal and vertical
+  // the ext list: per direction straight on and 90°, then horizontal and vertical; label null (round 78, Edit points):
+  // no straight-on line, only 90°, horizontal and vertical
+  function guideSet(p, dirs, label) {
     const out = [], seen = [];
     const add = function (ux, uy, lab) {
       if (seen.some(function (v) { return Math.abs(v[0] * uy - v[1] * ux) < 1e-9; })) return; // the same line already
       seen.push([ux, uy]);
       out.push({ a: p, b: { x: p.x + ux, y: p.y + uy }, dir: true, label: lab });
     };
-    for (const d of dirs) { add(d[0], d[1], label); add(-d[1], d[0], '90°'); }
+    for (const d of dirs) { if (label) add(d[0], d[1], label); add(-d[1], d[0], '90°'); }
     add(1, 0, 'horizontal'); add(0, 1, 'vertical');
     return out;
   }
