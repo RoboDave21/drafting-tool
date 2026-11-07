@@ -87,7 +87,8 @@ shape uses):
 
 ```
 {
-  app: "drafting-tool", version: 5,   // DT.migrate sets it; 2 textH, 3 plans, 3-4 older hatch scales, 5 hatches sized in reality
+  app: "drafting-tool", version: 6,   // DT.migrate sets it; 2 textH, 3 plans, 3-4 older hatch scales, 5 hatches sized in reality,
+                                      // 6 hatches twice as large and Auto 0.1 mm at 1:100 (round 76)
   mmPerUnit: 100,          // real mm per paper mm; 100 means scale 1:100
   annoScale: 0,            // round 75: the annotation scale Auto text and lines are sized for (real mm per paper mm);
                            // 0 or missing = the same as mmPerUnit (DT.annoScale); part of undo
@@ -134,7 +135,7 @@ item number, 0 = an original; −1 = the centre snap point of a polar array) and
 'rect'|'polar', cols, rows, dx, dy, gap, count, fill, cx, cy, turn }`. Boxes, closed free / poly, path, pipes and conveyors
 may have a hatch: `hatch: '' | 'ansi31' | 'ansi33' | 'ansi37' | 'earth' | 'organic'`, `hatchAngle` (degrees, anti-clockwise,
 added to the pattern's own), `hatchScale` (1 = the standard size in reality), `hatchColor` ('' = like the line), `hatchOpacity`,
-`hatchWidth` (mm on paper), `hatchAuto` (true = the width follows the spacing). **Auto sizes (round 75):** every shape with a
+`hatchWidth` (mm on paper), `hatchAuto` (true = the width follows the drawing scale, 0.1 mm at 1:100, round 76). **Auto sizes (round 75):** every shape with a
 `strokeWidth` may have `autoW: true` (box, text, line, dim, free, path, poly, call: 0.2 m in the plant, `DT.autoLineW`; pipes
 and conveyors their own real-size rule) and every shape with a `textH` `textAuto: true` (box, text, dim, poly, pipe and conveyor
 labels, call: 1.4 m, `DT.autoTextH`); the flag is stored together with the size it gives now (`strokeWidth`, `textH`), which
@@ -238,7 +239,7 @@ differ in x and y.
 also runs on pasted shapes (they may come from a tab with an older version). It handles: text colour of text blocks stored
 in `stroke`; freehand lines without `raw` (get `raw = pts`, `smooth = 0`); text with `fontSize` in points (becomes `textH =
 fontSize x PT_MM x CAP`, the same look); an old `background` (becomes a locked plan shape at the start of `shapes`); hatch
-scales of versions 3 and 4 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (become
+scales of versions 3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (become
 Ø); Auto sizes put right for the drawing's scale and annotation scale (`DT.syncAutoAll`, round 75; a missing `annoScale` = 0);
 missing `grid`, `images`, `toolStyles`, `palettes` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
 functions fill in the defaults). **Any future change to the format must keep old files opening: add the conversion to

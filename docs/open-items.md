@@ -32,31 +32,26 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 76 to 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, and 75, Auto sizes and the annotation scale, are done): agreed in the feedback
+Rounds 77 to 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, 75, Auto sizes and the annotation scale, and 76, hatches twice as large, are done): agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build them in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
-1. **Round 76: hatches twice as large, the Auto hatch width rule.** He tested every pattern at Scale 2: all look best, so
-   the standard spacing of every pattern doubles (ANSI, Earth, Organic); old hatches keep their look (converted on open, as
-   round 53b did). Auto hatch line width: 0.1 mm at 1:100 (his test: perfect; 0.3 too big), proportional with the scale in
-   both directions down to 1:1000 (the largest he ever drew); the upper limit 0.18 mm stays, the lower limit goes; 3
-   decimals shown; checked again after the doubled spacing.
-2. **Round 77: tool choices per drawing.** The pipe size and bends, the conveyor's type and width, the callout kind, Circle /
+1. **Round 77: tool choices per drawing.** The pipe size and bends, the conveyor's type and width, the callout kind, Circle /
    Oval, the construction line kind and the last Offset distance move from the PC into the drawing (the round 61 pattern:
    saved in the `.dtool`, crash backup, swapped with the tab, a new drawing starts with the standard). The rule for new tools:
    everything a tool remembers lives in the drawing; the PC keeps only preferences (dark mode, Snap, Axes, recent colours,
    Hex / RGB / OKLCH, help category). Four memories his list did not name:
    [questions-for-david.md](questions-for-david.md).
-3. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
+2. **Round 78: guides everywhere, the callout staying selected.** The direction guides (90°, straight on, horizontal,
    vertical) for the dimension's second point and the extension guide on a dragged dimension end, for the measuring tool and
    for the ends of a bent line; in Edit points a dragged point gets the 90° / horizontal / vertical guides from a neighbour
    (not only the neighbours' extensions; the guide helpers: tools-guides.js); a newly placed callout stays selected like a dimension (Esc keeps the selection).
-4. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
+3. **Round 79: live preview for every one-click change:** Mirror, the order buttons, Remove fill / Remove hatch, Reverse
    direction, Make pipe, `Shape ▸`, Apply this style to all, all through `DT.preview.attach`, like Combine / Join / Align.
-5. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
+4. **Round 80: three small ones.** Freehand lines get Join (J), Continue (+) and Reverse like lines and polylines; Resize
    with two points takes the length in a box at the mouse instead of the dialog (like Resize by a factor, Offset, the middle
    grip); bent lines get one typed value while drawing / editing: the radius.
-6. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
+5. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
    always lie on the lowest layer, right for drawing on, but a PDF of a machine, cut to size, cannot be placed anywhere in the
    drawing, and the later template library could not use PDFs. Agreed: the import route decides nothing; every picture or
    PDF page is one kind of object with a role he chooses: "Plan" (locked at the bottom, scaled with the drawing, as plans are
@@ -64,14 +59,14 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build them i
    comes into an empty drawing starts as a plan and asks the scale, everything else starts as an object; a right-click entry
    "Use as plan" / "Use as object" switches any of them at any time; a piece cut out of a plan with the scissors is an
    object. Agreed in principle: the build session works out the details and lists its choices.
-7. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
+6. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
    drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
    export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
-8. **Layers.**
-9. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
+7. **Layers.**
+8. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
 ## Planned later
 

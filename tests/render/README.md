@@ -41,6 +41,8 @@ set DTURL=http://localhost:8765/index.html & node tests/render/run.js     from t
   Earth, Organic; own colour, angle, scale, opacity, a fixed line width), shadows of every kind (soft, hard with an own
   colour, glow), line opacity, mirrored forms, turned objects, one locked object, one line and one dimension drawn with the
   rules from before round 58. No plan and no file of David's.
+- Round 76: its hatches are new ones (twice as large, Auto 0.1 mm at 1:100); that drawings saved before keep their hatches'
+  look was checked once against the version before (the round 76 history entry).
 - Three times: at **1:100 and 1:400** (pipes, conveyors and hatches follow the scale) as a drawing from before round 75 (its
   tool memories in mm on paper, no object with an Auto flag: proves that older drawings look exactly as before), and
   (round 75) **`auto-1-100-at-500`**: the same drawing at 1:100 with every object that has a line width or a text height in

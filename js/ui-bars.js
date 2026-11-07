@@ -310,10 +310,10 @@
   };
   $('hatchWidth').onchange = function () { // a width of its own turns Auto off (round 53d, like a pipe's width chosen in the bar)
     const v = DT.parseNum(this.value);
-    if (v > 0) apply({ hatchWidth: Math.min(DT.HATCH_WIDTH[1], Math.max(DT.HATCH_WIDTH[0], Math.round(v * 100) / 100)), hatchAuto: false }); else DT.refresh();
+    if (v > 0) apply({ hatchWidth: Math.min(DT.HATCH_WIDTH[1], Math.max(DT.HATCH_WIDTH[0], DT.hatchWidthRound(v))), hatchAuto: false }); else DT.refresh(); // round 76: 0.025 stays 0.025
   };
-  // round 53d, his wish: Auto like the pipe's Auto width: the line width follows the hatch's spacing on paper (on for new hatches)
-  const HATCH_AUTO_TIP = 'Auto: the line width follows how close the hatch lines are on paper, so the hatch always looks in proportion (0.1 × the line spacing, at least 0.03 mm, at most 0.18 mm; ANSI at scale 1: 0.06 mm at 1:100). A width typed or stepped turns it off; click here to turn it on again.';
+  // round 53d, his wish: Auto like the pipe's Auto width (on for new hatches); round 76: it follows the drawing scale
+  const HATCH_AUTO_TIP = 'Auto: the line width follows the drawing scale: 0.1 mm at 1:100, 0.05 mm at 1:200, 0.025 mm at 1:400, 0.01 mm at 1:1000, at most 0.18 mm. A width typed or stepped turns it off; click here to turn it on again.';
   addBtn($('hatchAutoBtns'), 'Auto', HATCH_AUTO_TIP, 'auto', function () {
     const s = hatchables()[0], on = s ? !DT.drawnStyle(s, 'hatchAuto') : !DT.style.hatchAuto;
     apply({ hatchAuto: on });
@@ -345,7 +345,7 @@
     $('hatchAutoBtns').querySelector('button').classList.toggle('active', auto);
     $('hatchAutoBtns').querySelector('button').disabled = !kind;
     const ws = s || { hatch: kind, hatchScale: v('hatchScale'), hatchAuto: auto, hatchWidth: v('hatchWidth') };
-    setVal($('hatchWidth'), String(parseFloat(Number(auto ? DT.hatchAutoWidth(ws) : v('hatchWidth') || DT.HATCH_STD.hatchWidth).toFixed(2))));
+    setVal($('hatchWidth'), String(DT.hatchWidthRound(Number(auto ? DT.hatchAutoWidth(ws) : v('hatchWidth') || DT.HATCH_STD.hatchWidth)))); // round 76: 3 decimals when needed
     $('hatchNote').textContent = own.length ? (own.length > 1 ? own.length + ' objects selected' : 'Selected object') : memOk ? 'For the next ' + STYLE_NAMES[DT.styleTool()] : '';
   }
 

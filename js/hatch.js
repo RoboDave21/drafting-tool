@@ -7,17 +7,18 @@
  * over its fill, cut off at its outline, under its line. Keys on the shape (missing = no hatch):
  *   hatch        '' | 'ansi31' | 'ansi33' | 'ansi37' | 'earth' | 'organic'
  *   hatchAngle   degrees, anti-clockwise as in CAD, added to the pattern's own angle (0)
- *   hatchScale   factor; 1 = the standard size IN REALITY (round 53c: ANSI lines 55 mm apart, Earth squares of 120 mm,
- *                Organic grains up to about 300 mm), so the hatch follows the drawing scale like the shape itself (round 53b; round 53
- *                had it on paper, 53b ANSI 40 mm: older drawings are converted so they keep their look, DT.hatchUpgrade)
+ *   hatchScale   factor; 1 = the standard size IN REALITY (round 76, twice round 53c's: ANSI lines 110 mm apart, Earth squares
+ *                of 240 mm, Organic grains up to about 600 mm in a tile of 8 x 8 m), so the hatch follows the drawing scale like the
+ *                shape itself (round 53b; round 53 had it on paper, 53b ANSI 40 mm, 53c 55 mm: older drawings are converted so
+ *                they keep their look, DT.hatchUpgrade)
  *   hatchColor   '' = like the line (the shape's line colour), or '#rrggbb' ('')
  *   hatchOpacity 0.1 .. 1 (1)
  *   hatchWidth   line width in mm on paper (0.05; round 53: 0.13), used while hatchAuto is off
- *   hatchAuto    true: the line width follows the hatch's line spacing on paper (round 53d, like a pipe's Auto width;
- *                on for new hatches; missing = off, so older hatches keep their width): DT.hatchAutoWidth
+ *   hatchAuto    true: the line width follows the drawing scale (round 76: 0.1 mm at 1:100; round 53d: the line spacing on
+ *                paper; on for new hatches; missing = off, so older hatches keep their width): DT.hatchAutoWidth
  * World units are mm on paper; the patterns below are in mm of the pattern, times realOf (real mm per mm of the pattern at
- * scale 1), so a 300 mm wall gets about 5 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse
- * for walls; round 53c: slightly larger, his pick).
+ * scale 1), so a 300 mm wall gets about 3 lines at 1:100 and at 1:400 alike (round 53b: on paper the hatch was far too coarse
+ * for walls; round 53c: slightly larger, his pick; round 76: twice that, his pick).
  *
  * The ANSI patterns follow the AutoCAD / ANSI definitions (acadiso.pat, in mm): every family of lines is
  * [angle, x origin, y origin, shift along the line, distance to the next line, dashes (+ drawn, - gap)], in a frame with
@@ -34,19 +35,23 @@
   DT.HATCH_STD = { hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53b: 0.05 (was 0.13); 53d: Auto
   DT.HATCH_SCALE = [0.05, 200]; // the factors the Scale field allows (round 53b; round 53: 0.1 to 50)
   DT.HATCH_WIDTH = [0.01, 20]; // the line widths the Line width field allows (round 53b; round 53: from 0.05)
-  // real mm per mm of the pattern at scale 1 (round 53c, his pick "slightly larger"): ANSI lines 55 mm apart in reality, Earth's
-  // squares of three lines 120 mm; Organic's tile is drawn in real mm. Round 53b had 40 / 3.175 for every pattern.
-  const REAL_ANSI = 55 / 3.175, REAL_EARTH = 120 / 6.35, REAL_53B = 40 / 3.175;
-  function realOf(k) { return k === 'earth' ? REAL_EARTH : k === 'organic' ? 1 : REAL_ANSI; }
-  // Auto width (round 53d, his wish "like the pipe tool's Auto width"; agreed: the line width only, from the spacing): 0.1 x the
-  // spacing of the hatch's lines on paper (Earth: the lines of a group, Organic: a typical grain), at least 0.03 mm and at most
-  // 0.18 mm, in steps of 0.01 mm. ANSI at scale 1: 1:50 0.11 mm, 1:100 0.06 mm, 1:200 0.03 mm.
-  DT.HATCH_AUTO = { k: 0.1, min: 0.03, max: 0.18 };
-  function spacingOf(k) { return k === 'earth' ? 2.38125 : k === 'organic' ? 60 : 3.175; } // mm of the pattern
+  // real mm per mm of the pattern at scale 1. Round 76 (his test of 2026-11-07: every pattern looked best at Scale 2): ANSI lines
+  // 110 mm apart in reality, Earth's squares of three lines 240 mm, Organic's tile (made in mm of the pattern) 8 x 8 m. Round 53c
+  // (his pick "slightly larger") had half of each: 55 mm, 120 mm, 4 m; round 53b 40 / 3.175 for every pattern.
+  const REAL_ANSI = 110 / 3.175, REAL_EARTH = 240 / 6.35, REAL_ORGANIC = 2, REAL_53B = 40 / 3.175;
+  function realOf(k) { return k === 'earth' ? REAL_EARTH : k === 'organic' ? REAL_ORGANIC : REAL_ANSI; }
+  // Auto width (round 76, his readings of 2026-11-07: "0.1 mm at 1:100 looks perfect, 0.3 already too big", 1:50 0.18 mm good):
+  // 0.1 mm at 1:100, proportional to the drawing scale both ways (1:50 0.2, so the upper limit 0.18 mm; 1:200 0.05, 1:300 0.033,
+  // 1:400 0.025, 1:1000 0.01), in steps of 0.001 mm; the same for every pattern and every Scale (defined on the drawing scale,
+  // not on the spacing, as CAD keeps a hatch's line width), at least 0.005 mm only so that nothing becomes 0. Round 53d had
+  // 0.1 x the line spacing on paper, 0.03 to 0.18 mm in steps of 0.01 (DT.hatchUpgrade keeps that width on older hatches).
+  DT.HATCH_AUTO = { at100: 0.1, min: 0.005, max: 0.18 };
   DT.hatchAutoWidth = function (s, mmPerUnit) {
-    const A = DT.HATCH_AUTO, w = A.k * spacingOf(s.hatch) * DT.hatchFactor(s, mmPerUnit);
-    return Math.min(A.max, Math.max(A.min, Math.round(w * 100 + 1e-9) / 100));
+    const A = DT.HATCH_AUTO, w = (A.at100 * 100) / (mmPerUnit || (DT.doc && DT.doc.mmPerUnit) || 100);
+    return Math.min(A.max, Math.max(A.min, Math.round(w * 1000 + 1e-9) / 1000));
   };
+  // a line width as the Line width field shows and keeps it (round 76): 3 decimals below 1 mm (0.025), 2 from 1 mm on
+  DT.hatchWidthRound = function (v) { return v < 1 ? Math.round(v * 1000 + 1e-9) / 1000 : Math.round(v * 100 + 1e-9) / 100; };
   // the line width a hatch is drawn with now: its Auto width, or its own
   DT.hatchWidthOf = function (s, mmPerUnit) {
     if (s.hatchAuto && !s.hatchPaper) return DT.hatchAutoWidth(s, mmPerUnit);
@@ -58,18 +63,29 @@
     const v = +s.hatchScale, f = isFinite(v) && v > 0 ? Math.min(1e5, Math.max(1e-4, v)) : 1; // converted older hatches may lie outside the field's limits
     return s.hatchPaper ? f : (f * realOf(s.hatch)) / (mmPerUnit || (DT.doc && DT.doc.mmPerUnit) || 100);
   };
-  // a hatch from a drawing (or clip) of file version v at 1:mmPerUnit brought to version 5 so it looks the same: version 3
-  // (round 53) had the scale on paper (1 = the pattern's mm on paper), version 4 (53b) 40 / 3.175 real mm for every pattern.
-  // Organic got a new pattern (53c): it starts at the new standard, 1.
+  // a hatch from a drawing (or clip) of file version v at 1:mmPerUnit brought to version 6 so it looks the same: version 3
+  // (round 53) had the scale on paper (1 = the pattern's mm on paper), version 4 (53b) 40 / 3.175 real mm for every pattern,
+  // version 5 (rounds 53c to 75) half the sizes of now and the Auto width of round 53d. Organic got a new pattern (53c): a
+  // version 3 or 4 Organic starts at version 5's standard. Round 76: the scale is halved (exact in binary, so it draws pixel for
+  // pixel the same) and an Auto hatch keeps the width it had, as a width of its own (Auto off; a click on Auto gives the new rule).
+  const REAL_V5 = { ansi: 55 / 3.175, earth: 120 / 6.35, organic: 1 };
+  function autoWidthV5(k, scaleV5, mmPerUnit) { // round 53d: 0.1 x the line spacing on paper, 0.03 to 0.18 mm in steps of 0.01
+    const sp = k === 'earth' ? 2.38125 : k === 'organic' ? 60 : 3.175, real = k === 'earth' ? REAL_V5.earth : k === 'organic' ? REAL_V5.organic : REAL_V5.ansi;
+    const f = Math.min(1e5, Math.max(1e-4, scaleV5)), w = (0.1 * sp * f * real) / (mmPerUnit || 100);
+    return Math.min(0.18, Math.max(0.03, Math.round(w * 100 + 1e-9) / 100));
+  }
   DT.hatchUpgrade = function (s, v, mmPerUnit) {
-    const x = +s.hatchScale;
-    if (v >= 5 || s.hatchScale == null || !(isFinite(x) && x > 0)) return;
-    if (s.hatch === 'organic') { s.hatchScale = 1; return; }
-    s.hatchScale = (v >= 4 ? x * REAL_53B : x * (mmPerUnit || 100)) / realOf(s.hatch);
+    if (v >= 6 || s.hatchScale == null) return;
+    let x = +s.hatchScale;
+    if (!(isFinite(x) && x > 0)) return;
+    if (v < 5) x = s.hatch === 'organic' ? 1 : (v >= 4 ? x * REAL_53B : x * (mmPerUnit || 100)) / (s.hatch === 'earth' ? REAL_V5.earth : REAL_V5.ansi);
+    if (s.hatchAuto && BY_KEY[s.hatch]) { s.hatchWidth = autoWidthV5(s.hatch, x, mmPerUnit); s.hatchAuto = false; }
+    s.hatchScale = x / 2;
   };
 
-  // ---------- Organic (round 53c, his pick "F - Mixed grains"): one tile of 4 x 4 m in real mm, made once from a fixed seed
-  // (the same everywhere, every time): open circles and open triangles of three sizes and filled dots, sparse, none too close
+  // ---------- Organic (round 53c, his pick "F - Mixed grains"): one tile of 4000 x 4000 mm of the pattern (8 x 8 m in reality
+  // since round 76, 4 x 4 m before), made once from a fixed seed (the same everywhere, every time): open circles and open
+  // triangles of three sizes and filled dots, sparse, none too close
   const TILE = 4000; // large enough that the repeat does not catch the eye (2 m showed in a 10 m digester)
   const ORGANIC = (function () {
     let seed = 531;
@@ -119,7 +135,7 @@
   const E = [6.35, -6.35];
   DT.HATCHES = [
     { key: '', name: 'Off', tip: 'No hatch' },
-    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 55 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
+    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 110 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
       fam: [[45, 0, 0, 0, 3.175]], tile: { a: 45, g: 3.175, nw: 1, nh: 1 } },
     { key: 'ansi33', name: 'ANSI 33', tip: 'ANSI 33: lines at 45°, solid and dashed in turn (bronze, brass, copper)', step: 3.175, ink: (1 + 2 / 3) / 6.35,
       fam: [[45, 0, 0, 0, 6.35], [45, 4.490128, 0, 0, 6.35, [3.175, -1.5875]]], tile: { a: 45, g: 1.5875, nw: 3, nh: 4 } },

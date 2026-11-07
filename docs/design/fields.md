@@ -81,7 +81,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   largest that fits (`DT.maxCornerR`), line widths 0.05 to 20 mm, opacities 10 to 100 %. A value that is not a number shows the old
   value again.
 - **Decimals shown**: lengths as the drawing shows them (`DT.fmt`: up to 3 decimals in m, 2 in cm, 1 in mm, no trailing zeros), line
-  widths at most 2 decimals (a typed 0.356 becomes 0.36), text heights up to 2 decimals, % whole numbers, the Position angle 1 decimal
+  widths at most 2 decimals (a typed 0.356 becomes 0.36; the hatch Line width 3 below 1 mm, round 76), text heights up to 2 decimals, % whole numbers, the Position angle 1 decimal
   (hatch and construction lines 2, the Array's Angle as typed, up to 4), counts whole. A step keeps the decimals of the shown value where the kind says so (`keep`).
 - **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
   (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
@@ -127,7 +127,7 @@ Width in CSS px.
 | `hatchAngle` | Hatch menu | angle | 84 | counter-clockwise, 2 decimals shown |
 | `hatchScale` | Hatch menu | factor | 84 | 0.05 to 200 |
 | `hatchOpacity` | Hatch menu | % | 76 | |
-| `hatchWidth` | Hatch menu | line width | 96 | 0.01 to 20; with `Auto` on it shows the Auto width, a typed or stepped one turns Auto off |
+| `hatchWidth` | Hatch menu | line width | 96 | 0.01 to 20; with `Auto` on it shows the Auto width, a typed or stepped one turns Auto off; round 76: up to 3 decimals below 1 mm when needed (`0.025`), 2 from 1 mm (`DT.hatchWidthRound`) |
 | `convWIn` | conveyor panel | real mm | 112 | a 4-digit width (`1500`) |
 | `convHIn` | conveyor panel | real mm | 76 | side view only, else greyed |
 | `arrCols`, `arrRows`, `arrCount` | Array panel | count | 108 | Shift 10 |
