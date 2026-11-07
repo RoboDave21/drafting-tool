@@ -151,7 +151,43 @@
         ['Another bend for one corner', ['*Right-click a pipe corner'], '', 'pipe']]]] }
   ];
 
-  const MOUSE = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="0.5" width="6" height="11" rx="3"/><path d="M5.5 2.5v2"/></svg>';
+  // Round 65b (his report: the wheel did not look centred on the mouse): the mouse is drawn in screen pixels for the
+  // scaling, 12 x 12 CSS px (12 / 15 / 18 screen px), its outline an odd number of screen pixels wide (7 / 9 / 11), so
+  // the 1 px wheel is exactly the middle pixel; pixelIcon leaves it alone (its viewBox is not its size) and placeMice puts
+  // each one on whole screen pixels. (Drawn on an 11 px grid and redrawn by pixelIcon, the outline came out 8 and 10 px
+  // wide at 125 / 150 % and the wheel sat half a pixel to the left.)
+  function mouseSvg(d) {
+    const S = Math.round(12 * d), W = 2 * Math.round((7 * d - 1) / 2) + 1, x0 = Math.floor((S - W) / 2), c = x0 + (W - 1) / 2 + 0.5;
+    const w0 = Math.round(2 * d) + 0.5, wl = Math.max(2, Math.round(2 * d));
+    return '<svg width="12" height="12" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="' + (x0 + 0.5) + '" y="0.5" width="' + (W - 1) + '" height="' + (S - 1) + '" rx="' + (W - 1) / 2 + '"/><path d="M' + c + ' ' + w0 + 'v' + wl + '"/></svg>';
+  }
+  let MOUSE = mouseSvg(window.devicePixelRatio || 1);
+  function placeMice() {
+    const d = window.devicePixelRatio || 1, ms = Array.from(dlg.querySelectorAll('#helpList kbd.m svg'));
+    ms.forEach(function (g) { g.style.left = g.style.top = ''; });
+    const rs = ms.map(function (g) { return g.getBoundingClientRect(); });
+    ms.forEach(function (g, i) {
+      const r = rs[i];
+      g.style.position = 'relative';
+      g.style.left = (Math.round(r.left * d) / d - r.left).toFixed(5) + 'px';
+      g.style.top = (Math.round(r.top * d) / d - r.top).toFixed(5) + 'px';
+    });
+  }
+  // the window on whole screen pixels (round 65b): its width (960), padding and the rows above the switch are whole
+  // numbers of CSS px that are multiples of 4, so with the window's corner on a whole screen pixel the switch track lands
+  // on whole screen pixels at 100 / 125 / 150 % by itself (ui.js evenPills then sizes the pills inside it)
+  function placeDlg() {
+    if (!dlg.open) return;
+    const d = window.devicePixelRatio || 1;
+    dlg.style.margin = '';
+    const r = dlg.getBoundingClientRect();
+    const px = function (v) { return Math.max(0, Math.round(v * d) / d); };
+    dlg.style.margin = px((innerHeight - r.height) / 2) + 'px 0 0 ' + px((innerWidth - r.width) / 2) + 'px';
+    placeMice();
+  }
+  window.addEventListener('resize', placeDlg);
+  window.addEventListener('dt-scale', function () { MOUSE = mouseSvg(window.devicePixelRatio || 1); if (dlg.open) { render(); placeDlg(); } });
   const LENS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="9" height="9" rx="3"/><path d="M11 11l2.5 2.5"/></svg>';
   const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
 
@@ -233,7 +269,7 @@
     const q = find.value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
     catBtns.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', !q && b.dataset.cat === cat); });
     dlg.classList.toggle('searching', !!q);
-    if (!q) { show(secsOf(CATS.find(function (c) { return c.id === cat; })), []); return; }
+    if (!q) { show(secsOf(CATS.find(function (c) { return c.id === cat; })), []); placeMice(); return; }
     const out = [];
     CATS.forEach(function (c) {
       c.secs.forEach(function (s) {
@@ -245,15 +281,16 @@
       });
     });
     show(out, words);
+    placeMice();
   }
   // the list as high as the tallest category, so the window does not change size with the switch (a longer search
   // result scrolls inside); measured each time the window opens (the font may have loaded since)
   function fitHeight() {
     const list = $('helpList');
-    list.style.height = 'auto';
+    list.style.height = 'auto'; list.style.overflowY = 'hidden'; // no scroll bar while measuring (it would narrow the columns)
     let h = 0;
     CATS.forEach(function (c) { show(secsOf(c), []); h = Math.max(h, list.scrollHeight); });
-    list.style.height = Math.ceil(h / 4) * 4 + 'px';
+    list.style.height = Math.ceil(h / 4) * 4 + 'px'; list.style.overflowY = '';
   }
   find.addEventListener('input', render);
   find.addEventListener('keydown', function (e) {
@@ -266,8 +303,10 @@
   $('btnHelp').onclick = function () {
     find.value = '';
     dlg.showModal();
+    MOUSE = mouseSvg(window.devicePixelRatio || 1);
     fitHeight();
     render();
+    placeDlg();
     find.focus();
   };
   DT.help = { cats: CATS, pick: pick }; // for tests

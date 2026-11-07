@@ -559,7 +559,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
    field, a switch of six categories, two columns of short sections (a small heading, rows of the action on the left and
    its keys on the right as flat key caps), Close. The list keeps the height of the tallest category (help.js), so the
    window never changes size; a longer search result scrolls inside. */
-#dlgHelp { width: 760px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; overflow: hidden; }
+#dlgHelp { width: 960px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; overflow: hidden; }
 #dlgHelp > form { display: flex; flex-direction: column; max-height: calc(100vh - 68px); }
 #dlgHelp .hHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 #dlgHelp h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
