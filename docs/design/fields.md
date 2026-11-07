@@ -36,36 +36,36 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   gives it on its input as `data-fit="…"` (for example `data-fit="123456"` on W, H, X, Y; `data-fit="12"` on Close gaps); the pixel
   test reads it.
 - **Sharp at 100 / 125 / 150 %**: width and height multiples of 4, the existing classes (`.fld`, `.k`, `.u`), inside the bars, a
-  `.pop` or a dialog, so ui.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
+  `.pop` or a dialog, so ui-pixels.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
 - **Greyed, never hidden**: a field that does not apply now is `disabled` (the box fades, `--fld-dis`; in a menu row `rowOff` with
   the reason in its tip), so nothing moves.
 - **The tip says the steps**: "Click into it, then the mouse wheel: … per notch (rough), Up / Down: … per press (fine). Shift: …".
 
 ## How a field works
 
-- **A click selects the whole value**, so typing replaces it (the field's id in the click-selects-all list of ui.js, or its own
+- **A click selects the whole value**, so typing replaces it (the field's id in the click-selects-all list of ui-fields.js, or its own
   listener as in array.js). A second click places the cursor.
 - **Typing**: `500` sets it, `+500` / `-500` add or take away, `=-500` is exactly -500 (`DT.parseEntry`); calculations and units
   work in length fields (`2 m + 50 cm`, `DT.calc`); comma or point. Typing into the shown value (after a second click) works out
   the whole text (`4+3`).
 - **Enter, Tab or a click elsewhere** take what was typed (the field's `change`). **Esc** throws away what was typed and shows the
-  value from before (ui.js keeps it in `data-orig` from the first key; steps already made stay). Exceptions: the Array panel (Esc
+  value from before (ui-fields.js keeps it in `data-orig` from the first key; steps already made stay). Exceptions: the Array panel (Esc
   cancels the array, Enter makes it) and the colour picker (Esc goes back to the colour from before).
-- **Up / Down and the mouse wheel** step the value once the field has the cursor (`stepper(el, spec)` in ui.js, `DT.ui.stepper`);
+- **Up / Down and the mouse wheel** step the value once the field has the cursor (`stepper(el, spec)` in ui-fields.js, `DT.ui.stepper`);
   over a field without the cursor the wheel does nothing, over the drawing it zooms. The steps work from the value the field shows.
   The drawing follows at once; a row of steps is **one Undo step** (800 ms after the last step, or when the field is left). His rule:
   **the wheel rough, the keys fine**; Shift bigger. Per kind:
 
   | Kind | Up / Down | Wheel | Shift | Spec |
   |---|---|---|---|---|
-  | distance in the drawing's unit (W, H, R, X, Y, grid, the Array's X / Y / Diameter / centre) | 0.1 unit | 1 unit (decimals kept) | keys 1, wheel 10 units | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui.js `FINE`, array.js `DIST`) |
+  | distance in the drawing's unit (W, H, R, X, Y, grid, the Array's X / Y / Diameter / centre) | 0.1 unit | 1 unit (decimals kept) | keys 1, wheel 10 units | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `FINE`, array.js `DIST`) |
   | line width in mm on paper (Width, hatch Line width) | 0.01 mm | 0.1 mm to the next 0.1 | 1 mm | `{ step: 0.01, wheel: 0.1, big: 1, grid: 0.01, min: 0.05, max: 20 }` (hatch width 0.01 to 20) |
   | % (every opacity, Turns black, Tolerance) | 1 % | 5 % to the next multiple of 5 | 25 % (Tolerance 5 %) | `{ step: 1, wheel: 5, big: 25, min: 10, max: 100 }` (Turns black 5 to 95, Tolerance 0 to 60) |
   | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
-  | angle (Position angle, the Array's Angle, hatch Angle) | 1° | 15° to the next multiple of 15 | 15° | `{ step: 1, wheel: 15, big: 15 }` (ui.js `ANGLE`, array.js `ANGLE`) |
+  | angle (Position angle, the Array's Angle, hatch Angle) | 1° | 15° to the next multiple of 15 | 15° | `{ step: 1, wheel: 15, big: 15 }` (ui-fields.js `ANGLE`, array.js `ANGLE`) |
   | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
   | a value with standard sizes (PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
-  | text height (his wish) | 0.1 mm (a value between goes to the next 0.1 first) | the next size of its list | keys 1 mm, wheel the list | `{ list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 }`: the list only on the wheel (ui.js `nextValue`: a list with its own `step`) |
+  | text height (his wish) | 0.1 mm (a value between goes to the next 0.1 first) | the next size of its list | keys 1 mm, wheel the list | `{ list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 }`: the list only on the wheel (ui-fields.js `nextValue`: a list with its own `step`) |
   | a size in real mm with a standard grid (the conveyor's width and height) | 10 mm | 50 mm | 100 mm | `{ step: 10, wheel: 50, big: 100 }` |
   | colour values (the colour picker) | 1 (C 0.005) | 5 to the next multiple of 5 (C 0.01) | 10 (C 0.05) | colorpick.js `FIELDS` |
   | dialogs: a scale, a resolution | the next usual value | the same | the same | `{ list: SCALES }`, the DPI list |
@@ -90,7 +90,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
 1. HTML: `<label class="fld" title="what it is. Click into it, then …"><span class="k">…</span><input type="text" id="…"><span class="u">…</span></label>`
    (a `%` field: `class="pct"` on the input and `<span class="u pc">%</span>`; a length: `class="u unitLen"`).
 2. CSS: give it a width from the table above (by id, `:has(#id)`, or its menu's rule); never a width on the input.
-3. ui.js: its id in the click-selects-all list, an `onchange` handler that ends with `apply(patch)` or `DT.commit()` (with
+3. ui-fields.js: its id in the click-selects-all list; in the file of its bar, menu or panel an `onchange` handler that ends with `apply(patch)` or `DT.commit()` (with
    `typed(el, now, parse)` for `+n`), `setVal` in `refresh`, and `stepper($('id'), spec)` with the spec of its kind (table above).
 4. If its longest value is not the one of its kind: `data-fit="…"` on the input.
 5. Pixel test: a field inside a screen the test opens is checked by itself (its width and height multiples of 4, its longest value

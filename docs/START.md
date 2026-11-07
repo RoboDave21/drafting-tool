@@ -69,14 +69,15 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 69 are built and pushed. The latest app change is round 67 (commit 2d98425, note 544dae9): the drawing's
-  font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (daf9cab) restructured these notes;
-  round 69 (this commit) added the render test `tests/render/` (no app code changed).
+- Rounds 1 to 70 are built and pushed. The latest change the user sees is round 67 (commit 2d98425, note 544dae9): the
+  drawing's font is Arimo on the screen, in the PNG and in the PDF; ⌀ and ∅ become Ø. Round 68 (daf9cab) restructured these
+  notes; round 69 (4612986) added the render test `tests/render/`; round 70 (this commit) split `js/ui.js` into twelve
+  files by topic (`ui.js` and `ui-*.js`, [code.md](code.md) "Files"), the code moved unchanged, nothing visible changed.
 - Rounds 63 to 67 wait for his feedback: [open-items.md](open-items.md), "Waiting for the user's feedback". The questions
   that still matter from all rounds are collected in [questions-for-david.md](questions-for-david.md) for a feedback
   conversation with him.
-- **Planned next** (agreed, in this order): round 70 splits `js/ui.js` (about 3,000 lines) and round 71 `js/tools.js` (about
-  2,300) into smaller files, no behaviour change (the render test, the full pixel test and the Text menu test must pass
+- **Planned next** (agreed, in this order): round 71 splits `js/tools.js` (about 2,300 lines) into smaller files the way
+  round 70 split `js/ui.js`, no behaviour change (the render test, the full pixel test and the Text menu test must pass
   unchanged); then the feedback conversation; then plan A step 2, the template library
   (agree first how the panel looks and works), layers, process flow diagrams. Details: [open-items.md](open-items.md),
   "Planned next".

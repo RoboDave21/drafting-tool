@@ -63,7 +63,8 @@ mouse move for single points (fine for hundreds of shapes; cache them if large d
   `contentBounds` (left out); render.js `drawSnapPts` (after the construction lines, from the drawn list so array previews
   show theirs), `snapMark`, `snapName`, the `snap` mark in `drawSnap`; tools.js the tool `snappt` (pointerdown),
   `ACCEPTS.snap = []`, the double-click name; arrange.js `mirrorShape` (only the place); array.js `member`, the centre point
-  in `ok`; ui.js `ICON.snappt`, `TOOLS`, `HINTS`, `TOOL_KEYS.s`, `nameSnap` (`DT.ui.nameSnap`, dialog `dlgSnapName`),
+  in `ok`; ui-icons.js `ICON.snappt`, ui-bars.js `TOOLS`, `HINTS`, ui-keys.js `TOOL_KEYS.s`, ui-dialogs.js `nameSnap` (`DT.ui.nameSnap`,
+  dialog `dlgSnapName`),
   `Name…` in the right-click menu.
 - **direction guides:** tools.js `GUIDE_TYPES` (line, poly, conv), `guideMemo`, `guideSet(p, dirs, label)`, `piecesAt(p)`
   (also `DT.doc.xlines`; a conveyor gives its axis direction once), `lastDir()`, `drawGuides()`, `snapDraw(e, wp)` (the

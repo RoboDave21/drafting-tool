@@ -76,7 +76,7 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
 - `DT.setTool` keeps the selection for `realsize`, `crop`, `fcrop`, `keypick`, `fillpick` and clears `cropId`; it calls
   `DT.picEdit.reset()`. picedit.js: `DT.cropMode` / `DT.setCropMode` / `DT.startCropMode(s)`, `fillDown` / `strokeTo` /
   `paintAt` / `fillUp`, `updateHover`, `DT.picEdit.drawFill` (called by render.js after the shapes), `hintKey`, `note`,
-  `CURSORS`, `setCursor`; picture.js `DT.autoKeyColor(s)`; ui.js builds the Crop panel (`cropPop`), `bgPop`, `picColorPop`
+  `CURSORS`, `setCursor`; picture.js `DT.autoKeyColor(s)`; ui-pictures.js builds the Crop panel (`cropPop`), `bgPop`, `picColorPop`
   (Lines) and `fillPop`; a new setting there is one more `.prow` (keep the swatches `buildSwatches` rows and the fields
   `label.fld`); `mark(box, v)` marks a switch option.
 - Export: everything is drawn into one canvas with `DT.drawShape`, so crop, rotation and transparency appear in PNG and PDF;

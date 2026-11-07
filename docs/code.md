@@ -38,10 +38,21 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | `js/plan.js` | Plans: file store, geometry (`planMatrix`), reading PDF pages, whole-page and sharp pictures with the memory budget, export of plans, cutting pieces out, reading imported files. |
 | `js/picedit.js` | The free crop tool (`fcrop`), the see-through colour picker (`keypick`) and Pick areas of Fill inside (`fillpick`); tools.js passes the mouse here while one of them is active. |
 | `js/trimgeom.js` | `DT.geom`, the exact geometry of Cut, Extend and Offset: every object as its pieces (lines, arcs, elliptic arcs, cubic curves), crossings, the pieces between crossings and what stays of a cut shape, the growth of an end, parallel copies (with Clipper for combined shapes), pipes and conveyors. |
-| `js/trim.js` | `DT.trim`, the tools `cut`, `extend` and `offset` (tools.js passes the mouse, ui.js the keys, render.js calls its drawing): hover, click, stroke, Shift swap, the Offset distance box `#offsetIn`, the pointers. |
+| `js/trim.js` | `DT.trim`, the tools `cut`, `extend` and `offset` (tools.js passes the mouse, ui-keys.js the keys, render.js calls its drawing): hover, click, stroke, Shift swap, the Offset distance box `#offsetIn`, the pointers. |
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export; the embedded Arimo and the kerned text. |
 | `js/colorpick.js` | `DT.colorPicker`, the app's own colour picker (saturation / brightness field, hue bar, the OKLCH bars, eyedropper, Hex / RGB / OKLCH fields, before / now, recent colours; the colour maths). |
-| `js/ui.js` | Builds toolbar and style bar, pop-up menus and hover panels, the right-click menu, Snap / Grid buttons, `DT.ui.refresh()`, number fields and their steppers, `snapIcons` / `pixelIcon` / `evenPills` (sharp at every scaling), the scale and calibration dialogs, toast, keyboard shortcuts, Space = repeat. About 3,000 lines (to be split in round 70). |
+| `js/ui.js` | The core of the interface (round 70 split the old ui.js by topic into the ui files below, in load order, the code moved unchanged): `DT.uiShared` (the names they share), `$`, `apply(patch)` (all styling), `addBtn`, `rowOff`, `mark`. |
+| `js/ui-icons.js` | `svg()`, the 16 px icons `ICON`, the toolbar's 20 px icons `TOOL_ICON`, `cloudIcon`. |
+| `js/ui-colours.js` | The colour rows: the drawing's palettes (`PALETTES`, `P.cur`, `P.own`, `PAL_OF`), `paintPalette`, Edit colour… / Reset, the own colour (`ownPicker`), `buildSwatches`. |
+| `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels one at a time (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |
+| `js/ui-bars.js` | Builds the toolbar (`TOOLS`, the hints `HINTS`), the style bar and its menus (widths, ends, Text with `textOwner`, Arrange, Modify, Resize, Snap / Grid, Shadow, Hatch, text heights, Copy style) and the top bar (light / dark, unit). |
+| `js/ui-fields.js` | The number fields of the bars: typing (`typed`), W / H / R / X / Y / angle, the click-selects-all list, Up / Down and the wheel (`nextValue`, `stepper`, the steps of every bar field), `setVal`. |
+| `js/ui-panels.js` | The hover panels of the left toolbar (freehand, dimension, cloud, arrowheads, circle / oval, the box forms, pipes with the pipe table, conveyors, callouts, construction lines), `panelTool`. |
+| `js/ui-pictures.js` | The Image / PDF menus: Crop (its hover panel), Background, Lines, Fill inside, opacity, the thinnest line of PDF plans. |
+| `js/ui-dialogs.js` | `openDialog`, Cancel and Enter in dialogs, `dressSelect`, the scale, calibration, Resize and snap point name dialogs, `DT.toast`. |
+| `js/ui-refresh.js` | `refresh()` (`DT.ui.refresh()`): every control follows the selection and the tool; the bottom bar; at its end `DT.ui`. |
+| `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills`. |
+| `js/ui-keys.js` | The keyboard shortcuts (`TOOL_KEYS`, keydown / keyup), Space = repeat (`REPEAT_TOOLS`, the `DT.setTool` wrapper), the leave question, ⌀ / ∅ become Ø. |
 | `js/help.js` | The Keyboard shortcuts window (`#dlgHelp`, the `?` button): the list of every shortcut in six categories (`CATS`), the category switch (remembered in `dt.helpCat`), the search, the two balanced columns, key caps. A new shortcut gets a row here. |
 | `js/tabs.js` | Tabs: one drawing per tab, swapping the global state, the tab row, closing with the save question, joining a newer window (BroadcastChannel). |
 | `js/io.js` | New / open / save, importing plans and the scale question, the export dialog and rendering, app start. |
@@ -237,9 +248,17 @@ drawing now).
 ### Loading and global state
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js`, `conveyor.js`, `callout.js`,
 `hatch.js`, `render.js`, `snap.js`, `tools.js`, `points.js`, `arrange.js`, `preview.js`, `picture.js`, `plan.js`,
-`picedit.js`, `trimgeom.js`, `trim.js`, `pdfvector.js`, `colorpick.js`, `ui.js`, `help.js`, `array.js`, `tabs.js`, `io.js`,
-`backup.js`. `io.js` starts the app at its end (select tool, first fit); `backup.js` then starts the backup timer and checks
-for a backup to offer. The drawing's font is loaded first (`DT.fontsLoaded`); render.js draws nothing before it.
+`picedit.js`, `trimgeom.js`, `trim.js`, `pdfvector.js`, `colorpick.js`, the ui files (`ui.js`, `ui-icons.js`, `ui-colours.js`,
+`ui-popups.js`, `ui-bars.js`, `ui-fields.js`, `ui-panels.js`, `ui-pictures.js`, `ui-dialogs.js`, `ui-refresh.js`, `ui-pixels.js`,
+`ui-keys.js`), `help.js`, `array.js`, `tabs.js`, `io.js`, `backup.js`. `io.js` starts the app at its end (select tool, first
+fit); `backup.js` then starts the backup timer and checks for a backup to offer. The drawing's font is loaded first
+(`DT.fontsLoaded`); render.js draws nothing before it.
+
+**The ui files share their names** through `DT.uiShared` (`U`, made by ui.js): each file takes the names of earlier ui files
+at its top (`const apply = U.apply`), looks up later ones when called (`function setVal() { return U.setVal.apply(this,
+arguments); }`) and adds what the others use at its end (`Object.assign(U, { … })`); so a name used while the page loads
+must come from an earlier file. Two variables are read through getters (`U.cropHover`, `U.repeatNote`). `DT.ui` is made
+at the end of ui-refresh.js.
 
 State on `DT`: `doc` (the drawing), `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy}, `style` (the style memory
 of the tool in use, a getter), `draft` (shape being drawn, not yet in `doc`), `overlay` (temporary screen marks: marquee,
@@ -269,7 +288,7 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
 - **Interface colours and icons:** tokens and `currentColor`, icons on the grid they are shown at ([design/guidelines.md](design/guidelines.md),
   [design/icons.md](design/icons.md)); every new control sharp at 100 / 125 / 150 % (the existing classes, so `snapIcons`,
   `pixelIcon` and `evenPills` handle it).
-- **Hover panels** are registered with ui.js `hoverPanel(btn, pop, set, can)`, never with their own mouse handlers; a menu
+- **Hover panels** are registered with ui-popups.js `hoverPanel(btn, pop, set, can)`, never with their own mouse handlers; a menu
   entry that changes the drawing in one step gets a live preview with `DT.preview.attach(btn, fn, arg)`.
 
 ### Important functions
@@ -337,29 +356,29 @@ inside). Click tolerance is 5 screen pixels, handles 8.
 - **New shape type that can be point-edited:** a branch in `DT.toPoly` (core.js) and `DT.EDITABLE`.
 - **New box form:** a polygon only needs its corners in `DT.localPoly` (convex, for the rounding) and its kind in
   `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` for Shift, `SNAP_TOOLS`, `MENU_TOOLS`,
-  `TYPE_BOX`, `KIND_NAMES` (tools.js), `REPEAT_TOOLS`, a place in `DT.SHAPE_GROUPS` / `SHAPE_PANELS` (ui.js), `STYLE_SHARE`,
-  the `Shape ▸` list in `shapeSub` (ui.js); a non-polygon form also `boxPath` (render.js), `outlineRings` and `shapeArea`
+  `TYPE_BOX`, `KIND_NAMES` (tools.js), `REPEAT_TOOLS` (ui-keys.js), a place in `DT.SHAPE_GROUPS` / `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`,
+  the `Shape ▸` list in `shapeSub` (ui-popups.js); a non-polygon form also `boxPath` (render.js), `outlineRings` and `shapeArea`
   (arrange.js).
 - **New shape type** (conveyors and callouts are the latest examples): `DT.aabb`, `DT.hit`, `DT.size`, `DT.frame`,
   `DT.moveFrom`, `DT.scaleShape`, `DT.rotateShape`, `DT.refPoint`, `DT.shadowArea` (core.js); `DT.drawShape`, `DT.handles`,
   `drawSelection` (render.js); `DT.snapGeom` (snap.js); `DT.isClosed` and `DT.outlineRings` if it can be combined
   (arrange.js); mirror (arrange.js), the array anchor (array.js); `ACCEPTS`, `KIND_NAMES`, creation in `pointerdown` /
-  `pointerup`, handle dragging (tools.js); size fields and `refresh` (ui.js); the data model in this file; the Text menu test
+  `pointerup`, handle dragging (tools.js); size fields (ui-fields.js) and `refresh` (ui-refresh.js); the data model in this file; the Text menu test
   when it has text; `DT.migrate` if old files need a conversion.
-- **New tool:** icon in `ICON` (16 px) or `TOOL_ICON` (20 px grid), entry in `TOOLS`, hint in `HINTS`, key in `TOOL_KEYS`
-  (ui.js), a row in the Keyboard shortcuts window (`CATS` in `js/help.js`), `REPEAT_TOOLS` for Space, a style memory in
+- **New tool:** icon in `ICON` (16 px) or `TOOL_ICON` (20 px grid, both ui-icons.js), entry in `TOOLS`, hint in `HINTS` (ui-bars.js), key in `TOOL_KEYS`
+  (ui-keys.js), a row in the Keyboard shortcuts window (`CATS` in `js/help.js`), `REPEAT_TOOLS` for Space, a style memory in
   `DT.STYLE_TOOLS` if it draws, behaviour in tools.js, manual in `README.md`.
-- **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` and display in `refresh()` (ui.js),
+- **New style control:** HTML in the style bar (`index.html`), handler calling `apply()` (ui-bars.js) and display in `refresh()` (ui-refresh.js),
   key in `ACCEPTS` (tools.js) and `BRUSH_KEYS` (Copy style), its default in `defaultStyle` (core.js), use it in
   `DT.drawShape` (and pdfvector.js if it needs a new canvas feature).
 - **New number field:** [design/fields.md](design/fields.md) ("Adding a field"): a `label.fld`, its id in the
-  click-selects-all list in ui.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, {
+  click-selects-all list in ui-fields.js, an `onchange` handler that ends with `DT.commit()` (or `apply()`), and `stepper(el, {
   step, min, max … })` with the spec of its kind, so Up / Down and the wheel work like everywhere else.
-- **New hover panel:** `hoverPanel(btn, pop, set, can)` in ui.js, the panel in `index.html`, a screen in the pixel test.
+- **New hover panel:** `hoverPanel(btn, pop, set, can)` (ui-popups.js) in ui-panels.js, the panel in `index.html`, a screen in the pixel test.
 
 ### Pitfalls
 - Buttons are blurred after every click, otherwise Space and Enter would press them again.
-- Dialog Cancel buttons are `type="button"`; Enter in a field of a dialog clicks its `button.primary` (ui.js), whatever
+- Dialog Cancel buttons are `type="button"`; Enter in a field of a dialog clicks its `button.primary` (ui-dialogs.js), whatever
   button comes first.
 - `snap()` in core.js runs while core.js loads (`resetHistory`), before later helpers exist: use only what is defined above it.
 - The keyboard handler ignores keys while a dialog is open or a text field has focus; the typed boxes (`DT.typeIn.key`),
