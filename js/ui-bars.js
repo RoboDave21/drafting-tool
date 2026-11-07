@@ -38,14 +38,19 @@
     pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',
     pipe: 'Pipe: click the corners of the centre line one after the other; every corner gets a bend. Enter, double-click or right-click: finish. Backspace: last point back. Shift: 15° steps, Alt: no snapping. Size and bends: rest the mouse on the pipe button.',
     arc: 'Click both ends (or drag from one to the other), then move the mouse to bend the line and click. Shift: 15° steps.',
+    arc2: 'Move the mouse to bend the line, or type the radius (a minus sign: the other side; Backspace gives the mouse back). Enter or a click places it. Esc: cancel.', // round 80
+    bendtype: 'Move the mouse to bend the line, or type the radius (a minus sign: the other side; Backspace gives the mouse back). Enter or a click places it. Esc: as before.', // round 80: after a click on the middle dot
     conv: 'Conveyor: click the start, then the end (or drag). After the first click type the length (Tab: the angle) and Enter. Shift: 15° steps, Alt: no snapping. Belt or screw, view, width, arrows: rest the mouse on the Conveyor button.',
     free: 'Hold the mouse button and draw. End where you started to get a closed shape that can be filled.',
+    freecont: 'Continue the freehand line: hold the mouse button and draw on; it goes on from its end. End on its other end to close it. Esc: cancel.', // round 80
     dim: 'Click the first point and the second point (or drag between them), then move the mouse to place the dimension line and click. Shift: 15\u00b0 steps.',
     measure: 'Drag from one point to another, or click both points. Hold Shift for 15\u00b0 steps. The measurement is not part of the drawing.',
     calibrate: 'Click the first end of a distance you know, then the second end.',
     brush: 'Click the object that should get this style. Esc: cancel.',
     brushpick: 'Click the object whose style you want to copy. Esc: cancel.', // round 38: Copy style with nothing selected
     realsize: 'Click both ends of a distance whose real length you know. You can zoom and move the view in between. Shift: 15° steps, Alt: no snapping, Esc: cancel.',
+    realsize2: 'Click the other end of the distance. Shift: 15° steps, Alt: no snapping, Esc: cancel.', // round 80, step by step
+    realsize3: 'Type the real length of this distance: 12, 12.5 m, 1250 cm (Backspace corrects). The selection follows as you type; Enter or a click applies it. Esc: cancel.',
     scalef: 'Resize by a factor: click the point that stays put (it snaps), or press Enter for the middle of the selection. You can zoom and move the view in between. Alt: no snapping, Esc: cancel.', // round 60
     scalef2: 'Type the factor: 2 = double, 0.5 = half, 150 % (Backspace corrects). The selection follows as you type; Enter or a click applies it. Esc: cancel.',
     rotref: 'Rotate by reference: click the turning point (it snaps). You can zoom and move the view in between. Esc: cancel.', // round 59, step by step
@@ -372,7 +377,7 @@
   // a single PDF plan: only it has a real scale of its own (a picture plan has none)
   function scalablePlan() { const s = single(); return DT.isPdfPlan(s) ? s : null; }
   [['two', 'realsize', 'With two points…', 'On a distance you know, for everything',
-    'Click both ends of a distance you know in the selection (a dimension, a scale bar) and type its real length. The selection is enlarged or reduced to fit; the drawing scale stays.',
+    'Click both ends of a distance you know in the selection (a dimension, a scale bar), then type its real length (12, 12.5 m, 1250 cm). The selection follows as you type; Enter applies it. Not for locked objects; the drawing scale stays.', // round 80: typed at the mouse
     function () { DT.startRealSize(); }],
   ['fac', 'scalef', 'By a factor…', 'Type 2 for double, 0.5 for half',
     'Click the point that stays put (or press Enter for the middle), then type the factor: 2 = double, 0.5 = half, 150 %. The selection follows as you type; Enter applies it. Not for locked objects; the drawing scale stays.',

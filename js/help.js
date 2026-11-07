@@ -142,7 +142,7 @@
       ['Rotate and resize', [
         ['Rotate by reference: 15° steps', ['~hold', 'Shift'], '', 'straighten turn'],
         ['Resize by a factor: the middle', ['Enter'], 'before the click', 'scale'],
-        ['Apply a typed angle or factor', ['Enter'], '', 'rotate resize scale'],
+        ['Apply a typed angle, factor or length', ['Enter'], '', 'rotate resize scale real size'], // round 80: the length of Resize with two points
         ['Cancel Rotate, Resize, zero point', ['Esc'], 'everything goes back', 'straighten scale']]],
       ['Right-click an object', [
         ['Select all of its kind', ['*Right-click'], 'or apply its style to all'],

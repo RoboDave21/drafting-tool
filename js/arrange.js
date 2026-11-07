@@ -176,7 +176,8 @@
   };
 
   // ---------- join lines (round 21, like AutoCAD's JOIN) ----------
-  // Lines, arrows, bent lines and polylines whose ends touch (within 4 screen pixels) become one polyline:
+  // Lines, arrows, bent lines and polylines whose ends touch (within 4 screen pixels) become one polyline (round 80: with a
+  // freehand line among them, one freehand line, see joinFree):
   // pieces are put in order and turned round where needed, curves are kept, the joined points lie where
   // the line joined so far ends. Place in the drawing order and group come from the back-most piece, the style (round 55)
 // from the piece selected first (a selection box: the top one);
@@ -192,49 +193,117 @@
     }
     return n;
   }
-  let flashTimer = 0;
-  const JOIN_LOOK = ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist']; // and the hatch (DT.HATCH_KEYS)
-  DT.joinLines = function () {
-    const sel = DT.selected(), lines = sel.filter(DT.joinable);
-    if (lines.length < 2) return DT.toast('Select two or more lines, arrows, bent lines or polylines whose ends touch. Join lines makes one line of them.', 6000);
-    if (lines.some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
-    if (DT.tool !== 'select') DT.setTool('select');
-    const tol = 4 / DT.view.zoom, near = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y) <= tol; };
-    const pieces = lines.map(function (s) { return { s: s, nodes: DT.toPoly(s).contours[0], a0: !!s.arrowStart, a1: !!s.arrowEnd }; });
-    const first = pieces[0], used = new Set([first]);
-    let chain = first.nodes.map(DT.clone), aS = first.a0, aE = first.a1, grew = true;
-    let tS = first.s.arrowType, tE = tS; // the look of the heads kept at the two ends (round 27)
+  // Round 80: freehand lines join too. With a freehand line among the pieces the result is a freehand line (it keeps the
+  // drawn look): its points as they are, the other pieces as points along them (a point one sample from every corner, so
+  // corners stay sharp), the smoothing of the first freehand piece; a freehand line has no arrowheads.
+  // The order the pieces chain up in: [{ pc, rev (turned round), atEnd (added at the end, else at the start) }], from the
+  // back-most piece in both directions.
+  function chainOrder(pieces, near) {
+    const first = pieces[0], used = new Set([first]), order = [{ pc: first, rev: false, atEnd: true }];
+    let S = first.A, E = first.B, grew = true;
     while (grew) {
       grew = false;
       for (const pc of pieces) {
         if (used.has(pc)) continue;
-        const A = pc.nodes[0], B = pc.nodes[pc.nodes.length - 1], S = chain[0], E = chain[chain.length - 1];
-        let add = null, atEnd = true, arrow = false;
-        if (near(E, A)) { add = pc.nodes; arrow = pc.a1; }
-        else if (near(E, B)) { add = DT.reverseNodes(pc.nodes); arrow = pc.a0; }
-        else if (near(S, B)) { add = pc.nodes; atEnd = false; arrow = pc.a0; }
-        else if (near(S, A)) { add = DT.reverseNodes(pc.nodes); atEnd = false; arrow = pc.a1; }
-        if (!add) continue;
-        add = add.map(DT.clone);
-        if (atEnd) { chain = chain.slice(0, -1).concat([joinNode(E, add[0], E)], add.slice(1)); aE = arrow; tE = pc.s.arrowType; }
-        else { chain = add.slice(0, -1).concat([joinNode(add[add.length - 1], S, S)], chain.slice(1)); aS = arrow; tS = pc.s.arrowType; }
+        let st = null;
+        if (near(E, pc.A)) { st = { rev: false, atEnd: true }; E = pc.B; }
+        else if (near(E, pc.B)) { st = { rev: true, atEnd: true }; E = pc.A; }
+        else if (near(S, pc.B)) { st = { rev: false, atEnd: false }; S = pc.A; }
+        else if (near(S, pc.A)) { st = { rev: true, atEnd: false }; S = pc.B; }
+        if (!st) continue;
+        st.pc = pc;
+        order.push(st);
         used.add(pc);
         grew = true;
       }
     }
+    return order;
+  }
+  // a piece of a freehand join as points [x, y]: a freehand line its shown and its drawn points, any other line the points
+  // along it (curves flattened) with a point one sample from each corner (the curve drawFree draws stays in the corner)
+  function freePiece(s, sample) {
+    if (s.type === 'free') return { pts: s.pts, raw: s.raw || s.pts };
+    const q = DT.polyFlat(DT.toPoly(s), Math.min(0.02, 0.3 / DT.view.zoom))[0], out = [[q[0].x, q[0].y]];
+    for (let i = 1; i < q.length; i++) {
+      const a = q[i - 1], b = q[i], l = Math.hypot(b.x - a.x, b.y - a.y);
+      if (l > 3 * sample) {
+        const f = sample / l;
+        out.push([a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f], [b.x - (b.x - a.x) * f, b.y - (b.y - a.y) * f]);
+      }
+      out.push([b.x, b.y]);
+    }
+    return { pts: out, raw: out };
+  }
+  const FREE_KEEP = ['group', 'locked', 'sizeRules', 'stroke', 'strokeOpacity', 'strokeWidth', 'autoW', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist'];
+  // the joined freehand line from the chain order; back: the back-most piece (id, place, group)
+  function joinFree(order, back, near) {
+    const frees = order.map(function (o) { return o.pc.s; }).filter(function (x) { return x.type === 'free'; });
+    const sample = Math.min.apply(null, frees.map(function (x) { return x.sample || 0.5; }));
+    let pts = null, raw = null;
+    for (const o of order) {
+      const f = freePiece(o.pc.s, sample);
+      const ap = f.pts.map(function (p) { return [p[0], p[1]]; }), ar = f.raw.map(function (p) { return [p[0], p[1]]; });
+      if (o.rev) { ap.reverse(); ar.reverse(); }
+      if (!pts) { pts = ap; raw = ar; continue; }
+      if (o.atEnd) { pts = pts.concat(ap.slice(1)); raw = raw.concat(ar.slice(1)); } // the joined point stays where the line so far ends (as joinNode)
+      else { pts = ap.slice(0, -1).concat(pts); raw = ar.slice(0, -1).concat(raw); }
+    }
+    const P = function (p) { return { x: p[0], y: p[1] }; };
+    const closed = pts.length >= 4 && near(P(pts[0]), P(pts[pts.length - 1])); // the ends meet again
+    if (closed) { pts[pts.length - 1] = pts[0].slice(); raw[raw.length - 1] = raw[0].slice(); }
+    let res;
+    if (back.type === 'free') res = DT.clone(back);
+    else {
+      res = { id: back.id, type: 'free' };
+      for (const k of FREE_KEEP.concat(DT.HATCH_KEYS)) if (back[k] != null) res[k] = DT.clone(back[k]);
+    }
+    res.smooth = frees[0].smooth || 0;
+    return Object.assign(res, { pts: pts, raw: raw, sample: sample, closed: closed });
+  }
+  let flashTimer = 0;
+  const JOIN_LOOK = ['stroke', 'strokeOpacity', 'strokeWidth', 'dash', 'fill', 'fillOpacity', 'shadow', 'shadowColor', 'shadowDist']; // and the hatch (DT.HATCH_KEYS)
+  DT.joinLines = function () {
+    const sel = DT.selected(), lines = sel.filter(DT.joinable);
+    if (lines.length < 2) return DT.toast('Select two or more lines, arrows, bent lines, polylines or freehand lines whose ends touch. Join lines makes one line of them.', 6000);
+    if (lines.some(function (s) { return s.locked; })) return DT.toast('The selection contains locked objects. Unlock them first.');
+    if (DT.tool !== 'select') DT.setTool('select');
+    const free = lines.some(function (s) { return s.type === 'free'; });
+    const tol = (free ? 8 : 4) / DT.view.zoom, near = function (p, q) { return Math.hypot(p.x - q.x, p.y - q.y) <= tol; }; // round 80: a freehand end cannot snap, so 8 px
+    const pieces = lines.map(function (s) {
+      if (s.type === 'free') { const p = s.pts, n = p.length; return { s: s, A: { x: p[0][0], y: p[0][1] }, B: { x: p[n - 1][0], y: p[n - 1][1] }, a0: false, a1: false }; }
+      const nodes = DT.toPoly(s).contours[0], A = nodes[0], B = nodes[nodes.length - 1];
+      return { s: s, nodes: nodes, A: { x: A.x, y: A.y }, B: { x: B.x, y: B.y }, a0: !!s.arrowStart, a1: !!s.arrowEnd };
+    });
+    const order = chainOrder(pieces, near), used = new Set(order.map(function (o) { return o.pc; })), first = pieces[0];
     if (used.size < 2) return DT.toast('These lines do not touch at their ends, so nothing was joined. An end must lie on an end (snapping puts it there).', 6000);
-    const n = chain.length, curve = chain.some(function (x) { return x.i || x.o; });
-    const closed = near(chain[0], chain[n - 1]) && (n >= 4 || (n === 3 && curve)); // the ends meet again
-    if (closed) chain = [joinNode(chain[n - 1], chain[0], chain[0])].concat(chain.slice(1, -1));
-    const back = first.s, res = DT.toPoly(back);
-    delete res.rot;
+    const back = first.s;
+    let res, closed, heads = false;
+    if (free) { // round 80: one freehand line
+      res = joinFree(order, back, near);
+      closed = res.closed;
+      heads = order.some(function (o) { return o.pc.a0 || o.pc.a1; });
+    } else {
+      let chain = first.nodes.map(DT.clone), aS = first.a0, aE = first.a1;
+      let tS = first.s.arrowType, tE = tS; // the look of the heads kept at the two ends (round 27)
+      for (const o of order.slice(1)) {
+        const pc = o.pc, add = (o.rev ? DT.reverseNodes(pc.nodes) : pc.nodes).map(DT.clone), S = chain[0], E = chain[chain.length - 1];
+        if (o.atEnd) { chain = chain.slice(0, -1).concat([joinNode(E, add[0], E)], add.slice(1)); aE = o.rev ? pc.a0 : pc.a1; tE = pc.s.arrowType; }
+        else { chain = add.slice(0, -1).concat([joinNode(add[add.length - 1], S, S)], chain.slice(1)); aS = o.rev ? pc.a1 : pc.a0; tS = pc.s.arrowType; }
+      }
+      const n = chain.length, curve = chain.some(function (x) { return x.i || x.o; });
+      closed = near(chain[0], chain[n - 1]) && (n >= 4 || (n === 3 && curve)); // the ends meet again
+      if (closed) chain = [joinNode(chain[n - 1], chain[0], chain[0])].concat(chain.slice(1, -1));
+      res = DT.toPoly(back);
+      delete res.rot;
+      res.contours = [chain];
+      res.closed = closed;
+      res.arrowStart = !closed && aS; res.arrowEnd = !closed && aE;
+      if (res.arrowEnd || res.arrowStart) res.arrowType = (res.arrowEnd ? tE : tS) || 'filled'; // one look for both ends: that of a kept head
+    }
     // round 55: the look of the piece selected first (a box: the top one); place, id and group stay the back-most's
     const src = DT.styleSource(pieces.filter(function (pc) { return used.has(pc); }).map(function (pc) { return pc.s; })).shape;
     if (src && src !== back) for (const k of JOIN_LOOK.concat(DT.HATCH_KEYS)) { if (src[k] != null) res[k] = src[k]; else delete res[k]; }
-    res.contours = [chain];
-    res.closed = closed;
-    res.arrowStart = !closed && aS; res.arrowEnd = !closed && aE;
-    if (res.arrowEnd || res.arrowStart) res.arrowType = (res.arrowEnd ? tE : tS) || 'filled'; // one look for both ends: that of a kept head
+    if (free && src && src.type === 'free') res.smooth = src.smooth || 0; // round 80: the smoothing of the freehand line selected first
     const gone = new Set(), left = [];
     for (const pc of pieces) { if (pc !== first && used.has(pc)) gone.add(pc.s.id); else if (!used.has(pc)) left.push(pc.s.id); }
     DT.doc.shapes = DT.doc.shapes.filter(function (s) { return !gone.has(s.id); });
@@ -245,7 +314,7 @@
     DT.overlay.flash = left.length ? left : null;
     if (left.length) flashTimer = setTimeout(function () { DT.overlay.flash = null; DT.requestRender(); }, 5000);
     DT.commit();
-    DT.toast(used.size + ' lines joined into one' + (closed ? ' closed shape' : ' polyline') + '.' + (left.length ? ' ' + left.length + (left.length === 1 ? ' line does' : ' lines do') +
+    DT.toast(used.size + ' lines joined into one' + (closed ? ' closed shape' : free ? ' freehand line' : ' polyline') + '.' + (heads ? ' A freehand line has no arrowheads.' : '') + (left.length ? ' ' + left.length + (left.length === 1 ? ' line does' : ' lines do') +
       ' not touch it at an end and stayed as ' + (left.length === 1 ? 'it was' : 'they were') + ' (marked orange for a moment).' : ''), left.length ? 8000 : 4000);
   };
 

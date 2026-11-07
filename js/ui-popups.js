@@ -243,10 +243,10 @@
         box.appendChild(document.createElement('hr'));
         if (hit && hit.type === 'snap') ctxItem(box, 'Name…', '', true, function () { nameSnap(hit); }); // round 23
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
-        if (hit && (DT.joinable(hit) || DT.isPipe(hit))) { // round 21: from the end nearer to where it was right-clicked
+        if (hit && (DT.joinable(hit) || DT.isPipe(hit))) { // round 21: from the end nearer to where it was right-clicked (round 80: freehand lines too)
           const wp = DT.fromScreen(sp), ends = DT.lineEnds(hit), d = function (q) { return Math.hypot(q.x - wp.x, q.y - wp.y); };
           ctxItem(box, hit.pipe ? 'Continue pipe' : 'Continue line', '', !hit.locked, function () { DT.continueLine(hit, d(ends[0]) < d(ends[1]) ? 'start' : 'end'); });
-        }
+        } else if (hit && DT.closedLine(hit)) ctxItem(box, 'Continue line', '', false, null); // round 80: a closed line has no end (greyed, not hidden)
         // round 31: a pipe's corner gets its own bend; lines and open polylines become pipes
         const corner = hit && hit.pipe ? DT.pipeCornerAt(hit, DT.fromScreen(sp), 8 / DT.view.zoom) : -1;
         if (corner > 0) ctxItem(box, 'Bend at this corner', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, function (btn) { bendSub(btn, hit, corner); });
@@ -270,7 +270,7 @@
           for (const x of now.filter(DT.isConv).filter(flips)) x.conv.arrows = x.conv.arrows === 'one' ? 'rev' : 'one';
           DT.commit();
         };
-        if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit))) DT.preview.attach(ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), reverse), reverse, 'reverse');
+        if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit) || DT.closedLine(hit))) DT.preview.attach(ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), reverse), reverse, 'reverse');
         if (hit && DT.isConv(hit) && convs.length) { // round 57: the arrows (submenu) and the label of the selected conveyors
           const cl = !convs.some(locked);
           ctxItem(box, 'Arrows', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), cl, null, function (btn) { convArrowSub(btn, convs); });

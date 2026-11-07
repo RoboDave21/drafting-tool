@@ -1056,8 +1056,12 @@
   };
   // a line, polyline or freehand line that is not closed (the bottom bar adds up their lengths)
   DT.isOpenLine = function (s) { return s.type === 'line' || ((s.type === 'poly' || s.type === 'free') && !s.closed); };
-  // what Join lines and Continue line work on: lines, arrows, bent lines and polylines of one piece
-  DT.joinable = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1 && !s.pipe); }; // not pipes (round 31)
+  // what Join lines and Continue line work on: lines, arrows, bent lines, polylines of one piece and (round 80) open
+  // freehand lines
+  DT.joinable = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && s.contours.length === 1 && !s.pipe) || (s.type === 'free' && !s.closed); }; // not pipes (round 31)
+  // round 80: a closed line (a closed freehand line or a closed polyline of one piece, no pipe): the right-click menu shows
+  // Continue line and Reverse direction greyed on it (greyed, not hidden)
+  DT.closedLine = function (s) { return !!s.closed && ((s.type === 'free') || (s.type === 'poly' && s.contours.length === 1 && !s.pipe)); };
   // length along the line (curves along the curve); a closed shape: its outline; others 0
   DT.pathLen = function (s) {
     if (s.type === 'line') return DT.lineLen(s);
@@ -1100,18 +1104,22 @@
   };
   // Reverse direction (round 33): a line, arrow, bent line or open polyline (no pipe) runs the other way; its points are
   // reversed and its head flags stay, so an arrowhead at the end now sits at the other end. The bend keeps its side.
-  DT.reversible = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && !s.pipe && s.contours.length === 1); };
+  // Round 80: an open freehand line too (its drawn and its shown points the other way round).
+  DT.reversible = function (s) { return s.type === 'line' || (s.type === 'poly' && !s.closed && !s.pipe && s.contours.length === 1) || (s.type === 'free' && !s.closed); };
   DT.reverseLine = function (s) {
     if (s.type === 'line') {
       const x = s.x1, y = s.y1;
       s.x1 = s.x2; s.y1 = s.y2; s.x2 = x; s.y2 = y;
       if (s.bend) s.bend = -s.bend;
+    } else if (s.type === 'free') {
+      s.pts = s.pts.slice().reverse();
+      if (s.raw) s.raw = s.raw.slice().reverse();
     } else s.contours = [DT.reverseNodes(s.contours[0])];
   };
   // The two free ends of a line or polyline: { which: 'start' | 'end', x, y, dx, dy }, (dx, dy) pointing out of
   // the line along its last bit (where a "+" to continue it is shown).
   DT.lineEnds = function (s) {
-    const q = s.type === 'line' ? DT.linePts(s) : DT.polyFlat(s)[0], n = q.length;
+    const q = s.type === 'line' ? DT.linePts(s) : s.type === 'free' ? s.pts.map(function (p) { return { x: p[0], y: p[1] }; }) : DT.polyFlat(s)[0], n = q.length; // round 80: freehand lines
     const out = function (p, k, step) {
       let o = q[k];
       for (let j = k; j >= 0 && j < n && Math.hypot(o.x - p.x, o.y - p.y) < 1e-9; j += step) o = q[j];

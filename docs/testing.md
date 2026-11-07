@@ -25,7 +25,7 @@ test because its colour row reads the text palette.
 **Screens of the pixel test** (`tests/pixels/audit.js`): `bars`; the click menus `text shadow hatch align combine resize
 textH unit bg lines fill`; the hover panels `free dim cloud arrow ellipse rect poly pipe conv call xline`; `crop`; `ctx`
 and `ctxSub` (the right-click menu and its submenu), `ctxConv` and `ctxConvSub` (a conveyor's); `pickHex pickRgb pickLch`
-(the colour picker); `arrRect arrPolar` (the Array panel); the dialogs `dlgScale dlgPlanScale dlgCalib dlgReal dlgSnapName
+(the colour picker); `arrRect arrPolar` (the Array panel); the dialogs `dlgScale dlgPlanScale dlgCalib dlgSnapName
 dlgPipes dlgRestore dlgPalReset dlgStyleReset dlgCloseTab dlgExport dlgHelp`, `helpFind` (the Keyboard shortcuts window
 with `cut` searched), `selList` (a dialog's dropdown). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
 a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM. Details: `tests/pixels/README.md`.

@@ -7,7 +7,7 @@
   const DT = window.DT, U = DT.uiShared;
   // from the ui files before this one
   const $ = U.$, GRIP_HINT = U.GRIP_HINT, HINTS = U.HINTS, allLocked = U.allLocked, askCalibration = U.askCalibration,
-    askRealSize = U.askRealSize, closePops = U.closePops, contextMenu = U.contextMenu, cornerBoxes = U.cornerBoxes,
+    closePops = U.closePops, contextMenu = U.contextMenu, cornerBoxes = U.cornerBoxes,
     hasText = U.hasText, hoverPanelsOpen = U.hoverPanelsOpen, hpCloseAll = U.hpCloseAll, lineAng = U.lineAng,
     lineLen = U.lineLen, lockables = U.lockables, mark = U.mark, menu = U.menu, nameSnap = U.nameSnap,
     openDialog = U.openDialog, openPoly = U.openPoly, paintPalette = U.paintPalette,
@@ -210,7 +210,7 @@
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
     const gripNote = DT.segType.hint() || (DT.gripHover && (DT.tool === 'select' || DT.tool === 'node') && !DT.midAction() ? GRIP_HINT : ''); // round 43
-    $('hint').textContent = (U.repeatNote ? U.repeatNote + '   ' : '') + (gripNote || DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool === 'rotref' && DT.rotStep() ? 'rotref' + DT.rotStep() : DT.facStep() === 2 ? 'scalef2' : DT.tool] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
+    $('hint').textContent = (U.repeatNote ? U.repeatNote + '   ' : '') + (gripNote || DT.trim.note() || HINTS[DT.trim.hintKey() || ''] || DT.picEdit.note() || HINTS[DT.picEdit.hintKey() || ''] || HINTS[DT.tool === 'xline' && DT.xlineKind === 'cross' ? 'xcross' : DT.tool === 'ellipse' ? DT.ellipseMode : DT.tool === 'array' && DT.array.picking() ? 'arraypick' : DT.brushPicking() ? 'brushpick' : DT.tool === 'rotref' && DT.rotStep() ? 'rotref' + DT.rotStep() : DT.facStep() === 2 ? 'scalef2' : DT.realStep() > 1 ? 'realsize' + DT.realStep() : DT.radiusStep() || (DT.tool === 'free' && DT.freeCont() ? 'freecont' : DT.tool)] || 'Click one corner and then the opposite corner, or drag from one to the other. Hold Shift for a square, a circle or equal sides.');
     let info = '';
     const arc = one && one.type === 'line' && DT.arcOf(one);
     if (arc) info = 'Arc length ' + DT.fmt(arc.len) + ', radius ' + DT.fmt(arc.r) + ', ends ' + DT.fmt(lineLen(one)) + ' apart';
@@ -265,7 +265,7 @@
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
   // DT.ui: the part of the user interface the other files use
-  DT.ui = { closePops: closePops, hoverPanels: hoverPanelsOpen, closeHoverPanels: hpCloseAll, stepper: stepper, refresh: refresh, askCalibration: askCalibration, askRealSize: askRealSize, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
+  DT.ui = { closePops: closePops, hoverPanels: hoverPanelsOpen, closeHoverPanels: hpCloseAll, stepper: stepper, refresh: refresh, askCalibration: askCalibration, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // for the other ui files
   Object.assign(U, { refresh: refresh });

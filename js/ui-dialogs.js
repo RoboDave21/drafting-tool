@@ -152,16 +152,6 @@
       DT.commit();
     });
   }
-  // "Resize": resolves with the typed real length in world units, or null
-  function askRealSize(dist) {
-    $('realNow').textContent = DT.fmt(dist);
-    $('realLen').value = '';
-    $('realUnit').value = DT.doc.unit;
-    return openDialog($('dlgReal')).then(function (r) {
-      const v = DT.parseNum($('realLen').value);
-      return r === 'ok' && v > 0 ? (v * DT.UNITS[$('realUnit').value]) / DT.doc.mmPerUnit : null;
-    });
-  }
 
   // the name of a snap point (round 23): shown beside it and in the snap hint; empty = none
   function nameSnap(sp) {
@@ -186,6 +176,6 @@
   };
 
   // for the other ui files
-  Object.assign(U, { askCalibration: askCalibration, askRealSize: askRealSize, nameSnap: nameSnap,
+  Object.assign(U, { askCalibration: askCalibration, nameSnap: nameSnap,
     openDialog: openDialog, scaleDialog: scaleDialog, scaleText: scaleText });
 })();

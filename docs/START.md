@@ -69,8 +69,9 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 79 are built and pushed. The latest change the user sees is round 79: the **live preview on hover** for
-  every one-click change (order, Mirror, the right-click entries). Round 78 (b738cc1): direction guides also for dimensions,
+- Rounds 1 to 80 are built and pushed. The latest change the user sees is round 80: freehand lines get **Join,
+  Continue and Reverse**, Resize **with two points** types the length at the mouse (no dialog), a bent line takes a
+  **typed radius**. Round 79 (5983d3c): the live preview for every one-click change. Round 78 (b738cc1): direction guides also for dimensions,
   measuring, bent lines and Edit points. Round 77 (cfdcc2f): what each tool offers next is kept
   **in each drawing** ([architecture.md](architecture.md), "Where a tool remembers something"). Round 76 (7d4d0e5): hatches twice as large
   (file version 6). Round 75 (8ac9b3c): text and lines **Auto** (the annotation scale).
@@ -80,7 +81,7 @@ here or in a feature file. A session that makes a file grow past its budget move
   checklist for new work; round 73 (cd24cdd) moved the stateless parts of `js/tools.js` into `tools-*.js`.
 - **Feedback conversation, 2026-11-07** (round 72, 279ff29): he answered every open question; what he confirmed is in
   the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
-- **Planned next** (agreed, in this order): rounds 80 and 81 (three small ones; plans and
+- **Planned next** (agreed, in this order): round 81 (plans and
   objects), then the template library, layers, process flow diagrams; later an
   Electron app. Details: [open-items.md](open-items.md), "Planned next".
 - What every round changed: [history/index.md](history/index.md).

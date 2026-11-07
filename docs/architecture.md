@@ -16,7 +16,7 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | Direction guides while drawing | Endless guides `90°`, `straight on`, `horizontal`, `vertical` through the start or last point | built in tools-guides.js `guideSet` (the guide lines through a point), `piecesAt` (the directions there), `GUIDE_TYPES` (shared with tools.js through `DT.toolsShared`); which tool gets them: tools.js `drawGuides` (per tool!), plus Rotate by reference and a callout's text end, and points.js `nodeDrag` (Edit points, round 78); snapped in snap.js `onExt` (an extension before a direction guide); drawn by render.js `drawSnap` (the names) | line, arrow, conveyor, polyline, pipe, construction line, callout, dimension, measuring, bent line (round 78), Rotate by reference, dragging a callout's text end, Edit points (from the neighbours, round 78) | A new tool that places a second point after a first is added to `drawGuides` only after David says so (matrix column "Dir"). |
 | Extension guide | A dragged end locks onto the line of its piece | the `ext` list of `DT.snapPoint`; tools.js `downSelect` (`drag.ext`), points.js `nodeDrag` | end handles of straight lines, arrows, conveyors, dimensions (round 78); Edit points | |
 | Shift = 15° | Steps from the start point, still snapping along | tools.js `snapAngle` (calls `snapAlong`); own copies in points.js and picedit.js | all two-point tools, polyline / pipe pieces, Edit points | |
-| Typed values at the mouse | Boxes on the shape: W / H, Ø, L / ∠, ∠, factor; digits start typing, Tab, Enter, Backspace | tools.js `DT.typeIn` (`tiKind`, `tiState`, `typedVal`, `boxEnd`, `lineEnd`), `DT.placeTypeIn` (render.js calls it every frame); values `DT.parseLen` / `parseAngle` / `calc` | box forms, circle, line, arrow, conveyor, polyline, pipe, construction line, Rotate by reference, Resize by a factor; **own boxes** with the same look: Offset (trim.js `#offsetIn`), the middle grip (points.js `DT.segType`, `#segIn`) | A new typed value is a kind in `tiKind` and `placeTypeIn`; values always through `DT.parseLen` (units, calculations). |
+| Typed values at the mouse | Boxes on the shape: W / H, Ø, L / ∠, ∠, factor, length, radius (round 80); digits start typing, Tab, Enter, Backspace | tools.js `DT.typeIn` (`tiKind`, `tiState`, `typedVal`, `boxEnd`, `lineEnd`), `DT.placeTypeIn` (render.js calls it every frame); values `DT.parseLen` / `parseAngle` / `calc` | box forms, circle, line, arrow, conveyor, polyline, pipe, construction line, Rotate by reference, Resize by a factor, Resize with two points (`real`, round 80), a bent line's radius (`radius`, drawing and the clicked middle dot, round 80); **own boxes** with the same look: Offset (trim.js `#offsetIn`), the middle grip (points.js `DT.segType`, `#segIn`) | A new typed value is a kind in `tiKind` and `placeTypeIn`; values always through `DT.parseLen` (units, calculations). |
 | Number fields | Steps, wheel, typing, Esc | ui-fields.js `stepper(el, spec)`, `nextValue`, the click-selects-all list | every bar field, panel fields (conveyor width / height), the Array panel, dialogs; the colour picker has its own (`FIELDS`) | [design/fields.md](design/fields.md): every field follows it and is in its inventory. |
 | Hover panels | Tool options next to the tool, one at a time | ui-popups.js `hoverPanel(btn, pop, set, can)`; ui-panels.js `panelTool` (a pick with nothing matching selected takes the tool) | freehand, dimension, cloud, arrow, circle / oval, rectangle, polygons, pipe, conveyor, callout, construction line; Crop | Options change the selected objects of that kind, else the next ones. Never own mouse handlers. |
 | Click menus | Menus behind bar buttons | ui-popups.js `popup`, `closePops` | the style bar's menus | |
@@ -46,7 +46,7 @@ Names are functions in the code (line numbers drift; search for the name). "User
 Confirmed in the code (round 71). In two halves so it fits a screen; the rows are the same.
 **y** yes, **–** does not apply, **no·I** no on purpose (note), **no·G** a gap (questions A1 to A8 of round 71, all
 answered by David on 2026-11-07; **→ R*nn*** the round of [open-items.md](open-items.md) "Planned next" that closes it;
-A1 to A3 closed by round 78, marked **(R78)**). Esc: **Sel** back to Select, nothing
+A1 to A3 closed by round 78, marked **(R78)**; A5, A6, A8 closed by round 80, **(R80)**). Esc: **Sel** back to Select, nothing
 selected; **Sel+** back to Select, the new object stays selected; **back** everything as before.
 
 **While drawing** (Snp snapping, Grd grid, Ext extension guide when its end is dragged later, Dir direction guides, Typ typed
@@ -63,7 +63,7 @@ Key in the shortcuts window):
 | Line | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | – | y |
 | Arrow | y | y | y | y | L ∠ | 15° | y | y | Sel | no | y | y | y |
 | Polyline | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y | – | y |
-| Bent line | y | y | no·I2 | y (R78) | no·G → R80 (radius) | 15° (chord) | y | y | Sel | no | y | – | y |
+| Bent line | y | y | no·I2 | y (R78) | R (radius, R80) | 15° (chord) | y | y | Sel | no | y | – | y |
 | Freehand | no·I4 | no·I4 | – | – | no·I3 | – | – | y | Sel | y | y | y | y |
 | Free shape (closed polyline, Edit points) | – | – | in Edit points | – | – | – | – | – | – | – | the polyline's | – | – |
 | Text | y | y | – | – | – | – | y | y | Sel; in the editor Esc drops the typing | no | y | Text menu | y |
@@ -79,7 +79,7 @@ Key in the shortcuts window):
 | Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | y (distance, R77) | – | y |
 | Edit points | y | y | y | y (from the neighbours, R78) | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
 | Rotate by reference | y | y | – | y | ∠ | 15° of the turn | y | y | back | no | – | – | y |
-| Resize by a factor / with two points | y | y | – | – | factor box / dialog·G → R80 (box) | no·I6 / 15° | y | y | back | no | – | – | y |
+| Resize by a factor / with two points | y | y | – | – | factor box / length box (R80) | no·I6 / 15° | y | y | back | no | – | – | y |
 
 **The object afterwards** (CS Copy style source and target, RC right-click entries of its own (every one-click one, and
 Mir, with the live preview since round 79, question A4), Txt the Text menu, C/E Cut /
@@ -92,7 +92,7 @@ render test drawing):
 | Line, arrow | y | Continue, Make pipe, Reverse, Join, Edit points | – | y / y | y | y | – | y | y | y | y | y | y |
 | Polyline | y | as line | – | y / y | y | y | y | y | y | y | y | y | y |
 | Bent line | y | as line | – | y / y (along its circle) | y | y | – | y | y | y | y | y | y |
-| Freehand | y | Edit points (no Join, Continue, Reverse·G → R80) | – | y / y | y | y | – | y | y | y | y | y | y |
+| Freehand | y | Edit points, Continue, Join, Reverse (R80; greyed when closed) | – | y / y | y | y | – | y | y | y | y | y | y |
 | Free shape (closed) | y | Edit points, Remove fill / hatch | y (label) | y (one outline) / – | y | y | no·I7 | y | y | y | y | y | y |
 | Text | y | – | y | no·I8 (ignored) | – | no·I9 | – | y | y | y (stays readable) | y | y | y |
 | Dimension | y | – | y | edge only·I8 | – | no·I9 | – | y | y | y | y | y (unless left out) | y |
@@ -106,7 +106,7 @@ render test drawing):
 **Notes:** I1 the polygons have no key, R and the button bring them (round 34). I2 an arc has no straight extension
 ([features/snapping.md](features/snapping.md), row "Extension guide"). I3 typed sizes were built for boxes and straight lines
 only; dimensions, bent lines, freehand and text left out on purpose (round 28); confirmed by David on 2026-11-07, also no
-typed values for callouts, except that bent lines get a typed radius (round 80). I4 freehand never snaps
+typed values for callouts, except that bent lines got a typed radius (round 80). I4 freehand never snaps
 ([features/snapping.md](features/snapping.md), "Used by"). I5 construction lines are not shapes: one fixed red look, never in
 groups, arrays, copies or exports (round 19); their kind is kept in the drawing (round 77). I6 one point has no direction (round 60). I7 middle grips only on open
 polylines and pipes; closed shapes are an open question ([features/modify.md](features/modify.md), row "Middle grips").

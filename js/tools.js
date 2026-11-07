@@ -19,6 +19,9 @@
   let realA = null; // first point of "Resize"
   let rotJob = null; // "Rotate by reference" (round 59): { a: turning point, r: reference point, origs, ids, deg, ... }
   let facJob = null, facMouse = null; // "Resize by a factor" (round 60): { a: the point that stays put, origs, doc, sp: the mouse, k, b0 }; the mouse before it
+  // round 80: Resize with two points uses facJob too, with dist (the measured distance) and b (its second point)
+  let bendJob = null; // round 80: the middle of a selected bent line follows the mouse after a click on it: { id, o: the line before, doc, sp }
+  let freeCont = null; // round 80: a freehand line continued from an end: { id, which: 'start' | 'end' }
   let measA = null; // first point of a running measurement
   let dimJob = null; // dimension or bent line being placed: stage 1 = second point, stage 2 = position of the line / the bend (arc: true)
   let brushStyle = null; // style picked up by "Copy style"
@@ -228,6 +231,8 @@
     if (winJob && t !== 'exwin') { const j = winJob; winJob = null; j(null); } // the export window: back to the dialog without a change
     if (rotJob && rotJob.origs && rotJob.doc === DT.doc) rotRestore(); // round 59: a turn not placed yet goes back (Esc, another tool, a tab)
     if (facJob && facJob.origs && facJob.doc === DT.doc) facRestore(); // round 60: a factor not applied yet goes back the same way
+    if (bendJob) bendBack(); // round 80: a bend not placed yet goes back
+    if (freeCont) { if (t === 'select' && DT.byId(freeCont.id)) DT.sel = new Set([freeCont.id]); freeCont = null; DT.plHide = null; } // round 80: a freehand line not continued stays as it was (and selected)
     DT.tool = t;
     if (DT.STYLE_TOOLS.indexOf(DT.styleMemoryOf(t)) >= 0) DT.lastStyleTool = DT.styleMemoryOf(t); // with Select and the other tools the bar shows this tool's style (round 33)
     if (DT.noteShapeChoice) DT.noteShapeChoice(t); // a form of the Rectangle or polygon button: the button shows it (round 34)
@@ -448,7 +453,7 @@
           const b = DT.aabb(s), c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
           drag = { mode: 'frot', s: s, o: DT.clone(s), c: c, a0: Math.atan2(wp.y - c.y, wp.x - c.x) };
         } else if (h.id === 'off') drag = { mode: 'offset', s: s };
-        else if (h.id === 'bend') drag = { mode: 'bend', s: s };
+        else if (h.id === 'bend') drag = { mode: 'bend', s: s, o: DT.clone(s), sp: sp, moved: false }; // round 80: a click (no drag) types the radius
         else {
           const p1 = h.id === 'p1', end = p1 ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 }, other = p1 ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
           drag = { mode: 'endpoint', s: s, which: h.id, ratio: s.bend ? s.bend / Math.hypot(s.x2 - s.x1, s.y2 - s.y1) : 0,
@@ -525,21 +530,17 @@
     DT.setTool('realsize');
     DT.toast('Click both ends of a distance whose real length you know, for example a dimension or a scale bar.', 6000);
   };
-  function finishReal(b) {
+  // Round 80 (his answer A6, "Yes, box at the mouse"): after the second point a box at the mouse shows the distance and takes
+  // its real length (the drawing's unit, DT.parseLen: 12, 12.5 m, 1250 cm, calculations); the selection changes size around
+  // the first point as it is typed, Enter or a click applies it as one undo step, Esc puts everything back. The dialog is gone;
+  // the rest is Resize by a factor's (facJob, facShow, facApply), the factor being the typed length / the distance.
+  DT.realStep = function () { return DT.tool !== 'realsize' ? 0 : facJob ? 3 : realA ? 2 : 1; }; // the bottom bar's hint
+  function finishReal(b, sp) {
     const a = realA, dist = Math.hypot(b.x - a.x, b.y - a.y);
-    realA = null; drag = null;
-    if (!(dist > 0)) return;
-    DT.overlay = { real: { a: a, b: b } };
-    DT.requestRender();
-    DT.ui.askRealSize(dist).then(function (len) {
-      if (len > 0) {
-        const k = len / dist;
-        for (const s of DT.selected()) DT.scaleShape(s, DT.clone(s), a.x, a.y, k, k);
-        DT.toast(k >= 1 ? 'Enlarged ' + parseFloat(k.toPrecision(4)) + ' times.' : 'Reduced to ' + parseFloat((k * 100).toPrecision(4)) + ' %.');
-      }
-      DT.setTool('select');
-      DT.commit();
-    });
+    drag = null;
+    if (dist * DT.view.zoom < 1) return; // the same point again: wait for another one
+    realA = null;
+    facBegin(a, sp, { dist: dist, b: { x: b.x, y: b.y } });
   }
   // "Rotate by reference" (round 59, his wish; replaces Straighten of round 17): click 1 = the turning point, click 2 = the
   // reference point (both snap, Shift 15° steps, Alt free); then the selection turns live with the mouse around the turning
@@ -636,10 +637,10 @@
     facBegin(m, facMouse || DT.toScreen(m));
     return true;
   };
-  function facBegin(a, sp) { // the point that stays put is known: from now on the box takes the factor
+  function facBegin(a, sp, two) { // the point that stays put is known: from now on the box takes the factor (two: the length, round 80)
     const sel = DT.selected();
     if (!sel.length) { DT.setTool('select'); return DT.toast('Select what you want to resize first.'); }
-    facJob = { a: { x: a.x, y: a.y }, origs: sel.map(DT.clone), doc: DT.doc, sp: sp, k: 1, b0: DT.boundsOf(sel) };
+    facJob = Object.assign({ a: { x: a.x, y: a.y }, origs: sel.map(DT.clone), doc: DT.doc, sp: sp, k: 1, b0: DT.boundsOf(sel) }, two || {});
     DT.overlay.snap = null;
     facShow();
   }
@@ -660,27 +661,37 @@
     const v = DT.calc(t, function (k) { return k ? NaN : 1; }) / (pc ? 100 : 1);
     return isFinite(v) && v > 0 ? v : NaN;
   }
+  // round 80, With two points: the factor from the typed real length of the distance (null = nothing typed, NaN = not a length)
+  function facValue() {
+    const t = tiState(), txt = t && t.text[0];
+    if (!facJob.dist) return facParse(txt);
+    if (!txt) return null;
+    const v = DT.parseLen(txt);
+    return isFinite(v) && v > 0 ? v / facJob.dist : NaN;
+  }
   function facNum(k) { return String(parseFloat(k.toPrecision(4))); }
   function facText(k) {
-    if (k == null) return 'Type the factor: 2 = double, 0.5 = half, 150 % (Enter: apply)';
-    if (!(k > 0)) return 'Not a factor: type for example 2, 0.5 or 150 %';
+    const two = facJob && facJob.dist;
+    if (k == null) return two ? 'Type the real length of this distance (Enter: apply)' : 'Type the factor: 2 = double, 0.5 = half, 150 % (Enter: apply)';
+    if (!(k > 0)) return two ? 'Not a length: type for example 12, 12.5 m or 1250 cm' : 'Not a factor: type for example 2, 0.5 or 150 %';
     if (k === 1) return 'Same size';
     return k > 1 ? 'Enlarges ' + facNum(k) + ' times' : 'Reduces to ' + facNum(k * 100) + ' %';
   }
   // the selection at the typed factor around the point that stays put (from the copies taken at the start, so nothing drifts)
   function facShow() {
-    const j = facJob, t = tiState(), v = facParse(t && t.text[0]), k = v > 0 ? v : 1, a = j.a;
+    const j = facJob, v = facValue(), k = v > 0 ? v : 1, a = j.a;
     if (k === 1) facRestore();
     else for (const o of j.origs) { const s = DT.byId(o.id); if (s) DT.scaleShape(s, o, a.x, a.y, k, k); }
     j.k = k;
     if (DT.noteMove) DT.noteMove(); // a plan changing size: cheaper smoothing until it rests, as when dragging
     DT.overlay.fac = { a: a, b0: j.b0 };
+    if (j.dist) DT.overlay.real = { a: a, b: { x: a.x + (j.b.x - a.x) * k, y: a.y + (j.b.y - a.y) * k } }; // round 80: the distance at its new length
     DT.overlay.label = { text: facText(v), x: j.sp.x, y: j.sp.y + 28 }; // under the factor box, which sits at the mouse (placeTypeIn)
     DT.refresh();
   }
   function facApply() { // Enter or a click: the typed factor counts; nothing typed or a wrong value: a hint, it waits
-    const t = tiState(), v = facParse(t && t.text[0]);
-    if (!(v > 0)) { DT.toast('Type the factor, for example 2 (double), 0.5 (half) or 150 %, then Enter.'); return; }
+    const v = facValue();
+    if (!(v > 0)) { DT.toast(facJob.dist ? 'Type the real length of this distance, for example 12, 12.5 m or 1250 cm, then Enter.' : 'Type the factor, for example 2 (double), 0.5 (half) or 150 %, then Enter.'); return; }
     facShow();
     const k = facJob.k;
     if (k === 1) facRestore(); // the same size: exactly as before, no undo step
@@ -728,6 +739,7 @@
   canvas.addEventListener('contextmenu', function (e) {
     e.preventDefault();
     if (DT.segType.active() && !DT.spaceDown) return DT.segType.cancel(); // round 43: a right-click puts the piece back
+    if (bendJob && !DT.spaceDown) return bendBack(); // round 80: the same for a bend
     if (pl && !DT.spaceDown) { drag = null; return DT.setTool('select'); } // a polyline being drawn: finished, no menu
     if (DT.tool === 'fcrop' && !DT.spaceDown) return DT.picEdit.finish(); // a free crop: the outline is closed, like a polyline (round 35)
     if (DT.tool === 'node' && !drag && !DT.spaceDown) return DT.points.menu(e, pos(e), DT.fromScreen(pos(e))); // Edit points: a menu for the point
@@ -755,6 +767,7 @@
     if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     if (DT.segType.active()) { DT.segType.down(); return; } // round 43: the piece moved with a click on its middle grip is placed
+    if (bendJob) { bendMouse(e, sp, wp); bendPlace(); return; } // round 80: the bent line's middle is placed
     if (t === 'select') return downSelect(e, sp, wp);
     if (t === 'node') return DT.points.down(e, sp, wp); // Edit points (points.js)
     if (t === 'array') return DT.array.down(e, sp, wp); // the array panel is open: a click only picks its centre (array.js)
@@ -782,9 +795,10 @@
       else { const q = e.shiftKey ? snapAngle(calibA, wp) : sw; DT.overlay.snap = null; finishCalib(q); }
       return;
     }
-    if (t === 'realsize') {
-      if (!realA) { realA = sw; drag = { mode: 'real', sp: sp }; }
-      else { const q = e.shiftKey ? snapAngle(realA, wp) : sw; DT.overlay.snap = null; finishReal(q); }
+    if (t === 'realsize') { // round 80: then a click applies the typed length, like Enter
+      if (facJob) facApply();
+      else if (!realA) { realA = sw; drag = { mode: 'real', sp: sp }; DT.refresh(); } // the bottom bar asks for the other end
+      else { const q = e.shiftKey ? snapAngle(realA, wp) : sw; DT.overlay.snap = null; finishReal(q, sp); }
       return;
     }
     if (t === 'rotref') { // round 59: the turning point, the reference point (click both, or drag from one to the other), then where it points
@@ -845,14 +859,7 @@
     if (t === 'arc') { // like a dimension: both ends (click or drag), then click where the middle of the arc goes
       if (!dimJob) { dimJob = { stage: 1, a: sw, arc: true }; DT.draft = makeShape('line', sw, sw, false); drag = { mode: 'dimpt', sp: sp }; }
       else if (dimJob.stage === 1) { dimSecondPoint(e.shiftKey ? snapAngle(dimJob.a, wp) : sw); DT.overlay.snap = null; }
-      else {
-        const s = DT.draft;
-        s.id = DT.newId();
-        DT.doc.shapes.push(s);
-        DT.setTool('select');
-        DT.sel = new Set([s.id]);
-        DT.commit();
-      }
+      else { dimJob.sp = sp; tiMouse(e, wp, snapPt(e, wp)); arcShow(); arcPlace(); return; } // round 80: a typed radius counts
       DT.refresh();
       return;
     }
@@ -882,6 +889,7 @@
     }
     if (t === 'free') {
       drag = { mode: 'free', last: sp, pts: [[wp.x, wp.y]], sample: 1.5 / DT.view.zoom };
+      if (freeCont && freeContStart(drag, wp)) return; // round 80: drawn on from the end of a freehand line
       DT.draft = makeFree(drag.pts, drag.sample, false);
       return;
     }
@@ -914,6 +922,8 @@
       return;
     }
     if (!drag && DT.segType.move(e, sp, wp)) return; // round 43: the piece follows the mouse after a click on its middle grip
+    if (!drag && bendJob) { if (!DT.spaceDown) bendMouse(e, sp, wp); return; } // round 80: the bent line's middle follows the mouse
+    if (!drag && freeCont && DT.tool === 'free') { if (!DT.spaceDown) freeContRubber(wp); return; } // round 80: a straight piece from the end to the mouse
     if (DT.tool === 'node' && !drag) return DT.points.move(e, sp, wp); // Edit points (points.js)
     if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (DT.picEdit.owns(DT.tool) && !drag) return DT.picEdit.move(e, sp, wp); // round 35 (picedit.js)
@@ -927,7 +937,7 @@
     if (dimJob) {
       const s = DT.draft;
       if (dimJob.stage === 1) { const b = e.shiftKey ? snapAngle(dimJob.a, wp) : snapDraw(e, wp); s.x2 = b.x; s.y2 = b.y; } // round 78: with the guides
-      else if (dimJob.arc) { setBend(s, snapPt(e, wp)); DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y }; }
+      else if (dimJob.arc) { dimJob.sp = sp; tiMouse(e, wp, snapPt(e, wp)); arcShow(); return; } // round 80: the radius box at the mouse
       else { const g = DT.dimGeom(s); s.offset = (wp.x - s.x1) * g.nx + (wp.y - s.y1) * g.ny; }
       DT.refresh();
       return;
@@ -937,6 +947,10 @@
       DT.overlay.calib = { a: calibA, b: wp };
       DT.overlay.label = { text: 'At the current scale: ' + DT.fmt(Math.hypot(wp.x - calibA.x, wp.y - calibA.y)), x: sp.x, y: sp.y };
       DT.requestRender();
+      return;
+    }
+    if (facJob && DT.tool === 'realsize') { // round 80: the length box follows the mouse (the mouse does not scale)
+      if (!DT.spaceDown) { facJob.sp = sp; if (DT.overlay.label) { DT.overlay.label.x = sp.x; DT.overlay.label.y = sp.y + 28; } DT.requestRender(); }
       return;
     }
     if (realA) {
@@ -1034,7 +1048,7 @@
       // the preview is smoothed like the result; at most every 30 ms so long lines stay fluent
       const now = performance.now();
       if (!d.smoothedAt || now - d.smoothedAt > 30) {
-        DT.draft = makeFree(d.pts, d.sample, false);
+        DT.draft = d.cont ? freeContShape(d) : makeFree(d.pts, d.sample, false); // round 80: the line drawn on
         d.smoothedAt = performance.now();
       }
       DT.requestRender();
@@ -1177,6 +1191,8 @@
       DT.overlay.cut.b = wp;
       DT.overlay.label = { text: DT.fmt(Math.abs(wp.x - d.a.x), false) + ' × ' + DT.fmt(Math.abs(wp.y - d.a.y)), x: sp.x, y: sp.y };
     } else if (d.mode === 'bend') { // bent line: its middle follows the mouse; close to straight = straight
+      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
+      if (!d.moved) return;
       setBend(s, e.altKey ? wp : snapPt(e, wp, [s.id]));
       DT.overlay.label = { text: sizeLabel(s), x: sp.x, y: sp.y };
     } else if (d.mode === 'offset') { // dimension: move the dimension line sideways
@@ -1262,6 +1278,8 @@
         DT.overlay.snap = null;
         DT.refresh();
       }
+    } else if (d.mode === 'free' && d.cont) { // round 80: a freehand line drawn on from an end
+      freeContFinish(d);
     } else if (d.mode === 'free') { // the freehand tool stays active for the next line
       DT.draft = null;
       const raw = DT.simplify(d.pts, 0.25 / DT.view.zoom);
@@ -1285,7 +1303,7 @@
       if (measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { measA = null; DT.refresh(); }
       else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
     } else if (d.mode === 'real') {
-      if (realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp));
+      if (realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(realA, wp) : snapPt(e, wp), sp);
       DT.overlay.snap = null;
     } else if (d.mode === 'exwin') {
       if (winA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishWin(snapPt(e, wp));
@@ -1332,6 +1350,8 @@
       else DT.refresh();
     } else if (d.mode === 'xmove' || d.mode === 'xturn') {
       if (d.moved) DT.commit(); else DT.refresh();
+    } else if (d.mode === 'bend' && !d.moved) { // round 80: a click on the middle dot of a bent line: it follows the mouse, a typed radius
+      bendBegin(d.s, d.o, sp);
     } else if (d.mode === 'seg') {
       if (!d.moved) return DT.segType.begin(d, d.s, 'select', d.sp, d.a); // round 43: a click on a middle grip: move the piece, a typed distance
       DT.snapExtra = null;
@@ -1484,7 +1504,7 @@
   }
   // something is halfway done with the mouse (a drag, the second click of a shape, a dimension, a measurement,
   // Resize, Rotate by reference ...): Space does not repeat the last tool then (round 23)
-  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || callA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active())); };
+  DT.midAction = function () { return !!(drag || dimJob || measA || calibA || realA || rotJob || facJob || xA || drawA || callA || winA || DT.editingId || (DT.picEdit && DT.picEdit.busy()) || (DT.trim && DT.trim.busy()) || (DT.segType && DT.segType.active()) || bendJob || freeCont); }; // round 80: bendJob, freeCont
   DT.pline = {
     active: function () { return !!pl; },
     back: function () { if (pl) plBack(); }
@@ -1493,7 +1513,8 @@
   DT.undo = function () { // like AutoCAD's PLINE: Undo takes the last point back
     if (pl) plBack();
     else if (rotJob && DT.tool === 'rotref') DT.setTool('select'); // round 59: a turn not placed yet goes back, nothing else is undone
-    else if (facJob && DT.tool === 'scalef') DT.setTool('select'); // round 60: the same for a factor not applied yet
+    else if (facJob && (DT.tool === 'scalef' || DT.tool === 'realsize')) DT.setTool('select'); // round 60: the same for a factor not applied yet (round 80: a length)
+    else if (bendJob) bendBack(); // round 80: a bend not placed yet
     else undo0();
   };
   // Continues line or polyline s from its end 'start' or 'end' with the polyline tool (the + at its end, the
@@ -1501,6 +1522,14 @@
   // (a drag from the + draws the first new piece).
   DT.continueLine = function (s, which, sp) {
     if (!(DT.joinable(s) || DT.isPipe(s)) || s.locked) return; // a pipe goes on as a pipe (round 31)
+    if (s.type === 'free') { // round 80: a freehand line is drawn on with the freehand tool, from that end
+      DT.setTool('free');
+      freeCont = { id: s.id, which: which };
+      if (sp) { drag = { mode: 'free', last: sp, pts: [], sample: 1.5 / DT.view.zoom }; freeContStart(drag, DT.fromScreen(sp)); }
+      else DT.toast('Hold the mouse button and draw on: the line goes on from its end.', 5000);
+      DT.refresh();
+      return;
+    }
     const p = DT.toPoly(s);
     if (!p) return;
     DT.setTool(s.pipe ? 'pipe' : 'pline');
@@ -1511,6 +1540,62 @@
     drag = sp ? { mode: 'plpt', sp: sp } : null;
     DT.refresh();
   };
+  // Round 80: a freehand line goes on from an end (the + or the right-click menu): the next stroke of the freehand tool starts
+  // at that end (pressed elsewhere: a straight piece to where it was pressed, shown before as a line to the mouse), the new
+  // part smoothed like the line; ending on its other end closes it. One undo step, then Select with the line selected.
+  function freeContEnd(s) { const p = freeCont.which === 'start' ? s.pts[0] : s.pts[s.pts.length - 1]; return [p[0], p[1]]; }
+  function freeContStart(d, wp) {
+    const s = DT.byId(freeCont.id);
+    if (!s) { freeCont = null; return false; }
+    d.cont = freeCont;
+    d.pts = [freeContEnd(s)];
+    if (Math.hypot(wp.x - d.pts[0][0], wp.y - d.pts[0][1]) * DT.view.zoom >= 1.5) d.pts.push([wp.x, wp.y]);
+    DT.plHide = s.id; // the line is shown as the draft while it is drawn on
+    DT.draft = freeContShape(d);
+    return true;
+  }
+  // the line with the new part (d.pts from its end) smoothed like it
+  function freeContShape(d) {
+    const s = DT.byId(d.cont.id), p = DT.clone(s), back = d.cont.which === 'start';
+    if (back) DT.reverseLine(p);
+    const add = DT.smoothPts(d.pts, s.smooth || 0, d.sample, false);
+    p.pts = p.pts.concat(add.slice(1));
+    p.raw = (p.raw || p.pts).concat(d.pts.slice(1).map(function (q) { return [q[0], q[1]]; }));
+    if (back) DT.reverseLine(p);
+    delete p.id;
+    return p;
+  }
+  function freeContRubber(wp) {
+    const s = DT.byId(freeCont.id);
+    if (!s) return;
+    DT.plHide = s.id;
+    DT.draft = freeContShape({ cont: freeCont, pts: [freeContEnd(s), [wp.x, wp.y]], sample: 1.5 / DT.view.zoom });
+    DT.requestRender();
+  }
+  function freeContFinish(d) {
+    const s = DT.byId(d.cont.id), z = DT.view.zoom;
+    freeCont = null; DT.plHide = null; DT.draft = null;
+    if (!s) return DT.setTool('select');
+    const add = DT.simplify(d.pts, 0.25 / z), n = add.length;
+    if (n >= 2 && Math.hypot(add[n - 1][0] - add[0][0], add[n - 1][1] - add[0][1]) * z >= 3) {
+      const p = freeContShape({ cont: d.cont, pts: add, sample: d.sample });
+      const other = d.cont.which === 'start' ? s.pts[s.pts.length - 1] : s.pts[0], end = add[n - 1];
+      const b = DT.aabb(p);
+      if (Math.hypot(end[0] - other[0], end[1] - other[1]) * z < 12 && Math.max(b.w, b.h) * z > 30) { // ending on its other end closes it
+        p.closed = true;
+        p.pts[p.pts.length - 1] = p.pts[0].slice(); p.raw[p.raw.length - 1] = p.raw[0].slice();
+      }
+      Object.assign(s, { pts: p.pts, raw: p.raw, closed: !!p.closed });
+      DT.setTool('select');
+      DT.sel = new Set([s.id]);
+      DT.commit();
+      return;
+    }
+    DT.setTool('select'); // nothing drawn: as it was
+    DT.sel = new Set([s.id]);
+    DT.refresh();
+  }
+  DT.freeCont = function () { return !!freeCont; }; // the bottom bar's hint; Esc keeps the line selected
   // the line whose ends show a "+" to continue it: the single selected line or polyline (Select), or the one
   // whose points are edited (Edit points)
   function contShape() {
@@ -1577,6 +1662,8 @@
     if (DT.editingId) return null;
     if (rotJob && rotJob.r && DT.tool === 'rotref') return 'rot'; // round 59: one box, the turn in degrees
     if (facJob && DT.tool === 'scalef') return 'fac'; // round 60: one box, the factor
+    if (facJob && DT.tool === 'realsize') return 'real'; // round 80: one box, the real length of the distance
+    if ((dimJob && dimJob.arc && dimJob.stage === 2 && DT.tool === 'arc') || (bendJob && DT.tool === 'select')) return 'radius'; // round 80: one box, the bent line's radius
     if (drawA && circleTool()) return 'circle'; // round 30: one box, the diameter
     if (drawA && TYPE_BOX.has(DT.tool)) return 'box';
     if ((drawA && (DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv')) || (pl && (DT.tool === 'pline' || DT.tool === 'pipe'))) return 'line'; // round 50: a conveyor's length and angle
@@ -1586,7 +1673,7 @@
   // the boxes of the shape being drawn; new (empty) ones for a new shape or the next piece of a polyline
   function tiState() {
     if (!tiKind()) return null;
-    const owner = tiKind() === 'rot' ? rotJob : tiKind() === 'fac' ? facJob : drawA || (pl ? plLast() : xA);
+    const kind = tiKind(), owner = kind === 'rot' ? rotJob : kind === 'fac' || kind === 'real' ? facJob : kind === 'radius' ? dimJob || bendJob : drawA || (pl ? plLast() : xA);
     if (!ti || ti.owner !== owner) ti = { owner: owner, text: ['', ''], at: 0, m: null, shift: false };
     return ti;
   }
@@ -1649,11 +1736,82 @@
     DT.sel = new Set([s.id]);
     DT.commit();
   }
+  // ---------- the bent line's radius (round 80, his answer A8: "only one field that adds, so I can type in the radius") ----------
+  // While a bent line is drawn (after both ends) and after a click on the middle dot of a selected bent line, one box at the
+  // mouse shows the radius and takes a typed one: the bend on the mouse's side (a minus sign: the other side), the shorter arc
+  // unless the mouse shows more than a half circle; at least half the distance between the ends. Backspace to empty gives
+  // the mouse back; Enter or a click places it; Esc: drawing: as before; the dot: the bend goes back.
+  function arcLine() { return bendJob ? DT.byId(bendJob.id) : DT.draft; }
+  DT.radiusStep = function () { return bendJob ? 'bendtype' : DT.tool === 'arc' && dimJob && dimJob.stage === 2 ? 'arc2' : ''; }; // the bottom bar's hint
+  function radiusHint() { const s = arcLine(); return 'The radius must be at least half the distance between the ends: ' + DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 2) + '.'; }
+  // the typed radius (null: nothing typed, or less than half the chord: the mouse decides)
+  function arcRadius() {
+    const v = typedVal(0), s = arcLine();
+    if (v == null || !s) return null;
+    return Math.abs(v) >= Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 2 - 1e-9 ? v : null;
+  }
+  // the bend from the mouse point m, or from the typed radius on the mouse's side
+  function arcShow() {
+    const s = arcLine(), t = tiState(), m = t && t.m;
+    if (!s) return;
+    if (m) setBend(s, m);
+    const R = arcRadius();
+    if (R != null) {
+      const c = Math.hypot(s.x2 - s.x1, s.y2 - s.y1), mb = m ? DT.bendTo(s, m) : s.bend || 0, side = (mb < 0 ? -1 : 1) * (R < 0 ? -1 : 1);
+      const q = Math.sqrt(Math.max(0, R * R - (c * c) / 4)), h = Math.abs(mb) > c / 2 ? Math.abs(R) + q : Math.abs(R) - q; // more than a half circle: the long arc
+      s.bend = side * h;
+      DT.overlay.snap = null; // the mouse no longer places the middle
+    }
+    const j = dimJob || bendJob, sp = j && j.sp;
+    if (sp) DT.overlay.label = { text: t && t.text[0] && R == null ? radiusHint() : 'L ' + DT.fmt(DT.lineLen(s)), x: sp.x, y: sp.y + 28 }; // under the radius box
+    DT.refresh();
+  }
+  function arcPlace() {
+    if (bendJob) return bendPlace();
+    const s = DT.draft;
+    s.id = DT.newId();
+    DT.doc.shapes.push(s);
+    DT.setTool('select');
+    DT.sel = new Set([s.id]);
+    DT.commit();
+  }
+  // the dot of a selected bent line clicked (not dragged): from now on its middle follows the mouse
+  function bendBegin(s, o, sp) {
+    bendJob = { id: s.id, o: o, doc: DT.doc, sp: sp };
+    DT.overlay.label = { text: 'L ' + DT.fmt(DT.lineLen(s)), x: sp.x, y: sp.y + 28 };
+    DT.refresh();
+  }
+  function bendMouse(e, sp, wp) {
+    const s = DT.byId(bendJob.id);
+    if (!s) { bendJob = null; return; }
+    bendJob.sp = sp;
+    tiMouse(e, wp, e.altKey ? wp : snapPt(e, wp, [s.id]));
+    arcShow();
+  }
+  function bendBack() { // Esc, Undo, a right-click, another tool: the bend as it was, the line stays selected
+    const j = bendJob;
+    bendJob = null;
+    const s = j && j.doc === DT.doc && DT.byId(j.id);
+    if (s) s.bend = j.o.bend;
+    if (s && !s.bend) delete s.bend;
+    if (s && j.o.bend == null) delete s.bend;
+    DT.overlay.label = null; DT.overlay.snap = null;
+    DT.refresh();
+  }
+  function bendPlace() {
+    const j = bendJob, s = DT.byId(j.id);
+    bendJob = null;
+    DT.overlay.label = null; DT.overlay.snap = null;
+    if (!s || (s.bend || 0) === (j.o.bend || 0)) return DT.refresh(); // unchanged: no undo step
+    if (!s.bend) delete s.bend;
+    DT.commit();
+  }
   // after typing: the shape (or the polyline's next piece) follows the typed values at once
   function tiUpdate() {
     const t = tiState();
     if (tiKind() === 'rot') return rotShow(); // round 59: the selection turns to the typed angle at once
-    if (tiKind() === 'fac') return facShow(); // round 60: the selection changes size as the factor is typed
+    if (tiKind() === 'fac' || tiKind() === 'real') return facShow(); // round 60: the selection changes size as the factor is typed (round 80: the length)
+    if (tiKind() === 'radius') return arcShow(); // round 80: the bent line follows the typed radius
     if (drawA) DT.draft = typedShape();
     else if (pl) { pl.rubber = lineEnd(plLast(), (t && t.m) || plLast()); plShow(); }
     else if (xA) xlineShow((t && t.m) || xA);
@@ -1664,7 +1822,13 @@
   // Enter: finishes the shape; in a polyline it places the typed piece (with nothing typed the polyline ends as before)
   function tiEnter() {
     const t = tiState();
-    if (tiKind() === 'fac') { facApply(); return true; } // round 60
+    if (tiKind() === 'fac' || tiKind() === 'real') { facApply(); return true; } // round 60 (round 80: the length)
+    if (tiKind() === 'radius') { // round 80: places the bent line (the typed radius, else as the mouse shows it)
+      if (t.text[0] && arcRadius() == null) { DT.toast(radiusHint()); return true; }
+      arcShow();
+      arcPlace();
+      return true;
+    }
     if (tiKind() === 'rot') { // round 59: places the turn (the typed angle, else as the mouse shows it)
       if (t.text[0] && typedVal(0) == null) { DT.toast('Type the angle in degrees, for example 30 (counter-clockwise) or -30 (clockwise).'); return true; }
       rotShow();
@@ -1698,10 +1862,12 @@
       const t = tiState();
       if (!t || e.ctrlKey || e.metaKey || e.altKey) return false;
       const cur = t.text[t.at], any = !!(t.text[0] || t.text[1]), k = e.key;
-      if (k === 'Tab') { if (tiKind() !== 'circle' && tiKind() !== 'xline' && tiKind() !== 'rot' && tiKind() !== 'fac') t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
+      const one = ['circle', 'xline', 'rot', 'fac', 'real', 'radius'].indexOf(tiKind()) >= 0; // one box (round 80: the length, the radius)
+      if (k === 'Escape' && bendJob && tiKind() === 'radius') { bendBack(); return true; } // round 80: the bend goes back, the line stays selected
+      if (k === 'Tab') { if (!one) t.at = 1 - t.at; DT.requestRender(); return true; } // a circle has one box
       if (k === 'Enter') return tiEnter();
       if (k === 'Backspace') {
-        if (!cur) return any || tiKind() === 'fac' || tiKind() === 'rot'; // the polyline's last point goes back only when nothing is typed; round 60: never deletes the selection being resized or turned
+        if (!cur) return any || one; // the polyline's last point goes back only when nothing is typed; round 60: never deletes the selection being resized or turned (round 80: nor the bent line)
         t.text[t.at] = cur.slice(0, -1);
         tiUpdate();
         return true;
@@ -1729,15 +1895,16 @@
   const tiEls = [document.getElementById('typeIn0'), document.getElementById('typeIn1')];
   DT.placeTypeIn = function () {
     const kind = tiKind(), t = kind && tiState(), d = DT.draft;
-    if (!t || (!d && kind !== 'xline' && kind !== 'rot' && kind !== 'fac')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
-    if (kind === 'fac') { // round 60, Resize by a factor: one box at the mouse, "× 1" until a factor is typed; the words under it (facShow)
-      const el = tiEls[0], txt = t.text[0];
-      const html = '<span class="k">×</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span>';
+    if (!t || (!d && kind !== 'xline' && kind !== 'rot' && kind !== 'fac' && kind !== 'real' && kind !== 'radius')) { for (const el of tiEls) el.classList.remove('show'); return; } // a construction line has no draft (round 44c)
+    if (kind === 'fac' || kind === 'real' || kind === 'radius') { // round 60, Resize by a factor: one box at the mouse, "× 1" until a factor is typed; the words under it (facShow)
+      // round 80: the same box for Resize with two points (L, the distance, then the typed real length) and a bent line (R, its radius)
+      const el = tiEls[0], txt = t.text[0], A = kind === 'radius' && DT.arcOf(arcLine());
+      const html = '<span class="k">' + (kind === 'fac' ? '×' : kind === 'real' ? 'L' : 'R') + '</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span>' + (kind === 'fac' ? '' : '<span class="u">' + DT.doc.unit + '</span>');
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
-      el.querySelector('.v').textContent = txt || '1';
+      el.querySelector('.v').textContent = txt || (kind === 'fac' ? '1' : kind === 'real' ? DT.fmt(facJob.dist, false) : A ? DT.fmt(A.r, false) : '∞'); // a straight line: an endless radius
       el.classList.add('on', 'show');
       tiEls[1].classList.remove('show');
-      const W = canvas.clientWidth, H = canvas.clientHeight, m = facJob.sp;
+      const W = canvas.clientWidth, H = canvas.clientHeight, m = kind === 'radius' ? (dimJob || bendJob).sp || DT.toScreen({ x: arcLine().x2, y: arcLine().y2 }) : facJob.sp;
       el.style.left = Math.round(Math.max(4, Math.min(W - el.offsetWidth - 4, m.x + 14))) + 'px';
       el.style.top = Math.round(Math.max(4, Math.min(H - el.offsetHeight - 4, m.y + 14))) + 'px';
       return;

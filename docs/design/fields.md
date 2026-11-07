@@ -83,9 +83,10 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
 - **Decimals shown**: lengths as the drawing shows them (`DT.fmt`: up to 3 decimals in m, 2 in cm, 1 in mm, no trailing zeros), line
   widths at most 2 decimals (a typed 0.356 becomes 0.36; the hatch Line width 3 below 1 mm, round 76), text heights up to 2 decimals, % whole numbers, the Position angle 1 decimal
   (hatch and construction lines 2, the Array's Angle as typed, up to 4), counts whole. A step keeps the decimals of the shown value where the kind says so (`keep`).
-- **Not every number steps**: lengths typed from a plan into the calibration and `Resize` dialogs start empty and are typed exactly
+- **Not every number steps**: lengths typed from a plan into the calibration dialog start empty and are typed exactly
   (no stepper); names in the pipe table are text; the typed boxes while drawing (`.typein`: sizes, the Offset distance, a middle
-  grip's distance, the angle of Rotate by reference, the factor of Resize by a factor) are typed only, Enter / Esc / Tab as in
+  grip's distance, the angle of Rotate by reference, the factor of Resize by a factor, round 80 the real length of Resize with
+  two points `L` and a bent line's radius `R`) are typed only, Enter / Esc / Tab as in
   [drawing-tools.md](../features/drawing-tools.md), "Typed sizes while drawing" (the factor box: `× 1` at the mouse, `2`, `0.5`,
   `1,5`, `150%`; no width of its own, it grows with what is typed like the other `.typein` boxes; a factor of 0 or below is not
   taken, the box waits).
@@ -141,8 +142,8 @@ Width in CSS px.
 | `annoScale` (a dropdown, not a number field) | Drawing scale dialog, `Annotations as at` (round 75) | list | as wide as its longest choice | the dialogs' dropdown (`dressSelect`): `same as the drawing (1:n)`, 1:100, 1:150, 1:200, 1:300, 1:400, 1:500; Up / Down on it step the choice; the note under it says what Auto gives on paper |
 | `exDpi` | Export dialog | list | 68 (dialog) | 72, 96, 150, 200, 300, 400, 600, 1200 |
 | `exPx` | Export dialog | pixels | 68 (dialog) | 10 / 100 px |
-| `calibLen`, `realLen` | calibration, Resize dialogs | typed length | 68 (dialog) | typed exactly, no steps |
+| `calibLen` | calibration dialog | typed length | 68 (dialog) | typed exactly, no steps (`realLen` of the Resize dialog gone in round 80) |
 | pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | a table to type in |
-| `typeIn0`, `typeIn1` | at the mouse while drawing | typed box (`.typein`) | grows with the text | sizes, lengths, angles, the diameter, the angle of Rotate by reference, the factor of Resize by a factor (`×`, `%` allowed); typed only, Enter applies, Esc puts back |
+| `typeIn0`, `typeIn1` | at the mouse while drawing | typed box (`.typein`) | grows with the text | sizes, lengths, angles, the diameter, the angle of Rotate by reference, the factor of Resize by a factor (`×`, `%` allowed), round 80 the real length of Resize with two points (`L`, the distance shown first) and a bent line's radius (`R`, `∞` while straight; a minus = the other side); typed only, Enter applies, Esc puts back |
 | `offsetIn`, `segIn` | at the mouse | typed box (`.typein`) | grows with the text | the Offset distance (remembered in the drawing, `toolChoices.offset`) and a middle grip's distance; typed only |
 | `helpFind` | Keyboard shortcuts window | a text field (the search), not a number | 200 | the soft field look (`.fld`, 24 px, the magnifier where the letter goes), no steps; Enter does not close the window, Esc clears it first |
