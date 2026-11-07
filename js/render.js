@@ -231,8 +231,8 @@
     // round 66 (his wish): the arrowheads of arrows and callout notes (s.arrowType: filled, open V or dot; the size from the line
     // width, DT.headLen), the extension lines 1.5 mm beyond the dimension line and at most 1 mm off the measured points, as before
     // round 58 (round 58's slender heads and parts that followed the text height are gone, also on dimensions drawn since then)
-    const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(DT.DIM_GAP, Math.abs(o) * 0.3), over = DT.DIM_OVER;
-    const head = Math.min(g.len * 0.3, DT.headLen(s, w)), hc = headCut(s, head, w);
+    const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(DT.DIM_GAP, Math.abs(o) * 0.3);
+    const head = Math.min(g.len * 0.3, DT.headLen(s, w)), hc = headCut(s, head, w), over = DT.dimOver(s, head, w); // round 66b
     const tips = [{ x: g.a.x, y: g.a.y, ux: -g.ux, uy: -g.uy }, { x: g.b.x, y: g.b.y, ux: g.ux, uy: g.uy }];
     // below 100 % open V or dot heads mask the line (headMask): a V's mask would also cut the extension lines (it covers the round
     // its arms), so they are drawn first, unmasked; a dot's covers only the dot, so they go inside it and nothing shows darker there

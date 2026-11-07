@@ -441,6 +441,11 @@
   // arrowhead look, render.js drawDim). Round 58's DT.dimParts (slender heads, parts following the text height) is gone.
   DT.DIM_OVER = 1.5;
   DT.DIM_GAP = 1;
+  // Round 66b (his feedback: with a thick line the arrow's tip looked like the end of the extension lines, and on the thinnest
+  // lines they stuck out too far): on dimensions drawn since round 58 the overshoot follows the arrowhead: beyond the head's wing
+  // (0.36 of its length) by 0.5 mm + half the line width. 0.1 mm: 0.91 mm, 0.25: 1.2, 0.5: 1.69, 1: 2.66, 2: 4.6 mm. Older
+  // dimensions (no sizeRules) keep 1.5 mm, so they look as before.
+  DT.dimOver = function (s, head, w) { return DT.newRules(s) ? head * 0.36 + 0.5 + w / 2 : DT.DIM_OVER; };
   // the thickness the shadow of a line-only object follows, in mm on paper: its line width; a text block without a
   // background its letters' strokes (about a tenth of the font size, bold a sixth), or its border if that is thicker
   DT.shadowLineW = function (s) {
