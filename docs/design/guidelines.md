@@ -29,6 +29,8 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   [modify.md](../features/modify.md), row "Live preview on hover".
 - **Greyed, not hidden:** a setting that does not apply now is greyed (its tip starts with why), so no menu changes height.
 - **Tooltips** are the app's own (round 83), never the browser's: section "Tooltips" below.
+- **Motion** (round 87): subtle and uniform, through the shared tokens; closing instant, nothing on the canvas moves:
+  section "Motion" below.
 - **Pick one = switch, on / off = blue:** a choice of one among a few is a switch (`.seg`: the grey track, the chosen option
   a raised pill); a setting that is on or off by itself is a button that turns blue (`--sel-bg`) when on, its icon or letter
   keeping its colour; actions stay plain buttons. **On / off buttons inside menus** (the text menu's Bold / Italic /
@@ -47,7 +49,7 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   The chosen one stays 20 × 20: a 2 px ring in the text colour (`--text`) at its outer edge, 1 px of the bar's colour, then
   the colour inset 3 px with concentric corners; nothing sticks out over a neighbour. The edge of a square is the colour's own
   shade, only where it would melt into the background (white in light, black in dark). Every square sits on whole screen
-  pixels (`snapIcons`). A real pick pops the square (0.22 s); a redraw does not. Details: [style.md](../features/style.md),
+  pixels (`snapIcons`). A real pick pops the square (`--motion-base`, round 87; was 0.22 s); a redraw does not. Details: [style.md](../features/style.md),
   row "Colour squares".
 - **Colour picker:** the app's own panel, used by every colour wheel and `Edit colour…`; never the browser's
   `<input type=color>`. It is a menu like the others, built from the app's parts (the soft fields, a switch, grey tiles,
@@ -148,6 +150,32 @@ One shared system, ui-tips.js ([architecture.md](../architecture.md), row "Toolt
 - **Place:** 4 px below the control, centred on it; above when there is no room below or below would cover an open menu or
   panel; none when both would; at least 4 px from the window's edges. In an open dialog the tip lies inside the dialog.
 - Measured with the pixel test, screens `tip` (one line with key caps) and `tipLong` (five lines).
+
+## Motion (round 87, his wish: subtle and uniform, never showy)
+
+One shared system ([architecture.md](../architecture.md), row "Motion"): the timings are tokens at the top of
+`css/style.css`, used everywhere; no element gets its own timing.
+- **Tokens:** `--motion-fast` 120 ms (the colours of hover and press), `--motion-base` 180 ms (what appears, the sliding
+  pill, the colour square's pop), `--motion-ease` an ease-out (quick at the start, so nothing feels slow), `--motion-rise`
+  4 px (a multiple of 4: whole screen pixels at every scaling).
+- **What moves:** buttons, fields, switch options, menu entries and the tabs' hover fill change their colours over
+  `--motion-fast`; click menus, hover panels, the right-click menu and its submenu, the colour picker, the dropdown lists and
+  the Array panel fade in and rise 4 px into place; tooltips and dialogs (with their backdrop) only fade in (a tip sits at
+  the mouse; a dialog's lists are placed inside it, a transform would move them); the pill of every switch track slides from
+  the old choice to the new one, whatever changed it (a click, a key, Undo, a new selection), also across the rows of the
+  size grids. **Closing is always instant.** Switching from an open hover panel to the next one shows it at once (like the
+  tips: the next tip while one is visible shows at once). A track inside a menu that is just fading in shows its pill in
+  place (nothing slides while a menu appears).
+- **What never moves:** the canvas and everything on it (the drawing, handles, guides, snap marks, the typed boxes), the
+  layout (nothing changes size or place), the light / dark switch (every colour at once), greyed states.
+- **End states are the still picture:** no animation keeps a value after it ends, the sliding pill is a stand-in that hands
+  over to the real pill, so every rule of "Sharp at every scaling" holds as before. Anything that measures a menu while it
+  rises (the snapping to whole pixels, submenus, the colour picker, the tips) measures its place at rest
+  (ui-motion.js `DT.motion.still` / `rect`).
+- **Reduced motion:** Windows' "Animation effects" off (`prefers-reduced-motion: reduce`) turns every animation and
+  transition off. The tests run that way ([testing.md](../testing.md), "Motion in the tests").
+- **A new menu or control** uses the existing classes (`.pop`, `button`, `.seg`) and so moves like the others; a new kind of
+  movement takes its timing from the tokens and is added here.
 
 ## Rule for interface colours
 

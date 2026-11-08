@@ -71,7 +71,7 @@
   }
   function swatchMenu(e, b) {
     e.preventDefault();
-    const r = b.getBoundingClientRect(); // before the menu closes: the picker opens at the square
+    const r = DT.motion.rect(b); // before the menu closes: the picker opens at the square
     closePops();
     const i = b.classList.contains('place') ? +b.dataset.i : -1, id = b.parentNode.dataset.pal, P = PALETTES[id];
     menu(e.clientX, e.clientY, [

@@ -60,7 +60,8 @@ set DTURL=file:///C:/Temp/old/index.html
 node tests/pixels/audit.js
 ```
 
-Other settings: `DTOUT` (output folder), `DTPORT` (first DevTools port, default 9633), `DTH` (window height, default 1100),
+Motion (round 87): every test browser of `cdp.js` runs with reduced motion, so menus, pills and colours are in their end
+state at once (docs/testing.md, "Motion in the tests"); `DTMOTION=1` keeps the motion. Other settings: `DTOUT` (output folder), `DTPORT` (first DevTools port, default 9633), `DTH` (window height, default 1100),
 `DTEDGE` (path of msedge.exe).
 
 ## The handle test (round 85)

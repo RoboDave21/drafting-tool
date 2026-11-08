@@ -21,7 +21,7 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | File | Content |
 |---|---|
 | `index.html` | Page layout: tab row, top bar (with Snap, Grid, Axes, the zero point), style bar (with Arrange, Modify, Image / PDF), toolbar, canvas, text editor, dialogs, the pop-up menus and hover panels, the Array panel, the pipe table window, the Keyboard shortcuts window. Loads all scripts in order. A small script in its `<head>` sets `data-theme` and the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
-| `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]`; per-scaling text nudges at the end (`:root[data-px=…]`). |
+| `css/style.css` | All styling. At the top the colour tokens of the interface: light on `:root`, dark on `:root[data-theme="dark"]`, then the motion tokens and animations (round 87, section "motion"); per-scaling text nudges and the reduced-motion switch at the end (`:root[data-px=…]`). |
 | `js/core.js` | Global `DT`, the document model, undo history, geometry, hit testing, units, text measuring and the drawing font, dimension geometry, the tool style memories, palettes and tool choices of the drawing, migration of old files. |
 | `js/pipe.js` | Pipes: the standard table and his own (`dt.pipeTable`), the next pipe (`DT.pipeStyle`, in the drawing), the geometry of a pipe (bends, outlines, centre line, label, length, bounds, hit test), Make pipe, changing size / bend / one corner, the bottom bar text. |
 | `js/conveyor.js` | Conveyors (belt and screw, plan and side view): the sizes and standard heights, the choice for the next one (`DT.convStyle`), the geometry (`DT.convGeom`: outline, drums, the screw's helix, the chevrons, motor, label), bounds, hit test, names, making and changing them, the bottom bar text. |
@@ -46,6 +46,7 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | `js/pdfvector.js` | `DT.pdfCanvas(doc)`: a stand-in for a canvas 2D context that writes PDF vector operators into a jsPDF page, so `DT.drawShape` draws the PDF export; the embedded Arimo and the kerned text. |
 | `js/colorpick.js` | `DT.colorPicker`, the app's own colour picker (saturation / brightness field, hue bar, the OKLCH bars, eyedropper, Hex / RGB / OKLCH fields, before / now, recent colours; the colour maths). |
 | `js/ui.js` | The core of the interface (round 70 split the old ui.js by topic into the ui files below, in load order, the code moved unchanged): `DT.uiShared` (the names they share), `$`, `apply(patch)` (all styling), `addBtn`, `rowOff`, `mark`. |
+| `js/ui-motion.js` | The shared motion system (round 87, `DT.motion`): the sliding pill of every switch track (a `MutationObserver` on the `active` class, a ghost pill moved under the words), `still(fn)` / `rect(el)` (measuring a rising menu at its place at rest), `pause(fn)` (a change without transitions: light / dark), `ms(name)`. The timings are the CSS tokens. |
 | `js/ui-tips.js` | Tooltips in the app's own design (round 83, `DT.tips`): every `title` kept in `data-title` (`HTMLElement.title` reads and writes that; later ones are moved by a `MutationObserver`), the tip shown after a rest, its key caps from help.js `DT.help.keysFor`, placed below or above the control. |
 | `js/ui-icons.js` | `svg()`, the 16 px icons `ICON`, the toolbar's 20 px icons `TOOL_ICON`, `cloudIcon`. |
 | `js/ui-colours.js` | The colour rows: the drawing's palettes (`PALETTES`, `P.cur`, `P.own`, `PAL_OF`), `paintPalette`, Edit colour… / Reset, the own colour (`ownPicker`), `buildSwatches`. |
@@ -270,7 +271,7 @@ styles, palettes and tool choices are in the drawing now).
 Scripts load in this order: pdf.js, pdf.js worker, jsPDF, Clipper, then `core.js`, `pipe.js`, `conveyor.js`, `callout.js`,
 `hatch.js`, `render.js`, `snap.js`, `tools-pointers.js`, `tools-style-keys.js`, `tools-guides.js`, `tools.js`,
 `tools-edit-commands.js`, `points.js`, `arrange.js`, `preview.js`, `picture.js`, `plan.js`,
-`picedit.js`, `trimgeom.js`, `trim.js`, `pdfvector.js`, `colorpick.js`, the ui files (`ui.js`, `ui-tips.js`, `ui-icons.js`, `ui-colours.js`,
+`picedit.js`, `trimgeom.js`, `trim.js`, `pdfvector.js`, `colorpick.js`, the ui files (`ui.js`, `ui-motion.js`, `ui-tips.js`, `ui-icons.js`, `ui-colours.js`,
 `ui-popups.js`, `ui-bars.js`, `ui-fields.js`, `ui-panels.js`, `ui-pictures.js`, `ui-dialogs.js`, `ui-refresh.js`, `ui-pixels.js`,
 `ui-keys.js`), `help.js`, `array.js`, `tabs.js`, `io.js`, `backup.js`. `io.js` starts the app at its end (select tool, first
 fit); `backup.js` then starts the backup timer and checks for a backup to offer. The drawing's font is loaded first
@@ -408,6 +409,7 @@ inside). Click tolerance is 5 screen pixels, handles 8.
 
 ### Pitfalls
 - **`title` is the tip text, but not an attribute any more** (round 83, ui-tips.js): `el.title = …` and `title="…"` work as always and `el.title` reads the text back, but the attribute is `data-title`, so `[title]` selectors and `getAttribute('title')` find nothing; never show a tip of your own.
+- **A menu rises for 0.18 s when it opens** (round 87): `getBoundingClientRect` of anything inside an open `.pop` during that time includes the rise. Code that places something by it (a submenu, a picker, whole screen pixels) uses `DT.motion.rect(el)` or wraps its measuring in `DT.motion.still(fn)`; timings come from the CSS tokens (`DT.motion.ms('base')`), never a number of its own.
 - Buttons are blurred after every click, otherwise Space and Enter would press them again.
 - Dialog Cancel buttons are `type="button"`; Enter in a field of a dialog clicks its `button.primary` (ui-dialogs.js), whatever
   button comes first.

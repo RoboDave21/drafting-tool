@@ -238,6 +238,10 @@
   }
   function snapIcons() {
     snapQueued = false;
+    DT.motion.still(snapNow); // round 87: a menu that is rising is measured at its place at rest
+    snapObs.takeRecords(); // round 47: its own moves do not queue it again
+  }
+  function snapNow() {
     const dpr = window.devicePixelRatio || 1;
     fitToolbar(dpr);
     evenPills(dpr);
@@ -251,7 +255,6 @@
     // round 45: the colour squares and the wheel too (the rows started at fractions of a pixel: soft, uneven edges)
     placeOnPixels(Array.from(document.querySelectorAll(SQUARE_SEL)), dpr);
     placeOnPixels(Array.from(document.querySelectorAll(ICON_SEL)), dpr); // after the squares: the none sign inside one
-    snapObs.takeRecords(); // round 47: its own moves do not queue it again
   }
   function queueSnap() { if (!snapQueued) { snapQueued = true; requestAnimationFrame(snapIcons); } }
   const snapObs = new MutationObserver(function (recs) { // not for the status bar and the canvas (they change with every mouse move) nor for the icons' own move

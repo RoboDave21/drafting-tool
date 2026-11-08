@@ -188,13 +188,13 @@
       box.addEventListener('lostpointercapture', end);
     };
     drag(sv, function (e) {
-      const r = sv.getBoundingClientRect();
+      const r = DT.motion.rect(sv); // round 87: at rest, also while the panel still rises
       st.s = clamp((e.clientX - r.left) / r.width, 0, 1);
       st.v = 1 - clamp((e.clientY - r.top) / r.height, 0, 1);
       setHSV();
     });
     drag(hue, function (e) {
-      const r = hue.getBoundingClientRect(), k = 7; // the knob's half width: it stays inside the bar
+      const r = DT.motion.rect(hue), k = 7; // the knob's half width: it stays inside the bar
       st.h = clamp((e.clientX - r.left - k) / (r.width - 2 * k), 0, 1) * 360;
       setHSV();
     });
@@ -217,7 +217,7 @@
       setHSV();
     });
     // the three OKLCH bars: the knob stays inside its bar (7 px = half the knob), as on the hue bar
-    const along = function (box, e) { const r = box.getBoundingClientRect(); return clamp((e.clientX - r.left - 7) / (r.width - 14), 0, 1); };
+    const along = function (box, e) { const r = DT.motion.rect(box); return clamp((e.clientX - r.left - 7) / (r.width - 14), 0, 1); };
     const setBar = function (k, v) { // v: lightness 0..1, chroma 0..BAR_C, hue 0..360
       if (k === 'L') setLCH(v, wantC, st.H);
       else if (k === 'H') setLCH(st.L, wantC, v);
@@ -498,12 +498,12 @@
   }
   // beside the menu the anchor sits in (so the menu stays readable), else under the anchor; inside the window
   function place(o) {
-    const a = o.anchor && o.anchor.offsetParent ? o.anchor.getBoundingClientRect() : o.rect || { left: 100, top: 100, right: 120, bottom: 120 };
+    const a = o.anchor && o.anchor.offsetParent ? DT.motion.rect(o.anchor) : o.rect || { left: 100, top: 100, right: 120, bottom: 120 };
     const menu = o.anchor && o.anchor.offsetParent && o.anchor.closest('.pop.open');
     const W = el.offsetWidth, H = el.offsetHeight, iw = window.innerWidth, ih = window.innerHeight;
     let x, y;
     if (menu) {
-      const m = menu.getBoundingClientRect();
+      const m = DT.motion.rect(menu); // round 87: the menu where it is at rest (it may still be rising)
       x = m.right + 6 + W <= iw - 4 ? m.right + 6 : m.left - 6 - W;
       y = m.top; // level with the menu's top, like a submenu
     } else {

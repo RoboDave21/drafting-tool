@@ -3,6 +3,7 @@
 // Edge places text differently), returns { send, evalJs, close, handlers }; close() stops it and deletes the profile.
 // Pitfalls (docs/testing.md): the Edge started by Node relaunches itself, so close() also stops every msedge.exe whose command
 // line holds the profile folder's name; a reused profile shows the crash-backup question; check devicePixelRatio.
+// Round 87: reduced motion on (no animations in the tests), unless DTMOTION=1.
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 const EDGE = process.env.DTEDGE || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
@@ -47,6 +48,10 @@ async function launch(scale, port, w = 1600, h = 1000, extra = []) {
   };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  // round 87: the interface animates (menus fade in, pills slide, colours change over 0.12 s); the tests measure and compare
+  // still pictures, so every test browser asks for reduced motion, which turns all of it off (css/style.css, "motion"): the
+  // end state at once, the same pixels as before round 87. DTMOTION=1 keeps the motion (to watch it or compare end states).
+  if (process.env.DTMOTION !== '1') await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.bringToFront');
   const close = async () => {
     try { ws.close(); } catch (e) {}

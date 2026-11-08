@@ -66,6 +66,7 @@
   function hpHide(P) { clearTimeout(P.closeT); if (!P.shown) return; P.shown = false; P.set(false); }
   function hpShow(P) {
     clearTimeout(hpWantT); hpWant = null;
+    if (!P.shown) P.pop.classList.toggle('now', HP.some(function (Q) { return Q !== P && Q.shown; })); // round 87: switching from an open panel shows the next at once (no fade)
     for (const Q of HP) if (Q !== P) hpHide(Q);
     clearTimeout(P.closeT);
     if (P.shown) return;
@@ -190,7 +191,7 @@
       DT.preview.attach(b, run, 'shape:' + k[0]);
       b.classList.toggle('active', boxes.length > 0 && boxes.every(function (x) { return x.kind === k[0]; }));
     });
-    const r = btn.getBoundingClientRect();
+    const r = DT.motion.rect(btn); // round 87: the entry where it is at rest (the menu may still be rising)
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
   // round 31: lines and open polylines can become pipes; the bend of one corner of a pipe (submenu)
@@ -202,7 +203,7 @@
       const on = it[0].indexOf('✓ ') === 0, b = ctxItem(box, it[0].replace('✓ ', '').replace('Bend here: ', ''), '', it[2], it[3]);
       b.classList.toggle('active', on);
     }
-    const r = btn.getBoundingClientRect();
+    const r = DT.motion.rect(btn); // round 87: the entry where it is at rest (the menu may still be rising)
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
   // round 57: Arrows ▸ of the right-click menu on conveyors: Off / One way / Reverse / Both for all selected ones (one undo
@@ -219,7 +220,7 @@
       DT.preview.attach(b, run, 'convArrows:' + k[0]);
       b.classList.toggle('active', convs.every(function (x) { return x.conv.arrows === k[0]; }));
     });
-    const r = btn.getBoundingClientRect();
+    const r = DT.motion.rect(btn); // round 87: the entry where it is at rest (the menu may still be rising)
     placePop(ctxSub, r.right + 2, r.top - 5, r.left - 2);
   }
   // A small menu at the mouse with the given entries: [text, key, enabled, run], null = a thin line

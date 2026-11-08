@@ -71,7 +71,7 @@
   function covers(x, y, w, h, c) {
     for (const p of document.querySelectorAll('.pop.open')) {
       if (p.contains(c) || !p.getClientRects().length) continue;
-      const r = p.getBoundingClientRect();
+      const r = DT.motion.rect(p);
       if (x < r.right && x + w > r.left && y < r.bottom && y + h > r.top) return true;
     }
     return false;
@@ -90,7 +90,8 @@
     });
     tip.appendChild(k);
   }
-  function show() {
+  // now: at once, without the fade (round 87: the next control while a tip is visible, like the hover panels)
+  function show(now) {
     clearTimeout(timer); timer = 0;
     const c = cur;
     if (!c || done === c || !visible(c)) return;
@@ -100,11 +101,12 @@
     const host = c.closest('dialog[open]') || document.body; // a modal dialog lies above everything else: the tip goes into it
     if (tip.parentNode !== host) host.appendChild(tip);
     tip.style.width = ''; tip.style.left = '0px'; tip.style.top = '0px';
+    tip.classList.toggle('now', now === true);
     tip.classList.add('show');
     const d = window.devicePixelRatio || 1, px = function (v) { return Math.round(v * d) / d; };
     const w = Math.ceil(tip.getBoundingClientRect().width / 4 - 0.001) * 4; // whole screen pixels at 100 / 125 / 150 %
     tip.style.width = w + 'px';
-    const h = tip.offsetHeight, r = c.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    const h = tip.offsetHeight, r = DT.motion.rect(c), W = window.innerWidth, H = window.innerHeight;
     let x = px(Math.max(EDGE, Math.min(r.left + r.width / 2 - w / 2, W - EDGE - w)));
     if (x + w > W - EDGE) x = Math.floor((W - EDGE - w) * d) / d; // rounded, it still stays inside
     if (x < EDGE) x = Math.ceil(EDGE * d) / d;
@@ -129,7 +131,7 @@
     if (done !== c) done = null;
     if (!c || e.buttons) return;
     rest = { x: e.clientX, y: e.clientY };
-    if (performance.now() < warmTill && !PANEL.has(c)) show(); else timer = setTimeout(show, DELAY);
+    if (performance.now() < warmTill && !PANEL.has(c)) show(true); else timer = setTimeout(show, DELAY);
   }, true);
   document.addEventListener('pointermove', function (e) {
     if (e.pointerType === 'touch') return;

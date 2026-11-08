@@ -68,6 +68,17 @@ screencast keep it going); the keyboard focus ring of a dialog's first button co
 left toolbar switches hover panels: jump straight onto a button, then into its panel; Chromium snaps box backgrounds and
 borders to whole screen pixels by itself, but not text, box-shadows or SVG lines.
 
+## Motion in the tests (round 87)
+
+The interface animates (menus fade in and rise, pills slide, colours change over 0.12 s: [design/guidelines.md](design/guidelines.md),
+"Motion"). Every test script measures or compares still pictures, so `tests/pixels/cdp.js` starts every test browser with
+**reduced motion** (`Emulation.setEmulatedMedia`, `prefers-reduced-motion: reduce`): all animations and transitions are off,
+each screen is captured in its end state at once, and the pictures are the same as before round 87 (chosen over waiting for
+the animations: no timing in the tests, nothing to wait for, measured identical). That every animation really ends on that
+still picture was checked once in round 87 with motion on (`DTMOTION=1` keeps the motion in a test browser): the same
+screens opened with the mouse, with motion (waited for) and with reduced motion, identical pixel for pixel. A test of the
+motion itself sets `DTMOTION=1` and samples the page while it moves (a menu's `getAnimations()`, the `.pillGhost` of a track).
+
 ## The Text menu test
 
 `node tests/text-menu/run.js` (about 1 minute; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test

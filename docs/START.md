@@ -69,8 +69,8 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 86 are built and pushed. The latest is round 86: a character from the Windows symbol panel (Win + .) is
-  inserted once, not twice. Round 85: the side handles of a selection frame are **bars**
+- Rounds 1 to 87 are built and pushed. The latest is round 87: subtle, uniform **motion** through one shared system
+  ([design/guidelines.md](design/guidelines.md), "Motion"). Round 85: the side handles of a selection frame are **bars**
   ([features/modify.md](features/modify.md)). Round 84: the left toolbar only **makes** something, the top bars **change** (the rule:
   [design/guidelines.md](design/guidelines.md), "Which bar"). Round 81: every
   picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`

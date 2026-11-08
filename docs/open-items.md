@@ -31,6 +31,8 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
   tool" in Greenshot's menu, the new icon in Explorer, Windows 10, a folder from a GitHub ZIP.
 - The Windows symbol panel (Win + .) itself (round 86: its event sequence, a composition, was sent through DevTools);
   Chinese or Japanese input methods.
+- The motion (round 87) on his PCs: how smooth it is on his graphics and screens, and Windows' own "Animation effects"
+  switch (reduced motion was emulated through DevTools).
 
 ## Planned next (agreed with him, in this order)
 
@@ -38,7 +40,8 @@ Rounds 73 to 84 (the safe tools.js move, angles counter-clockwise, Auto sizes an
 large, tool choices per drawing, guides everywhere and the callout staying selected, the live preview for every one-click
 change, three small ones, round 81, pictures and PDF pages as Plan or Object, round 82, Show / Hide label for pipes, and
 round 83, tooltips in the app's own design, round 84, the left toolbar tidy: it only makes, the top bars change, round 85, the
-side handles of a frame as bars like the middle grips) are done: agreed in the feedback
+side handles of a frame as bars like the middle grips, round 86, the symbol panel's character once, round 87, subtle
+uniform motion) are done: agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 

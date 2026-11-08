@@ -25,7 +25,7 @@
     const r = btn.getBoundingClientRect(), left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pop.offsetHeight - 4));
     pop.style.left = left + 'px'; pop.style.top = top + 'px';
     if (!grid) return;
-    const k = window.devicePixelRatio || 1, g = grid.getBoundingClientRect(), px = g.left, py = g.top;
+    const k = window.devicePixelRatio || 1, g = DT.motion.rect(grid), px = g.left, py = g.top;
     pop.style.left = left + Math.round(px * k) / k - px + 'px';
     pop.style.top = top + Math.round(py * k) / k - py + 'px';
   }

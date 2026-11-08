@@ -496,7 +496,7 @@
   // the panel can be dragged by its title
   $('arrHead').addEventListener('pointerdown', function (e) {
     if (e.target.closest('button')) return;
-    const r = pop.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    const r = DT.motion.rect(pop), dx = e.clientX - r.left, dy = e.clientY - r.top;
     const mv = function (ev) { place(ev.clientX - dx, ev.clientY - dy); where = { x: parseFloat(pop.style.left), y: parseFloat(pop.style.top) }; };
     const up = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv);

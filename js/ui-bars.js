@@ -431,7 +431,7 @@
   let chosenTheme = storedTheme();
   function showTheme() {
     const t = chosenTheme || (darkOS.matches ? 'dark' : 'light'), dark = t === 'dark', b = $('btnTheme');
-    document.documentElement.dataset.theme = t;
+    DT.motion.pause(function () { document.documentElement.dataset.theme = t; }); // round 87: every colour at once
     b.innerHTML = svg(dark ? ICON.sun : ICON.moon, 16);
     b.title = dark ? 'Light mode: switch the buttons and menus back to light colours. The drawing always stays on white paper.'
       : 'Dark mode: switch the buttons and menus to dark colours. The drawing stays on white paper, exports do not change.';
