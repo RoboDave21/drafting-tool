@@ -37,3 +37,10 @@ nothing else in this file.
 - Own choices: the bent line's radius box in `tools-radius.js` (his brief; the review had it in typein); calibration with Resize in `tools-transform.js`, the zero point and export window stay in `tools.js`; `DT.midAction` moves with the polylines, where it stood.
 - Tested: joining the five files back gives the old `tools.js` line for line except the headers; `node --check`; render test, Text menu test; full pixel test: the same report, 17 of 439 images differ as two runs of the same code do (repeats match); smoke test of every tool with real mouse and keys from `file://` and the test server: all 75 drawing states the same as the last commit's.
 - Open: none.
+
+**Round 95, 2026-11-08: analysis of core.js, render.js and style.css with split plans (no code change).**
+- Agreed: round 88's proposal (f): each file's parts, what they share, a split plan per file and proposed rounds; analysis only (his brief).
+- Changed: new `docs/history/round-95-analysis.md` (the parts with line ranges, the plans, three proposed rounds); open-items.md ("Planned next", marked not yet agreed), START.md.
+- Own choices: `render.js`'s drawing of objects stays one file (one tight system), not split per kind; `style.css` cut only between whole sections in today's order (the cascade stays exact); the order core.js, style.css, render.js by measured reads and risk.
+- Tested: `node tests/budgets.js` (3 over, as before: core.js, render.js, style.css); no app test, nothing in the app changed; code.md and architecture.md checked against the three files, nothing wrong.
+- Open: none; the three proposed split rounds wait for his yes, one by one (open-items.md, "Planned next").
