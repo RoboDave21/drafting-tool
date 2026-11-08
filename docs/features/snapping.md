@@ -62,7 +62,7 @@ mouse move for single points (fine for hundreds of shapes; cache them if large d
 ### Functions of these features
 - **snap.js:** `snapOn`, `setSnap`, `gridShown`, `gridStep`, `snapGeom`, `snapTargets`, `snapPoint`, `snapMove`,
   `snapAlong`, private `segsNear`, `cross(a, b, c, d, seg)`, `crossings(segs, p, r)`, `crossLines`, `extGuide`, `onExt`.
-- **snap points:** core.js `SNAP_R`, `SNAP_COLOR`, the `snap` branches of `size`, `aabb`, `hit`, `rotateShape` (no angle),
+- **snap points:** core-geom.js `SNAP_R`, `SNAP_COLOR`, the `snap` branches of `size`, `aabb`, `hit`, `rotateShape` (no angle),
   `contentBounds` (left out); render.js `drawSnapPts` (after the construction lines, from the drawn list so array previews
   show theirs), `snapMark`, `snapName`, the `snap` mark in `drawSnap`; tools.js the tool `snappt` (pointerdown),
   `ACCEPTS.snap = []`, the double-click name; arrange.js `mirrorShape` (only the place); array.js `member`, the centre point

@@ -36,7 +36,7 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 95 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
+Rounds 73 to 96 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
 **First, the follow-ups of round 88** (agreed 2026-11-08, in this order; reasons and numbers:
@@ -49,12 +49,12 @@ moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-
 round 95 (the analysis of `core.js`, `render.js`, `style.css`: [history/round-95-analysis.md](history/round-95-analysis.md));
 (g) step C, one tool per round into its own file. (a) needs no tests (nothing in the project changes).
 
-**Proposed by round 95, not yet agreed** (one file per round, each for him to agree on its own; plans, line ranges and
-reasons: [history/round-95-analysis.md](history/round-95-analysis.md)): (1) `core.js` into four files as pure moves
-(`core-text.js`, `core-geom.js`, `core-poly.js`; the document model stays), low risk; (2) `style.css` into four files of
+**The split rounds proposed by round 95** (agreed 2026-11-08, to run one after another; plans, line ranges and reasons:
+[history/round-95-analysis.md](history/round-95-analysis.md)): (1) done by round 96 (`core.js` into `core-text.js`,
+`core-geom.js`, `core-poly.js` as pure moves; the document model stays); (2) round 97: `style.css` into four files of
 whole sections in the same order (`bars.css`, `panels.css`, `menus.css`; the tokens stay), very low risk, or instead a
-72 KB budget; (3) `render.js`: its 4 shared state variables into one object, then `render-shapes.js` and
-`render-marks.js`, medium-low risk. Tests: (1) and (3) code moved (render, full pixel and Text menu test unchanged, a smoke
+72 KB budget; (3) round 98: `render.js`: its 4 shared state variables into one object, then `render-shapes.js` and
+`render-marks.js`, medium-low risk. Tests: (3) code moved (render, full pixel and Text menu test unchanged, a smoke
 test), (2) the full pixel test.
 
 **Then:**

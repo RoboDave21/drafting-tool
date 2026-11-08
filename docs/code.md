@@ -21,7 +21,10 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 
 | File | Content |
 |---|---|
-| `js/core.js` | Global `DT`, the document model, undo, geometry, hit testing, units, text measuring and the drawing font, dimension geometry, tool memories, palettes, tool choices, `DT.migrate`. |
+| `js/core.js` | `DT`, constants, `newDoc`, global state, tool memories, Auto sizes, palettes, tool choices, undo, `DT.migrate`. |
+| `js/core-text.js` | The drawing font, text measuring, ⌀ → Ø, lengths as text. |
+| `js/core-geom.js` | Geometry of every kind, `aabb`, `hit`, construction lines, coordinates. |
+| `js/core-poly.js` | Free shapes, `DT.toPoly`, polylines, freehand smoothing. |
 | `js/pipe.js` | Pipes: the pipe tables (`dt.pipeTable`), `DT.pipeStyle`, geometry, Make pipe, size and bends, the bottom bar text. |
 | `js/conveyor.js` | Conveyors: sizes and heights, `DT.convStyle`, geometry (`DT.convGeom`), names, making and changing them. |
 | `js/callout.js` | Callouts: layout and wrap (`DT.callGeom`), hit test, snap points, numbering, making and styling them (`DT.callStyle`). |
@@ -271,16 +274,14 @@ plan pictures), `fileName`, `fileHandle`, `dirty`, `spaceDown`.
 ### Important functions
 Every `DT` name of a file: `grep -o "DT.[A-Za-z]* = " js/<file>.js` (and its `Object.assign(DT, …)`); shared systems:
 [architecture.md](architecture.md); single features: their feature file, "Functions of these features". Worth knowing:
-- **core.js:** `commit`, `undo`, `redo`, `resetHistory`, `migrate`, `migrateShape`; `hit`, `aabb`, `frame`, `size`,
-  `localPoly`, `toPoly`, `rotateShape` (several shapes at once), `isPointShape` (free and path), `boundsOf`,
-  `contentBounds`; `fontCss` (canvas font with bold and italic), `fontMm` (font size from `textH`), `CAP` (0.716: a
-  capital's height as a share of the font size), `TEXT_MID` (the baseline below the middle of a line, fixed at Arial's
-  0.27578125), `FONT` (Arimo), `fontsLoaded` / `fontsReady`, `fixDia` / `DIA_RE` (⌀ ∅ → Ø); `dimLayout` (dimension text
-  lines and their places), `dimLabel` (the frame around them); `fmt` (world length to text), `parseLen` (typed text to world
-  length, accepts `12,5` and units), `calc` (typed calculations), `parseEntry` (`+` / `-` / `=` typing); `coordOf(p)` (world
-  point → X, Y from the zero point, Y up), `refPoint(shapes)` (what X / Y show); `arcOf` (a bent line: centre, radius,
-  angles, `ccw` / `dir`, `sweep`, `top`, `len`; null when straight), `bendTo(s, p)`; construction lines `makeXline(a, b)`,
-  `xlineSeg(x, rect)`, `xlineCross(x, a, b)`.
+- **core.js:** `commit`, `undo`, `redo`, `resetHistory`, `migrate`, `migrateShape`, `CAP` (0.716, capital / font size).
+  **core-text.js:** `fontCss` (canvas font), `fontMm` (font size from `textH`), `TEXT_MID` (Pitfalls), `FONT`
+  (Arimo), `fontsLoaded` / `fontsReady`, `fixDia` / `DIA_RE` (⌀ ∅ → Ø); `fmt` (world length to text), `parseLen` (typed
+  text to a length; `12,5`, units), `calc` (sums), `parseEntry` (`+`, `-`, `=`). **core-geom.js:** `hit`, `aabb`,
+  `frame`, `size`, `localPoly`, `rotateShape` (several at once), `isPointShape` (free and path), `boundsOf`, `contentBounds`;
+  `dimLayout` (dimension text), `dimLabel` (its frame); `coordOf(p)` (X, Y from the zero point, Y up), `refPoint(shapes)`
+  (what X / Y show); `arcOf` (a bent line: centre, radius, angles, `sweep`, `len`; null when straight), `bendTo(s, p)`;
+  construction lines `makeXline`, `xlineSeg`, `xlineCross`. **core-poly.js:** `toPoly`.
 - **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also for clicking), `multiHandles` (around
   several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`, `moving`, `lastMove`, `STILL_MS`,
   `shadowCacheInfo()` (tests); private `render()` (the shapes in runs, shadows first), `drawGrid` (through the zero point),
@@ -305,14 +306,14 @@ outlines do not block what lies inside). Click tolerance 5 screen pixels, handle
 
 ### Recipes
 The checklist for a new tool or capability: [architecture.md](architecture.md), "Conventions for new work". The lists:
-- **Point-editable shape type:** a branch in `DT.toPoly` (core.js) and `DT.EDITABLE`.
+- **Point-editable shape type:** a branch in `DT.toPoly` (core-poly.js) and `DT.EDITABLE`.
 - **New box form:** a polygon needs its corners in `DT.localPoly` (convex, for the rounding) and its kind in
   `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` (Shift), `SNAP_TOOLS` (tools-base.js),
   `MENU_TOOLS` (tools.js), `TYPE_BOX` (tools-typein.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
   `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`, `shapeSub` (`Shape ▸`, ui-popups.js); a non-polygon also `boxPath`
   (render.js), `outlineRings`, `shapeArea` (arrange.js).
 - **New shape type** (latest: conveyors, callouts): `DT.aabb`, `hit`, `size`, `frame`, `moveFrom`, `scaleShape`,
-  `rotateShape`, `refPoint`, `shadowArea` (core.js); `DT.drawShape`, `DT.handles`, `drawSelection` (render.js);
+  `rotateShape`, `refPoint`, `shadowArea` (core-geom.js); `DT.drawShape`, `DT.handles`, `drawSelection` (render.js);
   `DT.snapGeom`; `DT.isClosed`, `DT.outlineRings` if it can be combined, mirror (arrange.js); the array anchor; `ACCEPTS`,
   `KIND_NAMES`; creation and handle dragging (tools.js); size fields (ui-fields.js), `refresh`; the data model here; the
   Text menu test if it has text; `DT.migrate` if old files need a conversion.

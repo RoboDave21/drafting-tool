@@ -44,3 +44,10 @@ nothing else in this file.
 - Own choices: `render.js`'s drawing of objects stays one file (one tight system), not split per kind; `style.css` cut only between whole sections in today's order (the cascade stays exact); the order core.js, style.css, render.js by measured reads and risk.
 - Tested: `node tests/budgets.js` (3 over, as before: core.js, render.js, style.css); no app test, nothing in the app changed; code.md and architecture.md checked against the three files, nothing wrong.
 - Open: none; the three proposed split rounds wait for his yes, one by one (open-items.md, "Planned next").
+
+**Round 96, 2026-11-08: core.js split into core-text, core-geom and core-poly as pure moves.**
+- Agreed: round 95's proposal 1: no behaviour change, nothing visible; rounds 96 to 98 to run one after another (his brief).
+- Changed: new `js/core-text.js`, `core-geom.js`, `core-poly.js` (loaded right after `core.js`); `js/core.js` 1,556 → 455 lines; `index.html`; code.md, architecture.md, the feature files' "core.js" names, four code comments, open-items.md, START.md.
+- Own choices: each part's comment lines move with it; core-poly.js takes `distSeg` through `DT.distSeg` (the one alias line); the comment in style.css that names core.js waits for round 97 (its character budget).
+- Tested: joining the four files back gives the old `core.js` line for line except the head; `node --check`; render test, Text menu test; full pixel test: the same 14 known problems; the screens that differed, run again in pairs: the same report, and images differ only as two runs of the old code do (window height, the last pixel column); smoke test of every tool with real mouse and keys from `file://` and the test server (84 steps, plus clouds, units, Join / Reverse, ⌀): every drawing state the same as the last commit's, canvas pictures differ only where two runs of the old code differ too.
+- Open: none.

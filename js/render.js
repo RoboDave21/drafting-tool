@@ -1459,7 +1459,7 @@
     const key = [v.zoom, v.ox, v.oy, W, H].join();
     if (key !== viewKey) { viewKey = key; moved(); if (DT.onViewChange) DT.onViewChange(); }
     if (!DT.isPlan) return; // a frame before plan.js has loaded (slow reload); the start of the app draws again
-    if (!DT.fontsReady) return; // round 67: not before the drawing's font (Arimo) has loaded (core.js DT.fontsLoaded draws again)
+    if (!DT.fontsReady) return; // round 67: not before the drawing's font (Arimo) has loaded (core-text.js DT.fontsLoaded draws again)
     const pv = DT.preview && DT.preview.list(); // round 55: the result a Combine / Align option would give (preview.js)
     const all = pv ? pv.shapes : DT.doc.shapes;
     const plans = all.filter(DT.isPlan);

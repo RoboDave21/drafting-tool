@@ -5,7 +5,7 @@
  * squares; they can be selected (click, Shift + click, a frame), moved (mouse, arrow keys, X / Y fields),
  * added (click on an edge) and removed (Delete). A double-click turns a corner into a smooth point with
  * two handles that bend the curve, and back. On its first change a shape becomes a free shape (type
- * 'poly', core.js) with exactly its look. tools.js passes the mouse to this file while the tool is active.
+ * 'poly', core-poly.js) with exactly its look. tools.js passes the mouse to this file while the tool is active.
  */
 (function () {
   const DT = window.DT, T = DT.toolsShared; // T.guideSet (tools-guides.js, round 78)
