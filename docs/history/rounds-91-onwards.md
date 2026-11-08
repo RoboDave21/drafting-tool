@@ -23,3 +23,10 @@ nothing else in this file.
 - Own choices: code.md's file table in load order (the load list gone), small files' functions in their row, the function lists cut to names other docs lack plus a grep hint; details a feature file or architecture.md already holds became pointers; outdated lines fixed (tips are the app's own, Rotate by reference not Straighten, the tint memory in the drawing).
 - Tested: `node tests/budgets.js` (4 over, as expected: core.js, render.js, tools.js, style.css); a check of every link and quoted heading into the three files; no app test, nothing in the app changed.
 - Open: none.
+
+**Round 93, 2026-11-08: tools.js step B0: the shared tool state in one object, the head in tools-base.js.**
+- Agreed: round 88's proposal (d): no behaviour change, nothing visible; the shared variables into one object, the head into `tools-base.js` as a pure move (his brief).
+- Changed: new `js/tools-base.js` (the state object `S`, also `DT.toolsShared.S`, and the head's helpers, loaded before tools.js); `js/tools.js` (461 uses renamed by a script, 2,060 → 1,883 lines), `index.html`; code.md, architecture.md, open-items.md, START.md.
+- Own choices: 19 of the 23 variables into `S`; the 4 that one part alone uses (`altNow`, `editOrig`, `midLast`, `ti`) stay that part's own and move with it; `dimSecondPoint` stays in tools.js; code.md's list of the multi-click fields now points to their comments in tools-base.js (its budget).
+- Tested: render test, the full pixel test (report and all 439 screen images the same as the last commit's), Text menu test, `node --check`; a smoke test of every tool with real mouse and keys (draw, select, move, undo; typed boxes, Edit points, Cut / Extend / Offset, Rotate, Resize, Copy style, corner dots, Continue, callout, pipe, conveyor, dimension) from `file://` and the test server: all 192 states the same as the last commit's.
+- Open: none.

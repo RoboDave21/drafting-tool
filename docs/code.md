@@ -31,6 +31,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/tools-pointers.js` | The own mouse pointers ([design/icons.md](design/icons.md)); no state; before tools.js, trim.js, picedit.js (they use them while loading). |
 | `js/tools-style-keys.js` | No state: what each kind takes and is drawn with (`ACCEPTS`, `DRAWN`, `DT.drawnStyle`), `DT.applyTo`, `DT.rememberStyle`, `DT.styleToolOf`, the kinds (`DT.kindOf`); shared with tools.js: `withShadow` (every new object's style, sets `sizeRules`), `BRUSH_KEYS`, `styleOf` (Copy style). |
 | `js/tools-guides.js` | The direction guides, shared with tools.js: `guideSet(p, dirs, label)`, `piecesAt(p)`, `GUIDE_TYPES`. |
+| `js/tools-base.js` | The tool state `S` (`T.S`: `drag`, `pl`, the multi-click state) that every part of tools.js reads and changes; the shared helpers `pick`, `SNAP_TOOLS`, `snapPt`, `snapAngle`, `snapDraw`, `drawGuides`, `makeShape` and the other `make…`. |
 | `js/tools.js` | Mouse handling (below), `setTool`, making each kind, text editing, typed sizes, Copy style, Rotate by reference, Resize by a factor, the export window, polylines, construction lines, corner radius dots. |
 | `js/tools-edit-commands.js` | Copy, paste, duplicate, delete, select all, nudge, order, lock; private `addCopies` (adds missing images, rescales by the clip's `mmPerUnit`, moves into view); state: the clipboard. |
 | `js/points.js` | Edit points (tool `node`), middle grips and their typed distance; gets the mouse from tools.js. |
@@ -233,7 +234,7 @@ backup. The drawing's font loads first (`DT.fontsLoaded`); render.js draws nothi
 top (`const apply = U.apply`), looks up later ones when called (`function setVal() { return U.setVal.apply(this,
 arguments); }`) and adds what others use at its end (`Object.assign(U, { … })`); a name used while the page loads must come
 from an earlier file. `U.cropHover` and `U.repeatNote` are getters; `DT.ui` is made at the end of ui-refresh.js. **tools.js
-and the tools-*.js files** do the same through `DT.toolsShared` (`T`): the three files before tools.js add, tools.js takes
+and the tools-*.js files** do the same through `DT.toolsShared` (`T`): the four files before tools.js add, tools.js takes
 (`const guideSet = T.guideSet`); tools-edit-commands.js needs nothing of tools.js.
 
 State on `DT`: `doc`, `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy}, `style` (the current tool's style
@@ -282,19 +283,16 @@ Every `DT` name of a file: `grep -o "DT.[A-Za-z]* = " js/<file>.js` (and its `Ob
   `shadowCacheInfo()` (tests); private `render()` (the shapes in runs, shadows first), `drawGrid` (through the zero point),
   `drawSelection`, `drawOverlay`.
 - **tools.js:** `setTool`, `typeIn` (typed sizes), `placeTypeIn`, `midAction()`, the canvas `contextmenu` handler
-  (`MENU_TOOLS`); private `pick`, `snapPt` (snaps unless Snap is off or Alt is held), `snapDraw`, `drawGuides`,
-  `SNAP_TOOLS`, `makeShape`.
+  (`MENU_TOOLS`); tools-base.js `snapPt` snaps unless Snap is off or Alt is held.
 
 ### Mouse handling (tools.js)
-`pointerdown` decides what a drag does (`drag.mode`); `pointermove` and `pointerup` act on it. Modes: `pan`, `draw`,
+`pointerdown` decides what a drag does (`S.drag.mode`); `pointermove` and `pointerup` act on it. Modes: `pan`, `draw`,
 `move`, `resize`, `rotate`, `endpoint`, `marquee`, `text`, `calib`, `measure`, `dimpt`, `plpt` (a polyline point; a drag
 adds the next), `free`, `fresize`, `frot`, `offset`, `bend` (middle of a bent line), `mresize`, `mrot` (several shapes),
 `real`, `crop`, `cropmove`, `bgcut`, `rotpt` (turning point to reference point, Rotate by reference), `radius` (a corner
 dot), `seg` (a middle grip), `xpt`, `xmove`, `xturn` (construction lines), `exwin` (export window), `crot` (a conveyor's
-turning handle), `callpt`, `callpt2`, `callend`, `callw` (callouts). Multi-click state: `calibA`, `realA` (Resize),
-`rotJob` (Rotate by reference), `facJob` (Resize by a factor), `xA` (construction line), `drawA` (first corner of a
-two-click shape), `callA`, `measA`, `dimJob` (stage 1 second point, stage 2 offset), `pl` (polyline / pipe), `brushStyle`
-(Copy style). Panning comes first in `pointermove`, so it works in every tool; a middle-button `pan` also counts wheel
+turning handle), `callpt`, `callpt2`, `callend`, `callw` (callouts). Multi-click state: the other fields of `S`
+(each explained in tools-base.js). Panning comes first in `pointermove`, so it works in every tool; a middle-button `pan` also counts wheel
 clicks (`midClick`): two short ones = Fit.
 
 Handle ids, `DT.handles`: `size`, `rot` (boxes, text), `p1`, `p2` (lines, dimensions, conveyors, callouts), `off` (middle of
@@ -306,8 +304,8 @@ outlines do not block what lies inside). Click tolerance 5 screen pixels, handle
 The checklist for a new tool or capability: [architecture.md](architecture.md), "Conventions for new work". The lists:
 - **Point-editable shape type:** a branch in `DT.toPoly` (core.js) and `DT.EDITABLE`.
 - **New box form:** a polygon needs its corners in `DT.localPoly` (convex, for the rounding) and its kind in
-  `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` (Shift), `SNAP_TOOLS`, `MENU_TOOLS`,
-  `TYPE_BOX` (tools.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
+  `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` (Shift), `SNAP_TOOLS` (tools-base.js),
+  `MENU_TOOLS`, `TYPE_BOX` (tools.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
   `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`, `shapeSub` (`Shape ▸`, ui-popups.js); a non-polygon also `boxPath`
   (render.js), `outlineRings`, `shapeArea` (arrange.js).
 - **New shape type** (latest: conveyors, callouts): `DT.aabb`, `hit`, `size`, `frame`, `moveFrom`, `scaleShape`,
@@ -317,7 +315,7 @@ The checklist for a new tool or capability: [architecture.md](architecture.md), 
   Text menu test if it has text; `DT.migrate` if old files need a conversion.
 - **New tool:** icon in `ICON` (16 px) or `TOOL_ICON` (20 px), `TOOLS` and `HINTS` (ui-bars.js), `TOOL_KEYS`, a row in
   `CATS` (help.js), `REPEAT_TOOLS`, `DT.STYLE_TOOLS` if it draws, behaviour in tools.js (guides: `guideSet` / `piecesAt`
-  from `drawGuides`), the manual.
+  from `drawGuides`, tools-base.js), the manual.
 - **New style control:** HTML in the style bar, a handler calling `apply()` (ui-bars.js), its display in `refresh()`, the
   key in `ACCEPTS` and `BRUSH_KEYS`, its default in `defaultStyle` (core.js), its use in `DT.drawShape` (and pdfvector.js
   for a new canvas feature).
