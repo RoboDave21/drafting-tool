@@ -28,6 +28,7 @@ module.exports = function (R) {
     const sc = scaleName(r), who = r.scene + ': ' + r.name;
     if (r.kind === 'not tested') { put('menu, panel or dialog no screen of the test opens (add a screen in audit.js)', 'problem', r.name, sc, 'not tested'); return; }
     if (r.kind === 'script error') { put('script errors on the page', 'problem', r.name, sc, 'error'); return; }
+    if (r.kind === 'outside the window') { put('menu, panel or dialog reaches outside the window (px inside the edge: left / top / right / bottom)', 'problem', who, sc, [r.l, r.t, r.r, r.b].map((v) => +v.toFixed(1)).join(' / ')); return; } // round 84
     if (r.kind === 'switch pill gap' || r.kind === 'colour square ring') {
       const sides = ['l', 'r', 't', 'b'].map((s) => r[s].join('+'));
       if (new Set(sides).size > 1) put(r.kind + ' not the same on all four sides (left / right / top / bottom)', 'problem', who, sc, sides.join(' / '));

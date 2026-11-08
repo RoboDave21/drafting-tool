@@ -17,7 +17,7 @@
     refreshShadow = U.refreshShadow, refreshXlinePop = U.refreshXlinePop, rowOff = U.rowOff,
     scalablePlan = U.scalablePlan, scaleDialog = U.scaleDialog, scaleText = U.scaleText, selXline = U.selXline,
     setVal = U.setVal, showCallBtn = U.showCallBtn, showColorPanel = U.showColorPanel, showConvBtn = U.showConvBtn,
-    showCropBtn = U.showCropBtn, showEllBtn = U.showEllBtn, showShapeBtns = U.showShapeBtns, showPicFill = U.showPicFill, showPlanLine = U.showPlanLine,
+    showCropBtn = U.showCropBtn, showEllBtn = U.showEllBtn, showShapeBtns = U.showShapeBtns, showHelperBtn = U.showHelperBtn, showPicFill = U.showPicFill, showPlanLine = U.showPlanLine,
     stepper = U.stepper, textOn = U.textOn, textOwner = U.textOwner, xlineAng = U.xlineAng;
 
   // ---------- keep all controls in sync ----------
@@ -33,9 +33,10 @@
       return DT.style[k]; // nothing selected: the memory of the tool (round 33)
     };
 
-    document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); });
     showEllBtn(); // circle or oval (round 30)
     showShapeBtns(); // round 77: the forms of the Rectangle and polygon buttons of the open drawing (another tab)
+    showHelperBtn(); // round 84: the helper of the Helpers button of the open drawing
+    document.querySelectorAll('#toolbar button').forEach(function (b) { b.classList.toggle('active', b.dataset.tool === DT.tool); }); // round 84: after the buttons above took their tools
 
     for (const pair of [['strokeSw', 'stroke'], ['fillSw', 'fill']]) mark($(pair[0]), String(val(pair[1])).toLowerCase());
     // The text menu (round 56): every row shows the first selected object with text that takes it, the same one its
@@ -135,7 +136,9 @@
     if (!sel.length) $('resizePop').classList.remove('open');
 
     const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
-    $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
+    // always there, so nothing else moves when a picture is selected; round 84: not greyed as a whole while the drawing has a
+    // plan, because Cut out needs no selection (the other controls are greyed one by one then, like Resize in Modify)
+    $('gPic').classList.toggle('off', !pics.length && !DT.hasPlans());
     for (const id of ['btnCrop', 'btnLines', 'picOpacity']) $(id).disabled = !pics.length;
     for (const id of ['btnBg', 'btnFill']) { // a plan is a white page, and is not filled (round 35b); a PDF page neither (round 81)
       const b = $(id);
@@ -154,8 +157,11 @@
       showPlanLine(pics);
     } else { $('picColorPop').classList.remove('open'); $('btnLines').classList.remove('active'); }
     if (U.cropHover) refreshCropPop();
-    const cutBtn = document.querySelector('#toolbar [data-tool=bgcut]');
-    cutBtn.disabled = !DT.hasPlans();
+    const planCut = $('btnPlanCut'); // round 84: in the Image / PDF group; greyed without a plan, its tip says why first
+    planCut.disabled = !DT.hasPlans();
+    if (!planCut.dataset.tip) planCut.dataset.tip = planCut.title;
+    planCut.title = (planCut.disabled ? 'Needs a plan in the drawing: import a PDF page or a picture into an empty drawing, or right-click a picture: Use as plan. ' : '') + planCut.dataset.tip;
+    $('btnPlanCut').classList.toggle('active', DT.tool === 'bgcut');
     document.querySelectorAll('.unitLen').forEach(function (u) { u.textContent = DT.doc.unit; });
     if (many) { // size of everything selected together
       const b = DT.boundsOf(sel);
@@ -212,6 +218,7 @@
     $('btnGrid').classList.toggle('active', DT.gridShown());
     $('btnAxes').classList.toggle('active', DT.axesOn);
     $('btnOrigin').classList.toggle('active', DT.tool === 'origin');
+    $('btnMeasure').classList.toggle('active', DT.tool === 'measure'); // round 84: in the top bar
     setVal($('gridSize'), DT.fmt(DT.doc.grid.size / DT.doc.mmPerUnit, false));
 
     const gripNote = DT.segType.hint() || (DT.gripHover && (DT.tool === 'select' || DT.tool === 'node') && !DT.midAction() ? GRIP_HINT : ''); // round 43

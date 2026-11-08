@@ -58,11 +58,11 @@
         ['Fit everything', ['F', '*Double-click the wheel'], '', 'zoom all', '#btnFit']]],
       ['Snapping', [
         ['No snapping', ['~hold', 'Alt'], 'drawing or dragging', 'snap free'],
-        ['Snap point', ['S'], 'Esc keeps the new one selected', '', '[data-tool=snappt]'],
+        ['Snap point', ['S'], 'on Helpers; Esc keeps it selected', 'helper', '[data-tool=snappt], #xlineKindBtns [data-v=snap]'],
         ['Name a snap point', ['*Double-click it']]]],
       ['Helpers', [
-        ['Measure a distance', ['M'], '', '', '[data-tool=measure]'],
-        ['Construction line or cross', ['X'], 'rest on its button: line or cross', 'xline helper', '[data-tool=xline]'],
+        ['Measure a distance', ['M'], 'top bar', 'ruler', '#btnMeasure'],
+        ['Construction line or cross', ['X'], 'rest on Helpers: line or cross', 'xline helper', '[data-tool=xline], #xlineKindBtns [data-v=line], #xlineKindBtns [data-v=cross]'],
         ['Delete all construction lines', ['Shift + X'], '', 'xline', '#xlineClear button']]]] },
     { id: 'draw', name: 'Draw', secs: [
       ['Shapes', [

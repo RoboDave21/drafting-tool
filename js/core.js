@@ -256,6 +256,7 @@
       call: { kind: 'circle' }, // the next callout (callout.js)
       ellipse: 'circle', // Circle or Oval (tools.js)
       xline: 'line', // the construction line kind: 'line' or 'cross' (tools.js)
+      helper: 'xline', // round 84: the helper the Helpers button shows: 'xline' or 'snappt' (ui-panels.js)
       crop: 'rect', // the crop form: 'rect' or 'free' (picedit.js)
       shapes: { rect: 'rect', poly: 'triangle' }, // the form the Rectangle and polygon buttons show (ui-panels.js)
       offset: 0, // Offset's last distance, real mm (0 = none yet; trim.js)
@@ -283,6 +284,7 @@
     m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note'], 'circle');
     m.ellipse = oneOf(o.ellipse, ['circle', 'oval'], 'circle');
     m.xline = oneOf(o.xline, ['line', 'cross'], 'line');
+    m.helper = oneOf(o.helper, ['xline', 'snappt'], 'xline');
     m.crop = oneOf(o.crop, ['rect', 'free'], 'rect');
     for (const id in m.shapes) m.shapes[id] = oneOf(sh[id], DT.SHAPE_GROUPS[id], m.shapes[id]);
     m.offset = posNum(o.offset, 0, 1e9);

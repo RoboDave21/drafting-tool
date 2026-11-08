@@ -17,6 +17,18 @@
   // cloud tool before he could draw). Picking an option with no matching object selected also takes the tool, so the next
   // click or drag on the canvas draws with it. With matching objects selected the option changes them and the tool stays
   // (Select), so several options can be tried on the same object; the next ones get the option as well.
+  // Round 84: a hover panel beside its toolbar button, inside the window (4 px from its edges), its top 8 px above the
+  // button's. Called at the END of each refresh…Pop, after its notes and texts are filled in: placed first, a note filled in
+  // afterwards made the panel a line taller than measured, so a panel low in the toolbar (Dimension, Helpers) reached below
+  // the window. grid: an element put on whole screen pixels (the pipe and conveyor size grids, round 43e).
+  function placeSide(pop, btn, grid) {
+    const r = btn.getBoundingClientRect(), left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pop.offsetHeight - 4));
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    if (!grid) return;
+    const k = window.devicePixelRatio || 1, g = grid.getBoundingClientRect(), px = g.left, py = g.top;
+    pop.style.left = left + Math.round(px * k) / k - px + 'px';
+    pop.style.top = top + Math.round(py * k) / k - py + 'px';
+  }
   function panelTool(tool, matching) {
     if (!matching && DT.tool !== tool) DT.setTool(tool);
   }
@@ -56,13 +68,11 @@
     const show = freeHover;
     freePop.classList.toggle('open', show);
     if (!show) return;
-    const r = freeBtn.getBoundingClientRect();
-    freePop.style.left = r.right + 10 + 'px';
-    freePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - freePop.offsetHeight - 4)) + 'px'; // stay inside the window
     const v = selFree.length ? selFree[0].smooth || 0 : DT.toolStyle('free').smooth;
     setVal($('smoothIn'), v);
     $('smoothVal').textContent = v;
     drawSmoothPreview(v);
+    placeSide(freePop, freeBtn); // round 84: placed after its content is filled in
   }
   $('smoothIn').oninput = function () {
     const v = parseFloat(this.value);
@@ -99,9 +109,6 @@
   function refreshDimPop() {
     dimPop.classList.toggle('open', dimHover);
     if (!dimHover) return;
-    const r = dimBtn.getBoundingClientRect();
-    dimPop.style.left = r.right + 10 + 'px';
-    dimPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - dimPop.offsetHeight - 4)) + 'px';
     const dims = DT.selected().filter(function (x) { return x.type === 'dim'; });
     const v = dims.length ? dims[0].decimals : DT.toolStyle('dim').decimals, auto = !(v >= 0 && v !== null);
     mark($('decBtns'), auto ? 'auto' : v);
@@ -109,6 +116,7 @@
     $('decVal').textContent = auto ? 'auto' : v;
     $('decExample').textContent = (dims.length ? 'Selected: ' : 'Example: ') +
       DT.fmt(dims.length ? DT.dimGeom(dims[0]).len : 12345.678 / DT.doc.mmPerUnit, true, auto ? null : v);
+    placeSide(dimPop, dimBtn); // round 84: placed after its content is filled in
   }
   // ---------- revision cloud: size of the bumps, in a panel next to the cloud tool (round 18) ----------
   // Like the dimension panel: shows while the mouse rests on the tool button or the panel; with clouds
@@ -124,12 +132,10 @@
   function refreshCloudPop() {
     cloudPop.classList.toggle('open', cloudHover);
     if (!cloudHover) return;
-    const r = cloudBtn.getBoundingClientRect();
-    cloudPop.style.left = r.right + 10 + 'px';
-    cloudPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - cloudPop.offsetHeight - 4)) + 'px';
     const cl = cloudsOf(DT.selected());
     mark($('bumpBtns'), cl.length ? cl[0].bump || DT.BUMP : DT.toolStyle('cloud').bump);
     $('bumpNote').textContent = cl.length ? 'Changes the selected cloud' + (cl.length > 1 ? 's' : '') : 'For the next clouds';
+    placeSide(cloudPop, cloudBtn); // round 84: placed after its content is filled in
   }
 
   // ---------- arrowheads: filled, open or a dot, in a panel next to the arrow tool (round 27) ----------
@@ -148,13 +154,11 @@
   function refreshArrowPop() {
     arrowPop.classList.toggle('open', arrowHover);
     if (!arrowHover) return;
-    const r = arrowBtn.getBoundingClientRect();
-    arrowPop.style.left = r.right + 10 + 'px';
-    arrowPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - arrowPop.offsetHeight - 4)) + 'px';
     const ls = headLines(DT.selected()), withHeads = ls.filter(function (x) { return x.arrowStart || x.arrowEnd; }), l = withHeads[0] || ls[0];
     mark($('headBtns'), l ? l.arrowType || 'filled' : DT.toolStyle('arrow').arrowType);
     $('headNote').textContent = withHeads.length ? 'Changes the selected arrow' + (withHeads.length > 1 ? 's' : '')
       : ls.length ? 'For the selected line' + (ls.length > 1 ? 's' : '') + ' (Ends in the bar shows the heads)' : 'For the next arrows';
+    placeSide(arrowPop, arrowBtn); // round 84: placed after its content is filled in
   }
 
   // ---------- circle or oval: a panel next to the ellipse tool (round 30) ----------
@@ -171,11 +175,9 @@
   function refreshEllPop() {
     ellPop.classList.toggle('open', ellHover);
     if (!ellHover) return;
-    const r = ellBtn.getBoundingClientRect();
-    ellPop.style.left = r.right + 10 + 'px';
-    ellPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - ellPop.offsetHeight - 4)) + 'px';
     mark($('ellBtns'), DT.ellipseMode);
     $('ellNote').textContent = DT.ellipseMode === 'circle' ? 'Click the centre, then the size (or type Ø)' : 'Click one corner, then the other';
+    placeSide(ellPop, ellBtn); // round 84: placed after its content is filled in
   }
   // the toolbar button shows the way chosen last
   function showEllBtn() {
@@ -222,11 +224,9 @@
     const P = SHAPE_PANELS[id];
     P.el.classList.toggle('open', P.hover);
     if (!P.hover) return;
-    const r = P.btn.getBoundingClientRect();
-    P.el.style.left = r.right + 10 + 'px';
-    P.el.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - P.el.offsetHeight - 4)) + 'px';
     mark($(P.btns), shapeChoice[id]);
     $(P.note).textContent = 'Click one corner, then the other. Shift: ' + (id === 'rect' ? 'a square' : 'equal sides');
+    placeSide(P.el, P.btn); // round 84: placed after its content is filled in
   }
   // the button shows the form chosen last
   function showShapeBtn(id) {
@@ -293,13 +293,6 @@
     pipePop.classList.toggle('open', pipeHover);
     if (!pipeHover) return;
     buildPipePop();
-    const r = pipeBtn.getBoundingClientRect();
-    const left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - pipePop.offsetHeight - 4));
-    pipePop.style.left = left + 'px'; pipePop.style.top = top + 'px';
-    // round 43e: the size grid on whole screen pixels (its cells are whole pixels too), so every number sits exactly in the middle of its pill
-    const k = window.devicePixelRatio || 1, g = $('pipeDnBtns').querySelector('button').getBoundingClientRect(), px = g.left, py = g.top;
-    pipePop.style.left = left + Math.round(px * k) / k - px + 'px';
-    pipePop.style.top = top + Math.round(py * k) / k - py + 'px';
     const ps = selPipes(), P = ps.length ? ps[0].pipe : DT.newPipeSpec() || {}, row = DT.pipeRow(P.dn);
     mark($('pipeDnBtns'), P.dn);
     mark($('pipeBendBtns'), P.bend);
@@ -313,6 +306,9 @@
     $('pipeMore').querySelector('[data-v=autoW]').classList.toggle('active', ps.length ? !!ps[0].autoW : !!DT.toolStyle('pipe').autoW); // round 43d
     $('pipeOd').textContent = P.od ? (P.dn ? P.dn + ' · ' : '') + 'Ø ' + DT.num(P.od) + ' mm' : ''; // round 43e, his wish: the size in the heading too
     $('pipeNote').textContent = ps.length ? 'Changes the selected pipe' + (ps.length > 1 ? 's' : '') + '. Right-click a corner for another bend there.' : 'For the next pipes';
+    // round 43e: the size grid on whole screen pixels (its cells are whole pixels too), so every number sits exactly in the
+    // middle of its pill; round 84: placed after its content is filled in
+    placeSide(pipePop, pipeBtn, $('pipeDnBtns').querySelector('button'));
   }
   // The table window: every size (name, outside Ø) with the radius of every bend type; sizes and bend types can be added,
   // renamed and removed. OK keeps it in the browser for the next pipes; Standard values brings back the table of the norms.
@@ -420,7 +416,7 @@
   }
   const CONV_ICON = { // the panel's pictures, 16 px grid, lines on half pixels
     belt: '<rect x="1.5" y="5.5" width="13" height="5"/><path d="M4.5 4.5v7M11.5 4.5v7"/>',
-    screw: '<rect x="1.5" y="5.5" width="9" height="5"/><path d="M3 10.5l1.5-5M5.5 10.5l1.5-5M8 10.5l1.5-5M10.5 8h1"/><circle cx="13.5" cy="8" r="2"/>',
+    screw: '<rect x="5.5" y="5.5" width="9" height="5"/><path d="M13 5.5l-1.5 5M10.5 5.5l-1.5 5M8 5.5l-1.5 5M4.5 8h1"/><circle cx="2.5" cy="8" r="2"/>', // round 84: turned by 180° like the toolbar's
     plan: '<rect x="1.5" y="4.5" width="13" height="7"/><path d="M4.5 3.5v9M11.5 3.5v9"/>',
     side: '<path d="M4.5 5.5h7a2.5 2.5 0 0 1 0 5h-7a2.5 2.5 0 0 1 0-5z"/><circle cx="4.5" cy="8" r="1"/><circle cx="11.5" cy="8" r="1"/>',
     off: '<path d="M1.5 8.5h13" stroke-dasharray="1 2" stroke-linecap="butt"/>',
@@ -529,9 +525,6 @@
   function refreshCallPop() {
     callPop.classList.toggle('open', callHover);
     if (!callHover) return;
-    const r = callBtn.getBoundingClientRect();
-    callPop.style.left = r.right + 10 + 'px';
-    callPop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - callPop.offsetHeight - 4)) + 'px';
     const cs = selCalls(), kind = cs.length ? cs[0].kind : DT.callStyle.kind;
     const notes = cs.filter(function (x) { return x.kind === 'note'; }), headOn = cs.length ? notes.length > 0 : kind === 'note';
     mark($('callKindBtns'), kind);
@@ -539,19 +532,13 @@
     $('callHeadBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !headOn; });
     mark($('callHeadBtns'), notes.length ? notes[0].arrowType || 'filled' : DT.toolStyle('call').arrowType || 'filled');
     $('callNote').textContent = cs.length ? 'Changes the selected callout' + (cs.length > 1 ? 's' : '') + '. Double-click one to change its text.' : 'For the next callouts';
+    placeSide(callPop, callBtn); // round 84: placed after its content is filled in
   }
   function refreshConvPop() {
     convPop.classList.toggle('open', convHover);
     if (!convHover) return;
     const cs = selConvs(), C = convShownSpec(), side = C.view === 'side', screw = C.kind === 'screw';
     buildConvW(C.kind);
-    const r = convBtn.getBoundingClientRect();
-    const left = r.right + 10, top = Math.max(4, Math.min(r.top - 8, window.innerHeight - convPop.offsetHeight - 4));
-    convPop.style.left = left + 'px'; convPop.style.top = top + 'px';
-    // as the pipe panel (round 43e): the first pill on a whole screen pixel, so every pill is sharp
-    const k = window.devicePixelRatio || 1, g = $('convWBtns').querySelector('button').getBoundingClientRect(), px = g.left, py = g.top;
-    convPop.style.left = left + Math.round(px * k) / k - px + 'px';
-    convPop.style.top = top + Math.round(py * k) / k - py + 'px';
     mark($('convKindBtns'), C.kind);
     mark($('convViewBtns'), C.view);
     mark($('convWBtns'), C.w);
@@ -567,32 +554,55 @@
     $('convMore').querySelector('[data-v=autoW]').classList.toggle('active', cs.length ? !!cs[0].autoW : !!DT.toolStyle('conv').autoW);
     $('convHead').textContent = (screw ? 'Screw · Ø ' : 'Belt · ') + DT.num(C.w) + ' mm';
     $('convNote').textContent = cs.length ? 'Changes the selected conveyor' + (cs.length > 1 ? 's' : '') + '. Double-click one to change its label.' : 'For the next conveyors';
+    placeSide(convPop, convBtn, $('convWBtns').querySelector('button')); // as the pipe panel (round 43e): the first pill on a whole screen pixel; round 84: last
   }
 
-  // ---------- construction lines: line or cross, delete all, in a panel next to the tool (round 19) ----------
-  // Like the dimension panel: shows while the mouse rests on the tool button or the panel. Picking a kind
-  // also takes the tool.
+  // ---------- the Helpers panel: construction line, cross, snap point, delete all (round 19; round 84 the snap point) ----------
+  // Like the dimension panel: shows while the mouse rests on the button or the panel. Picking a helper also takes the tool;
+  // the button shows the helper chosen last (by the panel, X, S or Space), kept in the drawing like the box forms.
   const xlinePop = $('xlinePop'), xlineBtn = document.querySelector('#toolbar [data-tool=xline]');
-  let xlineHover = false;
+  let xlineHover = false, helperShown = null;
   hoverPanel(xlineBtn, xlinePop, function (on) { xlineHover = on; refreshXlinePop(); });
-  [['line', 'xline', 'Line', 'Through two points you click'], ['cross', 'xcross', 'Cross', 'A horizontal and a vertical line through one point']].forEach(function (k) {
-    addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { DT.setXlineKind(k[0]); });
+  [['line', 'xline', 'Line', 'Construction line through two points you click'], ['cross', 'xcross', 'Cross', 'Construction cross: a horizontal and a vertical line through one point'],
+    ['snap', 'snappt', 'Snap point', 'Snap point: click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name']].forEach(function (k) {
+    addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { if (k[0] === 'snap') DT.setTool('snappt'); else DT.setXlineKind(k[0]); });
   });
   const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Deletes all construction lines of this drawing at once. Undo brings them back.', '', function () { DT.clearXlines(); });
+  function helperChoice() { return DT.toolChoices().helper === 'snappt' ? 'snappt' : 'xline'; }
   function refreshXlinePop() {
     xlinePop.classList.toggle('open', xlineHover);
     if (!xlineHover) return;
-    const r = xlineBtn.getBoundingClientRect(), n = (DT.doc.xlines || []).length;
-    xlinePop.style.left = r.right + 10 + 'px';
-    xlinePop.style.top = Math.max(4, Math.min(r.top - 8, window.innerHeight - xlinePop.offsetHeight - 4)) + 'px';
-    mark($('xlineKindBtns'), DT.xlineKind);
+    const n = (DT.doc.xlines || []).length;
+    mark($('xlineKindBtns'), helperChoice() === 'snappt' ? 'snap' : DT.xlineKind);
     xlineClear.disabled = !n;
-    $('xlineNote').textContent = n ? n + (n === 1 ? ' construction line' : ' construction lines') + ' in this drawing' : 'None in this drawing yet';
+    $('xlineNote').textContent = n ? n + (n === 1 ? ' construction line' : ' construction lines') + ' in this drawing' : 'No construction lines yet';
+    placeSide(xlinePop, xlineBtn); // round 84: placed after its content is filled in
   }
+  // the button shows the helper chosen last; its tool is that helper's (so it is blue while that one is in use)
+  function showHelperBtn() {
+    const t = helperChoice();
+    if (helperShown === t) return;
+    helperShown = t;
+    xlineBtn.dataset.tool = t;
+    xlineBtn.innerHTML = svg(TOOL_ICON[t], 20, 20);
+    xlineBtn.title = t === 'snappt' ? 'Snap point: click to place a point that everything snaps to. Rest the mouse here for the construction line and cross, and to delete all construction lines'
+      : 'Construction line: endless helper lines. Rest the mouse here for the cross and the snap point, and to delete all construction lines';
+    if (xlineHover) refreshXlinePop();
+  }
+  // tools.js setTool (through DT.noteShapeChoice below): X, S, the panel or Space set the helper the button shows
+  function noteHelper(t) {
+    if (t !== 'xline' && t !== 'snappt') return false;
+    if (DT.toolChoices().helper !== t) DT.toolChoices().helper = t; // quietly, like the box forms: choosing a tool changes nothing
+    showHelperBtn();
+    return true;
+  }
+  const noteShape = DT.noteShapeChoice;
+  DT.noteShapeChoice = function (t) { if (!noteHelper(t)) noteShape(t); };
+  showHelperBtn();
 
   // for the other ui files
   Object.assign(U, { CALL_NAMES: CALL_NAMES, refreshArrowPop: refreshArrowPop, refreshCallPop: refreshCallPop,
     refreshCloudPop: refreshCloudPop, refreshConvPop: refreshConvPop, refreshDimPop: refreshDimPop,
     refreshFreePop: refreshFreePop, refreshPipePop: refreshPipePop, refreshXlinePop: refreshXlinePop,
-    showCallBtn: showCallBtn, showConvBtn: showConvBtn, showEllBtn: showEllBtn, showShapeBtns: showShapeBtns });
+    showCallBtn: showCallBtn, showHelperBtn: showHelperBtn, showConvBtn: showConvBtn, showEllBtn: showEllBtn, showShapeBtns: showShapeBtns });
 })();

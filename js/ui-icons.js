@@ -160,12 +160,14 @@
     // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
     cloud: cloudIcon(15, 11, 3, 10),
     line: '<path d="M3.5 16.5l13-13"/>',
-    // round 31: a pipe with a bend, its outline and a dash-dot centre line; lines on half pixels
-    pipe: '<path d="M2.5 4.5H9.5A8 8 0 0 1 17.5 12.5V18.5H11.5V12.5A2 2 0 0 0 9.5 10.5H2.5Z"/><path d="M1 7.5H9.5A5 5 0 0 1 14.5 12.5V20" stroke-dasharray="3.5 1.5 1 1.5" stroke-linecap="butt"/>',
+    // round 31: a pipe with a bend, its outline and a dash-dot centre line; lines on half pixels. Round 84 (David): mirrored
+    // left - right (x -> 20 - x), the pipe comes in from the right and bends down on the left
+    pipe: '<path d="M17.5 4.5H10.5A8 8 0 0 0 2.5 12.5V18.5H8.5V12.5A2 2 0 0 1 10.5 10.5H17.5Z"/><path d="M19 7.5H10.5A5 5 0 0 0 5.5 12.5V20" stroke-dasharray="3.5 1.5 1 1.5" stroke-linecap="butt"/>',
     // round 50: a belt conveyor seen from above (the belt, a drum near each end, an arrowhead) and a screw conveyor (the trough,
-    // its slanted flights, the motor beyond its end); lines on half pixels
+    // its slanted flights, the motor beyond its end); lines on half pixels. Round 84 (David): the screw turned by 180° (x -> 20 - x,
+    // y -> 20 - y), the motor on the left; the flights keep their slant
     conv: '<rect x="2.5" y="6.5" width="15" height="7"/><path d="M5.5 5.5v9M14.5 5.5v9"/><path d="M8.5 8v4l3.5-2z" fill="currentColor" stroke="none"/>',
-    convScrew: '<rect x="1.5" y="6.5" width="11" height="7"/><path d="M3 13.5l2-7M6 13.5l2-7M9 13.5l2-7M12.5 10h1.5"/><circle cx="16.5" cy="10" r="2.5"/>',
+    convScrew: '<rect x="7.5" y="6.5" width="11" height="7"/><path d="M17 6.5l-2 7M14 6.5l-2 7M11 6.5l-2 7M6 10h1.5"/><circle cx="3.5" cy="10" r="2.5"/>',
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',

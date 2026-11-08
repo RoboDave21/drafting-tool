@@ -67,6 +67,8 @@
   <label class="fld" title="Grid spacing in reality. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><input type="text" id="gridSize" class="s"><span class="u unitLen" id="gridUnit">m</span></label>
   <button id="btnAxes" class="ico" title="Show the coordinate axes through the zero point: X (red) to the right, Y (green) up. Only on the screen, never in exports."></button>
   <button id="btnOrigin" class="ico" title="Set the zero point: click a point (it snaps) that should become X 0, Y 0. Undo brings the old one back." aria-label="Set zero point"></button>
+  <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure) -->
+  <button id="btnMeasure" class="ico" title="Measure a distance: drag from one point to another, or click both points. The measurement is not part of the drawing."></button>
   <span class="grow"></span>
   <button id="btnTheme" class="ico" aria-label="Light or dark mode"></button>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
@@ -145,6 +147,8 @@
   <div class="grp off" id="gPic"><label>Image / PDF</label>
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
     <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
+    <!-- round 84: Cut out of a plan, moved here from the left toolbar; it needs no selection, only a plan in the drawing -->
+    <button id="btnPlanCut" class="ico" title="Cut a piece out of a plan: drag a frame over the plan, the part becomes an image at real size. Nothing needs to be selected."></button>
     <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
     <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF page"></button>
     <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
@@ -391,9 +395,9 @@
   <div id="callNote" class="popExample"></div>
 </div>
 
-<!-- Construction line options: appear next to the construction line tool (round 19) -->
+<!-- The Helpers panel (round 19 for construction lines; round 84 with the snap point): appears next to the Helpers button -->
 <div id="xlinePop" class="pop side">
-  <div class="popHead"><span>Construction lines</span></div>
+  <div class="popHead"><span>Helpers</span></div>
   <div class="seg tiles" id="xlineKindBtns"></div>
   <div class="menu" id="xlineClear"></div>
   <div id="xlineNote" class="popExample"></div>

@@ -44,6 +44,8 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
   - **the letter of a field on its own** (round 52b): W, H, X, Y, the words, and units with capitals or %, against the
     field's middle up / down;
   - **square**: icon-only buttons 1 px from square.
+  - **inside the window** (round 84): every opened menu, panel or dialog lies inside the window (a PROBLEM names the side it
+    reaches past and by how many px; caught: the Dimension panel low in the toolbar reaching below the window).
 - Writes `report.json` and one PNG per screen into the temp folder (the path is printed) and prints the summary
   (`summary.js`): **PROBLEM** = must be fixed (more than 1 screen pixel off, a soft edge, uneven sides, soft icons);
   **check** = look at the screen image (half to one pixel; often a known limit, listed in the guidelines, rule 7).

@@ -15,17 +15,20 @@
   function single() { return U.single.apply(this, arguments); }
   function typed() { return U.typed.apply(this, arguments); }
 
+  // Round 84 (agreed with David): the left toolbar holds only tools that make something on the canvas (docs/design/guidelines.md,
+  // "Which bar"). Measure went to the top bar, Cut out of a plan to the Image / PDF group, the snap point into the Helpers
+  // panel of the construction line button; pipe and conveyor are the last two of the lines.
   const TOOLS = [
     ['select', 'Select and move', 'v'], ['node', 'Edit points: move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (or hold Space)', 'h'], null,
     ['rect', 'Rectangle or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle or oval. Rest the mouse here to choose', 'c'],
     ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud', 'k'], null,
-    ['line', 'Line', 'l'], ['pline', 'Polyline: one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe: click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
-    ['conv', 'Conveyor: click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], ['arrow', 'Arrow', 'a'], ['arc', 'Bent line / bow', 'b'], ['free', 'Freehand line', 'p'], null,
+    ['line', 'Line', 'l'], ['pline', 'Polyline: one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''],
+    ['arrow', 'Arrow', 'a'], ['arc', 'Bent line / bow', 'b'], ['free', 'Freehand line', 'p'],
+    ['pipe', 'Pipe: click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
+    ['conv', 'Conveyor: click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], null,
     ['text', 'Text', 't'], ['call', 'Callout: a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'], null,
-    ['dim', 'Dimension', 'd'], ['measure', 'Measure a distance', 'm'],
-    ['xline', 'Construction line: endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
-    ['snappt', 'Snap point: click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
-    ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes an image at real size', '']
+    ['dim', 'Dimension', 'd'],
+    ['xline', 'Helpers: construction line, cross or snap point. Rest the mouse here to choose, and to delete all construction lines', 'x'] // round 84: the Helpers button (ui-panels.js), it shows the helper chosen last
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label. Enter or E: edit its points.',
@@ -215,6 +218,12 @@
   $('btnAxes').onclick = function () { DT.setAxes(!DT.axesOn); };
   $('btnOrigin').innerHTML = svg(ICON.origin, 16);
   $('btnOrigin').onclick = function () { if (DT.tool === 'origin') DT.setTool('select'); else DT.startOrigin(); };
+  // round 84: Measure in the top bar (a tool that makes nothing); a second click goes back to Select, like the zero point
+  $('btnMeasure').innerHTML = svg(ICON.measure, 16) + 'Measure';
+  $('btnMeasure').onclick = function () { DT.setTool(DT.tool === 'measure' ? 'select' : 'measure'); };
+  // round 84: Cut out of a plan in the Image / PDF group
+  $('btnPlanCut').innerHTML = svg(ICON.bgcut, 16) + 'Cut out';
+  $('btnPlanCut').onclick = function () { DT.setTool(DT.tool === 'bgcut' ? 'select' : 'bgcut'); };
   $('gridSize').onchange = function () { // typing a spacing also shows the grid
     const v = DT.parseLen(this.value);
     if (v > 0) { DT.doc.grid.size = v * DT.doc.mmPerUnit; DT.doc.grid.show = true; DT.dirty = true; }

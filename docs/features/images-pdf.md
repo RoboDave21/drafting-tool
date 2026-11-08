@@ -36,7 +36,9 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
   Auto finds the background colour at the edges. **Fill inside** (pictures): All enclosed areas or picked ones (drag over
   areas to fill, Shift empties, a preview of the area under the paint bucket pointer), opacity, gap closing, live; in all
   exports.
-- **Cut a piece out of a plan** (the scissors; disabled without a plan): drag a frame over a plan; it becomes a picture (an
+- **Cut a piece out of a plan** (`Cut out` with the scissors in the Image / PDF group since round 84, before in the left
+  toolbar; greyed without a plan, its tip says why; it needs no selection, so the group is not greyed while the drawing has a
+  plan): drag a frame over a plan; it becomes a picture (an
   Object) at the same place and real size (turned and mirrored like the plan); a PDF plan is drawn again at 600 DPI on paper.
 - **Resize** (to a known length): two clicks, the real length, scales the selection uniformly around the first point; the
   drawing scale (typed 1:N or calibrated by two points) scales everything together; pasting copies from a drawing with

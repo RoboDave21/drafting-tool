@@ -25,6 +25,13 @@ New questions go here.
 ## From round 83 (tooltips)
 
 1. **Tool buttons with a panel show no tip** (Rectangle, Circle / Oval, Triangle, cloud, pipe, conveyor, callout, arrow,
-   freehand, dimension, construction line, Crop): the panel opens after 0.15 s and a tip would cover it, so these buttons
+   freehand, dimension, Helpers, Crop): the panel opens after 0.15 s and a tip would cover it, so these buttons
    show the panel only, and their key (R, C, I, U …) is not seen there. Fine as it is, or should each panel's heading show
    the tool's key as a key cap?
+
+## From round 84 (left toolbar tidy)
+
+1. **18 buttons, not 16:** the brief said the left toolbar should end with 16 buttons. It had 21; moving Measure, Snap
+   point and Cut from plan leaves 18, and nothing else was to be added or removed, so it has 18 now (Select, Edit points,
+   Move view | four shape buttons | Line, Polyline, Arrow, Bent line, Freehand, Pipe, Conveyor | Text, Callout |
+   Dimension, Helpers). Fine, or should two more move somewhere?

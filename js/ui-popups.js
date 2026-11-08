@@ -133,6 +133,9 @@
     pop.addEventListener('mouseleave', function () { P.inPop = false; left(); });
     return P;
   }
+  // round 84: an open hover panel is placed again when the window changes size (its refresh places it beside its button,
+  // inside the window); it stays open (headless Edge sends resizes by itself, docs/testing.md)
+  window.addEventListener('resize', function () { hpShown().forEach(function (P) { P.set(true); }); });
   function hoverPanelsOpen(all) { // for tests (DT.ui.hoverPanels): the open ones, or (all) the state of every one
     if (all) return HP.map(function (P) { return { pop: P.pop.id, shown: P.shown, inBtn: P.inBtn, inPop: P.inPop, want: hpWant === P }; });
     return hpShown().map(function (P) { return P.pop.id; });

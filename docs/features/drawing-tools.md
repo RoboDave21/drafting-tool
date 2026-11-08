@@ -13,7 +13,7 @@ cutting a piece out of a plan in [images-pdf.md](images-pdf.md).
 ## Features
 
 **Tools** (left toolbar, key in brackets; every tool button with several forms shows the one used last and has a hover
-panel):
+panel; the order of the buttons: [ui-bars-keys.md](ui-bars-keys.md), "Left toolbar"):
 - Select (V), Edit points (E; also Enter on a selected shape or the right-click menu), Move view (H, or hold Space, or the
   middle mouse button).
 - Rectangle (R) or rounded rectangle (one button, panel); circle (C, from the centre, one typed size Ø) or oval (O, corner
@@ -34,10 +34,11 @@ panel):
 - Text (T); Callout (N): a number in a circle, a number on a line, or a note with an arrow; click the object (a dot or the
   arrow's tip), then where the text goes; the number field opens at once with the next free number; a note wraps at its
   width (a handle beside it), the line under it spans the text.
-- Dimension (D; panel: decimal places Auto / 0 to 3, arrowheads filled / open / dot), measure (M; never saved).
-- Construction lines (X): endless helper lines, `Line` (two points, or one point and a typed angle) or `Cross` (one point:
-  horizontal + vertical), panel with `Delete all` (Shift+X); red, screen only; Offset works on them.
-- Snap point (S): a point of his own that everything snaps to first ([snapping.md](snapping.md)).
+- Dimension (D; panel: decimal places Auto / 0 to 3, arrowheads filled / open / dot); measure (M, the `Measure` button in
+  the top bar since round 84; never saved).
+- **Helpers** (one button and panel since round 84): construction lines (X): endless helper lines, `Line` (two points, or
+  one point and a typed angle) or `Cross` (one point: horizontal + vertical), `Delete all` (Shift+X); red, screen only;
+  Offset works on them. Snap point (S): a point of his own that everything snaps to first ([snapping.md](snapping.md)).
 - Space (short tap): repeat the last tool or command; held + drag still pans.
 - Internal tools without a button: `calibrate` (from the scale dialog), `brush` (Copy style), `realsize` (Resize with two
   points), `scalef` (Resize by a factor), `rotref` (Rotate by reference), `crop`, `fcrop`, `keypick`, `fillpick` (pictures),

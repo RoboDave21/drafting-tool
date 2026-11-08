@@ -8,9 +8,17 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
 
 - **One consistent design** (his words): every menu uses the soft look below (switches with a raised pill, colour rows in
   two rows of 7 inside menus, rows of label + control); the top bars only where it really makes sense.
+- **Which bar** (round 84, agreed with David; every future tool follows it): the **left toolbar makes something on the
+  canvas** (shapes, lines, pipes, conveyors, text, callouts, dimensions, the helpers: construction lines and snap points);
+  the **top bar and the style bar change what exists or the view** (files, zoom, scale, Snap, Grid, Axes, the zero point,
+  Measure; the styles, Arrange, Modify, Image / PDF with Cut out of a plan). The one exception, his choice: `Edit points`
+  stays on the left, after Select (like Illustrator). The order: [ui-bars-keys.md](../features/ui-bars-keys.md), "Left toolbar".
 - **Hover panels** open where the mouse rests on a tool button; a click on the button or inside the panel never closes
   them, only leaving does. **Only one at a time** (row "One hover panel at a time" below). Every new hover panel is
-  registered with ui-popups.js `hoverPanel(btn, pop, set, can)`, never with its own mouse handlers. A click menu that belongs to a
+  registered with ui-popups.js `hoverPanel(btn, pop, set, can)`, never with its own mouse handlers. A panel of the left
+  toolbar is placed with ui-panels.js `placeSide(pop, btn)` at the **end** of its refresh (after its notes are filled in, so
+  it is measured at its real height), beside its button and inside the window; an open panel is placed again when the window
+  changes size (round 84: the Dimension panel, now low in the toolbar, reached below the window). A click menu that belongs to a
   tool in use stays open while that tool works on the drawing (the Fill menu while picking areas). Tool options sit next to
   their tool and show on hover only ([START.md](../START.md), "Working with David").
 - **Live preview on hover:** a button or menu entry that changes the drawing in one click (round 79: every one, David

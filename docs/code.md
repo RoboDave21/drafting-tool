@@ -110,7 +110,8 @@ shape uses):
     version: 1, shape: { places: [12 × "#rrggbb"], own: "#rrggbb" }, text: { places, own } }  // core.js DT.cleanPalettes, DT.PALETTE_STD
   toolChoices: {           // round 77: what each tool offers next in this drawing (missing = the standard); not part of undo
     version: 1, pipe: { dn, bend, label }, conv: { kind, view, belt, screw, arrows, motor, label, h: { belt?, screw? } },
-    call: { kind }, ellipse: 'circle' | 'oval', xline: 'line' | 'cross', crop: 'rect' | 'free', shapes: { rect, poly },
+    call: { kind }, ellipse: 'circle' | 'oval', xline: 'line' | 'cross', helper: 'xline' | 'snappt' (round 84),
+    crop: 'rect' | 'free', shapes: { rect, poly },
     offset,                // Offset's last distance in real mm (0 = none)
     hatchColor, tint }     // the hatch's last own colour, a picture's last line colour ('' = none); core.js DT.cleanToolChoices
   xlines: [                // construction lines (missing = none); part of undo, never exported
