@@ -38,7 +38,7 @@ soft menus, hover panels, the bars, and the rule "Sharp at every scaling" (its o
 - **Buttons never change place** with the selection (row "Style bar layout").
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (the colour rule below).
 - **Colour squares:** 20 × 20 px, 5 px corners like fields and pills, 2 px apart in the bars, 4 px in the menu grids. The
-  chosen one stays 20 × 20: a 2 px `--text` ring at its edge, 1 px of the bar's colour, the colour inset 3 px with
+  chosen one stays 20 × 20: a 2 px blue `--accent-line` ring at its edge, 1 px of the bar's colour, the colour inset 3 px with
   concentric corners; nothing sticks out over a neighbour. A square's edge is the colour's own shade, only where it would
   melt into the background (white in light, black in dark). Every square sits on whole screen pixels (`snapIcons`). A real pick pops the square
   (`--motion-base`); a redraw does not. Details: [style.md](../features/style.md), row "Colour squares".

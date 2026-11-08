@@ -65,3 +65,10 @@ nothing else in this file.
 - Own choices: cut at whole parts (shapes 18-684, marks 872-1325 of the old file); code.md's library and test rows and the load paragraph shortened (details live in style.md and testing.md) to stay within its budget; comments in other files that name a moved function get its new file.
 - Tested: joining the three files back and undoing the renaming gives the old `render.js` line for line except the headers and the `R` lines; `node --check`; render test, Text menu test, handle test; full pixel test: differences, re-run in pairs, only as two old runs show; smoke test with real mouse and keys (127 steps: every tool, shadows, hatches, live preview, handles, grid, axes, export window and PNG, zoom, pan, a Plan at 1:200, a PDF page Object, save and open) from `file://` and the test server: every drawing state the same as the last commit's.
 - Open: none.
+
+**Round 99, 2026-11-08: the chosen colour square's ring in the interface blue.**
+- Agreed: his choice B from the mock-up: the chosen square's 2 px ring blue (light `#2563eb`, dark `#5b95ff`) instead of the text colour, everywhere squares occur; size, gap, inner hairline and pop unchanged.
+- Changed: `css/bars.css` (`.sw button.active` outline `--accent-line`); README.md, features/style.md, design/guidelines.md.
+- Own choices: the existing token `--accent-line` (light and dark in one change); the none square gets the blue ring, its ⊘ stays `--text`; the wheel's ring while the picker is open stays `--text` (open, not chosen).
+- Tested: full pixel test old and new, 1 / 1.25 / 1.5, light and dark (shared styling): the same report (14 known problems); in all 438 images only the chosen squares' ring pixels differ (one 1 px Axes icon shift at 125 % light, gone on a re-run of both); from `file://` and the test server with real clicks on the blue, black, white and none squares: ring blue, gap unchanged. Not tested: render and Text menu tests (nothing in the drawing or text styling changed).
+- Open: none.
