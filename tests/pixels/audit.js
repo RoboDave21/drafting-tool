@@ -23,12 +23,12 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList', 'tip', 'tipLong']; // tip, tipLong: round 83 (a tooltip: Save with its key caps, Cut over five lines); hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
   : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' || n === 'ctxPic' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
-  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : n === 'selList' ? ['.pop.selPop'] : [];
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : n === 'selList' ? ['.pop.selPop'] : n === 'tip' || n === 'tipLong' ? ['#tip'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -134,6 +134,11 @@ async function scene(b, name) {
   if (name === 'selList') { // a dropdown of a dialog (the Export dialog's first)
     await b.evalJs('(function(){ document.getElementById("dlgExport").showModal(); const e = document.querySelector("#dlgExport .selBtn"); if (e) e.click(); return 1; })()');
     await sleep(200); roots = ['#dlgExport .pop.selPop.open'];
+  }
+  if (name === 'tip' || name === 'tipLong') { // round 83: a tooltip, the mouse resting on Save (one line, key caps) or Cut (five lines)
+    const r = await rectOf(b, name === 'tip' ? '#btnSave' : '#btnCut');
+    await mouse(b, r[0] + r[2] / 2, r[1] + r[3] / 2); await sleep(800);
+    roots = ['#tip'];
   }
   await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
   await frames(b); await sleep(250); await frames(b);

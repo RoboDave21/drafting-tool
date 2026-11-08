@@ -14,7 +14,7 @@
     let s = e.id ? '#' + e.id : e.nodeName.toLowerCase();
     if (!e.id) {
       const p = e.closest('[id]'); if (p) s = '#' + p.id + ' ' + s;
-      const t = (e.getAttribute('title') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 22); if (t) s += ' "' + t + '"';
+      const t = (e.getAttribute('data-title') || e.getAttribute('title') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 22); if (t) s += ' "' + t + '"';
       if (!t && e.dataset && (e.dataset.tool || e.dataset.v)) s += '[' + (e.dataset.tool || e.dataset.v) + ']';
     }
     return s;
@@ -50,6 +50,7 @@
       LIST.push(rec); rec.el = e;
     };
     roots.forEach((root) => {
+      if (root.id === 'tip') { push(root, 'tip'); root.querySelectorAll('kbd').forEach((e) => push(e, 'button')); return; } // round 83: the tooltip and its key caps
       root.querySelectorAll('.fld').forEach((e) => push(e, 'field'));
       root.querySelectorAll('.seg').forEach((e) => push(e, 'track', { tfill: getComputedStyle(e).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number) })); // its grey (inside, the pills could be the most common colour)
       root.querySelectorAll('.seg > button').forEach((e) => push(e, 'option', { inset: 2 }));
@@ -140,7 +141,7 @@
             if (e.ctl && !lowerOnly) { const cm = (Math.round(e.ctl[1]) + Math.round(e.ctl[3])) / 2; res.vOff = +(((all.y0 + bot) / 2) - cm).toFixed(2); res.ink = [all.x0, all.y0, all.x1, bot]; }
           } else {
             res.ink = [all.x0, all.y0, all.x1, bot];
-            if (!lowerOnly || e.icons.length) res.vOff = +((all.y0 - P.t) - (P.b - bot)).toFixed(2) / 2;
+            if ((!lowerOnly || e.icons.length) && !(e.kind === 'tip' && e.cssH > 25)) res.vOff = +((all.y0 - P.t) - (P.b - bot)).toFixed(2) / 2; // a tooltip of several lines (round 83): its lines are measured on the one-line tip
             if (e.kind !== 'field') res.hOff = +((all.x0 - P.l) - (P.r - all.x1)).toFixed(2) / 2;
             // round 52b: the letter and the unit on their own (ink of capitals and digits; lower-case only: its x-height)
             // the letter and unit are a lighter grey than the value: measured against their own strongest contrast

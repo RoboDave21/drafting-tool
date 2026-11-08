@@ -488,6 +488,7 @@
     fillLCH(false);
     showRecent();
     buildFields();
+    if (DT.tips) DT.tips.hide(); // round 83: ui-tips.js loads after this file
     el.classList.add('open');
     if (anchorEl) anchorEl.classList.add('open');
     render();

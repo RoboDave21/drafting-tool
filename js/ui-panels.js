@@ -164,8 +164,8 @@
   const ellPop = $('ellipsePop'), ellBtn = document.querySelector('#toolbar [data-tool=ellipse]');
   let ellHover = false, ellShown = '';
   hoverPanel(ellBtn, ellPop, function (on) { ellHover = on; refreshEllPop(); });
-  [['circle', 'Circle', 'From the centre: click the centre, then a point on the circle, or type the diameter (C)'],
-    ['oval', 'Oval', 'Corner to corner, any width and height; Shift for a circle (O)']].forEach(function (k) {
+  [['circle', 'Circle', 'From the centre: click the centre, then a point on the circle, or type the diameter'],
+    ['oval', 'Oval', 'Corner to corner, any width and height; Shift for a circle']].forEach(function (k) {
     addBtn($('ellBtns'), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setEllipseMode(k[0]); });
   });
   function refreshEllPop() {
@@ -182,7 +182,8 @@
     if (ellShown === DT.ellipseMode) return;
     ellShown = DT.ellipseMode;
     ellBtn.innerHTML = svg(TOOL_ICON[ellShown], 20, 20);
-    ellBtn.title = ellShown === 'circle' ? 'Circle (C): click the centre, then the size. Oval (O): rest the mouse here' : 'Oval (O): corner to corner. Circle (C): rest the mouse here';
+    ellBtn.dataset.shows = ellShown; // round 83: its tip shows the key of the form it shows (help.js)
+    ellBtn.title = ellShown === 'circle' ? 'Circle: click the centre, then the size. Oval (O): rest the mouse here' : 'Oval: corner to corner. Circle (C): rest the mouse here';
     if (ellHover) refreshEllPop();
   }
   showEllBtn();
@@ -192,7 +193,7 @@
   // The button shows the form chosen last (by the panel, R or Space), kept in the drawing since round 77.
   const SHAPE_PANELS = {
     rect: { pop: 'rectPop', btns: 'rectBtns', note: 'rectNote', items: [
-      ['rect', 'Rectangle', 'Rectangle (R): corner to corner; Shift for a square'],
+      ['rect', 'Rectangle', 'Rectangle: corner to corner; Shift for a square'],
       ['round', 'Rounded', 'Rounded rectangle: corner to corner; Shift for a square. The radius: the R field or the dots in the corners']] },
     poly: { pop: 'polyPop', btns: 'polyBtns', note: 'polyNote', items: [
       ['triangle', 'Triangle', 'Triangle: corner to corner; Shift for equal sides. Rounded corners: the R field or the dots in the corners'],
@@ -234,7 +235,7 @@
     shapeShown[id] = t;
     P.btn.dataset.tool = t;
     P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
-    P.btn.title = SHAPE_NAMES[t] + (t === 'rect' ? ' (R)' : '') + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
+    P.btn.title = SHAPE_NAMES[t] + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
       : 'the other forms: triangle, right-angled triangle, diamond, pentagon, hexagon, octagon');
     if (P.hover) refreshShapePop(id);
   }
@@ -472,7 +473,7 @@
     if (convShown === k) return;
     convShown = k;
     convBtn.innerHTML = svg(TOOL_ICON[k === 'screw' ? 'convScrew' : 'conv'], 20, 20);
-    convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ' (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows';
+    convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ': click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows';
   }
   showConvBtn();
 
@@ -522,7 +523,7 @@
     if (callShown === k) return;
     callShown = k;
     callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20, 20);
-    callBtn.title = CALL_NAMES[k] + ' (N): click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes. Rest the mouse here for the style';
+    callBtn.title = CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes. Rest the mouse here for the style';
   }
   showCallBtn();
   function refreshCallPop() {
@@ -577,7 +578,7 @@
   [['line', 'xline', 'Line', 'Through two points you click'], ['cross', 'xcross', 'Cross', 'A horizontal and a vertical line through one point']].forEach(function (k) {
     addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { DT.setXlineKind(k[0]); });
   });
-  const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Deletes all construction lines of this drawing at once (Shift+X). Undo brings them back.', '', function () { DT.clearXlines(); });
+  const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Deletes all construction lines of this drawing at once. Undo brings them back.', '', function () { DT.clearXlines(); });
   function refreshXlinePop() {
     xlinePop.classList.toggle('open', xlineHover);
     if (!xlineHover) return;

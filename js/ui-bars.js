@@ -16,15 +16,15 @@
   function typed() { return U.typed.apply(this, arguments); }
 
   const TOOLS = [
-    ['select', 'Select and move (V)', 'v'], ['node', 'Edit points (E): move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (H, or hold Space)', 'h'], null,
-    ['rect', 'Rectangle (R) or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle (C) or oval (O). Rest the mouse here to choose', 'c'],
-    ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud (K)', 'k'], null,
-    ['line', 'Line (L)', 'l'], ['pline', 'Polyline (Shift+L): one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe (I): click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
-    ['conv', 'Conveyor (U): click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], ['arrow', 'Arrow (A)', 'a'], ['arc', 'Bent line / bow (B)', 'b'], ['free', 'Freehand line (P)', 'p'], null,
-    ['text', 'Text (T)', 't'], ['call', 'Callout (N): a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'], null,
-    ['dim', 'Dimension (D)', 'd'], ['measure', 'Measure a distance (M)', 'm'],
-    ['xline', 'Construction line (X): endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
-    ['snappt', 'Snap point (S): click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
+    ['select', 'Select and move', 'v'], ['node', 'Edit points: move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (or hold Space)', 'h'], null,
+    ['rect', 'Rectangle or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle or oval. Rest the mouse here to choose', 'c'],
+    ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud', 'k'], null,
+    ['line', 'Line', 'l'], ['pline', 'Polyline: one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''], ['pipe', 'Pipe: click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
+    ['conv', 'Conveyor: click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], ['arrow', 'Arrow', 'a'], ['arc', 'Bent line / bow', 'b'], ['free', 'Freehand line', 'p'], null,
+    ['text', 'Text', 't'], ['call', 'Callout: a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'], null,
+    ['dim', 'Dimension', 'd'], ['measure', 'Measure a distance', 'm'],
+    ['xline', 'Construction line: endless helper lines. Rest the mouse here for line or cross, and to delete all of them', 'x'],
+    ['snappt', 'Snap point: click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name', 's'], null,
     ['bgcut', 'Cut a piece out of a plan: drag a frame, the part becomes an image at real size', '']
   ];
   const HINTS = {

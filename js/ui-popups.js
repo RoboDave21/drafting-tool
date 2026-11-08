@@ -22,6 +22,7 @@
       closePops();
       if (!open) return;
       hpCloseAll(); // round 49: never a hover panel and a click menu on top of each other
+      DT.tips.hide(); // round 83: a menu that opens ends the tip
       pop.classList.add('open');
       const r = (anchor || btn).getBoundingClientRect();
       pop.style.left = Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth - 4)) + 'px';
@@ -69,6 +70,7 @@
     clearTimeout(P.closeT);
     if (P.shown) return;
     closePops();
+    DT.tips.hide(); // round 83: the panel takes the place of its button's tip
     P.shown = true; P.set(true);
   }
   function hpCloseAll() { clearTimeout(hpWantT); hpWant = null; for (const P of HP) hpHide(P); }
@@ -108,6 +110,7 @@
   function hoverPanel(btn, pop, set, can) {
     const P = { btn: btn, pop: pop, set: set, can: can, shown: false, inBtn: false, inPop: false, closeT: 0 };
     HP.push(P);
+    DT.tips.panel(btn); // round 83: its tip waits for the panel
     const left = function () {
       if (P.inBtn || P.inPop) return;
       if (hpWant === P) {
@@ -156,6 +159,7 @@
     return b;
   }
   function placePop(pop, x, y, alt) { // inside the window; alt: x where it goes if there is no room on the right
+    DT.tips.hide(); // round 83
     pop.classList.add('open');
     const w = pop.offsetWidth, h = pop.offsetHeight;
     pop.style.left = Math.max(4, x + w > window.innerWidth - 4 ? (alt != null ? alt - w : window.innerWidth - 4 - w) : x) + 'px';

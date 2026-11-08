@@ -69,8 +69,8 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 82 are built and pushed. The latest change the user sees is round 82: a pipe's right-click menu has
-  `Show label` / `Hide label` like a conveyor's ([features/drawing-tools.md](features/drawing-tools.md)). Round 81: every
+- Rounds 1 to 83 are built and pushed. The latest change the user sees is round 83: every tip is the app's own, the
+  shortcut as key caps ([design/guidelines.md](design/guidelines.md), "Tooltips"). Round 82: pipes get `Show label`. Round 81: every
   picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
   ([features/images-pdf.md](features/images-pdf.md)). Round 80: freehand Join, Continue, Reverse, Resize with two points,
   a typed radius. Round 79: the live preview for every one-click change.

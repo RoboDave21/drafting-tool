@@ -18,19 +18,21 @@
   const dlg = $('dlgHelp');
   if (!dlg) return;
 
-  // [action, keys, note (shown small after the action), other words for the search]
+  // [action, keys, note (shown small after the action), other words for the search, the control]
+  // The control (round 83): the button or entry this shortcut belongs to, as a CSS selector; its tip (ui-tips.js) shows the
+  // row's first keyboard key as key caps. A list instead: one selector per entry of the keys (null where none).
   const CATS = [
     { id: 'general', name: 'General', secs: [
       ['Files', [
-        ['Save', ['Ctrl + S']],
-        ['Save as a new file', ['Ctrl + Shift + S']],
-        ['Open a drawing', ['Ctrl + O']],
-        ['Export PNG or PDF', ['Ctrl + E']],
+        ['Save', ['Ctrl + S'], '', '', '#btnSave'],
+        ['Save as a new file', ['Ctrl + Shift + S'], '', '', '#btnSaveAs'],
+        ['Open a drawing', ['Ctrl + O'], '', '', '#btnOpen'],
+        ['Export PNG or PDF', ['Ctrl + E'], '', '', '#btnExport'],
         ['Back to Export, no change', ['Esc'], 'drawing the export window', 'window area'],
         ['Close a drawing tab', ['*Middle-click the tab'], '', 'tabs']]],
       ['Undo and repeat', [
-        ['Undo', ['Ctrl + Z']],
-        ['Redo', ['Ctrl + Y', 'Ctrl + Shift + Z']],
+        ['Undo', ['Ctrl + Z'], '', '', '#btnUndo'],
+        ['Redo', ['Ctrl + Y', 'Ctrl + Shift + Z'], '', '', '#btnRedo'],
         ['Repeat the last tool or command', ['Space'], 'a short tap', 'again same form']]],
       ['Clipboard', [
         ['Copy', ['Ctrl + C']],
@@ -52,34 +54,34 @@
       ['View', [
         ['Zoom at the mouse', ['*Wheel']],
         ['Move the view', ['Space + *Drag', '*Drag with the wheel'], '', 'pan middle button'],
-        ['Move the view (tool)', ['H'], '', 'pan hand'],
-        ['Fit everything', ['F', '*Double-click the wheel'], '', 'zoom all']]],
+        ['Move the view (tool)', ['H'], '', 'pan hand', '[data-tool=pan]'],
+        ['Fit everything', ['F', '*Double-click the wheel'], '', 'zoom all', '#btnFit']]],
       ['Snapping', [
         ['No snapping', ['~hold', 'Alt'], 'drawing or dragging', 'snap free'],
-        ['Snap point', ['S'], 'Esc keeps the new one selected'],
+        ['Snap point', ['S'], 'Esc keeps the new one selected', '', '[data-tool=snappt]'],
         ['Name a snap point', ['*Double-click it']]]],
       ['Helpers', [
-        ['Measure a distance', ['M']],
-        ['Construction line or cross', ['X'], 'rest on its button: line or cross', 'xline helper'],
-        ['Delete all construction lines', ['Shift + X'], '', 'xline']]]] },
+        ['Measure a distance', ['M'], '', '', '[data-tool=measure]'],
+        ['Construction line or cross', ['X'], 'rest on its button: line or cross', 'xline helper', '[data-tool=xline]'],
+        ['Delete all construction lines', ['Shift + X'], '', 'xline', '#xlineClear button']]]] },
     { id: 'draw', name: 'Draw', secs: [
       ['Shapes', [
-        ['Rectangle', ['R'], 'rest on its button: rounded', 'box'],
-        ['Circle from the centre', ['C'], 'C, click, 0.5, Enter: Ø 0.5', 'diameter'],
-        ['Oval, corner to corner', ['O'], '', 'ellipse'],
+        ['Rectangle', ['R'], 'rest on its button: rounded', 'box', '[data-tool=rect], #rectBtns [data-v=rect]'],
+        ['Circle from the centre', ['C'], 'C, click, 0.5, Enter: Ø 0.5', 'diameter', '[data-tool=ellipse][data-shows=circle], #ellBtns [data-v=circle]'],
+        ['Oval, corner to corner', ['O'], '', 'ellipse', '[data-tool=ellipse][data-shows=oval], #ellBtns [data-v=oval]'],
         ['Triangle, diamond, polygons', ['*Rest on the triangle button'], '', 'pentagon hexagon octagon right-angled'],
-        ['Revision cloud', ['K']],
-        ['Text', ['T']],
-        ['Callout', ['N'], 'number, on a line, note', 'position number label leader']]],
+        ['Revision cloud', ['K'], '', '', '[data-tool=cloud]'],
+        ['Text', ['T'], '', '', '[data-tool=text]'],
+        ['Callout', ['N'], 'number, on a line, note', 'position number label leader', '[data-tool=call]']]],
       ['Lines', [
-        ['Line', ['L']],
-        ['Polyline', ['Shift + L'], 'click point after point'],
-        ['Bent line (bow)', ['B'], '', 'arc'],
-        ['Arrow', ['A'], 'rest on its button: arrowheads', 'filled open dot'],
-        ['Freehand line', ['P'], '', 'pencil smoothing'],
-        ['Dimension', ['D'], '', 'measure size'],
-        ['Pipe', ['I'], 'rest on its button: size, bends', 'dn label table'],
-        ['Conveyor', ['U'], 'rest on its button: belt, screw', 'motor arrows']]]] },
+        ['Line', ['L'], '', '', '[data-tool=line]'],
+        ['Polyline', ['Shift + L'], 'click point after point', '', '[data-tool=pline]'],
+        ['Bent line (bow)', ['B'], '', 'arc', '[data-tool=arc]'],
+        ['Arrow', ['A'], 'rest on its button: arrowheads', 'filled open dot', '[data-tool=arrow]'],
+        ['Freehand line', ['P'], '', 'pencil smoothing', '[data-tool=free]'],
+        ['Dimension', ['D'], '', 'measure size', '[data-tool=dim]'],
+        ['Pipe', ['I'], 'rest on its button: size, bends', 'dn label table', '[data-tool=pipe]'],
+        ['Conveyor', ['U'], 'rest on its button: belt, screw', 'motor arrows', '[data-tool=conv]']]]] },
     { id: 'drawing', name: 'While drawing', secs: [
       ['Shapes and lines', [
         ['Square, circle, equal sides, 15° steps', ['~hold', 'Shift'], 'Circle tool: an oval', 'angle constrain'],
@@ -98,7 +100,7 @@
         ['In a note callout: finish', ['Esc', '*Click outside']]]]] },
     { id: 'select', name: 'Select & edit', secs: [
       ['Select', [
-        ['Select (tool)', ['V']],
+        ['Select (tool)', ['V'], '', '', '[data-tool=select]'],
         ['Back to Select', ['Esc'], '', 'cancel tool'],
         ['Add to the selection', ['Shift + *Click']],
         ['Select all', ['Ctrl + A']],
@@ -115,7 +117,7 @@
         ['Free crop: close the outline', ['Enter', '*Right-click'], '', 'crop first point'],
         ['Free crop: point back / cancel', ['Backspace', '/', 'Esc'], '', 'crop last']]],
       ['Edit points', [
-        ['Edit points', ['E', 'Enter'], 'Esc or Enter finishes', 'nodes vertices one shape selected'],
+        ['Edit points', ['E', 'Enter'], 'Esc or Enter finishes', 'nodes vertices one shape selected', '[data-tool=node]'],
         ['Corner ↔ smooth (curve)', ['*Double-click a point']],
         ['Add a point', ['*Click an edge']],
         ['Add to the selected points', ['Shift + *Click a point']],
@@ -125,20 +127,20 @@
         ['Split the line here', ['*Right-click a point'], '', 'break']]]] },
     { id: 'modify', name: 'Arrange & modify', secs: [
       ['Arrange', [
-        ['One step forward / back', ['PgUp', '/', 'PgDn'], '', 'order page up down'],
-        ['To the very front / back', ['Home', '/', 'End'], '', 'order'],
-        ['Mirror left – right', ['Shift + H'], '', 'flip'],
-        ['Mirror top – bottom', ['Shift + V'], '', 'flip'],
-        ['Group', ['Ctrl + G']],
-        ['Ungroup', ['Ctrl + Shift + G']],
-        ['Join lines into one', ['J'], '', 'join'],
-        ['Array of the selection', ['Shift + A'], 'or change the selected array', 'copies grid polar'],
-        ['Array panel: make / cancel', ['Enter', '/', 'Esc']]]],
+        ['One step forward / back', ['PgUp', '/', 'PgDn'], '', 'order page up down', ['#btnForward', null, '#btnBackward']],
+        ['To the very front / back', ['Home', '/', 'End'], '', 'order', ['#btnToFront', null, '#btnToBack']],
+        ['Mirror left – right', ['Shift + H'], '', 'flip', '#btnMirrorH'],
+        ['Mirror top – bottom', ['Shift + V'], '', 'flip', '#btnMirrorV'],
+        ['Group', ['Ctrl + G'], '', '', '#btnGroup'],
+        ['Ungroup', ['Ctrl + Shift + G'], '', '', '#btnUngroup'],
+        ['Join lines into one', ['J'], '', 'join', '#combineBtns [data-v=join]'],
+        ['Array of the selection', ['Shift + A'], 'or change the selected array', 'copies grid polar', '#btnArray'],
+        ['Array panel: make / cancel', ['Enter', '/', 'Esc'], '', '', [null, null, '#arrClose']]]],
       ['Cut, Extend, Offset', [
-        ['Cut', ['Shift + C'], 'click the red piece', 'trim'],
-        ['Extend', ['Shift + E'], 'click near the end', 'lengthen'],
+        ['Cut', ['Shift + C'], 'click the red piece', 'trim', '#btnCut'],
+        ['Extend', ['Shift + E'], 'click near the end', 'lengthen', '#btnExtend'],
         ['The other one while held', ['Shift'], 'in Cut or Extend'],
-        ['Offset', ['Shift + O'], 'type the distance', 'parallel copy']]],
+        ['Offset', ['Shift + O'], 'type the distance', 'parallel copy', '#btnOffset']]],
       ['Rotate and resize', [
         ['Rotate by reference: 15° steps', ['~hold', 'Shift'], '', 'straighten turn'],
         ['Resize by a factor: the middle', ['Enter'], 'before the click', 'scale'],
@@ -309,5 +311,20 @@
     placeDlg();
     find.focus();
   };
-  DT.help = { cats: CATS, pick: pick }; // for tests
+  // Round 83: the shortcut of a control for its tip (ui-tips.js), from the rows above that name it; '' when it has none
+  const CTL = [];
+  function isKey(a) { return a !== '/' && a[0] !== '*' && a[0] !== '~'; }
+  CATS.forEach(function (c) {
+    c.secs.forEach(function (s) {
+      s[1].forEach(function (r) {
+        if (typeof r[4] === 'string') { const k = r[1].find(isKey); if (k) CTL.push([r[4], k]); }
+        else if (r[4]) r[4].forEach(function (sel, i) { if (sel && isKey(r[1][i])) CTL.push([sel, r[1][i]]); });
+      });
+    });
+  });
+  function keysFor(el) {
+    for (const c of CTL) if (el.matches(c[0])) return c[1];
+    return '';
+  }
+  DT.help = { cats: CATS, pick: pick, keysFor: keysFor }; // cats, pick: for tests
 })();

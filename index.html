@@ -46,17 +46,17 @@
 <header id="topbar">
   <span class="brand">Drafting Tool</span>
   <button id="btnNew" title="New drawing in a new tab">New</button>
-  <button id="btnOpen" title="Open a saved drawing in a new tab (Ctrl+O)">Open</button>
-  <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
-  <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
+  <button id="btnOpen" title="Open a saved drawing in a new tab">Open</button>
+  <button id="btnSave" title="Save drawing">Save</button>
+  <button id="btnSaveAs" title="Save under a new name">Save as</button>
   <span class="sep"></span>
   <button id="btnImport" title="Import a PDF page or an image. Into an empty drawing it becomes a plan to draw on (locked, below everything, then its scale); otherwise an object you can place anywhere. Right-click it: Use as plan / Use as object.">Import</button>
-  <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
+  <button id="btnExport" class="primary" title="Export as PNG or PDF">Export</button>
   <span class="sep"></span>
-  <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
-  <button id="btnRedo" class="ico" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+  <button id="btnUndo" class="ico" title="Undo" aria-label="Undo"></button>
+  <button id="btnRedo" class="ico" title="Redo" aria-label="Redo"></button>
   <span class="sep"></span>
-  <button id="btnFit" title="Show everything (F, or a double-click on the mouse wheel)">Fit</button>
+  <button id="btnFit" title="Show everything (also a double-click on the mouse wheel)">Fit</button>
   <span id="zoomLabel" class="muted">100%</span>
   <span class="sep"></span>
   <button id="btnScale" title="Set the drawing scale or calibrate it from two points">Scale 1:100</button>
@@ -111,30 +111,30 @@
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">
-      <button id="btnToBack" title="Send to the very back (End)"></button>
-      <button id="btnBackward" title="Send one step back (PageDown)"></button>
-      <button id="btnForward" title="Bring one step forward (PageUp)"></button>
-      <button id="btnToFront" title="Bring to the very front (Home)"></button>
+      <button id="btnToBack" title="Send to the very back"></button>
+      <button id="btnBackward" title="Send one step back"></button>
+      <button id="btnForward" title="Bring one step forward"></button>
+      <button id="btnToFront" title="Bring to the very front"></button>
     </div>
     <div class="btns">
-      <button id="btnMirrorH" title="Mirror left - right (Shift+H). Text stays readable."></button>
-      <button id="btnMirrorV" title="Mirror top - bottom (Shift+V). Text stays readable."></button>
+      <button id="btnMirrorH" title="Mirror left - right. Text stays readable."></button>
+      <button id="btnMirrorV" title="Mirror top - bottom. Text stays readable."></button>
     </div>
     <div class="btns">
-      <button id="btnGroup" title="Group: the selected shapes move, resize and turn together (Ctrl+G)"></button>
-      <button id="btnUngroup" title="Ungroup (Ctrl+Shift+G)"></button>
+      <button id="btnGroup" title="Group: the selected shapes move, resize and turn together"></button>
+      <button id="btnUngroup" title="Ungroup"></button>
       <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
       <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide; join lines whose ends touch"></button>
-      <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre (Shift+A). With an array selected: change it."></button>
+      <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre. With an array selected: change it."></button>
     </div>
   </div>
   <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed. Round 59 (his wish):
        Resize and Rotate by reference moved here from the third row, icons only; they need a selection and are greyed without one -->
   <div class="grp" id="gModify"><label>Modify</label>
     <div class="btns">
-      <button id="btnCut" title="Cut (Shift+C): the piece of a line, pipe, conveyor or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
-      <button id="btnExtend" title="Extend (Shift+E): point near the end of a line, pipe or conveyor; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
-      <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
+      <button id="btnCut" title="Cut: the piece of a line, pipe, conveyor or shape under the mouse, up to the next crossings, shows red; a click removes it. Drag across several pieces to cut them all. Every other object counts as an edge. Hold Shift to extend instead."></button>
+      <button id="btnExtend" title="Extend: point near the end of a line, pipe or conveyor; it grows to the next object in its direction (shown dashed), a click extends it. Hold Shift to cut instead."></button>
+      <button id="btnOffset" title="Offset: a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
     </div>
     <div class="btns">
       <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize the selection: with two points on a distance you know, by a factor you type (2 = double), or (a PDF page) to a scale, also when the plan is locked."></button>
@@ -401,7 +401,7 @@
 
 <!-- Array panel (round 22): copies in columns and rows or around a centre, with a live preview -->
 <div id="arrayPop" class="pop">
-  <div class="popHead" id="arrHead"><span id="arrTitle">Array</span><button type="button" id="arrClose" title="Cancel (Esc)">&times;</button></div>
+  <div class="popHead" id="arrHead"><span id="arrTitle">Array</span><button type="button" id="arrClose" title="Cancel">&times;</button></div>
   <div class="seg" id="arrTabs"><button type="button" data-v="rect">Rectangular</button><button type="button" data-v="polar">Polar</button></div>
   <div id="arrRect">
     <div class="arrRow">
@@ -672,6 +672,7 @@
 <script src="js/pdfvector.js"></script>
 <script src="js/colorpick.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/ui-tips.js"></script>
 <script src="js/ui-icons.js"></script>
 <script src="js/ui-colours.js"></script>
 <script src="js/ui-popups.js"></script>

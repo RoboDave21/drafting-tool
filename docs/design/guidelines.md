@@ -20,6 +20,7 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   through `DT.selected()` when it runs, and end with `DT.commit()`); details in
   [modify.md](../features/modify.md), row "Live preview on hover".
 - **Greyed, not hidden:** a setting that does not apply now is greyed (its tip starts with why), so no menu changes height.
+- **Tooltips** are the app's own (round 83), never the browser's: section "Tooltips" below.
 - **Pick one = switch, on / off = blue:** a choice of one among a few is a switch (`.seg`: the grey track, the chosen option
   a raised pill); a setting that is on or off by itself is a button that turns blue (`--sel-bg`) when on, its icon or letter
   keeping its colour; actions stay plain buttons. **On / off buttons inside menus** (the text menu's Bold / Italic /
@@ -117,6 +118,23 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
 **How to check:** the test pattern in [testing.md](../testing.md), "Sharp at every scaling", with the scripts in
 `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark; which screens: "Which tests to run"
 there). The test opens every menu, panel and dialog and says by itself when one is not covered.
+
+## Tooltips (round 83)
+
+One shared system, ui-tips.js ([architecture.md](../architecture.md), row "Tooltips"); the text stays in `title` as always.
+- **Look:** the menu look: `--pop`, a hairline frame `--line` (inset `var(--hair)`, one screen pixel) and `--pop-shadow`, 6 px
+  corners; 12 px text in `--text`, lines 16 px, padding 4 / 8 px, so one line is 24 px high and each further line 16 px; at
+  most 320 px wide (longer texts wrap), the width rounded up to a multiple of 4 px; placed on whole screen pixels.
+- **Shortcut:** the control's key from the Keyboard shortcuts list (`help.js` `CATS`, the row's first keyboard key) as key
+  caps after the text, 8 px after it: 16 px high, 4 px corners, `--btn`, 11 px weight 550, a small `+` in `--text-3` between
+  keys pressed together (the caps of the shortcuts window, smaller). A tip text never repeats the key in brackets.
+- **Timing:** shows after 0.5 s of rest on the control; while one is visible (or for 0.3 s after leaving it) the next control
+  shows its tip at once; hidden at once on leaving, a mouse button, a key, the wheel, and when a hover panel, click menu,
+  right-click menu or the colour picker opens; that control then shows none until the mouse leaves it. None on touch, none
+  while a mouse button is held. A tool button with a hover panel: the panel opens first (0.15 s) and takes the tip's place.
+- **Place:** 4 px below the control, centred on it; above when there is no room below or below would cover an open menu or
+  panel; none when both would; at least 4 px from the window's edges. In an open dialog the tip lies inside the dialog.
+- Measured with the pixel test, screens `tip` (one line with key caps) and `tipLong` (five lines).
 
 ## Rule for interface colours
 

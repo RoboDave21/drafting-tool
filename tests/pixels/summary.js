@@ -53,7 +53,7 @@ module.exports = function (R) {
     const tile = r.p && (r.p[3] - r.p[1]) > 34 * r.scale && r.kind === 'option';
     const off = (cat, v) => { if (v == null || Math.abs(v) <= 0.5) return; put(cat, Math.abs(v) > (tile ? 1.5 : 1) ? 'problem' : 'check', who + (tile ? ' (picture tile)' : ''), sc, v); };
     off('text or icon not in the middle, up / down (+ = low)', r.vOff);
-    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows
+    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
     off('value in a field not in the middle, up / down', r.vOffValue);
     if (r.kTxt && !/[gjpqy]/.test(r.kTxt)) off('letter in a field not in the middle, up / down (+ = low)', r.vOffKey); // round 52b (a word with g, p or y, like Angle: its ink reaches below the line, so it is not measured)
     if (r.uTxt && /[A-Z0-9%]/.test(r.uTxt)) off('unit in a field not in the middle, up / down (+ = low)', r.vOffUnit);
