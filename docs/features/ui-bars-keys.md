@@ -18,7 +18,8 @@ switch (sun / moon) left of `?`.
 
 **Left toolbar** (round 84): only tools that make something on the canvas, 18 buttons in five groups: `Select`, `Edit
 points`, `Move view` | Rectangle, Circle / Oval, polygons, cloud | Line, Polyline, Arrow, Bent line, Freehand, **Pipe,
-Conveyor** | Text, Callout | Dimension, **Helpers**. Helpers is one button with a hover panel `Helpers`: the switch `Line`
+Conveyor** | Text, Callout, Dimension | **Helpers** (round 90, his wish: text, callouts and dimensions are one group; before,
+Dimension and Helpers were). Helpers is one button with a hover panel `Helpers`: the switch `Line`
 (X), `Cross`, `Snap point` (S), then `Delete all construction lines` and how many there are; the button shows the helper used
 last (by the panel, X, S or Space) and is blue while it is in use. Measure is in the top bar, Cut out of a plan in the Image /
 PDF group ([images-pdf.md](images-pdf.md)); Cut, Extend, Offset, Resize, Rotate by reference in the style bar's Modify.

@@ -12,20 +12,9 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
-## From round 75 (Auto sizes)
-
-1. **Conveyor labels in Auto:** Auto text is 1.4 m in the plant for every label, conveyor labels too (as agreed). His
-   readings of 2026-11-07 put conveyor labels at about 0.35 m in the plant (1 / 1.2 / 3.5 mm): at 1:400 an Auto conveyor
-   label is 3.5 mm and goes above an 800 belt (2 mm wide) instead of inside. Keep 1.4 m, or give conveyor labels their own
-   Auto of 0.35 m (it would then fit inside most belts again)? *(Round 89: he can now give conveyor labels a fixed size that
-   only the Conveyor tool keeps, his own use case; whether conveyor Auto should differ is still open.)*
-
-(Question 2, "a size given to a selected object also becomes the tool's next size", is answered by his round 89 wish: yes,
-per tool; [features/style.md](features/style.md), row "Style per tool".)
-
 ## From round 84 (left toolbar tidy)
 
 1. **18 buttons, not 16:** the brief said the left toolbar should end with 16 buttons. It had 21; moving Measure, Snap
    point and Cut from plan leaves 18, and nothing else was to be added or removed, so it has 18 now (Select, Edit points,
-   Move view | four shape buttons | Line, Polyline, Arrow, Bent line, Freehand, Pipe, Conveyor | Text, Callout |
-   Dimension, Helpers). Fine, or should two more move somewhere?
+   Move view | four shape buttons | Line, Polyline, Arrow, Bent line, Freehand, Pipe, Conveyor | Text, Callout,
+   Dimension | Helpers; these groups since round 90). Fine, or should two more move somewhere?

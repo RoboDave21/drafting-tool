@@ -69,14 +69,12 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 89 are built and pushed. The latest is round 89: his own **Auto sizes in the plant** (the scale window, per
-  drawing, OK = the standard on this PC; `Annotations as at` gone) and the **text size per tool**
-  ([features/style.md](features/style.md)). Round 87: subtle, uniform **motion** through one shared system
-  ([design/guidelines.md](design/guidelines.md), "Motion"); 87b: the line width samples centred in their pills, sharp icon
-  lines, Width's `A`. Round 84: the left toolbar only **makes** something, the top bars **change** (the rule:
-  [design/guidelines.md](design/guidelines.md), "Which bar"). Round 81: every
-  picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
-  ([features/images-pdf.md](features/images-pdf.md)).
+- Rounds 1 to 90 are built and pushed. The latest is round 90: Width 0.25 / 0.5 / 1 / 2 / 4 mm, text sizes up to 24 mm,
+  clearer Vertical, Offset and Rotate icons, Dimension in the Text group of the toolbar. Round 89: his own **Auto sizes in
+  the plant** (the scale window, per drawing) and the **text size per tool** ([features/style.md](features/style.md)).
+  Round 87: one shared **motion** system ([design/guidelines.md](design/guidelines.md), "Motion"). Round 84: the left
+  toolbar only **makes** something, the top bars **change** (guidelines, "Which bar"). Round 81: every picture and PDF
+  page is a **Plan or an Object** ([features/images-pdf.md](features/images-pdf.md)).
   Rounds 69 to 73: the render test, `ui.js` and part of `tools.js` split into files, [architecture.md](architecture.md)
   (the shared systems, the tools' matrix, the checklist for new work).
 - **Round 88** reviewed the clean-up (analysis only): sessions use about 20 % fewer tokens; its follow-up rounds are

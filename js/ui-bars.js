@@ -26,8 +26,8 @@
     ['arrow', 'Arrow', 'a'], ['arc', 'Bent line / bow', 'b'], ['free', 'Freehand line', 'p'],
     ['pipe', 'Pipe: click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
     ['conv', 'Conveyor: click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], null,
-    ['text', 'Text', 't'], ['call', 'Callout: a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'], null,
-    ['dim', 'Dimension', 'd'],
+    ['text', 'Text', 't'], ['call', 'Callout: a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'],
+    ['dim', 'Dimension', 'd'], null, // round 90 (his wish): text, callouts and dimensions are one group, the Helpers their own
     ['xline', 'Helpers: construction line, cross or snap point. Rest the mouse here to choose, and to delete all construction lines', 'x'] // round 84: the Helpers button (ui-panels.js), it shows the helper chosen last
   ];
   const HINTS = {
@@ -87,8 +87,9 @@
   const GRIP_HINT = 'Middle grip: drag it to move this piece sideways (Shift: both ends with the mouse), or click it once, then type the distance and press Enter.';
   // round 58 (his real drawings: A0 at 1:400, labels about 1.5 mm, hairlines): the five width buttons from 0.1 mm (were 0.25 to
   // 3 mm; any other width is typed), the text heights from 0.7 mm (ISO 3098 and 1.0 / 1.2; were 1 to 20 mm)
-  const WIDTHS = [0.1, 0.25, 0.5, 1, 2];
-  const TEXT_HEIGHTS = [0.7, 1, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20]; // mm, the height of a capital letter
+  // round 90 (his wish): the widths 0.25 / 0.5 / 1 / 2 / 4 mm (0.1 mm is typed), the text heights up to 24 mm
+  const WIDTHS = [0.25, 0.5, 1, 2, 4];
+  const TEXT_HEIGHTS = [0.7, 1, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20, 24]; // mm, the height of a capital letter
 
   // ---------- build the bars ----------
   const toolbar = $('toolbar');
@@ -110,6 +111,7 @@
   // pixels thick. The samples (1, 2, 4, 6, 8 CSS px; until round 87 1, 2, 3, 4, 6) are made in screen pixels: each the
   // nearest thickness with the pill's parity, each thicker than the one before. His choice (2026-11-08): the thinnest stays
   // a hairline of 1 screen px at 100 % (half a pixel low, guidelines rule 7); 2 px at 125 / 150 %, as before.
+  // Round 90: the same five samples, now for 0.25 / 0.5 / 1 / 2 / 4 mm (the thinnest, 0.25 mm, is the hairline).
   function sizeWidthSamples() {
     const d = window.devicePixelRatio || 1, pill = Math.round(24 * d) - 2 * Math.round(2 * d);
     let prev = 0;

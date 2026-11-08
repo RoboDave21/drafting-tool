@@ -91,7 +91,10 @@
     uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h6M8.5 5.5v6" stroke-linecap="square"/>', // round 87b: the plus on half pixels (its upright on x 8 was smeared over two pixels)
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
     scalef: '<path d="M1.5 9.5h5v5h-5z" class="itone"/><path d="M1.5 9.5V6.5h8v8h-3"/><path d="M10.5 0.5l4 4M14.5 0.5l-4 4"/>', // round 60: a small square, the bigger one around the same corner, a times sign
-    rotref: '<path d="M2.5 7.5A5 5 0 1 1 7.5 12.5H6"/><path d="M7.5 10.5l-2 2 2 2"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>', // round 59: a turning arrow around a point
+    // round 59: a turning arrow around a point; round 90 (his report: the dot not in the middle of the arrow; it was half a pixel
+    // off at 125 / 150 % and soft at 100 %): the circle round the icon's middle (8 / 8, radius 5.5, its extremes on half
+    // pixels), the dot a 2 x 2 square on whole pixels in the middle, so both stay centred on each other at every scaling
+    rotref: '<path d="M2.5 8A5.5 5.5 0 1 1 8 13.5H6.5"/><path d="M8.5 11.5l-2 2 2 2"/><rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/>',
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
     origin: '<circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v4M8.5 11.5v4M1.5 8.5h4M11.5 8.5h4"/>',
     planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
@@ -102,9 +105,9 @@
     // round 87b (his report: the middle one looked blurry, its lines lay on whole numbers, between two pixels): the two lines
     // on half pixels, two free rows between them, so the middle pair sits exactly in the middle of the 12 free rows; top and
     // bottom the same pair, two rows from the frame
-    alignT: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 4.5h7M4.5 7.5h7"/>',
-    alignM: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 6.5h7M4.5 9.5h7"/>',
-    alignB: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 8.5h7M4.5 11.5h7"/>',
+    alignT: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 3.5h7M4.5 5.5h7"/>',
+    alignM: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 7.5h7M4.5 9.5h7"/>',
+    alignB: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 11.5h7M4.5 13.5h7"/>',
     // drawing order: the grey square is the selection, the white ones are the others
     toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="itone"/>',
     forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6.5" y="6.5" width="7" height="7" class="itone"/>',
@@ -130,7 +133,10 @@
     // diagonals through pixel centres, Offset straight (an arc cannot be sharp at 16 px)
     cut: '<path d="M5.5 1.5v13M1.5 10.5h4"/><path d="M7 10.5h8" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M8.5 2.5l4 4M12.5 2.5l-4 4"/>',
     extend: '<path d="M14.5 1.5v13M1.5 8.5h3"/><path d="M6 8.5h6" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M10.5 5.5l3 3-3 3"/>',
-    offset: '<path d="M2.5 14.5V2.5H14.5"/><path d="M5.5 5V14M7 5.5H15" stroke-dasharray="2 1" stroke-linecap="butt"/>',
+    // round 90 (his report: in the dashed copy the corner was no real corner, one line ran over the other; the corners and ends
+    // of the solid line were grey): square ends and a sharp corner on whole pixels, both lines 2 .. 13 (centred); the dashed
+    // copy starts with a corner piece (2 px each way from the corner pixel), then 2 on, 1 off, ending on a dash at 13
+    offset: '<g stroke-linecap="butt" stroke-linejoin="miter"><path d="M2.5 14V2.5H14"/><path d="M5.5 8V5.5H8M5.5 9v2M5.5 12v2M9 5.5h2M12 5.5h2"/></g>',
     // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
     // round 54: a "format brush" (a head bar on top, a bent handle, a small tip), which still read as a roller (his report)
     // round 54b (his pick, "B · Flat brush", like Office's Format Painter): a flat brush standing upright: a narrow handle on top,
