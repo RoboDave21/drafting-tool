@@ -70,13 +70,13 @@ here or in a feature file. A session that makes a file grow past its budget move
 ## Current state (2026-11-08)
 
 - Rounds 1 to 87 are built and pushed. The latest is round 87: subtle, uniform **motion** through one shared system
-  ([design/guidelines.md](design/guidelines.md), "Motion"). Round 85: the side handles of a selection frame are **bars**
+  ([design/guidelines.md](design/guidelines.md), "Motion"); 87b: the line width samples centred in their pills, sharp icon
+  lines (the pixel test checks both), Width's `A`. Round 85: the side handles of a selection frame are **bars**
   ([features/modify.md](features/modify.md)). Round 84: the left toolbar only **makes** something, the top bars **change** (the rule:
   [design/guidelines.md](design/guidelines.md), "Which bar"). Round 81: every
   picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
   ([features/images-pdf.md](features/images-pdf.md)).
-  Round 77: what each tool offers next is kept **in each drawing** ([architecture.md](architecture.md), "Where a tool
-  remembers something"). Round 75: text and lines **Auto**.
+  Round 75: text and lines **Auto**.
   Rounds 69 to 73: the render test, `ui.js` and part of `tools.js` split into files, [architecture.md](architecture.md)
   (the shared systems, the tools' matrix, the checklist for new work).
 - **Round 88** reviewed the clean-up (analysis only): sessions use about 20 % fewer tokens; its follow-up rounds are

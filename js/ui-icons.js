@@ -88,7 +88,7 @@
     // round 35b: the Background (a checkerboard: see-through), Lines (a line drawing) and Fill menus, Show everything again
     bg: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M2 2h4v4H2zM10 2h4v4h-4zM6 6h4v4H6zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor" stroke="none"/>',
     lines: '<path d="M1.5 12.5l4-7 3 5 3-8 3 6"/>',
-    uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h5M8 6v5" stroke-linecap="square"/>',
+    uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h6M8.5 5.5v6" stroke-linecap="square"/>', // round 87b: the plus on half pixels (its upright on x 8 was smeared over two pixels)
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
     scalef: '<path d="M1.5 9.5h5v5h-5z" class="itone"/><path d="M1.5 9.5V6.5h8v8h-3"/><path d="M10.5 0.5l4 4M14.5 0.5l-4 4"/>', // round 60: a small square, the bigger one around the same corner, a times sign
     rotref: '<path d="M2.5 7.5A5 5 0 1 1 7.5 12.5H6"/><path d="M7.5 10.5l-2 2 2 2"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>', // round 59: a turning arrow around a point
@@ -99,9 +99,12 @@
     alignL: '<path d="M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7"/>',
     alignC: '<path d="M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7"/>',
     alignR: '<path d="M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7"/>',
-    alignT: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 4.5h7M4.5 6.5h7"/>',
-    alignM: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 7h7M4.5 9h7"/>',
-    alignB: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 9.5h7M4.5 11.5h7"/>',
+    // round 87b (his report: the middle one looked blurry, its lines lay on whole numbers, between two pixels): the two lines
+    // on half pixels, two free rows between them, so the middle pair sits exactly in the middle of the 12 free rows; top and
+    // bottom the same pair, two rows from the frame
+    alignT: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 4.5h7M4.5 7.5h7"/>',
+    alignM: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 6.5h7M4.5 9.5h7"/>',
+    alignB: '<rect x="1.5" y="1.5" width="13" height="13" rx="1.5"/><path d="M4.5 8.5h7M4.5 11.5h7"/>',
     // drawing order: the grey square is the selection, the white ones are the others
     toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="itone"/>',
     forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6.5" y="6.5" width="7" height="7" class="itone"/>',
@@ -167,8 +170,8 @@
     // its slanted flights, the motor beyond its end); lines on half pixels. Round 84 (David): the screw turned by 180° (x -> 20 - x,
     // y -> 20 - y), the motor on the left; the flights keep their slant
     conv: '<rect x="2.5" y="6.5" width="15" height="7"/><path d="M5.5 5.5v9M14.5 5.5v9"/><path d="M8.5 8v4l3.5-2z" fill="currentColor" stroke="none"/>',
-    convScrew: '<rect x="7.5" y="6.5" width="11" height="7"/><path d="M17 6.5l-2 7M14 6.5l-2 7M11 6.5l-2 7M6 10h1.5"/><circle cx="3.5" cy="10" r="2.5"/>',
-    pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="5" y="5" width="3" height="3" class="ifill"/><rect x="11" y="12" width="3" height="3" class="ifill"/>',
+    convScrew: '<rect x="7.5" y="6.5" width="11" height="7"/><path d="M17 6.5l-2 7M14 6.5l-2 7M11 6.5l-2 7"/><rect x="6" y="9" width="1.5" height="2" fill="currentColor" stroke="none"/><circle cx="3.5" cy="10" r="2.5"/>', // round 87b: the shaft 2 px high on whole pixels (a 1 px line at y 10 lay between two pixels)
+    pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="4.5" y="4.5" width="4" height="4" class="ifill"/><rect x="10.5" y="11.5" width="4" height="4" class="ifill"/>', // round 87b: the corner squares' edges on half pixels (on whole numbers they were smeared over two pixels)
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
     free: '<path d="M3 15c2.2-6.2 4.5-8.8 6.8-5.5s3.4 4.5 5.6 0S17.2 3.5 18 3.5"/>',

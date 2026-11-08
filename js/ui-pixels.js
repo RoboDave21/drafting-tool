@@ -119,6 +119,25 @@
     }
     return out.join('');
   }
+  // Round 87b (found measuring his report on the Width samples): a straight dashed line (one horizontal or vertical piece,
+  // butt ends, dash and gap) with its dash and gap rounded on their own did not fill its length evenly at 125 / 150 %: the
+  // Style switch's dotted sample ended with a gap on one side (3 screen px off its middle). Dash and gap are chosen again in
+  // whole screen pixels, as near the drawn ones as possible, so the line starts and ends with a dash.
+  function fitDashes(e, da) { // da: the drawn dash and gap in screen px (not rounded)
+    const m = /^M([\d.-]+) ([\d.-]+)L([\d.-]+) ([\d.-]+)$/.exec(e.getAttribute('d') || '');
+    if (!m || da.length !== 2 || (e.getAttribute('stroke-linecap') || e.closest('svg').getAttribute('stroke-linecap')) !== 'butt') return;
+    const x0 = +m[1], y0 = +m[2], x1 = +m[3], y1 = +m[4];
+    if (x0 !== x1 && y0 !== y1) return;
+    const L = Math.round(Math.abs(x1 - x0) + Math.abs(y1 - y0));
+    let best = null;
+    for (let k = 2; k <= 40; k++) for (let b = Math.max(1, Math.floor(da[1]) - 1); b <= Math.ceil(da[1]) + 1; b++) {
+      const a = (L - (k - 1) * b) / k;
+      if (a < 1 || a !== Math.round(a)) continue;
+      const cost = Math.abs(a - da[0]) + Math.abs(b - da[1]);
+      if (!best || cost < best[0]) best = [cost, a, b];
+    }
+    if (best) e.setAttribute('stroke-dasharray', best[1] + ' ' + best[2]);
+  }
   function pixelIcon(g, d) {
     if (g._src == null) { // first time: keep the original drawing
       if (!g.getAttribute('viewBox')) { g._hd = d; return; }
@@ -136,7 +155,7 @@
       const sw = e.getAttribute('stroke-width'); if (sw) e.setAttribute('stroke-width', Math.max(1, Math.floor(parseFloat(sw) * d + 0.01)));
       const da = e.getAttribute('stroke-dasharray'); if (da) e.setAttribute('stroke-dasharray', da.split(/[\s,]+/).map(function (v) { return Math.max(1, Math.round(parseFloat(v) * d)); }).join(' '));
       const n = e.nodeName;
-      if (n === 'path') e.setAttribute('d', mapPath(e.getAttribute('d'), fx, fy, d));
+      if (n === 'path') { e.setAttribute('d', mapPath(e.getAttribute('d'), fx, fy, d)); if (da) fitDashes(e, da.split(/[\s,]+/).map(function (v) { return parseFloat(v) * d; })); }
       else if (n === 'rect') {
         const x0 = fx(a('x')), x1 = fx(a('x') + a('width')), y0 = fy(a('y')), y1 = fy(a('y') + a('height'));
         e.setAttribute('x', x0); e.setAttribute('y', y0); e.setAttribute('width', x1 - x0); e.setAttribute('height', y1 - y0);

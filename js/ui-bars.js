@@ -100,10 +100,30 @@
     toolbar.appendChild(b);
   }
   // round 75 (his finding: the sizes he likes are constant in the plant): Auto in front of the widths, one choice of the switch
-  addBtn($('widthBtns'), 'Auto', 'Auto: the line is 0.2 m wide in the plant, so it fits every scale (on paper 0.2 m at the annotation scale: 0.5 mm at 1:400, 2 mm at 1:100; Scale button, "Annotations as at"). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
-  WIDTHS.forEach(function (w, i) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
-    addBtn($('widthBtns'), '<span class="wline" style="height:' + [1, 2, 3, 4, 6][i] + 'px"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
+  // round 87b (his wish: a narrower bar): the letter A instead of the word Auto; its tip says Auto
+  addBtn($('widthBtns'), 'A', 'Auto: the line is 0.2 m wide in the plant, so it fits every scale (on paper 0.2 m at the annotation scale: 0.5 mm at 1:400, 2 mm at 1:100; Scale button, "Annotations as at"). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
+  WIDTHS.forEach(function (w) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
+    addBtn($('widthBtns'), '<span class="wline"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
+  // Round 87b (his report: the 0.5 mm sample not in the middle of its pill): a pill is an even number of screen pixels high
+  // at 100 / 125 / 150 % (20 / 24 / 30), so a sample sits exactly in its middle only when it is an even number of screen
+  // pixels thick. The samples (1, 2, 4, 6, 8 CSS px; until round 87 1, 2, 3, 4, 6) are made in screen pixels: each the
+  // nearest thickness with the pill's parity, each thicker than the one before. His choice (2026-11-08): the thinnest stays
+  // a hairline of 1 screen px at 100 % (half a pixel low, guidelines rule 7); 2 px at 125 / 150 %, as before.
+  function sizeWidthSamples() {
+    const d = window.devicePixelRatio || 1, pill = Math.round(24 * d) - 2 * Math.round(2 * d);
+    let prev = 0;
+    $('widthBtns').querySelectorAll('.wline').forEach(function (s, i) {
+      const t = [1, 2, 4, 6, 8][i] * d;
+      let n = i === 0 && d < 1.2 ? 1 : Math.max(1, Math.round(t));
+      if (!(i === 0 && d < 1.2) && (pill - n) % 2) n = n + 1 - t <= t - (n - 1) || n - 1 <= prev ? n + 1 : n - 1; // the nearer of the two with the pill's parity (a tie: the thicker)
+      while (n <= prev) n += 2;
+      prev = n;
+      s.style.height = n / d + 'px';
+    });
+  }
+  sizeWidthSamples();
+  window.addEventListener('dt-scale', sizeWidthSamples);
   [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
     addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
   });

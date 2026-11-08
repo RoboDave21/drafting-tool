@@ -44,6 +44,10 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
   - **the letter of a field on its own** (round 52b): W, H, X, Y, the words, and units with capitals or %, against the
     field's middle up / down;
   - **square**: icon-only buttons 1 px from square.
+  - **blurry lines** (round 87b): every icon of the screen, from its drawing as written, drawn 1:1 on its grid: a straight
+    1 px line (horizontal or vertical, stroked) on a whole number is a PROBLEM (it is smeared over two pixels);
+  - **line width samples** (round 87b): every `.wline` against its pill in screen pixels, exactly in the middle (only the
+    0.1 mm hairline at 100 % may be half a pixel off, his choice).
   - **inside the window** (round 84): every opened menu, panel or dialog lies inside the window (a PROBLEM names the side it
     reaches past and by how many px; caught: the Dimension panel low in the toolbar reaching below the window).
 - Writes `report.json` and one PNG per screen into the temp folder (the path is printed) and prints the summary

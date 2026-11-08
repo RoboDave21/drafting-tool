@@ -37,8 +37,8 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   Underline, the hatch's `Auto`): a `.togs` row of separate tiles, 28 × 24 px, in the track's grey (`--seg-track`) with
   6 px corners, 4 px apart, `--btn-hover` under the mouse, `--sel-bg` when on; the row starts at the control column like
   the switches. Never put several on / off settings into one switch track: it reads as "only one". **Auto among sizes**
-  (round 75): where Auto and fixed sizes exclude each other, Auto is the first choice of the same switch (`Width`: a word
-  pill `Auto` before the samples) or the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives
+  (round 75): where Auto and fixed sizes exclude each other, Auto is the first choice of the same switch (`Width`: a pill `A`
+  before the samples, its tip says Auto; round 87b, his wish: was the word `Auto`, 36 px) or the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives
   greyed ([fields.md](fields.md)); a menu with no switch of sizes keeps an on / off tile (the hatch's `Auto`).
 - **Number fields:** every number field follows [fields.md](fields.md): a fixed width (a multiple of 4 px, just wide enough
   for its longest standard value), the unit inside, the steps of its kind (the wheel rough, Up / Down fine, Shift bigger),
@@ -103,8 +103,9 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    fields `padding-top: .5px`; where the three scalings need different nudges, a rule per scaling at the end of
    `css/style.css` (`:root[data-px="125"]` …). Letter, value and unit of a field stay on one baseline. Measure, never guess:
    the amounts in the CSS were measured on screen images.
-7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the thinnest
-   line width sample), text widths (text is placed in fractions of a pixel from side to side), the colour squares' 2 px gaps
+7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the 0.1 mm
+   line width sample at 100 %, his choice in round 87b; the other samples are sized to sit exactly in the middle:
+   [icons.md](icons.md), "Width samples"; the 1 px line of the Ends icons), text widths (text is placed in fractions of a pixel from side to side), the colour squares' 2 px gaps
    at 125 % (2.5 screen px: alternately 2 and 3), the colour picker's 12 px bars in their 24 px rows at 125 %, the handles that
    follow a value. Text is smoothed by Windows and never as crisp as an icon (measured: the field letters and values 0.52 to
    0.68 of their ink in fully drawn pixels, the same at every scaling).

@@ -155,7 +155,8 @@ async function scene(b, name) {
   const fields = JSON.parse(await b.evalJs('JSON.stringify(AUD.fields(' + JSON.stringify(roots) + '))')); // round 54
   // round 84 (a hover panel low in the toolbar reached below the window): every opened menu, panel or dialog inside the window
   const outside = JSON.parse(await b.evalJs('JSON.stringify(' + JSON.stringify(roots) + '.map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null || e && getComputedStyle(e).position === "fixed").map(e => { const r = e.getBoundingClientRect(); return { kind: "outside the window", name: (e.nodeName === "DIALOG" ? "dialog#" : "#") + e.id, l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom }; }).filter(o => o.l < -0.5 || o.t < -0.5 || o.r < -0.5 || o.b < -0.5))'));
-  return { list, res, rings, tracks, fields: fields.concat(outside), png: shot.data, png2: shot2.data };
+  const blurry = JSON.parse(await b.evalJs('JSON.stringify(AUD.blurry(' + JSON.stringify(roots) + ').concat(AUD.samples(' + JSON.stringify(roots) + ')))')); // round 87b
+  return { list, res, rings, tracks, fields: fields.concat(outside, blurry), png: shot.data, png2: shot2.data };
 }
 
 (async () => {

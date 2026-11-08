@@ -24,8 +24,19 @@ overall look is in [guidelines.md](guidelines.md).
   normal and an active button, next to its neighbours; then the pixel test for its screen (its icon sharpness, the share of
   ink in fully drawn pixels, should be about 0.72 like the other rows; the limit is 0.65). Filled heads are crisper than 45°
   chevrons on 16 px: a diagonal 1 px line costs sharpness.
-- **Width samples** are not icons but bars (`.wline`, 1 / 2 / 3 / 4 / 6 px high, 14 px wide), which the browser centres on
-  whole pixels. Dash and dot patterns have square ends.
+- **Straight 1 px lines on half pixels, always** (round 87b, his report: the "Text in the middle" icon looked blurry: its
+  two lines lay on y 7 and 9). A horizontal or vertical 1 px line (also the edge of a stroked rect or of a filled shape that
+  has a stroke) lies on x.5; on a whole number it is smeared over two pixels at every scaling. A short piece that must sit on
+  a whole number to be centred (the screw's shaft) is a filled 2 px bar instead. The pixel test checks every icon it opens
+  ("icon with a straight 1 px line on a whole number").
+- **Width samples** are not icons but bars (`.wline`, 16 px wide), which the browser centres on whole pixels. Their
+  thickness is set in screen pixels (round 87b, ui-bars.js `sizeWidthSamples`): a pill is an even number of screen pixels
+  high (20 / 24 / 30), so each sample is the nearest even thickness to 1 / 2 / 4 / 6 / 8 CSS px, each thicker than the one
+  before (100 %: 1, 2, 4, 6, 8; 125 %: 2, 4, 6, 8, 10; 150 %: 2, 4, 6, 10, 12 screen px), and sits exactly in the middle;
+  his choice (2026-11-08): the 0.1 mm hairline stays 1 px at 100 % (half a pixel low). Until round 87 1 / 2 / 3 / 4 / 6 CSS px.
+- **Dash and dot patterns** have square ends. At 125 / 150 % a straight dashed line gets dash and gap lengths of whole
+  screen pixels that fill it exactly, so it starts and ends with a dash (ui-pixels.js `fitDashes`, round 87b: the Style
+  switch's dotted sample ended with a gap on one side at 125 %, 3 screen px off its middle).
 - **Pictures in tiles** (the hatch patterns, the conveyor and callout tiles) are canvases or icons drawn in screen pixels,
   centred by their ink; a sparse picture is moved by whole pixels until its ink is centred.
 

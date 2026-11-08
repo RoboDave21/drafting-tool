@@ -416,12 +416,12 @@
   }
   const CONV_ICON = { // the panel's pictures, 16 px grid, lines on half pixels
     belt: '<rect x="1.5" y="5.5" width="13" height="5"/><path d="M4.5 4.5v7M11.5 4.5v7"/>',
-    screw: '<rect x="5.5" y="5.5" width="9" height="5"/><path d="M13 5.5l-1.5 5M10.5 5.5l-1.5 5M8 5.5l-1.5 5M4.5 8h1"/><circle cx="2.5" cy="8" r="2"/>', // round 84: turned by 180° like the toolbar's
+    screw: '<rect x="5.5" y="5.5" width="9" height="5"/><path d="M13 5.5l-1.5 5M10.5 5.5l-1.5 5M8 5.5l-1.5 5"/><rect x="4.5" y="7" width="1" height="2" fill="currentColor" stroke="none"/><circle cx="2.5" cy="8" r="2"/>', // round 84: turned by 180° like the toolbar's
     plan: '<rect x="1.5" y="4.5" width="13" height="7"/><path d="M4.5 3.5v9M11.5 3.5v9"/>',
     side: '<path d="M4.5 5.5h7a2.5 2.5 0 0 1 0 5h-7a2.5 2.5 0 0 1 0-5z"/><circle cx="4.5" cy="8" r="1"/><circle cx="11.5" cy="8" r="1"/>',
     off: '<path d="M1.5 8.5h13" stroke-dasharray="1 2" stroke-linecap="butt"/>',
-    one: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M10.5 8.5L6 5.5v6z" fill="currentColor"/>',
-    rev: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M5.5 8.5L10 5.5v6z" fill="currentColor"/>',
+    one: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M10.5 8.5L6.5 5.5v6z" fill="currentColor"/>',
+    rev: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M5.5 8.5L9.5 5.5v6z" fill="currentColor"/>',
     // round 57: the two heads point apart, as the chevrons of Both on the conveyor (before: towards each other)
     both: '<path d="M2 8.5L6.5 5.5v6zM14 8.5L9.5 5.5v6z" fill="currentColor"/><path d="M6.5 8.5h3"/>'
   };

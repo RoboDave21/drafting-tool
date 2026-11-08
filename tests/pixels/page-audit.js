@@ -278,4 +278,62 @@
     }));
     return res;
   };
+  // Round 87b (his report: the "Text in the middle" icon looked blurry; its two lines lay on whole numbers): every icon of the
+  // open scene, from its drawing as written (before the redraw for 125 / 150 %), drawn 1:1 on its grid: a straight 1 px line
+  // (horizontal or vertical, stroked) must lie on a half pixel (x.5), else it is smeared over two pixels at every scaling.
+  // Round 87b: every line width sample (.wline) against its pill (the button's padding box), in screen pixels as painted
+  // (box edges rounded to whole screen pixels): how far its middle is from the pill's middle
+  A.samples = function (rootSels) {
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], d = devicePixelRatio;
+    roots.forEach((root) => root.querySelectorAll('.wline').forEach((s) => {
+      const btn = s.closest('button'); if (!btn || !vis(s)) return;
+      const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn), q = s.getBoundingClientRect(), R = (v) => Math.round(v * d);
+      const pt = R(r.top + parseFloat(cs.borderTopWidth)), pb = R(r.bottom - parseFloat(cs.borderBottomWidth));
+      res.push({ kind: 'sample', name: name(btn), vOff: ((R(q.top) - pt) - (pb - R(q.bottom))) / 2, h: R(q.bottom) - R(q.top), pill: pb - pt });
+    }));
+    return res;
+  };
+  A.blurry = function (rootSels) {
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
+    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
+      if (seen.has(g) || !vis(g)) return; seen.add(g);
+      const vb = (g._vb || g.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
+      if (vb.length !== 4 || w !== vb[2] || h !== vb[3]) return; // no grid, or scaled anyway
+      tmp.innerHTML = g._src != null ? g._src : g.innerHTML;
+      const rootSw = parseFloat(g._sw != null ? g._sw : g.getAttribute('stroke-width') || 1), rootStroke = g.getAttribute('stroke');
+      const bad = new Set();
+      tmp.querySelectorAll('path, line, rect').forEach((e) => {
+        const up = (a, dflt) => { for (let p = e; p && p !== tmp; p = p.parentElement) if (p.getAttribute(a) != null) return p.getAttribute(a); return dflt; };
+        const st = up('stroke', rootStroke);
+        if (!st || st === 'none') return;
+        const sw = parseFloat(up('stroke-width', rootSw));
+        if (Math.abs(sw - 1) > 0.01) return; // 2 px lines lie on whole numbers
+        const whole = (v) => Math.abs(v - Math.round(v)) < 0.01;
+        if (e.nodeName === 'line') {
+          const x1 = +e.getAttribute('x1'), y1 = +e.getAttribute('y1'), x2 = +e.getAttribute('x2'), y2 = +e.getAttribute('y2');
+          if (y1 === y2 && whole(y1)) bad.add('y ' + y1); if (x1 === x2 && whole(x1)) bad.add('x ' + x1);
+          return;
+        }
+        if (e.nodeName === 'rect') { const x = +e.getAttribute('x'), y = +e.getAttribute('y'); if (whole(x)) bad.add('x ' + x); if (whole(y)) bad.add('y ' + y); return; }
+        const tok = (e.getAttribute('d') || '').match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g) || [];
+        let i = 0, c = '', x = 0, y = 0, sx = 0, sy = 0;
+        const num = () => parseFloat(tok[i++]);
+        while (i < tok.length) {
+          if (/[a-zA-Z]/.test(tok[i])) c = tok[i++];
+          const C = c.toUpperCase(), rel = c !== C;
+          if (C === 'M' || C === 'L') { let X = num(), Y = num(); if (rel) { X += x; Y += y; } if (C === 'L') { if (Y === y && whole(Y)) bad.add('y ' + Y); if (X === x && whole(X)) bad.add('x ' + X); } else { sx = X; sy = Y; c = rel ? 'l' : 'L'; } x = X; y = Y; }
+          else if (C === 'H') { let X = num(); if (rel) X += x; if (whole(y)) bad.add('y ' + y); x = X; }
+          else if (C === 'V') { let Y = num(); if (rel) Y += y; if (whole(x)) bad.add('x ' + x); y = Y; }
+          else if (C === 'Z') { x = sx; y = sy; }
+          else { // curves and arcs: skip their numbers, keep the end point
+            const n = { C: 6, S: 4, Q: 4, T: 2, A: 7 }[C] || 1, v = []; for (let k = 0; k < n; k++) v.push(num());
+            if (v.length >= 2) { const X = v[v.length - 2], Y = v[v.length - 1]; x = rel ? x + X : X; y = rel ? y + Y : Y; }
+          }
+        }
+      });
+      if (bad.size) { const host = g.closest('button, label, [data-title], .k') || g; res.push({ kind: 'blurry line', name: name(host), where: Array.from(bad).join(', ') }); }
+    }));
+    return res;
+  };
 })();

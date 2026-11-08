@@ -46,7 +46,8 @@ dialog is checked at all three, light and dark, before it is handed over.
    soft edge, nothing more than 1 screen px off its middle, the gap around every chosen switch pill and the chosen colour
    square's ring and gap the same on all four sides, icon sharpness about the same at every scaling (median about 0.72),
    every pill of every track (painted magenta in a second image `…-pills.png`) the same distance from the track's edge on all
-   four sides and from each other, the letter of every field in the middle up / down, every number field a multiple of 4 px
+   four sides and from each other, no icon with a straight 1 px line on a whole number (round 87b), every line width
+   sample exactly in the middle of its pill (round 87b; the 0.1 mm hairline at 100 % excepted), the letter of every field in the middle up / down, every number field a multiple of 4 px
    and wide enough for its longest standard value (`data-fit`, [design/fields.md](design/fields.md)).
 4. **Look at the "check" items** on the screen images it saved (the path is printed; zoom in about 6 times, nearest
    neighbour): half a pixel where an odd number of pixels must be split is the known limit (guidelines, rule 7); anything

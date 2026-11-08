@@ -18,7 +18,7 @@ the drawing** (saved in the `.dtool`, each tab its own); a new drawing starts wi
 **Auto**: 1.4 m and 0.2 m in the plant; pipes and conveyors their Auto width); right-click on an empty spot → `Reset styles of all tools` (this drawing).
 A style chosen with nothing selected marks the drawing unsaved, never an undo step.
 
-- **Line** colour and opacity (%); **Fill** colour and opacity, the **Hatch** menu; **Width** (`Auto` = 0.2 m in the plant,
+- **Line** colour and opacity (%); **Fill** colour and opacity, the **Hatch** menu; **Width** (`A` = Auto, 0.2 m in the plant,
   then 0.1 / 0.25 / 0.5 / 1 / 2 mm or any typed width; pipes and conveyors: Auto follows their size; a hatch has its own Auto); **Style** (solid,
   dashed, dotted); **Ends** (none, start, end, both; their look, filled / open V / dot, in the panel next to the Arrow tool
   and in the dimension panel); **Text** (the size field with its list `Auto · n mm` (1.4 m in the plant), 0.7 to 20 mm; the `A` menu: Bold /

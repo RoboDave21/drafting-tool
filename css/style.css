@@ -296,7 +296,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
    at 100 %, 1 px at 125 / 150 %, and was smeared over two pixels at 150 %) */
 .wline { display: block; width: 16px; margin: 0; background: currentColor; }
 /* round 75: Auto, the first choice of Width: a word pill 36 px wide (a multiple of 4; whole screen pixels like the others) */
-#stylebar #widthBtns > button[data-v=auto] { flex: none; width: calc(36px + 2 * var(--g2, 2px)); padding: calc(2 * var(--hair, 1px)) 0 0; } /* the word 1 screen px lower, like the words of the menu switches (round 52; measured 1 px high) */
+#stylebar #widthBtns > button[data-v=auto] { flex: none; width: calc(24px + 2 * var(--g2, 2px)); padding: calc(2 * var(--hair, 1px)) 0 0; } /* round 87b (his wish: narrower): the letter A, a pill as wide as the samples' (was the word Auto, 36 px); 1 screen px lower, like the words of the menu switches (round 52; measured 1 px high) */
 /* round 75: a field whose value Auto gives shows it greyed; typing into it (focus) shows it plainly and turns Auto off */
 .fld.auto input:not(:focus) { opacity: var(--fld-dis); }
 /* ---------- colour squares (round 45, his wish: the blue outline of the chosen square stuck out over its neighbours
