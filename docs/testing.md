@@ -53,7 +53,7 @@ dialog is checked at all three, light and dark, before it is handed over.
    crisp, text and icons in the middle, neighbours on one top and bottom line, equal gaps, nothing sticking out. Every
    round: look at the pills against their track in the `…-pills.png` images (his wish).
 5. **Measure, never guess** text nudges: if text sits high or low, change the CSS by a screen pixel (`var(--hair)`), or per
-   scaling at the end of `css/style.css` (`:root[data-px="125"] …`), and run again.
+   scaling at the end of `css/menus.css` (`:root[data-px="125"] …`), and run again.
 6. **Layout unchanged elsewhere**: compare the bars with the last commit (`git archive HEAD` into the round folder, `DTURL`):
    the style bar keeps its 3 rows on a full-HD window (1886 px inside at 100 %; row 1 is tight), every box within 1 px.
 7. **Say what was measured** in the history entry: scalings, modes, screens, the summary's result and what is left.
@@ -198,10 +198,10 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
 ## Size budgets: `node tests/budgets.js`
 
 Lists every file over its budget with its size and its budget (exit code 1), else prints "all within budget"; plain Node,
-no browser, under a second. Budgets: every file under `js/` and `css/style.css` 1,200 lines; every file under
+no browser, under a second. Budgets: every file under `js/` and `css/` 1,200 lines; every file under
 `docs/features/` and `docs/design/`, `docs/code.md`, `docs/architecture.md`, this file 32 KB; `README.md` 160 KB;
 `docs/START.md` 12 KB; `AGENTS.md` 4 KB; `docs/open-items.md` 24 KB (1 KB = 1,000 characters, about 250 tokens).
-`css/style.css` also 64 KB, because its lines are long and the line budget alone does not catch it. Not
+Every file under `css/` also 64 KB, because CSS lines are long and the line budget alone does not catch it. Not
 checked: `docs/history/`. Every round runs it before committing; the rule (what an over-budget file may and may not get,
 the "Over budget: …" line of the end report) is in [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a
 line in the script's `BUDGETS` list.

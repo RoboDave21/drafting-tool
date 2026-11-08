@@ -1,0 +1,193 @@
+/* panels.css: the colour picker, the toolbar's hover panels, the shadow and right-click menus, the Array panel; linked after bars.css */
+/* ---------- the colour picker (round 48, his wish: the browser's colour window did not fit the design; "modern, clean,
+   easy to use and intuitive") ----------
+   A menu like the others (white, 6 px corners, the soft shadow; dark in dark mode), 240 px inside: a title, the
+   saturation / brightness field (5 px corners) with a round handle, the eyedropper tile (the grey tiles of round 46) and the
+   hue bar with a round knob (like the app's slider knob), the switch Hex | RGB | OKLCH with before / now beside it, the
+   value fields (the app's soft fields), and the last 7 colours as colour squares. The handle and the knob sit on colours,
+   so their ring is white in both modes (--cp-ring), with a thin dark line so they also show on white. */
+:root { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .35); --cp-dot-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"] { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .5); }
+.pop.cpick { z-index: 25; width: 258px; padding: 8px 8px 10px; }
+.cpTitle { font-size: 12px; color: var(--text-2); line-height: 16px; margin: -1px 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpSV {
+  position: relative; height: 150px; border-radius: 5px; cursor: crosshair; touch-action: none; outline: none;
+  background: linear-gradient(to top, #000, rgba(0, 0, 0, 0)), linear-gradient(to right, #fff, var(--hue, #f00));
+  box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-line);
+}
+.cpDot {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--cp-ring); box-shadow: 0 0 0 var(--hair, 1px) var(--cp-ring-line), var(--cp-dot-shadow), inset 0 0 0 var(--hair, 1px) var(--cp-ring-line);
+}
+.cpRow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.cpEye {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0;
+  border: 0; border-radius: 6px; background: var(--seg-track); color: var(--text);
+}
+.cpEye:hover:not(:disabled) { background: var(--btn-hover); }
+.cpEye.active, .cpEye.active:hover { background: var(--sel-bg); } /* while it picks */
+.cpEye svg { display: block; }
+.cpHue {
+  position: relative; flex: 1; height: 24px; cursor: pointer; touch-action: none; outline: none; border-radius: 6px;
+}
+.cpHue::before { /* the bar: 12 px high, its ends red like the knob at 0 and 360 */
+  content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 12px; border-radius: 6px; box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-line);
+  background: linear-gradient(to right, #f00 7px, #ff0 calc(7px + (100% - 14px) / 6), #0f0 calc(7px + (100% - 14px) / 3), #0ff calc(7px + (100% - 14px) / 2),
+    #00f calc(7px + (100% - 14px) * 2 / 3), #f0f calc(7px + (100% - 14px) * 5 / 6), #f00 calc(100% - 7px));
+}
+.cpKnob {
+  position: absolute; top: 5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--cp-ring); box-shadow: 0 0 0 var(--hair, 1px) var(--cp-ring-line), var(--cp-dot-shadow);
+}
+.cpSV:focus-visible, .cpHue:focus-visible, .cpBar:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* round 51: OKLCH shows three bars (Lightness, Chroma, Hue), each painted with the colours it would give and its field
+   beside its name, in exactly the space of the field and the hue bar (184 px), so the switch below never moves */
+.cpick.lch .cpHSV, .cpick:not(.lch) .cpLCH { display: none; }
+.cpLCH { height: 182px; display: flex; flex-direction: column; justify-content: space-between; }
+.cpCap { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; }
+.cpCap .nm { font-size: 12px; color: var(--text-2); }
+.cpick .cpCap .fld { flex: none; width: 92px; }
+.cpBar { position: relative; height: 24px; margin-top: 2px; cursor: pointer; touch-action: none; outline: none; border-radius: 6px; }
+.cpBar canvas { position: absolute; left: 0; top: 6px; display: block; width: 100%; height: 12px; border-radius: 6px; }
+.cpBar::after { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 12px; border-radius: 6px; box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-line); pointer-events: none; }
+.cpBar .cpKnob { z-index: 1; }
+.cpick.lch .cpVals .cpEye { margin-right: 4px; } /* the eyedropper and the hex code under the switch */
+.cpFmt { flex: 1; }
+/* before / now (round 51b, his wish: larger, no border, no blurred line between the colours): one strip under the title,
+   two equal halves of 120 px (whole screen pixels at 100 / 125 / 150 %), 32 px high, 6 px outer corners, no border and
+   nothing drawn where they meet; a small word under each. A click on "Before" (the colour or its word) goes back to it. */
+.cpPrev { position: relative; display: flex; margin-bottom: 8px; }
+/* round 51c: the two colours are drawn on this canvas pixel by pixel (the browser's rounded corners left a stray pixel at 150 %) */
+.cpStrip { position: absolute; left: 0; top: 0; width: 240px; height: 32px; display: block; pointer-events: none; }
+.cpPrev > .cpWas, .cpPrev > .cpNowBox { flex: none; width: 120px; display: flex; flex-direction: column; }
+.cpWas { height: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; text-align: left; }
+.cpSw { display: block; height: 32px; }
+.cpLbl { font-size: 12px; line-height: 16px; margin-top: 3px; color: var(--text-2); }
+.cpWas:hover { background: none; }
+.cpWas:hover .cpLbl { color: var(--text); }
+.cpVals { gap: 4px; }
+.cpick:not(.lch) .cpVals { gap: 6px; } /* round 54: R, G, B each 76 px (3 x 76 + 2 x 6 = 240; with 4 px gaps 77.33, not whole) */
+.cpick .fld { flex: none; min-width: 0; padding: .5px 6px 0; gap: 4px; }
+/* round 54: fixed widths (multiples of 4), not shared out: at 125 / 150 % the panel's 1 px frame is one screen pixel (0.8 / 0.67 CSS
+   px), so the inside is 240.4 px and shared widths became fractions (240.4, 76.14, 204.4) */
+.cpick .fld.cpHex { width: 240px; }
+.cpick.lch .fld.cpHex { width: 204px; }
+.cpick .cpVals .fld:not(.cpHex) { width: 76px; }
+.cpick .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
+.cpick .fld.cpHex input[type=text] { letter-spacing: .02em; }
+.cpRecent { gap: 12px; }
+.cpRecent .plbl { flex: none; width: 52px; font-size: 12px; color: var(--text-2); }
+.cpRecent .sw button.empty, .cpRecent .sw button.empty:hover { background: var(--seg-track); border-color: transparent; cursor: default; }
+.cpRecent .sw button:disabled { opacity: 1; }
+#freePop { width: 174px; }
+/* decimal places (round 37f, his wish: easier to click): taller and wider options */
+#decBtns > button { min-width: 32px; height: 30px; padding: calc(2 * var(--hair, 1px)) 8px 0; } /* round 52: the digits 1 screen px lower (they sat high) */
+.popExample { margin-top: 6px; font-size: 12px; color: var(--text-2); }
+/* hover panels of the left toolbar (round 37f, his report: Rectangle, Circle / Oval and the polygons "unnecessarily large,
+   a lot of white space"): the hint under the choices no longer sets the panel's width (it wraps instead), so the panel is
+   as wide as its choices, at least as wide as the Arrowheads panel he found right (174 px) */
+.pop.side { min-width: 174px; }
+.pop.side .popExample { contain: inline-size; }
+/* construction lines: line or cross, delete all (round 19) */
+#xlineKindBtns button, #ellBtns button, #rectBtns button, #polyBtns button { flex-direction: column; height: auto; padding: calc(2.5px + var(--tn, 0px)) 6px calc(4.5px - var(--tn, 0px)); min-width: 64px; font-size: 11px; gap: 1px; }
+#polyBtns { display: grid; grid-template-columns: repeat(3, auto); } /* six forms in two rows (round 34) */
+#xlineClear { width: auto; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+#xlineClear button { font-size: 12px; padding: 4px 6px; }
+#xlineClear button:disabled { opacity: var(--dis); }
+#freePop::before, #dimPop::before, #cloudPop::before, #xlinePop::before, #arrowPop::before, #ellipsePop::before, #pipePop::before, #convPop::before, #callPop::before, #rectPop::before, #polyPop::before { /* little arrow pointing at the tool button */
+  content: ""; position: absolute; left: -6px; top: 18px; width: 10px; height: 10px;
+  background: var(--pop); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg);
+}
+.popHead { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+#smoothPreview { display: block; width: 150px; height: 44px; background: var(--paper-soft); border-radius: 4px; }
+#smoothIn { width: 150px; margin: 6px 0 0; }
+/* the smoothing slider in the soft look of the switches (round 37): a thin grey track, the knob a raised pill */
+#smoothIn { -webkit-appearance: none; appearance: none; height: 16px; background: transparent; cursor: pointer; }
+#smoothIn::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
+#smoothIn::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: var(--seg-on); border: 1px solid var(--slider-thumb-line); }
+#smoothIn:hover::-webkit-slider-thumb { border-color: var(--text-3); }
+#smoothIn::-moz-range-track { height: 4px; border-radius: 2px; background: var(--slider-track); }
+#smoothIn::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--seg-on); border: 1px solid var(--slider-thumb-line); }
+.popScale { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-4); width: 150px; }
+
+/* revision cloud: bump size next to the cloud tool (round 18) */
+#bumpBtns button { flex-direction: column; height: auto; padding: calc(2.5px + var(--tn, 0px)) 6px calc(4.5px - var(--tn, 0px)); min-width: 58px; font-size: 11px; gap: 1px; } /* round 37f: 58 (was 52), his "a tiny bit small" */
+/* pipes: size, bends, label next to the pipe tool, and the table window (round 31) */
+#pipePop { width: 258px; }
+/* round 43e (his report: the number not centred in its pill; wish: the size buttons 2-5 px taller): the pill is the whole
+   button (no transparent border: a 2 px border is 2.5 screen pixels at 125 %, which put every pill on a half pixel), 44 x 24 px
+   (was 22 high), 4 px apart, all multiples of 4, so at 100 / 125 / 150 % every pill is a whole number of screen pixels and
+   starts on one (ui.js refreshPipePop places the panel so); equal-width digits; the text 1 px lower than the middle of the
+   line box (Inter's digits sit high in it), which measured exactly centred */
+#pipeDnBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2 * var(--g2, 2px)); padding: var(--g2, 2px); } /* round 52b: the gap to the track's edge --g2 (2 / 3 / 3 screen px) and between the pills twice that, like the switches; ui.js evenPills makes the columns whole screen pixels (44 px at 100 / 150 %, 43.2 at 125 %) */
+#pipeDnBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
+#pipeBendBtns button { flex-direction: column; height: auto; line-height: 16px; padding: 2px 6px; min-width: 52px; font-size: 12px; gap: 0; }
+#pipeBendBtns button span { font-size: 10px; color: var(--text-3); }
+#pipePop .popHead .muted { font-size: 11px; color: var(--text-3); }
+.pipeGap { margin-top: 10px; }
+#pipeMore button { font-size: 12px; padding: .5px 8px 0; line-height: 22px; } /* round 52: one 22 px line, 0.5 px lower, like the top bar's words */
+.pipeTblWrap { max-height: 52vh; overflow: auto; margin: 10px 0; border: 1px solid var(--line-soft); border-radius: 4px; }
+#pipeTbl { border-collapse: collapse; font-size: 13px; }
+#pipeTbl th { position: sticky; top: 0; background: var(--pop); font-weight: 600; text-align: left; padding: 4px 4px; color: var(--text-2); white-space: nowrap; }
+#pipeTbl td { padding: 2px 4px; }
+#pipeTbl input[type=text] { width: 64px; text-align: right; }
+#pipeTbl input.dn, #pipeTbl th input { width: 64px; text-align: left; }
+#pipeTbl button.del { min-width: 0; width: 22px; height: 22px; padding: 0; justify-content: center; color: var(--text-3); background: transparent; }
+#pipeTbl button.del:hover { background: var(--btn-hover); color: var(--text); }
+.pipeTblBtns { display: flex; gap: 6px; }
+#dlgPipes p { max-width: 520px; }
+/* conveyors (round 50): rows of a word and its control, like the soft menus; the width pills as the pipe sizes (whole
+   pixels at 100 / 125 / 150 %: 40 x 24, 4 apart); the picture tiles as the other hover panels */
+#convPop { width: 296px; }
+#convPop .prow { grid-template-columns: 44px auto; }
+#convWBtns { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(2 * var(--g2, 2px)); padding: var(--g2, 2px); } /* round 52b: the pills fill the track (they left 2 px more at the right end), gaps as the pipe sizes */
+#convWBtns button { min-width: 0; height: 24px; padding: 1px 0 0; border: 0; border-radius: 5px; background-clip: border-box; font-size: 12px; justify-content: center; font-feature-settings: 'cv05', 'cv08', 'tnum'; }
+#convKindBtns button, #convViewBtns button, #convArrBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
+#convMotorBtns button { font-size: 12px; }
+#convPop .fld:has(#convWIn) { width: 112px; } /* round 54: the word Other, 4 digits and mm (at 98 px "1500" did not fit) */
+#convPop .fld:has(#convHIn) { width: 76px; }
+#convMore button { font-size: 12px; padding: .5px 8px 0; line-height: 22px; }
+/* callouts (round 64): Style and Arrow as picture tiles in rows like the conveyor panel */
+#callPop { width: 264px; }
+#callPop .prow { grid-template-columns: 40px auto; }
+#callKindBtns button, #callHeadBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
+/* arrowheads: filled, open, dot next to the arrow tool (round 27) */
+#headBtns button, #dimHeadBtns button { flex-direction: column; height: auto; padding: calc(1px + var(--tn, 0px)) 6px calc(6px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 1px; }
+/* shadow menu (round 18; rows like the Image / PDF menus since round 37) */
+#shadowPop .popHead .muted { font-size: 11px; }
+#shadowKindBtns { display: grid; grid-template-columns: repeat(4, 1fr); }
+#shadowKindBtns button { flex-direction: column; height: auto; padding: calc(3px + var(--tn, 0px)) 2px calc(4px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 2px; }
+/* right-click menu (round 18) */
+.pop.ctx { padding: 4px; z-index: 30; }
+.ctxMenu { width: auto; min-width: 196px; }
+.ctxMenu button { height: 28px; padding: 0 10px; border-radius: 4px; justify-content: space-between; gap: 24px; }
+.ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
+.ctxMenu button .kb { color: var(--text-4); font-size: 12px; }
+.ctxMenu button .kb:has(svg) { display: flex; margin-right: -4px; } /* round 52b: the submenu arrow in the middle of its row (inline it sat on the text's base line, 2 px high) and as far from the right edge as the word from the left (its drawing leaves 4 px free at the right) */
+.ctxMenu button .kb svg { display: block; }
+.ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
+.ctxMenu button.active { background: var(--sel-bg); }
+/* array panel (round 22) */
+#arrayPop { width: 306px; z-index: 25; } /* round 37c (his wish: narrower): the widest row (X and Y with their directions) 288 + 8 + 8 + frame; was 348 */
+#arrHead { align-items: center; cursor: move; font-weight: 600; color: var(--text); font-size: 13px; }
+#arrClose { border: 0; height: 22px; width: 22px; padding: 0; font-size: 17px; line-height: 1; color: var(--text-3); background: transparent; }
+#arrClose:hover { background: var(--btn-hover); }
+#arrTabs { margin-bottom: 8px; }
+.seg.small button { flex: none; padding: 0 10px; }
+.arrRow { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.arrRow .fld { width: 108px; } /* round 54: two columns, the second starts at 152 px (a field 108, its direction button 24) */
+.arrRow .fld:has(#arrCols), .arrRow .fld:has(#arrCount) { margin-right: 40px; } /* Rows and Angle start the second column */
+.arrRow .fld:has(#arrDiam) { width: 136px; } /* the long word, as wide as a field with its direction button */
+.arrRow .fld:has(#arrCx), .arrRow .fld:has(#arrCy) { width: 104px; } /* after the word Centre (40 px), Y again at 152 px */
+.arrRow .check { display: flex; align-items: center; gap: 5px; margin-left: 8px; font-size: 13px; }
+.arrLbl { font-size: 12px; color: var(--text-2); width: 40px; flex: none; } /* round 54: 40 px, so the centre's Y starts the second column */
+button.dir { flex: none; width: 24px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; margin-right: 12px; } /* round 54: 12 (was 6), so the second column starts at 152 px */
+button.dir svg { display: block; }
+#arrInfo { min-height: 16px; }
+#arrInfo.bad { color: var(--danger); }
+.arrActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.arrActions button { min-width: 64px; }
+.arrActions button, #arrPick { line-height: 22px; padding-top: .5px; padding-bottom: 0; } /* round 52b: one 22 px line, 0.5 px lower, like the dialogs' buttons (the words sat 1.5 screen px high at 125 %) */
+.ctxMenu hr, #combineBtns hr, #cropBtns hr { border: 0; border-top: 1px solid var(--line-soft); margin: 3px 4px; }
+

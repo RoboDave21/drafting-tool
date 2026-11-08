@@ -11,7 +11,7 @@ file under [features/](features/).
 | Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step, no installation. |
 | Browser | Edge or Chrome (the native Save / Open dialogs need them). Firefox falls back to downloads. |
 | Language | English user interface. |
-| Libraries | In `lib/`, unchanged (offline): Inter (`InterVariable.woff2`, interface font), Arimo (drawing font: `ArimoVariable.woff2`, `-Italic` for the screen; `arimo-pdf.js`, the four static TTFs as base64 in `window.DT_ARIMO_PDF`, `fs.readFileSync(ttf).toString('base64')` of the official files, loaded by the first PDF export), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. The canvas code is our own. |
+| Libraries | In `lib/`, unchanged (offline): Inter (`InterVariable.woff2`, interface font), Arimo (drawing font: `ArimoVariable.woff2`, `-Italic` for the screen; `arimo-pdf.js`, the four official static TTFs as base64 in `window.DT_ARIMO_PDF`, loaded by the first PDF export), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. The canvas code is our own. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (they do not load from `file://`). Each file is an immediately invoked function adding to the one global `window.DT`. |
 | Units | Display unit mm, cm or m (top bar `#btnUnit`, `DT.doc.unit`, one undo step); world units, paper mm, Auto sizes: below. |
 
@@ -70,13 +70,15 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/tabs.js` | One drawing per tab: the global state swapped, the tab row, joining a newer window. |
 | `js/io.js` | New / open / save, import and the scale question, the export, app start at its end (select tool, first fit). |
 | `js/backup.js` | Crash backup, the restore question; starts the backup timer after io.js. |
-| `index.html` | Page layout (bars, toolbar, canvas, text editor, dialogs, menus, panels); loads the scripts. A `<head>` script sets `data-theme`, the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
-| `css/style.css` | All styling: at the top the colour tokens (light `:root`, dark `:root[data-theme="dark"]`), then the motion tokens (section "motion"); at the end the per-scaling text nudges and the reduced-motion switch (`:root[data-px=…]`). |
+| `index.html` | Page layout (bars, toolbar, canvas, text editor, dialogs, menus, panels); loads the CSS and scripts. A `<head>` script sets `data-theme`, the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
+| `css/style.css` | First of the four (this order; later rules win): colour and motion tokens, fonts, page base. |
+| `css/bars.css` | Bars, buttons, number fields, switches `.seg`, colour squares. |
+| `css/panels.css` | Colour picker, hover panels, right-click menu, Array panel. |
+| `css/menus.css` | Dialogs, menus, tooltips; at its end the nudges per scaling and reduced motion. |
 | `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel test (`audit.js`; `cdp.js` starts the headless Edge for all three), the Text menu test, the render test (`drawing.js`, `reference.json`): [testing.md](testing.md). |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
 | `Setup.cmd`, `Uninstall.cmd`, `SetupSave.cmd`, `windows/` | The Windows helper ([features/files-export.md](features/files-export.md); built `.exe` not in Git); `.cmd` files keep CRLF (`.gitattributes`); `make-icon.py` draws `drafting-tool.ico` (Python with Pillow). |
-| `inbox/` | Hand-over files of the helper (3 minutes); not in Git (customer plans). |
-| `.gitignore` | Keeps `.dtool` drawings, PDFs / PNGs in the project root, the built helper and `inbox/` out of Git. |
+| `inbox/`, `.gitignore` | Hand-over files of the helper (3 minutes); what stays out of Git: [testing.md](testing.md). |
 | `README.md`, `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
 ## Data model
 

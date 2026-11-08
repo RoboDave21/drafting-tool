@@ -1,0 +1,252 @@
+/* menus.css: main area, dialogs, menus, Text menu, Image / PDF, hatch, tooltips; at its end the nudges and reduced motion; linked last */
+/* ---------- main area ---------- */
+#main { flex: 1; display: flex; min-height: 0; }
+#toolbar {
+  display: flex; flex-direction: column; gap: 4px; padding: 4px; /* round 52: whole screen pixels (were 3 and 6 / 5); the buttons' height: ui.js fitToolbar */
+  background: var(--bar); border-right: 1px solid var(--line);
+}
+#toolbar button { flex: none; width: 36px; height: var(--tbh, 36px); padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
+#toolbar button:hover:not(:disabled) { background: var(--btn); }
+#toolbar button.active { background: var(--sel-bg); }
+#toolbar hr { flex: none; width: auto; border: 0; border-top: 1px solid var(--line); margin: 4px; } /* round 19b: groups clearly apart (3 px between buttons, 19 px between groups) */
+#stage { flex: 1; position: relative; overflow: hidden; background: var(--app); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#textedit {
+  display: none; position: absolute; transform: translate(-50%, -50%);
+  min-width: 60px; padding: 2px 4px; border: 1px solid #2563eb; border-radius: 2px; outline: 0;
+  background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: "Arimo", Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arimo (round 67) */
+  resize: none; overflow: hidden; white-space: pre; text-align: center;
+}
+/* typed sizes while drawing (round 28): two small fields on the shape (W / H, or length / angle), placed by tools.js.
+   Interface tokens, so they read in light and dark; the mouse goes through them to the canvas. The box that takes the
+   typing has the blue frame of a field being typed in; a value from the mouse is shown highlighted (typing replaces it),
+   a typed value stronger, with the cursor after it. */
+.typein {
+  display: none; position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap;
+  align-items: baseline; gap: 4px; height: 22px; padding: 0 6px; font-size: 12px; line-height: 20px; color: var(--text);
+  background: var(--pop); border: 1px solid var(--field-hover); border-radius: 4px; box-shadow: var(--pop-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.typein.show { display: inline-flex; }
+.typein.on { border-color: var(--accent-line); }
+.typein .k, .typein .u { color: var(--text-4); }
+.typein .v { padding: 0 1px; border-radius: 2px; }
+.typein.on .v.mouse { background: var(--sel-bg); }
+.typein .v.typed { font-weight: 600; }
+.typein.on .v.typed::after { content: ''; display: inline-block; width: 1px; height: 13px; margin-left: 1px; vertical-align: -2px; background: var(--text); animation: typeinCaret 1.06s steps(1) infinite; }
+@keyframes typeinCaret { 50% { opacity: 0; } }
+#toast {
+  display: none; position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  background: #1f2937; color: #fff; padding: 7px 14px; border-radius: 6px; max-width: 80%;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+/* ---------- dialogs ---------- */
+dialog { border: 0; border-radius: 8px; padding: 18px 20px; background: var(--pop); color: var(--text); box-shadow: var(--dlg-shadow); min-width: 320px; user-select: text; }
+dialog::backdrop { background: var(--backdrop); }
+dialog h3 { margin: 0 0 10px; }
+dialog p { margin: 8px 0; }
+dialog .row { display: flex; align-items: center; gap: 8px; }
+dialog .row > label:first-child { width: 96px; color: var(--text-2); }
+/* dropdowns of the dialogs (round 29e): the <select> is hidden and holds the value; a menu button and a list like the unit menu */
+select.dressed { display: none; }
+.selBtn { padding: .5px 8px 0; line-height: 22px; } /* round 52: the word centred like the other word buttons (was 3 / 7 / 3 / 9: high, and the arrow made it look right of the middle) */
+.selLbls { display: inline-grid; text-align: left; }
+.selLbls > span { grid-area: 1 / 1; white-space: nowrap; }
+.selLbls > .off { visibility: hidden; }
+.selPop .sizeList button { white-space: nowrap; }
+.sizeList button:disabled { background: transparent; }
+dialog .check { display: flex; align-items: center; gap: 6px; }
+dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#exInfo { max-width: 380px; }
+/* the Keyboard shortcuts window (round 65, his report: a wall of text; the design the AI's): the title and a search
+   field, a switch of six categories, two columns of short sections (a small heading, rows of the action on the left and
+   its keys on the right as flat key caps), Close. The list keeps the height of the tallest category (help.js), so the
+   window never changes size; a longer search result scrolls inside. */
+#dlgHelp { width: 960px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; overflow: hidden; }
+#dlgHelp > form { display: flex; flex-direction: column; max-height: calc(100vh - 68px); }
+#dlgHelp .hHead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+#dlgHelp h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+#helpFindF { width: 200px; }
+#helpFindF .k { display: flex; align-self: center; min-width: 16px; }
+#helpFindF .k svg { display: block; }
+#helpFindF input::placeholder { color: var(--text-4); opacity: 1; }
+#helpCats { flex: none; margin-bottom: 4px; }
+#helpList { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
+#helpList .hCol { min-width: 0; }
+#helpList .hCol > .hSec:first-child { padding-top: 4px; }
+#helpList .hSec { padding: 8px 0 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-3); }
+#helpList .hRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; padding: 2px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
+#helpList .hSec + .hRow { border-top: 0; }
+#helpList .hAct { min-width: 0; line-height: 18px; }
+#helpList .hNote { color: var(--text-3); font-size: 12px; }
+#helpList .hKeys { flex: none; max-width: 62%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; }
+#helpList kbd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px;
+  background: var(--btn); color: var(--text); font: inherit; font-size: 12px; font-weight: 550; line-height: 20px; white-space: nowrap; }
+#helpList kbd.m { font-weight: 450; color: var(--text-2); padding-left: 5px; }
+#helpList kbd.m svg { flex: none; display: block; color: var(--text-3); }
+#helpList .hW { color: var(--text-3); font-size: 12px; }
+#helpList mark { background: var(--sel-bg); color: inherit; border-radius: 2px; }
+#helpList .hNone { grid-column: 1 / -1; padding: 24px 0; color: var(--text-3); text-align: center; }
+#dlgHelp .actions { align-items: center; margin-top: 12px; }
+#dlgHelp .hHint { margin-right: auto; color: var(--text-3); font-size: 12px; }
+
+/* ---------- text colour menu, text size, proportion lock ---------- */
+.pop {
+  display: none; position: fixed; z-index: 20; padding: 8px; background: var(--pop); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--pop-shadow);
+}
+.pop.open { display: block; }
+/* colour rows inside menus (round 37, his wish: compact menus): the same 20 px squares as the bar, in a grid of 7 columns,
+   so the 12 places, the own colour and the wheel are exactly two rows of 7; the bar's rows stay one line */
+.pop .sw { display: grid; grid-template-columns: repeat(7, 20px); gap: 4px; width: auto; }
+/* on / off tiles inside menus (round 46, his choice of the mock-ups "grey tiles"): the text menu's Bold, Italic and Underline
+   can be combined, so they are three separate buttons, not a switch (a switch = pick one). Each tile the switches' track:
+   --seg-track, 6 px corners, as high as the track (26 px), 30 px wide, 4 px apart; a slightly darker grey under the mouse
+   (--btn-hover, as other buttons), on = the blue fill of the other on / off toggles (--sel-bg), the letter keeps its colour.
+   Its left edge lines up with the tracks of Align and Vertical below (the row's control column). */
+.togs { display: flex; gap: 4px; }
+.togs > button {
+  display: flex; align-items: center; justify-content: center; width: 28px; height: 24px; padding: 0; /* round 52: 28 x 24 (was 30 x 26), whole screen pixels */
+  border: 0; border-radius: 6px; background: var(--seg-track); color: var(--text);
+}
+.togs > button:hover:not(:disabled) { background: var(--btn-hover); }
+.togs > button.active, .togs > button.active:hover { background: var(--sel-bg); }
+#textFmtBtns button.fmt { font-size: 14px; font-family: Arial, sans-serif; font-size-adjust: none; line-height: 1; }
+#textFmtBtns button:first-child { font-weight: 700; }
+/* measured on screen images (100 / 125 / 150 %): the slanted I sat 1 px right of the middle, the U with its underline 1 px
+   (at 150 % 2 px) low; the I moved 1 px left, the U 0.75 px up: now exactly centred at 100 %, at most 1 screen px off at
+   125 / 150 % (the 37.5 x 32.5 px tile at 125 % cannot be split evenly) */
+#textFmtBtns button:nth-child(2) { padding-right: 2px; }
+#textFmtBtns button:nth-child(3) { padding-bottom: 1.5px; }
+/* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
+   (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
+#btnTextColor { padding: 2px 7px 2px 6px; } /* round 47: was 7 / 6, the A sat 1.5 px right of the middle */
+#textColorA { display: flex; }
+#textColorA .tcBar { fill: var(--tc, #111827); stroke: var(--sw-ring); }
+#btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; background: transparent; }
+#btnLock:hover { background: var(--btn-hover); }
+#btnLock.active { background: var(--sel-bg); }
+#btnOrigin { padding: 2px 5px; }
+#btnUnit { width: 58px; justify-content: space-between; padding: 3px 8px; } /* round 47: was 9 left, 7 right: the gaps 2 px uneven */ /* as wide as the dropdown it replaced (round 29d) */
+#gArrange .btns + .btns, #gModify .btns + .btns { margin-left: 8px; } /* order, mirror, group / align / combine: 12 px apart (4 gap + 8), no line (round 27c) */
+#mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- snapping, grid, arrange menus ---------- */
+button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
+/* round 47: buttons whose icon drawing starts 1-2 px inside its 16 px square, measured on screen images: the gap on the left
+   2-3 px wider than on the right; 1 px moved from the left to the right */
+#btnPin, #btnSnap, #btnGrid, #btnAxes { padding-left: 6px; padding-right: 8px; }
+#btnAlign, #btnCombine, #btnHatch, #btnShadow { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5; the Hatch button (round 53) the same; Shadow since round 54 (the icon only) */
+#btnRealSize { padding-left: 5px; padding-right: 5px; } /* round 59: Resize as an icon menu button in Modify; its icon fills its 16 px square, so 5 / 5 centres it (4 / 6 left it 1 px left, measured) */
+#btnBrush { width: 24px; min-width: 0; padding: 0; justify-content: center; } /* round 54: Copy style the icon only, a square 24 x 24 button like Lock */
+
+button.menuBtn { display: inline-flex; align-items: center; }
+button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: var(--text-3); margin: 4px 0 0 3px; }
+button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e): the arrow a little apart from the word */
+#alignPop .btns { margin-bottom: 6px; }
+#alignPop .btns:last-child { margin-bottom: 0; }
+.menu { display: flex; flex-direction: column; gap: 1px; width: 270px; }
+.menu button { display: flex; align-items: center; gap: 9px; height: auto; padding: 5px 8px; border: 0; text-align: left; background: transparent; }
+.menu button:hover:not(:disabled) { background: var(--hover-bg); }
+.menu button:disabled:hover { background: transparent; }
+.menu button b { font-weight: 600; }
+.menu button span { display: block; font-size: 11px; color: var(--text-3); }
+.menu svg { flex: none; }
+
+/* ---------- scale question of a plan ---------- */
+#dlgScale p, #dlgPlanScale p { max-width: 360px; }
+/* round 89: the section "Auto sizes in the plant" (its heading like the dialog's text, bold; a gap above it) */
+#dlgScale h4 { margin: 20px 0 8px; font-size: inherit; font-weight: 600; }
+#dlgScale .row > label:first-child { width: 44px; }
+#dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
+#dlgPlanScale.pic .onlyPic { display: block; }
+#dlgPlanScale .onlyAgain, #dlgPlanScale.again .noAgain { display: none; }
+#dlgPlanScale.again .onlyAgain { display: block; }
+/* ---------- the menus of the Image / PDF group: Background, Lines, Fill inside (round 36, his wish: one even look) ----------
+   All three alike: the same width and padding; two columns, the short labels on the left (one x), the controls on the
+   right (one x), right next to them; every row 26 px with 6 px between rows. Built only from the parts of the bars:
+   the mode row is the segmented switch of the array panel (.seg), the swatches are the style bar's row (.sw: 20 px,
+   2 px apart, one row: none, the 12 places, the own colour, the wheel), the fields are the bars' fields (.fld).
+   A row that does not apply now is greyed (.off, ui.js rowOff), never hidden, and keeps its tip (which says why). */
+.picPop { width: 308px; } /* 8 + 72 label + 12 + 206 (Lines' Mode with "Black and / white", measured) + 8, frame included (round 36: 434, round 37: 372) */
+/* round 37b (his wish: less long, less empty space): an option of a Mode row may take two lines ("Black and / white") */
+.picPop .seg > button { height: auto; min-height: 24px; padding: calc(2px + var(--hair, 1px)) 5px calc(2px - var(--hair, 1px)); line-height: 16px; /* round 52: whole pixels (was 1.15: 14.95 px), so the pill's edges are whole and its gap the same all round */ text-align: center; }
+/* Rows of a menu (round 36; since round 37 also the Text and Shadow menus): a short label in a fixed column, its control
+   right next to it */
+.pform { display: flex; flex-direction: column; gap: 6px; }
+.prow { display: grid; grid-template-columns: 72px auto; column-gap: 12px; align-items: center; min-height: 24px; }
+.prow > :last-child { justify-self: start; }
+.prow > .seg { justify-self: stretch; }
+.prow.top { align-items: start; } /* a colour grid of two rows: its label beside the first row */
+.prow.top > .plbl { line-height: 20px; }
+.plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; padding-top: 1px; } /* round 47: 0.5 px lower, level with the middle of its control (it sat 1 px high, 1.5 screen px at 125 %) */
+.picPop .fld { width: 96px; } /* round 54: an icon, 4 digits and mm (PDF lines, the hatch's line width; was 98); the % and px fields 76 */
+.picPop .fld:has(input.pct) { width: 76px; }
+.picPop .fld:has(#hatchAngle), .picPop .fld:has(#hatchScale) { width: 84px; } /* an icon, the value, ° or × (the same width, one above the other) */
+.hwBox { display: flex; align-items: center; gap: 8px; } /* round 53d: the hatch's Line width and its Auto switch */
+#hatchAutoBtns > button { width: auto; padding: 0 8px; font-size: 12px; line-height: 24px; }
+.psep { height: var(--hair, 1px); margin: 2px 0; background: var(--line-soft); } /* before the extra settings */
+.pclr { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); } /* round 42: Fill's Picked row: Clear areas and how many */
+.prow.off > *, .prow.off > .fld:has(input:disabled) { opacity: var(--off); } /* one fade, like a greyed group of the bar */
+.prow.off > .plbl { opacity: var(--off-word); } /* its small word a little stronger, as the group words of the bar */
+.prow.off > .seg, .prow.off > .togs, .prow.off > .sw, .prow.off.lock > :last-child { pointer-events: none; } /* the tip of the row (why) shows instead */
+/* the see-through colour (display only): a swatch of the row, a checkerboard while there is none */
+.keySw { display: block; width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--sw-line);
+  background: repeating-conic-gradient(#d1d5db 0% 25%, #fff 0% 50%) 0 0 / 8px 8px; }
+#cropBtns button:disabled { opacity: var(--dis); }
+#cropBtns button.active { background: var(--sel-bg); } /* the form the Crop button uses */
+/* ---------- round 53: the hatch menu; round 63: the patterns as picture tiles ----------
+   Pattern (round 63, agreed with him: two clicks for a hatch instead of three): six picture tiles in one grey track, 3 x 2,
+   like the pipe sizes and the shadow kinds: the picture of the pattern over its name, the chosen one the raised pill; Off shows
+   the sign for none. The pictures are canvases of 40 x 20 drawn in screen pixels (hatch.js DT.hatchPreview); padding, picture,
+   gap and the 16 px line of the name are multiples of 4 (whole screen pixels at 100 / 125 / 150 %), ui.js evenPills makes the
+   columns and rows whole screen pixels. */
+#hatchPatBtns { display: grid; grid-template-columns: repeat(3, 1fr); }
+#hatchPatBtns button { flex-direction: column; height: auto; padding: calc(5px + var(--tn, 0px)) 0 calc(3px - var(--tn, 0px)); /* 1 px lower than the middle: the six pictures and names then sit within 1 px of it (measured) */  min-width: 0; font-size: 11px; line-height: 16px; gap: 0; }
+canvas.hpic { display: block; flex: none; }
+#hatchPatRow > .plbl { line-height: calc(44px + 2 * var(--g2, 2px)); } /* level with the middle of the first row of tiles */
+#resizePop .menu button:disabled { opacity: var(--dis); }
+
+/* ---------- tooltips (round 83, ui-tips.js): the app's own, in the menu look ----------
+   One line is 24 px high (4 + 16 + 4), every further line 16 px, the width a multiple of 4 px, placed on whole screen
+   pixels, so the box is sharp at 100 / 125 / 150 %. The frame is a hairline (inset, one screen pixel) like the switch
+   pills; the shortcut of the control as key caps (16 px high, the --btn fill of the shortcuts window's caps). */
+#tip { display: none; position: fixed; left: 0; top: 0; z-index: 1000; max-width: 320px; padding: 4px 8px; pointer-events: none;
+  background: var(--pop); color: var(--text); border-radius: 6px; box-shadow: inset 0 0 0 var(--hair, 1px) var(--line), var(--pop-shadow);
+  font-size: 12px; font-weight: 450; line-height: 16px; text-align: left; white-space: pre-line; overflow-wrap: break-word; user-select: none; }
+#tip.show { display: block; }
+#tip .tKeys { display: inline-flex; align-items: center; gap: 2px; height: 16px; margin-left: 8px; vertical-align: top; white-space: nowrap; }
+#tip kbd { display: inline-flex; align-items: center; justify-content: center; height: 16px; min-width: 16px; padding: 0 4px; border-radius: 4px;
+  background: var(--btn); color: var(--text); font: inherit; font-size: 11px; font-weight: 550; line-height: 16px; }
+#tip .tPlus { color: var(--text-3); font-size: 11px; }
+
+/* ---------- a window whose drawings moved to another window ---------- */
+#movedNote { display: none; position: fixed; inset: 0; z-index: 50; background: var(--veil); align-items: center; justify-content: center; }
+#movedNote.open { display: flex; }
+#movedNote > div { max-width: 420px; padding: 20px 24px; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+
+/* icons (round 26): the inside of an icon and its coloured strokes follow the mode (ui.js ICON) */
+svg .ifill { fill: var(--icon-fill); }
+svg .itone { fill: var(--icon-tone); }
+svg .ired { stroke: var(--icon-red); }
+svg .igreen { stroke: var(--icon-green); }
+svg .ipink { stroke: var(--icon-pink); }
+
+/* ---------- round 52: text nudges that depend on the screen scaling (measured on screen images; index.html sets data-px) ----------
+   The same text lands differently at 100 / 125 / 150 % (each line is rounded to screen pixels), so a few labels need a
+   different nudge per scaling to sit in the middle of the control beside them. Values in screen pixels (--hair = 1). */
+:root[data-px="100"] .plbl, :root[data-px="125"] .plbl { padding-top: calc(1px + var(--hair, 1px)); }
+:root[data-px="150"] .plbl { padding-top: calc(1px - var(--hair, 1px)); }
+:root[data-px="100"] .pop.ctx .ctxMenu button, :root[data-px="125"] .pop.ctx .ctxMenu button { padding-top: calc(5px + 2 * var(--hair, 1px)); padding-bottom: 5px; }
+:root[data-px="125"] .togs > button { padding-top: calc(2 * var(--hair, 1px)); }
+:root[data-px="150"] .selBtn { padding-top: 0; }
+#rectBtns button { padding-top: calc(1.5px + var(--tn, 0px)); padding-bottom: calc(5.5px - var(--tn, 0px)); }
+/* the picture tiles (an icon over its word) sat 1 to 1.5 screen px high at 125 / 150 %: 1 screen px lower there */
+:root[data-px="125"], :root[data-px="150"] { --tn: var(--hair, 1px); }
+
+/* ---------- round 87: prefers-reduced-motion: reduce turns every animation and transition off (section "motion" in style.css) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-base: 0ms; }
+  .pop.open, #tip.show, dialog[open], dialog[open]::backdrop, .sw button.picked { animation: none; }
+}

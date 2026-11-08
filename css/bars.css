@@ -1,0 +1,217 @@
+/* bars.css: the bars, buttons, style bar groups, number fields, switches (pills), colour squares; linked after style.css */
+/* ---------- bars ---------- */
+/* Tabs (round 29, his screenshot of Obsidian's tabs): the active tab is one surface with the top bar below it, the same
+   colour, no line between them, round top corners and small inward curves at its foot; the other tabs sit behind it on
+   the darker tab row, without frames, separated by short thin lines (none next to the active or a hovered tab). */
+#tabbar {
+  display: flex; align-items: flex-end; padding: 4px 8px 0; min-height: 32px; /* round 52: 4 + 28, whole screen pixels (was 5 + 26) */
+  background: var(--app); overflow-x: auto; overflow-y: hidden; flex: none;
+}
+#tabbar .tab {
+  position: relative; z-index: 0; display: flex; align-items: center; gap: 6px; flex: 0 1 200px; min-width: 70px; height: 28px;
+  padding: calc(4 * var(--hair, 1px)) 4px 0 12px; border-radius: 7px 7px 0 0; /* round 52: the name 2 screen px lower (it sat high) */
+  background: var(--tab); color: var(--text-2); cursor: default; white-space: nowrap;
+}
+#tabbar .tab:not(.active)::before { /* the hover fill: a rounded pill inside the tab, like Obsidian */
+  content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px; border-radius: 6px;
+}
+#tabbar .tab:not(.active):hover::before { background: var(--tab-hover); }
+#tabbar .tab:not(.active)::after, #tabNew::before { /* the divider on the left side */
+  content: ""; position: absolute; left: 0; top: 7px; height: 13px; width: 1px; background: var(--tab-line);
+}
+/* only the dividers (inactive tabs): the active tab's ::after is its right foot and must always show (round 29b, his report) */
+#tabbar .tab:not(.active):first-child::after, #tabbar .tab.active + .tab::after, #tabbar .tab:hover + .tab:not(.active)::after,
+#tabbar .tab:not(.active):hover::after, #tabbar .tab.active + #tabNew::before, #tabbar .tab:hover + #tabNew::before { display: none; }
+#tabbar .tab.active { z-index: 1; background: var(--bar); color: var(--text-strong); font-weight: 600; }
+#tabbar .tab.active::before, #tabbar .tab.active::after { /* the feet: the bar's colour curving out into the tab row */
+  content: ""; position: absolute; bottom: 0; width: 7px; height: 7px;
+}
+#tabbar .tab.active::before { left: -7px; background: radial-gradient(circle at 0 0, transparent 6.5px, var(--bar) 7px); }
+#tabbar .tab.active::after { right: -7px; background: radial-gradient(circle at 100% 0, transparent 6.5px, var(--bar) 7px); }
+#tabbar .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#tabbar .dot { display: none; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-line); }
+#tabbar .dirty .dot { display: block; }
+#tabbar .x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
+#tabbar .x:hover { background: var(--btn-hover); color: var(--text-strong); }
+/* round 90b: a tab dragged along the row (tabs.js); the others slide aside, the dividers and hover fills wait until it is dropped */
+#tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
+#tabbar.dragging .tab.moving { z-index: 2; transition: none; }
+#tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
+#tabNew { position: relative; z-index: 0; width: 36px; height: 28px; padding: 0 0 0 6px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--text-2); }
+#tabNew::after { content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px 6px; border-radius: 6px; }
+#tabNew:hover::after { background: var(--tab-hover); }
+#topbar, #stylebar, #statusbar {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bar); border-bottom: 1px solid var(--line); padding: 5px 8px;
+}
+#stylebar { flex-wrap: wrap; gap: 4px 20px; padding: 6px 10px; background: var(--bar2); } /* 20 px between groups, like the clusters of the top bar (round 27d) */
+#topbar { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; } /* round 52: 6 + 24 + 6 (was 5 + 26 + 5): the bars a whole number of screen pixels high, so the toolbar and the canvas below start on whole pixels; the style bar's rows 24 px with 12 px between them (row gap 4 + the break 4 + 4) */
+#topbar button, #topbar span { white-space: nowrap; }
+#statusbar { border-bottom: 0; border-top: 1px solid var(--line); padding: 3px 8px; color: var(--text-3); font-size: 12px; }
+.brand { font-weight: 600; margin-right: 6px; }
+.sep { width: 0; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space; round 27d: 20 px between clusters (6 + 8 + 6), as between the groups of the style bar */
+.grow { flex: 1; }
+.muted { color: var(--text-3); }
+
+button, select, input[type=text] {
+  font: inherit; color: inherit; background: var(--btn);
+  border: 1px solid transparent; border-radius: 4px; padding: 2px 8px; height: 24px; /* round 52: 24 px (was 26): whole screen pixels at 100 / 125 / 150 % */
+}
+button { cursor: pointer; }
+button:hover { background: var(--btn-hover); }
+button:disabled { opacity: var(--dis); cursor: default; }
+button:disabled:hover { background: var(--btn); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.active { background: var(--sel-bg); }
+/* round 47: the word buttons of the top bar (New, Open, Save, Fit, Scale, ?): one line 24 px high, 0.5 px lower, like the
+   fields; the browser's own centring of a 17 px line in the button put the word 1 screen px high at 125 % */
+#topbar > button:not(.ico), dialog button:not(.selBtn) { line-height: 22px; padding-top: .5px; padding-bottom: 0; }
+input.num { width: 44px; padding: 3px 4px; text-align: right; }
+input.num.wide { width: 68px; }
+input[type=text]:hover:not(:disabled) { border-color: var(--field-hover); }
+input[type=text]:focus { border-color: var(--accent-line); outline: none; }
+input:disabled { color: var(--text); opacity: var(--fld-dis); }
+input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+/* keyboard focus (round 26): one ring in the accent colour; clicks never show it (buttons lose the focus after a click) */
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* ---------- style bar groups ---------- */
+.grp { display: flex; align-items: center; gap: 4px; }
+.grp > label:not(.fld) { font-size: 12px; font-weight: 600; color: var(--text); margin-right: 2px; padding-top: 1.5px; } /* round 47: padding-top 1.5 = the word 0.75 px lower: it sat 1.5 px (2 screen px at 125 / 150 %) above the middle of the fields beside it */ /* the group words like Figma's section titles: normal case, semibold (round 27d; were small grey capitals) */
+.grp.off > * { opacity: var(--off); } /* the divider line before the group keeps its colour */
+.grp.off > label:not(.fld) { opacity: var(--off-word); }
+/* the groups of the style bar are told apart by space (the gap of #stylebar, 20 px; 2-4 px inside a group) and their words.
+   Round 27c (his wish: simpler) removed the thin line between them; round 27d made the space the same as in the top bar. */
+#stylebar > .grp { min-height: 24px; }
+
+/* ---------- number fields like in Figma: a soft box with the letter (or icon) and the unit inside ---------- */
+.fld {
+  display: inline-flex; align-items: baseline; height: 24px; padding: .5px 7px 0; gap: 5px; flex: none; font-size: 13px; color: var(--text);
+  background: var(--field); border: 1px solid transparent; border-radius: 5px; cursor: text;
+}
+/* round 47 (his report: the text in the fields not in the middle): Inter's digits and capitals sit a little high in their
+   line, measured on screen images 1 screen px high at 125 / 150 %; the text 0.5 px lower (padding-top) is centred at
+   100 / 125 / 150 % (ui.js snapIcons also puts every field on whole screen pixels, so box and text are rounded together) */
+/* round 26b (his wish: flat like Figma): a soft grey box on the white bar, no frame; a faint frame on hover, blue while typing */
+.fld:hover { border-color: var(--field-hover); }
+.fld:focus-within { border-color: var(--accent-line); }
+.fld:has(input:disabled) { opacity: var(--fld-dis); cursor: default; }
+.fld:has(input:disabled):hover { border-color: transparent; }
+/* letter, number and unit sit on one text line (baseline); icons and the size button are centred */
+.fld .k { min-width: 12px; color: var(--text-4); font-size: 13px; line-height: 22px; text-align: left; } /* round 52b (his report: W, H, X, Y not in the middle of the field at 100 %; his offer: the value's size): 13 px like the value (was 12), so letter and value have the same top and bottom at 100 / 125 / 150 % (at 12 px the letter was a screen pixel shorter and sat 1 px low at 100 / 150 %) */ /* round 47: the letter at the left (was centred in its 12 px: H, X, Y sat 2-3 px further in than the unit on the right; the values still line up) */
+.fld .k:has(svg) { align-self: center; display: flex; justify-content: center; }
+.fld .k svg { display: block; }
+.fld .u { color: var(--text-4); font-size: 12px; line-height: 22px; }
+.fld .u.pc { font-size: 13px; } /* round 52b: the % as high as the digits beside it, like the letters (at 12 px it sat 1 px low at 100 / 150 %); mm, m and ° stay 12 px */
+.fld input[type=text] {
+  width: auto; flex: 1 1 0; min-width: 0; height: 22px; line-height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; outline: none; text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+/* Round 54 (his wish: narrower fields; the rule in docs/design/fields.md): every number field has a fixed width, a multiple of
+   4 px (sharp at 100 / 125 / 150 %), the value fills what the letter / icon and the unit leave and scrolls inside when it is
+   longer (the field never grows). The widths hold 4 digits and a decimal point with the longest unit (20.00 mm, 99.5 mm),
+   Size and Position 6 digits (123456 mm), % fields 100 %. Measured in Inter 13 px: a digit 7.6 px, the point 3.6, "mm" 19.4.
+   Before: the value 57 / 42 px wide, the field as wide as its content (82 to 115 px, wider in mm than in m). */
+.fld { width: 76px; } /* a value and its unit (line width, grid spacing, the conveyor's height) */
+.fld:has(input.pct) { width: 76px; } /* % (and Close gaps' px): "100" and the % (was 74 px, not a multiple of 4) */
+#gGeo .fld, #gPos .fld:has(#geoX), #gPos .fld:has(#geoY) { width: 104px; } /* W, H, X, Y: a letter, 6 digits, the unit (was 104.7 in m, 115 in mm) */
+#gGeo .fld:has(#geoR) { width: 96px; } /* the corner radius: its icon, the value, the unit */
+#gPos .fld:has(#geoA) { width: 80px; } /* the angle: its icon, the value, the degree sign */
+.fld:has(#textHIn) { width: 96px; } /* text height: the value, mm and the list button (was 100.4) */
+.fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
+.fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }
+.fld .chev:hover, .fld .chev.active { background: var(--btn-hover); color: var(--text); }
+/* list of the common text heights under the chevron in the text height field */
+.sizeList { display: flex; flex-direction: column; gap: 1px; min-width: 96px; }
+.sizeList button { height: 24px; border: 0; background: transparent; border-radius: 4px; text-align: left; padding: .5px 10px 0; line-height: 24px; font-variant-numeric: tabular-nums; } /* round 47: text centred, as the fields */
+.sizeList button span { color: var(--text-4); margin-left: 4px; }
+.sizeList button:hover { background: var(--hover-bg); }
+.sizeList button.active { background: var(--sel-bg); }
+.grp.hide { display: none; }
+#stylebar .brk { flex-basis: 100%; height: 4px; } /* round 52: 4 + 4 + 4 = 12 px between the three rows (as before: 6 + 6), all multiples of 4: whole screen pixels */
+#stylebar input[type=range] { margin: 0; } /* the browser's own margin made the gaps around sliders uneven (round 18b) */
+.btns { display: flex; gap: var(--g2, 2px); } /* round 54: 2 px in whole screen pixels (2 / 3 / 3), so the buttons of a set are evenly apart at 125 % too (2 px there alternated 2 and 3 screen px) */
+.btns button { padding: 0 3px; min-width: 24px; display: flex; align-items: center; justify-content: center; }
+.btns svg { display: block; }
+/* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (6 px corners), the options as plain
+   text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and darker text; no
+   shadow (round 37b, his question: it made the pill look lower than the middle). Corners in proportion (round 37b, his
+   wish): the track 6 px, the pill 5 px (6 x 22 / 26). Round 37c (his report: the pill sat closer to the right edge of the
+   track): the 2 px around the pill is each button's own transparent border, the pill its padding box (background-clip),
+   the hairline an inset shadow, so the gap and the pill are snapped from one edge and are the same on every side at any
+   screen scaling (with the gap as the track's padding, the track's and the pill's edges were rounded to screen pixels
+   separately: 3 px left, 2 px right at 150 %). In every menu, the hover panels and the style bar's Width, Style and Ends.
+   Picture tiles (.tiles: Circle / Oval, the forms, arrowheads, bumps, shadows ...) keep their pictures and get the same
+   pill. On / off toggles (Snap, Grid, Lock, the active tool) keep the blue fill. */
+.seg { display: flex; gap: 0; padding: 0; background: var(--seg-track); border-radius: 6px; }
+.seg > button {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; height: 24px; padding: 0 8px;
+  border: var(--g2, 2px) solid transparent; border-radius: calc(5px + var(--g2, 2px)); background: transparent; background-clip: padding-box; /* the pill's 5 px; round 52: the gap 2 / 3 / 3 screen px at 100 / 125 / 150 %, the same on every side */
+  color: var(--text-2); font-size: 12px; white-space: nowrap;
+}
+.seg > button:hover:not(:disabled) { background-color: var(--seg-hover); color: var(--text); }
+.seg > button.active, .seg > button.active:hover { background-color: var(--seg-on); box-shadow: inset 0 0 0 var(--hair, 1px) var(--seg-on-line); color: var(--text); }
+.seg > button:disabled:hover { background-color: transparent; }
+.seg svg { display: block; }
+.seg.tiles > button { flex: 1 1 0; }
+/* round 52 (measured on screen images): the words of the switches in menus sat 1 screen px high at 100 / 125 / 150 %:
+   1 screen px lower (--hair: exactly one screen pixel) */
+.pop .seg:not(.tiles) > button { padding-top: calc(2 * var(--hair, 1px)); } /* picture tiles equally wide; text options each as wide as its word plus an equal share */
+#stylebar .seg > button { min-width: calc(24px + 2 * var(--g2, 2px)); padding: 0 4px; } /* Width, Style, Ends: icon buttons; round 52: the pill exactly 24 px wide (was 26), its gap whole screen pixels, so the icon sits in the middle at every scaling */
+/* the line width samples (round 47, his report: the thinnest not in the middle): a bar, not an SVG line, so the browser puts
+   its edges on whole screen pixels, centred in the button at every scaling (a 1 px SVG line at y 8.5 sat half a pixel low
+   at 100 %, 1 px at 125 / 150 %, and was smeared over two pixels at 150 %) */
+.wline { display: block; width: 16px; margin: 0; background: currentColor; }
+/* round 75: Auto, the first choice of Width: a word pill 36 px wide (a multiple of 4; whole screen pixels like the others) */
+#stylebar #widthBtns > button[data-v=auto] { flex: none; width: calc(24px + 2 * var(--g2, 2px)); padding: calc(2 * var(--hair, 1px)) 0 0; } /* round 87b (his wish: narrower): the letter A, a pill as wide as the samples' (was the word Auto, 36 px); 1 screen px lower, like the words of the menu switches (round 52; measured 1 px high) */
+/* round 75: a field whose value Auto gives shows it greyed; typing into it (focus) shows it plainly and turns Auto off */
+.fld.auto input:not(:focus) { opacity: var(--fld-dis); }
+/* ---------- colour squares (round 45, his wish: the blue outline of the chosen square stuck out over its neighbours
+   and looked unclean; he chose the soft pill "C2" over the switch track "D", then, round 45c, the contrast ring: in light
+   mode the pill could hardly be seen, above all on none and white) ----------
+   Every square 20 x 20 with 5 px corners like the fields and switch pills, drawn by the button itself: the colour (--c,
+   set by ui.js) is its background, its 1 px border the edge. The chosen square stays 20 x 20 with the same corners: a
+   2 px ring in the text colour (dark in light mode, light in dark mode) at its outer edge (an outline inside the square),
+   then 1 px of the bar's colour, then the colour: a 3 px border, so the colour shrinks by 3 px on every side and its
+   corners by the same 3 px (5 - 3 = 2, concentric); the browser rounds borders and outlines to whole screen pixels, so
+   ring and gap are equal all around. Nothing sticks out. ui.js snapIcons puts every square on whole screen pixels (the
+   rows started at fractions of a pixel, so the edges and corners looked soft and uneven). A real pick pops the square
+   (.picked, ui.js popSwatch). */
+.sw { display: flex; gap: 2px; align-items: center; }
+/* the edge (his report: some colours looked worse): the colour's own shade, only where the colour would melt into the
+   background. Light: lightness at most 0.9 (white gets a light grey edge, every other colour none, as the edge then is
+   the colour itself); dark: at least 0.45, neutral grey (black gets a grey edge, the colours none). So no grey line on
+   yellow and no light halo on blue. */
+.sw button, .sw button:hover {
+  width: 20px; height: 20px; min-width: 0; padding: 0; border-radius: 5px; background: var(--c, transparent);
+  border: 1px solid oklch(from var(--c, transparent) min(l, .9) c h);
+}
+:root[data-theme="dark"] .sw button, :root[data-theme="dark"] .sw button:hover { border-color: oklch(from var(--c, transparent) max(l, .45) calc(c * clamp(0, (l - .4) * 20, 1)) h); }
+.sw button svg { display: block; flex: none; } /* round 45c: the ⊘ keeps its 18 px inside the chosen none square (it shrank with the 3 px border) */
+.sw button.active, .sw button.active:hover, :root[data-theme="dark"] .sw button.active {
+  border: 3px solid var(--pop); outline: 2px solid var(--text); outline-offset: -2px; /* the bar / menu colour = the gap */
+  box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-in-edge, transparent);
+}
+/* inside the ring the colour keeps its edge where it would melt into the gap (white in light mode, black in dark) */
+.sw button.active { --sw-in-edge: oklch(from var(--c, transparent) min(l, .9) c h / calc(clamp(0, (l - .9) * 40, 1))); }
+:root[data-theme="dark"] .sw button.active { --sw-in-edge: oklch(from var(--c, transparent) .45 0 h / calc(clamp(0, (.45 - l) * 40, 1))); }
+@keyframes swPop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.sw button.picked { animation: swPop var(--motion-base) var(--motion-ease); } /* round 87: the shared tokens (was .22 s ease-out); off with reduced motion (section "motion") */
+/* "none" (round 27f, his wish: the red diagonal looked odd): an empty swatch with the sign for "none", a circle with a slash */
+.sw button.none, .sw button.none:hover, :root[data-theme="dark"] .sw button.none { background: transparent; border-color: var(--sw-line); color: var(--text-3); display: flex; align-items: center; justify-content: center; }
+.sw button.none:hover { color: var(--text); }
+.sw button.none.active, :root[data-theme="dark"] .sw button.none.active { border-color: var(--pop); background: transparent; color: var(--text); --sw-in-edge: transparent; }
+/* the own colour's wheel (round 27f, his wish: the browser's grey colour box looked out of place and unclear): a small
+   colour wheel, the sign for "any colour" (Office's "More colours"); the square before it is the own colour itself. Round 45
+   (his report: odd colours at its top, left, right and bottom): no grey edge line, the colours go to the edge; 16 px with
+   2 px margins, so it sits on whole screen pixels like the squares. Round 48: a button that opens the app's own colour
+   picker (was the browser's <input type=color>); while the picker is open the wheel has a thin ring in the text colour. */
+.sw button.wheel, .sw button.wheel:hover, :root[data-theme="dark"] .sw button.wheel {
+  width: 16px; height: 16px; margin: 2px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)),
+    conic-gradient(#e5484d, #e5a93b, #e5d43b, #46b85c, #3bb3d4, #3d6fe5, #9b4fe0, #d8489b, #e5484d);
+}
+.sw button.wheel:hover { box-shadow: 0 0 0 var(--hair, 1px) var(--text-3); }
+.sw button.wheel.open, .sw button.wheel.open:hover { box-shadow: none; outline: 1px solid var(--text); outline-offset: 1px; }
+

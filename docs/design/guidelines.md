@@ -84,7 +84,7 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    when the icon is all the button shows.
 6. **Text sits in the middle of its control.** Inter's digits and capitals sit high in their line, and each scaling rounds the
    line differently. Word buttons: `line-height: 22px; padding-top: .5px`; switch words in menus 1 screen px lower; fields
-   `padding-top: .5px`; nudges that differ per scaling at the end of `css/style.css` (`:root[data-px="125"]` …). Letter, value and unit of a field stay on one baseline. Measure, never guess: the amounts in
+   `padding-top: .5px`; nudges that differ per scaling at the end of `css/menus.css` (`:root[data-px="125"]` …). Letter, value and unit of a field stay on one baseline. Measure, never guess: the amounts in
    the CSS were measured on screen images.
 7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the 0.1 mm
    width sample at 100 %, his choice: [icons.md](icons.md), "Width samples"; the Ends icons' line), text widths (placed in fractions of a pixel from side to side), the colour squares' 2 px
@@ -151,7 +151,7 @@ from the tokens at the top of `css/style.css`.
 - **End states are the still picture:** no animation keeps a value after it ends (the sliding pill hands over to the real
   one), so "Sharp at every scaling" holds; measuring a rising menu takes its place at rest (`DT.motion.still` / `rect`).
 - **Reduced motion:** Windows' "Animation effects" off (`prefers-reduced-motion: reduce`) turns every animation and
-  transition off. The tests run that way ([testing.md](../testing.md), "Motion in the tests").
+  transition off (the block at the end of `css/menus.css`, last of all). The tests run that way ([testing.md](../testing.md), "Motion in the tests").
 - **A new menu or control** uses the existing classes (`.pop`, `button`, `.seg`) and moves like the others; a new kind of
   movement takes the tokens and is added here.
 

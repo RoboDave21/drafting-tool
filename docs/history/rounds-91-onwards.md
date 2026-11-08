@@ -51,3 +51,10 @@ nothing else in this file.
 - Own choices: each part's comment lines move with it; core-poly.js takes `distSeg` through `DT.distSeg` (the one alias line); the comment in style.css that names core.js waits for round 97 (its character budget).
 - Tested: joining the four files back gives the old `core.js` line for line except the head; `node --check`; render test, Text menu test; full pixel test: the same 14 known problems; the screens that differed, run again in pairs: the same report, and images differ only as two runs of the old code do (window height, the last pixel column); smoke test of every tool with real mouse and keys from `file://` and the test server (84 steps, plus clouds, units, Join / Reverse, ⌀): every drawing state the same as the last commit's, canvas pictures differ only where two runs of the old code differ too.
 - Open: none.
+
+**Round 97, 2026-11-08: style.css split into bars.css, panels.css and menus.css as pure moves.**
+- Agreed: round 95's proposal 2: no visible change, pixel-identical; whole sections in today's order (his brief).
+- Changed: new `css/bars.css`, `panels.css`, `menus.css` (linked after `style.css`, in that order); `css/style.css` 796 → 137 lines (tokens, fonts, page base); `index.html`; `tests/budgets.js` (every CSS file 1,200 lines and 64 KB); code.md, guidelines.md, testing.md, open-items.md, START.md.
+- Own choices: three comments corrected (reduced motion now at the end of menus.css, core-text.js, the motion section in style.css); code.md's `inbox/` and `.gitignore` rows joined and one library detail shortened to keep it within budget.
+- Tested: joining the four files back gives the old `style.css` line for line except the headers and those three comments; full pixel test: the same report, 12 of 438 images differ, run again in pairs only as two runs of the old code do (window height, last pixel column); render test; from `file://` (headless Edge) and the test server with real mouse and keys: bars, hover panel, tooltip, colour picker, Text menu, right-click menu, dialogs, light and dark.
+- Open: none.

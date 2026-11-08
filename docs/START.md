@@ -55,19 +55,20 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 - Rounds 1 to 96 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Over budget
-  today: `js/render.js`, `css/style.css` (the script names them).
+  today: `js/render.js` (the script names it).
 - Round 92 done (92a, 92b): every doc within budget and in the present tense, no round numbers in the manual's text;
   `css/style.css` also has a character budget. Round 93 done: `tools.js` step B0 (the shared tool state in one object `S`, the head in `js/tools-base.js`). Round 94
   done: `tools.js` split as pure moves into five `tools-*.js` files. Round 95 done: the analysis of core.js, render.js, style.css
   ([history/round-95-analysis.md](history/round-95-analysis.md)); its split rounds agreed: round 96 done (`core.js` into
-  four files as pure moves), rounds 97 (`style.css`) and 98 (`render.js`) next.
+  four files as pure moves), round 97 done (`style.css` into `style.css`, `bars.css`, `panels.css`, `menus.css` as
+  pure moves), round 98 (`render.js`) next.
 - Recent: round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **Planned next** ([open-items.md](open-items.md), "Planned next"): the split rounds 97 (`style.css`) and 98
+- **Planned next** ([open-items.md](open-items.md), "Planned next"): the split round 98
   (`render.js`); the template library, layers, process flow diagrams; later an Electron app.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 
