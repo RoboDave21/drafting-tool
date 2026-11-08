@@ -36,7 +36,7 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 100 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
+Rounds 73 to 102 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
 **The clean-up rounds are all done:** the follow-ups of round 88 ([history/round-88-review.md](history/round-88-review.md));

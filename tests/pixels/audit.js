@@ -46,7 +46,9 @@ async function drawRect(b) {
   const c = await rectOf(b, '#canvas');
   const x0 = c[0] + c[2] * 0.45, y0 = c[1] + c[3] * 0.45;
   await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x0, y: y0, button: 'left', buttons: 1, clickCount: 1 });
+  const t0 = Date.now();
   for (let k = 1; k <= 6; k++) { await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + k * 20, y: y0 + k * 12, button: 'left', buttons: 1 }); await sleep(20); }
+  await sleep(Math.max(0, 400 - (Date.now() - t0))); // round 102: held at least 0.4 s, a press under 0.25 s is a click (round 101)
   await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x0 + 120, y: y0 + 72, button: 'left', buttons: 0, clickCount: 1 });
   await sleep(200);
   await b.evalJs(`(async function(){ DT.setTool('select');

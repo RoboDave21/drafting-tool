@@ -101,18 +101,18 @@
   <div class="grp">
     <button id="btnBrush" aria-label="Copy style" title="Copy style: from the selected object to the next one you click (nothing selected: click the source first)"></button>
   </div>
-  <div class="brk"></div><!-- second row: Size, Position, Arrange, Modify; places never change with the selection -->
-  <div class="grp" id="gGeo"><label>Size</label>
-    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="123456"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="123456"><span class="u unitLen">m</span></label>
-    <button id="btnLock" tabindex="-1" title="Keep the proportions"></button>
-    <label class="fld" title="Corner radius; it stays the same when you resize the shape"><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s"><span class="u unitLen">m</span></label>
-  </div>
+  <div class="brk"></div><!-- second row: Position, Size, Arrange, Modify (first where, then how big); places never change with the selection -->
   <div class="grp" id="gPos"><label>Position</label>
     <label class="fld" title="Bottom left corner (a line: its first point). Type +30 to move by 30, =-30 for the position -30"><span class="k">X</span><input type="text" id="geoX" data-fit="123456"><span class="u unitLen">m</span></label>
     <label class="fld" title="Y goes up. Type +30 to move by 30, =-30 for the position -30"><span class="k">Y</span><input type="text" id="geoY" data-fit="123456"><span class="u unitLen">m</span></label>
     <label class="fld" title="Angle, counter-clockwise (0° to the right). Type +15 to turn further, =-30 for -30°"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s"><span class="u">&deg;</span></label>
     <button id="btnPin" title="No longer moved, resized or turned by accident. To unlock: click it, then Lock again"></button>
+  </div>
+  <div class="grp" id="gGeo"><label>Size</label>
+    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="123456"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="123456"><span class="u unitLen">m</span></label>
+    <button id="btnLock" tabindex="-1" title="Keep the proportions"></button>
+    <label class="fld" title="Corner radius; it stays the same when you resize the shape"><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s"><span class="u unitLen">m</span></label>
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">

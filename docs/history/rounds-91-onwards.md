@@ -93,3 +93,10 @@ nothing else in this file.
 - Own choices: weights shown as a redraw would draw them (lines on whole pixels, 1.5 px = 2 screen px and 2 px = 3 at 125 / 150 %); red marks by eye for icons whose details run together at 2 px; recommendation 1 px plus redrawing the soft curves.
 - Tested: the sheet: devicePixelRatio and screenshot widths 1566 / 1959 / 2349 px; a 1 CSS px line measured 1 / 2 / 2 screen px; the rectangle icon's edge 1 / 1 / 1 px at 1 px, 1.5 (grey edges) / 2 / 2 at 1.5 px, 2 / 3 / 3 at 2 px; bar colour and icon colour equal to --bar and --text in both modes. Not tested: none of the app's tests (nothing changed).
 - Open: his choice of the line weight, from the sheet (the master chat asks him).
+
+**Round 102, 2026-11-08: pipe, freehand and opacity icons redrawn pixel-sharp; the second row reads Position, then Size.**
+- Agreed: his decisions from the 102a sheet: 1 px lines; the pipe's bend sharp and bigger (his wish during the round), its centre line in the middle; the freehand end sharp; the opacity icon larger with visible dots (his Figma screenshots); Position before Size.
+- Changed: ui-icons.js `TOOL_ICON.pipe`, `TOOL_ICON.free`, new `opacityIcon(d)`; ui-bars.js draws it per scaling (again on `dt-scale`); index.html `#gPos` before `#gGeo`; audit.js holds the rectangle drag 0.4 s.
+- Own choices: the pipe 8 px wide (the only width centred at all three scalings); sharp curves with `crispEdges`; the opacity icon drawn per scaling (1 px dots at 100 %, 2 px at 125 / 150 %).
+- Tested: full pixel test before and after (same 18 known colour picker / pipe table items; only the three icons and the swapped groups differ; pipe and freehand sharpness 1.0); real mouse and keys on the test server and `file://` at 100 / 150 %: X / Y / W / H typing. Not tested: render and Text menu tests (no drawing or text change).
+- Open: none.

@@ -169,9 +169,12 @@
     // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
     cloud: cloudIcon(15, 11, 3, 10),
     line: '<path d="M3.5 16.5l13-13"/>',
-    // round 31: a pipe with a bend, its outline and a dash-dot centre line; lines on half pixels. Round 84 (David): mirrored
-    // left - right (x -> 20 - x), the pipe comes in from the right and bends down on the left
-    pipe: '<path d="M17.5 4.5H10.5A8 8 0 0 0 2.5 12.5V18.5H8.5V12.5A2 2 0 0 1 10.5 10.5H17.5Z"/><path d="M19 7.5H10.5A5 5 0 0 0 5.5 12.5V20" stroke-dasharray="3.5 1.5 1 1.5" stroke-linecap="butt"/>',
+    // a pipe coming in from the right and bending down on the left, its outline and a dash-dot centre line (docs/design/icons.md).
+    // Round 102 (his report: the bend blurry, the centre line not in the middle): 8 px wide (the only width whose middle is a
+    // whole screen pixel at 100, 125 and 150 %), the bend's radii 11 / 7 / 3 round 13.5 / 13.5, drawn on whole pixels
+    // (crispEdges); the centre line as separate pieces ending on whole pixels: the bend one dash, then a dot, then a dash
+    pipe: '<path d="M17.5 2.5H13.5A11 11 0 0 0 2.5 13.5V17.5H10.5V13.5A3 3 0 0 1 13.5 10.5H17.5Z" shape-rendering="crispEdges"/>' +
+      '<path d="M14 6.5H13.5A7 7 0 0 0 6.5 13.5V14M15 6.5H16M6.5 15V16M17 6.5H19M6.5 17V19" stroke-linecap="butt" shape-rendering="crispEdges"/>',
     // round 50: a belt conveyor seen from above (the belt, a drum near each end, an arrowhead) and a screw conveyor (the trough,
     // its slanted flights, the motor beyond its end); lines on half pixels. Round 84 (David): the screw turned by 180° (x -> 20 - x,
     // y -> 20 - y), the motor on the left; the flights keep their slant
@@ -180,7 +183,9 @@
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="4.5" y="4.5" width="4" height="4" class="ifill"/><rect x="10.5" y="11.5" width="4" height="4" class="ifill"/>', // round 87b: the corner squares' edges on half pixels (on whole numbers they were smeared over two pixels)
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
-    free: '<path d="M3 15c2.2-6.2 4.5-8.8 6.8-5.5s3.4 4.5 5.6 0S17.2 3.5 18 3.5"/>',
+    // round 102 (his report: the end blurry): the same wave, point-symmetric about the middle, its top and bottom on half
+    // pixels, square ends on whole pixels, drawn on whole pixels (crispEdges)
+    free: '<path d="M3.5 16C4.5 11 5.5 7.5 7.5 7.5S10.5 12.5 12.5 12.5 15.5 9 16.5 4" stroke-linecap="butt" shape-rendering="crispEdges"/>',
     text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>',
     // round 64: callouts. A number in a circle (a 1 in it) with its leader to a dot; a number over a short line; a note: two
     // text lines over a line, the leader to an open arrowhead. Lines on half pixels, the leaders at 45° through pixel centres.
@@ -194,6 +199,22 @@
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>'
   };
 
+  // The opacity icon of every opacity field (round 27b, like Figma; round 102, his report: the dots too small to see): a rounded
+  // square, a staircase of 1 + 2 + 3 dots towards the lower right. Drawn for the scaling d in screen pixels (like the key caps'
+  // mouse), so the dots are whole pixels evenly apart: 100 %: 13 px, 1 px dots 2 px apart; 125 %: 16 px, 2 px dots;
+  // 150 %: 18 px, 2 px dots. The svg stays 13 CSS px (the field's slot); data-ink is the square's size in screen px, so
+  // ui-bars.js can give snapIcons its box in CSS px; ui-bars.js draws it again on 'dt-scale'.
+  function opacityIcon(d) {
+    const S = 13 * d, s = d < 1.2 ? 1 : Math.round(d * 1.4);
+    let F = Math.floor(S + 0.01); // the square, outside to outside
+    if ((F - 2 - 3 * s) % 2) F--;
+    const half = (F - 2 - 3 * s) / 2, g = Math.floor(half / 2), m = half - g, at = function (k) { return 1 + m + k * (s + g); };
+    let dots = '';
+    [[2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(function (c) { dots += '<rect x="' + at(c[0]) + '" y="' + at(c[1]) + '" width="' + s + '" height="' + s + '"/>'; });
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" data-ink="' + F + '" fill="none" stroke="currentColor" stroke-width="1">' +
+      '<rect x=".5" y=".5" width="' + (F - 1) + '" height="' + (F - 1) + '" rx="' + 2 * d + '"/><g fill="currentColor" stroke="none">' + dots + '</g></svg>';
+  }
+
   // for the other ui files
-  Object.assign(U, { ICON: ICON, TOOL_ICON: TOOL_ICON, cloudIcon: cloudIcon, svg: svg });
+  Object.assign(U, { ICON: ICON, TOOL_ICON: TOOL_ICON, cloudIcon: cloudIcon, svg: svg, opacityIcon: opacityIcon });
 })();
