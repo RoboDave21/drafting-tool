@@ -207,7 +207,7 @@
   // the label's text style for a new pipe (its label is off unless chosen)
   DT.pipeTextStyle = function () {
     const st = DT.style;
-    return Object.assign({ textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline }, DT.toolStyle('pipe').textAuto ? { textAuto: true } : {}); // round 75: Auto text, as the Pipe tool remembers it
+    return Object.assign({ textH: DT.toolStyle('pipe').textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline }, DT.toolStyle('pipe').textAuto ? { textAuto: true } : {}); // round 75: Auto text, as the Pipe tool remembers it; round 89: its fixed size too (per tool)
   };
   // Make pipe (right-click on a line or an open polyline): the same points become the corners of the centre line
   // (curves are straightened: a pipe's bends come from its corners); its line colour, width and type stay.

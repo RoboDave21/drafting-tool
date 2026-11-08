@@ -33,16 +33,39 @@
   DT.SHADOW_COLOR = '#111827';
   DT.UNITS = { mm: 1, cm: 10, m: 1000 };
 
-  DT.newDoc = function () {
+  // Round 75: Auto text is 1.4 m high (the capital) and an Auto line 0.2 m wide IN THE PLANT. Round 89 (his wish): he sets
+  // these sizes himself in the scale dialog ("Auto sizes in the plant"); they belong to the drawing (doc.autoText,
+  // doc.autoLine in real mm; missing = 1400 / 200, so every drawing from rounds 75 to 88 keeps its look), and the sizes
+  // given there with OK become the standard on this PC (localStorage dt.autoSizes) that every NEW drawing starts with.
+  DT.AUTO_TEXT = 1400; // real mm, the standard out of the box
+  DT.AUTO_LINE = 200;
+  DT.AUTO_TEXT_LIM = [10, 20000]; // real mm: what the dialog's fields take (0.01 to 20 m)
+  DT.AUTO_LINE_LIM = [10, 5000]; // 0.01 to 5 m
+  const AUTO_KEY = 'dt.autoSizes';
+  const inLim = function (v, l, def) { return typeof v === 'number' && isFinite(v) && v >= l[0] && v <= l[1] ? v : def; };
+  // the standard on this PC: { text, line } in real mm
+  DT.autoStandard = function () {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(AUTO_KEY) || 'null'); } catch (e) { /* storage not available or broken */ }
+    o = o && typeof o === 'object' ? o : {};
+    return { text: inLim(o.text, DT.AUTO_TEXT_LIM, DT.AUTO_TEXT), line: inLim(o.line, DT.AUTO_LINE_LIM, DT.AUTO_LINE) };
+  };
+  DT.setAutoStandard = function (text, line) {
+    try { localStorage.setItem(AUTO_KEY, JSON.stringify({ text: text, line: line })); } catch (e) { /* storage not available */ }
+  };
+
+  // fresh: a new, empty drawing (a new tab, the drawing open at the start): it takes the Auto sizes standard on this PC;
+  // without it (the base a file is opened onto) the sizes of a drawing that has none, 1.4 m / 0.2 m
+  DT.newDoc = function (fresh) {
     // grid.size is the grid spacing in real millimetres; images holds the data of the pictures
     // (see picture.js) and plans the files of the plans (plan.js), each stored once and referenced
     // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
     // xlines are the construction lines (round 19), endless helper lines that are never exported
-    // annoScale (round 75): the scale the Auto text and lines are sized for; 0 = the same as the drawing (DT.annoScale)
-    return { app: 'drafting-tool', version: 6, mmPerUnit: 100, annoScale: 0, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
+    const a = fresh ? DT.autoStandard() : { text: DT.AUTO_TEXT, line: DT.AUTO_LINE };
+    return { app: 'drafting-tool', version: 6, mmPerUnit: 100, autoText: a.text, autoLine: a.line, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
-  DT.doc = DT.newDoc();
+  DT.doc = DT.newDoc(true);
   DT.fileName = 'Untitled';
   DT.fileHandle = null;
   DT.filePath = null; // where a double-clicked drawing is (SetupSave.cmd), until it is saved through the save window
@@ -57,14 +80,14 @@
   DT.overlay = {}; // temporary screen decorations (marquee, calibration line, size label)
 
   // Style used for the next shape that is drawn. Round 33 (his report: a shadow set for a circle came on his next pipe):
-  // every drawing tool remembers its own style; only the text height is shared by all tools (round 33c, his wish: the
-  // line width per tool too; it was shared in round 33 and 33b).
+  // every drawing tool remembers its own style; the text height was shared by all tools from round 33c to 88 (round 89,
+  // his wish: per tool too, so a conveyor label's size is not changed by a text block's; the line width per tool since 33c).
   // Circle and oval are one tool (one memory). A dimension's fill is the background behind its text (it used to be
   // the separate dimFill). DT.style is the memory of the tool in use, or of the drawing tool used last while a tool
   // that draws nothing (Select, Edit points, Move view …) is active.
-  // Round 33b (his answer: "each tool should remember them"): the memories, the shared text height and the drawing tool
-  // used last are kept. Round 61 (his report: a rectangle in a new drawing got the fill of an earlier drawing): they are
-  // kept PER DRAWING, inside the drawing (DT.doc.toolStyles = { version, shared: { textH }, tools: { <tool>: { <key>: value } },
+  // Round 33b (his answer: "each tool should remember them"): the memories and the drawing tool used last are kept.
+  // Round 61 (his report: a rectangle in a new drawing got the fill of an earlier drawing): they are
+  // kept PER DRAWING, inside the drawing (DT.doc.toolStyles = { version, shared: {} (the text height until round 88), tools: { <tool>: { <key>: value } },
   // last: <tool> }), so they are saved in the .dtool file, kept in the crash backup and swapped with the drawing when
   // another tab is shown. They are no longer kept in the browser for all drawings (localStorage dt.styles of rounds 33b to
   // 60, removed once at the start). A new drawing starts with the defaults below, and so does a drawing saved before round 61
@@ -85,18 +108,17 @@
   DT.TEXT_H = 1.4;
   DT.LINE_W = 0.25;
   // Round 75 (his finding of 2026-11-07: the sizes he likes are constant in the plant, not on paper): Auto text is 1.4 m
-  // high (the capital) and an Auto line 0.2 m wide IN THE PLANT; on paper that is divided by the annotation scale: at 1:400
-  // 3.5 mm and 0.5 mm, at 1:150 9.33 mm and 1.33 mm, at 1:100 14 mm and 2 mm. The annotation scale is the drawing's own
-  // (DT.doc.annoScale, the scale dialog's "Annotations as at:"), 0 = the same as the drawing. An object with textAuto /
+  // high (the capital) and an Auto line 0.2 m wide IN THE PLANT (round 89: the drawing's own sizes, doc.autoText /
+  // doc.autoLine, set in the scale dialog); on paper that is divided by the drawing scale: at 1:400 3.5 mm and 0.5 mm, at
+  // 1:150 9.33 mm and 1.33 mm, at 1:100 14 mm and 2 mm. (Rounds 75 to 88 had an annotation scale of its own, the scale
+  // dialog's "Annotations as at"; round 89 removed it, his decision: Auto follows the drawing scale.) An object with textAuto /
   // autoW keeps the flag AND the size it gives now (textH / strokeWidth, mm on paper), so an older version of the app, the
   // PNG and the PDF draw the right size; DT.syncAuto puts the size right after every change (DT.commit, opening a file, a
   // new object). Pipes and conveyors keep their own Auto width, which follows their real size (pipe.js, conveyor.js).
-  DT.AUTO_TEXT = 1400; // real mm
-  DT.AUTO_LINE = 200;
-  DT.ANNO_SCALES = [100, 150, 200, 300, 400, 500]; // the choices of "Annotations as at:"
-  DT.annoScale = function (d) { d = d || DT.doc; return d.annoScale > 0 ? d.annoScale : d.mmPerUnit || 1; };
-  DT.autoTextH = function (d) { return Math.min(150, Math.max(0.3, DT.AUTO_TEXT / DT.annoScale(d))); }; // within the text field's limits
-  DT.autoLineW = function (d) { return Math.min(20, Math.max(0.05, DT.AUTO_LINE / DT.annoScale(d))); }; // within the width field's limits
+  DT.autoTextReal = function (d) { d = d || DT.doc; return inLim(d.autoText, DT.AUTO_TEXT_LIM, DT.AUTO_TEXT); };
+  DT.autoLineReal = function (d) { d = d || DT.doc; return inLim(d.autoLine, DT.AUTO_LINE_LIM, DT.AUTO_LINE); };
+  DT.autoTextH = function (d) { d = d || DT.doc; return Math.min(150, Math.max(0.3, DT.autoTextReal(d) / (d.mmPerUnit || 1))); }; // within the text field's limits
+  DT.autoLineW = function (d) { d = d || DT.doc; return Math.min(20, Math.max(0.05, DT.autoLineReal(d) / (d.mmPerUnit || 1))); }; // within the width field's limits
   const AUTO_W = { box: 1, text: 1, line: 1, dim: 1, free: 1, path: 1, poly: 1, call: 1 }; // pipes and conveyors: their own rule
   const AUTO_T = { box: 1, text: 1, dim: 1, poly: 1, conv: 1, call: 1 }; // the labels of shapes, pipes and conveyors too
   DT.syncAuto = function (s, d) {
@@ -117,19 +139,19 @@
     if (st.textAuto && s.textH != null && AUTO_T[s.type]) s.textAuto = true;
     return DT.syncAuto(s);
   };
-  const SHARED_DEFAULT = { textH: DT.TEXT_H }; // the fixed text height is shared (round 33c); Auto text is per tool (round 75)
+  // textH per tool: round 89 (shared by all tools from round 33c to 88)
   function defaultStyle(t) {
-    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
+    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, textH: DT.TEXT_H, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: true, textAuto: true, // round 43: pipes start with the Auto line width (round 50: conveyors too); round 75: every tool, and Auto text
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
   }
-  const STYLE_VERSION = 2; // of DT.doc.toolStyles (round 61; 2 = round 75, Auto text and widths)
+  const STYLE_VERSION = 3; // of DT.doc.toolStyles (round 61; 2 = round 75, Auto text and widths; 3 = round 89, the text height per tool)
   // the memories of a new drawing: every tool's defaults
   DT.newToolStyles = function () {
     const tools = {};
     for (const t of DT.STYLE_TOOLS) tools[t] = defaultStyle(t);
-    return { version: STYLE_VERSION, shared: Object.assign({}, SHARED_DEFAULT), tools: tools, last: 'rect' };
+    return { version: STYLE_VERSION, shared: {}, tools: tools, last: 'rect' };
   };
   // a stored value if it is of the same kind as the default (decimals: Auto = null or a number)
   function storedOr(def, v) {
@@ -145,14 +167,15 @@
       for (const t of DT.STYLE_TOOLS) { m.tools[t].textAuto = false; if (t !== 'pipe' && t !== 'conv') m.tools[t].autoW = false; }
     }
     if (!isObj(o)) return m;
+    // round 89: the text height shared by all tools (rounds 33c to 88) becomes every tool's own
     const sh = isObj(o.shared) ? o.shared : {};
-    for (const k in m.shared) if (typeof sh[k] === 'number' && sh[k] > 0 && isFinite(sh[k])) m.shared[k] = sh[k];
+    if (!(o.version >= 3) && typeof sh.textH === 'number' && sh.textH > 0 && isFinite(sh.textH)) for (const t of DT.STYLE_TOOLS) m.tools[t].textH = sh.textH;
     const tl = isObj(o.tools) ? o.tools : {};
     for (const t of DT.STYLE_TOOLS) {
       const s = tl[t];
       if (!isObj(s)) continue;
       for (const k in m.tools[t]) {
-        if (!Object.prototype.hasOwnProperty.call(s, k) || k === 'strokeWidth' && !(s[k] > 0) || k === 'strokeOpacity' && !(s[k] >= 0.1 && s[k] <= 1)) continue; // a width must be > 0, an opacity 10 to 100 % (round 54)
+        if (!Object.prototype.hasOwnProperty.call(s, k) || (k === 'strokeWidth' || k === 'textH') && !(s[k] > 0) || k === 'strokeOpacity' && !(s[k] >= 0.1 && s[k] <= 1)) continue; // a width must be > 0, an opacity 10 to 100 % (round 54)
         m.tools[t][k] = storedOr(m.tools[t][k], s[k]);
       }
     }
@@ -162,10 +185,10 @@
   // the memories of the open drawing (made when first needed, so every drawing has them)
   function mem() {
     const d = DT.doc, m = d.toolStyles;
-    if (!m || !isObj(m.tools) || !isObj(m.shared)) d.toolStyles = DT.newToolStyles();
+    if (!m || !isObj(m.tools)) d.toolStyles = DT.newToolStyles();
     return d.toolStyles;
   }
-  // every key of a tool's memory (and the shared text height) is an accessor over the open drawing's memories
+  // every key of a tool's memory is an accessor over the open drawing's memories
   function prop(m, k, read) {
     Object.defineProperty(m, k, { enumerable: true, get: function () { return read()[k]; },
       set: function (v) { const o = read(); if (o[k] !== v) { o[k] = v; DT.dirty = true; } } });
@@ -175,7 +198,6 @@
     const m = {};
     const own = function () { const all = mem().tools; return all[t] || (all[t] = defaultStyle(t)); };
     for (const k in defaultStyle(t)) prop(m, k, own);
-    for (const k in SHARED_DEFAULT) prop(m, k, function () { return mem().shared; });
     toolStyles[t] = m;
   }
   // round 61: the memory of rounds 33b to 60, one for all drawings in this browser, is dropped
@@ -186,13 +208,11 @@
   // true while every tool and the text height of this drawing are as in a new drawing
   DT.stylesAreDefault = function () {
     const m = mem(), d = DT.newToolStyles();
-    if (JSON.stringify(m.shared) !== JSON.stringify(d.shared)) return false;
     return DT.STYLE_TOOLS.every(function (t) { return JSON.stringify(m.tools[t]) === JSON.stringify(d.tools[t]); });
   };
   // Reset styles of all tools (round 33b, right-click on the empty drawing): every memory of this drawing back to the defaults
   DT.resetToolStyles = function () {
     for (const t of DT.STYLE_TOOLS) { const d = defaultStyle(t); for (const k in d) toolStyles[t][k] = d[k]; }
-    for (const k in SHARED_DEFAULT) toolStyles.rect[k] = SHARED_DEFAULT[k];
   };
   DT.toolStyle = function (t) { return toolStyles[DT.styleMemoryOf(t)] || toolStyles[DT.lastStyleTool]; };
   // the memory the style bar shows and changes while nothing is selected
@@ -340,12 +360,12 @@
   DT.getHistory = function () { return hist; };
   DT.setHistory = function (h) { hist = h; };
   function snap() {
-    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, annoScale: DT.doc.annoScale || 0, unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 }, xlines: DT.doc.xlines || [] });
+    return JSON.stringify({ shapes: DT.doc.shapes, mmPerUnit: DT.doc.mmPerUnit, autoText: DT.autoTextReal(), autoLine: DT.autoLineReal(), unit: DT.doc.unit, origin: DT.doc.origin || { x: 0, y: 0 }, xlines: DT.doc.xlines || [] });
   }
   // Call after every finished change. Records an undo step and redraws.
   DT.commit = function () {
     if (DT.plansFirst) DT.plansFirst();
-    DT.syncAutoAll(); // round 75: Auto text and widths follow the scale and the annotation scale
+    DT.syncAutoAll(); // round 75: Auto text and widths follow the scale (round 89: and the drawing's Auto sizes)
     const s = snap();
     if (hist.stack[hist.idx] !== s) {
       hist.stack.length = hist.idx + 1;
@@ -480,9 +500,12 @@
     doc.palettes = DT.cleanPalettes(doc.palettes);
     // round 77: the tool choices saved in the drawing (a drawing saved before round 77 has none: the standard choices)
     doc.toolChoices = DT.cleanToolChoices(doc.toolChoices);
-    // round 75: the annotation scale (missing = the same as the drawing); the Auto sizes put right (an older version of the
-    // app may have changed the scale of a drawing with Auto objects)
-    if (!(doc.annoScale > 0)) doc.annoScale = 0;
+    // round 89: the drawing's Auto sizes in the plant (missing or broken = 1.4 m / 0.2 m, the sizes of rounds 75 to 88); the
+    // annotation scale of rounds 75 to 88 is dropped (his decision: Auto follows the drawing scale), so in a drawing that had
+    // one other than its scale the Auto objects change size here. Then the Auto sizes are put right (also: an older version
+    // of the app may have changed the scale of a drawing with Auto objects)
+    doc.autoText = DT.autoTextReal(doc); doc.autoLine = DT.autoLineReal(doc);
+    delete doc.annoScale;
     DT.syncAutoAll(doc);
   };
   DT.migrateShape = function (s) {

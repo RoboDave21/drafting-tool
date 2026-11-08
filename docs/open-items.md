@@ -41,7 +41,7 @@ large, tool choices per drawing, guides everywhere and the callout staying selec
 change, three small ones, round 81, pictures and PDF pages as Plan or Object, round 82, Show / Hide label for pipes, and
 round 83, tooltips in the app's own design, round 84, the left toolbar tidy: it only makes, the top bars change, round 85, the
 side handles of a frame as bars like the middle grips, round 86, the symbol panel's character once, round 87, subtle
-uniform motion) are done: agreed in the feedback
+uniform motion; round 89, his own Auto sizes in the plant and the text size per tool, agreed 2026-11-08) are done: agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 

@@ -45,7 +45,7 @@
     const t = make();
     tabs.push(t);
     active = t;
-    DT.doc = DT.newDoc(); DT.sel = new Set();
+    DT.doc = DT.newDoc(true); DT.sel = new Set(); // round 89: with the Auto sizes standard on this PC
     DT.setHistory(DT.newHistory()); DT.resetHistory();
     DT.fileName = 'Untitled'; DT.fileHandle = null; DT.filePath = null; DT.dirty = false;
     DT.setTool('select');

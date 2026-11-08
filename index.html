@@ -459,13 +459,13 @@
     <p class="row">1 : <input type="text" id="scaleN" class="num wide" title="Up / Down or the mouse wheel: the next usual scale"></p>
     <p>If you do not know it, measure a known distance on a plan.</p>
     <p><button type="button" id="btnCalibrate">Set scale with two points</button></p>
-    <!-- round 75: the annotation scale of the drawing, which Auto text (1.4 m) and Auto lines (0.2 m in the plant) follow -->
-    <p class="row" id="annoRow"><label>Annotations as at</label>
-      <select id="annoScale" title="The scale Auto text and Auto lines are sized for: text 1.4 m high and lines 0.2 m wide in the plant at this scale. Same as the drawing, or a scale of its own (like the annotation scale in AutoCAD).">
-        <option value="0">same as the drawing</option><option value="100">1:100</option><option value="150">1:150</option><option value="200">1:200</option>
-        <option value="300">1:300</option><option value="400">1:400</option><option value="500">1:500</option>
-      </select></p>
-    <p id="annoNote" class="muted"></p>
+    <!-- round 89 (his wish): the drawing's Auto sizes in the plant; OK also makes them the standard for new drawings on this PC -->
+    <h4>Auto sizes in the plant</h4>
+    <p>Auto text and Auto lines have these sizes in the plant at every scale. OK also makes them the standard for new drawings on this PC.</p>
+    <p class="row"><label for="autoTextIn">Text</label><input type="text" id="autoTextIn" class="num wide" title="The height of Auto text in the plant (the capital). Click into it, then the mouse wheel: 0.1 m per notch (rough), Up / Down: 0.01 m per press (fine). Shift: 1 m per notch, 0.1 m per press."> m</p>
+    <p class="row"><label for="autoLineIn">Lines</label><input type="text" id="autoLineIn" class="num wide" title="The width of Auto lines in the plant. Click into it, then the mouse wheel: 0.05 m per notch (rough), Up / Down: 0.01 m per press (fine). Shift: 0.5 m per notch, 0.1 m per press."> m</p>
+    <p id="autoNote" class="muted"></p>
+    <p><button type="button" id="autoStd" title="Text 1.4 m and lines 0.2 m, the sizes out of the box">Standard</button></p>
     <div class="actions">
       <button type="button" class="cancel">Cancel</button>
       <button value="ok" class="primary" id="scaleOk">OK</button>

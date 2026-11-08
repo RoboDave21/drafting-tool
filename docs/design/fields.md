@@ -75,6 +75,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   | colour values (the colour picker) | 1 (C 0.005) | 5 to the next multiple of 5 (C 0.01) | 10 (C 0.05) | colorpick.js `FIELDS` |
   | dialogs: a scale, a resolution | the next usual value | the same | the same | `{ list: SCALES }`, the DPI list |
   | dialogs: a pixel width | 10 px | 100 px to the next 100 | 100 px | `{ step: 10, wheel: 100, big: 100 }` |
+  | dialogs: an Auto size in the plant in m (round 89, his wish) | 0.01 m | Text 0.1 m, Lines 0.05 m, to the next multiple | keys 0.1 m; wheel Text 1 m, Lines 0.5 m | `{ step: 0.01, big: 0.1, wheel: 0.1 / 0.05, wheelBig: 1 / 0.5, grid: 0.01 }` (`wheelBig` without `keep`: Shift + wheel its own step) |
 
 - **Limits and clamping**: a step beyond a limit stops at the limit; from the limit nothing happens. A typed value beyond the limits
   is clamped and the field shows what counts (`150 %` shows `100`). Sizes never 0 or below (`pos`), the corner radius at most the
@@ -139,7 +140,7 @@ Width in CSS px.
 | colour picker R, G, B | colour picker | colour value | 76 | gaps 6 px |
 | colour picker Hex, L / C / H | colour picker | colour value | 240 / 92 | Hex one field with `#` as its letter; L %, C, H ° |
 | `scaleN`, `planScaleN` | Drawing scale, Plan scale dialogs | list of scales | 68 (dialog) | 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000 |
-| `annoScale` (a dropdown, not a number field) | Drawing scale dialog, `Annotations as at` (round 75) | list | as wide as its longest choice | the dialogs' dropdown (`dressSelect`): `same as the drawing (1:n)`, 1:100, 1:150, 1:200, 1:300, 1:400, 1:500; Up / Down on it step the choice; the note under it says what Auto gives on paper |
+| `autoTextIn`, `autoLineIn` | Drawing scale dialog, `Auto sizes in the plant` (round 89; replaced the `Annotations as at` dropdown of round 75) | Auto size in the plant (m) | 68 (dialog) | Text 0.01 to 20 m, Lines 0.01 to 5 m; typed with `+n` and units (`120 cm`); stored in whole real mm, shown with up to 3 decimals; every step and every typed key resizes the drawing's Auto objects at once (a preview, no undo step); Esc after typing puts the value back and keeps the dialog open, Esc again is Cancel; Enter is OK as in every dialog; the note under them says what they give on paper at the scale typed above; `Standard` = 1.4 / 0.2 m |
 | `exDpi` | Export dialog | list | 68 (dialog) | 72, 96, 150, 200, 300, 400, 600, 1200 |
 | `exPx` | Export dialog | pixels | 68 (dialog) | 10 / 100 px |
 | `calibLen` | calibration dialog | typed length | 68 (dialog) | typed exactly, no steps (`realLen` of the Resize dialog gone in round 80) |

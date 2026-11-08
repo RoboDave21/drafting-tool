@@ -98,30 +98,79 @@
   document.querySelectorAll('dialog select').forEach(dressSelect);
 
   function scaleText() { return String(parseFloat(DT.doc.mmPerUnit.toFixed(DT.doc.mmPerUnit < 10 ? 2 : 1))); }
-  // Round 75: the annotation scale ("Annotations as at"), the scale Auto text (1.4 m) and Auto lines (0.2 m in the plant)
-  // are sized for; "same as the drawing" names the scale typed above it; the note says what Auto gives.
-  const AS = $('annoScale');
-  function annoShow() {
-    const n = DT.parseNum($('scaleN').value), a = Number(AS.value) || (n > 0 ? n : DT.doc.mmPerUnit), nice = function (v) { return parseFloat(v.toFixed(2)); };
-    AS.options[0].text = 'same as the drawing (1:' + (n > 0 ? parseFloat(n.toFixed(n < 10 ? 2 : 1)) : scaleText()) + ')';
-    AS.value = AS.value; // the dressed button shows the new words
-    const d = { annoScale: a, mmPerUnit: a };
-    $('annoNote').textContent = 'Auto text ' + nice(DT.autoTextH(d)) + ' mm and Auto lines ' + nice(DT.autoLineW(d)) + ' mm on paper (1.4 m and 0.2 m in the plant).';
+  // Round 89 (his wish): "Auto sizes in the plant", the drawing's own Auto text height and Auto line width in real metres
+  // (doc.autoText / doc.autoLine in real mm, core.js). While he types or steps, the drawing's Auto texts and lines resize at
+  // once (a preview, no undo step); OK keeps them (one undo step with the scale, the drawing unsaved) and makes them the
+  // standard for new drawings on this PC (DT.setAutoStandard); Cancel, Esc or Set scale with two points put the drawing back.
+  // The note under the fields says what they give on paper at the scale typed above.
+  const AT = $('autoTextIn'), AL = $('autoLineIn'), AUTO_FIELDS = [AT, AL];
+  let autoOpen = null; // the drawing's sizes when the dialog opened: { text, line } (real mm)
+  const shownM = function (mm) { return String(parseFloat((mm / 1000).toFixed(3))); };
+  const mOf = function (str) { return DT.calc(str, function (u) { return u ? DT.UNITS[u] / 1000 : 1; }); }; // m; "140 cm" works too
+  // the size a field gives in real mm (typed "+0.2" adds to the value it showed), within its limits; NaN while not a number
+  function fieldMm(el, lim) {
+    const v = DT.parseEntry(el.value, DT.parseNum(el.dataset.now), mOf);
+    return isFinite(v) && v > 0 ? Math.min(lim[1], Math.max(lim[0], Math.round(v * 1000))) : NaN;
   }
-  $('scaleN').addEventListener('input', annoShow);
-  AS.addEventListener('change', annoShow);
+  function autoNote() {
+    const n = DT.parseNum($('scaleN').value), sc = n > 0 ? n : DT.doc.mmPerUnit;
+    const d = { mmPerUnit: sc, autoText: DT.doc.autoText, autoLine: DT.doc.autoLine }, nice = function (v) { return parseFloat(v.toFixed(2)); };
+    $('autoNote').textContent = 'At 1:' + parseFloat(sc.toFixed(sc < 10 ? 2 : 1)) + ' on paper: text ' + nice(DT.autoTextH(d)) + ' mm, lines ' + nice(DT.autoLineW(d)) + ' mm.';
+  }
+  // the preview: the drawing takes the sizes in the fields (those that are a number now)
+  function autoPreview() {
+    if (!autoOpen) return;
+    const t = fieldMm(AT, DT.AUTO_TEXT_LIM), l = fieldMm(AL, DT.AUTO_LINE_LIM);
+    if (t > 0) DT.doc.autoText = t;
+    if (l > 0) DT.doc.autoLine = l;
+    DT.syncAutoAll();
+    DT.refresh();
+    autoNote();
+  }
+  function autoShow(el, mm) { el.value = el.dataset.now = shownM(mm); }
+  AUTO_FIELDS.forEach(function (el) {
+    el.addEventListener('input', autoPreview);
+    el.addEventListener('change', function () { // Enter, Tab or a click elsewhere: the field shows what counts
+      autoPreview();
+      autoShow(el, el === AT ? DT.autoTextReal() : DT.autoLineReal());
+    });
+    // a click selects the whole value, so typing replaces it (docs/design/fields.md)
+    let focusing = false;
+    el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
+    el.addEventListener('mouseup', function (e) { if (focusing) { e.preventDefault(); el.select(); } focusing = false; });
+    // Esc throws away what was typed and shows the value from before (a second Esc is Cancel); steps made stay
+    el.addEventListener('beforeinput', function () { if (el.dataset.orig == null) el.dataset.orig = el.value; });
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || el.dataset.orig == null) return;
+      e.preventDefault(); e.stopPropagation();
+      el.value = el.dataset.orig; delete el.dataset.orig;
+      autoPreview(); el.select();
+    });
+  });
+  $('autoStd').onclick = function () { autoShow(AT, DT.AUTO_TEXT); autoShow(AL, DT.AUTO_LINE); autoPreview(); };
+  $('scaleN').addEventListener('input', autoNote);
   function scaleDialog() {
     $('scaleN').value = scaleText();
-    const a0 = DT.doc.annoScale || 0;
-    AS.value = DT.ANNO_SCALES.indexOf(a0) >= 0 ? String(a0) : '0';
-    annoShow();
+    autoOpen = { text: DT.autoTextReal(), line: DT.autoLineReal() };
+    autoShow(AT, autoOpen.text); autoShow(AL, autoOpen.line);
+    autoNote();
     return openDialog($('dlgScale')).then(function (r) {
-      if (r !== 'ok') return;
-      const n = DT.parseNum($('scaleN').value), a = Number(AS.value) || 0;
+      const was = autoOpen;
+      autoOpen = null;
+      if (r !== 'ok') { // the drawing back as it was
+        DT.doc.autoText = was.text; DT.doc.autoLine = was.line;
+        DT.syncAutoAll(); DT.refresh();
+        return;
+      }
+      const n = DT.parseNum($('scaleN').value), t = fieldMm(AT, DT.AUTO_TEXT_LIM), l = fieldMm(AL, DT.AUTO_LINE_LIM);
       if (n > 0) DT.doc.mmPerUnit = n;
-      DT.doc.annoScale = a;
-      DT.commit(); // one undo step for both (none when nothing changed); every Auto text and line follows (DT.syncAutoAll)
-      if (a !== a0) DT.toast('Annotations as at ' + (a ? '1:' + a : 'the drawing scale') + ': every Auto text and line follows.');
+      DT.doc.autoText = t > 0 ? t : DT.autoTextReal(); DT.doc.autoLine = l > 0 ? l : DT.autoLineReal();
+      DT.commit(); // one undo step for the scale and the sizes (none when nothing changed); every Auto text and line follows (DT.syncAutoAll)
+      const std = DT.autoStandard(), a = DT.doc.autoText, b = DT.doc.autoLine;
+      if (std.text !== a || std.line !== b) {
+        DT.setAutoStandard(a, b);
+        DT.toast('Auto sizes text ' + shownM(a) + ' m and lines ' + shownM(b) + ' m: the standard for new drawings on this PC.');
+      }
     });
   }
   $('btnScale').onclick = function () { scaleDialog(); };
@@ -132,6 +181,10 @@
   const DIALOG_RUN = function (el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
   stepper($('scaleN'), { list: SCALES, run: DIALOG_RUN, commit: false });
   stepper($('planScaleN'), { list: SCALES, run: DIALOG_RUN, commit: false });
+  // round 89, the Auto sizes in the plant (m): the text the wheel 0.1 m (to the next 0.1), Up / Down 0.01 m, Shift + wheel 1 m,
+  // Shift + Up / Down 0.1 m; the lines the wheel 0.05 m, Up / Down 0.01 m, Shift ten times (0.5 m / 0.1 m)
+  stepper(AT, { step: 0.01, big: 0.1, wheel: 0.1, wheelBig: 1, grid: 0.01, min: DT.AUTO_TEXT_LIM[0] / 1000, max: DT.AUTO_TEXT_LIM[1] / 1000, run: DIALOG_RUN, commit: false });
+  stepper(AL, { step: 0.01, big: 0.1, wheel: 0.05, wheelBig: 0.5, grid: 0.01, min: DT.AUTO_LINE_LIM[0] / 1000, max: DT.AUTO_LINE_LIM[1] / 1000, run: DIALOG_RUN, commit: false });
   stepper($('exDpi'), { list: [72, 96, 150, 200, 300, 400, 600, 1200], run: DIALOG_RUN, commit: false });
   stepper($('exPx'), { step: 10, wheel: 100, big: 100, min: 100, run: DIALOG_RUN, commit: false });
   $('btnCalibrate').onclick = function () {

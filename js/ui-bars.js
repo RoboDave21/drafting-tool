@@ -101,7 +101,7 @@
   }
   // round 75 (his finding: the sizes he likes are constant in the plant): Auto in front of the widths, one choice of the switch
   // round 87b (his wish: a narrower bar): the letter A instead of the word Auto; its tip says Auto
-  addBtn($('widthBtns'), 'A', 'Auto: the line is 0.2 m wide in the plant, so it fits every scale (on paper 0.2 m at the annotation scale: 0.5 mm at 1:400, 2 mm at 1:100; Scale button, "Annotations as at"). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
+  addBtn($('widthBtns'), 'A', 'Auto: the line has the same width in the plant at every scale, 0.2 m unless set otherwise (Scale button, "Auto sizes in the plant"; 0.2 m is 0.5 mm on paper at 1:400, 2 mm at 1:100). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
   WIDTHS.forEach(function (w) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
     addBtn($('widthBtns'), '<span class="wline"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
@@ -386,8 +386,8 @@
 
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
   $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
-  // round 75: Auto at the top (1.4 m high in the plant), showing the height it gives in this drawing (refresh: autoLabel)
-  addBtn($('textHBtns'), 'Auto', 'Auto: the text is 1.4 m high in the plant (the capital), so it fits every scale (on paper 1.4 m at the annotation scale: 3.5 mm at 1:400, 14 mm at 1:100; Scale button, "Annotations as at"). A height chosen, typed or stepped turns Auto off.', 'auto', function () {
+  // round 75: Auto at the top (1.4 m high in the plant; round 89: the drawing's own size), showing the height it gives in this drawing (ui-refresh.js)
+  addBtn($('textHBtns'), 'Auto', 'Auto: the text has the same height in the plant at every scale (the capital), 1.4 m unless set otherwise (Scale button, "Auto sizes in the plant"; 1.4 m is 3.5 mm on paper at 1:400, 14 mm at 1:100). A height chosen, typed or stepped turns Auto off.', 'auto', function () {
     $('textHPop').classList.remove('open');
     apply({ textAuto: true });
   }).classList.add('auto');

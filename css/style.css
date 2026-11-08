@@ -696,7 +696,9 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 
 /* ---------- scale question of a plan ---------- */
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
-#annoRow > label:first-child { width: auto; white-space: nowrap; } /* round 75: "Annotations as at" on one line */
+/* round 89: the section "Auto sizes in the plant" (its heading like the dialog's text, bold; a gap above it) */
+#dlgScale h4 { margin: 20px 0 8px; font-size: inherit; font-weight: 600; }
+#dlgScale .row > label:first-child { width: 44px; }
 #dlgPlanScale .onlyPic, #dlgPlanScale.pic .noPic { display: none; }
 #dlgPlanScale.pic .onlyPic { display: block; }
 #dlgPlanScale .onlyAgain, #dlgPlanScale.again .noAgain { display: none; }

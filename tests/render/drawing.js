@@ -7,7 +7,9 @@
 // Round 75: built as a drawing from before round 75 (its tool memories in mm on paper, Auto off), so 1:100 and 1:400 prove
 // that objects without the Auto flags look exactly as before. auto (a scale, e.g. 500): afterwards every object that has a
 // line width or a text height gets Auto (pipes and conveyors keep their own Auto width; their labels get Auto text) and the
-// drawing its annotation scale; DT.commit sizes them (1.4 m text, 0.2 m lines in the plant at that scale).
+// drawing its annotation scale; DT.commit sizes them (1.4 m text, 0.2 m lines in the plant at that scale). Round 89 removed
+// the annotation scale: the drawing gets the Auto sizes in the plant that give the same mm on paper (1.4 m x mmPerUnit / auto,
+// 0.2 m x mmPerUnit / auto: at 1:100 'as at 1:500' = 0.28 m and 0.04 m = 2.8 mm and 0.4 mm), so the reference stays the same.
 (function (mmPerUnit, auto) {
   const doc = DT.doc;
   doc.mmPerUnit = mmPerUnit;
@@ -134,8 +136,8 @@
   doc.xlines.push({ id: DT.newId(), x: 10, y: 10, dx: 1, dy: 0 }, { id: DT.newId(), x: 10, y: 10, dx: Math.SQRT1_2, dy: Math.SQRT1_2 }); // never exported
   doc.grid = { show: true, size: 1000 };
   doc.origin = { x: 10, y: 190 };
-  if (auto) { // round 75: every object in Auto, the annotation scale of the drawing
-    doc.annoScale = auto;
+  if (auto) { // round 75: every object in Auto; round 89: the drawing's Auto sizes in the plant (were the annotation scale)
+    doc.autoText = 1400 * mmPerUnit / auto; doc.autoLine = 200 * mmPerUnit / auto;
     for (const s of doc.shapes) {
       if (s.strokeWidth != null && DT.accepts(s, 'autoW') && !s.pipe && s.type !== 'conv') s.autoW = true;
       if (s.textH != null && DT.accepts(s, 'textAuto')) s.textAuto = true;

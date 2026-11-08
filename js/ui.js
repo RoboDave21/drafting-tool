@@ -15,14 +15,14 @@
 
   // Change the style (round 33: per tool). With objects selected it changes them, and each one's new style becomes the
   // memory of the tool that draws its kind (only that tool; DT.rememberStyle). With nothing selected it changes the
-  // memory of the tool in use (or of the drawing tool used last). Only the text height is shared by all tools (round 33c).
+  // memory of the tool in use (or of the drawing tool used last). The text height too (round 89; shared by all tools from
+  // round 33c to 88).
   // A dimension's fill is the background behind its text, in the dimension tool's own memory.
   function apply(patch, commit) {
     const sel = DT.selected();
     if (sel.length) {
       for (const s of sel) DT.applyTo(s, patch);
       DT.rememberStyle(sel, patch);
-      if ('textH' in patch) DT.style.textH = patch.textH; // shared, also when the selection does not take it
     } else {
       const st = DT.style;
       if ('strokeWidth' in patch && !('autoW' in patch)) st.autoW = false; // round 75: a size chosen turns Auto off

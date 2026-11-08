@@ -14,7 +14,7 @@ functions, mouse handling, recipes and general pitfalls. The code of single feat
 | Language | English user interface. |
 | Libraries | Stored in `lib/` so the tool works offline: Inter (the interface font), Arimo (the drawing's font: the variable woff2 files for the screen, `arimo-pdf.js` with the static TTFs for the PDF), pdf.js 3.11.174 (reads PDFs), jsPDF 2.5.1 (writes PDFs), Clipper 6.4.2 (`clipper.js`, Boost licence; unite / minus / intersect / exclude / divide). No drawing library; the canvas code is our own. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (modules do not load from `file://`). Everything hangs off one global object `DT`. Each file is an immediately invoked function that adds to `window.DT`. |
-| Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m, chosen in the top bar's unit menu (`#btnUnit`; a pick sets `DT.doc.unit`, one undo step). Line widths and text heights are stored in mm on paper (the PDF prints them exactly); round 75: Auto text and lines are sized in the plant (1.4 m, 0.2 m) through the annotation scale (`DT.annoScale`) and stored as the mm they give; real-size things (pipes, conveyors, hatches) follow the scale. |
+| Units | One world unit = one millimetre on paper. The scale (`mmPerUnit`) converts to real size. Display unit mm, cm or m, chosen in the top bar's unit menu (`#btnUnit`; a pick sets `DT.doc.unit`, one undo step). Line widths and text heights are stored in mm on paper (the PDF prints them exactly); round 75: Auto text and lines are sized in the plant (round 89: the drawing's own `autoText` / `autoLine`, out of the box 1.4 m, 0.2 m) through the drawing scale and stored as the mm they give; real-size things (pipes, conveyors, hatches) follow the scale. |
 
 ## Files
 
@@ -92,8 +92,9 @@ shape uses):
   app: "drafting-tool", version: 6,   // DT.migrate sets it; 2 textH, 3 plans, 3-4 older hatch scales, 5 hatches sized in reality,
                                       // 6 hatches twice as large and Auto 0.1 mm at 1:100 (round 76)
   mmPerUnit: 100,          // real mm per paper mm; 100 means scale 1:100
-  annoScale: 0,            // round 75: the annotation scale Auto text and lines are sized for (real mm per paper mm);
-                           // 0 or missing = the same as mmPerUnit (DT.annoScale); part of undo
+  autoText: 1400,          // round 89: the Auto text height IN THE PLANT (real mm; missing = 1400), set in the scale dialog;
+  autoLine: 200,           // the Auto line width in the plant (missing = 200); a new drawing takes the PC standard
+                           // (localStorage dt.autoSizes); both part of undo. (annoScale of rounds 75 to 88: dropped on opening)
   unit: "m",               // display unit: "mm" | "cm" | "m"
   shapes: [ ... ],         // drawing order, last is on top
   grid: { show, size },    // grid on/off and spacing in REAL mm (1000 = 1 m); not part of undo
@@ -105,8 +106,9 @@ shape uses):
   exportWin: { x, y, w, h }, // the export window in world units (missing = none); not part of undo
   exportDims: false,       // export without dimensions (missing = with them); not part of undo
   toolStyles: {            // the tool memories of this drawing (missing = the defaults); not part of undo
-    version: 2, shared: { textH }, tools: { <tool>: { stroke, strokeWidth, autoW, textAuto, fill, ... } }, last: <tool> }  // core.js DT.cleanToolStyles;
-                           // version 2 (round 75): autoW / textAuto per tool, on in a new drawing; below 2 they open as off
+    version: 3, shared: {}, tools: { <tool>: { stroke, strokeWidth, autoW, textH, textAuto, fill, ... } }, last: <tool> }  // core.js DT.cleanToolStyles;
+                           // version 2 (round 75): autoW / textAuto per tool, on in a new drawing; below 2 they open as off;
+                           // version 3 (round 89): textH per tool; below 3 the old shared.textH becomes every tool's textH
   palettes: {              // the colour palettes of this drawing (missing = the standard); not part of undo
     version: 1, shape: { places: [12 × "#rrggbb"], own: "#rrggbb" }, text: { places, own } }  // core.js DT.cleanPalettes, DT.PALETTE_STD
   toolChoices: {           // round 77: what each tool offers next in this drawing (missing = the standard); not part of undo
@@ -146,7 +148,7 @@ added to the pattern's own), `hatchScale` (1 = the standard size in reality), `h
 `hatchWidth` (mm on paper), `hatchAuto` (true = the width follows the drawing scale, 0.1 mm at 1:100, round 76). **Auto sizes (round 75):** every shape with a
 `strokeWidth` may have `autoW: true` (box, text, line, dim, free, path, poly, call: 0.2 m in the plant, `DT.autoLineW`; pipes
 and conveyors their own real-size rule) and every shape with a `textH` `textAuto: true` (box, text, dim, poly, pipe and conveyor
-labels, call: 1.4 m, `DT.autoTextH`); the flag is stored together with the size it gives now (`strokeWidth`, `textH`), which
+labels, call: 1.4 m or the drawing's `autoText`, `DT.autoTextH`); the flag is stored together with the size it gives now (`strokeWidth`, `textH`), which
 `DT.syncAuto` keeps right (`DT.commit`, `DT.migrate`); missing = off, the stored mm counts. `strokeOpacity` (0.1..1, missing = 1) on
 box, text, line, dim, free, path, poly, conv, call.
 
@@ -251,7 +253,7 @@ also runs on pasted shapes (they may come from a tab with an older version). It 
 in `stroke`; freehand lines without `raw` (get `raw = pts`, `smooth = 0`); text with `fontSize` in points (becomes `textH =
 fontSize x PT_MM x CAP`, the same look); an old `background` (becomes a locked plan shape at the start of `shapes`); a `role` other than a PDF page's `'object'` is dropped (round 81: no new file version, a plan shape without it is a Plan as before); hatch
 scales of versions 3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (become
-Ø); Auto sizes put right for the drawing's scale and annotation scale (`DT.syncAutoAll`, round 75; a missing `annoScale` = 0);
+Ø); Auto sizes put right for the drawing's scale and Auto sizes (`DT.syncAutoAll`, round 75; round 89: missing `autoText` / `autoLine` = 1400 / 200, an old `annoScale` deleted);
 missing `grid`, `images`, `toolStyles`, `palettes`, `toolChoices` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
 functions fill in the defaults). **Any future change to the format must keep old files opening: add the conversion to
 `DT.migrate`.** An older copy of the tool ignores keys it does not know and keeps them when it saves; it cannot show shape
@@ -259,7 +261,7 @@ types it does not know (free shapes, snap points, conveyors, callouts).
 
 **Not saved** (PC preferences in `localStorage`): the theme (`dt.theme`), Snap (`dt.snap`), Axes (`dt.axes`), the colour
 picker's format and recent colours (`dt.colourFormat`, `dt.recentColours`), his pipe table (`dt.pipeTable`, a library for
-every drawing), the help window's category (`dt.helpCat`). Also not saved: selection, tool, view, the
+every drawing), the help window's category (`dt.helpCat`), the Auto sizes standard for new drawings (`dt.autoSizes`, round 89: `{ text, line }` in real mm). Also not saved: selection, tool, view, the
 rendered plan pictures, the measurement. The window id is in `sessionStorage` (`dt.win`). The old keys `dt.styles`,
 `dt.palette`, `dt.paletteText`, `dt.custom`, `dt.customText` and (round 77) `dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`,
 `dt.xkind`, `dt.offset`, `dt.shapeGroups`, `dt.cropMode`, `dt.lastHatchColor`, `dt.lastTint` are removed at every start (tool
@@ -294,7 +296,7 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
 - **No ES modules, no `fetch` of local files, no Web Workers:** all three fail under `file://`. New files are classic
   scripts added to `index.html` in load order; a new place that draws drawing text outside `render()` or the exports awaits
   `DT.fontsLoaded`.
-- **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale, annotation scale, unit, zero
+- **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale, Auto sizes in the plant, unit, zero
   point, construction lines; not the files of plans and pictures, not the tool memories, palettes or tool choices), first moves Plans (the role, round 81) below
   everything (`DT.plansFirst`) and puts every Auto size right (`DT.syncAutoAll`, round 75), marks the file as changed and redraws. While dragging, call `DT.refresh()` instead (redraw
   and update the bars, no undo step). A tool with a live preview that is not yet applied (Rotate by reference, Resize by a

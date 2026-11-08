@@ -25,7 +25,8 @@ const OUT = process.env.DTOUT || path.join(__dirname, 'out');
 const REF = path.join(__dirname, 'reference.json');
 const UPDATE = process.argv.includes('--update'), NO_PDF = process.argv.includes('--no-pdf');
 // 1:100 and 1:400: pipes, conveyors and hatches follow the scale; round 75: 'auto' = the same drawing at 1:100 with every
-// object in Auto (1.4 m text, 0.2 m lines in the plant) and the annotation scale 1:500 (2.8 mm text, 0.4 mm lines). At 1:400
+// object in Auto (1.4 m text, 0.2 m lines in the plant) and the annotation scale 1:500 (2.8 mm text, 0.4 mm lines); round 89:
+// the same mm through the drawing's Auto sizes in the plant (0.28 m, 0.04 m), the annotation scale is gone. At 1:400
 // the fine hatches fell on another sub-pixel phase of the bigger picture and the PDF check differed by 0.8 % (0.18 % without them).
 const SCALES = [100, 400, 'auto'];
 const PPU = 8; // pixels per mm on paper (about 203 DPI)
@@ -137,7 +138,7 @@ const HELPERS = `(function () {
 
     for (const mm of SCALES) {
       const auto = mm === 'auto', name = auto ? 'auto-1-100-at-500' : '1-' + mm;
-      console.log(auto ? 'Drawing at 1:100, every object in Auto, annotations as at 1:500' : 'Drawing at 1:' + mm);
+      console.log(auto ? 'Drawing at 1:100, every object in Auto, Auto sizes 0.28 m / 0.04 m (as 1.4 m / 0.2 m at 1:500)' : 'Drawing at 1:' + mm);
       await js('DT.tabs.add(); 1'); // a fresh drawing
       const made = await js('(' + DRAWING + ')(' + (auto ? '100, 500' : mm) + ')');
       check(made.shapes >= 50 && made.xlines === 2, 'built ' + made.shapes + ' objects of ' + Object.keys(made.types).length + ' kinds, ' + made.xlines + ' construction lines');

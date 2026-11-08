@@ -46,7 +46,8 @@ set DTURL=http://localhost:8765/index.html & node tests/render/run.js     from t
 - Three times: at **1:100 and 1:400** (pipes, conveyors and hatches follow the scale) as a drawing from before round 75 (its
   tool memories in mm on paper, no object with an Auto flag: proves that older drawings look exactly as before), and
   (round 75) **`auto-1-100-at-500`**: the same drawing at 1:100 with every object that has a line width or a text height in
-  Auto and the annotation scale 1:500 (text 2.8 mm, lines 0.4 mm on paper). At 1:400 that drawing's fine hatches fell on
+  Auto and the annotation scale 1:500 (text 2.8 mm, lines 0.4 mm on paper; round 89 removed the annotation scale: the drawing
+  gets the Auto sizes in the plant 0.28 m / 0.04 m, the same mm, so the reference stayed). At 1:400 that drawing's fine hatches fell on
   another sub-pixel phase and its PDF check differed by 0.8 % (0.18 % without the hatches), so it is drawn at 1:100. For each
   drawing three checks:
   1. **Pixels:** `DT.io.renderExport` of the whole drawing at 8 px/mm (about 203 DPI, 2448 × 1478 px), a SHA-256 of every

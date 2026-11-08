@@ -208,8 +208,8 @@
     }
     const min = limit(spec.min), max = limit(spec.max);
     // round 43c: a field with `keep` steps by `wheel` on the wheel and by `step` on the keys, both keeping its decimals;
-    // Shift ten times each (`wheelBig` / `big`)
-    const st = wheel && spec.keep ? (shift ? spec.wheelBig || spec.wheel * 10 : spec.wheel) : shift ? spec.big || spec.step * 10 : spec.step;
+    // Shift ten times each (`wheelBig` / `big`); round 89: a field without `keep` may have its own Shift + wheel step (`wheelBig`)
+    const st = wheel && spec.keep ? (shift ? spec.wheelBig || spec.wheel * 10 : spec.wheel) : wheel && shift && spec.wheelBig ? spec.wheelBig : shift ? spec.big || spec.step * 10 : spec.step;
     let n = Math.round((v + dir * st) * 1e9) / 1e9;
     if (wheel && spec.wheel && !shift && !spec.keep) { // round 41: on the wheel's grid, so values come back to round numbers
       const w = spec.wheel, k = v / w;
