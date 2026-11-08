@@ -78,8 +78,7 @@ have to work for both roles (and would make a see-through PDF page Object possib
 - Pictures: a threshold slider for White see-through; import all pages of a multi-page PDF at once, side by side; a PDF
   page as an Object with a see-through white page (round 81: opaque; it would be drawn into its own canvas first).
 - Dimension styles (ticks instead of arrows), chain dimensions; relative coordinates (`@3,2`) as in AutoCAD.
-- Nested groups; aligning a single shape to the page; snapping while rotating; middle grips on closed shapes (a rectangle
-  edited as a free shape would get four).
+- Nested groups; aligning a single shape to the page; snapping while rotating.
 - An "outline" of a line as a closed shape around it (Clipper can do it); Edit points: pulling handles out of a corner with
   Alt + drag (Illustrator), a pen tool that draws curves while clicking; a pipe-run report (lengths per colour or line
   style); pdf.js in a real background worker

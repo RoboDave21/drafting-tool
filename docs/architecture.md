@@ -113,7 +113,7 @@ only; dimensions, bent lines, freehand and text left out on purpose (round 28); 
 typed values for callouts, except that bent lines got a typed radius (round 80). I4 freehand never snaps
 ([features/snapping.md](features/snapping.md), "Used by"). I5 construction lines are not shapes: one fixed red look, never in
 groups, arrays, copies or exports (round 19); their kind is kept in the drawing (round 77). I6 one point has no direction (round 60). I7 middle grips only on open
-polylines and pipes; closed shapes are an open question ([features/modify.md](features/modify.md), row "Middle grips").
+polylines and pipes; closed shapes get none, decided by David on 2026-11-08 ([features/modify.md](features/modify.md), row "Middle grips").
 I8 Cut ignores texts and callouts and takes dimensions and construction lines only as edges (round 39). I9 Edit points
 refuses text, dimensions and pictures (round 20). I10 Offset and Edit points on conveyors: a later option, agreed (round 50).
 I11 not for callouts (round 64). I12 a Plan lies below everything and is locked: it is not a Copy style source under the mouse (tools.js), not in groups (Use as plan takes it out) or arrays (array.js refuses; as an Object it can); round 81. Not confirmed by running the app: none of the cells needed it; every cell was read in the

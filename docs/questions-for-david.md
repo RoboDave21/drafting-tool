@@ -35,11 +35,3 @@ New questions go here.
    point and Cut from plan leaves 18, and nothing else was to be added or removed, so it has 18 now (Select, Edit points,
    Move view | four shape buttons | Line, Polyline, Arrow, Bent line, Freehand, Pipe, Conveyor | Text, Callout |
    Dimension, Helpers). Fine, or should two more move somewhere?
-
-## From round 85 (side handles as bars)
-
-1. **Middle grips on closed shapes:** the rule agreed for this round names closed polylines and free shapes among the
-   line-like objects with a middle grip on every straight piece, but closed shapes have never had them (an open item since
-   round 32), and the round was not to change behaviour, so they still have none: only the four bars of their frame. Should
-   a closed polyline or free shape get a bar in the middle of every straight piece too (a rectangle made a free shape would
-   then show its four piece bars right on its frame's four side bars)?
