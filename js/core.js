@@ -270,7 +270,7 @@
   DT.newToolChoices = function () {
     return { version: CHOICE_VERSION,
       pipe: { dn: 'DN250', bend: '3D', label: false }, // the next pipe (pipe.js; the sizes come from the PC's pipe table)
-      conv: { kind: 'belt', view: 'plan', belt: 800, screw: 400, arrows: 'one', motor: 'end', label: true, h: {} }, // the next conveyor (h: a side height per type typed with nothing selected)
+      conv: { kind: 'belt', view: 'plan', belt: 800, screw: 400, arrows: 'one', motor: 'start', label: true, h: {} }, // the next conveyor (h: a side height per type typed with nothing selected; a new drawing: the motor at the start, round 101)
       call: { kind: 'circle' }, // the next callout (callout.js)
       ellipse: 'circle', // Circle or Oval (tools.js)
       xline: 'line', // the construction line kind: 'line' or 'cross' (tools.js)
@@ -287,7 +287,7 @@
   // the choices stored in a drawing (a file, a backup, another window) laid over the standard, entry by entry
   DT.cleanToolChoices = function (o) {
     const m = DT.newToolChoices();
-    if (!isObj(o)) return m;
+    if (!isObj(o)) { m.conv.motor = 'end'; return m; } // a drawing saved before round 77: the motor where it was (round 101)
     const p = isObj(o.pipe) ? o.pipe : {}, c = isObj(o.conv) ? o.conv : {}, sh = isObj(o.shapes) ? o.shapes : {};
     if (typeof p.dn === 'string' && p.dn.trim()) m.pipe.dn = DT.fixDia ? DT.fixDia(p.dn) : p.dn;
     if (typeof p.bend === 'string' && p.bend.trim()) m.pipe.bend = p.bend;
@@ -296,7 +296,7 @@
     m.conv.view = oneOf(c.view, ['plan', 'side'], 'plan');
     m.conv.belt = posNum(c.belt, 800, 5000); m.conv.screw = posNum(c.screw, 400, 5000);
     m.conv.arrows = oneOf(c.arrows, ['off', 'one', 'rev', 'both'], 'one');
-    m.conv.motor = oneOf(c.motor, ['start', 'end'], 'end');
+    m.conv.motor = oneOf(c.motor, ['start', 'end'], 'end'); // none stored: at the end, as before round 101
     if (typeof c.label === 'boolean') m.conv.label = c.label;
     if (isObj(c.h)) for (const k of ['belt', 'screw']) { const v = posNum(c.h[k], 0, 5000); if (v) m.conv.h[k] = v; }
     m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note'], 'circle');

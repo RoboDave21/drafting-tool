@@ -17,7 +17,7 @@
   const BRUSH_CURSOR = T.BRUSH_CURSOR, PICK_CURSOR = T.PICK_CURSOR, guideSet = T.guideSet, piecesAt = T.piecesAt,
     resizeCursor = T.resizeCursor, rotateCursor = T.rotateCursor, styleOf = T.styleOf, withShadow = T.withShadow;
   // the tool state and the shared helpers: tools-base.js (round 93)
-  const S = T.S, circleTool = T.circleTool, pos = T.pos, pick = T.pick, pickX = T.pickX, snapPt = T.snapPt,
+  const S = T.S, circleTool = T.circleTool, pos = T.pos, isDrag = T.isDrag, pick = T.pick, pickX = T.pickX, snapPt = T.snapPt,
     snapAngle = T.snapAngle, snapDraw = T.snapDraw, ccwText = T.ccwText, sizeLabel = T.sizeLabel,
     makeShape = T.makeShape, circleShape = T.circleShape, makeDim = T.makeDim, makeFree = T.makeFree,
     setBend = T.setBend, SNAP_TOOLS = T.SNAP_TOOLS;
@@ -452,7 +452,7 @@
       finishDrawA(s);
       return;
     }
-    S.drag = { mode: 'draw', a: sw, sp: sp, moved: false };
+    S.drag = { mode: 'draw', a: sw, sp: sp };
     DT.draft = makeShape(t, sw, sw, false);
   });
 
@@ -599,7 +599,6 @@
       DT.requestRender();
       return;
     } else if (d.mode === 'draw') {
-      if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       const line = DT.tool === 'line' || DT.tool === 'arrow' || DT.tool === 'conv';
       if (circleTool()) { // from the centre (round 30): the diameter at the mouse, Shift a free oval from the centre
         DT.draft = circleShape(d.a, snapPt(e, wp), e.shiftKey);
@@ -812,13 +811,13 @@
       if (S.callA) finishCall(e, wp);
       DT.refresh();
     } else if (d.mode === 'callpt') { // round 64: dragged from the tip to where the text goes
-      if (S.callA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishCall(e, wp);
+      if (S.callA && isDrag(d, sp, 5)) finishCall(e, wp);
       else DT.overlay.snap = snapMark;
       DT.refresh();
     } else if (d.mode === 'callend' || d.mode === 'callw') { // round 64: an end or the width of a callout
       if (d.moved) DT.commit(); else DT.refresh();
     } else if (d.mode === 'dimpt') {
-      if (S.dimJob && S.dimJob.stage === 1 && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
+      if (S.dimJob && S.dimJob.stage === 1 && isDrag(d, sp, 5)) {
         dimSecondPoint(e.shiftKey ? snapAngle(S.dimJob.a, wp) : snapDraw(e, wp));
         DT.overlay.snap = null;
         DT.refresh();
@@ -838,23 +837,23 @@
         DT.commit();
       } else DT.refresh();
     } else if (d.mode === 'plpt') { // a polyline: dragged from one point to the next
-      if (S.pl && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) addPlPt(e.shiftKey ? snapAngle(plLast(), wp) : snapDraw(e, wp));
+      if (S.pl && isDrag(d, sp, 5)) addPlPt(e.shiftKey ? snapAngle(plLast(), wp) : snapDraw(e, wp));
       DT.overlay.snap = null;
       DT.refresh();
     } else if (d.mode === 'xpt') { // dragged from the first point of a construction line to the second
-      if (S.xA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishXline(e.shiftKey ? snapAngle(S.xA, wp) : snapDraw(e, wp));
+      if (S.xA && isDrag(d, sp, 5)) finishXline(e.shiftKey ? snapAngle(S.xA, wp) : snapDraw(e, wp));
       DT.overlay.snap = null;
     } else if (d.mode === 'measure') {
-      if (S.measA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) { S.measA = null; DT.refresh(); }
+      if (S.measA && isDrag(d, sp, 5)) { S.measA = null; DT.refresh(); }
       else DT.overlay.snap = snapMark; // waiting for the second click: keep showing the snap
     } else if (d.mode === 'real') {
-      if (S.realA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishReal(e.shiftKey ? snapAngle(S.realA, wp) : snapPt(e, wp), sp);
+      if (S.realA && isDrag(d, sp, 5)) finishReal(e.shiftKey ? snapAngle(S.realA, wp) : snapPt(e, wp), sp);
       DT.overlay.snap = null;
     } else if (d.mode === 'exwin') {
-      if (S.winA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) finishWin(snapPt(e, wp));
+      if (S.winA && isDrag(d, sp, 5)) finishWin(snapPt(e, wp));
       else DT.overlay.snap = snapMark; // waiting for the second click
     } else if (d.mode === 'rotpt') { // round 59: dragged from the turning point to the reference point
-      if (S.rotJob && !S.rotJob.r && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) rotBegin(e.shiftKey ? snapAngle(S.rotJob.a, wp) : snapPt(e, wp));
+      if (S.rotJob && !S.rotJob.r && isDrag(d, sp, 5)) rotBegin(e.shiftKey ? snapAngle(S.rotJob.a, wp) : snapPt(e, wp));
       DT.overlay.snap = null;
     } else if (d.mode === 'bgcut') {
       const c = DT.overlay.cut;
@@ -864,7 +863,7 @@
       else DT.cutPlan(r);
     } else if (d.mode === 'calib') {
       S.drag = null;
-      if (S.calibA && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 5) {
+      if (S.calibA && isDrag(d, sp, 5)) {
         const b = e.shiftKey ? snapAngle(S.calibA, wp) : snapPt(e, wp);
         DT.overlay.snap = null;
         finishCalib(b);
@@ -882,8 +881,9 @@
     } else if (d.mode === 'draw') {
       const s = DT.draft;
       // a plain click (round 19b, his wish): the first corner or end; the shape follows the mouse and the
-      // next click finishes it (it used to place a shape of a default size). Dragging works as before.
-      if (!d.moved) { S.drawA = d.a; DT.refresh(); return; }
+      // next click finishes it (it used to place a shape of a default size). Dragging works as before. A short press is a
+      // click however far the mouse moved (round 101, isDrag): the first point stays where it was pressed, the other follows
+      if (!isDrag(d, sp, 3)) { S.drawA = d.a; tiMouse(e, wp, snapDraw(e, wp)); DT.draft = typedShape(); DT.refresh(); return; }
       s.id = DT.newId();
       DT.doc.shapes.push(s);
       DT.setTool('select');

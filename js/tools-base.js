@@ -58,6 +58,13 @@
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
+  // A click or a drag (round 101, his report: a slip of the mouse while clicking drew by drag): a press shorter than
+  // DT.CLICK_MS counts as a click, however far the mouse moved; only a longer press that moved more than px screen px is
+  // a drag. Every tool placed with two clicks or a drag asks this when the button comes up (tune the time here).
+  DT.CLICK_MS = 250;
+  let pressT = 0; // when the mouse button went down on the canvas
+  canvas.addEventListener('pointerdown', function () { pressT = performance.now(); }, true);
+  function isDrag(d, sp, px) { return performance.now() - pressT >= DT.CLICK_MS && Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > px; }
   function pick(wp) {
     const tol = 5 / DT.view.zoom, sh = DT.doc.shapes;
     for (let i = sh.length - 1; i >= 0; i--) if (DT.hit(sh[i], wp, tol)) return sh[i];
@@ -201,7 +208,7 @@
     s.bend = Math.abs(b) * DT.view.zoom < 4 ? 0 : b;
   }
 
-  Object.assign(T, { circleTool: circleTool, pos: pos, pick: pick, pickX: pickX, snapPt: snapPt, snapAngle: snapAngle,
+  Object.assign(T, { circleTool: circleTool, pos: pos, isDrag: isDrag, pick: pick, pickX: pickX, snapPt: snapPt, snapAngle: snapAngle,
     snapDraw: snapDraw, ccwText: ccwText, sizeLabel: sizeLabel, makeShape: makeShape, circleShape: circleShape, makeDim: makeDim,
     makeFree: makeFree, makePline: makePline, setBend: setBend, SNAP_TOOLS: SNAP_TOOLS });
 })();

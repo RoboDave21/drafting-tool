@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 100 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+- Rounds 1 to 101 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Every file is
   within its budget (since round 98).
 - Round 92 done (92a, 92b): every doc within budget and in the present tense, no round numbers in the manual's text;
@@ -63,7 +63,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
   four files as pure moves), round 97 done (`style.css` into `style.css`, `bars.css`, `panels.css`, `menus.css` as
   pure moves), round 98 done (`render.js` into `render.js`, `render-shapes.js`, `render-marks.js` as pure moves, the
   render state in one object `R`).
-- Recent: round 100, every tooltip judged one by one, never over a panel ([design/guidelines.md](design/guidelines.md)); round 99, the chosen colour square's ring blue ([features/style.md](features/style.md)); round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
+- Recent: round 101, a short press is a click in every two-click tool, new drawings start the screw motor at the start ([features/drawing-tools.md](features/drawing-tools.md)); round 100, every tooltip judged one by one, never over a panel ([design/guidelines.md](design/guidelines.md)); round 99, the chosen colour square's ring blue ([features/style.md](features/style.md)); round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,

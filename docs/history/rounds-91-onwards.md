@@ -79,3 +79,10 @@ nothing else in this file.
 - Own choices: B / I / U, colour picker Hex / R / G / B / L and its bars lose theirs; greyed rows keep their reason; Cut, Extend, Offset keep their long tips (his example).
 - Tested: tips with mouse rest in Edge at 100 / 150 %, test server and `file://` (every toolbar panel, Text, Hatch, Shadow menus, Offset, Save): none over a panel; full pixel test: as round 99 (14 picker items from an open right-click menu), bars and menus pixel-identical, the pipe table's resting tip shorter. Not tested: render and Text menu tests (no drawing or text styling change).
 - Open: none.
+
+**Round 101, 2026-11-08: a short press counts as a click in every two-click tool; new drawings start the screw motor at the start.**
+- Agreed: his report (a slip while clicking drew by drag): a press under about 0.25 s is a click however far the mouse moved, the first point where it was pressed, one shared place, the time a named constant; a new drawing's screw motor at the start, stored drawings keep theirs (none stored = end).
+- Changed: tools-base.js `isDrag`, `DT.CLICK_MS`; tools.js every two-click release; core.js the conveyor choice; architecture.md row "Click or drag".
+- Own choices: also the two-point steps of Set scale, Resize, Rotate by reference and the export window; a drawing saved before round 77 (no choices stored) keeps the motor at the end.
+- Tested: the change with real mouse and keys, test server and `file://`: quick press with 9 and 47 px slip, slow drag, long still press for rectangle, rounded, circle, hexagon, cloud, line, arrow, conveyor, polyline, pipe, construction line, dimension, bent line, measure, callout; the motor default, stored choices and the panel pill; render test (passed unchanged). Not tested: pixel test (its conveyor screen shows a belt, no motor pill), Text menu test.
+- Open: none.
