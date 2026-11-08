@@ -77,10 +77,10 @@ here or in a feature file. A session that makes a file grow past its budget move
   ([features/images-pdf.md](features/images-pdf.md)).
   Round 77: what each tool offers next is kept **in each drawing** ([architecture.md](architecture.md), "Where a tool
   remembers something"). Round 75: text and lines **Auto**.
-  Round 69 added the render test `tests/render/`; round 70
-  split `js/ui.js` into `ui.js` and `ui-*.js` ([code.md](code.md) "Files"); round 71 audited the
-  architecture: [architecture.md](architecture.md) holds the shared systems, the capability matrix of the tools and the
-  checklist for new work; round 73 moved the stateless parts of `js/tools.js` into `tools-*.js`.
+  Rounds 69 to 73: the render test, `ui.js` and part of `tools.js` split into files, [architecture.md](architecture.md)
+  (the shared systems, the tools' matrix, the checklist for new work).
+- **Round 88** reviewed the clean-up (analysis only): sessions use about 20 % fewer tokens; its follow-up rounds are
+  proposed, not agreed ([open-items.md](open-items.md), "Planned next").
 - **Feedback conversation, 2026-11-07** (round 72): he answered every open question; what he confirmed is in
   the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
 - **Planned next** (agreed, in this order): the template library, layers, process flow diagrams; later an

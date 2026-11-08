@@ -54,6 +54,20 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build the ne
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
+**Proposed by round 88, not yet agreed** (the reasons and numbers: the round 88 history entry), most useful first:
+(a) measure the fixed start of a session (74k tokens at every step, 32 % of all tokens) in one small session with the
+connectors build sessions never use switched off (his setting; nothing in the project changes); (b) short history
+entries (a fixed form in `AGENTS.md`: at most 12 lines / 1,500 characters: Agreed, Changed, Own choices, Tested, Open),
+the rules repeated in `START.md`, `guidelines.md`, `testing.md`, `fields.md`, `ui-bars-keys.md` as pointers to their
+homes, and fewer steps per session; (c) the docs back within budget and in the present tense (`style.md`,
+`drawing-tools.md`, `modify.md`, `code.md`, `guidelines.md`; the round numbers out of the manual's text; the list of
+done rounds above to one line; a rule: never read `README.md` whole); (d) `tools.js` step B0: its 23 shared variables
+into one object, its head into `tools-base.js` (render, full pixel and Text menu tests unchanged plus a smoke test of
+every tool); (e) the split as pure moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`,
+`tools-pline.js`, `tools-radius.js` (the same tests); (f) an analysis of `core.js`, `render.js`, `style.css` (each over
+the proposed code budget of 16k tokens); (g) step C, one tool per round into its own file. (a) to (c) and (f) need no
+tests (no code changes).
+
 ## Planned later
 
 - **An Electron app** (his plan, 2026-11-07, at a later date, together with the AI): `Setup.cmd` worked on his work PC, then
