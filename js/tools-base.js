@@ -1,16 +1,17 @@
 'use strict';
 /*
- * tools-base.js - what every part of the mouse tools (tools.js) shares: the tool state S, the pointer position, picking
- * shapes and construction lines, snapping (snapPt, snapAngle, snapDraw), the direction guides while drawing, the size
- * label, making a shape, circle, dimension, freehand line or polyline, a bent line's bend. Loads after tools-guides.js
- * and before tools.js (round 93, step B0); tools.js takes these names from DT.toolsShared.
+ * tools-base.js - what every part of the mouse tools (tools.js and the tools-*.js files of single tools) shares: the
+ * tool state S, the pointer position, picking shapes and construction lines, snapping (snapPt, snapAngle, snapDraw), the
+ * direction guides while drawing, the size label, making a shape, circle, dimension, freehand line or polyline, a bent
+ * line's bend. Loads after tools-guides.js and before tools-textedit.js (round 93, step B0); the later files take these
+ * names from DT.toolsShared.
  */
 (function () {
   const DT = window.DT;
   const canvas = DT.canvas;
   const T = DT.toolsShared; // from tools-pointers.js, tools-style-keys.js and tools-guides.js (round 73)
   const guideSet = T.guideSet, piecesAt = T.piecesAt, withShadow = T.withShadow;
-  function plLast() { return T.plLast.apply(this, arguments); } // in tools.js
+  function plLast() { return T.plLast.apply(this, arguments); } // in tools-pline.js
 
   // The tool state every part of the mouse tools shares (round 93): one object, so the parts can live in their own files.
   const S = T.S = {

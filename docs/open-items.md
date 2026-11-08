@@ -36,7 +36,7 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 93 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
+Rounds 73 to 94 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
 **First, the follow-ups of round 88** (agreed 2026-11-08, in this order; reasons and numbers:
@@ -44,9 +44,9 @@ Rounds 73 to 93 are done (his words for 73 to 81: the round 72 history entry). B
 step, 32 % of all tokens) in one small session with the connectors build sessions never use switched off (his setting;
 nothing in the project changes); (b) done by round 91 (the process round); (c) done by rounds 92a and 92b (every doc within
 budget and in the present tense, the round numbers out of the manual's text); (d) done by round 93 (`tools.js` step B0: the shared tool state in one object `S`, the head in
-`tools-base.js`); (e) next: the split as pure
-moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-pline.js`, `tools-radius.js` (the same
-tests); (f) an analysis of `core.js`, `render.js`, `style.css` (each over the proposed code budget of 16k tokens);
+`tools-base.js`); (e) done by round 94 (the split as pure
+moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-pline.js`, `tools-radius.js`); (f) next,
+round 95: an analysis of `core.js`, `render.js`, `style.css` (each over the proposed code budget of 16k tokens);
 (g) step C, one tool per round into its own file. (a), (c) and (f) need no tests (no code changes).
 
 **Then:**

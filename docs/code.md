@@ -31,8 +31,13 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/tools-pointers.js` | The own mouse pointers ([design/icons.md](design/icons.md)); no state; before tools.js, trim.js, picedit.js (they use them while loading). |
 | `js/tools-style-keys.js` | No state: what each kind takes and is drawn with (`ACCEPTS`, `DRAWN`, `DT.drawnStyle`), `DT.applyTo`, `DT.rememberStyle`, `DT.styleToolOf`, the kinds (`DT.kindOf`); shared with tools.js: `withShadow` (every new object's style, sets `sizeRules`), `BRUSH_KEYS`, `styleOf` (Copy style). |
 | `js/tools-guides.js` | The direction guides, shared with tools.js: `guideSet(p, dirs, label)`, `piecesAt(p)`, `GUIDE_TYPES`. |
-| `js/tools-base.js` | The tool state `S` (`T.S`: `drag`, `pl`, the multi-click state) that every part of tools.js reads and changes; the shared helpers `pick`, `SNAP_TOOLS`, `snapPt`, `snapAngle`, `snapDraw`, `drawGuides`, `makeShape` and the other `make…`. |
-| `js/tools.js` | Mouse handling (below), `setTool`, making each kind, text editing, typed sizes, Copy style, Rotate by reference, Resize by a factor, the export window, polylines, construction lines, corner radius dots. |
+| `js/tools-base.js` | The tool state `S` (`T.S`: `drag`, `pl`, the multi-click state) of every tools file; the shared helpers `pick`, `SNAP_TOOLS`, `snapPt`, `snapAngle`, `snapDraw`, `drawGuides`, `makeShape` and the other `make…`. |
+| `js/tools-textedit.js` | Text editing in place (`DT.startTextEdit`). |
+| `js/tools-typein.js` | The typed boxes while drawing: `DT.typeIn`, `DT.placeTypeIn`. |
+| `js/tools-transform.js` | Setting the scale, Resize (two points, by a factor), Rotate by reference. |
+| `js/tools-pline.js` | Construction lines; polylines and pipes being drawn, Continue (also freehand), Undo inside one; `DT.midAction`. |
+| `js/tools-radius.js` | The bent line's radius box, the corner radius dots. |
+| `js/tools.js` | Mouse handling (below), `setTool`, making each kind, callouts, Copy style, the zero point, the export window. |
 | `js/tools-edit-commands.js` | Copy, paste, duplicate, delete, select all, nudge, order, lock; private `addCopies` (adds missing images, rescales by the clip's `mmPerUnit`, moves into view); state: the clipboard. |
 | `js/points.js` | Edit points (tool `node`), middle grips and their typed distance; gets the mouse from tools.js. |
 | `js/arrange.js` | Groups, align and distribute, Combine with Clipper, Join lines, the pick order (`DT.notePick`, `DT.styleSource`). |
@@ -70,7 +75,6 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `inbox/` | Hand-over files of the helper (3 minutes); not in Git (customer plans). |
 | `.gitignore` | Keeps `.dtool` drawings, PDFs / PNGs in the project root, the built helper and `inbox/` out of Git. |
 | `README.md`, `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
-null
 ## Data model
 
 A project file (`.dtool`) is `JSON.stringify(DT.doc)` through `DT.docForSave` (only the images and plan files a shape
@@ -220,9 +224,8 @@ functions). **A future format change must keep old files opening: its conversion
 
 **Not saved:** the PC preferences in `localStorage` ([architecture.md](architecture.md), "Where a tool remembers
 something"; also `dt.autoSizes`, `{ text, line }` in real mm, the standard for new drawings); selection, tool, view, the
-rendered plan pictures, the measurement. The old keys `dt.styles`, `dt.palette`, `dt.paletteText`,
-`dt.custom`, `dt.customText`, `dt.pipe`, `dt.conv`, `dt.callout`, `dt.ellipse`, `dt.xkind`, `dt.offset`, `dt.shapeGroups`,
-`dt.cropMode`, `dt.lastHatchColor`, `dt.lastTint` are removed at every start (their content lives in the drawing).
+rendered plan pictures, the measurement. The old keys (`dt.styles`, `dt.palette`, `dt.pipe` …: grep `removeItem` in
+core.js) are removed at every start (their content lives in the drawing).
 
 ## How the code works
 
@@ -233,9 +236,9 @@ backup. The drawing's font loads first (`DT.fontsLoaded`); render.js draws nothi
 **The ui files share names** through `DT.uiShared` (`U`, made by ui.js): each takes earlier files' names at its
 top (`const apply = U.apply`), looks up later ones when called (`function setVal() { return U.setVal.apply(this,
 arguments); }`) and adds what others use at its end (`Object.assign(U, { … })`); a name used while the page loads must come
-from an earlier file. `U.cropHover` and `U.repeatNote` are getters; `DT.ui` is made at the end of ui-refresh.js. **tools.js
-and the tools-*.js files** do the same through `DT.toolsShared` (`T`): the four files before tools.js add, tools.js takes
-(`const guideSet = T.guideSet`); tools-edit-commands.js needs nothing of tools.js.
+from an earlier file. `U.cropHover` and `U.repeatNote` are getters; `DT.ui` is made at the end of ui-refresh.js. **The
+tools-*.js files and tools.js** do the same through `DT.toolsShared` (`T`); tools-edit-commands.js needs
+nothing of them.
 
 State on `DT`: `doc`, `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy}, `style` (the current tool's style
 memory, a getter), `draft` (shape being drawn, not yet in `doc`), `overlay` (screen marks: marquee, calib, real, cut,
@@ -282,8 +285,8 @@ Every `DT` name of a file: `grep -o "DT.[A-Za-z]* = " js/<file>.js` (and its `Ob
   several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`, `moving`, `lastMove`, `STILL_MS`,
   `shadowCacheInfo()` (tests); private `render()` (the shapes in runs, shadows first), `drawGrid` (through the zero point),
   `drawSelection`, `drawOverlay`.
-- **tools.js:** `setTool`, `typeIn` (typed sizes), `placeTypeIn`, `midAction()`, the canvas `contextmenu` handler
-  (`MENU_TOOLS`); tools-base.js `snapPt` snaps unless Snap is off or Alt is held.
+- **tools.js:** `setTool`, the canvas `contextmenu` handler (`MENU_TOOLS`); tools-base.js `snapPt` snaps unless Snap is
+  off or Alt is held.
 
 ### Mouse handling (tools.js)
 `pointerdown` decides what a drag does (`S.drag.mode`); `pointermove` and `pointerup` act on it. Modes: `pan`, `draw`,
@@ -305,7 +308,7 @@ The checklist for a new tool or capability: [architecture.md](architecture.md), 
 - **Point-editable shape type:** a branch in `DT.toPoly` (core.js) and `DT.EDITABLE`.
 - **New box form:** a polygon needs its corners in `DT.localPoly` (convex, for the rounding) and its kind in
   `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` (Shift), `SNAP_TOOLS` (tools-base.js),
-  `MENU_TOOLS`, `TYPE_BOX` (tools.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
+  `MENU_TOOLS` (tools.js), `TYPE_BOX` (tools-typein.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
   `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`, `shapeSub` (`Shape ▸`, ui-popups.js); a non-polygon also `boxPath`
   (render.js), `outlineRings`, `shapeArea` (arrange.js).
 - **New shape type** (latest: conveyors, callouts): `DT.aabb`, `hit`, `size`, `frame`, `moveFrom`, `scaleShape`,

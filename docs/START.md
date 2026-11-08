@@ -53,19 +53,20 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 93 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+- Rounds 1 to 94 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Over budget
-  today: `js/tools.js`, `js/core.js`, `js/render.js`, `css/style.css` (the script names them).
+  today: `js/core.js`, `js/render.js`, `css/style.css` (the script names them).
 - Round 92 done (92a, 92b): every doc within budget and in the present tense, no round numbers in the manual's text;
-  `css/style.css` also has a character budget. Round 93 done: `tools.js` step B0 (the shared tool state in one object `S`, the head in `js/tools-base.js`); round 94 next: the `tools.js` split as pure moves.
+  `css/style.css` also has a character budget. Round 93 done: `tools.js` step B0 (the shared tool state in one object `S`, the head in `js/tools-base.js`). Round 94
+  done: `tools.js` split as pure moves into five `tools-*.js` files; round 95 next: the analysis of core.js, render.js, style.css.
 - Recent: round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **Planned next** ([open-items.md](open-items.md), "Planned next"): round 94, the `tools.js` split, then the other
-  follow-ups of round 88 (the analysis of core.js, render.js and style.css); the template library, layers, process flow diagrams; later an Electron app.
+- **Planned next** ([open-items.md](open-items.md), "Planned next"): round 95, the analysis of core.js, render.js and
+  style.css (the next follow-up of round 88); the template library, layers, process flow diagrams; later an Electron app.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 
 ## Map: read, check, document
