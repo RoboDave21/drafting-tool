@@ -165,14 +165,21 @@
   });
   // Round 67: a typed or pasted ⌀ (U+2300) or ∅ (U+2205), which Arimo lacks, becomes Ø (U+00D8) in every text field (the text
   // editor of texts, labels, dimensions and callouts, the pipe table, names ...), before the field's own handlers see it; the
-  // cursor stays where it was (each sign is one character, like Ø)
-  document.addEventListener('input', function (e) {
-    const t = e.target;
-    if (!(t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && /^(text|search)$/.test(t.type)))) return;
-    if (t.value.search(DT.DIA_RE) < 0) return;
+  // cursor stays where it was (each sign is one character, like Ø).
+  // Round 86: the Windows symbol panel (Win + .) and other input methods send the character as a composition; changing the
+  // field while it is still open made Chromium commit the character a second time ("ØØ"). So during a composition the field
+  // is left alone and the sign is changed when the composition ends, followed by an input event for the field's own handlers.
+  function fixField(t) {
+    if (!(t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && /^(text|search)$/.test(t.type)))) return false;
+    if (t.value.search(DT.DIA_RE) < 0) return false;
     const a = t.selectionStart, b = t.selectionEnd;
     t.value = DT.fixDia(t.value);
     try { t.setSelectionRange(a, b); } catch (err) { /* not every field has a cursor */ }
+    return true;
+  }
+  document.addEventListener('input', function (e) { if (!e.isComposing) fixField(e.target); }, true);
+  document.addEventListener('compositionend', function (e) {
+    if (fixField(e.target)) e.target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }));
   }, true);
 
   // for the other ui files

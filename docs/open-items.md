@@ -29,6 +29,8 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
   over, Edge's "Allow" for the clipboard on `file://`, the title bar colour of his app window, keyboard focus rings by Tab.
 - The Windows setup on his work PC (it worked, then his IT department blocked it, 2026-11-07): the real click on "Drafting
   tool" in Greenshot's menu, the new icon in Explorer, Windows 10, a folder from a GitHub ZIP.
+- The Windows symbol panel (Win + .) itself (round 86: its event sequence, a composition, was sent through DevTools);
+  Chinese or Japanese input methods.
 
 ## Planned next (agreed with him, in this order)
 
