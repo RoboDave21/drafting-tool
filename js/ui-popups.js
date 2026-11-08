@@ -241,6 +241,16 @@
     closePops();
     closeCtx();
     const box = $('ctxBtns'), sel = DT.selected(), any = sel.length > 0;
+    // round 57 (conveyors), round 82 (pipes): Hide label when every selected object of that kind shows its label, else Show
+    // label; on all selected ones of that kind, one undo step; greyed when one is locked; never the choice for the next one
+    function labelItem(kind, shown, set, key) {
+      const list = sel.filter(kind), on = list.every(shown);
+      const run = function () {
+        for (const x of DT.selected().filter(kind)) set(x, { label: !on });
+        DT.commit();
+      };
+      DT.preview.attach(ctxItem(box, on ? 'Hide label' : 'Show label', '', !list.some(function (x) { return x.locked; }), run), run, key + ':' + !on);
+    }
     DT.clipReadable().then(function (readable) {
       const pasteOk = DT.canPaste() || readable;
       box.innerHTML = '';
@@ -290,13 +300,9 @@
         if (hit && DT.isConv(hit) && convs.length) { // round 57: the arrows (submenu) and the label of the selected conveyors
           const cl = !convs.some(locked);
           ctxItem(box, 'Arrows', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), cl, null, function (btn) { convArrowSub(btn, convs); });
-          const shown = convs.every(function (x) { return x.conv.label && !!x.text; });
-          const label = function () {
-            for (const x of selConvs()) DT.setConv(x, { label: !shown });
-            DT.commit();
-          };
-          DT.preview.attach(ctxItem(box, shown ? 'Hide label' : 'Show label', '', cl, label), label, 'convLabel:' + !shown);
+          labelItem(DT.isConv, function (x) { return x.conv.label && !!x.text; }, DT.setConv, 'convLabel');
         }
+        if (hit && DT.isPipe(hit) && sel.some(DT.isPipe)) labelItem(DT.isPipe, function (x) { return !!x.pipe.label; }, DT.setPipe, 'pipeLabel'); // round 82: pipes too
         if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
         if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
         // round 63 (his wish): one click takes the fill or the hatch off; shown when a selected object has one (like Join lines,

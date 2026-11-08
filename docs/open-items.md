@@ -32,9 +32,9 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 81 (the safe tools.js move, angles counter-clockwise, Auto sizes and the annotation scale, hatches twice as
+Rounds 73 to 82 (the safe tools.js move, angles counter-clockwise, Auto sizes and the annotation scale, hatches twice as
 large, tool choices per drawing, guides everywhere and the callout staying selected, the live preview for every one-click
-change, three small ones, and round 81, pictures and PDF pages as Plan or Object) are done: agreed in the feedback
+change, three small ones, round 81, pictures and PDF pages as Plan or Object, and round 82, Show / Hide label for pipes) are done: agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 

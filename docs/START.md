@@ -67,12 +67,13 @@ pointer, [architecture.md](architecture.md) every shared system and every tool's
 characters), [open-items.md](open-items.md) 5,000 tokens (20,000 characters). Rounds are told in the history, never retold
 here or in a feature file. A session that makes a file grow past its budget moves text into the history instead.
 
-## Current state (2026-11-07)
+## Current state (2026-11-08)
 
-- Rounds 1 to 81 are built and pushed. The latest change the user sees is round 81: every picture and PDF page is a
-  **Plan or an Object**, the import route decides nothing (an empty drawing: a Plan, else an Object), right-click
-  `Use as plan` / `Use as object` ([features/images-pdf.md](features/images-pdf.md)). Round 80 (eccb45c): freehand Join,
-  Continue, Reverse, Resize with two points, a typed radius. Round 79: the live preview for every one-click change.
+- Rounds 1 to 82 are built and pushed. The latest change the user sees is round 82: a pipe's right-click menu has
+  `Show label` / `Hide label` like a conveyor's ([features/drawing-tools.md](features/drawing-tools.md)). Round 81: every
+  picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
+  ([features/images-pdf.md](features/images-pdf.md)). Round 80: freehand Join, Continue, Reverse, Resize with two points,
+  a typed radius. Round 79: the live preview for every one-click change.
   Round 77: what each tool offers next is kept **in each drawing** ([architecture.md](architecture.md), "Where a tool
   remembers something"). Round 76: hatches twice as large (file version 6). Round 75: text and lines **Auto**.
   Round 68 restructured these notes; round 69 added the render test `tests/render/`; round 70
