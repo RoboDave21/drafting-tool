@@ -115,23 +115,24 @@ panel and dialog and says by itself when one is not covered.
 
 ## Tooltips
 
-One shared system, ui-tips.js ([architecture.md](../architecture.md), row "Tooltips"); the text stays in `title` as always.
-- **Look:** the menu look: `--pop`, a hairline frame `--line` (inset `var(--hair)`) and `--pop-shadow`, 6 px corners; 12 px
-  text in `--text`, lines 16 px, padding 4 / 8 px, so one line is 24 px high and each further line 16 px; at most 320 px wide
-  (longer texts wrap), the width rounded up to a multiple of 4 px; placed on whole screen pixels.
-- **Shortcut:** the control's first key in the shortcuts list (`help.js` `CATS`) as key caps 8 px after the text: 16 px high, 4 px corners, `--btn`, 11 px weight 550, a small `+` in `--text-3` between keys
-  pressed together. A tip text never repeats the key in brackets.
-- **Timing:** after 0.5 s of rest; while one is visible (or 0.3 s after) the next control's tip shows at once; hidden at once
-  on leaving, a mouse button, a key, the wheel, or when a menu, panel or the colour picker opens (that control then shows
-  none until the mouse leaves it). None on touch, none while a mouse
-  button is held. **A button with a hover panel** (David, 2026-11-08: "they should also get a tooltip"): its panel opens
-  first (0.15 s), its tip follows after the full 0.5 s (never at once, so it never flashes before the panel) and stands
-  **beside the panel**, 4 px to its right, level with the button; moving into the panel ends it.
-- **No tip where the control already shows its text** (his wish: the Combine menu's entries show their name and
-  description): such a control gets an empty tip text (`''`).
-- **Place:** 4 px below the control, centred; above when below has no room or covers an open menu or panel; none when both
-  would; at least 4 px from the window's edges; inside an open dialog.
-- Measured with the pixel test, screens `tip` (one line with key caps) and `tipLong` (five lines).
+ui-tips.js ([architecture.md](../architecture.md), row "Tooltips"); the text in `title`.
+- **Look:** the menu look, 6 px corners; 12 px text, lines 16 px, padding 4 / 8 px (one line 24 px high); at most 320 px
+  wide, the width a multiple of 4 px, on whole screen pixels.
+- **Shortcut:** the control's first key in `help.js` `CATS` as key caps 8 px after the text (16 px high, 4 px corners,
+  `--btn`, 11 px weight 550, a `+` in `--text-3` between); never the key in brackets in the text.
+- **Timing:** after 0.5 s of rest; while one is visible (or 0.3 s after) the next at once; hidden on leaving, a mouse
+  button, a key, the wheel, or a menu, panel or picker opening (then none until left); none on touch or while dragging.
+  A button with a hover panel: the panel first (0.15 s), its tip after 0.5 s; entering the panel ends it.
+- **Which controls** (David, 2026-11-08: tips repeated the control and covered the panels): a tip says only what the
+  control does not show. Icon buttons: the name (a how-to where not obvious) and the keys; word buttons with a shortcut:
+  the name and the keys. Plain words and numbers and entries showing their description: none (`''`). In panels and
+  menus only picture tiles, icons, colour squares, `Auto` and real explanations keep one, short. A field: only a
+  hidden behaviour (`Type +30 to move by 30`) or a missing label. A greyed row: its reason.
+- **Place** (never over a panel or menu): 4 px below the control, centred, else above; none when both cover an open menu.
+  A button whose hover panel is open: below or above it, else 4 px past the panel's nearer edge (his choice). A control
+  in an open menu or panel: 4 px beside it, level with the control, right or else left; none without room. At least 4 px
+  from the window's edges; in an open dialog.
+- Pixel test: `tip` (one line, key caps), `tipLong` (five lines).
 
 ## Motion
 

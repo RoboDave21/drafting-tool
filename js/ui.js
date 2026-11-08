@@ -43,7 +43,7 @@
   // round 36: a row of the Image / PDF menus that does not apply now is greyed, not hidden; its tip then starts with why
   function rowOff(row, off, why) {
     row.classList.toggle('off', off);
-    row.title = (off ? why + ' ' : '') + (row.dataset.tip || '');
+    row.title = ((off ? why + ' ' : '') + (row.dataset.tip || '')).trim();
   }
   // Colour rows (.sw) mark only one swatch of that colour: the one clicked last, else the first (round 20b, his
   // report: a palette place and the own colour with the same colour lit up together and looked like one button).

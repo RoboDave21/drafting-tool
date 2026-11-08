@@ -102,13 +102,13 @@
 
   // Number fields of the values (like the app's fields: Up / Down fine, the wheel rough to the next multiple, Shift 10 x)
   const FIELDS = {
-    hex: [{ id: 'x', k: '#', tip: 'Hex code: 6 (or 3) digits 0-9 and a-f, with or without #. Enter: keep it.' }],
-    rgb: [{ id: 'r', k: 'R', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: 'Red, 0 to 255. Up / Down: 1, the wheel: 5, with Shift: 10.' },
-      { id: 'g', k: 'G', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: 'Green, 0 to 255. Up / Down: 1, the wheel: 5, with Shift: 10.' },
-      { id: 'b', k: 'B', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: 'Blue, 0 to 255. Up / Down: 1, the wheel: 5, with Shift: 10.' }],
-    oklch: [{ id: 'L', k: 'L', u: '%', min: 0, max: 100, step: 1, wheel: 5, big: 10, dec: 1, tip: 'Lightness, 0 to 100 % (OKLCH: equal steps look equally lighter). Up / Down: 1 %, the wheel: 5 %, with Shift: 10 %.' },
-      { id: 'C', k: 'C', min: 0, max: 0.4, step: 0.005, wheel: 0.01, big: 0.05, dec: 3, tip: 'Chroma: 0 is grey, about 0.1 soft, 0.2 and more strong. A colour the screen cannot show is brought in by lowering the chroma (lightness and hue stay). Up / Down: 0.005, the wheel: 0.01, with Shift: 0.05.' },
-      { id: 'H', k: 'H', u: '°', min: 0, max: 360, step: 1, wheel: 5, big: 10, dec: 1, wrap: true, tip: 'Hue, 0 to 360° (red about 30, yellow 100, green 145, blue 260, pink 350). Up / Down: 1°, the wheel: 5°, with Shift: 10°.' }]
+    hex: [{ id: 'x', k: '#', tip: '' }],
+    rgb: [{ id: 'r', k: 'R', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: '' },
+      { id: 'g', k: 'G', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: '' },
+      { id: 'b', k: 'B', min: 0, max: 255, step: 1, wheel: 5, big: 10, dec: 0, tip: '' }],
+    oklch: [{ id: 'L', k: 'L', u: '%', min: 0, max: 100, step: 1, wheel: 5, big: 10, dec: 1, tip: '' },
+      { id: 'C', k: 'C', min: 0, max: 0.4, step: 0.005, wheel: 0.01, big: 0.05, dec: 3, tip: '0 = grey, about 0.1 soft, 0.2 and more strong' },
+      { id: 'H', k: 'H', u: '°', min: 0, max: 360, step: 1, wheel: 5, big: 10, dec: 1, wrap: true, tip: 'Red about 30, yellow 100, green 145, blue 260, pink 350' }]
   };
   function fmtNum(v, dec) { return String(Math.round(v * Math.pow(10, dec)) / Math.pow(10, dec)); }
   function fieldValue(id) {
@@ -134,22 +134,22 @@
       // round 51b: before / now as one wide strip under the title, two equal halves, no border, a hard edge between them
       '<div class="cpPrev"><canvas class="cpStrip"></canvas><button class="cpWas" type="button"><span class="cpSw"></span><span class="cpLbl">Before</span></button>' +
       '<div class="cpNowBox"><span class="cpNow cpSw"></span><span class="cpLbl">Now</span></div></div>' +
-      '<div class="cpHSV"><div class="cpSV" tabindex="0" title="Drag: left / right = more or less colour, up / down = lighter or darker. Arrow keys: 1 % (Shift: 10 %)."><div class="cpDot"></div></div>' +
+      '<div class="cpHSV"><div class="cpSV" tabindex="0"><div class="cpDot"></div></div>' +
       '<div class="cpRow cpEyeRow"><button class="cpEye" type="button"></button>' +
-      '<div class="cpHue" tabindex="0" title="Hue: drag along the bar. Arrow keys: 1° (Shift: 10°)."><div class="cpKnob"></div></div></div></div>' +
+      '<div class="cpHue" tabindex="0"><div class="cpKnob"></div></div></div></div>' +
       // round 51: in OKLCH three bars instead of the field and the hue bar, each painted with what it would give
       '<div class="cpLCH">' +
       '<div class="cpLRow" data-k="L"><div class="cpCap"><span class="nm">Lightness</span></div>' +
-      '<div class="cpBar" tabindex="-1" title="Lightness: from black to white. Drag along the bar. Arrow keys: 1 % (Shift: 10 %)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '<div class="cpBar" tabindex="-1"><canvas></canvas><div class="cpKnob"></div></div></div>' +
       '<div class="cpLRow" data-k="C"><div class="cpCap"><span class="nm">Chroma</span></div>' +
-      '<div class="cpBar" tabindex="-1" title="Chroma: from grey to the strongest colour. The striped end is more than the screen can show at this lightness and hue. Arrow keys: 0.005 (Shift: 0.05)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '<div class="cpBar" tabindex="-1" title="The striped end is more than the screen can show"><canvas></canvas><div class="cpKnob"></div></div></div>' +
       '<div class="cpLRow" data-k="H"><div class="cpCap"><span class="nm">Hue</span></div>' +
-      '<div class="cpBar" tabindex="-1" title="Hue: all colours at this lightness and chroma. Drag along the bar. Arrow keys: 1° (Shift: 10°)."><canvas></canvas><div class="cpKnob"></div></div></div>' +
+      '<div class="cpBar" tabindex="-1"><canvas></canvas><div class="cpKnob"></div></div></div>' +
       '</div>' +
       '<div class="cpRow"><div class="seg cpFmt">' +
-      '<button type="button" data-v="hex" title="Values as a hex code (#rrggbb)">Hex</button>' +
-      '<button type="button" data-v="rgb" title="Values as red, green and blue, 0 to 255">RGB</button>' +
-      '<button type="button" data-v="oklch" title="Values as lightness, chroma and hue (OKLCH): even steps you can see. The colour is still stored as a normal hex colour.">OKLCH</button>' +
+      '<button type="button" data-v="hex" title="">Hex</button>' +
+      '<button type="button" data-v="rgb" title="">RGB</button>' +
+      '<button type="button" data-v="oklch" title="">OKLCH</button>' +
       '</div></div>' +
       '<div class="cpRow cpVals"></div>' +
       '<div class="cpRow cpRecent"><span class="plbl">Recent</span><div class="sw"></div></div>';
@@ -368,7 +368,7 @@
     knob.style.left = 'calc(7px + (100% - 14px) * ' + (st.h / 360) + ')';
     knob.style.background = rgb2hex(pure[0], pure[1], pure[2]);
     paintStrip();
-    nowEl.title = 'Now: ' + st.hex;
+    nowEl.title = '';
     fmtBtns.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === fmt); });
     inputs().forEach(function (i) {
       if (keepFocused !== true || i !== document.activeElement) i.value = fieldValue(i.dataset.id);
@@ -481,7 +481,7 @@
     eye.disabled = !window.EyeDropper;
     eye.title = window.EyeDropper ? 'Pick a colour from anywhere on the screen (Esc: stop picking)'
       : 'Not available: this browser has no eyedropper. Edge and Chrome have one.';
-    wasBtn.title = 'Before: ' + start + '. Click to go back to it.';
+    wasBtn.title = 'Click to go back to it';
     st.h = 0; st.s = 0; st.v = 0; st.H = 0;
     const rgb = hex2rgb(start), hs = rgb2hsv(rgb[0], rgb[1], rgb[2]);
     st.h = hs.h; st.s = hs.s; st.v = hs.v; st.hex = start;

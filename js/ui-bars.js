@@ -19,16 +19,16 @@
   // "Which bar"). Measure went to the top bar, Cut out of a plan to the Image / PDF group, the snap point into the Helpers
   // panel of the construction line button; pipe and conveyor are the last two of the lines.
   const TOOLS = [
-    ['select', 'Select and move', 'v'], ['node', 'Edit points: move, add and remove the corners and points of a shape or line; double-click a point for a curve', 'e'], ['pan', 'Move the view (or hold Space)', 'h'], null,
-    ['rect', 'Rectangle or rounded rectangle. Rest the mouse here to choose', 'r'], ['ellipse', 'Circle or oval. Rest the mouse here to choose', 'c'],
-    ['triangle', 'Triangle, right-angled triangle, diamond, pentagon, hexagon or octagon. Rest the mouse here to choose', ''], ['cloud', 'Revision cloud', 'k'], null,
-    ['line', 'Line', 'l'], ['pline', 'Polyline: one line of several pieces, for pipe runs. Click point after point; Enter, double-click or right-click finishes it', ''],
+    ['select', 'Select and move', 'v'], ['node', 'Edit points: move, add or remove corners; double-click a point for a curve', 'e'], ['pan', 'Move the view (or hold Space)', 'h'], null,
+    ['rect', 'Rectangle', 'r'], ['ellipse', 'Circle', 'c'],
+    ['triangle', 'Triangle', ''], ['cloud', 'Revision cloud', 'k'], null,
+    ['line', 'Line', 'l'], ['pline', 'Polyline: click point after point; Enter, double-click or right-click finishes', ''],
     ['arrow', 'Arrow', 'a'], ['arc', 'Bent line / bow', 'b'], ['free', 'Freehand line', 'p'],
-    ['pipe', 'Pipe: click the corners of the centre line, the bends come by themselves. Rest the mouse here for size (DN), bends and label', 'i'],
-    ['conv', 'Conveyor: click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows', 'u'], null,
-    ['text', 'Text', 't'], ['call', 'Callout: a position number or a note with a leader. Click the object, then where the text goes. Rest the mouse here for the style', 'n'],
+    ['pipe', 'Pipe: click the corners of the centre line; the bends come by themselves', 'i'],
+    ['conv', 'Conveyor: click the start, then the end', 'u'], null,
+    ['text', 'Text', 't'], ['call', 'Callout: click the object, then where the text goes', 'n'],
     ['dim', 'Dimension', 'd'], null, // round 90 (his wish): text, callouts and dimensions are one group, the Helpers their own
-    ['xline', 'Helpers: construction line, cross or snap point. Rest the mouse here to choose, and to delete all construction lines', 'x'] // round 84: the Helpers button (ui-panels.js), it shows the helper chosen last
+    ['xline', 'Construction line', 'x'] // round 84: the Helpers button (ui-panels.js), it shows the helper chosen last
   ];
   const HINTS = {
     select: 'Click a shape to select it. Drag to move. Double-click to type a label. Enter or E: edit its points.',
@@ -102,7 +102,7 @@
   }
   // round 75 (his finding: the sizes he likes are constant in the plant): Auto in front of the widths, one choice of the switch
   // round 87b (his wish: a narrower bar): the letter A instead of the word Auto; its tip says Auto
-  addBtn($('widthBtns'), 'A', 'Auto: the line has the same width in the plant at every scale, 0.2 m unless set otherwise (Scale button, "Auto sizes in the plant"; 0.2 m is 0.5 mm on paper at 1:400, 2 mm at 1:100). Pipes and conveyors: the width follows their size. A width clicked, typed or stepped turns Auto off; click here to turn it on again.', 'auto', function () { apply({ autoW: true }); });
+  addBtn($('widthBtns'), 'A', 'Auto: the same width in the plant at every scale (Scale: Auto sizes); pipes and conveyors follow their size', 'auto', function () { apply({ autoW: true }); });
   WIDTHS.forEach(function (w) { // round 47: the sample is a bar the browser centres on whole screen pixels (css .wline)
     addBtn($('widthBtns'), '<span class="wline"></span>', w + ' mm', w, function () { apply({ strokeWidth: w, autoW: false }); });
   });
@@ -159,7 +159,7 @@
     return !!(s ? DT.drawnStyle(s, k) : DT.style[k]);
   }
   DT.textOwner = textOwner; // for tests
-  [['bold', 'B', 'Bold'], ['italic', '<i>I</i>', 'Italic'], ['underline', '<u>U</u>', 'Underline']].forEach(function (f) {
+  [['bold', 'B', ''], ['italic', '<i>I</i>', ''], ['underline', '<u>U</u>', '']].forEach(function (f) {
     addBtn($('textFmtBtns'), f[1], f[2], f[0], function () {
       const p = {};
       p[f[0]] = !textOn(f[0]);
@@ -269,11 +269,11 @@
   };
   $('btnShadow').innerHTML = svg(ICON.shadow, 16); // round 54 (his wish): the icon only, the tip says it
   SHADOWS.forEach(function (k) {
-    addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', k[2], k[0], function () { apply({ shadow: k[0] }); });
+    addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', '', k[0], function () { apply({ shadow: k[0] }); });
   });
   buildSwatches($('shadowSw'), 'shadowColor', false);
   ['Small', 'Medium', 'Large'].forEach(function (t, i) {
-    addBtn($('shadowDistBtns'), t, t + ': ' + DT.SHADOW_DISTS[i] + ' mm on paper; on lines, outlines and text ' + ['0.3', '0.5', '0.7'][i] + ' of their line width', DT.SHADOW_DISTS[i], function () { apply({ shadowDist: DT.SHADOW_DISTS[i] }); });
+    addBtn($('shadowDistBtns'), t, '', DT.SHADOW_DISTS[i], function () { apply({ shadowDist: DT.SHADOW_DISTS[i] }); });
   });
   popup($('btnShadow'), $('shadowPop'));
   function refreshShadow(sel) {
@@ -324,8 +324,8 @@
   $('btnHatch').addEventListener('click', function () { if (hatchPop.classList.contains('open')) paintPics(hatchPop); });
   // colour: like the line ('' = the shape's line colour, it follows the line) or an own one (the colour row below)
   // the last own colour: kept in the drawing since round 77 (core.js DT.toolChoices, quietly: it follows what is shown)
-  addBtn($('hatchColBtns'), 'Like the line', "The hatch has the colour of the shape's line", '', function () { apply({ hatchColor: '' }); });
-  addBtn($('hatchColBtns'), 'Own colour', 'The hatch in its own colour: pick it below', 'own', function () {
+  addBtn($('hatchColBtns'), 'Like the line', '', '', function () { apply({ hatchColor: '' }); });
+  addBtn($('hatchColBtns'), 'Own colour', '', 'own', function () {
     const s = hatchables()[0], now = s ? DT.drawnStyle(s, 'hatchColor') : DT.style.hatchColor;
     if (now) return;
     const last = DT.choice('hatchColor');
@@ -350,7 +350,7 @@
     if (v > 0) apply({ hatchWidth: Math.min(DT.HATCH_WIDTH[1], Math.max(DT.HATCH_WIDTH[0], DT.hatchWidthRound(v))), hatchAuto: false }); else DT.refresh(); // round 76: 0.025 stays 0.025
   };
   // round 53d, his wish: Auto like the pipe's Auto width (on for new hatches); round 76: it follows the drawing scale
-  const HATCH_AUTO_TIP = 'Auto: the line width follows the drawing scale: 0.1 mm at 1:100, 0.05 mm at 1:200, 0.025 mm at 1:400, 0.01 mm at 1:1000, at most 0.18 mm. A width typed or stepped turns it off; click here to turn it on again.';
+  const HATCH_AUTO_TIP = 'Follows the drawing scale: 0.1 mm at 1:100, 0.025 mm at 1:400, at most 0.18 mm';
   addBtn($('hatchAutoBtns'), 'Auto', HATCH_AUTO_TIP, 'auto', function () {
     const s = hatchables()[0], on = s ? !DT.drawnStyle(s, 'hatchAuto') : !DT.style.hatchAuto;
     apply({ hatchAuto: on });
@@ -389,13 +389,13 @@
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
   $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
   // round 75: Auto at the top (1.4 m high in the plant; round 89: the drawing's own size), showing the height it gives in this drawing (ui-refresh.js)
-  addBtn($('textHBtns'), 'Auto', 'Auto: the text has the same height in the plant at every scale (the capital), 1.4 m unless set otherwise (Scale button, "Auto sizes in the plant"; 1.4 m is 3.5 mm on paper at 1:400, 14 mm at 1:100). A height chosen, typed or stepped turns Auto off.', 'auto', function () {
+  addBtn($('textHBtns'), 'Auto', 'The same height in the plant at every scale (Scale: Auto sizes)', 'auto', function () {
     $('textHPop').classList.remove('open');
     apply({ textAuto: true });
   }).classList.add('auto');
   for (const f of TEXT_HEIGHTS) {
     const t = f === 1 ? '1.0' : String(f); // round 58: 1.0 like the list he agreed
-    addBtn($('textHBtns'), t + '<span>mm</span>', 'Text height ' + t + ' mm', f, function () {
+    addBtn($('textHBtns'), t + '<span>mm</span>', '', f, function () {
       $('textHPop').classList.remove('open');
       apply({ textH: f, textAuto: false });
     });
@@ -417,7 +417,7 @@
   ['plan', 'planScale', 'Plan scale…', 'Type the scale of the selected PDF page',
     'Type the scale the selected PDF page (a plan or an object) was drawn in (for example 1:500); it is resized around its middle. Also for locked plans.',
     function () { const s = scalablePlan(); if (s) DT.io.planScale(s); }]].forEach(function (m) {
-    addBtn($('resizeBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[4], m[0], function () {
+    addBtn($('resizeBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', '', m[0], function () {
       $('resizePop').classList.remove('open');
       m[5]();
     });
@@ -456,8 +456,7 @@
     const t = chosenTheme || (darkOS.matches ? 'dark' : 'light'), dark = t === 'dark', b = $('btnTheme');
     DT.motion.pause(function () { document.documentElement.dataset.theme = t; }); // round 87: every colour at once
     b.innerHTML = svg(dark ? ICON.sun : ICON.moon, 16);
-    b.title = dark ? 'Light mode: switch the buttons and menus back to light colours. The drawing always stays on white paper.'
-      : 'Dark mode: switch the buttons and menus to dark colours. The drawing stays on white paper, exports do not change.';
+    b.title = dark ? 'Light mode (the drawing always stays on white paper)' : 'Dark mode (the drawing stays on white paper, exports do not change)';
     const meta = document.querySelector('meta[name=theme-color]'); // the colour of the window's title bar
     if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--app').trim();
   }
@@ -473,7 +472,7 @@
   // the unit of the drawing (round 29d, his report: the browser's own dropdown did not fit the look): a menu button like
   // Shadow or Colours and a small list like the text heights; the button keeps the old dropdown's width, so nothing moves
   [['mm', 'millimetres'], ['cm', 'centimetres'], ['m', 'metres']].forEach(function (u) {
-    addBtn($('unitBtns'), u[0] + '<span>' + u[1] + '</span>', 'All sizes in ' + u[1], u[0], function () {
+    addBtn($('unitBtns'), u[0] + '<span>' + u[1] + '</span>', '', u[0], function () {
       $('unitPop').classList.remove('open');
       if (DT.doc.unit !== u[0]) { DT.doc.unit = u[0]; DT.commit(); }
     });

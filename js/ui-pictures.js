@@ -19,7 +19,7 @@
   let cropHover = false, cropShown = '';
   [['rect', 'crop', 'Rectangle', 'Drag the edges of the frame'],
     ['free', 'freecrop', 'Free shape', 'Click points or draw around the part to keep']].forEach(function (m) {
-    addBtn($('cropBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[3], m[0], function () {
+    addBtn($('cropBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', '', m[0], function () {
       DT.setCropMode(m[0]);
       DT.startCropMode(single());
       if (cropHover) refreshCropPop(); // round 37e: stays open like the other hover panels; it closes when the mouse leaves
@@ -27,7 +27,7 @@
   });
   $('cropBtns').appendChild(document.createElement('hr'));
   addBtn($('cropBtns'), svg(ICON.uncrop, 20) + '<div><b>Show everything again</b><span>Remove the crop (also a free shape)</span></div>',
-    'The whole image or plan shows again', 'reset', function () { DT.resetCrop(single()); if (cropHover) refreshCropPop(); });
+    '', 'reset', function () { DT.resetCrop(single()); if (cropHover) refreshCropPop(); });
   hoverPanel(cropBtn, cropPop, function (on) { cropHover = on; refreshCropPop(); }, function () { return !cropBtn.disabled; }); // round 49: one at a time
   function refreshCropPop() {
     cropPop.classList.toggle('open', cropHover);
@@ -58,10 +58,8 @@
   // ---------- Background (round 35b): what becomes see-through; pictures only (a plan is a white page) ----------
   function onePicture() { const p = pictures(); return p.length ? p[0] : null; }
   function bgMode(s) { return !s ? '' : DT.keyColorOf(s) ? (s.keyAuto ? 'auto' : 'pick') : s.whiteKey ? 'white' : 'none'; }
-  [['none', 'None', 'Nothing is see-through'],
-    ['white', 'White', 'White and near-white become see-through (screenshots with a white background)'],
-    ['auto', 'Auto', 'The tool finds the background colour itself (the most common colour along the edges of the image) and makes it see-through'],
-    ['pick', 'Pick<br>colour\u2026', 'Then click the background of the image: that colour becomes see-through']].forEach(function (m) {
+  [['none', 'None', ''], ['white', 'White', ''], ['auto', 'Auto', 'The most common colour along the edges of the image'],
+    ['pick', 'Pick<br>colour\u2026', 'Then click the background in the image']].forEach(function (m) {
     addBtn($('bgBtns'), m[1], m[2], m[0], function () {
       if (m[0] === 'none') return apply({ whiteKey: false, keyColor: '', keyAuto: false });
       if (m[0] === 'white') return apply({ whiteKey: true, keyColor: '', keyAuto: false });
@@ -87,9 +85,8 @@
 
   // ---------- colours of the selected pictures and plans ----------
   // round 37b (his wish: narrower menus): the long options of the Mode rows on two lines
-  const COLORS = [['', 'Original', 'The colours as they are'], ['grey', 'Grey', 'Shades of grey'],
-    ['bw', 'Black and<br>white', 'Pure black and white, for scans and line drawings; "Turns black" below sets what turns black'],
-    ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light, the lines dark. Then make the Background see-through.']];
+  const COLORS = [['', 'Original', ''], ['grey', 'Grey', ''], ['bw', 'Black and<br>white', ''],
+    ['invert', 'Invert', 'Light and dark swapped, colours kept: a dark AutoCAD background turns light']];
   function showColorPanel(o) { // o: a picture or a plan
     mark($('linesModeBtns'), (o && o.colors) || '');
     // round 37: Original or One colour; on Original the colours are greyed (a click on one still gives the lines that colour)
@@ -120,11 +117,11 @@
   // session), else the line colour used last (kept in the drawing since round 77), else the black of the text palette.
   const tintWas = {}; // id -> its colour before Original
   function tintables() { return DT.selected().filter(function (x) { return DT.accepts(x, 'tint'); }); }
-  addBtn($('tintModeBtns'), 'Original', 'The lines keep their own colours', '', function () {
+  addBtn($('tintModeBtns'), 'Original', '', '', function () {
     for (const x of tintables()) if (DT.tintOf(x)) tintWas[x.id] = DT.tintOf(x);
     apply({ tint: '' });
   });
-  addBtn($('tintModeBtns'), 'One colour', 'The lines in one colour: pick it below', 'one', function () {
+  addBtn($('tintModeBtns'), 'One colour', '', 'one', function () {
     const o = tintables()[0];
     if (o && DT.tintOf(o)) return;
     apply({ tint: (o && tintWas[o.id]) || DT.choice('tint') || PALETTES.text.cur[0] });
@@ -142,9 +139,9 @@
   // round 42: All and Pick areas both take the bucket (All: Shift + click takes areas out) and the menu stays open, so
   // Close gaps can be changed while picking
   const endFillPick = function () { if (DT.tool === 'fillpick') DT.setTool('select'); };
-  addBtn($('fillModeBtns'), 'Off', 'No fill inside', 'off', function () { endFillPick(); apply({ inFill: 'none' }); });
-  [['all', 'All', 'Every area enclosed by the lines gets the colour at once; the outside stays as it is. Then Shift + click or drag over areas to leave them empty.'],
-    ['pick', 'Pick<br>areas', 'Click or drag over enclosed areas of the image to fill them; Shift + click or drag empties them']].forEach(function (m) {
+  addBtn($('fillModeBtns'), 'Off', '', 'off', function () { endFillPick(); apply({ inFill: 'none' }); });
+  [['all', 'All', 'Every enclosed area at once; Shift + click or drag leaves areas empty'],
+    ['pick', 'Pick<br>areas', 'Click or drag over areas; Shift + click or drag empties them']].forEach(function (m) {
     addBtn($('fillModeBtns'), m[1], m[2], m[0], function () {
       const p = { inFillMode: m[0] }, s = onePicture();
       if (s && !DT.inFillOf(s)) p.inFill = DT.IN_FILL; // a mode needs a colour: the blue until another one is picked

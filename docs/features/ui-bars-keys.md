@@ -48,7 +48,8 @@ the mouse wheel zooms at the cursor, Fit (F, or a double-click on the mouse whee
 
 **Space:** a short tap repeats the last tool or command; held with a drag it pans.
 
-**Tooltips** (round 83): resting on any control shows its tip in the app's own look, with its shortcut as key caps
+**Tooltips**: resting on a control whose tip says something it does not show (icon buttons, shortcuts, hidden
+behaviour) shows its tip in the app's own look, with its shortcut as key caps; never over a panel or menu
 ([design/guidelines.md](../design/guidelines.md), "Tooltips").
 
 **Keyboard shortcuts window** (the `?` button): a search field, a switch of six categories (General, View & snap, Draw,

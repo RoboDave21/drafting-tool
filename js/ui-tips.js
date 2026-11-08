@@ -12,11 +12,12 @@
  *   the colour picker opens (ui-popups.js, colorpick.js: DT.tips.hide()); that control then shows none until the mouse
  *   leaves it;
  * - a button with a hover panel (round 83b, his wish: they get a tip too) always waits the full delay, so its tip never
- *   flashes before the panel; its own panel opening (after 0.15 s) does not end it, and the tip then stands beside the
- *   panel, level with the button (where below or above would cover the panel);
+ *   flashes before the panel; its own panel opening (after 0.15 s) does not end it;
  * - none for touch, none while a mouse button is held (dragging on the canvas, a slider, a selection frame);
  * - below the control, centred on it; above when there is no room below or below would cover an open menu or panel;
- *   a panel button: beside its own panel; none when nothing is free; always inside the window; on whole screen pixels, its width a multiple of 4 px
+ *   a panel button: below or above it, else just past its panel, never over it (round 100); a control inside an open menu or panel: beside
+ *   that panel, level with the control, on the side with room (round 100); none when nothing is free; always inside the
+ *   window; on whole screen pixels, its width a multiple of 4 px
  *   (docs/design/guidelines.md, "Tooltips");
  * - the control's keyboard shortcut as key caps after the text: help.js DT.help.keysFor(el), from the list of the Keyboard
  *   shortcuts window (its rows name the controls they belong to), never a second list.
@@ -70,10 +71,10 @@
     if (end) { warmTill = 0; done = cur; }
   }
   function visible(c) { return c.isConnected && c.getClientRects().length > 0; }
-  // would the tip at x, y cover an open menu or panel (other than the one the control is in)?
+  // would the tip at x, y cover an open menu or panel (other than the one the control c is in; c null: any)?
   function covers(x, y, w, h, c) {
     for (const p of document.querySelectorAll('.pop.open')) {
-      if (p.contains(c) || !p.getClientRects().length) continue;
+      if ((c && p.contains(c)) || !p.getClientRects().length) continue;
       const r = DT.motion.rect(p);
       if (x < r.right && x + w > r.left && y < r.bottom && y + h > r.top) return true;
     }
@@ -114,18 +115,32 @@
     if (x + w > W - EDGE) x = Math.floor((W - EDGE - w) * d) / d; // rounded, it still stays inside
     if (x < EDGE) x = Math.ceil(EDGE * d) / d;
     const below = px(r.bottom + GAP), above = px(r.top - GAP - h);
-    const roomB = below + h <= H - EDGE, roomA = above >= EDGE, coverB = covers(x, below, w, h, c), coverA = covers(x, above, w, h, c);
+    const fits = function (xs, ys) { return xs >= EDGE && xs + w <= W - EDGE && ys >= EDGE && ys + h <= H - EDGE && !covers(xs, ys, w, h, null); };
+    const p = PANEL.get(c), q = p && p.classList.contains('open') ? DT.motion.rect(p) : null;
+    const box = q ? null : c.closest('.pop.open');
     let y;
-    if (roomB && !coverB) y = below;
-    else if (roomA && !coverA) y = above;
-    else if (!coverB && !coverA) y = px(Math.max(EDGE, Math.min(H - EDGE - h, H - r.bottom >= r.top ? below : above))); // a very long tip: the side with more room
-    else {
-      // round 83b: a button whose own panel is open (the left toolbar's): beside the panel, level with the button
-      const p = PANEL.get(c), q = p && p.classList.contains('open') ? DT.motion.rect(p) : null;
-      const yb = px(Math.max(EDGE, Math.min(H - EDGE - h, r.top + r.height / 2 - h / 2)));
-      const side = q ? [px(q.right + GAP), px(q.left - GAP - w)].find(function (xs) { return xs >= EDGE && xs + w <= W - EDGE && !covers(xs, yb, w, h, c); }) : undefined;
+    if (q) {
+      // round 100 (his complaint: tips lay over the panels): a button whose own hover panel is open: below or above the
+      // button, never beside or over its panel; where the panel reaches past the button (the left toolbar's start 8 px
+      // above it; near the window's bottom they are pushed up), just past the panel's nearer edge (his choice); none
+      // when nothing fits
+      const pastTop = px(q.top - GAP - h), pastBottom = px(q.bottom + GAP);
+      const ys = [below, above].concat(r.top - pastTop - h <= pastBottom - r.bottom ? [pastTop, pastBottom] : [pastBottom, pastTop]);
+      y = ys.find(function (v) { return fits(x, v); });
+      if (y === undefined) { tip.classList.remove('show'); return; }
+    } else if (box) {
+      // round 100: a control inside an open menu or panel: beside it, level with the control, on the side with room;
+      // never over it or another open one; none when neither side has room
+      const b = DT.motion.rect(box), yb = px(Math.max(EDGE, Math.min(H - EDGE - h, r.top + r.height / 2 - h / 2)));
+      const side = [px(b.right + GAP), px(b.left - GAP - w)].find(function (xs) { return fits(xs, yb); });
       if (side === undefined) { tip.classList.remove('show'); return; }
       x = side; y = yb;
+    } else {
+      const roomB = below + h <= H - EDGE, roomA = above >= EDGE, coverB = covers(x, below, w, h, c), coverA = covers(x, above, w, h, c);
+      if (roomB && !coverB) y = below;
+      else if (roomA && !coverA) y = above;
+      else if (!coverB && !coverA) y = px(Math.max(EDGE, Math.min(H - EDGE - h, H - r.bottom >= r.top ? below : above))); // a very long tip: the side with more room
+      else { tip.classList.remove('show'); return; }
     }
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
     shown = true;

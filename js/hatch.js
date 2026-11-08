@@ -134,17 +134,17 @@
   // (patternFor) in a frame turned by a degrees, nw x nh steps of g mm (at scale 1); every line lies on a step
   const E = [6.35, -6.35];
   DT.HATCHES = [
-    { key: '', name: 'Off', tip: 'No hatch' },
-    { key: 'ansi31', name: 'ANSI 31', tip: 'ANSI 31: lines at 45° (iron, brick, masonry), 110 mm apart in reality at scale 1', step: 3.175, ink: 1 / 3.175,
+    { key: '', name: 'Off', tip: '' },
+    { key: 'ansi31', name: 'ANSI 31', tip: 'Lines at 45° (iron, brick, masonry)', step: 3.175, ink: 1 / 3.175,
       fam: [[45, 0, 0, 0, 3.175]], tile: { a: 45, g: 3.175, nw: 1, nh: 1 } },
-    { key: 'ansi33', name: 'ANSI 33', tip: 'ANSI 33: lines at 45°, solid and dashed in turn (bronze, brass, copper)', step: 3.175, ink: (1 + 2 / 3) / 6.35,
+    { key: 'ansi33', name: 'ANSI 33', tip: 'Lines at 45°, solid and dashed in turn (bronze, brass, copper)', step: 3.175, ink: (1 + 2 / 3) / 6.35,
       fam: [[45, 0, 0, 0, 6.35], [45, 4.490128, 0, 0, 6.35, [3.175, -1.5875]]], tile: { a: 45, g: 1.5875, nw: 3, nh: 4 } },
-    { key: 'ansi37', name: 'ANSI 37', tip: 'ANSI 37: a cross-hatch at 45° (lead, zinc, insulation)', step: 3.175, ink: 2 / 3.175,
+    { key: 'ansi37', name: 'ANSI 37', tip: 'A cross-hatch at 45° (lead, zinc, insulation)', step: 3.175, ink: 2 / 3.175,
       fam: [[45, 0, 0, 0, 3.175], [135, 0, 0, 0, 3.175]], tile: { a: 45, g: 3.175, nw: 1, nh: 1 } },
-    { key: 'earth', name: 'Earth', tip: 'Earth: groups of three short lines at 45° and 135° in turn, like basket weave (soil, ground)', step: 2.38125, ink: 6 * 0.5 / 6.35, angle: 45,
+    { key: 'earth', name: 'Earth', tip: 'Short lines in a basket weave (soil, ground)', step: 2.38125, ink: 6 * 0.5 / 6.35, angle: 45,
       fam: [[0, 0, 0, 6.35, 6.35, E], [0, 0, 2.38125, 6.35, 6.35, E], [0, 0, 4.7625, 6.35, 6.35, E],
         [90, 0.79375, 5.55625, 6.35, 6.35, E], [90, 3.175, 5.55625, 6.35, 6.35, E], [90, 5.55625, 5.55625, 6.35, 6.35, E]], tile: { a: 0, g: 0.79375, nw: 16, nh: 16 } },
-    { key: 'organic', name: 'Organic', tip: 'Organic: grains of mixed size, open circles and triangles and dots (organic matter, home waste, manure in a digester)', step: 120, ink: ORGANIC.ink, organic: true,
+    { key: 'organic', name: 'Organic', tip: 'Grains, circles and dots (organic matter, manure)', step: 120, ink: ORGANIC.ink, organic: true,
       tile: { a: 0, g: TILE, nw: 1, nh: 1 } }
   ];
   const BY_KEY = {};

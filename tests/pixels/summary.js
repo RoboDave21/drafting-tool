@@ -11,8 +11,8 @@ const KNOWN = [
   [/#resizeBtns|#cropBtns/, 'menu rows with an icon and two lines of text'],
   [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
   [/#ctxSubBtns button "(Octagon|Hexagon|Pentagon|Diamond|Right-angled|Triangle)/, 'an icon and a word with g / p / y: the ink box mixes the icon top with the word base line (the word alone measured centred within 0.5 px, round 52b)'],
-  [/#widthBtns button "Auto: the line /, 'the A of Width (round 87b), light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the box starts 1 px early (looked at zoomed: measured against its pill the A has the same space on all four sides at 100 / 125 / 150 %, dark mode measures 0.5)'],
-  [/#hatchColBtns button "The hatch in its own c"/, 'light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the measured pill starts 1 px early (looked at zoomed, round 54: the pill crisp, 3 px of track on both sides, the word 22 px from both edges)'],
+  [/#widthBtns button "Auto: the (line|same) /, 'the A of Width (round 87b), light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the box starts 1 px early (looked at zoomed: measured against its pill the A has the same space on all four sides at 100 / 125 / 150 %, dark mode measures 0.5)'],
+  [/#hatchColBtns button "(The hatch in its own c|Own colour)"/, 'light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the measured pill starts 1 px early (looked at zoomed, round 54: the pill crisp, 3 px of track on both sides, the word 22 px from both edges)'],
 ];
 module.exports = function (R) {
   const items = {}; // category -> key -> { level, values: {scale theme: v} }

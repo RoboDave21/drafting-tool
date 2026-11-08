@@ -90,8 +90,7 @@
   const dimPop = $('dimPop'), dimBtn = document.querySelector('#toolbar [data-tool=dim]');
   let dimHover = false;
   hoverPanel(dimBtn, dimPop, function (on) { dimHover = on; refreshDimPop(); });
-  [['auto', 'Auto', 'As many places as needed (at most 3 in m, 2 in cm, 1 in mm)'], ['0', '0', 'No decimal places'],
-    ['1', '1', 'One decimal place'], ['2', '2', 'Two decimal places'], ['3', '3', 'Three decimal places']].forEach(function (d) {
+  [['auto', 'Auto', 'As many as needed: at most 3 in m, 2 in cm, 1 in mm'], ['0', '0', ''], ['1', '1', ''], ['2', '2', ''], ['3', '3', '']].forEach(function (d) {
     addBtn($('decBtns'), d[1], d[2], d[0], function () {
       panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
       apply({ decimals: d[0] === 'auto' ? null : +d[0] });
@@ -101,7 +100,7 @@
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
-    addBtn($('dimHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', 'The arrowheads of the dimension: ' + d[2].toLowerCase(), d[0], function () {
+    addBtn($('dimHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
       apply({ arrowType: d[0] });
     });
@@ -126,7 +125,7 @@
   hoverPanel(cloudBtn, cloudPop, function (on) { cloudHover = on; refreshCloudPop(); });
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
-    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', d[1] + ' (' + b + ' mm on paper)', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
+    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', '', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
   });
   function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
   function refreshCloudPop() {
@@ -148,7 +147,7 @@
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
-    addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', d[2], d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
+    addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
   });
   function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); }
   function refreshArrowPop() {
@@ -168,8 +167,7 @@
   const ellPop = $('ellipsePop'), ellBtn = document.querySelector('#toolbar [data-tool=ellipse]');
   let ellHover = false, ellShown = '';
   hoverPanel(ellBtn, ellPop, function (on) { ellHover = on; refreshEllPop(); });
-  [['circle', 'Circle', 'From the centre: click the centre, then a point on the circle, or type the diameter'],
-    ['oval', 'Oval', 'Corner to corner, any width and height; Shift for a circle']].forEach(function (k) {
+  [['circle', 'Circle', 'Circle'], ['oval', 'Oval', 'Oval']].forEach(function (k) {
     addBtn($('ellBtns'), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setEllipseMode(k[0]); });
   });
   function refreshEllPop() {
@@ -185,7 +183,7 @@
     ellShown = DT.ellipseMode;
     ellBtn.innerHTML = svg(TOOL_ICON[ellShown], 20, 20);
     ellBtn.dataset.shows = ellShown; // round 83: its tip shows the key of the form it shows (help.js)
-    ellBtn.title = ellShown === 'circle' ? 'Circle: click the centre, then the size. Oval (O): rest the mouse here' : 'Oval: corner to corner. Circle (C): rest the mouse here';
+    ellBtn.title = ellShown === 'circle' ? 'Circle from the centre' : 'Oval, corner to corner';
     if (ellHover) refreshEllPop();
   }
   showEllBtn();
@@ -218,7 +216,7 @@
     P.el = $(P.pop); P.btn = document.querySelector('#toolbar [data-tool=' + DT.SHAPE_GROUPS[id][0] + ']');
     P.hover = false;
     hoverPanel(P.btn, P.el, function (on) { P.hover = on; refreshShapePop(id); });
-    P.items.forEach(function (k) { addBtn($(P.btns), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { DT.setTool(k[0]); }); });
+    P.items.forEach(function (k) { addBtn($(P.btns), svg(ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[0] === 'rect' ? 'Rectangle' : '', k[0], function () { DT.setTool(k[0]); }); });
   }
   function refreshShapePop(id) {
     const P = SHAPE_PANELS[id];
@@ -235,8 +233,7 @@
     shapeShown[id] = t;
     P.btn.dataset.tool = t;
     P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
-    P.btn.title = SHAPE_NAMES[t] + '. Rest the mouse here for ' + (id === 'rect' ? (t === 'rect' ? 'the rounded rectangle' : 'the rectangle (R)')
-      : 'the other forms: triangle, right-angled triangle, diamond, pentagon, hexagon, octagon');
+    P.btn.title = SHAPE_NAMES[t];
     if (P.hover) refreshShapePop(id);
   }
   // tools.js setTool: a form of one of these buttons becomes its choice
@@ -268,16 +265,16 @@
     if (ps.length && !free.length) DT.toast('The selected pipe is locked. Unlock it first (Lock).');
     if (free.length) DT.commit(); else DT.refresh();
   }
-  const PIPE_AUTO_TIP = 'Auto width: the line width follows the pipe size and the drawing scale, so the walls always look in proportion (0.14 × the outside diameter on paper, at least 0.05 mm, at most 0.5 mm, in steps of 0.01 mm). A width chosen in the style bar turns it off; click here to turn it on again.';
+  const PIPE_AUTO_TIP = 'The line width follows the pipe size and the drawing scale, so the walls look in proportion';
   const dnShort = function (dn) { return /^DN\s*\d/i.test(dn) ? dn.replace(/^DN\s*/i, '') : dn; };
   function buildPipePop() { // again when the table changed
     const t = DT.pipeTable, sig = JSON.stringify(t);
     if (sig === pipeBuilt) return;
     pipeBuilt = sig;
     $('pipeDnBtns').innerHTML = ''; $('pipeBendBtns').innerHTML = ''; $('pipeMore').innerHTML = '';
-    for (const r of t.rows) addBtn($('pipeDnBtns'), '', r.dn + ': outside Ø ' + DT.num(r.od) + ' mm', r.dn, function () { pickPipe({ dn: r.dn }); }).textContent = dnShort(r.dn);
+    for (const r of t.rows) addBtn($('pipeDnBtns'), '', '', r.dn, function () { pickPipe({ dn: r.dn }); }).textContent = dnShort(r.dn);
     for (const b of t.bends) addBtn($('pipeBendBtns'), '<b></b><span></span>', '', b, function () { pickPipe({ bend: b }); });
-    addBtn($('pipeMore'), 'Label', 'The size (for example DN250) written along the pipe, in the text style', 'label', function () {
+    addBtn($('pipeMore'), 'Label', '', 'label', function () {
       const ps = selPipes(), on = ps.length ? !ps[0].pipe.label : !DT.pipeStyle.label;
       pickPipe({ label: on });
     });
@@ -287,7 +284,7 @@
       panelTool('pipe', ps.length);
       apply({ autoW: on });
     });
-    addBtn($('pipeMore'), 'Edit table…', 'Outside diameters and bend radii: change them, add or remove sizes and bend types', 'table', function () { pipeTable(); });
+    addBtn($('pipeMore'), 'Edit table…', '', 'table', function () { pipeTable(); });
   }
   function refreshPipePop() {
     pipePop.classList.toggle('open', pipeHover);
@@ -300,7 +297,6 @@
       const v = b.dataset.v, rr = v === P.bend && ps.length ? P.r : DT.pipeR(row || { od: P.od, r: {} }, v);
       b.querySelector('b').textContent = v;
       b.querySelector('span').textContent = 'R ' + DT.num(rr);
-      b.title = v + ' bend of ' + P.dn + ': radius ' + DT.num(rr) + ' mm on the centre line';
     });
     $('pipeMore').querySelector('[data-v=label]').classList.toggle('active', !!P.label);
     $('pipeMore').querySelector('[data-v=autoW]').classList.toggle('active', ps.length ? !!ps[0].autoW : !!DT.toolStyle('pipe').autoW); // round 43d
@@ -322,7 +318,7 @@
       head.innerHTML = '<th>Size</th><th>Outside Ø</th>';
       t.bends.forEach(function (b, j) {
         const th = document.createElement('th'), inp = document.createElement('input'), del = document.createElement('button');
-        inp.type = 'text'; inp.value = b; inp.title = 'Name of the bend type';
+        inp.type = 'text'; inp.value = b; inp.title = '';
         inp.onchange = function () {
           const v = inp.value.trim();
           if (!v || t.bends.some(function (x, k) { return k !== j && x === v; })) { inp.value = b; return DT.toast('Each bend type needs its own name.'); }
@@ -337,7 +333,7 @@
       t.rows.forEach(function (r, i) {
         const tr = tbl.insertRow(), cell = function (el) { tr.insertCell().appendChild(el); return el; };
         const dn = document.createElement('input');
-        dn.type = 'text'; dn.className = 'dn'; dn.value = r.dn; dn.title = 'Name of the size';
+        dn.type = 'text'; dn.className = 'dn'; dn.value = r.dn; dn.title = '';
         dn.onchange = function () {
           const v = dn.value.trim();
           if (!v || t.rows.some(function (x, k) { return k !== i && x.dn === v; })) { dn.value = r.dn; return DT.toast('Each size needs its own name.'); }
@@ -345,13 +341,13 @@
         };
         cell(dn);
         const od = document.createElement('input');
-        od.type = 'text'; od.value = num(r.od); od.title = 'Outside diameter in mm';
+        od.type = 'text'; od.value = num(r.od); od.title = '';
         od.onchange = function () { const v = read(od); if (v) r.od = v; else od.value = num(r.od); };
         cell(od);
         for (const b of t.bends) {
           const e = document.createElement('input');
           e.type = 'text'; e.value = num(r.r[b]);
-          e.title = 'Radius of the ' + b + ' bend on the centre line in mm (empty: ' + DT.num(DT.pipeR({ od: r.od, r: {} }, b)) + ' mm from the name: ' + b + ' = ' + b.replace(/D$/i, '') + ' × Ø / 2)';
+          e.title = 'Empty: ' + DT.num(DT.pipeR({ od: r.od, r: {} }, b)) + ' mm from the name (' + b + ' = ' + b.replace(/D$/i, '') + ' × Ø / 2)';
           e.onchange = function () { const v = read(e); if (v) r.r[b] = v; else { delete r.r[b]; e.value = ''; } };
           cell(e);
         }
@@ -426,22 +422,22 @@
     both: '<path d="M2 8.5L6.5 5.5v6zM14 8.5L9.5 5.5v6z" fill="currentColor"/><path d="M6.5 8.5h3"/>'
   };
   [['belt', 'Belt', 'Belt conveyor: the belt with a drum at each end'], ['screw', 'Screw', 'Screw conveyor: the trough with its flights and a motor at one end']].forEach(function (k) {
-    addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ kind: k[0] }); });
+    addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickConv({ kind: k[0] }); });
   });
   [['plan', 'Plan', 'Plan view: seen from above'], ['side', 'Side', 'Side view: seen from the side, start and end as in the plan']].forEach(function (k) {
-    addBtn($('convViewBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ view: k[0] }); });
+    addBtn($('convViewBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickConv({ view: k[0] }); });
   });
   [['off', 'Off', 'No arrows'], ['one', 'One way', 'Arrows from the start to the end (the way it was drawn)'], ['rev', 'Reverse', 'Arrows from the end back to the start'],
     ['both', 'Both', 'Arrows both ways: a reversible conveyor']].forEach(function (k) {
-    addBtn($('convArrBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickConv({ arrows: k[0] }); });
+    addBtn($('convArrBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickConv({ arrows: k[0] }); });
   });
   [['start', 'At the start', 'The motor at the start (where it was drawn from)'], ['end', 'At the end', 'The motor at the end']].forEach(function (k) {
-    addBtn($('convMotorBtns'), k[1], k[2], k[0], function () { pickConv({ motor: k[0] }); });
+    addBtn($('convMotorBtns'), k[1], '', k[0], function () { pickConv({ motor: k[0] }); });
   });
-  addBtn($('convMore'), 'Label', 'The name (Conveyor 1, Screw 1 …) on the conveyor; double-click a conveyor to change it', 'label', function () {
+  addBtn($('convMore'), 'Label', '', 'label', function () {
     pickConv({ label: !convShownSpec().label });
   });
-  const CONV_AUTO_TIP = 'Auto width: the line width follows the conveyor size and the drawing scale (0.05 × the width on paper, at least 0.08 mm, at most 0.35 mm). A width chosen in the style bar turns it off.';
+  const CONV_AUTO_TIP = 'The line width follows the conveyor size and the drawing scale';
   addBtn($('convMore'), 'Auto width', CONV_AUTO_TIP, 'autoW', function () {
     const cs = selConvs(), on = cs.length ? !cs[0].autoW : !DT.toolStyle('conv').autoW;
     panelTool('conv', cs.length);
@@ -451,7 +447,7 @@
     if (convWBuilt === kind) return;
     convWBuilt = kind;
     $('convWBtns').innerHTML = '';
-    for (const w of DT.CONV[kind].sizes) addBtn($('convWBtns'), String(w), (kind === 'belt' ? 'Belt width ' : 'Screw diameter ') + w + ' mm', w, function () { pickConv({ w: w }); });
+    for (const w of DT.CONV[kind].sizes) addBtn($('convWBtns'), String(w), '', w, function () { pickConv({ w: w }); });
   }
   $('convWIn').onchange = function () {
     const C = convShownSpec(), v = typed(this, C.w, DT.parseNum);
@@ -469,7 +465,7 @@
     if (convShown === k) return;
     convShown = k;
     convBtn.innerHTML = svg(TOOL_ICON[k === 'screw' ? 'convScrew' : 'conv'], 20, 20);
-    convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ': click the start, then the end. Rest the mouse here for belt or screw, plan or side view, the width and the arrows';
+    convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ': click the start, then the end';
   }
   showConvBtn();
 
@@ -486,12 +482,12 @@
   [['circle', 'Number', 'A position number in a circle: click the object (a dot goes there), then where the number goes. It is the next free number of this drawing.'],
     ['line', 'On a line', 'A position number over a short line: click the object (a dot goes there), then where the line starts. The next free number of this drawing.'],
     ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.']].forEach(function (k) {
-    addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', k[2], k[0], function () { pickCall(k[0]); });
+    addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
   });
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
     ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
-    addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', 'The arrowhead of the note: ' + d[2].toLowerCase(), d[0], function () {
+    addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       const notes = selCalls().filter(function (x) { return x.kind === 'note'; });
       panelTool('call', notes.length);
       apply({ arrowType: d[0] });
@@ -519,7 +515,7 @@
     if (callShown === k) return;
     callShown = k;
     callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20, 20);
-    callBtn.title = CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes. Rest the mouse here for the style';
+    callBtn.title = CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes';
   }
   showCallBtn();
   function refreshCallPop() {
@@ -563,11 +559,11 @@
   const xlinePop = $('xlinePop'), xlineBtn = document.querySelector('#toolbar [data-tool=xline]');
   let xlineHover = false, helperShown = null;
   hoverPanel(xlineBtn, xlinePop, function (on) { xlineHover = on; refreshXlinePop(); });
-  [['line', 'xline', 'Line', 'Construction line through two points you click'], ['cross', 'xcross', 'Cross', 'Construction cross: a horizontal and a vertical line through one point'],
-    ['snap', 'snappt', 'Snap point', 'Snap point: click to place a point that everything snaps to, for example the entry of a tank. Group it with the object (Ctrl+G); double-click it to give it a name']].forEach(function (k) {
+  [['line', 'xline', 'Line', 'Construction line'], ['cross', 'xcross', 'Cross', 'Construction cross'],
+    ['snap', 'snappt', 'Snap point', 'Double-click a snap point to name it; group it with its object (Ctrl+G)']].forEach(function (k) {
     addBtn($('xlineKindBtns'), svg(ICON[k[1]], 22) + '<span>' + k[2] + '</span>', k[3], k[0], function () { if (k[0] === 'snap') DT.setTool('snappt'); else DT.setXlineKind(k[0]); });
   });
-  const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Deletes all construction lines of this drawing at once. Undo brings them back.', '', function () { DT.clearXlines(); });
+  const xlineClear = addBtn($('xlineClear'), svg(ICON.trash, 16) + '<span>Delete all construction lines</span>', 'Undo brings them back', '', function () { DT.clearXlines(); });
   function helperChoice() { return DT.toolChoices().helper === 'snappt' ? 'snappt' : 'xline'; }
   function refreshXlinePop() {
     xlinePop.classList.toggle('open', xlineHover);
@@ -585,8 +581,7 @@
     helperShown = t;
     xlineBtn.dataset.tool = t;
     xlineBtn.innerHTML = svg(TOOL_ICON[t], 20, 20);
-    xlineBtn.title = t === 'snappt' ? 'Snap point: click to place a point that everything snaps to. Rest the mouse here for the construction line and cross, and to delete all construction lines'
-      : 'Construction line: endless helper lines. Rest the mouse here for the cross and the snap point, and to delete all construction lines';
+    xlineBtn.title = t === 'snappt' ? 'Snap point: everything snaps to it' : 'Construction line';
     if (xlineHover) refreshXlinePop();
   }
   // tools.js setTool (through DT.noteShapeChoice below): X, S, the panel or Space set the helper the button shows

@@ -72,3 +72,10 @@ nothing else in this file.
 - Own choices: the existing token `--accent-line` (light and dark in one change); the none square gets the blue ring, its ⊘ stays `--text`; the wheel's ring while the picker is open stays `--text` (open, not chosen).
 - Tested: full pixel test old and new, 1 / 1.25 / 1.5, light and dark (shared styling): the same report (14 known problems); in all 438 images only the chosen squares' ring pixels differ (one 1 px Axes icon shift at 125 % light, gone on a re-run of both); from `file://` and the test server with real clicks on the blue, black, white and none squares: ring blue, gap unchanged. Not tested: render and Text menu tests (nothing in the drawing or text styling changed).
 - Open: none.
+
+**Round 100, 2026-11-08: tooltips judged one by one, never over a panel or menu.**
+- Agreed: his brief (tips only where they say what the control does not show; never over a panel); his answers: word buttons with a shortcut keep name + keys, `Auto` choices one line, toolbar tools name + one how-to line where needed, lower toolbar tips just past the panel.
+- Changed: tip texts in index.html, ui-bars.js, ui-panels.js, ui-pictures.js, hatch.js, colorpick.js (about 100 removed, most others shortened); ui-tips.js placement (panel button: above / below, else past the panel; inside a panel: beside it); ui.js `rowOff` trims; summary.js known names; guidelines "Tooltips".
+- Own choices: B / I / U, colour picker Hex / R / G / B / L and its bars lose theirs; greyed rows keep their reason; Cut, Extend, Offset keep their long tips (his example).
+- Tested: tips with mouse rest in Edge at 100 / 150 %, test server and `file://` (every toolbar panel, Text, Hatch, Shadow menus, Offset, Save): none over a panel; full pixel test: as round 99 (14 picker items from an open right-click menu), bars and menus pixel-identical, the pipe table's resting tip shorter. Not tested: render and Text menu tests (no drawing or text styling change).
+- Open: none.

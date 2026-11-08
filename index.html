@@ -53,7 +53,7 @@
   <button id="btnSave" title="Save drawing">Save</button>
   <button id="btnSaveAs" title="Save under a new name">Save as</button>
   <span class="sep"></span>
-  <button id="btnImport" title="Import a PDF page or an image. Into an empty drawing it becomes a plan to draw on (locked, below everything, then its scale); otherwise an object you can place anywhere. Right-click it: Use as plan / Use as object.">Import</button>
+  <button id="btnImport" title="A PDF page or an image: in an empty drawing the plan to draw on, otherwise an object. Right-click it: Use as plan / Use as object.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo" aria-label="Undo"></button>
@@ -63,15 +63,15 @@
   <span id="zoomLabel" class="muted">100%</span>
   <span class="sep"></span>
   <button id="btnScale" title="Set the drawing scale or calibrate it from two points">Scale 1:100</button>
-  <button id="btnUnit" class="menuBtn" title="Unit used for all sizes: mm, cm or m"></button>
+  <button id="btnUnit" class="menuBtn" title="Unit for all sizes"></button>
   <span class="sep"></span>
-  <button id="btnSnap" class="ico" title="Snapping: points jump to corners, ends, centres and edges of other shapes and line up with them. Hold Alt to place freely."></button>
-  <button id="btnGrid" class="ico" title="Show the grid. While it is shown, points also snap to it."></button>
-  <label class="fld" title="Grid spacing in reality. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><input type="text" id="gridSize" class="s"><span class="u unitLen" id="gridUnit">m</span></label>
-  <button id="btnAxes" class="ico" title="Show the coordinate axes through the zero point: X (red) to the right, Y (green) up. Only on the screen, never in exports."></button>
-  <button id="btnOrigin" class="ico" title="Set the zero point: click a point (it snaps) that should become X 0, Y 0. Undo brings the old one back." aria-label="Set zero point"></button>
+  <button id="btnSnap" class="ico" title="Points jump to corners, ends, centres and edges of other shapes. Hold Alt to place freely."></button>
+  <button id="btnGrid" class="ico" title="Show the grid; points then also snap to it"></button>
+  <label class="fld" title="Grid spacing"><input type="text" id="gridSize" class="s"><span class="u unitLen" id="gridUnit">m</span></label>
+  <button id="btnAxes" class="ico" title="X (red) and Y (green) through the zero point; only on the screen, never exported"></button>
+  <button id="btnOrigin" class="ico" title="Set the zero point: click the point that becomes X 0, Y 0" aria-label="Set zero point"></button>
   <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure) -->
-  <button id="btnMeasure" class="ico" title="Measure a distance: drag from one point to another, or click both points. The measurement is not part of the drawing."></button>
+  <button id="btnMeasure" class="ico" title="Drag from one point to another; not part of the drawing"></button>
   <span class="grow"></span>
   <button id="btnTheme" class="ico" aria-label="Light or dark mode"></button>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
@@ -80,39 +80,39 @@
 <!-- Style bar: always visible, one click changes the selected shapes -->
 <div id="stylebar">
   <div class="grp"><label>Line</label><div class="sw" id="strokeSw"></div>
-    <label class="fld" title="Line opacity in %: 100 = solid, less = see-through (10 to 100). For lines, arrows, polylines, pipes, conveyors, dimensions and the outlines of shapes. Click into it, then Up / Down: 1 % per press, the mouse wheel: 5 % per notch. Shift: 25 %."><span class="k opk"></span><input type="text" id="lineOpacity" class="pct"><span class="u pc">%</span></label></div>
+    <label class="fld" title="Line opacity (10 to 100 %)"><span class="k opk"></span><input type="text" id="lineOpacity" class="pct"><span class="u pc">%</span></label></div>
   <div class="grp"><label>Fill</label><div class="sw" id="fillSw"></div>
-    <label class="fld" title="Fill opacity in %: 100 = solid, less = see-through (10 to 100). Click into it, then Up / Down: 1 % per press, the mouse wheel: 5 % per notch. Shift: 25 %."><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"><span class="u pc">%</span></label>
+    <label class="fld" title="Fill opacity (10 to 100 %)"><span class="k opk"></span><input type="text" id="fillOpacity" class="pct"><span class="u pc">%</span></label>
     <!-- round 53: the hatch, next to the fill (a group of its own would push Copy style to a fourth row on a full-HD screen) -->
-    <button id="btnHatch" class="menuBtn" title="Hatch: lines or a pattern inside the shape, over its fill (ANSI 31, 33, 37, Earth, Organic), with its angle, scale, colour, opacity and line width. For the selection, or, when nothing is selected, for the next shapes of the tool in use."></button>
+    <button id="btnHatch" class="menuBtn" title="Hatch: lines or a pattern inside the shape"></button>
   </div>
   <div class="grp"><label>Width</label><div class="seg" id="widthBtns"></div>
-    <label class="fld" title="Line width in mm on paper (greyed while Auto is on: the width Auto gives; typing or stepping turns Auto off). Click into it, then Up / Down: 0.01 mm per press (fine), the mouse wheel: 0.1 mm per notch (rough). Shift: 1 mm."><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
+    <label class="fld" title=""><input type="text" id="widthIn" class="s"><span class="u">mm</span></label>
   </div>
   <div class="grp"><label>Style</label><div class="seg" id="dashBtns"></div></div>
   <div class="grp" id="gEnds"><label>Ends</label><div class="seg" id="endBtns"></div></div>
   <div class="grp"><label>Text</label>
-    <button id="btnTextColor" class="menuBtn" title="Text: colour, bold, italic, underline and alignment"><span id="textColorA"></span></button>
-    <label class="fld" title="Text height in mm on paper: the height of a capital letter, like in CAD (greyed while Auto is on: the height Auto gives; typing or stepping turns Auto off). Click into it, then the mouse wheel: the next common height (rough), Up / Down: 0.1 mm per press (fine). Shift + Up / Down: 1 mm."><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Auto and the common text heights (ISO)"></button></label>
+    <button id="btnTextColor" class="menuBtn" title="Text: colour, bold, italic, underline, alignment"><span id="textColorA"></span></button>
+    <label class="fld" title="The height of a capital letter, in mm on paper"><input type="text" id="textHIn" class="s"><span class="u">mm</span><button type="button" id="btnTextH" class="chev" title="Auto and the common text heights"></button></label>
   </div>
   <div class="grp" id="gShadow">
-    <button id="btnShadow" class="ico menuBtn" aria-label="Shadow" title="Shadow: none, soft, hard or glow, its colour and distance. For the selection, or, when nothing is selected, for the next shapes of the tool in use (every tool remembers its own style)."></button>
+    <button id="btnShadow" class="ico menuBtn" aria-label="Shadow" title="Shadow: soft, hard or glow"></button>
   </div>
   <div class="grp">
-    <button id="btnBrush" aria-label="Copy style" title="Copy style: copies the style of the selected object, then click the object that should get it. With nothing selected, first click the object whose style you want to copy."></button>
+    <button id="btnBrush" aria-label="Copy style" title="Copy style: from the selected object to the next one you click (nothing selected: click the source first)"></button>
   </div>
   <div class="brk"></div><!-- second row: Size, Position, Arrange, Modify; places never change with the selection -->
   <div class="grp" id="gGeo"><label>Size</label>
-    <label class="fld" title="Width (of a line or dimension: its length L). Type +5 or -5 to add or take away. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="123456"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Height. Type +5 or -5 to add or take away. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="123456"><span class="u unitLen">m</span></label>
-    <button id="btnLock" tabindex="-1" title="Keep the proportions: changing the width also changes the height"></button>
-    <label class="fld" title="Corner radius of rectangles, triangles, diamonds and polygons (0 = sharp corners). It stays the same when you resize the shape. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="123456"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="123456"><span class="u unitLen">m</span></label>
+    <button id="btnLock" tabindex="-1" title="Keep the proportions"></button>
+    <label class="fld" title="Corner radius; it stays the same when you resize the shape"><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s"><span class="u unitLen">m</span></label>
   </div>
   <div class="grp" id="gPos"><label>Position</label>
-    <label class="fld" title="Bottom left corner of the selection (of a line or dimension: its first point), from the zero point. Type +30 or -30 to move by 30, =-30 for the position -30. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">X</span><input type="text" id="geoX" data-fit="123456"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Y goes up, as in CAD. Type +30 or -30 to move by 30, =-30 for the position -30. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">Y</span><input type="text" id="geoY" data-fit="123456"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Angle in degrees, counter-clockwise: 0° to the right, 90° up. +15 turns 15° further counter-clockwise, -15 back, =-30 sets -30°. Click into it, then the mouse wheel: 1° per notch (rough), Up / Down: 0.1° per press (fine). Shift: 10° per notch, 1° per press."><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s"><span class="u">&deg;</span></label>
-    <button id="btnPin" title="Lock: the selection can no longer be moved, resized or turned by accident. Click it to select it, click Lock again to unlock."></button>
+    <label class="fld" title="Bottom left corner (a line: its first point). Type +30 to move by 30, =-30 for the position -30"><span class="k">X</span><input type="text" id="geoX" data-fit="123456"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Y goes up. Type +30 to move by 30, =-30 for the position -30"><span class="k">Y</span><input type="text" id="geoY" data-fit="123456"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Angle, counter-clockwise (0° to the right). Type +15 to turn further, =-30 for -30°"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s"><span class="u">&deg;</span></label>
+    <button id="btnPin" title="No longer moved, resized or turned by accident. To unlock: click it, then Lock again"></button>
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">
@@ -126,11 +126,11 @@
       <button id="btnMirrorV" title="Mirror top - bottom. Text stays readable."></button>
     </div>
     <div class="btns">
-      <button id="btnGroup" title="Group: the selected shapes move, resize and turn together"></button>
+      <button id="btnGroup" title="Group: they move, resize and turn together"></button>
       <button id="btnUngroup" title="Ungroup"></button>
-      <button id="btnAlign" class="menuBtn" title="Align and distribute the selected shapes"></button>
-      <button id="btnCombine" class="menuBtn" title="Combine the selected shapes: unite, minus, intersect, exclude, divide; join lines whose ends touch"></button>
-      <button id="btnArray" title="Array: copies of the selection in columns and rows, or around a centre. With an array selected: change it."></button>
+      <button id="btnAlign" class="menuBtn" title="Align and distribute"></button>
+      <button id="btnCombine" class="menuBtn" title="Combine: unite, minus, intersect, exclude, divide, join lines"></button>
+      <button id="btnArray" title="Array: copies in columns and rows, or around a centre"></button>
     </div>
   </div>
   <!-- round 39b (his wish): Cut, Extend, Offset; they need no selection, so this group is never greyed. Round 59 (his wish):
@@ -142,20 +142,20 @@
       <button id="btnOffset" title="Offset: a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
     </div>
     <div class="btns">
-      <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize the selection: with two points on a distance you know, by a factor you type (2 = double), or (a PDF page) to a scale, also when the plan is locked."></button>
-      <button id="btnRotRef" aria-label="Rotate by reference" title="Rotate by reference: click the turning point, then the point that should turn (the end of a wall, the edge of a screenshot); the selection then turns with the mouse, click where it should point. Guides: horizontal, vertical, straight on, 90°; it also snaps to corners and ends of other objects. Shift: 15° steps, Alt: free, or type the angle and Enter. Esc: cancel. Also for locked plans and images."></button>
+      <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize: with two points, by a factor, or a PDF page to a scale"></button>
+      <button id="btnRotRef" aria-label="Rotate by reference" title="Rotate by reference: click the turning point, then the point that should turn, then where it should point. Shift: 15° steps, or type the angle. Also for locked plans."></button>
     </div>
   </div>
   <div class="brk"></div><!-- third row: images and plans -->
   <div class="grp off" id="gPic"><label>Image / PDF</label>
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
-    <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
+    <button id="btnCrop" class="ico" title="Crop (also: double-click the image or plan)"></button>
     <!-- round 84: Cut out of a plan, moved here from the left toolbar; it needs no selection, only a plan in the drawing -->
-    <button id="btnPlanCut" class="ico" title="Cut a piece out of a plan: drag a frame over the plan, the part becomes an image at real size. Nothing needs to be selected."></button>
-    <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
-    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF page"></button>
-    <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
-    <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"><span class="u pc">%</span></label>
+    <button id="btnPlanCut" class="ico" title="Cut a piece out of a plan: drag a frame over it; the part becomes an image at real size"></button>
+    <button id="btnBg" class="menuBtn ico" title="Make the background of a screenshot see-through, so the plan underneath shows"></button>
+    <button id="btnLines" class="menuBtn ico" title="The colours of the lines; for a PDF page also their thickness"></button>
+    <button id="btnFill" class="menuBtn ico" title="Fill the areas enclosed by the lines of an image"></button>
+    <label class="fld" title="Opacity of the image (10 to 100 %); a plan fades towards white"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"><span class="u pc">%</span></label>
   </div>
 </div>
 
@@ -183,7 +183,7 @@
   <div class="pform">
     <div class="prow" id="textFmtRow"><span class="plbl">Format</span><div class="togs" id="textFmtBtns"></div></div>
     <div class="prow" id="textAlignRow"><span class="plbl">Align</span><div class="seg" id="textAlignBtns"></div></div>
-    <div class="prow" id="textVRow" data-tip="Where the text sits in its shape: at the top, in the middle or at the bottom."><span class="plbl">Vertical</span><div class="seg" id="textVBtns"></div></div>
+    <div class="prow" id="textVRow"><span class="plbl">Vertical</span><div class="seg" id="textVBtns"></div></div>
     <div class="prow top" id="textColRow"><span class="plbl">Colour</span><div class="sw" id="textSw"></div></div>
   </div>
 </div>
@@ -205,10 +205,10 @@
   <div class="popHead"><span>Background</span><span class="muted">what becomes see-through</span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="bgBtns"></div></div>
-    <div class="prow" id="keyColRow" data-tip="The colour that becomes see-through. Auto takes the most common colour along the edges of the image; Pick colour… a colour you click on the image.">
+    <div class="prow" id="keyColRow">
       <span class="plbl">Colour</span><div class="sw"><span id="keySw" class="keySw"></span></div>
     </div>
-    <div class="prow" id="keyTolRow" data-tip="Tolerance in %: how different a colour may be and still become see-through. Higher takes similar colours too (noisy or JPEG screenshots); too high eats into the lines.">
+    <div class="prow" id="keyTolRow" data-tip="How different a colour may be and still become see-through; too high eats into the lines.">
       <span class="plbl">Tolerance</span><label class="fld"><span class="k">±</span><input type="text" id="keyTol" class="pct"><span class="u pc">%</span></label>
     </div>
   </div>
@@ -220,18 +220,18 @@
   <div class="pform">
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="linesModeBtns"></div></div>
     <!-- round 35c (his wish): fields instead of sliders, like the opacity fields -->
-    <div class="prow" id="bwRow" data-tip="Black and white: pixels darker than this become black, the rest white. Higher = more black (faint lines stay). 5 to 95 %.">
+    <div class="prow" id="bwRow" data-tip="Pixels darker than this turn black; higher keeps faint lines.">
       <span class="plbl">Turns black</span><label class="fld"><span class="k bwk"></span><input type="text" id="bwLevelIn" class="pct"><span class="u pc">%</span></label>
     </div>
     <!-- round 37: Original or One colour as a switch, the colours below it (the "none" square is gone) -->
-    <div class="prow" title="Original: the lines keep their own colours. One colour: dark parts take the colour below, white stays white, the soft edges of the lines become a lighter shade of it. Works together with the Mode above and with the Background.">
+    <div class="prow">
       <span class="plbl">Line colour</span><div class="seg" id="tintModeBtns"></div>
     </div>
-    <div class="prow top" id="tintSwRow" data-tip="The colour of the lines. A click on a colour also switches to One colour.">
+    <div class="prow top" id="tintSwRow">
       <span></span><div class="sw" id="picTintSw"></div>
     </div>
     <div class="psep"></div>
-    <div class="prow" id="planLineRow" data-tip="PDF lines: the thinnest line of a PDF page, in mm on paper (0.02 to 1). Thinner lines of the plan are drawn this thick, at every zoom and in exports; thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
+    <div class="prow" id="planLineRow" data-tip="The thinnest line of a PDF page, in mm on paper: thinner lines are drawn this thick, also in exports.">
       <span class="plbl">PDF lines</span><label class="fld"><span class="k plk"></span><input type="text" id="planLineIn" class="s"><span class="u">mm</span></label>
     </div>
   </div>
@@ -242,15 +242,15 @@
   <div class="popHead"><span>Fill inside</span><span class="muted">the areas enclosed by the lines</span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Mode</span><div class="seg" id="fillModeBtns"></div></div>
-    <div class="prow" id="inPickRow" data-tip="The areas picked with Pick areas. Clear areas empties them all at once (Ctrl+Z brings them back).">
-      <span class="plbl">Picked</span><div class="pclr"><button class="ico" id="btnClearAreas" title="Empty every picked area of the image at once"></button><span id="inPickCount"></span></div>
+    <div class="prow" id="inPickRow">
+      <span class="plbl">Picked</span><div class="pclr"><button class="ico" id="btnClearAreas" title=""></button><span id="inPickCount"></span></div>
     </div>
     <div class="prow top"><span class="plbl">Colour</span><div class="sw" id="picFillSw"></div></div>
-    <div class="prow" id="inOpRow" data-tip="Opacity of the fill inside in % (10 to 100).">
+    <div class="prow" id="inOpRow">
       <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="inFillOpacity" class="pct"><span class="u pc">%</span></label>
     </div>
     <div class="psep"></div>
-    <div class="prow" id="inGapRow" data-tip="Close gaps: small gaps in the lines are bridged before the areas are filled, up to about twice this many pixels (0 to 12). Raise it when the fill leaks out (an area stays empty), lower it when areas that should stay apart are joined. Picked areas stay picked; it can be changed while picking.">
+    <div class="prow" id="inGapRow" data-tip="Bridges small gaps in the lines before filling. Raise it when the fill leaks out, lower it when areas that should stay apart are joined.">
       <span class="plbl">Close gaps</span><label class="fld"><span class="k gapk"></span><input type="text" id="inGapIn" class="pct" data-fit="12"><span class="u">px</span></label>
     </div>
   </div>
@@ -274,7 +274,7 @@
 <div id="freePop" class="pop side">
   <div class="popHead"><span>Smoothing</span><b id="smoothVal">5</b></div>
   <canvas id="smoothPreview" width="150" height="44" title="Example: grey = as drawn, dark = result"></canvas>
-  <input type="range" id="smoothIn" min="0" max="10" step="1" value="5" title="0 = as drawn, 10 = very smooth">
+  <input type="range" id="smoothIn" min="0" max="10" step="1" value="5" title="">
   <div class="popScale"><span>as drawn</span><span>very smooth</span></div>
 </div>
 
@@ -290,8 +290,8 @@
   <div class="popHead"><span>Shadow</span><span id="shadowNote" class="muted"></span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Kind</span><div class="seg tiles" id="shadowKindBtns"></div></div>
-    <div class="prow top lock" id="shadowColRow" data-tip="The colour of the shadow or glow."><span class="plbl">Colour</span><div class="sw" id="shadowSw"></div></div>
-    <div class="prow lock" id="shadowDistRow" data-tip="How far the shadow falls (glow: how far it reaches), in mm on paper. Lines, outlines without a fill and text without a background get a closer shadow that follows their line width."><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
+    <div class="prow top lock" id="shadowColRow"><span class="plbl">Colour</span><div class="sw" id="shadowSw"></div></div>
+    <div class="prow lock" id="shadowDistRow"><span class="plbl" id="shadowDistHead">Distance</span><div class="seg" id="shadowDistBtns"></div></div>
   </div>
 </div>
 
@@ -301,23 +301,23 @@
   <div class="pform">
     <!-- round 63: the six patterns as picture tiles right in the menu (was a dropdown): one click picks one, Off removes the hatch -->
     <div class="prow top" id="hatchPatRow"><span class="plbl">Pattern</span><div class="seg tiles" id="hatchPatBtns"></div></div>
-    <div class="prow" id="hatchAngRow" data-tip="Angle in degrees, counter-clockwise (0° to the right, 90° up), added to the pattern's own angle (ANSI 31 at 0 = lines at 45°). Type +15 to turn it further. Click into it, then the mouse wheel: 1° per notch, Up / Down: 0.1° per press; Shift: 10° / 1°.">
+    <div class="prow" id="hatchAngRow" data-tip="Added to the pattern's own angle (ANSI 31 at 0° = lines at 45°). Type +15 to turn it further.">
       <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle"><span class="u">&deg;</span></label>
     </div>
-    <div class="prow" id="hatchScRow" data-tip="Scale of the pattern, in reality like the shape: 1 = the standard size (ANSI: lines 110 mm apart, about 3 lines in a 300 mm wall; Earth: squares of 240 mm; Organic: grains up to about 60 cm), so it follows the drawing scale; 2 = twice as wide, 0.5 = half (0.05 to 200).">
+    <div class="prow" id="hatchScRow" data-tip="1 = the standard size in reality (ANSI: lines 110 mm apart), so it follows the drawing scale; 2 = twice as wide.">
       <span class="plbl">Scale</span><label class="fld"><span class="k sck"></span><input type="text" id="hatchScale"><span class="u">&times;</span></label>
     </div>
     <div class="psep"></div>
-    <div class="prow" id="hatchColModeRow" data-tip="Like the line: the hatch has the colour of the shape's line (and follows it). Own colour: the colour below.">
+    <div class="prow" id="hatchColModeRow">
       <span class="plbl">Colour</span><div class="seg" id="hatchColBtns"></div>
     </div>
-    <div class="prow top" id="hatchSwRow" data-tip="The colour of the hatch. A click on a colour also switches to Own colour.">
+    <div class="prow top" id="hatchSwRow">
       <span></span><div class="sw" id="hatchSw"></div>
     </div>
-    <div class="prow" id="hatchOpRow" data-tip="Opacity of the hatch in % (10 to 100).">
+    <div class="prow" id="hatchOpRow">
       <span class="plbl">Opacity</span><label class="fld"><span class="k opk"></span><input type="text" id="hatchOpacity" class="pct"><span class="u pc">%</span></label>
     </div>
-    <div class="prow" id="hatchWRow" data-tip="Line width of the hatch in mm on paper (0.01 to 20; Auto: 0.1 mm at 1:100, following the drawing scale). Up / Down: 0.01 mm, the mouse wheel: 0.1 mm, Shift: 1 mm. A width typed or stepped turns Auto off.">
+    <div class="prow" id="hatchWRow">
       <span class="plbl">Line width</span><div class="hwBox"><label class="fld"><span class="k hwk"></span><input type="text" id="hatchWidth"><span class="u">mm</span></label><div class="togs" id="hatchAutoBtns"></div></div>
     </div>
   </div>
@@ -379,10 +379,10 @@
     <div class="prow"><span class="plbl">Type</span><div class="seg tiles" id="convKindBtns"></div></div>
     <div class="prow"><span class="plbl">View</span><div class="seg tiles" id="convViewBtns"></div></div>
     <div class="prow"><span class="plbl">Width</span><div class="seg" id="convWBtns"></div></div>
-    <div class="prow"><span class="plbl"></span><label class="fld" title="Any other width in mm (screw: its diameter). Up / Down: 10 mm, the mouse wheel: 50 mm."><span class="k">Other</span><input type="text" id="convWIn"><span class="u">mm</span></label></div>
-    <div class="prow lock" id="convHRow" data-tip="The height of the side view in mm (belt: the drum diameter, screw: the trough). A new width brings back its standard height."><span class="plbl">Height</span><label class="fld"><input type="text" id="convHIn"><span class="u">mm</span></label></div>
+    <div class="prow"><span class="plbl"></span><label class="fld" title=""><span class="k">Other</span><input type="text" id="convWIn"><span class="u">mm</span></label></div>
+    <div class="prow lock" id="convHRow" data-tip="Belt: the drum diameter, screw: the trough. A new width brings back its standard height."><span class="plbl">Height</span><label class="fld"><input type="text" id="convHIn"><span class="u">mm</span></label></div>
     <div class="prow"><span class="plbl">Arrows</span><div class="seg tiles" id="convArrBtns"></div></div>
-    <div class="prow lock" id="convMotorRow" data-tip="Where the motor of the screw sits."><span class="plbl">Motor</span><div class="seg" id="convMotorBtns"></div></div>
+    <div class="prow lock" id="convMotorRow"><span class="plbl">Motor</span><div class="seg" id="convMotorBtns"></div></div>
   </div>
   <div class="btns pipeGap" id="convMore"></div>
   <div id="convNote" class="popExample"></div>
@@ -393,7 +393,7 @@
   <div class="popHead"><span>Callout</span></div>
   <div class="pform">
     <div class="prow"><span class="plbl">Style</span><div class="seg tiles" id="callKindBtns"></div></div>
-    <div class="prow lock" id="callHeadRow" data-tip="The arrowhead of a note."><span class="plbl">Arrow</span><div class="seg tiles" id="callHeadBtns"></div></div>
+    <div class="prow lock" id="callHeadRow"><span class="plbl">Arrow</span><div class="seg tiles" id="callHeadBtns"></div></div>
   </div>
   <div id="callNote" class="popExample"></div>
 </div>
@@ -412,35 +412,35 @@
   <div class="seg" id="arrTabs"><button type="button" data-v="rect">Rectangular</button><button type="button" data-v="polar">Polar</button></div>
   <div id="arrRect">
     <div class="arrRow">
-      <label class="fld" title="Number of columns, the original included. Up / Down or the mouse wheel: one more or less (Shift: 10)."><span class="k">Columns</span><input type="text" id="arrCols" class="s"></label>
-      <label class="fld" title="Number of rows, the original included. Up / Down or the mouse wheel: one more or less (Shift: 10)."><span class="k">Rows</span><input type="text" id="arrRows" class="s"></label>
+      <label class="fld" title=""><span class="k">Columns</span><input type="text" id="arrCols" class="s"></label>
+      <label class="fld" title=""><span class="k">Rows</span><input type="text" id="arrRows" class="s"></label>
     </div>
-    <div class="arrRow"><div class="seg small" id="arrGapSeg" title="Spacing: from one copy to the same point of the next. Gap: the free space between two copies.">
+    <div class="arrRow"><div class="seg small" id="arrGapSeg" title="Spacing: from one copy to the same point of the next. Gap: the free space between them.">
       <button type="button" data-v="0">Spacing</button><button type="button" data-v="1">Gap</button></div></div>
     <div class="arrRow">
-      <label class="fld" title="Across: real size in the drawing's unit. Type +1 or -1 to add or take away. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k" id="arrDxK">X</span><input type="text" id="arrDx" data-fit="123456"><span class="u unitLen">m</span></label>
+      <label class="fld" title=""><span class="k" id="arrDxK">X</span><input type="text" id="arrDx" data-fit="123456"><span class="u unitLen">m</span></label>
       <button type="button" id="arrDirX" class="dir"></button>
-      <label class="fld" title="Up or down: real size in the drawing's unit. Type +1 or -1 to add or take away. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k" id="arrDyK">Y</span><input type="text" id="arrDy" data-fit="123456"><span class="u unitLen">m</span></label>
+      <label class="fld" title=""><span class="k" id="arrDyK">Y</span><input type="text" id="arrDy" data-fit="123456"><span class="u unitLen">m</span></label>
       <button type="button" id="arrDirY" class="dir"></button>
     </div>
   </div>
   <div id="arrPolar">
     <div class="arrRow">
-      <label class="fld" title="Number of items around the centre, the original included. Up / Down or the mouse wheel: one more or less (Shift: 10)."><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
-      <label class="fld" title="Angle to fill: 360 = a full circle, less = an arc with a copy at both ends; the button beside it: counter-clockwise (the standard) or clockwise. Click into it, then the mouse wheel: 1° per notch (rough), Up / Down: 0.1° per press (fine). Shift: 10° per notch, 1° per press."><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
+      <label class="fld" title=""><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
+      <label class="fld" title="360 = a full circle; less: an arc with a copy at both ends"><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
       <button type="button" id="arrDirA" class="dir"></button>
     </div>
     <div class="arrRow">
-      <label class="fld" title="Diameter of the circle through the middle of the original. Typing it moves the centre; the original stays where it is. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">Diameter</span><input type="text" id="arrDiam" data-fit="123456"><span class="u unitLen">m</span></label>
+      <label class="fld" title="Typing it moves the centre; the original stays where it is"><span class="k">Diameter</span><input type="text" id="arrDiam" data-fit="123456"><span class="u unitLen">m</span></label>
     </div>
     <div class="arrRow">
       <span class="arrLbl">Centre</span>
-      <label class="fld" title="Centre from the zero point. Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">X</span><input type="text" id="arrCx" data-fit="123456"><span class="u unitLen">m</span></label>
-      <label class="fld" title="Centre from the zero point (Y up). Click into it, then the mouse wheel: 1 unit per notch (rough), Up / Down: 0.1 unit per press (fine). Shift: 10 times."><span class="k">Y</span><input type="text" id="arrCy" data-fit="123456"><span class="u unitLen">m</span></label>
+      <label class="fld" title=""><span class="k">X</span><input type="text" id="arrCx" data-fit="123456"><span class="u unitLen">m</span></label>
+      <label class="fld" title=""><span class="k">Y</span><input type="text" id="arrCy" data-fit="123456"><span class="u unitLen">m</span></label>
     </div>
     <div class="arrRow">
-      <button type="button" id="arrPick" title="Click the centre in the drawing (points snap; Alt: no snapping)">Pick centre</button>
-      <label class="check" title="On: the copies turn with the circle. Off: they keep their angle."><input type="checkbox" id="arrTurn"> Turn copies</label>
+      <button type="button" id="arrPick" title="">Pick centre</button>
+      <label class="check" title=""><input type="checkbox" id="arrTurn"> Turn copies</label>
     </div>
   </div>
   <div id="arrInfo" class="popExample"></div>
@@ -465,8 +465,8 @@
     <!-- round 89 (his wish): the drawing's Auto sizes in the plant; OK also makes them the standard for new drawings on this PC -->
     <h4>Auto sizes in the plant</h4>
     <p>Auto text and Auto lines have these sizes in the plant at every scale. OK also makes them the standard for new drawings on this PC.</p>
-    <p class="row"><label for="autoTextIn">Text</label><input type="text" id="autoTextIn" class="num wide" title="The height of Auto text in the plant (the capital). Click into it, then the mouse wheel: 0.1 m per notch (rough), Up / Down: 0.01 m per press (fine). Shift: 1 m per notch, 0.1 m per press."> m</p>
-    <p class="row"><label for="autoLineIn">Lines</label><input type="text" id="autoLineIn" class="num wide" title="The width of Auto lines in the plant. Click into it, then the mouse wheel: 0.05 m per notch (rough), Up / Down: 0.01 m per press (fine). Shift: 0.5 m per notch, 0.1 m per press."> m</p>
+    <p class="row"><label for="autoTextIn">Text</label><input type="text" id="autoTextIn" class="num wide" title="The height of a capital letter in the plant"> m</p>
+    <p class="row"><label for="autoLineIn">Lines</label><input type="text" id="autoLineIn" class="num wide"> m</p>
     <p id="autoNote" class="muted"></p>
     <p><button type="button" id="autoStd" title="Text 1.4 m and lines 0.2 m, the sizes out of the box">Standard</button></p>
     <div class="actions">
@@ -620,9 +620,9 @@
     <p class="row pdfOnly" id="exFitRow"><label>Size on paper</label>
       <select id="exFit"><option value="fit">Fit to page</option><option value="true">True scale</option></select></p>
     <p class="row"><label>Resolution</label>
-      <input type="text" id="exDpi" class="num wide" value="300" title="Up / Down or the mouse wheel: the next usual resolution (72, 96, 150, 200, 300, 400, 600, 1200 DPI)"><span class="muted">DPI</span></p>
+      <input type="text" id="exDpi" class="num wide" value="300" title="Up / Down or the mouse wheel: the next usual resolution"><span class="muted">DPI</span></p>
     <p class="row pngOnly"><label>or width</label>
-      <input type="text" id="exPx" class="num wide" title="Up / Down: 10 pixels per press, the mouse wheel: 100 pixels per notch. Shift: 100."><span class="muted">pixels</span></p>
+      <input type="text" id="exPx" class="num wide"><span class="muted">pixels</span></p>
     <p class="row pngOnly"><label></label>
       <label class="check"><input type="checkbox" id="exTransparent"> Transparent background</label></p>
     <p id="exInfo" class="muted"></p>
@@ -638,7 +638,7 @@
   <form method="dialog">
     <div class="hHead">
       <h3>Keyboard shortcuts</h3>
-      <label class="fld" id="helpFindF" title="Type a word (cut, zoom, paste) or a key (Ctrl+Z, Shift): the shortcuts of every category that match. Esc clears it."><span class="k" id="helpLens"></span><input type="text" id="helpFind" placeholder="Search" autocomplete="off" spellcheck="false" data-fit="Rotate by ref"></label>
+      <label class="fld" id="helpFindF" title="A word (cut, zoom) or a key (Ctrl+Z); Esc clears it"><span class="k" id="helpLens"></span><input type="text" id="helpFind" placeholder="Search" autocomplete="off" spellcheck="false" data-fit="Rotate by ref"></label>
     </div>
     <div class="seg" id="helpCats"></div>
     <div id="helpList"></div>
