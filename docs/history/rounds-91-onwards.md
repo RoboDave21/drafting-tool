@@ -86,3 +86,10 @@ nothing else in this file.
 - Own choices: also the two-point steps of Set scale, Resize, Rotate by reference and the export window; a drawing saved before round 77 (no choices stored) keeps the motor at the end.
 - Tested: the change with real mouse and keys, test server and `file://`: quick press with 9 and 47 px slip, slow drag, long still press for rectangle, rounded, circle, hexagon, cloud, line, arrow, conveyor, polyline, pipe, construction line, dimension, bent line, measure, callout; the motor default, stored choices and the panel pill; render test (passed unchanged). Not tested: pixel test (its conveyor screen shows a belt, no motor pill), Text menu test.
 - Open: none.
+
+**Round 102a, 2026-11-08: icon weight comparison sheet (1 / 1.5 / 2 px at every scaling, no code change).**
+- Agreed: his brief: a sheet of the bars' icons at 1, 1.5 and 2 px, 100 / 125 / 150 %, light and dark, 2 px also the Figma way, and a short finding; he decides from the picture.
+- Changed: the finding [round-102a-icon-weight.md](round-102a-icon-weight.md); the sheet and its scripts stay in the round folder (no app file changed).
+- Own choices: weights shown as a redraw would draw them (lines on whole pixels, 1.5 px = 2 screen px and 2 px = 3 at 125 / 150 %); red marks by eye for icons whose details run together at 2 px; recommendation 1 px plus redrawing the soft curves.
+- Tested: the sheet: devicePixelRatio and screenshot widths 1566 / 1959 / 2349 px; a 1 CSS px line measured 1 / 2 / 2 screen px; the rectangle icon's edge 1 / 1 / 1 px at 1 px, 1.5 (grey edges) / 2 / 2 at 1.5 px, 2 / 3 / 3 at 2 px; bar colour and icon colour equal to --bar and --text in both modes. Not tested: none of the app's tests (nothing changed).
+- Open: his choice of the line weight, from the sheet (the master chat asks him).
