@@ -32,71 +32,53 @@ David Grbic works in the biogas plant business. He is **not a programmer**.
 
 ## Rules every change must follow
 
-Each rule has one home; the others only point to it.
+The essentials are in [AGENTS.md](../AGENTS.md) (loaded automatically). Each rule has one home; elsewhere only a pointer.
 
-- **Plain JavaScript, no build step, no modules**, no `fetch` of local files, no Web Workers: the app must keep working from
-  `file://`. After every finished change call `DT.commit()`; styling through `apply(patch)`; shown values through
-  `DT.drawnStyle`; `DT.drawShape` for the screen and the export alike. Home: [code.md](code.md), "Rules".
-- **Interface colours are tokens** at the top of `css/style.css`, light and dark; **icons** are drawn on the grid they are
-  shown at, 1 px lines. Homes: [design/guidelines.md](design/guidelines.md) and [design/icons.md](design/icons.md).
-- **Sharp at every scaling** (his rule): everything visible sharp, aligned and centred at Windows 100 / 125 / 150 %, light and
-  dark: sizes in multiples of 4 px, controls 24 px high, every pill evenly inside its grey track.
-  Home: [design/guidelines.md](design/guidelines.md), "Sharp at every scaling".
-- **Every number field** follows [design/fields.md](design/fields.md) (fixed width, the unit inside, the steps of its kind,
-  Enter / Tab / Esc, limits, greyed never hidden) and goes into its inventory.
-- **One consistent design:** the soft menu look, hover panels that close only when the mouse leaves (one at a time), greyed
-  not hidden, buttons that never change place. Home: [design/guidelines.md](design/guidelines.md).
-- **Which tests to run** (his rule: "it needs to be logical"): always the change itself with real mouse and keys, the pixel
-  test only for what changed on the screen. Home: [testing.md](testing.md), "Which tests to run"; the map below says what
-  each kind of change needs.
-- **Never commit `.dtool` drawings or exported plans** (PDF / PNG): customer data.
-- **Clean up after yourself:** one folder per round under `Temp\claude\drafting-tool-rounds\`, headless profiles deleted,
-  the report ends with "Should I clean up?". Home: [testing.md](testing.md), "Cleaning up".
-- **When a round is done:** update the files the map's Document column names, then commit and push to GitHub (`origin`,
-  branch `main`), then the fixed end report ([AGENTS.md](../AGENTS.md)).
+- Code (plain JavaScript, `file://`, `DT.commit()`, `apply(patch)`, `DT.drawnStyle`, `DT.drawShape`): [code.md](code.md), "Rules".
+- Sharp at every scaling, the colour tokens, one consistent design (soft menus, hover panels that close when the mouse
+  leaves, greyed not hidden, buttons that never move): [design/guidelines.md](design/guidelines.md). Icons and pointers:
+  [design/icons.md](design/icons.md). Number fields: [design/fields.md](design/fields.md) and its inventory.
+- Which tests to run, cleaning up and the round folder, Git (never commit `.dtool` drawings or exported plans: customer
+  data): [testing.md](testing.md).
+- What to document, the history entry, the size budgets, the end report: [AGENTS.md](../AGENTS.md), "When a round is
+  done"; the budget script `node tests/budgets.js`: [testing.md](testing.md), "Size budgets".
 
 ## Where to write what
 
-The manual [README.md](../README.md) says what the user sees and how to use it. The feature file says what is true now, in
-a few lines, with the reason in its Decisions table. The history entry holds the full story: agreed, built, the AI's own
-choices, what was tested and why, what was not. [open-items.md](open-items.md) holds only the questions for David and the
-agreed plan. [design/fields.md](design/fields.md) gets every field, [design/icons.md](design/icons.md) every icon or
-pointer, [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
-
-**Size budgets:** this file at most about 3,000 tokens (12,000 characters), each feature file 8,000 tokens (32,000
-characters), [open-items.md](open-items.md) 5,000 tokens (20,000 characters). Rounds are told in the history, never retold
-here or in a feature file. A session that makes a file grow past its budget moves text into the history instead.
+The four places of [AGENTS.md](../AGENTS.md): the manual [README.md](../README.md) says what the user sees and how to use
+it; the feature file what is true now, in a few lines, with the reason in its Decisions table;
+[open-items.md](open-items.md) only the questions for David and the agreed plan; the history entry the round in short.
+Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](design/icons.md) every icon or pointer,
+[architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 90b are built and pushed. The latest is round 90b: tabs are moved by dragging. Round 90: Width 0.25 to
-  4 mm, text sizes up to 24 mm, clearer Vertical, Offset and Rotate icons, Dimension in the Text group of the toolbar. Round 89: his own **Auto sizes in
-  the plant** (the scale window, per drawing) and the **text size per tool** ([features/style.md](features/style.md)).
-  Round 87: one shared **motion** system ([design/guidelines.md](design/guidelines.md), "Motion"). Round 84: the left
-  toolbar only **makes** something, the top bars **change** (guidelines, "Which bar"). Round 81: every picture and PDF
-  page is a **Plan or an Object** ([features/images-pdf.md](features/images-pdf.md)).
-  Rounds 69 to 73: the render test, `ui.js` and part of `tools.js` split into files, [architecture.md](architecture.md)
-  (the shared systems, the tools' matrix, the checklist for new work).
-- **Round 88** reviewed the clean-up (analysis only): sessions use about 20 % fewer tokens; its follow-up rounds are
-  proposed, not agreed ([open-items.md](open-items.md), "Planned next").
-- **Feedback conversation, 2026-11-07** (round 72): he answered every open question; what he confirmed is in
-  the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
-- **Planned next** (agreed, in this order): the template library, layers, process flow diagrams; later an
-  Electron app. Details: [open-items.md](open-items.md), "Planned next".
-- What every round changed: [history/index.md](history/index.md).
+- Rounds 1 to 91 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+  the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Over budget
+  today: `js/tools.js`, `js/core.js`, `js/render.js`, `README.md` and five docs (the script names them).
+- Recent: round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
+  in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
+  round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
+  every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
+  the render test, the code split into files, [architecture.md](architecture.md).
+- Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
+- **Planned next** ([open-items.md](open-items.md), "Planned next"): round 92, the docs back within budget and in the
+  present tense, then the other follow-ups of round 88 (the tools.js split, the analysis of core.js, render.js and
+  style.css); the template library, layers, process flow diagrams; later an Electron app.
+- What every round changed: [history/index.md](history/index.md); only its newest file is read.
 
 ## Map: read, check, document
 
 | If your task touches … | Read | Check | Document |
 |---|---|---|---|
-| anything at all | this file; [code.md](code.md) when the code structure matters; [testing.md](testing.md) | the change itself with real mouse and keys, on the test server and from `file://`; save and open | the history entry (always); the manual when the user sees it |
+| anything at all | this file; [code.md](code.md) when the code structure matters; [testing.md](testing.md); of the manual only the topic's part, never all (AGENTS.md, "Fewer steps") | the change itself with real mouse and keys, on the test server and from `file://`; save and open; `node tests/budgets.js` before committing | the four places ([AGENTS.md](../AGENTS.md)): the history entry always, the manual when the user sees it |
 | behaviour or data only (saving, opening, behind the UI) | the feature file of the topic; [features/files-export.md](features/files-export.md) for the file format | as above; **no pixel test** | the feature file; the history entry |
 | a control, menu, panel or dialog | the feature file; [design/guidelines.md](design/guidelines.md) | plus `node tests/pixels/audit.js 1,1.25,1.5 light,dark <screens>` for those screens only (a new screen added to the test first); a review against the guidelines: soft look, greyed not hidden, pills even in their track, 24 px controls, multiples of 4 px | the feature file; a new look rule in the guidelines |
 | a new icon or mouse pointer | [design/icons.md](design/icons.md) | plus the icon rules: 1 px lines on the pixel grid, drawn at the size it is shown, compared next to its neighbours; the pixel test for its screen | [design/icons.md](design/icons.md) (every icon and pointer) |
 | a new or changed number field | [design/fields.md](design/fields.md) | plus the field rule and its inventory; the pixel test for its screen | the inventory in [design/fields.md](design/fields.md) |
 | text styling, the Text menu, or a new kind of object with text | [features/style.md](features/style.md) | plus `node tests/text-menu/run.js` (a new kind of object: add it to the script) | [features/style.md](features/style.md) |
 | drawing, rendering, the file format, export | [features/drawing-tools.md](features/drawing-tools.md), [features/files-export.md](features/files-export.md), [code.md](code.md) "Data model" | plus the **render test** `node tests/render/run.js` (every kind of object rendered, saved and reopened, compared pixel by pixel, the PDF against the PNG; an agreed look change: `--update` after looking at the diff); a format change gets its conversion in `DT.migrate` | the data model in [code.md](code.md); the feature file |
-| code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md); [architecture.md](architecture.md) and the round 71 history entry (how tools.js should be split further: step B) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
+| code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md); [architecture.md](architecture.md) and the round 71 entry in [history/rounds-68-90.md](history/rounds-68-90.md) (grep it; how tools.js should be split further: step B) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
 | the bars, CSS tokens, fonts, icons in general, shared styling | [design/guidelines.md](design/guidelines.md), [design/icons.md](design/icons.md) | the **full** `node tests/pixels/audit.js` | [design/guidelines.md](design/guidelines.md) |
 | a new tool, a new capability of a tool, or anything several tools share | [architecture.md](architecture.md) (the shared systems, the matrix, the checklist); ask David the sibling question there before building | the shared systems it must use (no second copy) | the matrix and the shared-systems table in [architecture.md](architecture.md) |
 | shapes, lines, polylines, freehand, pipes, conveyors, text, callouts, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |

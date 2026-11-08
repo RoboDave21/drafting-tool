@@ -8,7 +8,7 @@ answered, write the answer into the feature file's Decisions table and remove it
 collected in round 68 and A1 to A8 of the round 71 audit). The answers are in the Decisions tables of the feature and design
 files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 to 81 in [open-items.md](open-items.md),
 "Planned next", and the whole list is in the history entry of round 72
-([history/rounds-68-onwards.md](history/rounds-68-onwards.md)).
+([history/rounds-68-90.md](history/rounds-68-90.md)).
 
 New questions go here.
 

@@ -28,10 +28,7 @@ PDF group ([images-pdf.md](images-pdf.md)); Cut, Extend, Offset, Resize, Rotate 
 Y up, the mouse position in the bottom bar, X / Y fields in the Position group showing the first point of a single line
 or dimension, else the bottom-left corner of the selection's frame; typing moves the selection.
 
-**Number fields:** every field follows [fields.md](../design/fields.md): a fixed width, the unit inside, the steps of its
-kind (the wheel rough, Up / Down fine, Shift bigger, one undo step per burst), Enter / Tab take what was typed, Esc throws
-it away, greyed never hidden; a click selects the whole value, `+30` / `-30` / `=-30` add, take away or set, calculations
-and units in length fields.
+**Number fields:** every field follows [fields.md](../design/fields.md), the home of the field rule (steps, keys, typing `+30`).
 
 **Dialogs:** Enter in any field = OK; a `<select>` in a dialog looks like the app's menus (a button with the chosen option,
 a list below or above it, Up / Down step through the options).

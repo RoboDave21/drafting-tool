@@ -40,9 +40,7 @@ Icons and mouse pointers are in [icons.md](icons.md), number fields in [fields.m
   (round 75): where Auto and fixed sizes exclude each other, Auto is the first choice of the same switch (`Width`: a pill `A`
   before the samples, its tip says Auto; round 87b, his wish: was the word `Auto`, 36 px) or the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives
   greyed ([fields.md](fields.md)); a menu with no switch of sizes keeps an on / off tile (the hatch's `Auto`).
-- **Number fields:** every number field follows [fields.md](fields.md): a fixed width (a multiple of 4 px, just wide enough
-  for its longest standard value), the unit inside, the steps of its kind (the wheel rough, Up / Down fine, Shift bigger),
-  Enter / Tab take, Esc throws away what was typed, greyed never hidden.
+- **Number fields:** every number field follows [fields.md](fields.md), the home of the field rule.
 - **Buttons never change place** with the selection (row "Style bar layout" below).
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (the colour rule below).
 - **Colour squares:** 20 × 20 px, 5 px corners like fields and switch pills, 2 px apart in the bars, 4 px in the menu grids.

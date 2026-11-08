@@ -35,8 +35,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   Measured in Inter 13 px: a digit 7.6 px, the point 3.6 px, `mm` (12 px) 19.4 px. A field whose longest value is not one of these
   gives it on its input as `data-fit="…"` (for example `data-fit="123456"` on W, H, X, Y; `data-fit="12"` on Close gaps); the pixel
   test reads it.
-- **Sharp at 100 / 125 / 150 %**: width and height multiples of 4, the existing classes (`.fld`, `.k`, `.u`), inside the bars, a
-  `.pop` or a dialog, so ui-pixels.js `snapIcons` puts it on whole screen pixels (`BOX_SEL`) and `pixelIcon` redraws its icon.
+- **Sharp at every scaling**: the rule in [guidelines.md](guidelines.md); a field uses the classes `.fld`, `.k`, `.u` (so `snapIcons` handles it).
 - **Auto shows greyed** (round 75): a field whose value Auto gives (Width, the text height) shows that value with the faded
   value of a disabled field (`.fld.auto`, `--fld-dis` on the value only), but takes typing and steps; while it has the cursor
   the value is plain, and a typed or stepped value turns Auto off.

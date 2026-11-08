@@ -36,14 +36,21 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 84 (the safe tools.js move, angles counter-clockwise, Auto sizes and the annotation scale, hatches twice as
-large, tool choices per drawing, guides everywhere and the callout staying selected, the live preview for every one-click
-change, three small ones, round 81, pictures and PDF pages as Plan or Object, round 82, Show / Hide label for pipes, and
-round 83, tooltips in the app's own design, round 84, the left toolbar tidy: it only makes, the top bars change, round 85, the
-side handles of a frame as bars like the middle grips, round 86, the symbol panel's character once, round 87, subtle
-uniform motion; round 89, his own Auto sizes in the plant and the text size per tool, agreed 2026-11-08) are done: agreed in the feedback
-conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
+Rounds 73 to 91 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
+
+**First, the follow-ups of round 88** (agreed 2026-11-08, in this order; reasons and numbers:
+[history/round-88-review.md](history/round-88-review.md)): (a) measure the fixed start of a session (74k tokens at every
+step, 32 % of all tokens) in one small session with the connectors build sessions never use switched off (his setting;
+nothing in the project changes); (b) done by round 91 (the process round); (c) round 92: the docs back within budget and
+in the present tense (`style.md`, `drawing-tools.md`, `modify.md`, `code.md`, `guidelines.md`, `README.md`; the round
+numbers out of the manual's text); (d) `tools.js` step B0: its 23 shared variables into one object, its head into
+`tools-base.js` (render, full pixel and Text menu tests unchanged plus a smoke test of every tool); (e) the split as pure
+moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-pline.js`, `tools-radius.js` (the same
+tests); (f) an analysis of `core.js`, `render.js`, `style.css` (each over the proposed code budget of 16k tokens);
+(g) step C, one tool per round into its own file. (a), (c) and (f) need no tests (no code changes).
+
+**Then:**
 
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
@@ -53,20 +60,6 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build the ne
    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
-
-**Proposed by round 88, not yet agreed** (the reasons and numbers: the round 88 history entry), most useful first:
-(a) measure the fixed start of a session (74k tokens at every step, 32 % of all tokens) in one small session with the
-connectors build sessions never use switched off (his setting; nothing in the project changes); (b) short history
-entries (a fixed form in `AGENTS.md`: at most 12 lines / 1,500 characters: Agreed, Changed, Own choices, Tested, Open),
-the rules repeated in `START.md`, `guidelines.md`, `testing.md`, `fields.md`, `ui-bars-keys.md` as pointers to their
-homes, and fewer steps per session; (c) the docs back within budget and in the present tense (`style.md`,
-`drawing-tools.md`, `modify.md`, `code.md`, `guidelines.md`; the round numbers out of the manual's text; the list of
-done rounds above to one line; a rule: never read `README.md` whole); (d) `tools.js` step B0: its 23 shared variables
-into one object, its head into `tools-base.js` (render, full pixel and Text menu tests unchanged plus a smoke test of
-every tool); (e) the split as pure moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`,
-`tools-pline.js`, `tools-radius.js` (the same tests); (f) an analysis of `core.js`, `render.js`, `style.css` (each over
-the proposed code budget of 16k tokens); (g) step C, one tool per round into its own file. (a) to (c) and (f) need no
-tests (no code changes).
 
 ## Planned later
 

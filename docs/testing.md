@@ -38,9 +38,7 @@ The rule is in [design/guidelines.md](design/guidelines.md), "Sharp at every sca
 His PCs run Windows at 100 % (most), 150 % (a few) and 125 % (fewest). Every new or changed tool, icon, field, menu, panel or
 dialog is checked at all three, light and dark, before it is handed over.
 
-1. **Build it by the rule**: heights and widths multiples of 4 (controls 24 px, square icon buttons 24 × 24), bars a whole
-   number of screen pixels high, gaps and hairlines that are not multiples of 4 in `var(--hair)` / `var(--g2)`, the existing
-   classes (so `snapIcons`, `pixelIcon` and `evenPills` handle it), icons on the 16 px grid with 1 px lines, centred in their grid.
+1. **Build it by the rule** in [design/guidelines.md](design/guidelines.md), "Sharp at every scaling".
 2. **A new menu, panel or dialog**: add it to the test (above). Forgotten, the test says so by itself.
 3. **Run** the changed screens, or the full run when the bars or shared styling changed. It must end with **No problems**: no
    soft edge, nothing more than 1 screen px off its middle, the gap around every chosen switch pill and the chosen colour
@@ -196,6 +194,16 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
   after it gets the focus can be lost; the viewport can be larger than the screenshot frame (frame = page × frame width /
   `innerWidth`); it denies `clipboard-read`; `javascript_tool` may run before a reloaded page is back; a crash-backup
   question left by another session's drawings is a modal dialog (Esc closes it without restoring or deleting them).
+
+## Size budgets: `node tests/budgets.js`
+
+Lists every file over its budget with its size and its budget (exit code 1), else prints "all within budget"; plain Node,
+no browser, under a second. Budgets: every file under `js/` and `css/style.css` 1,200 lines; every file under
+`docs/features/` and `docs/design/`, `docs/code.md`, `docs/architecture.md`, this file 32 KB; `README.md` 160 KB;
+`docs/START.md` 12 KB; `AGENTS.md` 4 KB; `docs/open-items.md` 24 KB (1 KB = 1,000 characters, about 250 tokens). Not
+checked: `docs/history/`. Every round runs it before committing; the rule (what an over-budget file may and may not get,
+the "Over budget: …" line of the end report) is in [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a
+line in the script's `BUDGETS` list.
 
 ## Cleaning up (his wish, 2026-11-07: his disk has been full several times)
 
