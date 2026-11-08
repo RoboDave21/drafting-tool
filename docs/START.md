@@ -55,15 +55,16 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 - Rounds 1 to 91 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Over budget
-  today: `js/tools.js`, `js/core.js`, `js/render.js`, `README.md` and five docs (the script names them).
+  today: `js/tools.js`, `js/core.js`, `js/render.js`, `README.md` and two docs (the script names them).
+- Round 92a done: `style.md`, `drawing-tools.md`, `modify.md` within budget and in the present tense; round 92b next.
 - Recent: round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **Planned next** ([open-items.md](open-items.md), "Planned next"): round 92, the docs back within budget and in the
-  present tense, then the other follow-ups of round 88 (the tools.js split, the analysis of core.js, render.js and
+- **Planned next** ([open-items.md](open-items.md), "Planned next"): round 92b, `code.md`, `guidelines.md` and the
+  manual back within budget and in the present tense, then the other follow-ups of round 88 (the tools.js split, the analysis of core.js, render.js and
   style.css); the template library, layers, process flow diagrams; later an Electron app.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 

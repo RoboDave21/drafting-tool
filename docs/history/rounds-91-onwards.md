@@ -9,3 +9,10 @@ nothing else in this file.
 - Own choices: 1 KB = 1,000 characters (as the old token budgets); a closed history file may still be grepped where the map sends you (round 71); the round 88 review's own mentions of the old file name left as written.
 - Tested: `node tests/budgets.js` (9 files over, as expected; `css/style.css` is within at 796 lines); no app test, nothing in the app changed.
 - Open: none.
+
+**Round 92a, 2026-11-08: style.md, drawing-tools.md and modify.md within their 32 KB budget, present tense.**
+- Agreed: round 88's proposal (c), first half: the three feature files under 32,000 characters, present tense, nothing true lost, his quotes kept (his brief).
+- Changed: `docs/features/style.md`, `drawing-tools.md`, `modify.md` rewritten shorter (row names kept, so every link still works); outdated lines fixed against the code (hatch Auto width, the width and text lists, construction lines on the Helpers button, Measure in the top bar); START.md, open-items.md.
+- Own choices: round numbers only in the rows' topic cells; the function lists shortened to entry points per file, not moved into the over-budget `code.md`; details that live only in a history entry (cloud geometry, chevron sizes, Cut rules) stay a pointer inside their row.
+- Tested: `node tests/budgets.js` (6 over, as expected: core.js, render.js, tools.js, code.md, guidelines.md, README.md); a script checked every row link from other docs; no app test, nothing in the app changed.
+- Open: none.
