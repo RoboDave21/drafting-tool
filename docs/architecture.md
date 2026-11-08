@@ -34,6 +34,7 @@ Names are functions in the code (line numbers drift; search for the name). "User
 | Space = repeat | The last tool or command again | ui-keys.js `REPEAT_TOOLS`, the `DT.setTool` wrapper, `repeatable(fn, name)`, `DT.remember`; `spaceTap` waits while `DT.midAction()` | every drawing tool, Cut / Extend / Offset, Edit points, Copy style, Rotate, Resize, Join, Group, Mirror, Combine, Align, Array | |
 | Esc | Back one step or to Select | ui-keys.js keydown: the owners first (Array panel, `segType`, `typeIn`, `picEdit`, `trim`), then Esc = `DT.setTool('select')` with the keep-the-selection list; tools.js `DT.setTool` drops every tool state and puts Rotate / Resize back | every tool | A new tool says what Esc does at each step (matrix column "Esc"). |
 | Undo steps | One step per finished change | core.js `DT.commit()`; `DT.refresh()` while dragging; tools that take Undo while busy: polyline, Rotate, Resize, middle grip, Array | everything | [code.md](code.md), "Rules". |
+| Plan or Object (round 81) | Every picture and PDF page has a role: `DT.isPlan` (the role), `DT.isPic` (the geometry), `DT.isPdfPlan` (a PDF page in either role) | plan.js `useAsPlan`, `useAsObject`, `canBePlan`, `canBeObject`, `picName`, `plansFirst` (by role); io.js `DT.importFile` (empty drawing → Plan, else Object); render.js `DT.drawShape` → `drawPlan` for a PDF page Object; io.js exports → `DT.drawPlanExport` at its place | Import, drop, Ctrl+V, Greenshot, the right-click menu, the scissors, the exports | Ask "is it a plan?" with `DT.isPlan` (the role), "how is it drawn?" with `s.type` (`'plan'` = through plan.js, also as an Object); never `s.type === 'plan'` for the role. |
 | Save, open, old files | The file, conversions | io.js; core.js `DT.migrate`, `DT.migrateShape` (also on paste) | | A format change: its conversion in `DT.migrate`. |
 | PNG / PDF | One drawing function for screen and export | render.js `DT.drawShape`; pdfvector.js `DT.pdfCanvas` | every object; screen only: snap points, construction lines, the pipe centre line, measuring | |
 | Pointers | Own mouse pointers, sharp at every scaling | tools-pointers.js `cursorSvg`, `cursorCss`, `rotateCursor`, `resizeCursor`; also used by trim.js, picedit.js | | [design/icons.md](design/icons.md). |
@@ -101,6 +102,8 @@ render test drawing):
 | Pipe | y (not the size) | Continue pipe, Bend at this corner, Edit points | y (label) | y / y | y | y (corners) | y | y | y | y | y | y (centre line screen only) | y |
 | Conveyor | y | Reverse, Arrows ▸, Hide / Show label | y (label) | y / y | no·I10 | no·I10 | – | y | y | y (stays readable) | y | y | y |
 | Callout | y | – | y | no·I11 (ignored) | no·I11 | no·I11 | – | y | y | y (stays readable) | y | y | y |
+| Picture, PDF page as an Object (R81) | y (picture: colours, see-through, fill; PDF page: colours, PDF lines) | Use as plan, Remove fill | – | – | – | free crop outline | – | y | y | y | y | y (at its place in the order) | y (both) |
+| Plan (picture or PDF page, R81) | y (as a source no·I12) | Use as object | – | – | – | free crop outline (unlocked) | – | no·I12 | no·I12 | y | locked when it gets the role | y (below everything) | no (old drawings: the PDF check) |
 | Measure | – | – | – | – | – | – | – | – | – | – | – | no (never saved) | – |
 
 **Notes:** I1 the polygons have no key, R and the button bring them (round 34). I2 an arc has no straight extension
@@ -112,7 +115,7 @@ groups, arrays, copies or exports (round 19); their kind is kept in the drawing 
 polylines and pipes; closed shapes are an open question ([features/modify.md](features/modify.md), row "Middle grips").
 I8 Cut ignores texts and callouts and takes dimensions and construction lines only as edges (round 39). I9 Edit points
 refuses text, dimensions and pictures (round 20). I10 Offset and Edit points on conveyors: a later option, agreed (round 50).
-I11 not for callouts (round 64). Not confirmed by running the app: none of the cells needed it; every cell was read in the
+I11 not for callouts (round 64). I12 a Plan lies below everything and is locked: it is not a Copy style source under the mouse (tools.js), not in groups (Use as plan takes it out) or arrays (array.js refuses; as an Object it can); round 81. Not confirmed by running the app: none of the cells needed it; every cell was read in the
 code (round 71).
 
 ## Conventions for new work

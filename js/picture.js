@@ -560,10 +560,9 @@
       r.readAsDataURL(file);
     });
   };
-  function pasteImageFile(file) {
-    DT.addPictureFile(file).then(function () {
-      DT.toast('Image pasted. Use "Resize" to bring it to its real size.', 6000);
-    }, function (e) { DT.toast(e.message); });
+  // round 81: as Import and a drop (io.js DT.importFile): into an empty drawing a Plan with the scale question, else an Object
+  function pasteImageFile(file, sp) {
+    return DT.importFile(file, sp).then(function (pic) { if (pic) DT.toast(DT.PIC_ADDED, 7000); });
   }
 
   // ---------- cropping ----------
@@ -627,7 +626,7 @@
   };
   DT.startCrop = function (s) {
     if (!s || !DT.isPic(s)) return;
-    if (s.locked) return DT.toast((s.type === 'plan' ? 'The plan' : 'The image') + ' is locked. Unlock it to crop it.');
+    if (s.locked) return DT.toast('The ' + DT.picName(s) + ' is locked. Unlock it to crop it.');
     DT.setTool('crop');
     DT.sel = new Set([s.id]);
     DT.cropId = s.id;
@@ -710,11 +709,7 @@
         }
       } catch (e) { failed = true; }
     } else failed = true;
-    if (image) {
-      return DT.addPictureFile(new File([image], 'screenshot.png', { type: image.type }), sp).then(function () {
-        DT.toast('Image pasted. Use "Resize" to bring it to its real size.', 6000);
-      }, function (e) { DT.toast(e.message); });
-    }
+    if (image) return pasteImageFile(new File([image], 'screenshot.png', { type: image.type }), sp);
     if (DT.canPaste()) return DT.paste(null, at);
     DT.toast(failed ? 'The browser did not allow reading the clipboard here. Press Ctrl+V to paste a screenshot.' : ours
       ? 'These shapes were copied in another window. Press Ctrl+V to paste them.' : 'There is nothing to paste.', 7000);

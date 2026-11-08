@@ -1,9 +1,11 @@
 'use strict';
 /*
- * plan.js - plans: PDF pages or pictures imported with "Import", the drawings the user sketches on.
- * Any number of them; each is a shape of type "plan" that behaves like a picture (move, resize,
- * turn, crop, lock, copy) but always lies below all other shapes, and a PDF is drawn again sharply
- * for the part that is on the screen.
+ * plan.js - plans and PDF pages: shapes of type "plan" hold a PDF page or a picture file; a PDF is
+ * drawn again sharply for the part that is on the screen. Round 81: every picture and PDF page has a
+ * role the user chooses (right-click: Use as plan / Use as object). A Plan (DT.isPlan) is locked when
+ * it gets the role and always lies below all other shapes; an Object lies in the drawing order like any
+ * shape. A PDF page as an Object is a "plan" shape with role 'object'; a picture as an Object is a
+ * picture (type "image", picture.js), so it keeps see-through and fill. Any number of them.
  *
  * The file data of a plan (PDF as base64, picture as data URL) is stored once in DT.doc.plans[id];
  * plan shapes only hold the id (src), so copies and undo steps stay small. Like pictures, the data is
@@ -20,7 +22,8 @@
   if (pdfjs) pdfjs.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
   const FULL = [0, 0, 1, 1];
 
-  DT.isPlan = function (s) { return s.type === 'plan'; };
+  // the role Plan (round 81): a "plan" shape without role 'object' (so every plan of an older drawing is a Plan)
+  DT.isPlan = function (s) { return !!s && s.type === 'plan' && s.role !== 'object'; };
   DT.isPic = function (s) { return s.type === 'image' || s.type === 'plan'; }; // shapes with the geometry of a picture
 
   // ---------- plan store ----------
@@ -35,7 +38,10 @@
     return out;
   };
   DT.hasPlans = function () { return DT.doc.shapes.some(DT.isPlan); };
+  // a PDF page, as a Plan or as an Object (its PDF lines and Plan scale work in both roles)
   DT.isPdfPlan = function (s) { const rec = s && s.type === 'plan' && DT.doc.plans[s.src]; return !!rec && rec.kind === 'pdf'; };
+  // what the user calls it: 'plan', 'PDF page' or 'image' (messages, the bottom bar)
+  DT.picName = function (s) { return DT.isPlan(s) ? 'plan' : s && s.type === 'plan' ? 'PDF page' : 'image'; };
   // a picture is kept per look: file, colours and (PDF) the thinnest line in the plan's own units
   function lookKey(s) {
     return s.src + '|' + (s.colors || '') + (s.colors === 'bw' ? ':' + DT.bwLevelOf(s) : '') + (DT.tintOf(s) ? ':' + DT.tintOf(s) : '') + (DT.isPdfPlan(s) ? '|' + lineSrc(s).toFixed(5) : '');
@@ -73,7 +79,7 @@
   DT.plansFirst = function () {
     const sh = DT.doc.shapes;
     let ok = true, other = false;
-    for (const s of sh) { if (s.type !== 'plan') other = true; else if (other) { ok = false; break; } }
+    for (const s of sh) { if (!DT.isPlan(s)) other = true; else if (other) { ok = false; break; } }
     if (!ok) DT.doc.shapes = sh.filter(DT.isPlan).concat(sh.filter(function (s) { return !DT.isPlan(s); }));
   };
 
@@ -419,17 +425,19 @@
 
   // ---------- export ----------
   // Draws plan s into context c, whose transform maps world units to the pixels of a W x H canvas,
-  // as sharp as that needs (at most maxPixels). transparent: no white page under it.
-  DT.drawPlanExport = async function (c, s, W, H, transparent, maxPixels) {
+  // as sharp as that needs (at most maxPixels). transparent: no white page under it. px (round 81, the
+  // PDF export, whose context works in mm on the page): the matrix world units -> pixels of the
+  // export's resolution; missing = the transform of c.
+  DT.drawPlanExport = async function (c, s, W, H, transparent, maxPixels, px) {
     const rec = DT.doc.plans[s.src];
     if (!rec) return;
+    const pm = DT.planMatrix(s), r = DT.planClip(s), m = (px || c.getTransform()).multiply(pm), v = visiblePart(m, r, W, H);
+    if (!v) return;
     c.save();
-    const pm = DT.planMatrix(s);
     c.transform(pm.a, pm.b, pm.c, pm.d, pm.e, pm.f);
-    const r = DT.planClip(s), m = c.getTransform(), v = visiblePart(m, r, W, H);
-    if (!v) { c.restore(); return; }
+    let clips = 1;
     c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
-    if (DT.hasClip(s)) { DT.planClipPath(c, s); c.clip(); } // free crop (round 35)
+    if (DT.hasClip(s)) { DT.planClipPath(c, s); c.clip(); clips++; } // free crop (round 35)
     if (!transparent) { c.fillStyle = '#fff'; c.fillRect(r.x, r.y, r.w, r.h); }
     c.globalAlpha = s.opacity == null ? 1 : s.opacity;
     c.imageSmoothingQuality = 'high';
@@ -444,6 +452,7 @@
     } else {
       c.drawImage(await pictureIn(s, rec), 0, 0, rec.w, rec.h);
     }
+    if (c.endClip) while (clips--) c.endClip(); // the PDF ends its clips explicitly (pdfvector.js)
     c.restore();
   };
 
@@ -538,16 +547,74 @@
     });
     return { kind: 'image', name: file.name, data: url, w: (img.naturalWidth * 25.4) / 96, h: (img.naturalHeight * 25.4) / 96 };
   };
-  // Adds a plan from a record, centred on world point c (default: top left at 0,0), locked.
-  DT.addPlan = function (rec, c) {
+  // Adds a plan from a record, centred on world point c (default: top left at 0,0), locked. asObject (round 81):
+  // a PDF page as an Object instead (on top of the drawing, not locked), at its paper size at the drawing's scale.
+  DT.addPlan = function (rec, c, asObject) {
     const id = DT.addPlanSource(rec);
     const s = { id: DT.newId(), type: 'plan', src: id, x: c ? c.x : rec.w / 2, y: c ? c.y : rec.h / 2, w: rec.w, h: rec.h, rot: 0,
       crop: FULL.slice(), opacity: 1, lockAspect: true, locked: true };
+    if (asObject) { s.role = 'object'; delete s.locked; }
     DT.firstOrigin(s);
     DT.doc.shapes.push(s);
     DT.setTool('select');
     DT.sel = new Set([s.id]);
     DT.commit();
     return s;
+  };
+
+  // ---------- the role: Use as plan / Use as object (round 81, his decision of 2026-11-07) ----------
+  // The geometry (place, size, turn, crop, free crop, mirror) and the colours stay; only the role changes.
+  // A picture's own settings (see-through, fill) stay on the shape while it is a plan (unused there), so
+  // they come back when it is an object again. One undo step for all of them.
+  const PX_MM = 25.4 / 96; // a picture as a plan: its pixels at 96 DPI, as Import has always made them
+  DT.canBePlan = function (s) { return !!s && DT.isPic(s) && !DT.isPlan(s); };
+  DT.canBeObject = function (s) { return DT.isPlan(s); };
+  // to the plans band: locked, below every object (DT.plansFirst puts it on top of the plans already there)
+  function toPlan(s) {
+    if (s.type === 'image') {
+      const im = DT.doc.images[s.img];
+      if (!im) return false;
+      if (!DT.doc.plans[s.img]) DT.doc.plans[s.img] = { kind: 'image', name: 'Image', data: im.data, w: im.w * PX_MM, h: im.h * PX_MM };
+      s.type = 'plan';
+      s.src = s.img;
+      delete s.img;
+    }
+    delete s.role;
+    delete s.group; // a plan lies in the plans band, apart from the objects it was grouped with
+    s.locked = true;
+    return true;
+  }
+  // to an object: unlocked; a picture plan becomes a picture again (with see-through and fill)
+  function toObject(s) {
+    const rec = DT.doc.plans[s.src];
+    if (!rec) return false;
+    if (rec.kind === 'pdf') s.role = 'object';
+    else {
+      if (!DT.doc.images[s.src]) DT.doc.images[s.src] = { data: rec.data, w: Math.round(rec.w / PX_MM), h: Math.round(rec.h / PX_MM) };
+      s.type = 'image';
+      s.img = s.src;
+      delete s.src; delete s.role; delete s.lineW;
+    }
+    delete s.locked;
+    return true;
+  }
+  // list: the shapes to switch (those that already have the role are left out). Returns the switched ones.
+  DT.useAsPlan = function (list) {
+    const done = list.filter(DT.canBePlan).filter(toPlan);
+    if (!done.length) return done;
+    DT.sel = new Set(done.map(function (s) { return s.id; }));
+    DT.commit(); // DT.plansFirst moves them into the plans band
+    return done;
+  };
+  DT.useAsObject = function (list) {
+    const done = list.filter(DT.canBeObject).filter(toObject);
+    if (!done.length) return done;
+    const ids = new Set(done.map(function (s) { return s.id; }));
+    // just above the plans band, in their order among themselves
+    const sh = DT.doc.shapes;
+    DT.doc.shapes = sh.filter(DT.isPlan).concat(sh.filter(function (s) { return ids.has(s.id); }), sh.filter(function (s) { return !DT.isPlan(s) && !ids.has(s.id); }));
+    DT.sel = ids;
+    DT.commit();
+    return done;
   };
 })();

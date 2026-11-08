@@ -36,7 +36,7 @@
     if (s && DT.byId(s.id)) DT.sel = new Set([s.id]);
     DT.refresh();
   }
-  function lockedNote(s) { return (s.type === 'plan' ? 'The plan' : 'The image') + ' is locked. Unlock it first (Lock).'; }
+  function lockedNote(s) { return 'The ' + DT.picName(s) + ' is locked. Unlock it first (Lock).'; }
 
   // ---------- the form of Crop (round 35b): 'rect' (standard) or 'free', the one chosen last, kept in the drawing (round 77) ----------
   Object.defineProperty(DT, 'cropMode', { enumerable: true, get: function () { return DT.choice('crop'); } });

@@ -137,7 +137,12 @@
     const pics = sel.filter(DT.isPic), images = pics.filter(function (x) { return x.type === 'image'; });
     $('gPic').classList.toggle('off', !pics.length); // always there, so nothing else moves when a picture is selected
     for (const id of ['btnCrop', 'btnLines', 'picOpacity']) $(id).disabled = !pics.length;
-    for (const id of ['btnBg', 'btnFill']) $(id).disabled = !images.length; // a plan is a white page, and is not filled (round 35b)
+    for (const id of ['btnBg', 'btnFill']) { // a plan is a white page, and is not filled (round 35b); a PDF page neither (round 81)
+      const b = $(id);
+      b.disabled = !images.length;
+      if (!b.dataset.tip) b.dataset.tip = b.title;
+      b.title = (b.disabled && pics.length ? 'Only for images: plans and PDF pages are drawn on a white page, sharp at every zoom. A picture plan: right-click → Use as object. ' : '') + b.dataset.tip;
+    }
     showCropBtn();
     $('btnCrop').classList.toggle('active', DT.tool === 'crop' || DT.tool === 'fcrop');
     showPicFill(images);
@@ -226,7 +231,7 @@
     }
     else if (one && tp === 'snap') info = 'Snap point' + (one.name ? ' "' + one.name + '"' : '') + (one.arr === -1 ? ' at the centre of the array' : '') + '. Double-click: name.';
     else if (one && tp === 'free' && !one.closed) { const z = DT.size(one); info = 'Length ' + DT.fmt(DT.pathLen(one)) + ', ' + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
-    else if (one) { const z = DT.size(one); info = (tp === 'image' ? 'Image ' : tp === 'plan' ? 'Plan ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
+    else if (one) { const z = DT.size(one); info = (DT.isPic(one) ? DT.picName(one).replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' : '') + DT.fmt(z.w, false) + ' × ' + DT.fmt(z.h); }
     else if (sel.length > 1) {
       const b = DT.boundsOf(sel), runs = sel.filter(DT.isOpenLine); // round 21: lines added up, for pipe runs
       let len = 0;

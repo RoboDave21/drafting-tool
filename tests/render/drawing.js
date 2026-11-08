@@ -119,6 +119,18 @@
   }
   add({ type: 'snap', x: 185, y: 170, group: 'gPol', arr: -1 }); // the centre snap point of the polar array (screen only)
   add({ type: 'snap', x: 220, y: 170, name: 'Inlet' });
+  // round 81: a PDF page as an Object between two shapes (a small page made here with jsPDF, no file of his): the red box
+  // below it is covered by its white page, the blue box above it shows
+  box('rect', 247, 166, 14, 10, { fill: '#dc2626' });
+  const jp = new window.jspdf.jsPDF({ unit: 'mm', format: [24, 16], orientation: 'landscape', compress: true });
+  jp.setFillColor(0, 160, 0); jp.rect(2, 2, 9, 6, 'F');
+  jp.setLineWidth(0.2); jp.circle(17, 7, 4); jp.line(2, 13, 22, 13);
+  const u8 = new Uint8Array(jp.output('arraybuffer'));
+  let b64 = '';
+  for (let i = 0; i < u8.length; i += 0x8000) b64 += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  const src = DT.addPlanSource({ kind: 'pdf', name: 'test.pdf', data: btoa(b64), page: 1, w: 24, h: 16 });
+  add({ type: 'plan', role: 'object', src: src, x: 258, y: 170, w: 24, h: 16, rot: 0, crop: [0, 0, 1, 1], opacity: 1, lockAspect: true });
+  box('rect', 268, 174, 12, 8, { fill: '#2563eb', fillOpacity: 0.8 });
   doc.xlines.push({ id: DT.newId(), x: 10, y: 10, dx: 1, dy: 0 }, { id: DT.newId(), x: 10, y: 10, dx: Math.SQRT1_2, dy: Math.SQRT1_2 }); // never exported
   doc.grid = { show: true, size: 1000 };
   doc.origin = { x: 10, y: 190 };

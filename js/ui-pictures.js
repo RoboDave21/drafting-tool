@@ -208,7 +208,7 @@
   };
   function showPlanLine(sel) {
     const p = sel.find(DT.isPdfPlan);
-    rowOff($('planLineRow'), !p, 'Only for PDF plans: an image or a plan made from an image has no lines to thicken.');
+    rowOff($('planLineRow'), !p, 'Only for PDF pages: an image or a plan made from an image has no lines to thicken.');
     $('planLineIn').disabled = !p;
     setVal($('planLineIn'), p ? DT.planLineOf(p).toFixed(2).replace(/(\.\d*?[1-9])0+$/, '$1') : '');
   }

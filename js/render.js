@@ -624,9 +624,15 @@
   }
 
   // c must already be set up so that 1 unit = 1 world unit. minW keeps hairlines visible on screen.
-  // Plans are drawn by drawPlan (screen) and DT.drawPlanExport (plan.js), not here.
+  // Plans are drawn by drawPlan (screen) and DT.drawPlanExport (plan.js), not here. A PDF page as an
+  // Object (round 81) is drawn here on the screen, at its place in the order; the exports draw it with
+  // DT.drawPlanExport at that place (io.js), because it is drawn again sharply and that takes a moment.
   DT.drawShape = function (c, s, minW) {
-    if (s.type === 'plan' || s.type === 'snap') return; // snap points (round 23): only on the screen, drawn by render()
+    if (s.type === 'plan') {
+      if (onScreen && !DT.isPlan(s)) drawPlan(c, s, c.canvas.width, c.canvas.height, false);
+      return;
+    }
+    if (s.type === 'snap') return; // snap points (round 23): only on the screen, drawn by render()
     c.save();
     if (s.type === 'image') {
       c.translate(s.x, s.y);
@@ -1319,7 +1325,7 @@
     return lv[k];
   }
   // s = screen pixels per pixel of the picture
-  function drawBgPic(p, s, still) {
+  function drawBgPic(ctx, p, s, still) {
     let k = Math.max(0, Math.round(-Math.log2(s))), q = 'low'; // shrunk or enlarged by at most 1.4
     if (still) { // smallest copy that is not enlarged, if it is small enough for 'high'
       const kh = Math.max(0, Math.floor(-Math.log2(s) + 1e-9));
@@ -1330,8 +1336,9 @@
   }
   // A plan: white page, the whole-page picture, then the sharper pictures of regions the user
   // zoomed into (plan.js), sharpest last, then faded towards white. faint: the whole page at 30 %
-  // behind a plan being cropped.
-  function drawPlan(s, W, H, faint) {
+  // behind a plan being cropped. ctx: the screen's context, or (round 81, a PDF page as an Object,
+  // drawn by DT.drawShape at its place in the order) the one DT.drawShape draws into; W, H its pixels.
+  function drawPlan(ctx, s, W, H, faint) {
     const rec = DT.doc.plans[s.src];
     if (!rec) return;
     const pm = DT.planMatrix(s), r = DT.planClip(s, faint), e = 1e-6;
@@ -1355,7 +1362,7 @@
         if (d.x <= v.x0 + e && d.y <= v.y0 + e && d.x + d.w >= v.x1 - e && d.y + d.h >= v.y1 - e) { from = i; break; }
       }
       const still = !DT.moving(), now = performance.now();
-      for (let i = from; i < pics.length; i++) { pics[i].used = now; drawBgPic(pics[i], ppm / pics[i].ppm, still); }
+      for (let i = from; i < pics.length; i++) { pics[i].used = now; drawBgPic(ctx, pics[i], ppm / pics[i].ppm, still); }
     }
     // Fade the plan as one piece: white over it. On the white page this equals drawing it
     // see-through, without the softer whole-page picture showing beside the sharp lines.
@@ -1429,8 +1436,8 @@
 
     ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     for (const s of plans) { // always below everything else (DT.plansFirst)
-      if (s.id === DT.cropId) drawPlan(s, W * dpr, H * dpr, true);
-      drawPlan(s, W * dpr, H * dpr, false);
+      if (s.id === DT.cropId) drawPlan(ctx, s, W * dpr, H * dpr, true);
+      drawPlan(ctx, s, W * dpr, H * dpr, false);
     }
     if (DT.gridShown() || DT.axesOn) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1453,6 +1460,7 @@
       for (const s of batch) if (DT.shadowOf(s)) screenShadow(s, view, v.zoom * dpr, minW, now);
       for (const s of batch) {
         if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
+        else if (s.id === DT.cropId && s.type === 'plan') drawPlan(ctx, s, W * dpr, H * dpr, true); // a PDF page as an Object (round 81)
         onScreen = true;
         DT.drawShape(ctx, s, minW);
         onScreen = false;

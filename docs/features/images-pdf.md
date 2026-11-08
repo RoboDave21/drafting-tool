@@ -1,7 +1,7 @@
 # Images, plans and PDF
 
-Part of the handover notes: start at [START.md](../START.md). This file holds pictures (screenshots, cut-outs) and plans
-(imported PDFs and pictures): import and scale, real size, crop and free crop, background, lines and line colour, fill
+Part of the handover notes: start at [START.md](../START.md). This file holds pictures (screenshots, cut-outs) and PDF
+pages, each as a Plan or an Object (round 81): import and scale, real size, crop and free crop, background, lines and line colour, fill
 inside, fade, the `Image / PDF` group and its menus, cutting a piece out of a plan, plan sharpness and PDF lines.
 
 Related: exporting PNG / PDF in [files-export.md](files-export.md); the menu look in [guidelines.md](../design/guidelines.md);
@@ -9,22 +9,25 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
 
 ## Features
 
-- **Pictures:** Ctrl+V with an image on the system clipboard (a screenshot) inserts a picture in the middle of the view at
-  screen size (1 image pixel = 1 device pixel); pictures dropped on the tool become pictures at the drop point; Greenshot's
-  menu entry opens one in a new drawing. Move, 8 resize handles (proportions locked by default), rotate, size and angle
-  fields, group, align, order, copy / paste, duplicate, delete, undo; the whole area can be grabbed; frame corners, edge
-  middles, centre and edges are snap targets; saved in the drawing; in PNG / PDF exports.
-- **Plans:** `Import` in the top bar: a PDF page (a page choice for multi-page PDFs) or a picture becomes a plan; a PDF
-  dropped on the tool too. Any number of plans; locked when imported; always below everything else; move, turn, resize,
-  crop, mirror, fade, colours, copy / paste (the file stored once), delete with undo, like pictures. After importing: "Scale
-  of this plan" (typed 1:N, two points on the plan, or later through Resize → `Plan scale…`). Sharp at any zoom without
-  waiting while panning, also with several plans in view.
+- **Pictures and PDF pages: Plan or Object** (round 81). Every picture and every PDF page has a role the user chooses.
+  **Object:** free in the drawing order like any shape: move, 8 resize handles (proportions locked by default), rotate, size
+  and angle fields, group, align, order, copy / paste (also between tabs), duplicate, arrays, Lock, delete, undo; frame
+  corners, edge middles, centre and edges are snap targets. **Plan:** locked when it gets the role, always below everything
+  else (any number, ordered among themselves), fade, `Plan scale…`, the scissors. A PDF page is sharp at any zoom in both
+  roles without waiting while panning (also with several in view); in both roles its Lines modes and `PDF lines`.
+- **How it comes in decides nothing:** `Import` (a page choice for multi-page PDFs), a drop, Ctrl+V and Greenshot: into an
+  empty drawing (no objects) a Plan, then "Scale of this plan" (typed 1:N, two points, or later Resize → `Plan scale…`);
+  otherwise an Object in the middle of the view (a drop: at the drop point): a picture at screen size (1 image pixel = 1
+  device pixel), a PDF page at its paper size at the drawing's scale, no question.
+- **Switching:** right-click → `Use as plan` / `Use as object` (whichever it is not), on the right-clicked one and every
+  selected one of that role, one undo step. Saved in the drawing; in PNG / PDF exports at its place in the order.
 - **The `Image / PDF` group** (style bar, third row; active while an image or plan is selected): **Crop** (a click crops with
   the form chosen last; a hover panel: Rectangle, Free shape, Show everything again; double-click on a picture does the
   same), **Background** (pictures: Mode None / White / Auto / Pick colour…, Colour, Tolerance %), **Lines** (Mode Original /
   Grey / Black and white / Invert, `Turns black` %, Line colour, `PDF lines` mm for PDF plans), **Fill** (pictures: Mode Off /
   All / Pick areas, Colour, Opacity %, Close gaps px, Clear areas), and the transparency field (10 to 100 %; fades a plan
-  towards white). Rows that do not apply are greyed, never hidden; Background and Fill are greyed for plans.
+  towards white). Rows that do not apply are greyed, never hidden; Background and Fill are greyed for plans and PDF pages
+  (their tip says why).
 - **Crop:** handles move the crop edges over the fixed image, a drag on the picture moves the crop frame, the cut-away parts
   show at 30 %; Enter / Esc / a click outside or a double-click ends it; edges snap. **Free crop** (pictures and plans): an
   outline of clicked and dragged points, closes on the first point, Enter, double-click or right-click; outside hidden on
@@ -33,8 +36,8 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
   Auto finds the background colour at the edges. **Fill inside** (pictures): All enclosed areas or picked ones (drag over
   areas to fill, Shift empties, a preview of the area under the paint bucket pointer), opacity, gap closing, live; in all
   exports.
-- **Cut a piece out of a plan** (the scissors; disabled without a plan): drag a frame over a plan; it becomes a picture at
-  the same place and real size (turned and mirrored like the plan); a PDF plan is drawn again at 600 DPI on paper.
+- **Cut a piece out of a plan** (the scissors; disabled without a plan): drag a frame over a plan; it becomes a picture (an
+  Object) at the same place and real size (turned and mirrored like the plan); a PDF plan is drawn again at 600 DPI on paper.
 - **Resize** (to a known length): two clicks, the real length, scales the selection uniformly around the first point; the
   drawing scale (typed 1:N or calibrated by two points) scales everything together; pasting copies from a drawing with
   another scale keeps their real size.
@@ -44,7 +47,8 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
 | Topic | Decision |
 |---|---|
 | Real size ("plan A", his choice) | There is exactly ONE drawing scale. Every object is simply real size. Pasted screenshots are brought to real size with `Resize` (two clicks + the real length; the drawing scale is not touched). Copy / paste between drawings with different scales keeps the real size (the clipboard carries `mmPerUnit`). The coming template library stores objects in real mm. |
-| Plans and pictures (round 14, his request: several plans, the same plan twice side by side for layout versions) | A **plan** is what `Import` makes from a PDF or a picture file, or a PDF dropped on the tool: any number per drawing. Plans always lie below all other shapes (`DT.plansFirst` in every commit; "to the very back" stops above them; they can be ordered among themselves). A new plan is locked (click selects, drag = a selection frame). Fade, colours, crop, delete, copy / paste work like a picture; no see-through white (a plan is a white page) and no fill inside. Ctrl+A leaves plans out. The scale question per plan (`dlgPlanScale`): typed 1:N → plan × N / drawing scale (an empty drawing: becomes the drawing scale, the plan at paper size); "Two points on the plan" → Resize of only that plan, allowed although locked (an empty drawing: calibrates the drawing scale). Pictures (Ctrl+V, dropped pictures, Greenshot) stay pictures without a question. Old drawings: the background becomes one locked plan (`DT.migrate`). Decided by the AI: picture files through `Import` become plans; a dragged PDF becomes a plan; plans locked by default. **David, 2026-11-07:** not intuitive; to change in round 81 (a picture or PDF page gets the role Plan or Object, [open-items.md](../open-items.md), "Planned next"); he keeps the scissors. |
+| Plans and pictures (round 14, his request: several plans, the same plan twice side by side for layout versions) | A **plan** is what `Import` makes from a PDF or a picture file, or a PDF dropped on the tool: any number per drawing. Plans always lie below all other shapes (`DT.plansFirst` in every commit; "to the very back" stops above them; they can be ordered among themselves). A new plan is locked (click selects, drag = a selection frame). Fade, colours, crop, delete, copy / paste work like a picture; no see-through white (a plan is a white page) and no fill inside. Ctrl+A leaves plans out. The scale question per plan (`dlgPlanScale`): typed 1:N → plan × N / drawing scale (an empty drawing: becomes the drawing scale, the plan at paper size); "Two points on the plan" → Resize of only that plan, allowed although locked (an empty drawing: calibrates the drawing scale). Old drawings: the background becomes one locked plan (`DT.migrate`). The round 14 rule "Import makes plans, Ctrl+V pictures" was replaced in round 81 (next row); he keeps the scissors. |
+| Plan or Object (round 81, his problem: "images imported through Import become plans: not intuitive"; PDFs could not be placed among objects, and the template library could not use them; his decision 2026-11-07: "Yes, build that") | **One kind, two roles**; the import route decides nothing; an empty drawing (no shapes) → Plan with the scale question, else Object; right-click `Use as plan` / `Use as object` any time; the scissors' piece is an Object. **The AI's choices:** a PDF page as an Object keeps `type: 'plan'` with `role: 'object'` (missing = Plan, so old files need no conversion and no new file version); a picture as an Object stays `type: 'image'`; `Use as plan` on a picture makes it a picture plan (`doc.plans[img]` under the same id), `Use as object` on a picture plan makes it a picture again (`doc.images[src]`), so pictures keep see-through and fill as objects and their settings stay on the shape meanwhile. `Use as plan`: locked, to the top of the plans band, leaves its group; asks the scale (the import's empty-drawing form) only when it is the only thing in the drawing. `Use as object`: unlocked, just above the plans band. A PDF page arrives at paper size at the drawing scale (no question; `Plan scale…` works on it in either role). An Object PDF page is opaque (white page) and fades towards white like a plan; no shadow, no see-through or fill (greyed, the tip says why). The scissors stay for Plans. No live preview for the switch (like Lock). |
 | Pictures (round 6) | Pasted at the size they had on the screen. Proportions locked by default. Image data stored once per document (`doc.images`), shapes reference it. Crop is non-destructive. Combine ignores pictures. "White see-through" is a fixed threshold (no slider) to keep it one click (`whiteToAlpha`: the darkest channel within `LO` 12 of white = transparent, a ramp up to `HI` 60). |
 | Colours (round 13, his words: black and white essential) | Pictures and plans: Original, Grey (luminance 0.299 / 0.587 / 0.114), Black and white (a hard threshold `bwLevel`, default 0.5, `Turns black` field), Invert (HSL lightness inverted: every channel + 255 − max − min, so hues stay; meant for AutoCAD screenshots with a black background, followed by White see-through). Never changes the stored image. Live for pictures, for plans on release (a plan is drawn again; undoable, the older look is kept for a quick undo). Pieces cut out of a plan take its colour setting. Rejected: canvas `filter` at draw time (cost per frame on huge plans, no exact threshold or hue-keeping invert). |
 | Line colour (round 19, agreed) | Per picture / plan `tint` ('#rrggbb'; '' / missing = own colours; `DT.tintOf`). Applied after `colors`, before the see-through: ink k = (255 − darkest channel) / 255, result = 255 − k × (255 − colour) per channel. So white stays white, black and every strong colour (also the yellow of an inverted AutoCAD screenshot) take the full colour, anti-aliased edges a lighter shade. The switch `Original | One colour` and the text palette's row in the Lines menu; the own colour's picker applies on close only (`late`), because a plan is drawn again per colour. Part of a picture's variant key and a plan's look (`lookKey`), whole page, sharp pictures, export and scissors pieces. Copy style carries it. |
@@ -123,7 +127,10 @@ resized by hand (`DT.moving()`) the old whole page is shown.
   in proportion to the size of the source whenever it shrinks it (40 MP: about 0.2 s per frame), 'low' does not. So while
   moving: 'low' from the copy that is shrunk or enlarged by at most √2; when still: 'high' from the smallest copy that is
   not enlarged, if it has at most `HIGH_PIXELS` (12 MP), else 'low'. A timer redraws once `STILL_MS` after the last move.
-  `DT.drawShape` skips plans.
+  `DT.drawShape` skips plans; a PDF page as an Object (round 81) is drawn by `DT.drawShape` on the screen with the same
+  `drawPlan(ctx, s, W, H)` at its place in the order (the context it is given, also the preview's ghost canvas); the PNG and
+  PDF exports draw it with `DT.drawPlanExport` at that place (`px`: the export's world → pixel matrix, for the PDF canvas,
+  which got `transform`; the clips end with `endClip`).
 - **Fade:** drawn opaque, then white at `1 − opacity` over the shown part. The export (`DT.drawPlanExport`) draws a white
   page (not for a transparent PNG) and the plan with `globalAlpha`: the same result.
 - The opened PDF of each file is cached (`getPage`), so pdf.js parses a file only once. pdf.js normally forgets a page 5 s
@@ -144,10 +151,13 @@ resized by hand (`DT.moving()`) the old whole page is shown.
   `addPicture`, `addPictureFile(file, sp)`, `fullFrame`, `setCrop`, `isCropped`, `startCrop`, `resetCrop`, `BW_LEVEL`,
   `bwLevelOf`, `tintOf`, `recolorCanvas(c, colors, level, tint)` (in place, in strips; also used for plans), `autoKeyColor`,
   `fillAreas`, `IN_FILL`. Private: `recolor`, `whiteToAlpha`, `processImage`, `pasteImageFile`, the copy / cut / paste listeners.
-- **plan.js:** `isPlan`, `isPic` (picture or plan: the same geometry), `isPdfPlan`, `PLAN_LINE`, `PLAN_LINES`, `planLineOf`,
+- **plan.js:** `isPlan` (the role Plan), `isPic` (picture or plan: the same geometry), `isPdfPlan` (a PDF page in either role),
+  `picName` ('plan' / 'PDF page' / 'image'), `canBePlan`, `canBeObject`, `useAsPlan(list)`, `useAsObject(list)` (private
+  `toPlan`, `toObject`), `PLAN_LINE`, `PLAN_LINES`, `planLineOf`,
   `planBusy` (for tests: pictures still being drawn), `hasPlans`, `addPlanSource`, `usedPlans`, `plansFirst`, `planMatrix`,
   `planClip`, `planClipPath`, `planVisiblePart`, `planScaleOf`, `b64ToBytes`, `planBase(s)`, `planDetails`, `onViewChange`,
   `prunePlans(docs)`, `drawPlanExport(c, s, W, H, transparent, maxPixels)`, `planUnder(rect)`, `cutPlan(rect)`,
-  `readPlanFile(file)`, `addPlan(rec, centre)`. Private: `lookKey`, `lineSrc`, `thicken`, `getPage`, `getImage`,
+  `readPlanFile(file)`, `addPlan(rec, centre, asObject)`. io.js: `DT.importFile(file, sp)` (Import, drop, Ctrl+V, Greenshot),
+  `DT.PIC_ADDED`, `DT.io.firstPlanScale(s)`; ui-popups.js `useAs(toObj)`. Private: `lookKey`, `lineSrc`, `thicken`, `getPage`, `getImage`,
   `untilStill`, `holdWhileMoving`, `renderRegion(id, rec, r, ppm, lw, hold, job)`, `free`, `loadBase`, `trimBases`,
   `detailBudget`, `need`, `slack`, `ensureDetail`, `runDetail`.

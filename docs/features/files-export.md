@@ -58,7 +58,9 @@ Related: the data model (what a `.dtool` holds) is in [code.md](../code.md) ("Da
 canvas (PNG); both await the drawing's font (`DT.fontsLoaded`) and `DT.imagesReady()`. Each PDF plan is rendered again at
 the export resolution, only the part inside the area (`DT.drawPlanExport`, at most 80 MP per plan). `exportPdf()` puts only
 the plans as one picture into the page (`renderExport(p, false, true)`), then draws all shapes with `DT.drawShape` into
-`DT.pdfCanvas(doc)`, clipped to the export area. `DT.pdfCanvas` keeps its own transform matrix and writes PDF path operators
+`DT.pdfCanvas(doc)`, clipped to the export area. A PDF page as an Object (round 81) is drawn in both exports at its place in
+the order by `DT.drawPlanExport` (with its white page, also in a transparent PNG; in the PDF a picture at the export's
+resolution, through `DT.pdfCanvas`'s `transform`, `drawImage` and `endClip`). `DT.pdfCanvas` keeps its own transform matrix and writes PDF path operators
 with `doc.internal.write` (points converted to PDF points, y upwards). It supports what `drawShape` uses: save / restore,
 translate / rotate / scale, moveTo, lineTo, quadraticCurveTo (as cubic), rect, ellipse (full only), arc (with the
 anticlockwise flag), arcTo (rounded corners), fill (also `'evenodd'`), stroke, fillRect, setLineDash, globalAlpha and rgba
@@ -99,8 +101,8 @@ opened from Windows is loaded first.
   only, names escaped as `\uXXXX`), deletes hand-over files older than 3 minutes, starts `msedge.exe
   "file:///…/index.html?inbox=<id>"` (Edge from App Paths in HKCU / HKLM, then Program Files, then `microsoft-edge:`), waits
   3 minutes and deletes its file. Without a path it just opens the tool. `fromInbox` (io.js) removes the parameter with
-  `history.replaceState`, loads the script, and passes a `File` to `importFile` (`.dtool` opens, a PDF becomes a plan, a
-  picture a picture). Missing file → toast.
+  `history.replaceState`, loads the script, and passes a `File` to `importFile` in a new, empty tab (`.dtool` opens, a PDF or
+  a picture becomes its Plan with the scale question, round 81). Missing file → toast.
 - **Own window:** Edge is started with `--app="<url>"` (also without a file, from the shortcuts). Shortcuts `Drafting
   Tool.lnk` on the desktop and in the Start menu programs folder are written by register (WScript.Shell) and removed by
   unregister.
@@ -131,8 +133,9 @@ a click.
 
 ### Functions of these features
 - **io.js:** `DT.io.newDoc`, `open`, `save(saveAs)`, `loadDoc(obj, name, handle)` (also used by the backup), `importFile(file,
-  asPlan, sp)` (resolves with the new picture if one was added), `importPlan()` (file dialog), `planScale(s)` (Resize > Plan
-  scale), `exportDialog` (loops for the window: result `'window'` → `DT.drawExportWin()`), `exportWin()`, `withDims()`,
+  sp, handle)` (also `DT.importFile`, for Ctrl+V; an empty drawing → Plan, else Object, round 81; resolves with the new picture
+  if one was added), private `importPlan(file)`, `importPdfObject(file, sp)`, `importPlan()` (file dialog), `planScale(s)`
+  (Resize > Plan scale), `firstPlanScale(s)` (Use as plan on the only thing in a drawing), `exportDialog` (loops for the window: result `'window'` → `DT.drawExportWin()`), `exportWin()`, `withDims()`,
   `exported(s)`, `exportArea('window' | 'page' | …)`, `lastArea`, `areaOf`, `updateExportInfo` (sets `DT.exportFrame`),
   `ready` (promise: a file handed over from Windows is open; private `fromInbox`), and for tests `exportPlan`,
   `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).

@@ -23,11 +23,11 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList']; // hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
-  : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
+  : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' || n === 'ctxPic' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
   : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : n === 'selList' ? ['.pop.selPop'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
@@ -60,6 +60,7 @@ async function drawRect(b) {
 async function scene(b, name) {
   await mouse(b, 900, 700); await sleep(250);
   await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.doc.shapes = DT.doc.shapes.filter(s => s.type !== "conv"); DT.sel = new Set([window.__rect]); DT.commit(); 1');
+  await b.evalJs('(function(){ if (window.__picPos) { Object.assign(DT.byId(window.__pic), window.__picPos); window.__picPos = null; DT.commit(); } return 1; })()'); // ctxPic moved it into view
   await frames(b);
   let roots = [];
   const picSel = 'DT.sel = new Set([window.__pic]); DT.commit(); 1';
@@ -86,17 +87,26 @@ async function scene(b, name) {
       await sleep(300); await mouse(b, 900, 700); await sleep(200); roots = ['dialog#dlgPipes'];
     }
   }
-  if (name === 'ctx' || name === 'ctxSub' || name === 'ctxConv' || name === 'ctxConvSub') {
+  if (name === 'ctx' || name === 'ctxSub' || name === 'ctxConv' || name === 'ctxConvSub' || name === 'ctxPic') {
     let c = await rectOf(b, '#canvas'), x = c[0] + c[2] * 0.45 + 120, y = c[1] + c[3] * 0.45 + 36; // on the rectangle's right edge: the shape's menu
+    if (name === 'ctxPic') { // round 81: a picture's menu (Use as plan), the picture moved into view above the rectangle for it (its menu inside the window)
+      const q = await b.evalJs(`(function(){ const s = DT.byId(window.__pic), r = DT.canvas.getBoundingClientRect(), a = DT.fromScreen({ x: r.width * 0.25, y: r.height * 0.3 });
+        window.__picPos = { x: s.x, y: s.y, w: s.w, h: s.h }; Object.assign(s, { x: a.x, y: a.y, w: 120 / DT.view.zoom, h: 90 / DT.view.zoom }); DT.sel = new Set(); DT.commit(); return [r.left + r.width * 0.25, r.top + r.height * 0.3]; })()`);
+      await frames(b); x = q[0]; y = q[1];
+    }
     if (name === 'ctx') { await b.evalJs('(function(){ const s = DT.byId(window.__rect); Object.assign(s, { fill: "#93c5fd", hatch: "ansi31" }); DT.commit(); return 1; })()'); await frames(b); } // round 63: with Remove fill and Remove hatch
     if (name === 'ctxConv' || name === 'ctxConvSub') { // round 57: a conveyor's menu (Reverse direction, Arrows ▸, Hide label) below the rectangle
       const q = await b.evalJs(`(function(){ const r = DT.canvas.getBoundingClientRect(), a = DT.fromScreen({ x: r.width * 0.45, y: r.height * 0.45 + 130 }), e = DT.fromScreen({ x: r.width * 0.45 + 200, y: r.height * 0.45 + 130 });
         const s = DT.makeConv(a, e, DT.toolStyle('conv')); s.id = DT.newId(); DT.doc.shapes.push(s); DT.sel = new Set([s.id]); DT.commit(); return [r.left + r.width * 0.45 + 100, r.top + r.height * 0.45 + 130]; })()`);
       await frames(b); x = q[0]; y = q[1];
     }
-    await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1 });
-    await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1 });
-    await sleep(300); roots = ['#ctxPop'];
+    for (let k = 0; k < 3; k++) { // (round 81: again if the menu did not open; seen now and then for ctxPic)
+      await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1 });
+      await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'right', buttons: 0, clickCount: 1 });
+      await sleep(300);
+      if (await b.evalJs('document.getElementById("ctxPop").classList.contains("open")')) break;
+    }
+    roots = ['#ctxPop'];
     if (name === 'ctxSub' || name === 'ctxConvSub') { // the mouse onto the first entry with a submenu (a conveyor: Arrows)
       const h = await b.evalJs('(function(){ const e = document.querySelector("#ctxBtns button.hasSub"); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()');
       for (let k = 0; h && k < 3; k++) { // (a second try: the submenu sometimes misses the first move)

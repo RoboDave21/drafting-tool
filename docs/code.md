@@ -132,7 +132,7 @@ letter) in paper mm, so the export looks like the screen. Screen pixels = world 
 `DT.view.oy`).
 
 **Shapes.** Colours are `"#rrggbb"` or `"none"`. Ids are `"s1"`, `"s2"`, ... Every shape can have `group: "g<id>"`; shapes
-with the same value form a group (one level, no nesting). Every shape except plans may have `locked: true` (copies drop it),
+with the same value form a group (one level, no nesting; a Plan is in none). Every shape may have `locked: true` (copies drop it),
 `shadow: ''|'soft'|'hard'|'glow'`, `shadowColor`, `shadowDist` (mm on paper), and, when it was drawn from round 58 on,
 `sizeRules: 2` (its arrowheads and dimension parts follow the current size rules; missing = the rules before, so older
 drawings render pixel-identical; conversions keep it, Copy style does not carry it). Every member of an array has `arr` (its
@@ -228,9 +228,12 @@ call:  { id, type:"call", kind: 'circle'|'line'|'note',   // a callout
         fill, fillOpacity }        // + shadow, sizeRules; fill = the circle's inside or the text's background
 snap:  { id, type:"snap", x, y,     // a snap point: screen only, never exported; no style, size or angle
         name }                      // optional short name (missing = none)
-plan:  { id, type:"plan", src,      // src = key in doc.plans; always before all other shapes
-        x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, tint, lockAspect,   // like a picture (also clip; no see-through or fill)
-        locked,                     // true when imported (and after converting an old background)
+plan:  { id, type:"plan", src,      // src = key in doc.plans: a PDF page or a picture file drawn through plan.js
+        role,                       // round 81: 'object' = a PDF page as an Object, at its place in the order (only PDF pages; a
+                                    // picture as an Object is an image shape); missing = a Plan, always before all other shapes
+        x, y, w, h, rot, crop, flip, opacity, colors, bwLevel, tint, lockAspect,   // like a picture (also clip; no see-through or fill;
+                                    // a picture plan made with Use as plan keeps its image keys, unused, and src = its image id)
+        locked,                     // true when it became a Plan (import, Use as plan, an old background)
         lineW }                     // optional, PDF plans: thinnest line in mm on the drawing's paper (missing = DT.PLAN_LINE, 0.10)
 ```
 The plan's own "source units" (paper mm of the PDF page, 0,0 at its top left) map to world units by `DT.planMatrix(s)` (a
@@ -243,7 +246,7 @@ differ in x and y.
 **Compatibility.** `DT.migrate` (core.js) converts old files when a file is opened or a backup restored; `DT.migrateShape`
 also runs on pasted shapes (they may come from a tab with an older version). It handles: text colour of text blocks stored
 in `stroke`; freehand lines without `raw` (get `raw = pts`, `smooth = 0`); text with `fontSize` in points (becomes `textH =
-fontSize x PT_MM x CAP`, the same look); an old `background` (becomes a locked plan shape at the start of `shapes`); hatch
+fontSize x PT_MM x CAP`, the same look); an old `background` (becomes a locked plan shape at the start of `shapes`); a `role` other than a PDF page's `'object'` is dropped (round 81: no new file version, a plan shape without it is a Plan as before); hatch
 scales of versions 3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (become
 Ø); Auto sizes put right for the drawing's scale and annotation scale (`DT.syncAutoAll`, round 75; a missing `annoScale` = 0);
 missing `grid`, `images`, `toolStyles`, `palettes`, `toolChoices` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
@@ -289,7 +292,7 @@ mode), `planDetails` (sharp plan pictures), `fileName`, `fileHandle`, `dirty`, `
   scripts added to `index.html` in load order; a new place that draws drawing text outside `render()` or the exports awaits
   `DT.fontsLoaded`.
 - **After every finished change call `DT.commit()`.** It stores an undo snapshot (shapes, scale, annotation scale, unit, zero
-  point, construction lines; not the files of plans and pictures, not the tool memories, palettes or tool choices), first moves plans below
+  point, construction lines; not the files of plans and pictures, not the tool memories, palettes or tool choices), first moves Plans (the role, round 81) below
   everything (`DT.plansFirst`) and puts every Auto size right (`DT.syncAutoAll`, round 75), marks the file as changed and redraws. While dragging, call `DT.refresh()` instead (redraw
   and update the bars, no undo step). A tool with a live preview that is not yet applied (Rotate by reference, Resize by a
   factor) works on copies and puts everything back on Esc.

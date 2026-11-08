@@ -227,6 +227,16 @@
     placePop(ctxPop, cx + 2, cy + 2);
   }
   // hit: the object right-clicked (Edit points works on it, also inside a group)
+  // Use as plan / Use as object (round 81) on the selected pictures and PDF pages
+  function useAs(toObj) {
+    const empty = DT.doc.shapes.every(function (x) { return DT.sel.has(x.id) && DT.canBePlan(x); }); // nothing else drawn yet: no scale set
+    const done = toObj ? DT.useAsObject(DT.selected()) : DT.useAsPlan(DT.selected());
+    if (!done.length) return;
+    const n = done.length > 1 ? done.length + ' ' : '';
+    if (toObj) return DT.toast((n ? n + 'are now objects' : 'Now an object') + ': unlocked, above the plans. Move, order, crop and copy ' + (n ? 'them' : 'it') + ' like any object.', 6000);
+    DT.toast((n ? n + 'are now plans' : 'Now a plan') + ': locked, below everything. Right-click → Use as object to place ' + (n ? 'them' : 'it') + ' freely again.', 6000);
+    if (empty && done.length === 1) DT.io.firstPlanScale(done[0]); // the only thing in the drawing: the scale question, as for an import into an empty drawing
+  }
   function contextMenu(cx, cy, sp, onObject, hit) {
     closePops();
     closeCtx();
@@ -242,6 +252,12 @@
         ctxItem(box, 'Delete', 'Del', any, function () { DT.deleteSel(); });
         box.appendChild(document.createElement('hr'));
         if (hit && hit.type === 'snap') ctxItem(box, 'Name…', '', true, function () { nameSnap(hit); }); // round 23
+        // round 81 (his decision): a picture or PDF page is a Plan (locked, below everything) or an Object (free in the order);
+        // the entry switches the right-clicked one and every selected one of the same role, one undo step
+        if (hit && DT.isPic(hit)) {
+          const toObj = DT.isPlan(hit);
+          ctxItem(box, toObj ? 'Use as object' : 'Use as plan', '', true, function () { useAs(toObj); });
+        }
         if (hit && DT.canEditPoints(hit)) ctxItem(box, 'Edit points', 'E', !hit.locked, function () { DT.editPoints(hit); });
         if (hit && (DT.joinable(hit) || DT.isPipe(hit))) { // round 21: from the end nearer to where it was right-clicked (round 80: freehand lines too)
           const wp = DT.fromScreen(sp), ends = DT.lineEnds(hit), d = function (q) { return Math.hypot(q.x - wp.x, q.y - wp.y); };

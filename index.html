@@ -50,7 +50,7 @@
   <button id="btnSave" title="Save drawing (Ctrl+S)">Save</button>
   <button id="btnSaveAs" title="Save under a new name (Ctrl+Shift+S)">Save as</button>
   <span class="sep"></span>
-  <button id="btnImport" title="Import a PDF or an image as a plan to draw on. It lies below everything and is locked; you can have several. Fade, colours, crop and remove it like an image.">Import</button>
+  <button id="btnImport" title="Import a PDF page or an image. Into an empty drawing it becomes a plan to draw on (locked, below everything, then its scale); otherwise an object you can place anywhere. Right-click it: Use as plan / Use as object.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF (Ctrl+E)">Export</button>
   <span class="sep"></span>
   <button id="btnUndo" class="ico" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -137,7 +137,7 @@
       <button id="btnOffset" title="Offset (Shift+O): a parallel copy. Click a line, polyline, pipe, bent line, freehand line or shape, type the distance, then click the side for the copy. Rectangles, polygons and circles get a bigger or smaller copy; a pipe is copied whole (centre line to centre line, the same size and bends)."></button>
     </div>
     <div class="btns">
-      <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize the selection: with two points on a distance you know, by a factor you type (2 = double), or (a PDF plan) to a scale, also when the plan is locked."></button>
+      <button id="btnRealSize" class="menuBtn" aria-label="Resize" title="Resize the selection: with two points on a distance you know, by a factor you type (2 = double), or (a PDF page) to a scale, also when the plan is locked."></button>
       <button id="btnRotRef" aria-label="Rotate by reference" title="Rotate by reference: click the turning point, then the point that should turn (the end of a wall, the edge of a screenshot); the selection then turns with the mouse, click where it should point. Guides: horizontal, vertical, straight on, 90°; it also snaps to corners and ends of other objects. Shift: 15° steps, Alt: free, or type the angle and Enter. Esc: cancel. Also for locked plans and images."></button>
     </div>
   </div>
@@ -146,7 +146,7 @@
     <!-- round 35b (his wish): one Crop button with its forms in a hover panel, and the settings grouped by what they do -->
     <button id="btnCrop" class="ico" title="Crop the image or plan (also: double-click it). Rest the mouse here: rectangle or free shape, and show everything again."></button>
     <button id="btnBg" class="menuBtn ico" title="Background of a screenshot: none, white or a colour becomes see-through, so the plan underneath shows"></button>
-    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF plan"></button>
+    <button id="btnLines" class="menuBtn ico" title="Lines of the image or plan: original, grey, black and white, inverted (for AutoCAD screenshots), one line colour; PDF lines: the line thickness of a PDF page"></button>
     <button id="btnFill" class="menuBtn ico" title="Fill inside: the areas enclosed by the lines of an image get a colour"></button>
     <label class="fld" title="Opacity of the image in % (10 to 100); a plan fades towards white (also in exports)"><span class="k opk"></span><input type="text" id="picOpacity" class="pct"><span class="u pc">%</span></label>
   </div>
@@ -224,7 +224,7 @@
       <span></span><div class="sw" id="picTintSw"></div>
     </div>
     <div class="psep"></div>
-    <div class="prow" id="planLineRow" data-tip="PDF lines: the thinnest line of a PDF plan, in mm on paper (0.02 to 1). Thinner lines of the plan are drawn this thick, at every zoom and in exports; thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
+    <div class="prow" id="planLineRow" data-tip="PDF lines: the thinnest line of a PDF page, in mm on paper (0.02 to 1). Thinner lines of the plan are drawn this thick, at every zoom and in exports; thicker lines stay as they are. Up / Down and the wheel step through 0.05, 0.07, 0.10, 0.13, 0.18, 0.25, 0.35, 0.50.">
       <span class="plbl">PDF lines</span><label class="fld"><span class="k plk"></span><input type="text" id="planLineIn" class="s"><span class="u">mm</span></label>
     </div>
   </div>
@@ -249,7 +249,7 @@
   </div>
 </div>
 
-<!-- Resize menu: two points, or the scale of a PDF plan -->
+<!-- Resize menu: two points, or the scale of a PDF page -->
 <div id="resizePop" class="pop"><div class="menu" id="resizeBtns"></div></div>
 
 <!-- Align and distribute menu -->

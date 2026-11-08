@@ -69,20 +69,19 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-07)
 
-- Rounds 1 to 80 are built and pushed. The latest change the user sees is round 80: freehand lines get **Join,
-  Continue and Reverse**, Resize **with two points** types the length at the mouse (no dialog), a bent line takes a
-  **typed radius**. Round 79 (5983d3c): the live preview for every one-click change. Round 78 (b738cc1): direction guides also for dimensions,
-  measuring, bent lines and Edit points. Round 77 (cfdcc2f): what each tool offers next is kept
-  **in each drawing** ([architecture.md](architecture.md), "Where a tool remembers something"). Round 76 (7d4d0e5): hatches twice as large
-  (file version 6). Round 75 (8ac9b3c): text and lines **Auto** (the annotation scale).
-  Round 68 (daf9cab) restructured these notes; round 69 (4612986) added the render test `tests/render/`; round 70
-  (a3d7a41) split `js/ui.js` into `ui.js` and `ui-*.js` ([code.md](code.md) "Files"); round 71 (fa6f081) audited the
+- Rounds 1 to 81 are built and pushed. The latest change the user sees is round 81: every picture and PDF page is a
+  **Plan or an Object**, the import route decides nothing (an empty drawing: a Plan, else an Object), right-click
+  `Use as plan` / `Use as object` ([features/images-pdf.md](features/images-pdf.md)). Round 80 (eccb45c): freehand Join,
+  Continue, Reverse, Resize with two points, a typed radius. Round 79: the live preview for every one-click change.
+  Round 77: what each tool offers next is kept **in each drawing** ([architecture.md](architecture.md), "Where a tool
+  remembers something"). Round 76: hatches twice as large (file version 6). Round 75: text and lines **Auto**.
+  Round 68 restructured these notes; round 69 added the render test `tests/render/`; round 70
+  split `js/ui.js` into `ui.js` and `ui-*.js` ([code.md](code.md) "Files"); round 71 audited the
   architecture: [architecture.md](architecture.md) holds the shared systems, the capability matrix of the tools and the
-  checklist for new work; round 73 (cd24cdd) moved the stateless parts of `js/tools.js` into `tools-*.js`.
-- **Feedback conversation, 2026-11-07** (round 72, 279ff29): he answered every open question; what he confirmed is in
+  checklist for new work; round 73 moved the stateless parts of `js/tools.js` into `tools-*.js`.
+- **Feedback conversation, 2026-11-07** (round 72): he answered every open question; what he confirmed is in
   the Decisions tables, what he changed is the plan. Nothing waits for his feedback.
-- **Planned next** (agreed, in this order): round 81 (plans and
-  objects), then the template library, layers, process flow diagrams; later an
+- **Planned next** (agreed, in this order): the template library, layers, process flow diagrams; later an
   Electron app. Details: [open-items.md](open-items.md), "Planned next".
 - What every round changed: [history/index.md](history/index.md).
 
@@ -103,7 +102,7 @@ here or in a feature file. A session that makes a file grow past its budget move
 | shapes, lines, polylines, freehand, pipes, conveyors, text, callouts, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |
 | Cut, Extend, Offset, Edit points, middle grips, order, mirror, Lock, groups, Align, Combine, Array, Rotate by reference, Resize | [features/modify.md](features/modify.md) | | the same file |
 | the style bar, line / fill / width / dashes / ends, arrowheads, shadows, hatches, palettes, the colour picker, tool styles, Copy style | [features/style.md](features/style.md) | | the same file |
-| pictures, plans, import and plan scale, crop, background, lines, fill inside, fade, plan sharpness | [features/images-pdf.md](features/images-pdf.md) | | the same file |
+| pictures and PDF pages (Plan or Object), import and plan scale, crop, background, lines, fill inside, fade, plan sharpness | [features/images-pdf.md](features/images-pdf.md) | | the same file |
 | snapping, the grid, snap points, the extension guide, the direction guides | [features/snapping.md](features/snapping.md) | | the same file |
 | save / open, PNG / PDF export, tabs, crash backup, reload, Windows double-click and Greenshot | [features/files-export.md](features/files-export.md) | | the same file |
 | the top bar, coordinates, dialogs, the right-click menu, Space = repeat, the clipboard, keys, the Keyboard shortcuts window | [features/ui-bars-keys.md](features/ui-bars-keys.md) | a new shortcut: a row in `js/help.js` | the same file |

@@ -161,7 +161,7 @@
     begin(src, s.group, m.filter(function (t) { return t.arr !== 0; }).map(function (t) { return t.id; }), st); // the copies and the centre point
   }
   function begin(src, gid, old, st) {
-    if (src.some(DT.isPlan)) return DT.toast('Plans cannot be put into an array. Copy a plan with Ctrl+D.');
+    if (src.some(DT.isPlan)) return DT.toast('Plans cannot be put into an array. Copy a plan with Ctrl+D, or right-click it: Use as object.');
     const sel0 = new Set(DT.sel);
     DT.setTool('array');
     st = st || defaults(src);

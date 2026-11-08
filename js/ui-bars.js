@@ -374,7 +374,7 @@
     if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)), textAuto: false }); else DT.refresh();
   };
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16); // round 59: the icon only, in the Modify group
-  // a single PDF plan: only it has a real scale of its own (a picture plan has none)
+  // a single PDF page, as a plan or an object (round 81): only it has a real scale of its own (a picture has none)
   function scalablePlan() { const s = single(); return DT.isPdfPlan(s) ? s : null; }
   [['two', 'realsize', 'With two points…', 'On a distance you know, for everything',
     'Click both ends of a distance you know in the selection (a dimension, a scale bar), then type its real length (12, 12.5 m, 1250 cm). The selection follows as you type; Enter applies it. Not for locked objects; the drawing scale stays.', // round 80: typed at the mouse
@@ -382,8 +382,8 @@
   ['fac', 'scalef', 'By a factor…', 'Type 2 for double, 0.5 for half',
     'Click the point that stays put (or press Enter for the middle), then type the factor: 2 = double, 0.5 = half, 150 %. The selection follows as you type; Enter applies it. Not for locked objects; the drawing scale stays.',
     function () { DT.startScaleFactor(); }],
-  ['plan', 'planScale', 'Plan scale…', 'Type the scale of the selected PDF plan',
-    'Type the scale the selected PDF plan was drawn in (for example 1:500); it is resized around its middle. Also for locked plans.',
+  ['plan', 'planScale', 'Plan scale…', 'Type the scale of the selected PDF page',
+    'Type the scale the selected PDF page (a plan or an object) was drawn in (for example 1:500); it is resized around its middle. Also for locked plans.',
     function () { const s = scalablePlan(); if (s) DT.io.planScale(s); }]].forEach(function (m) {
     addBtn($('resizeBtns'), svg(ICON[m[1]], 20) + '<div><b>' + m[2] + '</b><span>' + m[3] + '</span></div>', m[4], m[0], function () {
       $('resizePop').classList.remove('open');

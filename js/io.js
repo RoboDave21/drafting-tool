@@ -43,19 +43,24 @@
   }
 
   // ---------- plans ----------
-  // Import: a PDF or a picture becomes a new plan, locked, below everything else. In an empty drawing
-  // its top left corner goes to 0,0; otherwise it is centred on screen point sp (dropped) or the view.
-  // Then the scale question: a typed scale brings it to real size (in an empty drawing: becomes the
-  // drawing scale, as before), "two points" resizes it (empty drawing: sets the drawing scale).
-  async function importPlan(file, sp) {
+  // Round 81 (his decision): how a file comes in decides nothing. A PDF page or a picture that comes into an
+  // empty drawing (no objects at all) becomes a Plan: locked, below everything, its top left corner at 0,0,
+  // then the scale question: a typed scale becomes the drawing scale, "two points" sets it. Anything else
+  // becomes an Object (importFile): a PDF page centred on screen point sp (dropped) or the view, at its
+  // paper size at the drawing's scale, without a question; a picture as large as it was on the screen.
+  async function importPlan(file) {
     const rec = await DT.readPlanFile(file);
     if (!rec) return;
-    const empty = !DT.doc.shapes.length;
-    const c = empty ? null : DT.fromScreen(sp || { x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 });
-    const s = DT.addPlan(rec, c);
-    if (empty) DT.fit();
+    const s = DT.addPlan(rec, null);
+    DT.fit();
     DT.toast(rec.kind === 'pdf' ? 'Plan loaded. Now set its scale.' : 'Plan loaded.');
-    await planScale(s, empty);
+    await planScale(s, true);
+  }
+  async function importPdfObject(file, sp) {
+    const rec = await DT.readPlanFile(file);
+    if (!rec) return;
+    DT.addPlan(rec, DT.fromScreen(sp || { x: DT.canvas.clientWidth / 2, y: DT.canvas.clientHeight / 2 }), true);
+    DT.toast('PDF page added as an object, at its paper size at the drawing scale. Right-click → Use as plan lays it under everything.', 7000);
   }
   // again: asked later through Resize > Plan scale (shows the plan's current scale, never changes
   // the drawing scale)
@@ -146,27 +151,28 @@
     } catch (e) { fail(e); return false; }
   }
 
-  // Decides by file type what to do with a file. A PDF always becomes a plan; a picture only when it
-  // comes through Import (asPlan), otherwise it is a normal picture placed at screen point sp
-  // (dropped) or in the middle of the view. Resolves with the new picture.
+  // Decides by file type what to do with a file (Import, a drop, Ctrl+V, Greenshot, Open). A drawing opens; a
+  // PDF page or a picture becomes a Plan in an empty drawing, else an Object (round 81) placed at screen point
+  // sp (dropped) or in the middle of the view. Resolves with the new picture when one became an Object.
   // handle: a promise of the dropped file's handle, so Save can write straight back to a dropped drawing.
-  async function importFile(file, asPlan, sp, handle) {
+  async function importFile(file, sp, handle) {
     try {
+      const pdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
       if (/\.(dtool|json)$/i.test(file.name)) {
         await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
       }
-      else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') await importPlan(file, sp);
-      else if (/^image\//.test(file.type)) {
-        if (asPlan) await importPlan(file, sp);
-        else return await DT.addPictureFile(file, sp);
-      }
-      else DT.toast('This file type is not supported. Use a PDF, an image or a .dtool file.');
+      else if (!pdf && !/^image\//.test(file.type)) DT.toast('This file type is not supported. Use a PDF, an image or a .dtool file.');
+      else if (!DT.doc.shapes.length) await importPlan(file);
+      else if (pdf) await importPdfObject(file, sp);
+      else return await DT.addPictureFile(file, sp);
     } catch (e) { fail(e); }
   }
+  DT.importFile = importFile; // round 81: Ctrl+V and Paste of a screenshot come here too (picture.js)
+  DT.PIC_ADDED = 'Image added as an object. Right-click → Use as plan lays it under everything; Resize brings it to its real size.';
   $('fileOpen').onchange = $('fileImport').onchange = function () {
     const f = this.files[0];
     this.value = '';
-    if (f) importFile(f, this.id === 'fileImport');
+    if (f) importFile(f).then(function (pic) { if (pic) DT.toast(DT.PIC_ADDED, 7000); });
   };
   window.addEventListener('dragover', function (e) { e.preventDefault(); });
   window.addEventListener('drop', function (e) {
@@ -176,8 +182,8 @@
     const it = e.dataTransfer.items && e.dataTransfer.items[0];
     const h = it && it.getAsFileSystemHandle ? it.getAsFileSystemHandle() : null;
     if (h) h.catch(function () {}); // only used for drawings
-    if (f) importFile(f, false, { x: e.clientX - r.left, y: e.clientY - r.top }, h).then(function (pic) {
-      if (pic) DT.toast('Image added. Use "Resize" to bring it to its real size.', 6000);
+    if (f) importFile(f, { x: e.clientX - r.left, y: e.clientY - r.top }, h).then(function (pic) {
+      if (pic) DT.toast(DT.PIC_ADDED, 7000);
     });
   });
 
@@ -302,6 +308,7 @@
     await DT.imagesReady();
     for (const s of DT.doc.shapes) {
       if (p.dims === false && s.type === 'dim') continue; // exported without dimensions (round 24)
+      if (s.type === 'plan') { if (!DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, false, 80e6); continue; } // a PDF page as an Object (round 81): with its white page, at its place
       DT.drawShadow(cx, s, 0, p.pxPerUnit, p.area); DT.drawShape(cx, s, 0);
     }
     return c;
@@ -323,8 +330,10 @@
     const v = DT.pdfCanvas(doc), a = p.area;
     v.translate(p.ix, p.iy); v.scale(p.f, p.f); v.translate(-a.x, -a.y);
     v.beginPath(); v.rect(a.x, a.y, a.w, a.h); v.clip(); // nothing outside the exported area
+    const px = new DOMMatrix([p.sx, 0, 0, p.sy, -a.x * p.sx, -a.y * p.sy]); // world -> pixels at the chosen resolution, as in renderExport
     for (const s of DT.doc.shapes) {
       if (p.dims === false && s.type === 'dim') continue;
+      if (s.type === 'plan') { if (!DT.isPlan(s)) await DT.drawPlanExport(v, s, p.W, p.H, false, 80e6, px); continue; } // a PDF page as an Object (round 81): a picture at its place
       DT.drawShadow(v, s, 0, p.pxPerUnit, a); DT.drawShape(v, s, 0);
     }
     v.endClip();
@@ -403,13 +412,9 @@
         DT.tabs.join().then(function () {
           DT.tabs.fresh();
           return importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' }));
-        }).then(function (pic) {
+        }).then(function () {
           if (f.path && /^(dtool|json)$/i.test(ext)) { DT.filePath = f.path; DT.tabs.render(); } // from DraftingToolSave.exe (SetupSave.cmd)
-          if (pic) { // a screenshot (Greenshot): a picture in this new drawing, filling the view, ready to draw on
-            DT.sel = new Set();
-            DT.fit();
-            DT.toast('Screenshot opened as an image. Draw on it. For real sizes: Scale → Set scale with two points.', 7000);
-          }
+          // a screenshot (Greenshot) or a PDF comes into this new, empty drawing: a Plan with the scale question (round 81)
           resolve();
         });
       };
@@ -433,6 +438,7 @@
     newDoc: newDoc, open: busy(open), save: busy(save), loadDoc: loadDoc, importFile: importFile, exportDialog: busy(exportDialog),
     importPlan: function () { $('fileImport').click(); },
     planScale: function (s) { return planScale(s, false, true); }, // Resize > Plan scale
+    firstPlanScale: function (s) { return planScale(s, true); }, // round 81: Use as plan on the only thing in the drawing
     exportPlan: exportPlan, renderExport: renderExport, exportPdf: exportPdf // exposed for testing
   };
 

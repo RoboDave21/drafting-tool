@@ -126,6 +126,7 @@
     ctx.scale = function (x, y) { mul([x, 0, 0, y, 0, 0]); };
     ctx.rotate = function (a) { const c = Math.cos(a), s = Math.sin(a); mul([c, s, -s, c, 0, 0]); };
     ctx.setTransform = function (a, b, c, d, e, f) { m = [a, b, c, d, e, f]; };
+    ctx.transform = function (a, b, c, d, e, f) { mul([a, b, c, d, e, f]); }; // round 81: a PDF page as an Object (plan.js DT.drawPlanExport)
     ctx.setLineDash = function (d) { dash = d.slice(); };
 
     ctx.beginPath = function () { path = []; cur = start = null; };

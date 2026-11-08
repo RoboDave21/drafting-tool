@@ -32,26 +32,20 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Round 81 (rounds 73, the safe tools.js move, 74, angles counter-clockwise, 75, Auto sizes and the annotation scale, 76, hatches twice as large, 77, tool choices per drawing, 78, guides everywhere and the callout staying selected, 79, the live preview for every one-click change, and 80, three small ones (freehand Join / Continue / Reverse, Resize with two points at the mouse, a typed radius for bent lines), are done): agreed in the feedback
-conversation of 2026-11-07 (his words: the round 72 history entry); build them in the shared systems
+Rounds 73 to 81 (the safe tools.js move, angles counter-clockwise, Auto sizes and the annotation scale, hatches twice as
+large, tool choices per drawing, guides everywhere and the callout staying selected, the live preview for every one-click
+change, three small ones, and round 81, pictures and PDF pages as Plan or Object) are done: agreed in the feedback
+conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
-1. **Round 81: plans and objects.** His problem: "images imported through Import become plans" is not intuitive; PDFs
-   always lie on the lowest layer, right for drawing on, but a PDF of a machine, cut to size, cannot be placed anywhere in the
-   drawing, and the later template library could not use PDFs. Agreed: the import route decides nothing; every picture or
-   PDF page is one kind of object with a role he chooses: "Plan" (locked at the bottom, scaled with the drawing, as plans are
-   now) or "Object" (free in the order like any shape, cropped, copied, later in the template library). A PDF or picture that
-   comes into an empty drawing starts as a plan and asks the scale, everything else starts as an object; a right-click entry
-   "Use as plan" / "Use as object" switches any of them at any time; a piece cut out of a plan with the scissors is an
-   object. Agreed in principle: the build session works out the details and lists its choices.
-2. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
+1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
    drawing, rename, delete. Storage in IndexedDB (works on `file://`, survives restarts, pictures make it large), plus
    export / import of the whole library as a file for backup and moving to another PC (his own data, never commit). Reuse
    the clipboard format (`DT.copy` / `addCopies` already rescale by `mmPerUnit`).
-3. **Layers.**
-4. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
+2. **Layers.**
+3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
 ## Planned later
 
@@ -63,7 +57,8 @@ conversation of 2026-11-07 (his words: the round 72 history entry); build them i
 
 Whether the vector content of a PDF can become vectors (pictures stay pictures), for sharpness, speed and snapping to the
 plan's own lines. Possible with pdf.js, several rounds of work; suggested: a quick feasibility check on one of his real plans
-first. The AI's whole answer: the round 72 history entry.
+first. The AI's whole answer: the round 72 history entry. Since round 81 a PDF page can also be an Object among the shapes; vectors would
+have to work for both roles (and would make a see-through PDF page Object possible).
 
 ## Ideas (not agreed yet; offer, do not just build)
 
@@ -78,7 +73,8 @@ first. The AI's whole answer: the round 72 history entry.
 - Colour: a saved set of own colours per drawing, if one own colour is too few (the picker keeps the last 7 mixed colours
   on the PC); an opacity bar in the colour picker; copying the hex code with one click; the eyedropper as a key inside the
   picker; a dark canvas as an option.
-- Pictures: a threshold slider for White see-through; import all pages of a multi-page PDF at once, side by side.
+- Pictures: a threshold slider for White see-through; import all pages of a multi-page PDF at once, side by side; a PDF
+  page as an Object with a see-through white page (round 81: opaque; it would be drawn into its own canvas first).
 - Dimension styles (ticks instead of arrows), chain dimensions; relative coordinates (`@3,2`) as in AutoCAD.
 - Nested groups; aligning a single shape to the page; snapping while rotating; middle grips on closed shapes (a rectangle
   edited as a free shape would get four).
