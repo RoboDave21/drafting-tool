@@ -15,6 +15,7 @@ const KB = 1000; // 1 KB = 1,000 characters (about 250 tokens)
 const BUDGETS = [
   { dir: 'js', lines: 1200 },
   { file: 'css/style.css', lines: 1200 },
+  { file: 'css/style.css', chars: 64 * KB }, // its lines are long, so the line budget alone does not catch it
   { dir: 'docs/features', chars: 32 * KB },
   { dir: 'docs/design', chars: 32 * KB },
   { file: 'docs/code.md', chars: 32 * KB },

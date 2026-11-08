@@ -16,3 +16,10 @@ nothing else in this file.
 - Own choices: round numbers only in the rows' topic cells; the function lists shortened to entry points per file, not moved into the over-budget `code.md`; details that live only in a history entry (cloud geometry, chevron sizes, Cut rules) stay a pointer inside their row.
 - Tested: `node tests/budgets.js` (6 over, as expected: core.js, render.js, tools.js, code.md, guidelines.md, README.md); a script checked every row link from other docs; no app test, nothing in the app changed.
 - Open: none.
+
+**Round 92b, 2026-11-08: code.md, guidelines.md and the manual within budget, present tense; a character budget for style.css.**
+- Agreed: round 88's proposal (c), second half, and the master chat's `css/style.css` budget of 64 KB he approved (his brief).
+- Changed: `docs/code.md` (48.5k → 31.9k), `docs/design/guidelines.md` (38.0k → 31.9k), `README.md` (168.9k → 159.8k, all 78 round numbers out); `tests/budgets.js`, testing.md, START.md, open-items.md.
+- Own choices: code.md's file table in load order (the load list gone), small files' functions in their row, the function lists cut to names other docs lack plus a grep hint; details a feature file or architecture.md already holds became pointers; outdated lines fixed (tips are the app's own, Rotate by reference not Straighten, the tint memory in the drawing).
+- Tested: `node tests/budgets.js` (4 over, as expected: core.js, render.js, tools.js, style.css); a check of every link and quoted heading into the three files; no app test, nothing in the app changed.
+- Open: none.

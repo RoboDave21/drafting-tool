@@ -36,15 +36,14 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 92a are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
+Rounds 73 to 92b are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
 **First, the follow-ups of round 88** (agreed 2026-11-08, in this order; reasons and numbers:
 [history/round-88-review.md](history/round-88-review.md)): (a) measure the fixed start of a session (74k tokens at every
 step, 32 % of all tokens) in one small session with the connectors build sessions never use switched off (his setting;
-nothing in the project changes); (b) done by round 91 (the process round); (c) the docs back within budget and in the
-present tense: half done by round 92a (`style.md`, `drawing-tools.md`, `modify.md`); round 92b does `code.md`,
-`guidelines.md` and `README.md` (the round numbers out of the manual's text); (d) `tools.js` step B0: its 23 shared variables into one object, its head into
+nothing in the project changes); (b) done by round 91 (the process round); (c) done by rounds 92a and 92b (every doc within
+budget and in the present tense, the round numbers out of the manual's text); (d) `tools.js` step B0: its 23 shared variables into one object, its head into
 `tools-base.js` (render, full pixel and Text menu tests unchanged plus a smoke test of every tool); (e) the split as pure
 moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-pline.js`, `tools-radius.js` (the same
 tests); (f) an analysis of `core.js`, `render.js`, `style.css` (each over the proposed code budget of 16k tokens);

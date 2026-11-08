@@ -200,7 +200,8 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
 Lists every file over its budget with its size and its budget (exit code 1), else prints "all within budget"; plain Node,
 no browser, under a second. Budgets: every file under `js/` and `css/style.css` 1,200 lines; every file under
 `docs/features/` and `docs/design/`, `docs/code.md`, `docs/architecture.md`, this file 32 KB; `README.md` 160 KB;
-`docs/START.md` 12 KB; `AGENTS.md` 4 KB; `docs/open-items.md` 24 KB (1 KB = 1,000 characters, about 250 tokens). Not
+`docs/START.md` 12 KB; `AGENTS.md` 4 KB; `docs/open-items.md` 24 KB (1 KB = 1,000 characters, about 250 tokens).
+`css/style.css` also 64 KB, because its lines are long and the line budget alone does not catch it. Not
 checked: `docs/history/`. Every round runs it before committing; the rule (what an over-budget file may and may not get,
 the "Over budget: …" line of the end report) is in [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a
 line in the script's `BUDGETS` list.
