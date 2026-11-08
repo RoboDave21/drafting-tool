@@ -372,7 +372,7 @@
       for (const r of s.contours) for (const g of DT.polySegs(r, s.closed)) out.push(g.curve ? bez(g.a, g.c1, g.c2, g.b) : line(g.a, g.b));
     } else if (s.type === 'path') {
       for (const r of s.rings) ringPrims(r.map(function (p) { return P(p[0], p[1]); }), out);
-    } else if (s.type === 'dim') { // as render.js draws it: the dimension line and the two extension lines
+    } else if (s.type === 'dim') { // as render-shapes.js draws it: the dimension line and the two extension lines
       const g = DT.dimGeom(s);
       if (!g.len) return out;
       const o = s.offset || 0, sg = o < 0 ? -1 : 1, gap = Math.min(1, Math.abs(o) * 0.3), over = 1.5;

@@ -24,7 +24,7 @@
  * [angle, x origin, y origin, shift along the line, distance to the next line, dashes (+ drawn, - gap)], in a frame with
  * y upwards (CAD). EARTH is AutoCAD's EARTH turned 45°. Organic is our own (round 53c, his pick "F - Mixed grains"): a
  * tile of open circles and triangles of three sizes and dots, sparse (round 53 had grass tufts and straw: too playful).
- * DT.drawHatch draws into a canvas or the PDF (pdfvector.js) alike; render.js calls it inside the shape's clip.
+ * DT.drawHatch draws into a canvas or the PDF (pdfvector.js) alike; render-shapes.js calls it inside the shape's clip.
  */
 (function () {
   const DT = window.DT;

@@ -349,7 +349,7 @@
     if (s.kind === 'ellipse') {
       const n = arcSteps(Math.max(w, h));
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; loc.push([Math.cos(a) * w, Math.sin(a) * h]); }
-    } else if (s.kind === 'round') { // same corner radius as boxPath in render.js
+    } else if (s.kind === 'round') { // same corner radius as boxPath in render-shapes.js
       const r = DT.cornerR(s), n = Math.max(1, Math.ceil(arcSteps(r) / 4));
       [[w - r, -h + r, -90], [w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180]].forEach(function (c) {
         for (let i = 0; i <= n; i++) {

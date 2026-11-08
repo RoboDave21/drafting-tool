@@ -493,7 +493,7 @@
     DT.ui.menu(e.clientX, e.clientY, items);
   };
 
-  // ---------- drawing (render.js calls this instead of the selection handles) ----------
+  // ---------- drawing (render-marks.js calls this instead of the selection handles) ----------
   function outline(c, s) { // thin outline of any shape that can be edited
     let lines;
     if (s.type === 'poly') lines = DT.polyFlat(s);

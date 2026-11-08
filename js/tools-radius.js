@@ -112,7 +112,7 @@
       return { x: p.x, y: p.y, cx: c[0], cy: c[1] };
     });
   }
-  // the dots to draw (render.js): while the mouse is over the selected rectangle, or one of them is dragged
+  // the dots to draw (render-marks.js): while the mouse is over the selected rectangle, or one of them is dragged
   DT.radiusHandles = function () {
     const s = radiusBox();
     return s && (S.rdHover === s.id || (S.drag && S.drag.mode === 'radius')) ? radiusDots(s) : null;

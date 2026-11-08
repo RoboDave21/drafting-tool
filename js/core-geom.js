@@ -35,7 +35,7 @@
   // Revision cloud (round 18, like AutoCAD's REVCLOUD): a rectangle a little inside the frame, each side
   // split into pieces about "bump" mm (on paper) long, each piece an arc bulging outwards that just
   // touches the frame. The pieces start at the corners, so every corner is a meeting point of two arcs.
-  // Arcs in the shape's own coordinates, clockwise on the screen, angles growing (as render.js draws them).
+  // Arcs in the shape's own coordinates, clockwise on the screen, angles growing (as render-shapes.js draws them).
   function cloudStep(s) {
     const per = 2 * (s.w + s.h), step = Math.max(s.bump || DT.BUMP, 0.01);
     return per / step > 2000 ? per / 2000 : step; // at most about 2000 arcs
@@ -95,7 +95,7 @@
   DT.headLen = function (s, w) { return w * 4 + (DT.newRules(s) ? 0.6 : 1.5); };
   // a dimension's extension lines in mm on paper: how far they go beyond the dimension line, and their gap at the measured points
   // (at most). Round 66 (his wish): as before round 58 for every dimension; its arrowheads are those of arrows (DT.headLen and the
-  // arrowhead look, render.js drawDim). Round 58's DT.dimParts (slender heads, parts following the text height) is gone.
+  // arrowhead look, render-shapes.js drawDim). Round 58's DT.dimParts (slender heads, parts following the text height) is gone.
   DT.DIM_OVER = 1.5;
   DT.DIM_GAP = 1;
   // Round 66b (his feedback: with a thick line the arrow's tip looked like the end of the extension lines, and on the thinnest
@@ -468,7 +468,7 @@
 
   // ---------- snap points (round 23) ----------
   // { id, type: 'snap', x, y, name } : a point of its own that everything snaps to, for example the entry of a
-  // tank grouped with the tank. Drawn on the screen only (render.js), never exported; its mark is SNAP_R
+  // tank grouped with the tank. Drawn on the screen only (render-marks.js), never exported; its mark is SNAP_R
   // screen pixels at every zoom. name: optional, shown beside the mark and in the snap hint.
   DT.SNAP_R = 6;
   DT.SNAP_COLOR = '#c026d3';

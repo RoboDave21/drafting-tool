@@ -4,7 +4,7 @@
  * A pipe is an open polyline (type 'poly', one contour, closed false) with a `pipe` record. Its points are the
  * corners of the centre line; every corner gets a tangent bend whose radius is measured on the centre line. Two
  * outlines at the real outside diameter, a thin dash-dot centre line, an optional label ("DN250") along it.
- * Drawn by render.js (drawPipe), snapped by snap.js, made by the Pipe tool (tools.js, it reuses the polyline),
+ * Drawn by render-shapes.js (drawPipe), snapped by snap.js, made by the Pipe tool (tools.js, it reuses the polyline),
  * the panel and the table window are in ui.js. Everything else (moving, copies, arrays, Edit points, undo) works
  * as for polylines, because a pipe is one.
  */

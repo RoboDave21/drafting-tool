@@ -141,7 +141,7 @@ a click.
   `ready` (promise: a file handed over from Windows is open; private `fromInbox`), and for tests `exportPlan`,
   `renderExport(plan, transparent, planOnly)`, `exportPdf(plan)` (returns the jsPDF).
 - **tools.js:** the tool `exwin` (`winA`, `winJob`, `finishWin`, drag mode `exwin`, `DT.overlay.exwin`; `setTool` resolves a
-  waiting window with null); render.js `exportFrame`.
+  waiting window with null); render-marks.js `exportFrame`.
 - **tabs.js:** `DT.tabs.add()`, `close(t)` (promise: false if cancelled), `switchTo(t)`, `fresh()` (a new tab unless the
   active one is blank), `all()` (tab objects `{id, doc, sel, view, hist, fileName, fileHandle, dirty}`), `docs()`, `render()`
   (called by `DT.ui.refresh`), `join()`, `active()`, `anyDirty()`, `packTab`. `DT.busy` counts running file dialogs and saves.

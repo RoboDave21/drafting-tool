@@ -11,7 +11,7 @@
  *     fill, fillOpacity, shadow …, sizeRules }                    // fill: the inside of the circle, the background of the text
  * The text keeps its size and stays upright (moving, turning and resizing only move the two points). The line under the
  * text goes away from the tip: to the right when the landing is right of the tip, else to the left. A number in a circle
- * grows the circle to fit it. The geometry is worked out here (DT.callGeom, in world units = mm on paper); render.js draws
+ * grows the circle to fit it. The geometry is worked out here (DT.callGeom, in world units = mm on paper); render-shapes.js draws
  * it, snap.js snaps to it, tools.js draws and edits it, ui.js holds the panel.
  */
 (function () {
@@ -119,7 +119,7 @@
     if (G.lead && Math.hypot(G.lead[1].x - G.lead[0].x, G.lead[1].y - G.lead[0].y) < 1e-9) G.lead = null;
     return G;
   };
-  // the leader as a line, for drawing (render.js drawLine draws its dot or arrowhead at the tip)
+  // the leader as a line, for drawing (render-shapes.js drawLine draws its dot or arrowhead at the tip)
   DT.callLeader = function (s, G) {
     G = G || DT.callGeom(s);
     if (!G.lead) return null;

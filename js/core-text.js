@@ -23,11 +23,11 @@
   // font size (em) in mm from the text height (capital letter height)
   DT.fontMm = function (s) { return (s.textH || 3.5) / DT.CAP; };
   DT.textLines = function (s) { return String(s.text || '').split('\n'); };
-  // canvas font at 100px (text is drawn at 100px and scaled, see render.js)
+  // canvas font at 100px (text is drawn at 100px and scaled, see render-shapes.js)
   DT.fontCss = function (s) { return (s.italic ? 'italic ' : '') + (s.bold ? 'bold ' : '') + '100px ' + DT.FONT; };
   // where the alphabetic baseline lies below the middle of a text line, in font sizes. Until round 67 measured from Arial's
   // canvas 'middle' (0.27578125); Arimo's 'middle' lies elsewhere (0.31), so the value is kept fixed and text is drawn on its
-  // alphabetic baseline: every line sits exactly where it did (render.js drawTextBlock, pdfvector.js).
+  // alphabetic baseline: every line sits exactly where it did (render-shapes.js drawTextBlock, pdfvector.js).
   DT.TEXT_MID = 0.27578125;
   // Round 67: the diameter signs ⌀ (U+2300) and ∅ (U+2205), which Arimo lacks, become Ø (U+00D8): when typed or pasted into any
   // field (ui.js), and in drawings and clipboards from before (DT.migrateShape), the pipe table (pipe.js)

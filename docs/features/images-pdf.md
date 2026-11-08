@@ -63,7 +63,7 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
 ## How the code works
 
 ### Pictures (picture.js)
-- Drawing: `drawPicture` in render.js draws the cropped source rectangle with `opacity`; while loading, a grey placeholder.
+- Drawing: `drawPicture` in render-shapes.js draws the cropped source rectangle with `opacity`; while loading, a grey placeholder.
   In crop mode `drawCropBack` draws the whole image at 30 % first and `drawSelection` adds the outline of the whole image.
   `DT.handles` gives no rotate handle in crop mode; the 8 size handles then crop (tools.js modes `crop`, `cropmove`).
 - Loaded images are cached by image id (`entry`). Changed copies (colours, then the see-through, then the fill) are made by

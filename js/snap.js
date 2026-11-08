@@ -3,7 +3,7 @@
  * snap.js - snapping and the grid. Points that are placed or dragged jump to corners, ends,
  * midpoints and centres of other shapes, onto their outlines, into line with other points
  * (shown with guide lines) and onto the grid when it is shown. Hold Alt to place freely.
- * What snapped is shown with DT.overlay.snap (drawn in render.js).
+ * What snapped is shown with DT.overlay.snap (drawn in render-marks.js).
  */
 (function () {
   const DT = window.DT;
@@ -236,7 +236,7 @@
   // angle and only gets longer or shorter. Along the line it still stops on points, outlines and in line with points
   // (snapAlong); near two such lines (an inner point of a polyline) it takes their crossing.
   // A direction guide (round 44: x.dir, while a polyline, pipe or line is drawn) runs from its point a through the new
-  // point to 40 px beyond it and carries a label (x.label, the 5th entry, drawn by render.js drawSnap).
+  // point to 40 px beyond it and carries a label (x.label, the 5th entry, drawn by render-marks.js drawSnap).
   function extGuide(x, q) { // the dashed guide: from the new point past where the end was (24 px beyond the farther one)
     const L = Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y), ux = (x.b.x - x.a.x) / L, uy = (x.b.y - x.a.y) / L;
     const tq = (q.x - x.a.x) * ux + (q.y - x.a.y) * uy, e = (x.dir ? 40 : 24) / DT.view.zoom;

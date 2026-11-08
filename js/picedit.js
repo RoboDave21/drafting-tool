@@ -372,7 +372,7 @@
     return false;
   };
 
-  // ---------- drawing (render.js, instead of the selection handles) ----------
+  // ---------- drawing (render-marks.js, instead of the selection handles) ----------
   DT.picEdit.draw = function (c) {
     if (DT.tool !== 'fcrop' || !fc) return false;
     const s = pic();

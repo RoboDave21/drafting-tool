@@ -12,7 +12,7 @@
  *     text,                                                  // the label ("Conveyor 1", "Screw 1"), editable
  *     stroke, strokeWidth, autoW, dash, fill, fillOpacity, textH, textColor, bold, italic, underline, shadow … }
  * The width is fixed by the size (never by dragging): the end grips only change the length along the axis.
- * The geometry is worked out here (DT.convGeom); render.js draws it, snap.js snaps to it, tools.js draws and edits
+ * The geometry is worked out here (DT.convGeom); render-shapes.js draws it, snap.js snaps to it, tools.js draws and edits
  * it, ui.js holds the panel.
  */
 (function () {

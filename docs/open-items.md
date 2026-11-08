@@ -36,27 +36,15 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 
 ## Planned next (agreed with him, in this order)
 
-Rounds 73 to 96 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
+Rounds 73 to 98 are done (his words for 73 to 81: the round 72 history entry). Build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 
-**First, the follow-ups of round 88** (agreed 2026-11-08, in this order; reasons and numbers:
-[history/round-88-review.md](history/round-88-review.md)): (a) measure the fixed start of a session (74k tokens at every
-step, 32 % of all tokens) in one small session with the connectors build sessions never use switched off (his setting;
-nothing in the project changes); (b) done by round 91 (the process round); (c) done by rounds 92a and 92b (every doc within
-budget and in the present tense, the round numbers out of the manual's text); (d) done by round 93 (`tools.js` step B0: the shared tool state in one object `S`, the head in
-`tools-base.js`); (e) done by round 94 (the split as pure
-moves into `tools-textedit.js`, `tools-typein.js`, `tools-transform.js`, `tools-pline.js`, `tools-radius.js`); (f) done by
-round 95 (the analysis of `core.js`, `render.js`, `style.css`: [history/round-95-analysis.md](history/round-95-analysis.md));
-(g) step C, one tool per round into its own file. (a) needs no tests (nothing in the project changes).
+**The clean-up rounds are all done:** the follow-ups of round 88 ([history/round-88-review.md](history/round-88-review.md));
+its step C is a rule now ([architecture.md](architecture.md), "Conventions for new work": a new tool gets its own
+`tools-<name>.js` file); the split rounds proposed by round 95 ([history/round-95-analysis.md](history/round-95-analysis.md)):
+`core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
-**The split rounds proposed by round 95** (agreed 2026-11-08, to run one after another; plans, line ranges and reasons:
-[history/round-95-analysis.md](history/round-95-analysis.md)): (1) done by round 96 (`core.js` into `core-text.js`,
-`core-geom.js`, `core-poly.js` as pure moves; the document model stays); (2) done by round 97 (`style.css` into four files of
-whole sections in the same order: `bars.css`, `panels.css`, `menus.css`; the tokens stay); (3) round 98: `render.js`: its 4 shared state variables into one object, then `render-shapes.js` and
-`render-marks.js`, medium-low risk. Tests: (3) code moved (render, full pixel and Text menu test unchanged, a smoke
-test).
-
-**Then:**
+**Next:**
 
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×

@@ -11,7 +11,7 @@ file under [features/](features/).
 | Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step, no installation. |
 | Browser | Edge or Chrome (the native Save / Open dialogs need them). Firefox falls back to downloads. |
 | Language | English user interface. |
-| Libraries | In `lib/`, unchanged (offline): Inter (`InterVariable.woff2`, interface font), Arimo (drawing font: `ArimoVariable.woff2`, `-Italic` for the screen; `arimo-pdf.js`, the four official static TTFs as base64 in `window.DT_ARIMO_PDF`, loaded by the first PDF export), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. The canvas code is our own. |
+| Libraries | In `lib/`, unchanged (offline): Inter (interface font), Arimo (drawing font; its files: [features/style.md](features/style.md)), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. The canvas code is our own. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (they do not load from `file://`). Each file is an immediately invoked function adding to the one global `window.DT`. |
 | Units | Display unit mm, cm or m (top bar `#btnUnit`, `DT.doc.unit`, one undo step); world units, paper mm, Auto sizes: below. |
 
@@ -29,7 +29,9 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/conveyor.js` | Conveyors: sizes and heights, `DT.convStyle`, geometry (`DT.convGeom`), names, making and changing them. |
 | `js/callout.js` | Callouts: layout and wrap (`DT.callGeom`), hit test, snap points, numbering, making and styling them (`DT.callStyle`). |
 | `js/hatch.js` | Hatches: the patterns, `DT.canHatch`, `DT.drawHatch` (screen, PNG, PDF), the Hatch menu pictures. |
-| `js/render.js` | `DT.drawShape` (screen and export), shadows, handles, grid, axes, snap marks, overlays, construction lines, zoom and fit. |
+| `js/render.js` | The canvas, shadows, moving / still, plans on the screen, ghosts, `render()`, zoom, fit; `R` (below). |
+| `js/render-shapes.js` | `DT.drawShape` (screen and export) and all it draws. |
+| `js/render-marks.js` | Handles, selection, grid, axes, construction lines, snap marks, export frame, overlay. |
 | `js/snap.js` | Snapping: each shape's snap points and outlines, targets in view, `snapPoint`, `snapMove`, `snapAlong`, grid spacing. |
 | `js/tools-pointers.js` | The own mouse pointers ([design/icons.md](design/icons.md)); no state; before tools.js, trim.js, picedit.js (they use them while loading). |
 | `js/tools-style-keys.js` | No state: what each kind takes and is drawn with (`ACCEPTS`, `DRAWN`, `DT.drawnStyle`), `DT.applyTo`, `DT.rememberStyle`, `DT.styleToolOf`, the kinds (`DT.kindOf`); shared with tools.js: `withShadow` (every new object's style, sets `sizeRules`), `BRUSH_KEYS`, `styleOf` (Copy style). |
@@ -75,7 +77,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `css/bars.css` | Bars, buttons, number fields, switches `.seg`, colour squares. |
 | `css/panels.css` | Colour picker, hover panels, right-click menu, Array panel. |
 | `css/menus.css` | Dialogs, menus, tooltips; at its end the nudges per scaling and reduced motion. |
-| `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel test (`audit.js`; `cdp.js` starts the headless Edge for all three), the Text menu test, the render test (`drawing.js`, `reference.json`): [testing.md](testing.md). |
+| `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel, Text menu and render tests (`cdp.js` starts the headless Edge for all three): [testing.md](testing.md). |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
 | `Setup.cmd`, `Uninstall.cmd`, `SetupSave.cmd`, `windows/` | The Windows helper ([features/files-export.md](features/files-export.md); built `.exe` not in Git); `.cmd` files keep CRLF (`.gitattributes`); `make-icon.py` draws `drafting-tool.ico` (Python with Pillow). |
 | `inbox/`, `.gitignore` | Hand-over files of the helper (3 minutes); what stays out of Git: [testing.md](testing.md). |
@@ -235,15 +237,14 @@ core.js) are removed at every start (their content lives in the drawing).
 ## How the code works
 
 ### Loading and global state
-Scripts load in the order of the Files table; `io.js` starts the app, `backup.js` then starts the backup timer and offers a
-backup. The drawing's font loads first (`DT.fontsLoaded`); render.js draws nothing before it.
+Scripts load in the order of the Files table; `io.js` starts the app. The drawing's font loads first (`DT.fontsLoaded`); render.js draws nothing before it.
 
 **The ui files share names** through `DT.uiShared` (`U`, made by ui.js): each takes earlier files' names at its
 top (`const apply = U.apply`), looks up later ones when called (`function setVal() { return U.setVal.apply(this,
 arguments); }`) and adds what others use at its end (`Object.assign(U, { … })`); a name used while the page loads must come
 from an earlier file. `U.cropHover` and `U.repeatNote` are getters; `DT.ui` is made at the end of ui-refresh.js. **The
-tools-*.js files and tools.js** do the same through `DT.toolsShared` (`T`); tools-edit-commands.js needs
-nothing of them.
+tools-*.js files and tools.js** do the same through `DT.toolsShared` (`T`), **the render files** through
+`DT.renderShared` (`R`, also the render state); tools-edit-commands.js needs nothing of them.
 
 State on `DT`: `doc`, `sel` (Set of selected ids), `tool`, `view` {zoom, ox, oy}, `style` (the current tool's style
 memory, a getter), `draft` (shape being drawn, not yet in `doc`), `overlay` (screen marks: marquee, calib, real, cut,
@@ -284,10 +285,9 @@ Every `DT` name of a file: `grep -o "DT.[A-Za-z]* = " js/<file>.js` (and its `Ob
   `dimLayout` (dimension text), `dimLabel` (its frame); `coordOf(p)` (X, Y from the zero point, Y up), `refPoint(shapes)`
   (what X / Y show); `arcOf` (a bent line: centre, radius, angles, `sweep`, `len`; null when straight), `bendTo(s, p)`;
   construction lines `makeXline`, `xlineSeg`, `xlineCross`. **core-poly.js:** `toPoly`.
-- **render.js:** `drawShape`, `handles` (handle positions in screen pixels, also for clicking), `multiHandles` (around
-  several shapes), `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`, `moving`, `lastMove`, `STILL_MS`,
-  `shadowCacheInfo()` (tests); private `render()` (the shapes in runs, shadows first), `drawGrid` (through the zero point),
-  `drawSelection`, `drawOverlay`.
+- **render.js:** `requestRender`, `zoomAt`, `fit`, `toScreen`, `fromScreen`, `moving`, `lastMove`, `STILL_MS`,
+  `shadowCacheInfo()` (tests); private `render()` (the shapes in runs, shadows first). **render-marks.js:** `handles`
+  (positions in screen pixels, also for clicking), `multiHandles`; private `drawGrid` (through the zero point).
 - **tools.js:** `setTool`, the canvas `contextmenu` handler (`MENU_TOOLS`); tools-base.js `snapPt` snaps unless Snap is
   off or Alt is held.
 
@@ -313,9 +313,9 @@ The checklist for a new tool or capability: [architecture.md](architecture.md), 
   `DT.POLY_KINDS` (drawing, snapping, area, Edit points follow), `KIND_RATIO` (Shift), `SNAP_TOOLS` (tools-base.js),
   `MENU_TOOLS` (tools.js), `TYPE_BOX` (tools-typein.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
   `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`, `shapeSub` (`Shape ▸`, ui-popups.js); a non-polygon also `boxPath`
-  (render.js), `outlineRings`, `shapeArea` (arrange.js).
+  (render-shapes.js), `outlineRings`, `shapeArea` (arrange.js).
 - **New shape type** (latest: conveyors, callouts): `DT.aabb`, `hit`, `size`, `frame`, `moveFrom`, `scaleShape`,
-  `rotateShape`, `refPoint`, `shadowArea` (core-geom.js); `DT.drawShape`, `DT.handles`, `drawSelection` (render.js);
+  `rotateShape`, `refPoint`, `shadowArea` (core-geom.js); `DT.drawShape` (render-shapes.js), `DT.handles`, `drawSelection` (render-marks.js);
   `DT.snapGeom`; `DT.isClosed`, `DT.outlineRings` if it can be combined, mirror (arrange.js); the array anchor; `ACCEPTS`,
   `KIND_NAMES`; creation and handle dragging (tools.js); size fields (ui-fields.js), `refresh`; the data model here; the
   Text menu test if it has text; `DT.migrate` if old files need a conversion.
