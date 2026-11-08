@@ -147,7 +147,12 @@ One shared system, ui-tips.js ([architecture.md](../architecture.md), row "Toolt
 - **Timing:** shows after 0.5 s of rest on the control; while one is visible (or for 0.3 s after leaving it) the next control
   shows its tip at once; hidden at once on leaving, a mouse button, a key, the wheel, and when a hover panel, click menu,
   right-click menu or the colour picker opens; that control then shows none until the mouse leaves it. None on touch, none
-  while a mouse button is held. A tool button with a hover panel: the panel opens first (0.15 s) and takes the tip's place.
+  while a mouse button is held. **A button with a hover panel** (round 83b, David 2026-11-08: "they should also get a
+  tooltip"): its panel opens first (0.15 s), its tip follows after the full 0.5 s (never at once, so it never flashes before
+  the panel) and stands **beside the panel**, 4 px to its right, level with the button, so it covers neither the panel nor
+  the button; moving into the panel ends it.
+- **No tip where the control already shows its text** (round 83b, his wish: the Combine menu's entries show their name and
+  description, the tip only repeated it): such a control gets an empty tip text (`''`).
 - **Place:** 4 px below the control, centred on it; above when there is no room below or below would cover an open menu or
   panel; none when both would; at least 4 px from the window's edges. In an open dialog the tip lies inside the dialog.
 - Measured with the pixel test, screens `tip` (one line with key caps) and `tipLong` (five lines).

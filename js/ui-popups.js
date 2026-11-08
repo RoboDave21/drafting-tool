@@ -71,7 +71,7 @@
     clearTimeout(P.closeT);
     if (P.shown) return;
     closePops();
-    DT.tips.hide(); // round 83: the panel takes the place of its button's tip
+    DT.tips.hide(P.btn); // round 83: a panel that opens ends other tips; round 83b: its own button's tip waits on (beside the panel)
     P.shown = true; P.set(true);
   }
   function hpCloseAll() { clearTimeout(hpWantT); hpWant = null; for (const P of HP) hpHide(P); }
@@ -111,7 +111,7 @@
   function hoverPanel(btn, pop, set, can) {
     const P = { btn: btn, pop: pop, set: set, can: can, shown: false, inBtn: false, inPop: false, closeT: 0 };
     HP.push(P);
-    DT.tips.panel(btn); // round 83: its tip waits for the panel
+    DT.tips.panel(btn, pop); // round 83: its tip waits for the panel; round 83b: and then stands beside it
     const left = function () {
       if (P.inBtn || P.inPop) return;
       if (hpWant === P) {

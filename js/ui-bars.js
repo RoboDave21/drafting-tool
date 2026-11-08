@@ -213,13 +213,14 @@
     ['intersect', 'Intersect', 'Keep only where all shapes overlap'],
     ['exclude', 'Exclude', 'Remove where the shapes overlap'],
     ['divide', 'Divide', 'Split into separate pieces at every overlap']].forEach(function (c) {
-    DT.preview.attach(addBtn($('combineBtns'), svg(ICON[c[0]], 20) + '<div><b>' + c[1] + '</b><span>' + c[2] + '</span></div>', c[2], c[0], function () {
+    // round 83b (his wish): no tip, the entry shows its text already
+    DT.preview.attach(addBtn($('combineBtns'), svg(ICON[c[0]], 20) + '<div><b>' + c[1] + '</b><span>' + c[2] + '</span></div>', '', c[0], function () {
       $('combinePop').classList.remove('open');
       DT.combine(c[0]);
     }), 'combine', c[0]);
   });
   $('combineBtns').appendChild(document.createElement('hr'));
-  DT.preview.attach(addBtn($('combineBtns'), svg(ICON.join, 20) + '<div><b>Join lines</b><span>Make one line of lines whose ends touch (J)</span></div>', 'Lines, arrows, bent lines and polylines whose ends touch become one polyline', 'join', function () {
+  DT.preview.attach(addBtn($('combineBtns'), svg(ICON.join, 20) + '<div><b>Join lines</b><span>Make one line of lines whose ends touch (J)</span></div>', '', 'join', function () {
     $('combinePop').classList.remove('open');
     DT.joinLines();
   }), 'joinLines');

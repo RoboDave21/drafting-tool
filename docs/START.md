@@ -73,7 +73,7 @@ here or in a feature file. A session that makes a file grow past its budget move
   ([design/guidelines.md](design/guidelines.md), "Motion"); 87b: the line width samples centred in their pills, sharp icon
   lines (the pixel test checks both), Width's `A`. Round 85: the side handles of a selection frame are **bars**
   ([features/modify.md](features/modify.md)). Round 84: the left toolbar only **makes** something, the top bars **change** (the rule:
-  [design/guidelines.md](design/guidelines.md), "Which bar"). Round 81: every
+  [design/guidelines.md](design/guidelines.md), "Which bar"). Round 83b: tips beside the panels. Round 81: every
   picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
   ([features/images-pdf.md](features/images-pdf.md)).
   Round 75: text and lines **Auto**.

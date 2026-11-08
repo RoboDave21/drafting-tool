@@ -10,11 +10,13 @@
  *   control shows its tip at once, like the hover panels;
  * - hidden at once on leaving, a mouse button, a key, the wheel, and when a hover panel, click menu, right-click menu or
  *   the colour picker opens (ui-popups.js, colorpick.js: DT.tips.hide()); that control then shows none until the mouse
- *   leaves it; a button with a hover panel always waits (its panel opens first, after 0.15 s, and ends the tip; a greyed
- *   Crop, whose panel does not open, shows its tip);
+ *   leaves it;
+ * - a button with a hover panel (round 83b, his wish: they get a tip too) always waits the full delay, so its tip never
+ *   flashes before the panel; its own panel opening (after 0.15 s) does not end it, and the tip then stands beside the
+ *   panel, level with the button (where below or above would cover the panel);
  * - none for touch, none while a mouse button is held (dragging on the canvas, a slider, a selection frame);
- * - below the control, centred on it; above when there is no room below or below would cover an open menu or panel; none
- *   when both would; always inside the window; on whole screen pixels, its width a multiple of 4 px
+ * - below the control, centred on it; above when there is no room below or below would cover an open menu or panel;
+ *   a panel button: beside its own panel; none when nothing is free; always inside the window; on whole screen pixels, its width a multiple of 4 px
  *   (docs/design/guidelines.md, "Tooltips");
  * - the control's keyboard shortcut as key caps after the text: help.js DT.help.keysFor(el), from the list of the Keyboard
  *   shortcuts window (its rows name the controls they belong to), never a second list.
@@ -53,15 +55,16 @@
   let warmTill = 0;    // until then the next control shows its tip without the delay
   let done = null;     // the control whose tip a click, key or menu ended: none again until the mouse leaves it
   let rest = null;     // where the mouse rests (moving starts the delay again)
-  const PANEL = new WeakSet(); // buttons with a hover panel (ui-popups.js hoverPanel): their tip always waits, so it never flashes before the panel
+  const PANEL = new WeakMap(); // button -> its hover panel (ui-popups.js hoverPanel): its tip always waits, so it never flashes before the panel
 
   function ctlOf(t) {
     const c = t && t.closest ? t.closest('[data-title]') : null;
     return c && c.getAttribute('data-title') ? c : null; // an empty text hides the tips around it, as the browser's did
   }
   // end: a click, key or menu (the control shows none until left, the next one waits again); else leaving (the next one
-  // shows at once)
-  function hide(end) {
+  // shows at once). keep: the button whose own hover panel opens: its tip waits on (round 83b)
+  function hide(end, keep) {
+    if (keep && cur === keep) { if (shown) { tip.classList.remove('show'); shown = false; } return; }
     clearTimeout(timer); timer = 0;
     if (shown) { tip.classList.remove('show'); shown = false; if (!end) warmTill = performance.now() + WARM; }
     if (end) { warmTill = 0; done = cur; }
@@ -116,7 +119,14 @@
     if (roomB && !coverB) y = below;
     else if (roomA && !coverA) y = above;
     else if (!coverB && !coverA) y = px(Math.max(EDGE, Math.min(H - EDGE - h, H - r.bottom >= r.top ? below : above))); // a very long tip: the side with more room
-    else { tip.classList.remove('show'); return; }
+    else {
+      // round 83b: a button whose own panel is open (the left toolbar's): beside the panel, level with the button
+      const p = PANEL.get(c), q = p && p.classList.contains('open') ? DT.motion.rect(p) : null;
+      const yb = px(Math.max(EDGE, Math.min(H - EDGE - h, r.top + r.height / 2 - h / 2)));
+      const side = q ? [px(q.right + GAP), px(q.left - GAP - w)].find(function (xs) { return xs >= EDGE && xs + w <= W - EDGE && !covers(xs, yb, w, h, c); }) : undefined;
+      if (side === undefined) { tip.classList.remove('show'); return; }
+      x = side; y = yb;
+    }
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
     shown = true;
   }
@@ -150,8 +160,8 @@
   window.addEventListener('blur', function () { hide(false); cur = null; }); // (not on resize: headless Edge sends those by itself)
 
   DT.tips = {
-    hide: function () { hide(true); }, // a hover panel or menu opens
-    panel: function (btn) { PANEL.add(btn); }, // a button with a hover panel (ui-popups.js)
+    hide: function (keep) { hide(true, keep); }, // a hover panel or menu opens (keep: the button of that panel, round 83b)
+    panel: function (btn, pop) { PANEL.set(btn, pop); }, // a button with a hover panel (ui-popups.js)
     state: function () { return { shown: shown, text: shown ? tip.textContent : '', pending: !!timer }; } // for tests
   };
 })();

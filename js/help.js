@@ -133,7 +133,7 @@
         ['Mirror top – bottom', ['Shift + V'], '', 'flip', '#btnMirrorV'],
         ['Group', ['Ctrl + G'], '', '', '#btnGroup'],
         ['Ungroup', ['Ctrl + Shift + G'], '', '', '#btnUngroup'],
-        ['Join lines into one', ['J'], '', 'join', '#combineBtns [data-v=join]'],
+        ['Join lines into one', ['J'], '', 'join'],
         ['Array of the selection', ['Shift + A'], 'or change the selected array', 'copies grid polar', '#btnArray'],
         ['Array panel: make / cancel', ['Enter', '/', 'Esc'], '', '', [null, null, '#arrClose']]]],
       ['Cut, Extend, Offset', [

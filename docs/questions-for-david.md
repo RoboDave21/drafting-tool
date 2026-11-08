@@ -22,13 +22,6 @@ New questions go here.
    Auto): one label typed to 2 mm makes the Text tool draw 2 mm (Auto off) from then on, until `Auto` is clicked with
    nothing selected. Is that right for sizes, or should a size typed for a selection leave the tool on Auto?
 
-## From round 83 (tooltips)
-
-1. **Tool buttons with a panel show no tip** (Rectangle, Circle / Oval, Triangle, cloud, pipe, conveyor, callout, arrow,
-   freehand, dimension, Helpers, Crop): the panel opens after 0.15 s and a tip would cover it, so these buttons
-   show the panel only, and their key (R, C, I, U …) is not seen there. Fine as it is, or should each panel's heading show
-   the tool's key as a key cap?
-
 ## From round 84 (left toolbar tidy)
 
 1. **18 buttons, not 16:** the brief said the left toolbar should end with 16 buttons. It had 21; moving Measure, Snap
