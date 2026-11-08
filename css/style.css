@@ -169,6 +169,10 @@ body {
 #tabbar .dirty .dot { display: block; }
 #tabbar .x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
 #tabbar .x:hover { background: var(--btn-hover); color: var(--text-strong); }
+/* round 90b: a tab dragged along the row (tabs.js); the others slide aside, the dividers and hover fills wait until it is dropped */
+#tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
+#tabbar.dragging .tab.moving { z-index: 2; transition: none; }
+#tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
 #tabNew { position: relative; z-index: 0; width: 36px; height: 28px; padding: 0 0 0 6px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--text-2); }
 #tabNew::after { content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px 6px; border-radius: 6px; }
 #tabNew:hover::after { background: var(--tab-hover); }

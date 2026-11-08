@@ -69,8 +69,8 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 90 are built and pushed. The latest is round 90: Width 0.25 / 0.5 / 1 / 2 / 4 mm, text sizes up to 24 mm,
-  clearer Vertical, Offset and Rotate icons, Dimension in the Text group of the toolbar. Round 89: his own **Auto sizes in
+- Rounds 1 to 90b are built and pushed. The latest is round 90b: tabs are moved by dragging. Round 90: Width 0.25 to
+  4 mm, text sizes up to 24 mm, clearer Vertical, Offset and Rotate icons, Dimension in the Text group of the toolbar. Round 89: his own **Auto sizes in
   the plant** (the scale window, per drawing) and the **text size per tool** ([features/style.md](features/style.md)).
   Round 87: one shared **motion** system ([design/guidelines.md](design/guidelines.md), "Motion"). Round 84: the left
   toolbar only **makes** something, the top bars **change** (guidelines, "Which bar"). Round 81: every picture and PDF

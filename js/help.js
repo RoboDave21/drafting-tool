@@ -29,7 +29,8 @@
         ['Open a drawing', ['Ctrl + O'], '', '', '#btnOpen'],
         ['Export PNG or PDF', ['Ctrl + E'], '', '', '#btnExport'],
         ['Back to Export, no change', ['Esc'], 'drawing the export window', 'window area'],
-        ['Close a drawing tab', ['*Middle-click the tab'], '', 'tabs']]],
+        ['Close a drawing tab', ['*Middle-click the tab'], '', 'tabs'],
+        ['Move a drawing tab', ['*Drag the tab'], 'sideways; Esc puts it back', 'tabs order rearrange']]], // round 90b
       ['Undo and repeat', [
         ['Undo', ['Ctrl + Z'], '', '', '#btnUndo'],
         ['Redo', ['Ctrl + Y', 'Ctrl + Shift + Z'], '', '', '#btnRedo'],

@@ -110,15 +110,89 @@
       x.className = 'x'; x.title = 'Close this drawing'; x.innerHTML = '&times;';
       x.onclick = function (e) { e.stopPropagation(); close(t); };
       el.append(name, dot, x);
+      el.dataset.id = t.id;
       el.onmousedown = function (e) { if (e.button === 1) e.preventDefault(); };
       el.onmouseup = function (e) { if (e.button === 1) close(t); }; // middle click closes, like in browsers
-      el.onclick = function () { switchTo(t); };
+      el.onclick = function () { if (dragged) { dragged = false; return; } switchTo(t); };
+      el.onpointerdown = function (e) { press(e, t); };
       bar.appendChild(el);
     }
     const plus = document.createElement('button');
     plus.id = 'tabNew'; plus.title = 'New drawing in a new tab'; plus.textContent = '+';
     plus.onclick = add;
     bar.appendChild(plus);
+  }
+
+  // ---------- moving a tab (round 90b, his wish: "move them so I can switch one tab to the first or the last position or any
+  // position I want") ----------
+  // Like a browser: press a tab and drag it sideways (more than 4 px); it becomes the open drawing, follows the mouse along the
+  // row and the tabs it passes slide aside (--motion-base); letting go drops it into the gap, Esc puts it back. Only the order
+  // of the tabs changes: not the drawings (never an undo step, nothing unsaved); the crash backup keeps the order, so a reload
+  // shows it too. A click without moving switches as before; the × and the middle click close as before.
+  let drag = null, dragged = false;
+  function press(e, t) {
+    if (e.button !== 0 || e.target.closest('.x') || tabs.length < 2 || drag) return;
+    const x0 = e.clientX, pid = e.pointerId;
+    let on = false;
+    const move = function (ev) {
+      if (ev.pointerId !== pid) return;
+      if (!on) {
+        if (Math.abs(ev.clientX - x0) <= 4) return;
+        on = true;
+        begin(t, x0);
+      }
+      if (drag) follow(ev.clientX);
+    };
+    const up = function (ev) {
+      if (ev.pointerId !== pid) return;
+      stop();
+      if (drag) drop(true);
+    };
+    const key = function (ev) { if (ev.key === 'Escape' && drag) { ev.preventDefault(); ev.stopPropagation(); stop(); drop(false); } };
+    function stop() {
+      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true); window.removeEventListener('keydown', key, true);
+    }
+    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true); window.addEventListener('keydown', key, true);
+  }
+  function begin(t, x0) {
+    switchTo(t); render(); // the dragged tab is the open drawing (it shows its look while it moves)
+    const els = Array.from(bar.querySelectorAll('.tab'));
+    const from = tabs.indexOf(t);
+    drag = { t: t, x0: x0, from: from, to: from, els: els, rs: els.map(function (el) { return el.getBoundingClientRect(); }) };
+    bar.classList.add('dragging');
+    els[from].classList.add('moving');
+    dragged = true; // the click that follows the drop must not count
+  }
+  function follow(x) {
+    const d = drag, r = d.rs, i = d.from, w = r[i].width;
+    const dx = Math.max(r[0].left - r[i].left, Math.min(r[r.length - 1].right - r[i].right, x - d.x0));
+    d.els[i].style.transform = 'translateX(' + dx + 'px)';
+    const mid = r[i].left + w / 2 + (x - d.x0); // the mouse decides (the tab itself stops at the ends of the row)
+    let to = 0;
+    r.forEach(function (q, j) { if (j !== i && q.left + q.width / 2 < mid) to++; });
+    d.to = to;
+    d.els.forEach(function (el, j) {
+      if (j === i) return;
+      const s = j > i && j <= to ? -w : j < i && j >= to ? w : 0;
+      el.style.transform = s ? 'translateX(' + s + 'px)' : '';
+    });
+  }
+  function drop(keep) {
+    const d = drag, i = d.from, to = keep ? d.to : i, el = d.els[i];
+    // the dragged tab glides into its gap, then the row is built again in the new order
+    el.classList.remove('moving');
+    el.style.transform = 'translateX(' + (d.rs[to].left - d.rs[i].left + (to > i ? d.rs[to].width - d.rs[i].width : 0)) + 'px)';
+    if (!keep) d.els.forEach(function (x, j) { if (j !== i) x.style.transform = ''; });
+    setTimeout(function () {
+      if (to !== i) { tabs.splice(i, 1); tabs.splice(to, 0, d.t); }
+      drag = null;
+      bar.classList.remove('dragging');
+      d.els.forEach(function (x) { x.style.transform = ''; });
+      shown = ''; render();
+      setTimeout(function () { dragged = false; }, 0);
+    }, DT.motion ? DT.motion.ms('base') : 0);
   }
 
   // ---------- joining windows ----------

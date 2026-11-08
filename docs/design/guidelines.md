@@ -169,7 +169,7 @@ One shared system ([architecture.md](../architecture.md), row "Motion"): the tim
   the Array panel fade in and rise 4 px into place; tooltips and dialogs (with their backdrop) only fade in (a tip sits at
   the mouse; a dialog's lists are placed inside it, a transform would move them); the pill of every switch track slides from
   the old choice to the new one, whatever changed it (a click, a key, Undo, a new selection), also across the rows of the
-  size grids. **Closing is always instant.** Switching from an open hover panel to the next one shows it at once (like the
+  size grids; a dragged tab's neighbours slide aside and the tab glides into its gap when dropped (round 90b). **Closing is always instant.** Switching from an open hover panel to the next one shows it at once (like the
   tips: the next tip while one is visible shows at once). A track inside a menu that is just fading in shows its pill in
   place (nothing slides while a menu appears).
 - **What never moves:** the canvas and everything on it (the drawing, handles, guides, snap marks, the typed boxes), the

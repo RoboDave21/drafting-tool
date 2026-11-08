@@ -470,6 +470,7 @@ Drawings made before November 2026 with a background open with that background a
 
 **Tabs.** Several drawings can be open at once, as tabs in the row at the very top (like in Edge or Obsidian). The open tab has the colour of the bar below it and flows into it; the others sit behind it on the darker row, with thin lines between them. Each tab has its own drawing, scale, undo, zoom and file; switching back shows it exactly as you left it.
 - `+` (or `New`) starts a new drawing in a new tab. `Open`, a `.dtool` dragged onto the tool and a double-clicked drawing open in a new tab (or in the empty `Untitled` tab if nothing was done in it yet).
+- **Move a tab:** press it and drag it sideways to any place in the row (first, last or in between); the other tabs slide aside, let go to drop it there (Esc while dragging puts it back). The tab you drag becomes the open one. Only the order changes, not the drawings; the order is kept after a reload (Ctrl+R).
 - `×` on a tab, or a click on it with the middle mouse button, closes it. If it has unsaved changes (blue dot), the tool asks: `Save`, `Don't save` or `Cancel`. Closing the last tab leaves an empty new one.
 - Copy and paste between tabs works like within one drawing (Ctrl+C, click the other tab, Ctrl+V); real sizes are kept even if the tabs have different scales.
 - Closing the whole window with unsaved changes in any tab asks first. Keyboard shortcuts such as Ctrl+T, Ctrl+W or Ctrl+Tab belong to Edge and cannot be used for the tool's tabs.
