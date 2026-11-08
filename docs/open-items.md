@@ -35,7 +35,8 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 Rounds 73 to 84 (the safe tools.js move, angles counter-clockwise, Auto sizes and the annotation scale, hatches twice as
 large, tool choices per drawing, guides everywhere and the callout staying selected, the live preview for every one-click
 change, three small ones, round 81, pictures and PDF pages as Plan or Object, round 82, Show / Hide label for pipes, and
-round 83, tooltips in the app's own design, round 84, the left toolbar tidy: it only makes, the top bars change) are done: agreed in the feedback
+round 83, tooltips in the app's own design, round 84, the left toolbar tidy: it only makes, the top bars change, round 85, the
+side handles of a frame as bars like the middle grips) are done: agreed in the feedback
 conversation of 2026-11-07 (his words: the round 72 history entry); build the next ones in the shared systems
 ([architecture.md](architecture.md)) and list the AI's own choices.
 

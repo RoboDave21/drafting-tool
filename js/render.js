@@ -905,7 +905,8 @@
     if (s.type === 'box' || DT.isPic(s)) {
       for (const h of hs) {
         const p = DT.toScreen(DT.toWorld(s, { x: (h[0] * z.w) / 2, y: (h[1] * z.h) / 2 }));
-        out.push({ id: 'size', hx: h[0], hy: h[1], x: p.x, y: p.y });
+        const e = h[0] && h[1] ? null : DT.rot(h[1] ? 1 : 0, h[0] ? 1 : 0, s.rot || 0); // a side handle: along its edge (round 85)
+        out.push(Object.assign({ id: 'size', hx: h[0], hy: h[1], x: p.x, y: p.y }, e ? { ux: e.x, uy: e.y } : null));
       }
     }
     if (s.id === DT.cropId) return out; // cropping: the handles move the edges of the crop frame
@@ -919,12 +920,39 @@
     const out = [];
     for (const h of [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]) {
       const p = DT.toScreen({ x: b.x + ((h[0] + 1) / 2) * b.w, y: b.y + ((h[1] + 1) / 2) * b.h });
-      out.push({ id: size, hx: h[0], hy: h[1], x: p.x, y: p.y });
+      out.push(Object.assign({ id: size, hx: h[0], hy: h[1], x: p.x, y: p.y }, h[0] && h[1] ? null : { ux: h[1] ? 1 : 0, uy: h[0] ? 1 : 0 })); // a side: along its edge
     }
     const t = DT.toScreen({ x: b.x + b.w / 2, y: b.y });
     out.push({ id: rot, x: t.x, y: t.y - 24, tx: t.x, ty: t.y });
     return out;
   }
+  // Round 85: the two handle marks, drawn in screen pixels so they are sharp at 100 / 125 / 150 % ("Sharp at every
+  // scaling"): a white fill inside a blue edge of exactly 1 screen pixel, odd sizes centred on the pixel under the point.
+  // c is a canvas with the screen transform (device pixel ratio only), x, y in CSS pixels.
+  const oddPx = function (n) { return 2 * Math.round((n - 1) / 2) + 1; }; // the nearest odd number of screen pixels
+  function handleMark(c, x, y, w, h, ux, uy) {
+    const t = c.getTransform(), k = t.a; // screen pixels per CSS pixel
+    const L = oddPx(w * k), T = oddPx(h * k);
+    let a = Math.atan2(uy, ux);
+    const q = Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
+    if (Math.abs(a - q) < 0.002) a = q; // along x or y: exactly, so the edges lie on whole pixels
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.translate(Math.floor(x * k + t.e) + 0.5, Math.floor(y * k + t.f) + 0.5); // the middle of the screen pixel under the point
+    c.rotate(a);
+    c.setLineDash([]);
+    c.fillStyle = '#2563eb'; c.fillRect(-L / 2, -T / 2, L, T);
+    c.fillStyle = '#fff'; c.fillRect(-L / 2 + 1, -T / 2 + 1, L - 2, T - 2);
+    c.restore();
+  }
+  // A bar: the middle grip of a straight piece of a polyline or pipe (points.js) and the side handle of a selection frame
+  // (his wish, round 85: the same look). 13 × 5 CSS px with its edge (12 × 5 drawn with a 1 px line before), along ux, uy.
+  DT.GRIP_BAR = { w: 13, h: 5 };
+  DT.drawBar = function (c, x, y, ux, uy) { handleMark(c, x, y, DT.GRIP_BAR.w, DT.GRIP_BAR.h, ux, uy); };
+  // A square: a corner handle of a selection frame (and a note's width handle), 9 × 9 CSS px with its edge, as before.
+  DT.HANDLE_SQUARE = 9;
+  DT.drawSquare = function (c, x, y) { handleMark(c, x, y, DT.HANDLE_SQUARE, DT.HANDLE_SQUARE, 1, 0); };
+
   // Handles around several selected shapes (a group or a multiple selection).
   DT.multiHandles = function () {
     if (DT.selected().some(function (s) { return s.locked; })) return [];
@@ -998,13 +1026,17 @@
     }
     if (sel.length >= 1 && !DT.editingId) {
       c.fillStyle = '#fff';
-      for (const h of sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles()) {
+      const turn = function (h) { return h.id === 'rot' || h.id === 'frot' || h.id === 'mrot' || h.id === 'crot'; };
+      const hs = sel.length === 1 ? DT.handles(sel[0]) : DT.multiHandles();
+      for (const h of hs.filter(turn).concat(hs.filter(function (h) { return !turn(h); }))) { // the turning handle's stem first, under the bar it starts at (round 85)
         c.beginPath();
         if (h.id === 'rot' || h.id === 'frot' || h.id === 'mrot' || h.id === 'crot') {
           c.moveTo(h.tx, h.ty); c.lineTo(h.x, h.y); c.stroke();
           c.beginPath(); c.arc(h.x, h.y, 5, 0, Math.PI * 2);
         } else if (h.id === 'size' || h.id === 'fsize' || h.id === 'msize' || h.id === 'cw') {
-          c.rect(h.x - 4, h.y - 4, 8, 8);
+          if (h.ux !== undefined) DT.drawBar(c, h.x, h.y, h.ux, h.uy); // a side: a bar along its edge (round 85)
+          else DT.drawSquare(c, h.x, h.y); // a corner (and a note's width handle): a square
+          continue;
         } else {
           c.arc(h.x, h.y, 5, 0, Math.PI * 2);
         }

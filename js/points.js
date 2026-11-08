@@ -578,20 +578,8 @@
     }
     return best;
   };
-  DT.drawGrips = function (c, s) { // a small white bar along the piece with a blue edge
-    const list = DT.segGrips(s);
-    if (!list.length) return;
-    c.save();
-    c.setLineDash([]); c.strokeStyle = '#2563eb'; c.lineWidth = 1; c.fillStyle = '#fff';
-    for (const g of list) {
-      const q = DT.toScreen(g);
-      c.save();
-      c.translate(Math.round(q.x) + 0.5, Math.round(q.y) + 0.5);
-      c.rotate(Math.atan2(g.uy, g.ux));
-      c.beginPath(); c.rect(-6, -2.5, 12, 5); c.fill(); c.stroke();
-      c.restore();
-    }
-    c.restore();
+  DT.drawGrips = function (c, s) { // a small white bar along the piece with a blue edge: the same bar as a frame's side handle (round 85)
+    for (const g of DT.segGrips(s)) { const q = DT.toScreen(g); DT.drawBar(c, q.x, q.y, g.ux, g.uy); }
   };
   // the drag of grip g of shape s (Select: tools.js, Edit points: above), started at world point wp
   DT.segStart = function (s, g, wp) {

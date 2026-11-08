@@ -69,10 +69,10 @@ here or in a feature file. A session that makes a file grow past its budget move
 
 ## Current state (2026-11-08)
 
-- Rounds 1 to 84 are built and pushed. The latest change the user sees is round 84: the left toolbar only **makes**
-  something, the top bars **change** (the rule: [design/guidelines.md](design/guidelines.md), "Which bar"); Measure in the
-  top bar, `Cut out` in Image / PDF, the snap point in the `Helpers` panel, pipe and conveyor last of the lines. Round 83:
-  every tip is the app's own, the shortcut as key caps. Round 81: every
+- Rounds 1 to 85 are built and pushed. The latest change the user sees is round 85: the side handles of a selection frame
+  are **bars** like the middle grips, the corners stay squares ([features/modify.md](features/modify.md),
+  "Handles of a selection"). Round 84: the left toolbar only **makes** something, the top bars **change** (the rule:
+  [design/guidelines.md](design/guidelines.md), "Which bar"). Round 81: every
   picture and PDF page is a **Plan or an Object**, right-click `Use as plan` / `Use as object`
   ([features/images-pdf.md](features/images-pdf.md)).
   Round 77: what each tool offers next is kept **in each drawing** ([architecture.md](architecture.md), "Where a tool

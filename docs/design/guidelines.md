@@ -122,6 +122,11 @@ three scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes 
    and bottom at every scaling. The units stay 12 px on the value's line (`.u`: mm, m, °), except `%` (`.u.pc`, 13 px: as high
    as the digits). Words in a field (`Columns`, `Count`, `Other` …) are `.k` too and 13 px.
 11. **Fields have fixed widths, multiples of 4**: the table in [fields.md](fields.md); the pixel test measures every field.
+12. **Handles on the canvas are drawn in screen pixels** (round 85): render.js `DT.drawBar` (the middle grips and the side
+   handles of a frame: 13 × 5 CSS px) and `DT.drawSquare` (the corners: 9 × 9) round each size to an odd number of screen
+   pixels (13 × 5 / 17 × 7 / 19 × 7 and 9 / 11 / 13 at 100 / 125 / 150 %), centre it on the screen pixel under the point and
+   draw a blue edge of exactly 1 screen pixel around white; a new handle mark uses them. Which object gets which handles:
+   [modify.md](../features/modify.md), row "Handles of a selection". `node tests/pixels/handles.js` measures them.
 
 **How to check:** the test pattern in [testing.md](../testing.md), "Sharp at every scaling", with the scripts in
 `tests/pixels/` (one command, screen images at 100 / 125 / 150 %, light and dark; which screens: "Which tests to run"

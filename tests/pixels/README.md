@@ -63,9 +63,19 @@ node tests/pixels/audit.js
 Other settings: `DTOUT` (output folder), `DTPORT` (first DevTools port, default 9633), `DTH` (window height, default 1100),
 `DTEDGE` (path of msedge.exe).
 
+## The handle test (round 85)
+
+`node tests/pixels/handles.js [scalings] [modes]`: the handles drawn on the canvas, which `audit.js` does not see. Nine
+selections drawn with the mouse (rectangle, circle, triangle, polyline, a rectangle turned 90° and 30°, text, picture, two
+shapes); every corner square, side bar and middle grip checked: fully drawn pixels, a 1 screen px blue edge around white,
+its size in screen pixels, centred on its point within half a pixel, a bar along its edge, the app's canvas showing exactly
+that; then the side bars of the rectangle with the mouse (pointer, a 24 px drag, the bar's end grabs, 9 px beside does not).
+About 2 minutes. `DTOUT` for the output folder (report.json, screen images).
+
 ## Files
 
 - `audit.js`: the screens and the run (the one command).
 - `page-audit.js`: the measuring, inside the page.
 - `summary.js`: the verdict.
+- `handles.js`: the handle test (round 85).
 - `cdp.js`: starts and stops the headless Edge (DevTools protocol).
