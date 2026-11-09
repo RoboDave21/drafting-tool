@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon comparison</title>
+<!--
+  tests/icons/compare.html (round 109a): David's icon comparison page. Opens by double-click (file://), no server, no build.
+  "A today" is drawn by the app's own code: js/ui-icons.js (the icons, opacityIcon) and js/ui-pixels.js (pixelIcon, fitDashes,
+  placeOnPixels), loaded unchanged. ui-pixels.js redraws every svg inside #topbar for this screen's scaling, as in the app.
+  The other letters are this page's own drawings. Each icon is shown at true size and enlarged 6 times: the enlargement is the
+  same svg drawn into a canvas at this screen's pixel size and blown up with image-rendering: pixelated, so it shows the real
+  screen pixels, not a sharper re-render. The page reloads itself when the scaling changes (another screen).
+-->
+<style>
+  :root { --page: #ebebeb; --ink: #1e1e1e; --muted: #555; --card: #fff; --rule: #d4d4d4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/20px "Segoe UI", system-ui, sans-serif; }
+  header { padding: 16px 24px 8px; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0 0 4px; }
+  h2 { font-size: 16px; line-height: 24px; margin: 0 0 4px; }
+  p { margin: 0 0 8px; max-width: 1000px; }
+  .note { color: var(--muted); }
+  .warn { background: #fff4ce; border: 1px solid #e0c060; padding: 8px 12px; border-radius: 4px; display: inline-block; }
+  .scale { font-weight: 600; }
+  section { background: var(--card); margin: 12px 24px; padding: 16px 20px 20px; border-radius: 8px; }
+  table { border-collapse: collapse; }
+  th, td { vertical-align: top; text-align: left; padding: 8px 12px 8px 0; }
+  th { font-weight: 600; }
+  tr + tr td { border-top: 1px solid var(--rule); }
+  td.name { width: 152px; padding-top: 16px; }
+  td.name b { display: block; }
+  td.name span { color: var(--muted); font-size: 12px; line-height: 16px; display: block; }
+  .vhead { display: flex; gap: 8px; align-items: baseline; }
+  .vhead b { font-size: 20px; line-height: 24px; }
+  .vhead span { color: var(--muted); font-size: 12px; }
+  .same { color: var(--muted); font-size: 12px; line-height: 16px; height: 16px; }
+  /* one sample: the light strip over the dark strip; in each the icon at true size on its bar colour, then enlarged */
+  .strip { display: flex; align-items: center; gap: 12px; padding: 8px; }
+  .strip.light { background: #ffffff; }
+  .strip.dark { background: #2c2c2c; }
+  .box { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 4px; flex: none; }
+  .box.field { width: 24px; height: 24px; }
+  .big { display: block; image-rendering: pixelated; flex: none; outline: 1px solid rgba(128, 128, 128, .4); }
+  .bigwrap { flex: none; display: flex; align-items: flex-start; }
+  /* the bar colours of the app (css/style.css, light and dark) */
+  .light { --bar: #ffffff; --btn: #f0f0f0; --field: #f0f0f0; --seg-track: #f0f0f0; --text: #1e1e1e; --icon-fill: #ffffff; --icon-tone: #b3b3b3; --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3; color: var(--text); }
+  .dark { --bar: #2c2c2c; --btn: #3b3b3b; --field: #3b3b3b; --seg-track: #3b3b3b; --text: #f2f2f2; --icon-fill: #3b3b3b; --icon-tone: #808080; --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9; color: var(--text); }
+  .bg-bar { background: var(--bar); } .bg-btn { background: var(--btn); } .bg-field { background: var(--field); } .bg-seg { background: var(--seg-track); }
+  svg .ifill { fill: var(--icon-fill); } svg .itone { fill: var(--icon-tone); }
+  svg .ired { stroke: var(--icon-red); } svg .igreen { stroke: var(--icon-green); } svg .ipink { stroke: var(--icon-pink); }
+  /* the toolbar strip: the icons side by side at true size, as in the left toolbar */
+  .row { display: flex; gap: 0; }
+  .row .box { width: 36px; height: 36px; border-radius: 0; }
+  .stripset { display: flex; flex-direction: column; gap: 0; }
+  .letters td { padding-right: 24px; }
+</style>
+</head>
+<body>
+<!-- what the app's ui-pixels.js expects to find -->
+<div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
+
+<header>
+  <h1>Icon comparison (round 109a)</h1>
+  <p><span class="warn">Look at this page with the browser zoom at <b>100 %</b> (press <b>Ctrl + 0</b>).</span></p>
+  <p>This screen draws at <span class="scale" id="scaleWord">…</span>. Every icon is shown twice: at <b>true size</b>, exactly as the app
+    draws it on this screen, and <b>enlarged 6 times</b>, so you can see each screen pixel (a grey pixel is a soft edge). Light on top, dark below.</p>
+  <p>How to answer: the icon and the letter, for example <b>"pipe C, freehand C, rotate B, opacity C, grid B, dashes B, circle B"</b>.
+    Please look at it on your work PC (100 %) and, if you can, at home (150 %).</p>
+  <table class="letters"><tr>
+    <td><b>A</b> today</td>
+    <td><b>B</b> soft, 1 px: curves and slanted lines drawn plainly, like the bent line (no stairs)</td>
+    <td><b>C</b> like B, curves and slanted lines 1.25 px</td>
+    <td><b>D</b> like B, curves and slanted lines 1.5 px</td>
+  </tr></table>
+  <p class="note">In B, C and D straight horizontal and vertical lines stay 1 px and crisp; only curves and slanted lines change. The widths are
+    screen pixels, the same at 100, 125 and 150 %.</p>
+</header>
+
+<main id="topbar"><!-- the id: the app's ui-pixels.js redraws every svg in here for this screen, as it does in the top bar -->
+  <section id="s1">
+    <h2>1. Pipe, freehand, rotate by reference, and the four that look good today</h2>
+    <p class="note">The last four rows are the reference you said looks perfect (bent line, line, arrow, edit points). They are shown in B, C
+      and D too, because the rule would apply to them as well.</p>
+    <table id="t1"></table>
+    <h2 style="margin-top:16px">Side by side at true size, as in the toolbar</h2>
+    <table id="t1row"></table>
+  </section>
+  <section id="s2">
+    <h2>2. Opacity (the field icon)</h2>
+    <p class="note">A today. B round soft dots 1.5 px. C square dots 2 px (3 screen px at 125 / 150 %). D round soft dots 2 px.</p>
+    <table id="t2"></table>
+  </section>
+  <section id="s3">
+    <h2>3. Grid (top bar)</h2>
+    <p class="note">A today. B three truly equal cells at this screen's scaling (cells of 3 / 4 / 5 screen px at 100 / 125 / 150 %).</p>
+    <table id="t3"></table>
+  </section>
+  <section id="s4">
+    <h2>4. Dashed line sample (Style group)</h2>
+    <p class="note">A today. B always three equal dashes with equal gaps, fitted to this screen's pixels, the line centred.</p>
+    <table id="t4"></table>
+  </section>
+  <section id="s5">
+    <h2>5. Circle</h2>
+    <p class="note">A today (with the centre dot). B without the centre dot.</p>
+    <table id="t5"></table>
+  </section>
+  <section id="s6">
+    <h2>6. Other icons the rule would change</h2>
+    <p class="note">These curves are drawn soft already, so B is the same as A for them; C and D show what a heavier curve would do. The last
+      rows have dashes of 1.5 px, which cannot be whole pixels at 100 %: B fits them to whole screen pixels.</p>
+    <table id="t6"></table>
+  </section>
+</main>
+
+<script>window.DT = {};</script>
+<script src="../../js/core-geom.js"></script>
+<script>
+  // the little that js/ui-icons.js and js/ui-pixels.js take from the app (ui.js, ui-motion.js)
+  DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
+  DT.motion = { still: function (f) { f(); } };
+</script>
+<script src="../../js/ui-icons.js"></script>
+<script>
+(function () {
+  'use strict';
+  const U = DT.uiShared, ICON = U.ICON, TOOL_ICON = U.TOOL_ICON, svg = U.svg;
+  const d = window.devicePixelRatio || 1, K = 6; // K: screen pixels per screen pixel in the enlargement
+  const pct = Math.round(d * 100);
+  document.getElementById('scaleWord').textContent = 'Windows scaling ' + pct + ' %' +
+    (pct === 100 || pct === 125 || pct === 150 ? '' : ' (not 100, 125 or 150 %: is the browser zoom at 100 %?)');
+  // another screen or another zoom: draw everything again
+  matchMedia('(resolution: ' + d + 'dppx)').addEventListener('change', function () { location.reload(); });
+
+  const THEMES = ['light', 'dark'];
+  const el = function (tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+  // ---------- drawings ----------
+  // B: the plain way, like the bent line: no crispEdges, round ends (the pipe's centre line keeps its square ends)
+  const plain = function (s) { return s.replace(/ shape-rendering="crispEdges"/g, ''); };
+  const plainFree = function (s) { return plain(s).replace(/ stroke-linecap="butt"/g, ''); };
+
+  // the app's dashed sample (ui-bars.js, the Style group's Dash button), copied: it is not exported
+  const DASH_TODAY = svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="4 2" d="M1 8h14"/>', 16);
+
+  // a path in absolute segments (M, L, C, Q, A), for splitting it into straight and curved parts
+  function segments(dd) {
+    const tok = dd.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || [], out = [];
+    let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, pc = null, pq = null;
+    const num = function () { return parseFloat(tok[i++]); }, isNum = function () { return i < tok.length && !/[a-zA-Z]/.test(tok[i]); };
+    while (i < tok.length) {
+      if (/[a-zA-Z]/.test(tok[i])) cmd = tok[i++];
+      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+      if (C === 'Z') { out.push({ t: 'L', x0: x, y0: y, x: sx, y: sy }); x = sx; y = sy; pc = pq = null; continue; }
+      do {
+        const ox = rel ? x : 0, oy = rel ? y : 0;
+        if (C === 'M') { x = num() + ox; y = num() + oy; sx = x; sy = y; out.push({ t: 'M', x: x, y: y }); cmd = rel ? 'l' : 'L'; pc = pq = null; break; }
+        if (C === 'L') { const X = num() + ox, Y = num() + oy; out.push({ t: 'L', x0: x, y0: y, x: X, y: Y }); x = X; y = Y; pc = pq = null; }
+        else if (C === 'H') { const X = num() + ox; out.push({ t: 'L', x0: x, y0: y, x: X, y: y }); x = X; pc = pq = null; }
+        else if (C === 'V') { const Y = num() + oy; out.push({ t: 'L', x0: x, y0: y, x: x, y: Y }); y = Y; pc = pq = null; }
+        else if (C === 'C' || C === 'S') {
+          let c1;
+          if (C === 'C') c1 = [num() + ox, num() + oy]; else c1 = pc ? [2 * x - pc[0], 2 * y - pc[1]] : [x, y];
+          const c2 = [num() + ox, num() + oy], X = num() + ox, Y = num() + oy;
+          out.push({ t: 'C', x0: x, y0: y, p: [c1[0], c1[1], c2[0], c2[1], X, Y], x: X, y: Y }); pc = c2; pq = null; x = X; y = Y;
+        } else if (C === 'Q' || C === 'T') {
+          let q;
+          if (C === 'Q') q = [num() + ox, num() + oy]; else q = pq ? [2 * x - pq[0], 2 * y - pq[1]] : [x, y];
+          const X = num() + ox, Y = num() + oy;
+          out.push({ t: 'Q', x0: x, y0: y, p: [q[0], q[1], X, Y], x: X, y: Y }); pq = q; pc = null; x = X; y = Y;
+        } else if (C === 'A') {
+          const a = [num(), num(), num(), num(), num()], X = num() + ox, Y = num() + oy;
+          out.push({ t: 'A', x0: x, y0: y, p: a.concat([X, Y]), x: X, y: Y }); x = X; y = Y; pc = pq = null;
+        } else { i++; }
+      } while (isNum());
+    }
+    return out;
+  }
+  // C / D: the drawing ui-pixels.js made for B (in screen pixels), with every curve and slanted line w screen px wide; straight
+  // horizontal and vertical lines stay 1 px
+  function heavier(src, w) {
+    const g = src.cloneNode(true);
+    g.removeAttribute('style'); delete g.dataset.ax; delete g.dataset.ay;
+    g.querySelectorAll('path').forEach(function (p) {
+      const sg = segments(p.getAttribute('d')), str = [], cur = [];
+      let pen = { s: null, c: null };
+      const add = function (list, key, s, txt) {
+        const at = pen[key];
+        if (!at || Math.abs(at[0] - s.x0) > 0.01 || Math.abs(at[1] - s.y0) > 0.01) list.push('M' + s.x0 + ' ' + s.y0);
+        list.push(txt); pen[key] = [s.x, s.y];
+      };
+      sg.forEach(function (s) {
+        if (s.t === 'M') return;
+        if (s.t === 'L' && (Math.abs(s.x - s.x0) < 0.01 || Math.abs(s.y - s.y0) < 0.01)) add(str, 's', s, 'L' + s.x + ' ' + s.y);
+        else add(cur, 'c', s, s.t + (s.t === 'L' ? s.x + ' ' + s.y : s.p.join(' ')));
+      });
+      const filled = p.classList.contains('itone') || p.classList.contains('ifill') || (p.getAttribute('fill') && p.getAttribute('fill') !== 'none');
+      if (!cur.length || filled) return; // nothing curved, or a filled shape: as it is
+      const c = p.cloneNode(false);
+      c.setAttribute('d', cur.join('')); c.setAttribute('stroke-width', w);
+      c.removeAttribute('shape-rendering');
+      if (str.length) { p.setAttribute('d', str.join('')); p.after(c); } else p.replaceWith(c);
+    });
+    g.querySelectorAll('circle, ellipse').forEach(function (c) {
+      const f = c.getAttribute('fill'), stroke = c.getAttribute('stroke');
+      if (stroke === 'none' || (f && f !== 'none' && !c.getAttribute('class'))) return; // a dot
+      c.setAttribute('stroke-width', w);
+    });
+    return g;
+  }
+
+  // the opacity icon's frame, as ui-icons.js opacityIcon draws it, with other dots
+  function opacityWith(kind) {
+    const S = 13 * d, F0 = (function () { const s = d < 1.2 ? 1 : Math.round(d * 1.4); let F = Math.floor(S + 0.01); if ((F - 2 - 3 * s) % 2) F--; return F; })();
+    let F = F0, dots = '';
+    const cells = [[2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]];
+    if (kind === 'square') { // whole-pixel squares 2 CSS px (2 / 3 / 3 screen px), margins and gaps of whole pixels, as even as possible
+      const s = Math.round(2 * d), Fmax = Math.floor(S + 0.01);
+      let best = null;
+      for (let f = Fmax; f >= Fmax - 2; f--) for (let g = 1; g <= 4; g++) for (let a = 1; a <= 4; a++) {
+        const b = f - 2 - 3 * s - 2 * g - a; // a: margin top / left, b: bottom / right
+        if (b < 1 || Math.abs(a - b) > 1) continue;
+        const cost = (Fmax - f) + Math.abs(a - b) * 0.8 + Math.abs((a + b) / 2 - g) * 0.5 + (g < 2 ? 0.6 : 0);
+        if (!best || cost < best[0]) best = [cost, f, g, a];
+      }
+      F = best[1];
+      const g = best[2], a = best[3], at = function (k) { return 1 + a + k * (s + g); };
+      cells.forEach(function (c) { dots += '<rect x="' + at(c[0]) + '" y="' + at(c[1]) + '" width="' + s + '" height="' + s + '"/>'; });
+    } else { // round soft dots of diameter D CSS px, evenly apart by whole pixels: centres on pixel centres for an odd-looking
+      // diameter, on pixel corners for an even one, as near the middle as that allows
+      const D = (kind === 'soft15' ? 1.5 : 2) * d, I = F - 2, odd = Math.round(D) % 2 === 1;
+      let best = null;
+      for (let c2 = Math.floor(F) - 1; c2 <= Math.ceil(F) + 1; c2++) { // c = c2 / 2
+        const c = c2 / 2; if ((c % 1 === 0.5) !== odd) continue;
+        for (let st = Math.floor(I / 3) - 1; st <= Math.ceil(I / 3) + 1; st++) {
+          const m0 = c - st - D / 2 - 1, m1 = F - 1 - (c + st + D / 2);
+          if (m0 < 0.5 || m1 < 0.5) continue;
+          const cost = Math.abs(m0 - m1) + Math.abs(st - I / 3) * 0.7;
+          if (!best || cost < best[0]) best = [cost, c, st];
+        }
+      }
+      cells.forEach(function (k) { dots += '<circle cx="' + (best[1] + (k[0] - 1) * best[2]) + '" cy="' + (best[1] + (k[1] - 1) * best[2]) + '" r="' + D / 2 + '"/>'; });
+    }
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1">' +
+      '<rect x=".5" y=".5" width="' + (F - 1) + '" height="' + (F - 1) + '" rx="' + 2 * d + '"/><g fill="currentColor" stroke="none">' + dots + '</g></svg>';
+  }
+  // the grid with three equal cells: four 1 px lines, cells of c screen px, centred in the 16 px icon (half a pixel at most)
+  function gridEqual() {
+    const B = 16 * d, c = Math.round((13 * d - 4) / 3), N = 3 * c + 4, o = Math.floor((B - N) / 2), p = [0, 1, 2, 3].map(function (i) { return o + i * (c + 1) + 0.5; });
+    return '<svg width="16" height="16" viewBox="0 0 ' + B + ' ' + B + '" fill="none" stroke="currentColor" stroke-width="1">' +
+      '<rect x="' + p[0] + '" y="' + p[0] + '" width="' + (p[3] - p[0]) + '" height="' + (p[3] - p[0]) + '"/>' +
+      '<path d="M' + p[0] + ' ' + p[1] + 'H' + p[3] + 'M' + p[0] + ' ' + p[2] + 'H' + p[3] + 'M' + p[1] + ' ' + p[0] + 'V' + p[3] + 'M' + p[2] + ' ' + p[0] + 'V' + p[3] + '"/></svg>';
+  }
+  // the dashed sample with three equal dashes: dash a, gap b in whole screen px (gap about half a dash), the line centred,
+  // as thick as today and on whole pixels
+  function dashFitted() {
+    const B = 16 * d, t = Math.max(1, Math.floor(2 * d + 0.01)), want = 14 * d;
+    let best = null;
+    for (let L = Math.round(want) - 3; L <= Math.min(B, Math.round(want) + 3); L++) {
+      if ((B - L) % 2) continue;
+      for (let b = 1; b <= 8; b++) { const a = (L - 2 * b) / 3; if (a < 2 || a !== Math.round(a)) continue;
+        const cost = Math.abs(a / b - 2) + Math.abs(L - want) / 4; if (!best || cost < best[0]) best = [cost, L, a, b]; }
+    }
+    const L = best[1], a = best[2], b = best[3], x0 = (B - L) / 2, top = Math.round(B / 2 - t / 2), y = top + t / 2;
+    return '<svg width="16" height="16" viewBox="0 0 ' + B + ' ' + B + '" fill="none" stroke="currentColor" stroke-width="1">' +
+      '<path stroke-width="' + t + '" stroke-linecap="butt" stroke-dasharray="' + a + ' ' + b + '" d="M' + x0 + ' ' + y + 'H' + (x0 + L) + '"/></svg>';
+  }
+  // 1.5 px dashes fitted to whole screen pixels: every dashed piece of the icon (after ui-pixels.js) gets whole dash and gap lengths
+  function dashesWhole(src) {
+    const g = src.cloneNode(true);
+    g.removeAttribute('style'); delete g.dataset.ax; delete g.dataset.ay;
+    g.querySelectorAll('[stroke-dasharray]').forEach(function (e) {
+      const da = e.getAttribute('stroke-dasharray').split(/[\s,]+/).map(Number);
+      if (da.every(function (v) { return v === Math.round(v); })) return;
+      e.setAttribute('stroke-dasharray', da.map(function (v) { return Math.max(1, Math.round(v)); }).join(' '));
+      e.setAttribute('stroke-linecap', 'butt');
+    });
+    return g;
+  }
+
+  // ---------- the rows ----------
+  // bg: the bar colour the icon sits on in the app; grid / size as the app's svg() call
+  const T20 = function (k) { return svg(TOOL_ICON[k], 20, 20); };
+  const I16 = function (k) { return svg(ICON[k], 16); };
+  const ABCD = [
+    { t: 't1', name: 'Pipe', note: 'toolbar', bg: 'bar', A: T20('pipe'), B: svg(plain(TOOL_ICON.pipe), 20, 20) },
+    { t: 't1', name: 'Freehand', note: 'toolbar', bg: 'bar', A: T20('free'), B: svg(plainFree(TOOL_ICON.free), 20, 20) },
+    { t: 't1', name: 'Rotate by reference', note: 'style bar, Modify', bg: 'btn', A: I16('rotref'), B: I16('rotref') },
+    { t: 't1', name: 'Bent line', note: 'reference, toolbar', bg: 'bar', A: T20('arc'), B: T20('arc') },
+    { t: 't1', name: 'Line', note: 'reference, toolbar', bg: 'bar', A: T20('line'), B: T20('line') },
+    { t: 't1', name: 'Arrow', note: 'reference, toolbar', bg: 'bar', A: T20('arrow'), B: T20('arrow') },
+    { t: 't1', name: 'Edit points', note: 'reference, toolbar', bg: 'bar', A: T20('node'), B: T20('node') },
+    { t: 't6', name: 'Circle without dot', note: 'toolbar (see 5)', bg: 'bar', A: svg('<circle cx="10" cy="10" r="6.5"/>', 20, 20), B: svg('<circle cx="10" cy="10" r="6.5"/>', 20, 20) },
+    { t: 't6', name: 'Oval', note: 'toolbar', bg: 'bar', A: T20('oval'), B: T20('oval') },
+    { t: 't6', name: 'Cloud', note: 'toolbar', bg: 'bar', A: T20('cloud'), B: T20('cloud') },
+    { t: 't6', name: 'Move view (hand)', note: 'toolbar', bg: 'bar', A: T20('pan'), B: T20('pan') },
+    { t: 't6', name: 'Callout', note: 'toolbar', bg: 'bar', A: T20('call'), B: T20('call') },
+    { t: 't6', name: 'Polyline', note: 'toolbar', bg: 'bar', A: T20('pline'), B: T20('pline') },
+    { t: 't6', name: 'Undo', note: 'top bar', bg: 'btn', A: svg(ICON.undo, 18), B: svg(ICON.undo, 18) },
+    { t: 't6', name: 'Snap', note: 'top bar', bg: 'btn', A: I16('snap'), B: I16('snap') },
+    { t: 't6', name: 'Settings gear', note: 'top bar', bg: 'btn', A: I16('gear'), B: I16('gear') }
+  ];
+  const DASHED = [ // today vs dashes on whole pixels
+    { name: 'Group', note: 'style bar, Arrange', key: 'group' }, { name: 'Ungroup', note: 'style bar, Arrange', key: 'ungroup' },
+    { name: 'Subtract', note: 'Combine menu', key: 'minus' }, { name: 'Mirror', note: 'Arrange menu', key: 'mirrorH' }
+  ];
+  const TWO = [
+    { t: 't2', name: 'Opacity', note: 'Line / Fill fields', bg: 'field', small: true, v: [['A', 'today', U.opacityIcon(d)], ['B', 'soft 1.5 px', opacityWith('soft15')], ['C', 'squares 2 px', opacityWith('square')], ['D', 'soft 2 px', opacityWith('soft2')]] },
+    { t: 't3', name: 'Grid', note: 'top bar', bg: 'btn', v: [['A', 'today', I16('grid')], ['B', 'equal cells', gridEqual()]] },
+    { t: 't4', name: 'Dashed line', note: 'style bar, Style', bg: 'seg', v: [['A', 'today', DASH_TODAY], ['B', '3 equal dashes', dashFitted()]] },
+    { t: 't5', name: 'Circle', note: 'toolbar', bg: 'bar', v: [['A', 'today', T20('circle')], ['B', 'no centre dot', svg('<circle cx="10" cy="10" r="6.5"/>', 20, 20)]] }
+  ];
+
+  const later = []; // [cell, letter, source svg, how] for C / D, made once ui-pixels.js has drawn B
+  function sample(html, bg, small) { // one variant: a light and a dark strip, each with the true-size icon and its enlargement
+    const wrap = el('div', 'stripset');
+    THEMES.forEach(function (th) {
+      const s = el('div', 'strip ' + th), b = el('div', 'box bg-' + bg + (small ? ' field' : ''));
+      if (html) b.innerHTML = html;
+      s.appendChild(b); s.appendChild(el('div', 'bigwrap')); wrap.appendChild(s);
+    });
+    return wrap;
+  }
+  function head(letter, word) { return el('div', 'vhead', '<b>' + letter + '</b><span>' + word + '</span>'); }
+  function nameCell(r) { return el('td', 'name', '<b>' + r.name + '</b><span>' + r.note + '</span>'); }
+  ABCD.forEach(function (r) {
+    const tr = el('tr'); tr.appendChild(nameCell(r));
+    [['A', 'today', r.A], ['B', 'soft 1 px', r.B], ['C', 'soft 1.25 px', null], ['D', 'soft 1.5 px', null]].forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1]));
+      td.appendChild(el('div', 'same', ''));
+      const s = sample(v[2], r.bg); td.appendChild(s); tr.appendChild(td);
+      if (!v[2]) later.push({ s: s, w: v[0] === 'C' ? 1.25 : 1.5, row: tr });
+    });
+    document.getElementById(r.t).appendChild(tr);
+  });
+  DASHED.forEach(function (r) {
+    const tr = el('tr'); tr.appendChild(nameCell(r));
+    [['A', 'today', I16(r.key)], ['B', 'dashes on whole pixels', null]].forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1])); td.appendChild(el('div', 'same', ''));
+      const s = sample(v[2], 'btn'); td.appendChild(s); tr.appendChild(td);
+      if (!v[2]) later.push({ s: s, dash: true, row: tr });
+    });
+    document.getElementById('t6').appendChild(tr);
+  });
+  TWO.forEach(function (r) {
+    const tr = el('tr'); tr.appendChild(nameCell(r));
+    r.v.forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1])); td.appendChild(el('div', 'same', ''));
+      td.appendChild(sample(v[2], r.bg, r.small)); tr.appendChild(td);
+    });
+    document.getElementById(r.t).appendChild(tr);
+  });
+  // the toolbar strip: section 1's icons side by side in each letter
+  const ROWKEYS = ['Line', 'Arrow', 'Bent line', 'Edit points', 'Pipe', 'Freehand'];
+  ['A', 'B', 'C', 'D'].forEach(function (L) {
+    const tr = el('tr'), td = el('td', 'name', '<b>' + L + '</b>');
+    tr.appendChild(td);
+    const cell = el('td');
+    THEMES.forEach(function (th) {
+      const s = el('div', 'strip ' + th), row = el('div', 'row');
+      ROWKEYS.forEach(function () { row.appendChild(el('div', 'box bg-bar')); });
+      s.appendChild(row); cell.appendChild(s);
+    });
+    tr.appendChild(cell); tr.dataset.letter = L;
+    document.getElementById('t1row').appendChild(tr);
+  });
+
+  // ---------- after ui-pixels.js has drawn the icons for this screen ----------
+  const drawnSvg = function (box) { return box.querySelector('svg'); };
+  function ready() { return Array.prototype.every.call(document.querySelectorAll('#topbar svg'), function (g) { return g._hd === d; }); }
+  function finish() {
+    later.forEach(function (x) {
+      const strips = x.s.querySelectorAll('.box');
+      const src = drawnSvg(x.row.children[2].querySelectorAll('.box')[0]); // B, light
+      strips.forEach(function (b) { b.appendChild(x.dash ? dashesWhole(drawnSvg(x.row.children[1].querySelector('.box'))) : heavier(src, x.w)); });
+    });
+    // the toolbar strip: copies of section 1's drawn icons
+    const t1 = document.getElementById('t1').rows;
+    Array.prototype.forEach.call(document.getElementById('t1row').rows, function (tr) {
+      const col = 'ABCD'.indexOf(tr.dataset.letter) + 1;
+      tr.querySelectorAll('.strip').forEach(function (s) {
+        s.querySelectorAll('.box').forEach(function (b, i) {
+          const r = Array.prototype.find.call(t1, function (row) { return row.cells[0].textContent.indexOf(ROWKEYS[i]) === 0; });
+          const g = drawnSvg(r.cells[col].querySelector('.box')).cloneNode(true);
+          g.removeAttribute('style'); delete g.dataset.ax; delete g.dataset.ay; g._hd = d;
+          b.appendChild(g);
+        });
+      });
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(enlarge); });
+  }
+  // the enlargement: the svg as drawn (after ui-pixels.js), drawn into a canvas of this screen's pixels on its bar colour
+  function enlarge() {
+    const jobs = [];
+    document.querySelectorAll('.stripset .strip').forEach(function (s) {
+      const box = s.querySelector('.box'), g = drawnSvg(box), wrap = s.querySelector('.bigwrap');
+      if (!g || !wrap) return;
+      const cs = getComputedStyle(s), bg = getComputedStyle(box).backgroundColor;
+      const css = parseFloat(g.getAttribute('width')), W = css * d, n = Math.ceil(W - 0.01);
+      const c = g.cloneNode(true);
+      c.removeAttribute('style'); c.setAttribute('width', W); c.setAttribute('height', W); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      c.setAttribute('style', 'color:' + cs.color);
+      const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      st.textContent = '.ifill{fill:' + cs.getPropertyValue('--icon-fill') + '}.itone{fill:' + cs.getPropertyValue('--icon-tone') + '}.ired{stroke:' + cs.getPropertyValue('--icon-red') +
+        '}.igreen{stroke:' + cs.getPropertyValue('--icon-green') + '}.ipink{stroke:' + cs.getPropertyValue('--icon-pink') + '}';
+      c.insertBefore(st, c.firstChild);
+      const cv = document.createElement('canvas');
+      cv.width = n; cv.height = n; cv.className = 'big';
+      cv.style.width = cv.style.height = (n * K / d) + 'px';
+      wrap.innerHTML = ''; wrap.appendChild(cv);
+      jobs.push(new Promise(function (res) {
+        const img = new Image();
+        img.onload = function () { const x = cv.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, n, n); x.drawImage(img, 0, 0, W, W); res(); };
+        img.onerror = function () { res(); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+      }));
+    });
+    Promise.all(jobs).then(function () { placeCanvases(); markSame(); document.body.dataset.ready = '1'; });
+  }
+  // a letter that draws exactly the same pixels as A on this screen says so
+  function markSame() {
+    const px = function (c) { try { return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.join(); } catch (e) { return null; } };
+    document.querySelectorAll('section table tr').forEach(function (tr) {
+      const a = tr.cells[1] && tr.cells[1].querySelectorAll('canvas');
+      if (!a || !a.length) return;
+      const ap = Array.prototype.map.call(a, px);
+      for (let i = 2; i < tr.cells.length; i++) {
+        const b = tr.cells[i].querySelectorAll('canvas'), same = tr.cells[i].querySelector('.same');
+        if (same && ap[0] && Array.prototype.every.call(b, function (c, k) { return px(c) === ap[k]; })) same.textContent = 'the same as A on this screen';
+      }
+    });
+  }
+  // every enlargement on whole screen pixels, so one screen pixel of the icon is exactly K x K screen pixels
+  function placeCanvases() {
+    document.querySelectorAll('canvas.big').forEach(function (cv) {
+      cv.style.position = ''; cv.style.left = cv.style.top = '';
+      const r = cv.getBoundingClientRect(), fx = r.left * d - Math.round(r.left * d), fy = r.top * d - Math.round(r.top * d);
+      if (Math.abs(fx) > 0.01 || Math.abs(fy) > 0.01) { cv.style.position = 'relative'; cv.style.left = (-fx / d) + 'px'; cv.style.top = (-fy / d) + 'px'; }
+    });
+  }
+  window.addEventListener('resize', function () { if (document.body.dataset.ready) placeCanvases(); });
+  (function wait(n) { if (ready() || n > 120) finish(); else requestAnimationFrame(function () { wait(n + 1); }); })(0);
+})();
+</script>
+<script src="../../js/ui-pixels.js"></script>
+</body>
+</html>

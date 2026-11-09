@@ -26,7 +26,7 @@ Off | On. `Advanced`: `Hardware acceleration` Off | On (after a restart); `Your 
 update: a blue dot on the gear and after `Updates`, and the gear opens on `Updates`. In the browser the same window, the
 same categories and rows; Files, Updates and Hardware acceleration greyed (`.sRow.off`), their tip says why.
 
-**Left toolbar** (round 84): only tools that make something on the canvas, 18 buttons in five groups: `Select`, `Edit
+**Left toolbar** (round 84): only tools that make something on the canvas, 18 buttons (confirmed by David, 2026-11-09) in five groups: `Select`, `Edit
 points`, `Move view` | Rectangle, Circle / Oval, polygons, cloud | Line, Polyline, Arrow, Bent line, Freehand, **Pipe,
 Conveyor** | Text, Callout, Dimension | **Helpers** (round 90, his wish: text, callouts and dimensions are one group; before,
 Dimension and Helpers were). Helpers is one button with a hover panel `Helpers`: the switch `Line`

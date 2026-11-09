@@ -149,3 +149,10 @@ nothing else in this file.
 - Own choices: the recent list as a hover panel on Open (there is no File menu); Ctrl+Shift+T keeps the last 10 closed tabs with their undo; a window place within 4 px of the start's is kept (it crept at 125 %).
 - Tested: the app with real mouse and keys (dialogs, folder guard, Ctrl+S, recent, reopen on / off, window, keys, drop, second start with a drawing and a picture, Add to Greenshot for real, then undone), a test installer of another name (double-click, uninstall removes the link), the test app beside the installed one; Edge on file:// and the server unchanged; pixel test of the new screens; render test. Not tested: a real Greenshot capture.
 - Open: none.
+
+**Round 109a, 2026-11-09: icon comparison page and icon inventory for the hybrid rule.**
+- Agreed: his report (pipe, freehand, rotate rough and thin at 100 %; grid cells, opacity dots, dashed sample, circle dot) and the hybrid rule to choose from; no app change.
+- Changed: tests/icons/compare.html (new: A today by the app's own ui-icons.js / ui-pixels.js, B / C / D, true size and enlarged, light and dark), history/round-109a-icons.md (inventory, other apps, rule set); open-items, questions-for-david (rounds 84 and 103 answered), ui-bars-keys (18 buttons confirmed).
+- Own choices: C / D thicken only curves and slanted lines (straight lines stay 1 px), widths in screen px at every scaling; the toolbar strip and the reference icons in all four letters; the page reloads itself on another scaling.
+- Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark strips: no errors, every icon and enlargement on whole pixels, B / C / D differ from A at 100 % for pipe and freehand; node tests/budgets.js. No pixel, render or Text menu test: no app file changed. Not tested: his screens.
+- Open: his picks per icon (open-items.md, item 0).

@@ -53,8 +53,11 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icon round** (his plan): he reworks the icons. The Settings gear (`ICON.gear`, round 106) is a placeholder for
-   it; no other icon was added since.
+0. **The icon round** (his plan, the hybrid rule): round 109a done, the comparison page `tests/icons/compare.html` and the
+   inventory ([history/round-109a-icons.md](history/round-109a-icons.md)); **waiting for his picks** on his screens (pipe,
+   freehand, rotate, opacity, grid, dashes, circle: letters A to D). Round 109 then applies them to every icon and updates
+   the icon rules ([design/icons.md](design/icons.md)) and the pixel test. The Settings gear (`ICON.gear`) is a
+   placeholder for it.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
