@@ -9,7 +9,7 @@
 (function () {
   const DT = window.DT;
   const $ = function (id) { return document.getElementById(id); };
-  const bar = $('tabbar');
+  const bar = $('tabbar'), strip = $('tabstrip'); // the row, and the strip of tabs and + inside it (round 111)
   let n = 0, active = null;
   const tabs = [];
 
@@ -131,7 +131,7 @@
     const key = tabs.map(function (t) { return t.id + (t === active ? '>' : '') + (t.dirty ? '*' : '') + t.fileName; }).join('|');
     if (key === shown) return;
     shown = key;
-    bar.textContent = '';
+    strip.textContent = '';
     for (const t of tabs) {
       const el = document.createElement('div');
       el.className = 'tab' + (t === active ? ' active' : '') + (t.dirty ? ' dirty' : '');
@@ -149,13 +149,28 @@
       el.onmouseup = function (e) { if (e.button === 1) close(t); }; // middle click closes, like in browsers
       el.onclick = function () { if (dragged) { dragged = false; return; } switchTo(t); };
       el.onpointerdown = function (e) { press(e, t); };
-      bar.appendChild(el);
+      strip.appendChild(el);
     }
     const plus = document.createElement('button');
     plus.id = 'tabNew'; plus.title = 'New drawing in a new tab'; plus.textContent = '+';
     plus.onclick = add;
-    bar.appendChild(plus);
+    strip.appendChild(plus);
+    showActive();
   }
+  // Very many tabs (round 111): the strip scrolls without a scroll bar; the open tab is brought into view (+ stays at the
+  // strip's right end, css), and the mouse wheel over the tabs scrolls them sideways
+  function showActive() {
+    const a = strip.querySelector('.tab.active');
+    if (!a || strip.scrollWidth <= strip.clientWidth) return;
+    const s = strip.getBoundingClientRect(), r = a.getBoundingClientRect(), plusW = $('tabNew').offsetWidth;
+    if (r.left < s.left + 8) strip.scrollLeft -= s.left + 8 - r.left;
+    else if (r.right > s.right - plusW - 8) strip.scrollLeft += r.right - (s.right - plusW - 8);
+  }
+  strip.addEventListener('wheel', function (e) {
+    if (strip.scrollWidth <= strip.clientWidth || drag) return;
+    e.preventDefault();
+    strip.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  }, { passive: false });
 
   // ---------- moving a tab (round 90b, his wish: "move them so I can switch one tab to the first or the last position or any
   // position I want") ----------

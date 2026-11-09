@@ -3,12 +3,25 @@
 /* Tabs (round 29, his screenshot of Obsidian's tabs): the active tab is one surface with the top bar below it, the same
    colour, no line between them, round top corners and small inward curves at its foot; the other tabs sit behind it on
    the darker tab row, without frames, separated by short thin lines (none next to the active or a hovered tab). */
+/* Round 111: the row 8 + 32 px (was 4 + 28). In the desktop app (:root[data-frame=app], set in index.html) it has no Windows
+   title bar above it: Windows' own window buttons sit at its right end (electron/main.js, titleBarOverlay, as high as the
+   row), the row ends before them (env(titlebar-area-*), the area left of the buttons; the browser has none: 8 px), and the
+   window is grabbed on the row's free parts: the 8 px above the tabs and the free space after + (.grab, at least 48 px:
+   the strip is only as wide as its tabs and shrinks before it). Very many tabs: they shrink to 70 px first, then
+   the strip scrolls without a scroll bar (the wheel over the tabs, tabs.js), + stays at its right end (sticky). */
 #tabbar {
-  display: flex; align-items: flex-end; padding: 4px 8px 0; min-height: 32px; /* round 52: 4 + 28, whole screen pixels (was 5 + 26) */
-  background: var(--app); overflow-x: auto; overflow-y: hidden; flex: none;
+  display: flex; align-items: flex-end; height: 40px; flex: none; overflow: hidden; background: var(--app);
+  padding: 8px max(8px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))) 0 0;
 }
+#tabstrip { display: flex; align-items: flex-end; flex: 0 1 auto; min-width: 0; height: 32px; padding-left: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#tabbar .grab { flex: 1 0 0; height: 32px; }
+:root[data-frame=app] #tabbar { -webkit-app-region: drag; }
+:root[data-frame=app] #tabbar .grab { flex-basis: 48px; }
+/* the strip (tabs and +, only as wide as they are and only what is visible) and anything opened over the row (menus,
+   dialogs) take the mouse themselves; a tab scrolled out of view never blocks the grab areas */
+:root[data-frame=app] #tabstrip, :root[data-frame=app] .pop, :root[data-frame=app] dialog { -webkit-app-region: no-drag; }
 #tabbar .tab {
-  position: relative; z-index: 0; display: flex; align-items: center; gap: 6px; flex: 0 1 200px; min-width: 70px; height: 28px;
+  position: relative; z-index: 0; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; width: 200px; min-width: 70px; height: 32px;
   padding: calc(4 * var(--hair, 1px)) 4px 0 12px; border-radius: 7px 7px 0 0; /* round 52: the name 2 screen px lower (it sat high) */
   background: var(--tab); color: var(--text-2); cursor: default; white-space: nowrap;
 }
@@ -17,7 +30,7 @@
 }
 #tabbar .tab:not(.active):hover::before { background: var(--tab-hover); }
 #tabbar .tab:not(.active)::after, #tabNew::before { /* the divider on the left side */
-  content: ""; position: absolute; left: 0; top: 7px; height: 13px; width: 1px; background: var(--tab-line);
+  content: ""; position: absolute; left: 0; top: 9px; height: 13px; width: 1px; background: var(--tab-line);
 }
 /* only the dividers (inactive tabs): the active tab's ::after is its right foot and must always show (round 29b, his report) */
 #tabbar .tab:not(.active):first-child::after, #tabbar .tab.active + .tab::after, #tabbar .tab:hover + .tab:not(.active)::after,
@@ -37,7 +50,7 @@
 #tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
 #tabbar.dragging .tab.moving { z-index: 2; transition: none; }
 #tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
-#tabNew { position: relative; z-index: 0; width: 36px; height: 28px; padding: 0 0 0 6px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--text-2); }
+#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 0 0 6px; border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
 #tabNew::after { content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px 6px; border-radius: 6px; }
 #tabNew:hover::after { background: var(--tab-hover); }
 #topbar, #stylebar, #statusbar {

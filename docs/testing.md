@@ -267,6 +267,14 @@ above the screen's is cut to it at the next start. Greenshot: test the settings 
 closes his Greenshot for a moment, so keep a copy of `Greenshot.ini` and put it back (Greenshot closed) afterwards. Save
 test drawings into a folder under `C:\Users\David Grbic\` (AppData is refused) and delete it at once.
 
+**Testing the window frame** (round 111): send `WM_NCHITTEST` (0x84) for points of the page (screen pixels: the
+client origin from `ClientToScreen` plus CSS × scaling, from a DPI-aware script): 2 = grab (caption), 8 / 9 / 20 = the
+buttons (9 = maximise also brings the snap layouts), 12 = the top resize edge, 1 = the page. Then a double-click as
+`WM_NCLBUTTONDBLCLK` with that answer, the window menu as `WM_NCRBUTTONDOWN` + `WM_RBUTTONUP` (Chromium shows it on the
+button-up; its window has the class `#32768`). `--force-device-scale-factor` mixes a forced page scaling with Windows'
+real one for the frame: test the frame at the screen's own scaling only. A locked screen (LogonUI, `query user` says
+disconnected) stops painting: no screen images, no wheel or media events, no cursor.
+
 **The test app** "Drafting Tool (test)" (David's PC; agreed in round 108): a shortcut on the desktop and in the Start menu
 that starts the desktop app from the project folder with the files as they are now, beside the installed app (its own data
 folder `%APPDATA%\Drafting Tool (test)`, its own lock, no update check, "(test)" in the title; how: row "Test app" in

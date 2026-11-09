@@ -39,9 +39,11 @@
   function showTheme() {
     const c = chosenTheme(), t = c === 'system' ? (darkOS.matches ? 'dark' : 'light') : c;
     if (document.documentElement.dataset.theme !== t) DT.motion.pause(function () { document.documentElement.dataset.theme = t; }); // every colour at once
+    const css = getComputedStyle(document.documentElement), app = css.getPropertyValue('--app').trim();
     const meta = document.querySelector('meta[name=theme-color]'); // the colour of the window's title bar
-    if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--app').trim();
-    if (N) N.settings.theme(c); // the app's window frame follows
+    if (meta) meta.content = app;
+    // the app's window frame follows, and its window buttons in the tab row take the row's colour (round 111)
+    if (N) N.settings.theme(c, { color: app, symbolColor: css.getPropertyValue('--text').trim() });
     pane.querySelectorAll('[data-set=theme] button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === c); });
   }
   function setTheme(c) {

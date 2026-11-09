@@ -198,3 +198,10 @@ nothing else in this file.
 - Own choices: angle and radius 3 digits and the point (his "every other one"); Width, text height, hatch width and scale, the conveyor's sizes now calculate too; dialogs keep plain numbers.
 - Tested: his Y examples, typing over, after the value and into an emptied field, the angles, wheel and keys with real keys on the server, file:// and the desktop app; screen images at 100 / 125 / 150 %; pixel test bars, hatch, arrRect, arrPolar, dlgHelp. No render test: drawing unchanged.
 - Open: the Array panel's fields in mm (questions-for-david.md).
+
+**Round 111, 2026-11-09: the desktop app without a title bar.**
+- Agreed: his wish and the mock-up: no title bar; Windows' own buttons at the end of the tab row in light / dark; tab row 40, tabs 32 (Edge too); grab the window on the 8 px above the tabs and the free space after `+` (48 px always); many tabs shrink, then scroll.
+- Changed: electron/main.js (`titleBarStyle: 'hidden'`, `titleBarOverlay`, `FRAME`), preload.js and settings.js (the colours), index.html (`data-frame`, `#tabstrip`, `.grab`), bars.css, tabs.js (`showActive`, the wheel).
+- Own choices: the visible strip, not each tab, is "no grab" (hidden tabs blocked the grab area); no scroll bar, the wheel scrolls, `+` sticky, the open tab shown; a normal window's top 8 px stay Windows' resize edge (as in Edge), the strip grabs when maximised.
+- Tested: in the test app at 150 %: Windows' answer at every point with 1 / 12 / 30 tabs, maximised and not; double-click and window menu through Windows messages; a real drag resized it; colours for Light / Dark / System; tabs, ×, +, drag, wheel; Edge file:// and server; full pixel test (no new problem, compared with the last commit). Not tested: a real-mouse move and snap (the PC locked itself), the frame at 100 / 125 %.
+- Open: none (his try in the test app; it reaches his installed app with the next release, a full installer).

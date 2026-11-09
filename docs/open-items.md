@@ -7,7 +7,8 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 
 ## Waiting for the user's feedback
 
-Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Round 110 (X / Y / W / H for
+Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Round 111 (no title bar): his try in
+"Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
 `-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
@@ -32,6 +33,10 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
   makes was sent by hand, the entry added for real); the `.dtool` link and icon of the real installer on his PCs (tested
   with a test installer of another name); the app on a screen at 100 % or 150 % (this PC ran at 125 % on a small screen);
   Windows 10; a real mouse on the Windows Open and Save dialogs (driven through Windows messages).
+- The window without a title bar (round 111): moving the window and Aero snap with a real mouse, the snap layouts flyout
+  and the buttons' colours on screen (the PC locked itself during the test; Windows' answers at every point, the
+  double-click and the window menu were tested through Windows messages, a real drag resized the window); the frame at
+  100 % and 125 % (only this PC's 150 % is real; the page's row was checked at all three).
 - The Windows symbol panel (Win + .) itself (round 86: its event sequence, a composition, was sent through DevTools);
   Chinese or Japanese input methods.
 - The motion (round 87) on his PCs: how smooth it is on his graphics and screens, and Windows' own "Animation effects"

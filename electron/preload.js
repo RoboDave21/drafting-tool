@@ -23,7 +23,8 @@ contextBridge.exposeInMainWorld('dtNative', {
   settings: {
     get: function () { return ipcRenderer.invoke('dt-settings-get'); },
     set: function (patch) { return ipcRenderer.invoke('dt-settings-set', patch); },
-    theme: function (t) { ipcRenderer.send('dt-theme', String(t)); },
+    // the theme (light, dark, system) and the colours of the window buttons in the tab row: { color, symbolColor }
+    theme: function (t, c) { ipcRenderer.send('dt-theme', String(t), c ? { color: String(c.color), symbolColor: String(c.symbolColor) } : null); },
     greenshot: function () { return ipcRenderer.invoke('dt-greenshot-add'); },
   },
   update: {

@@ -60,6 +60,10 @@ function start() {
     width: 1400, height: 900, minWidth: 800, minHeight: 500,
     show: false,
     title: NAME,
+    // no Windows title bar (round 111): Windows' own minimise, maximise and close buttons sit at the right end of the
+    // page's tab row, as high as it; the page marks where the window is grabbed (css/bars.css, -webkit-app-region)
+    titleBarStyle: 'hidden',
+    titleBarOverlay: frameColours(nativeTheme.shouldUseDarkColors ? FRAME.dark : FRAME.light),
     icon: path.join(updater.BUNDLED, 'electron', 'drafting-tool.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -210,10 +214,18 @@ ipcMain.handle('dt-update-check', function (e) {
   return updater.check().then(function () { return updater.state(); });
 });
 ipcMain.on('dt-update-apply', function (e) { if (fromTool(e)) updater.apply(); });
-// the window's own frame (title bar) in the page's light or dark mode; 'system' follows Windows again
-ipcMain.on('dt-theme', function (e, t) {
-  if (fromTool(e) && (t === 'light' || t === 'dark' || t === 'system')) nativeTheme.themeSource = t;
+// the window's own frame in the page's light or dark mode ('system' follows Windows again), and the window buttons in the
+// tab row in the row's colours, sent by the page whenever its theme changes (js/settings.js, showTheme)
+ipcMain.on('dt-theme', function (e, t, c) {
+  if (!fromTool(e)) return;
+  if (t === 'light' || t === 'dark' || t === 'system') nativeTheme.themeSource = t;
+  const HEX = /^#[0-9a-f]{6}$/i;
+  if (win && !win.isDestroyed() && c && HEX.test(c.color) && HEX.test(c.symbolColor)) win.setTitleBarOverlay(frameColours(c));
 });
+// The window buttons until the page has sent its colours (the tab row's --app and --text in css/style.css), and their
+// height: the tab row's (css/bars.css, #tabbar)
+const FRAME = { light: { color: '#ebebeb', symbolColor: '#1e1e1e' }, dark: { color: '#1e1e1e', symbolColor: '#f2f2f2' } };
+function frameColours(c) { return { color: c.color, symbolColor: c.symbolColor, height: 40 }; }
 updater.onChange(function () {
   if (win && !win.isDestroyed() && tool && tool.ok) win.webContents.send('dt-update', updater.state());
 });

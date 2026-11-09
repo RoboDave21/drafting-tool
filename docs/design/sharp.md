@@ -17,7 +17,7 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    **24 px high** (his choice). Icon buttons **24 × 24** (`.btns button`, Lock); picture tiles
    (icon over word) may be taller. The left toolbar's buttons 36 px wide and at most 36 px high (ui-pixels.js
    `fitToolbar` makes them lower on a short window, down to about 24 px, in whole screen pixels, with as many free pixels above the 20 px icon as
-   below it). The tabs 28 px, the tab row 4 + 28.
+   below it). The tabs 32 px, the tab row 8 + 32.
 2. **Bars are a whole number of screen pixels high**, so everything below starts on whole pixels: padding and row gaps in
    multiples of 4 (top bar 6 + 24 + 6, the style bar's rows 24 with 12 between them: row gap 4 + `.brk` 4 + 4). Borders are
    fine: the browser rounds a border to whole screen pixels.
