@@ -170,3 +170,10 @@ nothing else in this file.
 - Own choices: F made from B's drawing for each screen (one stroke width, a quarter-pixel offset), so one rule serves 100, 125 and 150 %; dots unchanged; line and arrow (no bends) unchanged in the strips.
 - Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark: no errors, every icon on whole pixels; node tests/budgets.js. No app file changed, so no pixel, render or Text menu test. Not tested: his work screen.
 - Open: his F and opacity picks; a true 100 % Figma screenshot; the second AI's report (open-items.md, item 0).
+
+**Round 109d, 2026-11-09: the second opinion's icon set (G).**
+- Agreed: his brief: read the second AI's report (`round-109b\second-opinion\report.md`) and make a new set from it.
+- Changed: tests/icons/compare.html (new first section: B beside G1 / G2 / G3, circle and oval radii, dashed pipe centre line, deeper cloud valleys, opacity P1 / P2; strips with the approved icons), history/round-109a-icons.md (109d), open-items.
+- Own choices: G added after ui-pixels.js so the browser scales it the ordinary way at 125 / 150 %; G4 for the old radius at 1.25 px; P2's dots as paths (Edge drew same-size tiny circles unevenly).
+- Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark: no errors, every icon on whole pixels, P2's six dots equal; node tests/budgets.js. No app file changed, so no pixel, render or Text menu test. Not tested: his screens.
+- Open: his picks (open-items.md, item 0); the even-weight measure is for round 109.

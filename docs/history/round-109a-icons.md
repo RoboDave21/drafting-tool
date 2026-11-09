@@ -160,3 +160,24 @@ dark, no errors; in F1 and F2 straights and bends show the same dark core and so
 
 **The rule this tests:** an icon with any bend is drawn with one width and one softness for all its lines (F); an icon of
 only straight lines stays crisp 1 px; dots and the opacity icon as you pick.
+
+## 109d: the second opinion's set (2026-11-09)
+
+**The second opinion** (another AI, `round-109b\second-opinion\report.md`, outside the repository): it measured Figma
+live (at 125 % effective). Figma's icons are filled outlines exactly 1 CSS px wide, straights and bends alike, joined on
+shared tangents, rendered by the browser the ordinary way (no pixel snapping); the ellipse has radii 7 / 6 (centreline
+6.5, like our B circle); the opacity icon is an 11 px frame (outer corner 2) with ten round 1 px dots at 2 px pitch in a
+1 + 2 + 3 + 4 staircase, frame and dots one colour. Its reasons for the earlier failures: B puts a straight's ink in one
+pixel but spreads a bend's over two; C / D give bends more ink than straights; E's steps are a full pixel per step, not
+per length (45° about 1.18 times as heavy), and its light shoulder pixels read as dots. Its advice: one continuous
+outline of one width per icon, ordinary browser rendering at 125 / 150 % compared against our redraw, circle radius 6
+instead of 6.5, the pipe's centre line one dashed path, deeper cloud valleys, opacity Figma's ten dots against six larger
+round dots; a measure of "even weight" (ink per length and peak darkness, straight against bend) once a direction is set.
+
+**Variant G** (the first section of the page): the icon's own drawing, one width, added after `ui-pixels.js` so the
+browser scales it the ordinary way. G1 1 px, G2 1.25 px, G3 1 px a quarter pixel off the pixel centre; circle radius 6
+(G1, G2) or 6.5 at 1.25 px (G4), oval 7 × 5 or as today at 1.25 px; the pipe's centre line one dashed path; the cloud's
+valleys half a pixel deeper; opacity P1 Figma's as measured, P2 six round dots (1.8 / 2.25 / 2.7 px, pitch 3 / 4 / 5,
+drawn as paths: Edge drew tiny `<circle>`s of one size unevenly). At 100 % G1 equals B for most icons (the page says
+so); the visible differences there are G2, G3, the radii, the cloud and opacity. Checked at 100 / 125 / 150 %, light and
+dark, no errors.
