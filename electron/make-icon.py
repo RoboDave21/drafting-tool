@@ -1,7 +1,7 @@
 # The app icon (round 27d): a blue rounded square with a white set square, drawn separately for every size so that its
 # straight edges lie on whole pixels (only the rounded corners and the 45 degree edge are smoothed). Drawn 16 times
 # larger and reduced with a box filter: an edge on a whole pixel stays one sharp pixel step.
-# Only for changing the icon (needs Python with Pillow): python windows/make-icon.py windows/drafting-tool.ico [preview.png]
+# Only for changing the icon (needs Python with Pillow): python electron/make-icon.py electron/drafting-tool.ico [preview.png]
 import struct, io, sys
 from PIL import Image, ImageDraw
 

@@ -66,7 +66,7 @@
   DT.doc = DT.newDoc(true);
   DT.fileName = 'Untitled';
   DT.fileHandle = null;
-  DT.filePath = null; // where a double-clicked drawing is (SetupSave.cmd), until it is saved through the save window
+  DT.filePath = null; // the desktop app: where the drawing's file is (io.js saves there by its path); the browser: always null
   DT.dirty = false;
   DT.view = { zoom: 3, ox: 0, oy: 0 }; // screen px = world * zoom + offset
   DT.sel = new Set(); // ids of selected shapes

@@ -25,10 +25,11 @@ DevTools protocol, on the test server and from `file://`, light and dark. What n
 - The browser's real eyedropper pick (the API is there on `file://` in Edge and its picking mode starts, but no automated
   click reaches its overlay; the returned colour was tested with a stand-in).
 - The native Save / Open / Export dialogs (replaced by stand-ins), drag and drop of files, multi-page PDFs, Firefox, a
-  real hardware Ctrl+C between two windows (the events were sent through DevTools), two real Edge windows handing drawings
-  over, Edge's "Allow" for the clipboard on `file://`, the title bar colour of his app window, keyboard focus rings by Tab.
-- The Windows setup on his work PC (it worked, then his IT department blocked it, 2026-11-07): the real click on "Drafting
-  tool" in Greenshot's menu, the new icon in Explorer, Windows 10, a folder from a GitHub ZIP.
+  real hardware Ctrl+C between two windows (the events were sent through DevTools), Edge's "Allow" for the clipboard on `file://`, the title bar colour of his app window, keyboard focus rings by Tab.
+- The desktop app's files (round 108): a real click on "Drafting Tool" in Greenshot's menu after a screenshot (the call it
+  makes was sent by hand, the entry added for real); the `.dtool` link and icon of the real installer on his PCs (tested
+  with a test installer of another name); the app on a screen at 100 % or 150 % (this PC ran at 125 % on a small screen);
+  Windows 10; a real mouse on the Windows Open and Save dialogs (driven through Windows messages).
 - The Windows symbol panel (Win + .) itself (round 86: its event sequence, a composition, was sent through DevTools);
   Chinese or Japanese input methods.
 - The motion (round 87) on his PCs: how smooth it is on his graphics and screens, and Windows' own "Animation effects"
@@ -63,9 +64,9 @@ feature next pushes it over, or in the next docs round.
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## In progress: the desktop app (Electron)
+## Done, waiting for "Release it": the desktop app (Electron)
 
-His IT department blocked `Setup.cmd` and its helpers on his work PC; Electron apps such as Obsidian install there per user
+His IT department blocked the old Windows helper (`Setup.cmd`, removed in round 108) on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
 - **E1, done (round 103):** the app, the per-user installer, private releases built by GitHub Actions, updates at start.
 - **The gate, passed:** it installs on his work PC (his IT allowed the GitHub release address).
@@ -75,7 +76,11 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   Light | Dark | System, the update state with Check now and one button, the automatic check, hardware acceleration,
   export / import / reset of the PC settings. Not published: the next release (an installer: `electron/` changed) waits
   for his "Release it".
-- **E3:** real files: `.dtool` double-click opens in the app, Save into the opened file, the native dialogs.
+- **E3, done (round 108):** Open / Save / Save as through the Windows dialogs and by path (Ctrl+S into the opened file),
+  double-click on a `.dtool` (the installer registers it per user), Greenshot into the running app (Settings, Files, Add to
+  Greenshot), the last 10 drawings on Open, the last drawings reopened at the start (on by default), the window's place,
+  Ctrl+T / W / Shift+T; the old helper removed; "Drafting Tool (test)" on his PC. Not released: the next release is a full
+  installer (`electron/` changed); every PC gets the `.dtool` link with it.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 

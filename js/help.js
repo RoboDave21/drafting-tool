@@ -30,7 +30,10 @@
         ['Export PNG or PDF', ['Ctrl + E'], '', '', '#btnExport'],
         ['Back to Export, no change', ['Esc'], 'drawing the export window', 'window area'],
         ['Close a drawing tab', ['*Middle-click the tab'], '', 'tabs'],
-        ['Move a drawing tab', ['*Drag the tab'], 'sideways; Esc puts it back', 'tabs order rearrange']]], // round 90b
+        ['Move a drawing tab', ['*Drag the tab'], 'sideways; Esc puts it back', 'tabs order rearrange'], // round 90b
+        ['New drawing in a new tab', ['Ctrl + T'], 'desktop app', 'tab new'], // round 108: Edge keeps these three keys
+        ['Close the drawing tab', ['Ctrl + W'], 'desktop app; asks if not saved', 'tab close'],
+        ['Reopen the tab closed last', ['Ctrl + Shift + T'], 'desktop app', 'tab restore closed again']]],
       ['Undo and repeat', [
         ['Undo', ['Ctrl + Z'], '', '', '#btnUndo'],
         ['Redo', ['Ctrl + Y', 'Ctrl + Shift + Z'], '', '', '#btnRedo'],

@@ -117,6 +117,11 @@
       else if (k === 'e') DT.io.exportDialog();
       else if (k === 'g') { if (e.shiftKey) DT.ungroupSel(); else DT.groupSel(); }
       else if (k === ',') DT.settings.open(); // the Settings window (settings.js)
+      else if (window.dtNative && (k === 'w' || k === 't')) { // the desktop app only (Edge keeps these keys): close, new, reopen a tab
+        if (k === 'w') DT.tabs.close(DT.tabs.active());
+        else if (e.shiftKey) DT.tabs.reopenClosed();
+        else DT.tabs.add();
+      }
       else used = false;
     } else if (k === ' ') {
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = DT.PAN_CURSOR; spaceAt = performance.now(); spaceUsed = e.repeat; }

@@ -142,3 +142,10 @@ nothing else in this file.
 - Own choices: the old headings "Data model" and "Sharp at every scaling" stay as one-line pointers, so the code comments that name them still lead there (no app file touched); START.md's rounds 92 to 98 bullet shortened to stay under 12 KB.
 - Tested: node tests/budgets.js (only README over its soft limit); a word count of old against new files (only the rewritten intro lines differ). No render, pixel or Text menu test: no app file changed.
 - Open: none.
+
+**Round 108, 2026-11-09: the desktop app's own files (Electron E3); the old Windows helper removed.**
+- Agreed: his brief: Open / Save / Save as through the Windows dialogs and by path, double-click and Greenshot into the running app, the last 10 drawings, reopen at start (on), the window's place, Ctrl+T / W / Shift+T, the helper removed, a "(test)" shortcut; no release.
+- Changed: electron/files.js, greenshot.js, installer.nsh (new), main.js, preload.js, prefs.js, package.json (`.dtool` type, icon in electron/); js/recent.js (new), io.js, tabs.js, backup.js, settings.js (Files), ui-keys.js; tests/test-app.js; Setup.cmd, SetupSave.cmd, Uninstall.cmd and windows/ deleted.
+- Own choices: the recent list as a hover panel on Open (there is no File menu); Ctrl+Shift+T keeps the last 10 closed tabs with their undo; a window place within 4 px of the start's is kept (it crept at 125 %).
+- Tested: the app with real mouse and keys (dialogs, folder guard, Ctrl+S, recent, reopen on / off, window, keys, drop, second start with a drawing and a picture, Add to Greenshot for real, then undone), a test installer of another name (double-click, uninstall removes the link), the test app beside the installed one; Edge on file:// and the server unchanged; pixel test of the new screens; render test. Not tested: a real Greenshot capture.
+- Open: none.

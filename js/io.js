@@ -7,6 +7,8 @@
   const DT = window.DT;
   const $ = function (id) { return document.getElementById(id); };
 
+  // the desktop app's bridge (electron/preload.js): Open and Save through the Windows dialogs, by the file's path
+  const N = window.dtNative && window.dtNative.files ? window.dtNative.files : null;
   const PROJECT_TYPE = [{ description: 'Drafting Tool drawing', accept: { 'application/json': ['.dtool'] } }];
   const PAPER = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841], A0: [841, 1189] };
   const MAX_SIDE = 16000, MAX_PIXELS = 120e6; // browser canvas limits
@@ -95,14 +97,15 @@
   // a new drawing opens in a new tab (tabs.js)
   function newDoc() { DT.tabs.add(); }
 
-  async function loadProject(file, handle) {
+  // path: where the drawing is on the disk (the desktop app; Ctrl+S writes back there)
+  async function loadProject(file, handle, path) {
     const obj = JSON.parse(await file.text());
     if (!obj || obj.app !== 'drafting-tool' || !Array.isArray(obj.shapes)) throw new Error('This is not a Drafting Tool file.');
-    await loadDoc(obj, file.name.replace(/\.(dtool|json)$/i, ''), handle);
+    await loadDoc(obj, file.name.replace(/\.(dtool|json)$/i, ''), handle, path);
   }
   // Opens a drawing in a new tab (or in the active one if it is an untouched new drawing).
   // Also used to restore a crash backup (backup.js).
-  async function loadDoc(obj, name, handle) {
+  async function loadDoc(obj, name, handle, path) {
     DT.tabs.fresh();
     DT.doc = Object.assign(DT.newDoc(), obj);
     DT.migrate(DT.doc);
@@ -111,16 +114,27 @@
     DT.prunePlans(DT.tabs.docs());
     DT.sel = new Set();
     DT.fileHandle = handle || null;
-    DT.filePath = null;
+    DT.filePath = path || null;
     DT.fileName = name;
     DT.resetHistory();
     DT.setTool('select');
     DT.fit();
   }
 
+  // the desktop app: a drawing read by its path ({ path, name, data } from electron/files.js). One that is open already
+  // is shown instead of opening it twice.
+  async function openRead(r) {
+    if (!r) return;
+    if (r.error) { DT.toast(r.error, 7000); return; }
+    if (r.missing) { DT.toast('Not found: ' + r.path, 7000); return; }
+    const t = DT.tabs.withPath(r.path);
+    if (t) { DT.tabs.switchTo(t); DT.refresh(); return; }
+    await loadProject(new File([r.data], r.name, { type: 'application/json' }), null, r.path);
+  }
   async function open() {
     try {
-      if (window.showOpenFilePicker) {
+      if (N) await openRead(await N.open());
+      else if (window.showOpenFilePicker) {
         const hs = await window.showOpenFilePicker({ types: PROJECT_TYPE, id: 'drawings' });
         await loadProject(await hs[0].getFile(), hs[0]);
       } else {
@@ -129,21 +143,27 @@
     } catch (e) { fail(e); }
   }
 
-  // A drawing double-clicked in Explorer (with SetupSave.cmd) knows where its file is (DT.filePath),
-  // but a web page cannot open the save window there. So its first Save puts the whole path into
-  // the clipboard: in the save window Ctrl+V, Enter, Yes replaces the file.
+  // The desktop app saves by the drawing's path: Ctrl+S straight back into the opened, double-clicked or saved file;
+  // Save as (or a new drawing) through the Windows Save window, which starts next to the file or in the last folder.
+  async function saveNative(saveAs) {
+    let p = !saveAs && DT.filePath;
+    if (!p) p = await N.saveDialog(DT.fileName, DT.filePath);
+    if (!p) return false; // cancelled
+    const r = await N.write(p, JSON.stringify(DT.docForSave()));
+    if (!r || r.error) { DT.toast('Not saved. ' + (r ? r.error : ''), 9000); return false; }
+    DT.filePath = r.path; DT.fileHandle = null; DT.fileName = r.name.replace(/\.(dtool|json)$/i, '');
+    DT.dirty = false;
+    DT.refresh();
+    DT.toast('Saved.', 1500);
+    return true;
+  }
   async function save(saveAs) {
     try {
+      if (N && (saveAs || DT.filePath || !DT.fileHandle)) return await saveNative(saveAs); // a file handle from an older backup: written as before
       const name = DT.fileName + '.dtool';
-      if (!saveAs && !DT.fileHandle && DT.filePath && window.showSaveFilePicker) {
-        try {
-          await navigator.clipboard.writeText(DT.filePath);
-          DT.toast('The place of the original file is in the clipboard. In the save window press Ctrl+V, then Enter, then Yes to replace it.', 15000);
-        } catch (e) { DT.toast('The original file is ' + DT.filePath, 15000); }
-      }
       let handle = !saveAs && DT.fileHandle ? DT.fileHandle : await getSaveHandle(name, PROJECT_TYPE, 'drawings');
       await writeOut(handle, new Blob([JSON.stringify(DT.docForSave())],{ type: 'application/json' }), name);
-      if (handle) { DT.fileHandle = handle; DT.filePath = null; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
+      if (handle) { DT.fileHandle = handle; DT.fileName = handle.name.replace(/\.(dtool|json)$/i, ''); }
       DT.dirty = false;
       DT.refresh();
       DT.toast('Saved.', 1500);
@@ -159,7 +179,11 @@
     try {
       const pdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
       if (/\.(dtool|json)$/i.test(file.name)) {
-        await loadProject(file, await Promise.resolve(handle).catch(function () { return null; }));
+        const p = N ? N.pathOf(file) : ''; // the desktop app: a dropped drawing saves back by its path
+        const t = p && DT.tabs.withPath(p);
+        if (t) { DT.tabs.switchTo(t); DT.refresh(); return; }
+        await loadProject(file, p ? null : await Promise.resolve(handle).catch(function () { return null; }), p || null);
+        if (p) N.opened(p);
       }
       else if (!pdf && !/^image\//.test(file.type)) DT.toast('This file type is not supported. Use a PDF, an image or a .dtool file.');
       else if (!DT.doc.shapes.length) await importPlan(file);
@@ -389,43 +413,26 @@
     } catch (e) { fail(e); }
   }
 
-  // ---------- file handed over from Windows ----------
-  // A double-click on a .dtool file or Greenshot's "Drafting tool" start windows\DraftingTool.exe
-  // (or open-file.ps1). A page opened from file:// cannot be handed a file and cannot read one, but
-  // it can load a script: the helper writes the file into inbox/<id>.js and opens index.html?inbox=<id>.
+  // ---------- files handed over by Windows (the desktop app) ----------
+  // A double-clicked .dtool, a Greenshot screenshot or a file dropped on the app's icon (electron/files.js): each in a
+  // new tab (or the active one if it is an untouched new drawing). A drawing that is open already is shown; a PDF or a
+  // picture becomes the Plan of its new drawing (round 81), as a dropped one does in an empty drawing.
   const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', webp: 'image/webp', dtool: 'application/json', json: 'application/json' };
-  function fromInbox() {
-    const m = /[?&]inbox=([\w-]+)/.exec(location.search);
-    if (!m) return Promise.resolve();
-    history.replaceState(null, '', location.pathname + location.hash); // a reload must not open it again
-    return new Promise(function (resolve) {
-      const s = document.createElement('script');
-      s.src = 'inbox/' + m[1] + '.js';
-      s.onload = function () {
-        const f = window.DT_INBOX;
-        delete window.DT_INBOX;
-        s.remove();
-        if (!f || f.id !== m[1]) return resolve();
-        const ext = (/\.(\w+)$/.exec(f.name) || [])[1] || '';
-        // the drawings of a tool window that is already open come over here first (tabs.js);
-        // the file from Windows always gets a tab of its own
-        DT.tabs.join().then(function () {
-          DT.tabs.fresh();
-          return importFile(new File([DT.b64ToBytes(f.data)], f.name, { type: MIME[ext.toLowerCase()] || '' }));
-        }).then(function () {
-          if (f.path && /^(dtool|json)$/i.test(ext)) { DT.filePath = f.path; DT.tabs.render(); } // from DraftingToolSave.exe (SetupSave.cmd)
-          // a screenshot (Greenshot) or a PDF comes into this new, empty drawing: a Plan with the scale question (round 81)
-          resolve();
-        });
-      };
-      s.onerror = function () {
-        s.remove();
-        DT.toast('The file from Windows is no longer there (it is kept for a few minutes). Open it again.', 7000);
-        resolve();
-      };
-      document.head.appendChild(s);
-    });
+  let handing = Promise.resolve(), started = false;
+  function takeHanded() {
+    if (!N || !started) return handing;
+    handing = handing.then(function () { return N.take(); }).then(async function (list) {
+      for (const f of list || []) {
+        if (f.error) { DT.toast(f.name + ': ' + f.error, 7000); continue; }
+        if (f.path) { await openRead(f).catch(fail); continue; }
+        const ext = ((/\.(\w+)$/.exec(f.name) || [])[1] || '').toLowerCase();
+        DT.tabs.fresh();
+        await importFile(new File([f.data], f.name, { type: MIME[ext] || '' }));
+      }
+    }).catch(fail);
+    return handing;
   }
+  if (N) N.onHanded(takeHanded);
 
   // file dialogs and saving: meanwhile this window does not hand its drawings to another one (tabs.js)
   function busy(fn) {
@@ -436,6 +443,9 @@
   }
   DT.io = {
     newDoc: newDoc, open: busy(open), save: busy(save), loadDoc: loadDoc, importFile: importFile, exportDialog: busy(exportDialog),
+    openRead: openRead, // the desktop app: a recent or reopened drawing (ui-recent.js, backup.js)
+    // after the start (backup.js): the files Windows handed over come in now and whenever they arrive
+    handed: function () { started = true; return takeHanded(); },
     importPlan: function () { $('fileImport').click(); },
     planScale: function (s) { return planScale(s, false, true); }, // Resize > Plan scale
     firstPlanScale: function (s) { return planScale(s, true); }, // round 81: Use as plan on the only thing in the drawing
@@ -448,5 +458,4 @@
   (function firstFit() {
     if ($('stage').clientWidth > 100) DT.fit(); else requestAnimationFrame(firstFit);
   })();
-  DT.io.ready = fromInbox(); // resolves once a file handed over from Windows is open (backup.js waits for it)
 })();

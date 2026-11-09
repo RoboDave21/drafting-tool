@@ -239,6 +239,13 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 canvas.hpic { display: block; flex: none; }
 #hatchPatRow > .plbl { line-height: calc(44px + 2 * var(--g2, 2px)); } /* level with the middle of the first row of tiles */
 #resizePop .menu button:disabled { opacity: var(--dis); }
+/* the desktop app's recent drawings under Open (recent.js): the name and its folder on one line each, cut with … */
+#recentPop .menu { width: 320px; }
+#recentPop .menu button > div { flex: 1; min-width: 0; }
+#recentPop .menu b, #recentPop .menu span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#recentPop .menu button.off { opacity: var(--dis); }
+#recentPop .menu button.off:hover { background: transparent; }
+#recentPop .none { padding: 4px 8px; font-size: 12px; }
 
 /* ---------- tooltips (round 83, ui-tips.js): the app's own, in the menu look ----------
    One line is 24 px high (4 + 16 + 4), every further line 16 px, the width a multiple of 4 px, placed on whole screen
@@ -254,9 +261,6 @@ canvas.hpic { display: block; flex: none; }
 #tip .tPlus { color: var(--text-3); font-size: 11px; }
 
 /* ---------- a window whose drawings moved to another window ---------- */
-#movedNote { display: none; position: fixed; inset: 0; z-index: 50; background: var(--veil); align-items: center; justify-content: center; }
-#movedNote.open { display: flex; }
-#movedNote > div { max-width: 420px; padding: 20px 24px; background: var(--pop); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
 
 /* icons (round 26): the inside of an icon and its coloured strokes follow the mode (ui.js ICON) */
 svg .ifill { fill: var(--icon-fill); }

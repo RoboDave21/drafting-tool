@@ -3,10 +3,6 @@
 /*.pdf
 /*.png
 
-# built on each PC by Setup.cmd, and files handed over from Windows (can be customer plans)
-/windows/*.exe
-/inbox/
-
 # the render test writes its reference and diff pictures here (tests/render/README.md)
 /tests/render/out/
 

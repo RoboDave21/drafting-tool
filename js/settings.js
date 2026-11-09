@@ -8,11 +8,14 @@
  *   interface changes: the drawing, plans, exports and the palettes stay on white paper. index.html sets the mode before
  *   the page is first drawn.
  * Edge shows exactly what the app shows (his wish); what only the app can do is greyed there, its tip says why.
+ * - Files (works in the desktop app): Reopen last drawings (on by default; js/backup.js), Clear recent files (the list
+ *   under Open, js/recent.js), Add to Greenshot (electron/greenshot.js; asks before it closes Greenshot); the result of
+ *   a click stands in place of the row's note.
  * - Updates (works in the desktop app, window.dtNative): the version running, the state in plain words, Check now, the one
  *   button that does what is needed (Restart now for new tool files, Install and restart for an installer), the automatic
  *   check at start, the time of the last check. A ready update puts a blue dot on the gear and on the word Updates.
  * - Advanced: Hardware acceleration (works in the desktop app; electron/prefs.js, read before the window opens, so after a
- *   restart); Your settings: Export (every dt.* preference of localStorage, and in the app its own two switches, into one
+ *   restart); Your settings: Export (every dt.* preference of localStorage, and in the app its own switches, into one
  *   file), Import (after a question; replaces them), Reset (after a question; back to how the tool starts on a new PC).
  *   Drawings (their tabs, the crash backup in IndexedDB) are never touched. Works in the browser too, so settings can be
  *   carried from Edge to the app and between PCs.
@@ -52,6 +55,7 @@
   const cats = $('setCats'), pane = $('setPane');
   const CATS = [
     { id: 'general', name: 'General' },
+    { id: 'files', name: 'Files' },
     { id: 'updates', name: 'Updates' },
     { id: 'advanced', name: 'Advanced' },
     { id: 'about', name: 'About' },
@@ -60,6 +64,10 @@
   let app = null; // the app's own settings: { autoCheck, hardwareAcceleration, gpuNow }
   let upd = null; // the update state (updater.js state())
   let msg = ''; // the line under Export / Import / Reset
+  let fmsg = { recent: '', gs: '' }; // Files: the result of Clear recent files and Add to Greenshot
+  const REOPEN = 'At the start, the drawings that were open when the app closed. Unsaved ones come from the crash backup.';
+  const RECENT = 'The last 10 drawings, shown when the mouse rests on Open.';
+  const GS = 'Greenshot can then send a screenshot here: it opens as a new drawing.';
 
   // cls 'off': greyed, with tip the reason (in the browser the rows that only the desktop app can do; greyed, not hidden)
   function row(label, note, ctl, cls, tip) {
@@ -103,6 +111,20 @@
       return row('Theme', 'System follows the Windows setting. The drawing always stays on white paper.',
         seg('theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], chosenTheme()));
     }
+    if (id === 'files' && !N) { // the browser: the same rows, greyed
+      const why = 'Only in the desktop app: Edge opens and saves through its own windows';
+      return row('Reopen last drawings', REOPEN, seg('reopen', ONOFF, 'on', true), 'off', why) +
+        row('Recent drawings', RECENT, '<button type="button" disabled>Clear recent files</button>', 'off', why) +
+        row('Greenshot', GS, '<button type="button" disabled>Add to Greenshot</button>', 'off', why);
+    }
+    if (id === 'files') {
+      const none = app && !app.recent;
+      return row('Reopen last drawings', REOPEN, seg('reopen', ONOFF, app && !app.reopen ? 'off' : 'on')) +
+        row('Recent drawings', esc(fmsg.recent || RECENT), '<button type="button" id="setClearRecent"' + (none ? ' disabled title="The list is empty"'
+          : ' title="Empties the list under Open; the drawings themselves stay where they are"') + '>Clear recent files</button>') +
+        row('Greenshot', '<span' + (fmsg.gs === 'busy' ? '>Working…' : '>' + esc(fmsg.gs || GS)) + '</span>', '<button type="button" id="setGreenshot"' +
+          (fmsg.gs === 'busy' ? ' disabled' : '') + ' title="Puts the Drafting Tool into the menu of Greenshot; asks before it closes Greenshot for a moment">Add to Greenshot</button>');
+    }
     if (id === 'updates' && !N) { // the browser: the same rows, greyed (Edge gets a new version as a new copy of the tool folder)
       const why = 'Only in the desktop app: in Edge a new version comes as a new copy of the tool folder';
       return row('Version', '', '<span class="sVal">Browser version</span>', 'off', why) +
@@ -126,7 +148,7 @@
           'Only in the desktop app: Edge has its own (Edge settings, System and performance, Use graphics acceleration)')) +
         '<div class="sSec">Your settings</div>' +
         row('Export, import or reset', 'Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard' +
-          ' (in the app also updates and hardware acceleration), in one file: for another PC, or from the browser to the app. Drawings are never touched.', '', 'sWide') +
+          ' (in the app also updates, hardware acceleration and Reopen last drawings), in one file: for another PC, or from the browser to the app. Drawings are never touched.', '', 'sWide') +
         row('', '<span id="setMsg">' + esc(msg) + '</span>', '<button type="button" id="setExport" title="Save your settings into a file">Export…</button>' +
           '<button type="button" id="setImport" title="Read settings from such a file (asks first)">Import…</button>' +
           '<button type="button" id="setReset" title="Back to how the tool starts on a new PC (asks first)">Reset…</button>', 'sBtns');
@@ -162,7 +184,7 @@
     DT.ui.closePops();
     if (which) cat = which;
     else if (N && updWords(upd).ready) cat = 'updates'; // the dot on the gear leads there
-    msg = '';
+    msg = ''; fmsg = { recent: '', gs: '' };
     dlg.showModal();
     fitHeight();
     render();
@@ -203,7 +225,7 @@
     if (!b || b.disabled) return;
     const s = b.parentElement && b.parentElement.dataset.set;
     if (s === 'theme') { setTheme(b.dataset.v); return; }
-    if (s === 'autoCheck' || s === 'hardwareAcceleration') {
+    if (s === 'autoCheck' || s === 'hardwareAcceleration' || s === 'reopen') {
       const patch = {};
       patch[s] = b.dataset.v === 'on';
       b.parentElement.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
@@ -215,6 +237,14 @@
       render();
       N.update.check().then(function (u) { if (u) { upd = u; render(); } });
     } else if (b.id === 'setApply') N.update.apply();
+    else if (b.id === 'setClearRecent') {
+      N.files.clearRecent().then(function () { app = Object.assign(app || {}, { recent: 0 }); fmsg.recent = 'Cleared. Your drawings stay where they are.'; render(); });
+    } else if (b.id === 'setGreenshot') {
+      fmsg.gs = 'busy';
+      render();
+      N.settings.greenshot().then(function (t) { fmsg.gs = String(t || ''); render(); })
+        .catch(function () { fmsg.gs = 'Something went wrong. Greenshot was not changed.'; render(); });
+    }
     else if (b.id === 'setExport') exportPrefs();
     else if (b.id === 'setImport') { $('fileSettings').value = ''; $('fileSettings').click(); }
     else if (b.id === 'setReset') resetPrefs();
@@ -247,7 +277,7 @@
     prefKeys().sort().forEach(function (k) { data.prefs[k] = localStorage.getItem(k); });
     if (N) {
       const s = await N.settings.get().catch(function () { return null; });
-      if (s) data.app = { autoCheck: s.autoCheck, hardwareAcceleration: s.hardwareAcceleration };
+      if (s) data.app = { autoCheck: s.autoCheck, hardwareAcceleration: s.hardwareAcceleration, reopen: s.reopen };
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     try {
@@ -291,7 +321,7 @@
     $('setImportWhen').textContent = isFinite(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'at an unknown time';
     if (await DT.ui.openDialog($('dlgSetImport')) !== 'ok') return;
     replacePrefs(data.prefs);
-    if (N && data.app) await N.settings.set({ autoCheck: data.app.autoCheck !== false, hardwareAcceleration: data.app.hardwareAcceleration !== false }).catch(function () {});
+    if (N && data.app) await N.settings.set({ autoCheck: data.app.autoCheck !== false, hardwareAcceleration: data.app.hardwareAcceleration !== false, reopen: data.app.reopen !== false }).catch(function () {});
     applyAll();
     msg = 'Imported from ' + f.name + '.';
     await refreshApp();
@@ -300,7 +330,7 @@
   async function resetPrefs() {
     if (await DT.ui.openDialog($('dlgSetReset')) !== 'ok') return;
     replacePrefs({});
-    if (N) await N.settings.set({ autoCheck: true, hardwareAcceleration: true }).catch(function () {});
+    if (N) await N.settings.set({ autoCheck: true, hardwareAcceleration: true, reopen: true }).catch(function () {});
     applyAll();
     msg = 'Back to the defaults.';
     await refreshApp();

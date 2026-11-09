@@ -10,8 +10,8 @@ shapes, lines, text, dimensions, pipes, conveyors and callouts in real units, sa
 Later also process flow diagrams.
 
 - Local folder: `C:\Users\David Grbic\Coding\Programs\drafting-tool`; GitHub (private): https://github.com/RoboDave21/drafting-tool, branch `main`.
-- Run it: double-click `index.html` (Edge or Chrome). No installation, no build step. `Setup.cmd` (once per PC) lets Windows
-  open `.dtool` files and Greenshot send screenshots to the tool ([features/windows-desktop.md](features/windows-desktop.md)).
+- Run it: double-click `index.html` (Edge or Chrome). No installation, no build step. Also a desktop app (`electron/`,
+  [features/windows-desktop.md](features/windows-desktop.md)).
 - For automated testing serve the folder: `python -m http.server 8765` (`.claude/launch.json` does this) and open
   `http://localhost:8765`; and always test from `file://` too.
 
@@ -53,20 +53,20 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-09)
 
-- Rounds 1 to 107 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+- Rounds 1 to 108 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Round 104:
   docs have a soft and a hard limit, files grow by splitting, never by cutting ([testing.md](testing.md), "Size budgets").
 - Rounds 92 to 98, the clean-up: every doc in the present tense; `tools.js`, `core.js`, `style.css`, `render.js` split
   as pure moves (the analysis: [history/round-95-analysis.md](history/round-95-analysis.md); the files: [code.md](code.md)).
-- Recent: rounds 103 and 105, the desktop app and its small updates (rows "Desktop app", "Small updates" in
+- Recent: rounds 103, 105 and 108, the desktop app, its updates and its own files; the old helper removed (rows in
   [features/windows-desktop.md](features/windows-desktop.md)); round 102, the pipe, freehand and opacity icons redrawn sharp, the second row reads Position, then Size ([design/icons.md](design/icons.md)); round 101, a short press is a click in every two-click tool, new drawings start the screw motor at the start ([features/drawing-tools.md](features/drawing-tools.md)); round 100, every tooltip judged one by one, never over a panel ([design/guidelines.md](design/guidelines.md)); round 99, the chosen colour square's ring blue ([features/style.md](features/style.md)); round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **In progress:** the desktop app (Electron): E1, E2a, E2b done (rounds 103, 105, 106 the Settings window); next
-  E3 ([open-items.md](open-items.md)). **Planned next:** the template library,
+- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); not released yet: the next release is a full
+  installer, only when David says "Release it" ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 
@@ -90,7 +90,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 | pictures and PDF pages (Plan or Object), import and plan scale, crop, background, lines, fill inside, fade, plan sharpness | [features/images-pdf.md](features/images-pdf.md) | | the same file |
 | snapping, the grid, snap points, the extension guide, the direction guides | [features/snapping.md](features/snapping.md) | | the same file |
 | save / open, PNG / PDF export, tabs, crash backup, reload | [features/files-export.md](features/files-export.md) | | the same file |
-| Windows double-click, Greenshot, `Setup.cmd`; the desktop app (installer, updates, its files) | [features/windows-desktop.md](features/windows-desktop.md); [testing.md](testing.md) "The desktop app" | | the same file |
+| the desktop app (installer, updates, its files, double-click, Greenshot, the test app) | [features/windows-desktop.md](features/windows-desktop.md); [testing.md](testing.md) "The desktop app" | | the same file |
 | what a `.dtool` holds, a shape type's keys, `DT.migrate` | [data-model.md](data-model.md) | the render test | the same file |
 | sizes, pixels, sharp at 100 / 125 / 150 % | [design/sharp.md](design/sharp.md) | the pixel test for those screens | the same file |
 | the top bar, coordinates, dialogs, the right-click menu, Space = repeat, the clipboard, keys, the Keyboard shortcuts window | [features/ui-bars-keys.md](features/ui-bars-keys.md) | a new shortcut: a row in `js/help.js` | the same file |

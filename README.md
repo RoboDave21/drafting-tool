@@ -14,9 +14,20 @@ The same tool as a Windows program; it updates itself. For colleagues:
 
 **Advanced settings (only in the app):** `Hardware acceleration` (on: the graphics card helps drawing; switch it off if the window flickers or stays blank; it applies after a restart).
 
-**Good to know:** Save and Open work as in Edge (not into system folders, e.g. AppData). Drawings stay where you save them, also on update or uninstall. Settings and crash backup are separate from Edge's: to take your settings along, use `Settings` → `Advanced` → `Export…` in Edge and `Import…` in the app. A double-click on a `.dtool` does not open it yet.
+**Files (only in the app):**
+- `Open`, `Save` and `Save as` use the Windows windows; they start in the folder you used last (`Save as` next to the drawing's own file). Not into system folders (e.g. AppData): the app says so and lets you choose another folder.
+- Ctrl+S (or `Save`) saves straight into the drawing's file without asking: after `Open`, after a double-click in Explorer, after a drop onto the window, after the first `Save as`. The tab and the window title show the file's name.
+- **Double-click a `.dtool`** in Explorer: it opens in the app, as a new tab if the app is already open (a drawing that is open already is just shown). The installer sets this up for your Windows user, with the app's icon on `.dtool` files; uninstalling removes it.
+- **Recent drawings:** rest the mouse on `Open`: the last 10 drawings you opened or saved; a click opens one. One that was moved, renamed or deleted is greyed. `Settings` → `Files` → `Clear recent files` empties the list (the drawings stay where they are).
+- **Your drawings come back:** at the start the app opens the drawings that were open when you closed it, in their order, saved ones from their files and unsaved ones from the crash backup (still unsaved, with their blue dot). `Settings` → `Files` → `Reopen last drawings` off: the app starts empty and offers unsaved drawings as before (`Restore` / `Discard`).
+- The window keeps its place, size and maximised state.
+- **Keys:** Ctrl+T a new drawing, Ctrl+W closes the drawing's tab (asks if it is not saved), Ctrl+Shift+T opens the tab you closed last again, as it was (also its undo). In Edge these keys stay Edge's.
 
-**Uninstall:** `Settings` → `Apps` → `Installed apps` → `Drafting Tool` → `…` → `Uninstall`.
+**Greenshot (only in the app):** `Settings` → `Files` → `Add to Greenshot` puts `Drafting Tool` into Greenshot's menu (only when you click it). If Greenshot is running it asks first, closes Greenshot for a moment and starts it again; Greenshot's settings from before are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`. If Greenshot is not installed, it says so. After a screenshot choose `Drafting Tool` in Greenshot's menu: the screenshot opens in the app as a new drawing with the screenshot as its plan (the scale question follows).
+
+**Good to know:** Drawings stay where you save them, also on update or uninstall. Settings, recent drawings and crash backup are separate from Edge's: to take your settings along, use `Settings` → `Advanced` → `Export…` in Edge and `Import…` in the app.
+
+**Uninstall:** `Settings` → `Apps` → `Installed apps` → `Drafting Tool` → `…` → `Uninstall`. It also removes the link of `.dtool` files to the app.
 
 ## Install and start (in the browser)
 
@@ -32,7 +43,7 @@ On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is a
 
 **Keep your drawings outside the tool folder**, for example in `Documents\Drawings`. Then updating the tool never touches them.
 
-**Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected. If you use the Windows setup below, double-click `Setup.cmd` again afterwards.
+**Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected.
 
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
@@ -41,38 +52,7 @@ On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is a
 - Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF or an image lands where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V.
 - **How it comes in decides nothing:** `Import`, a drop, Ctrl+V and Greenshot all do the same. Into an **empty drawing** a PDF page or an image becomes a **plan** to draw on and the tool asks its scale; into a drawing that has anything in it, it becomes an **object** you can place anywhere. Right-click it to switch: `Use as plan` / `Use as object`.
-- After the one-time Windows setup (next section): double-click a `.dtool` drawing in Explorer, or choose `Drafting tool` in Greenshot's menu.
-
-**Open files from Windows (one-time setup)**
-
-A web page cannot be opened by Windows with a file, so the folder contains a small helper. After this setup:
-- the tool opens in **its own window** (Edge without tabs and address bar, separate from your browser windows), started from the new `Drafting Tool` shortcut on the desktop or in the Start menu. To start it from the taskbar, right-click the shortcut in the Start menu and choose `Pin to taskbar`. Maximise the window once; Edge remembers its size;
-- a double-click on a `.dtool` drawing in Explorer opens it in such a window, and `.dtool` files get the tool's blue icon;
-- Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as its plan, filling the screen, ready to draw on; the scale question offers `Two points on the plan` or `Later` (see "Plans and objects" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V: there it becomes an object.
-
-The setup needs no administrator rights, downloads nothing and only changes settings of your own Windows user. Once per PC:
-1. Double-click `Setup.cmd` in the tool folder. A black window explains each step.
-   - If Windows shows "Windows protected your PC" (happens when the folder came as a ZIP from the internet): click `More info`, then `Run anyway`.
-2. It builds the helper with a program that is part of Windows and sets up the `.dtool` files.
-3. If Greenshot is running, it asks whether it may close Greenshot for a moment to add `Drafting tool` to Greenshot's menu. Press `Y`. Greenshot starts again by itself.
-4. Press any key to close the window. Test it: double-click a `.dtool` drawing.
-
-Good to know:
-- The first `Save` of a double-clicked drawing asks where (a web page may not save over a file it did not pick itself): the window opens in the folder of your last drawing with the name filled in, so usually Enter and `Yes`. After that Ctrl+S saves straight to it.
-- If the tool is already open, a double-clicked drawing (or a Greenshot screenshot) opens in a new window in front and the open window's drawings move into it as tabs, with undo, zoom and unsaved changes; the old window closes. If it is busy (a question or a Save dialog is open, you are typing), the file gets a window of its own.
-- Double-clicking `index.html` still works and opens the tool as a normal browser tab.
-- Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
-
-**Save into a double-clicked drawing (optional, second setup).** Makes that first `Save` easier: double-click `SetupSave.cmd` (after `Setup.cmd`). From then on a double-clicked drawing remembers where its file is. The first `Save` (or Ctrl+S) puts the whole path of the file into the clipboard and says so; in the save window press **Ctrl+V**, **Enter** and **Yes** (replace). After that, Ctrl+S saves straight into the file. This also works after a reload.
-- It is a separate small program (`windows\DraftingToolSave.exe`), so `Setup.cmd` stays as it is. If `SetupSave.cmd` says it cannot run on a PC (company rules), nothing changes: double-click keeps working as before.
-- To go back to how it was: double-click `Setup.cmd` again. `Uninstall.cmd` removes both.
-- The first Save overwrites what was in the clipboard.
-
-**If the company blocks it.** Some companies do not allow programs that were made on the PC itself. Setup then says so and switches by itself to a second way that does the same with PowerShell (part of Windows). With that way a black window can flash up for a moment when a file opens. If both ways are blocked, setup says so and changes nothing; then use drag and drop and Ctrl+V as described above.
-
-**Add Greenshot by hand** (only if setup could not do it, or you answered `N`): right-click the Greenshot icon next to the clock → `Preferences` → tab `Plugins` → `External command` → `Configure` → `New`. Name `Drafting tool`; the command and the argument are the exact lines setup shows (the helper `windows\DraftingTool.exe` with the argument `"{0}"`, quotes included). `OK`, `OK`.
-
-**Undo it:** double-click `Uninstall.cmd`. It removes the `.dtool` setting, the two `Drafting Tool` shortcuts, the Greenshot entry (asks before closing Greenshot), the helper and the `inbox` folder. The tool keeps working by double-clicking `index.html`. Your drawings are not touched. Greenshot's settings from before the setup are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`.
+- In the desktop app also: double-click a `.dtool` drawing in Explorer, or choose `Drafting Tool` in Greenshot's menu (see "The desktop app").
 
 ## How to use it
 
@@ -481,16 +461,16 @@ An older drawing with a background opens with that background as one locked plan
 - Sharp images of places you have looked at are kept (up to about 1 GB of memory, less on PCs with little memory), so going back to a place and zoom you saw before is sharp at once. Small zoom changes and zooming out need no new drawing.
 
 **Tabs.** Several drawings can be open at once, as tabs in the row at the very top (like in Edge or Obsidian). The open tab has the colour of the bar below it and flows into it; the others sit behind it on the darker row, with thin lines between them. Each tab has its own drawing, scale, undo, zoom and file; switching back shows it exactly as you left it.
-- `+` (or `New`) starts a new drawing in a new tab. `Open`, a `.dtool` dragged onto the tool and a double-clicked drawing open in a new tab (or in the empty `Untitled` tab if nothing was done in it yet).
+- `+` (or `New`) starts a new drawing in a new tab. `Open`, a `.dtool` dragged onto the tool and (in the desktop app) a double-clicked or recent drawing open in a new tab (or in the empty `Untitled` tab if nothing was done in it yet).
 - **Move a tab:** press it and drag it sideways to any place in the row (first, last or in between); the other tabs slide aside, let go to drop it there (Esc while dragging puts it back). The tab you drag becomes the open one. Only the order changes, not the drawings; the order is kept after a reload (Ctrl+R).
 - `×` on a tab, or a click on it with the middle mouse button, closes it. If it has unsaved changes (blue dot), the tool asks: `Save`, `Don't save` or `Cancel`. Closing the last tab leaves an empty new one.
 - Copy and paste between tabs works like within one drawing (Ctrl+C, click the other tab, Ctrl+V); real sizes are kept even if the tabs have different scales.
-- Closing the whole window with unsaved changes in any tab asks first. Keyboard shortcuts such as Ctrl+T, Ctrl+W or Ctrl+Tab belong to Edge and cannot be used for the tool's tabs.
+- Closing the whole window with unsaved changes in any tab asks first. In Edge, keyboard shortcuts such as Ctrl+T, Ctrl+W or Ctrl+Tab belong to Edge and cannot be used for the tool's tabs; in the desktop app Ctrl+T, Ctrl+W and Ctrl+Shift+T work (see "The desktop app").
 - Every tab with large PDF plans needs memory; close the ones you do not need.
 
 **Save.** `Save` writes a `.dtool` file that contains the drawing and its plans, and the styles and choices its tools remember. It can sit in a OneDrive or SharePoint folder. Only one person should edit a file at a time.
 
-**Crash backup.** The browser keeps a copy of every open drawing (every tab), updated a few seconds after every change. If the browser crashes or the tool is closed with unsaved changes, the next start of the tool asks once about all unsaved drawings together: `Restore` opens each in its own tab, `Discard` throws all of them away. Opening a drawing file later does not look for copies. Drawings that were saved are not offered, and drawings that are still open in another window are never offered. The copies stay only on this computer and in this browser. It is a safety net, not a replacement for saving.
+**Crash backup.** The browser keeps a copy of every open drawing (every tab), updated a few seconds after every change. If the browser crashes or the tool is closed with unsaved changes, the next start of the tool asks once about all unsaved drawings together: `Restore` opens each in its own tab, `Discard` throws all of them away. Opening a drawing file later does not look for copies. Drawings that were saved are not offered, and drawings that are still open in another window are never offered. The desktop app (with `Reopen last drawings` on) opens them again by itself at the next start. The copies stay only on this computer and in this browser. It is a safety net, not a replacement for saving.
 
 **Export.** `Export` makes a PNG or a PDF.
 - PNG: set the resolution in DPI, or type the pixel width you want. In the `Resolution` field Up / Down and the wheel go to the next usual value (72, 96, 150, 200, 300, 400, 600, 1200 DPI); in the pixel width Up / Down 10 pixels, the wheel 100.
@@ -518,7 +498,7 @@ An older drawing with a background opens with that background as one locked plan
 - Snapping works on your own shapes and the corners and edges of the plans, not on the lines inside a PDF plan.
 - Combined shapes cannot hold a label and have no angle field; turn them with the round handle.
 - Pasting works with screenshots (images). Copying objects directly out of AutoCAD (its own Ctrl+C) does not reach the browser; take a screenshot instead. A screenshot with a coloured background (AutoCAD's dark blue): use `Lines` → `Invert` and `Background` → `Auto` (or a white AutoCAD background and `Background` → `White`).
-- Opening from Windows (shortcut, double-click, Greenshot) always uses Edge, and a drawing opened that way asks where to save the first time (the window starts in the folder of your last drawing).
+- In the browser, Windows cannot hand a file to the tool (double-click on a `.dtool`, Greenshot's menu): that is the desktop app's. In Edge, drag the file onto the tool or use `Open`; screenshots with Ctrl+V.
 - An older copy of the tool shows text of newer drawings at the wrong size and cannot show free shapes (Edit points) or snap points: update the tool folder on every PC you use.
 - Black and white is a hard cut: a line whose grey is close to the level can look broken. Raise `Turns black` until it is solid.
 - X and Y are measured from the zero point; moving or turning a plan does not move the zero point with it (set it again with the cross button next to `Axes`).

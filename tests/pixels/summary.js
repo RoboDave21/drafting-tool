@@ -9,6 +9,7 @@ const KNOWN = [
   [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],
   [/#resizeBtns|#cropBtns/, 'menu rows with an icon and two lines of text'],
+  [/#recentList button/, 'menu rows with two lines of text: a long name over a short folder puts the measured base line on the first line (looked at zoomed, round 108: every row the same, at 100 / 125 / 150 %, light and dark)'],
   [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
   [/#ctxSubBtns button "(Octagon|Hexagon|Pentagon|Diamond|Right-angled|Triangle)/, 'an icon and a word with g / p / y: the ink box mixes the icon top with the word base line (the word alone measured centred within 0.5 px, round 52b)'],
   [/#widthBtns button "Auto: the (line|same) /, 'the A of Width (round 87b), light mode at 125 %: the faint edge of the pill on the light track is taken as the track, the box starts 1 px early (looked at zoomed: measured against its pill the A has the same space on all four sides at 100 / 125 / 150 %, dark mode measures 0.5)'],

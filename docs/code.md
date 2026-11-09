@@ -68,11 +68,12 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills`. |
 | `js/ui-keys.js` | `TOOL_KEYS`, keydown / keyup, Space = repeat (`REPEAT_TOOLS`), the leave question, ⌀ / ∅ → Ø. |
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |
-| `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
+| `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Files, Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
 | `js/array.js` | Arrays: the Array panel, its preview (`DT.array.list()`), the copies, `Edit array…`. |
-| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row, joining a newer window. |
-| `js/io.js` | New / open / save, import and the scale question, the export, app start at its end (select tool, first fit). |
-| `js/backup.js` | Crash backup, the restore question; starts the backup timer after io.js. |
+| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row; the desktop app: the closed tabs (Ctrl+Shift+T) and the tab of a file (`withPath`). |
+| `js/io.js` | New / open / save (the desktop app by path through `dtNative.files`, and the files Windows hands over), import and the scale question, the export, app start at its end (select tool, first fit). |
+| `js/recent.js` | The desktop app: the recent drawings in a hover panel on Open ([features/windows-desktop.md](features/windows-desktop.md)). |
+| `js/backup.js` | Crash backup, the restore question, the desktop app's reopened drawings; starts the backup timer after io.js. |
 | `index.html` | Page layout (bars, toolbar, canvas, text editor, dialogs, menus, panels); loads the CSS and scripts. A `<head>` script sets `data-theme`, the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
 | `css/style.css` | First of the four (this order; later rules win): colour and motion tokens, fonts, page base. |
 | `css/bars.css` | Bars, buttons, number fields, switches `.seg`, colour squares. |
@@ -80,9 +81,9 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `css/menus.css` | Dialogs, menus, tooltips; at its end the nudges per scaling and reduced motion. |
 | `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel, Text menu and render tests (`cdp.js` starts the headless Edge for all three): [testing.md](testing.md). |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
-| `Setup.cmd`, `Uninstall.cmd`, `SetupSave.cmd`, `windows/` | The Windows helper ([features/windows-desktop.md](features/windows-desktop.md); built `.exe` not in Git); `.cmd` files keep CRLF (`.gitattributes`); `make-icon.py` draws `drafting-tool.ico` (Python with Pillow). |
-| `electron/`, `.github/` | The desktop app and its release: [testing.md](testing.md), "The desktop app"; how it behaves: [features/windows-desktop.md](features/windows-desktop.md). |
-| `inbox/`, `.gitignore` | Hand-over files of the helper (3 minutes); what stays out of Git: [testing.md](testing.md). |
+| `tests/test-app.js` | Sets up "Drafting Tool (test)" on this PC: [testing.md](testing.md), "The test app". |
+| `electron/`, `.github/` | The desktop app and its release: main.js (the window, one app at a time, the test app), preload.js (`dtNative`), prefs.js (its settings), files.js (Open, Save, recent drawings, files from Windows), greenshot.js, updater.js and toolpack.js (updates), installer.nsh (the uninstaller removes the `.dtool` link), `drafting-tool.ico` (drawn by `make-icon.py`, Python with Pillow; also the browser's tab icon). Releasing: [testing.md](testing.md), "The desktop app"; how it behaves: [features/windows-desktop.md](features/windows-desktop.md). |
+| `.gitignore` | What stays out of Git: [testing.md](testing.md). |
 | `README.md`, `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
 ## Data model
 

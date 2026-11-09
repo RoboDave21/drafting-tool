@@ -1,11 +1,24 @@
 'use strict';
 // The desktop app (docs/code.md, "The desktop app"): one window around the same index.html the browser opens by
 // double-click. Nothing of the web app changes; the page sees window.dtNative (preload.js), absent in the browser.
-const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, screen, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
+
+// The test app (docs/testing.md, "The test app"): the app started from the project folder (not installed, electron.exe
+// with the electron folder) is "Drafting Tool (test)": its own data folder (settings, recent and reopened drawings,
+// crash backup), so its own one-app-at-a-time lock beside the installed app, "(test)" in the title, its own taskbar
+// button, and no update check (no update key in the project folder). Set before anything reads the data folder.
+const TEST = !app.isPackaged;
+const NAME = TEST ? 'Drafting Tool (test)' : 'Drafting Tool';
+if (TEST) {
+  app.setPath('userData', app.commandLine.getSwitchValue('user-data-dir') || path.join(app.getPath('appData'), NAME));
+  app.setAppUserModelId('com.davidgrbic.draftingtool.test');
+}
 const updater = require('./updater');
 const prefs = require('./prefs');
+const files = require('./files');
+const greenshot = require('./greenshot');
 
 // Settings window, Advanced: "Hardware acceleration" off (prefs.js) is decided here, before Electron is ready; it applies
 // from the next start. GPU: whether this run uses it (the switch may already say otherwise until the restart).
@@ -19,13 +32,18 @@ let tools = [], tool = null, readyTimer = 0, restarting = false;
 const indexOf = function (t) { return path.join(t.dir, 'index.html'); };
 let win = null;
 
-// one app at a time: starting it again brings the open window to the front (its tabs hold every drawing)
-if (!app.requestSingleInstanceLock()) {
+// one app at a time: starting it again brings the open window to the front (its tabs hold every drawing); a file it was
+// started with (a double-clicked .dtool, a Greenshot screenshot) goes to the open window (files.js), each in a new tab
+if (!app.requestSingleInstanceLock({ files: files.fromArgs(process.argv, process.cwd()) })) {
   app.quit();
 } else {
-  app.on('second-instance', function () {
+  files.hand(files.fromArgs(process.argv, process.cwd()));
+  app.on('second-instance', function (e, argv, cwd, data) {
+    const list = data && Array.isArray(data.files) ? files.fromArgs([''].concat(data.files), cwd) : files.fromArgs(argv, cwd);
+    files.hand(list);
     if (!win) return;
     if (win.isMinimized()) win.restore();
+    win.show();
     win.focus();
   });
   app.whenReady().then(start);
@@ -37,11 +55,12 @@ if (!app.requestSingleInstanceLock()) {
 
 function start() {
   Menu.setApplicationMenu(null); // no menu bar (Alt stays the tool's own key)
+  const ws = prefs.get().window, place = ws ? onScreen(ws) : {};
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 800, minHeight: 500,
     show: false,
-    title: 'Drafting Tool',
-    icon: path.join(updater.BUNDLED, 'windows', 'drafting-tool.ico'),
+    title: NAME,
+    icon: path.join(updater.BUNDLED, 'electron', 'drafting-tool.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -50,13 +69,22 @@ function start() {
       spellcheck: false,
     },
   });
-  win.maximize();
+  if (place.width) win.setBounds(place);
+  if (!ws || ws.maximized || !place.width) win.maximize(); // the first start: maximised, as before
   win.once('ready-to-show', function () { win.show(); });
+  // the window's place, size and maximised state for the next start. At 125 % Windows gives the place back a pixel or two
+  // off, so a place within 4 px of the one it started with stays as it was (else it would creep at every start).
+  win.on('close', function () {
+    if (win.isDestroyed()) return;
+    const b = win.getNormalBounds(), was = prefs.get().window;
+    const same = was && ['x', 'y', 'width', 'height'].every(function (k) { return Math.abs(was[k] - b[k]) <= 4; });
+    prefs.set({ window: Object.assign({}, same ? was : b, { maximized: win.isMaximized() }) });
+  });
 
   // the page's own title ("Untitled – Drafting Tool") with the version of the tool files after it
   win.on('page-title-updated', function (e, title) {
     e.preventDefault();
-    win.setTitle(title + ' ' + (tool ? tool.version : app.getVersion()));
+    win.setTitle(title + ' ' + (tool ? tool.version : app.getVersion()) + (TEST ? ' (test)' : ''));
   });
 
   // unsaved drawings: the page asks to stay (beforeunload); Electron shows no question of its own, so this does
@@ -118,7 +146,7 @@ function load(i) {
   updater.trying(tool);
   clearTimeout(readyTimer);
   readyTimer = setTimeout(function () { fail('no ready within ' + updater.READY_MS / 1000 + ' s'); }, updater.READY_MS);
-  win.setTitle('Drafting Tool ' + tool.version);
+  win.setTitle(NAME.replace(' (test)', '') + ' ' + tool.version + (TEST ? ' (test)' : ''));
   win.loadFile(indexOf(tool));
 }
 function fail(why) {
@@ -129,6 +157,7 @@ function fail(why) {
   load(tools.indexOf(tool) + 1);
 }
 function afterStart() {
+  if (TEST && !process.env.DT_UPDATE_API) return; // the test app never looks for updates
   updater.start(function () { return win; }, function () { restarting = true; if (win) win.close(); });
 }
 // the page is up (preload.js); also the version the page and the title show
@@ -139,21 +168,42 @@ ipcMain.on('dt-ready', function (e) {
   updater.ready(tool);
   afterStart();
 });
-ipcMain.on('dt-info', function (e) { e.returnValue = { version: tool ? tool.version : app.getVersion() }; });
+ipcMain.on('dt-info', function (e) {
+  e.returnValue = { version: tool ? tool.version : app.getVersion(), reopen: prefs.get().reopen, test: TEST };
+});
+// a window place from the last start, on the screen it was on if that is still there (else none: maximised), no larger
+// than that screen's free area and inside it
+function onScreen(b) {
+  const d = screen.getAllDisplays().filter(function (x) {
+    const a = x.workArea, w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+    return w >= 200 && b.y >= a.y - 8 && b.y + 32 <= a.y + a.height;
+  })[0];
+  if (!d) return {};
+  const a = d.workArea, width = Math.min(b.width, a.width), height = Math.min(b.height, a.height);
+  return { x: Math.max(a.x, Math.min(b.x, a.x + a.width - width)), y: Math.max(a.y, Math.min(b.y, a.y + a.height - height)), width: width, height: height };
+}
 
 // ---------- the Settings window (js/settings.js through preload.js) ----------
 // only the tool's own page may ask (the window's page, from the tool files in use)
 const fromTool = function (e) { return !!win && e.sender === win.webContents && !!e.senderFrame && mine(e.senderFrame.url); };
+const SWITCHES = ['autoCheck', 'hardwareAcceleration', 'reopen']; // the switches the Settings window may change
+const switches = function (p) { return { autoCheck: p.autoCheck, hardwareAcceleration: p.hardwareAcceleration, reopen: p.reopen, gpuNow: GPU }; };
 ipcMain.handle('dt-settings-get', function (e) {
   if (!fromTool(e)) return null;
-  const p = prefs.get();
-  return { autoCheck: p.autoCheck, hardwareAcceleration: p.hardwareAcceleration, gpuNow: GPU, update: updater.state() };
+  return Object.assign(switches(prefs.get()), { update: updater.state(), recent: prefs.get().recent.length });
 });
 ipcMain.handle('dt-settings-set', function (e, patch) {
   if (!fromTool(e) || !patch || typeof patch !== 'object') return null;
-  const p = prefs.set({ autoCheck: 'autoCheck' in patch ? patch.autoCheck : prefs.get().autoCheck,
-    hardwareAcceleration: 'hardwareAcceleration' in patch ? patch.hardwareAcceleration : prefs.get().hardwareAcceleration });
-  return { autoCheck: p.autoCheck, hardwareAcceleration: p.hardwareAcceleration, gpuNow: GPU };
+  const p = {};
+  SWITCHES.forEach(function (k) { if (k in patch) p[k] = !!patch[k]; });
+  return switches(prefs.set(p));
+});
+// Settings, Files: Add to Greenshot (greenshot.js); the answer is the sentence shown under the button
+ipcMain.handle('dt-greenshot-add', function (e) { return fromTool(e) ? greenshot.add(win, NAME) : null; });
+// Open, Save, the recent drawings and the files Windows hands over (files.js); a file handed over while the page runs
+// is announced, the page then takes it
+files.register(ipcMain, fromTool, function () { return win; }, function () {
+  if (win && !win.isDestroyed() && tool && tool.ok) win.webContents.send('dt-files');
 });
 ipcMain.handle('dt-update-check', function (e) {
   if (!fromTool(e)) return null;

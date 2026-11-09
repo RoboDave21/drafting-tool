@@ -118,10 +118,7 @@ page stops `requestAnimationFrame`, so pdf.js, redraws, `img.decode()` and frame
 `tests/pixels/cdp.js` (own profile under the round folder or the temp folder, `--force-device-scale-factor`, the DevTools
 protocol, real `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` / wheel events, element screenshots with a `clip`,
 `Browser.close` and the profile deleted at the end; several at once are fine). Node 22+ has `WebSocket`; `Runtime.evaluate`
-with `awaitPromise`; wrap every DevTools call in a timeout and log each step, so a stall shows where it happened. Several
-real Edge app windows on `file://` (joining windows): each with its own `--user-data-dir`, `--remote-debugging-port`,
-`--no-first-run` and `--app=file:///…/index.html` (`?inbox=t1` for the second), read `http://127.0.0.1:<port>/json/list`.
-The user's own Edge and windows are never touched. The DevTools port must stay below 65536.
+with `awaitPromise`; wrap every DevTools call in a timeout and log each step, so a stall shows where it happened. The user's own Edge and windows are never touched. The DevTools port must stay below 65536.
 
 - **Keys and mouse through DevTools:** modifiers 1 Alt, 2 Ctrl, 8 Shift; Shift held as a `rawKeyDown` with modifier 8; a
   double-click as two presses with click counts 1 and 2; Enter as `type: 'keyDown'` with `text: '\r'` (else forms do not
@@ -158,11 +155,8 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
   closing a test window run `DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false; await DT.backup.tick()`, or
   answer the leave question with `Page.handleJavaScriptDialog { accept: true }`. Crash backup: navigate the tab elsewhere
   (releases its lock; remove `sessionStorage` `dt.win` for a new window), then `DT.backup.offer(false)` in another tab shows
-  the question; `navigator.locks.query()` lists the open tabs. Windows hand-over without Windows: write `inbox/t1.js` by hand
-  (`window.DT_INBOX = {"id":"t1","name":"x.dtool","data":"<base64>"};`) and open `index.html?inbox=t1`; for real:
-  `Start-Process <file.dtool>` behaves like a double-click, Greenshot's call is `windows\DraftingTool.exe "<png>"`, Edge's
-  window title (`Get-Process msedge | % MainWindowTitle`) shows the drawing name; run `Setup.cmd` with
-  `cmd /c 'echo Y| "<path>\Setup.cmd"'`; delete test files and `inbox/` afterwards.
+  the question; `navigator.locks.query()` lists the open tabs. Files from Windows (double-click, Greenshot) exist only in the
+  desktop app: "The desktop app" below.
 - **Comparing with the last commit:** `git archive HEAD` into the round folder, served on another port (8766) or opened by
   `file://`, the same script against both (`DTURL`). Older drawings: built there, taken as `JSON.stringify(DT.docForSave())`,
   opened in the new version with `DT.io.loadDoc(obj, name)` or the fake open picker, both rendered with
@@ -246,7 +240,7 @@ nothing (a draft may remain: delete it with `gh release delete`): fix, delete th
 again. Never publish a package that was not tested; the last published release must be a good one. Keys are never printed,
 logged or committed.
 
-**Building on this PC** (no key, so no update check): copy `index.html`, `js`, `css`, `lib`, `windows/drafting-tool.ico` and
+**Building on this PC** (no key, so no update check): copy `index.html`, `js`, `css`, `lib` and
 `electron` into the round folder (never `node_modules` in the project), there `npm install` and `npx electron-builder --win
 nsis --publish never` (`--dir`: only the unpacked app), with `npm_config_cache`, `ELECTRON_CACHE`, `ELECTRON_BUILDER_CACHE`,
 `TMP` and `TEMP` in the round folder. A 504 while it downloads is GitHub's: run it again.
@@ -259,6 +253,31 @@ misses half of the Save dialog while the screen is locked; this PC's Windows is 
 a classic question box (the uninstaller's "Are you sure", process `Un_A`) takes `WM_COMMAND` with the button's id to the
 dialog, not `BM_CLICK`. The update: install the older release, publish the newer, start the older normally (no switches):
 the question comes within a minute; the log is `%APPDATA%\Drafting Tool\update.log`.
+**Testing its files** (round 108): the test app from the project folder (`electron.exe "<project>\electron"
+--remote-debugging-port=<port> --user-data-dir=<round folder>\ud1`, the `electron.exe` of a round folder's `npm ci`): Save
+and Open windows as above (their folder: the UI Automation name starting `Adresse:`); Electron's message boxes are task
+dialogs whose buttons are not windows: send `TDM_CLICK_BUTTON` (`0x466`) with 100 + the button's place (0 = the first) to
+the dialog. A second start with a file = a double-click or Greenshot: the same `electron.exe`, app folder and
+`--user-data-dir` with the file's path last. A real double-click: `Start-Process <file.dtool>` once an installer with
+`.dtool` is installed; never install over David's app: build the installer in the round folder with its own `name`,
+`productName`, `appId` and `shortcutName` (e.g. "Drafting Tool E3 Test"), install it with `/S`, uninstall it with its
+`Uninstall … .exe /S` and delete its `%APPDATA%` folder. Closing: `(Get-Process -Id <pid>).CloseMainWindow()`, then the
+question's `Close`. The window's place: `MoveWindow` from a script (PowerShell's coordinates are those at 100 %); a size
+above the screen's is cut to it at the next start. Greenshot: test the settings edit on a copy; a real `Add to Greenshot`
+closes his Greenshot for a moment, so keep a copy of `Greenshot.ini` and put it back (Greenshot closed) afterwards. Save
+test drawings into a folder under `C:\Users\David Grbic\` (AppData is refused) and delete it at once.
+
+**The test app** "Drafting Tool (test)" (David's PC; agreed in round 108): a shortcut on the desktop and in the Start menu
+that starts the desktop app from the project folder with the files as they are now, beside the installed app (its own data
+folder `%APPDATA%\Drafting Tool (test)`, its own lock, no update check, "(test)" in the title; how: row "Test app" in
+[features/windows-desktop.md](features/windows-desktop.md)). David tries desktop-only features there before a release.
+To create it again (a new PC, or Electron's version in `electron/package.json` changed): in a round folder copy
+`electron/package.json` and `package-lock.json`, `npm ci` there (with the caches in the round folder as above), then
+`node tests/test-app.js "<round folder>\node_modules\electron\dist"`: it copies Electron's program (about 360 MB) to
+`%LOCALAPPDATA%\Programs\drafting-tool-test` and writes the two shortcuts. Removing it: that folder, the two shortcuts
+`Drafting Tool (test).lnk` and `%APPDATA%\Drafting Tool (test)`. Its Greenshot entry (if David adds one) is
+`Drafting Tool (test)`.
+
 **Testing small updates without publishing:** the unpacked app (`electron.exe .` in the round folder copy, so never an
 installed one) reads a local stand-in for GitHub when `DT_UPDATE_API=http://127.0.0.1:<port>` is set: a small Node server
 that answers `/repos/RoboDave21/drafting-tool-releases/releases` with one release per folder (`v1.0.3/` holding the output
@@ -289,6 +308,7 @@ delete it at once.
 
 - Remote `origin` = https://github.com/RoboDave21/drafting-tool (private), branch `main`.
 - Commit and push after each finished round, with a message that says what changed for the user (`Round NN: …`).
-- `.gitignore` keeps `.dtool` files and PDFs / PNGs in the project root, the built helper and `inbox/` out of Git. Never
+- `.gitignore` keeps `.dtool` files and PDFs / PNGs in the project root, `electron/node_modules`, `electron/dist` and the
+  update key out of Git. Never
   commit plans.
 - Git warns about LF / CRLF line endings on Windows. This is harmless.

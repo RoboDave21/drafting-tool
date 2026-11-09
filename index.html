@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="css/bars.css">
 <link rel="stylesheet" href="css/panels.css">
 <link rel="stylesheet" href="css/menus.css">
-<link rel="icon" href="windows/drafting-tool.ico">
+<link rel="icon" href="electron/drafting-tool.ico">
 <meta name="theme-color" content="#e5e7eb">
 <script>
   // Light or dark interface: the Theme of the Settings window (dt.theme: light, dark; system or none: the Windows
@@ -258,6 +258,8 @@
 
 <!-- Resize menu: two points, or the scale of a PDF page -->
 <div id="resizePop" class="pop"><div class="menu" id="resizeBtns"></div></div>
+<!-- The desktop app: the recent drawings, when the mouse rests on Open (recent.js) -->
+<div id="recentPop" class="pop"><div class="popHead"><span>Recent drawings</span></div><div class="menu" id="recentList"></div></div>
 
 <!-- Align and distribute menu -->
 <div id="alignPop" class="pop">
@@ -565,10 +567,6 @@
   </form>
 </dialog>
 
-<!-- Shown in a window whose drawings moved to a newer window (tabs.js) if it cannot close itself -->
-<div id="movedNote"><div><b>Your drawings are now in the other Drafting Tool window.</b>
-  <p>A file was opened from Windows, so they moved there together with it. You can close this window.</p></div></div>
-
 <!-- Right-click on a colour swatch: "Reset to default colours" asks first (round 20) -->
 <dialog id="dlgPalReset">
   <form method="dialog">
@@ -676,7 +674,7 @@
 <dialog id="dlgSetImport">
   <form method="dialog">
     <h3>Import these settings?</h3>
-    <p>The settings in <b id="setImportName"></b> (saved <span id="setImportWhen"></span>) replace yours on this PC: theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard<span class="nativeOnly">, the automatic update check and hardware acceleration</span>. Your drawings stay as they are.</p>
+    <p>The settings in <b id="setImportName"></b> (saved <span id="setImportWhen"></span>) replace yours on this PC: theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard<span class="nativeOnly">, the automatic update check, hardware acceleration and Reopen last drawings</span>. Your drawings stay as they are.</p>
     <div class="actions">
       <button type="button" class="cancel">Cancel</button>
       <button value="ok" class="primary" autofocus>Import</button>
@@ -686,7 +684,7 @@
 <dialog id="dlgSetReset">
   <form method="dialog">
     <h3>Reset your settings?</h3>
-    <p>Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard go back to how the tool starts on a new PC<span class="nativeOnly">; updates are checked automatically and hardware acceleration is on</span>. Your drawings stay as they are.</p>
+    <p>Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard go back to how the tool starts on a new PC<span class="nativeOnly">; updates are checked automatically, hardware acceleration is on and the last drawings open again</span>. Your drawings stay as they are.</p>
     <div class="actions">
       <button type="button" class="cancel">Cancel</button>
       <button value="ok" class="primary" autofocus>Reset</button>
@@ -757,6 +755,7 @@
 <script src="js/array.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/io.js"></script>
+<script src="js/recent.js"></script>
 <script src="js/backup.js"></script>
 <!-- the desktop app only: the tool has started (electron/main.js goes back to the previous version without this) -->
 <script>if (window.dtNative && window.dtNative.ready && window.DT && DT.ui && DT.io && DT.tabs) window.dtNative.ready();</script>
