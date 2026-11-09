@@ -61,7 +61,8 @@ His IT department blocked `Setup.cmd` and its helpers on his work PC; Electron a
 without admin rights ([features/files-export.md](features/files-export.md), row "Desktop app"). Three rounds, agreed:
 - **E1, done (round 103):** the app, the per-user installer, private releases built by GitHub Actions, updates at start.
 - **The gate:** he installs it on his work PC. Blocked by IT: next comes code signing, not E2.
-- **E2:** a Settings window with the update button (and Check now), the hardware acceleration switch.
+- **E2:** a Settings window with the update button (and Check now), the hardware acceleration switch; turn off the partial
+  download in `updater.js` (it fails on private releases and costs about 10 s before the full download).
 - **E3:** real files: `.dtool` double-click opens in the app, Save into the opened file, the native dialogs.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")

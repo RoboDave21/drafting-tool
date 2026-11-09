@@ -100,3 +100,10 @@ nothing else in this file.
 - Own choices: the pipe 8 px wide (the only width centred at all three scalings); sharp curves with `crispEdges`; the opacity icon drawn per scaling (1 px dots at 100 %, 2 px at 125 / 150 %).
 - Tested: full pixel test before and after (same 18 known colour picker / pipe table items; only the three icons and the swapped groups differ; pipe and freehand sharpness 1.0); real mouse and keys on the test server and `file://` at 100 / 150 %: X / Y / W / H typing. Not tested: render and Text menu tests (no drawing or text change).
 - Open: none.
+
+**Round 103, 2026-11-09: the desktop app (Electron E1), a per-user installer, private releases and updates.**
+- Agreed: his brief: the same index.html in its own Windows program, version 1.0.0, per-user installer without admin, releases built by GitHub Actions into the private releases repo, update question at start, © David Grbic; the web app unchanged.
+- Changed: new `electron/` (main.js, preload.js `window.dtNative`, updater.js, package.json), `.github/workflows/release.yml`, `.gitignore`; no app file; README "The desktop app"; testing.md "The desktop app".
+- Own choices: window maximised, no menu bar, version in the title, one app at a time; a "Close the Drafting Tool?" question and a "This folder cannot be used" message (Electron shows neither by itself); the release made as a draft, published when complete.
+- Tested: built app and installed 1.0.0 with real mouse and keys and the real Windows dialogs (draw, Save, Open, system folder, close question); per-user install unelevated; 1.0.0 offered 1.0.1, Install and restart, 1.0.1 running; uninstall, then 1.0.1 installed again (left installed); index.html from file:// and the test server. Not tested: pixel, render, Text menu tests (no app file changed); his work PC.
+- Open: whether his work PC allows it (the gate before E2).

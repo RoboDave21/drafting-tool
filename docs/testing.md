@@ -232,7 +232,10 @@ nsis --publish never` (`--dir`: only the unpacked app), with `npm_config_cache`,
 `--user-data-dir=<round folder>`) and drive the page through DevTools as in Edge. The native dialogs (Save, Open, the message
 boxes) through Windows messages to their controls: `EnumChildWindows` of the dialog (class `#32770`), `WM_SETTEXT` on the
 file name field (id 1001 in Save, 1148 in Open), `BM_CLICK` on button id 1, message box buttons by their text. UI Automation
-misses half of the Save dialog while the screen is locked; this PC's Windows is German ("Speichern unter", "Dateiname:").
+misses half of the Save dialog while the screen is locked; this PC's Windows is German ("Speichern unter", "Dateiname:");
+a classic question box (the uninstaller's "Are you sure", process `Un_A`) takes `WM_COMMAND` with the button's id to the
+dialog, not `BM_CLICK`. The update: install the older release, publish the newer, start the older normally (no switches):
+the question comes within a minute; the log is `%APPDATA%\Drafting Tool\update.log`.
 The round folder lies under AppData, which Save refuses: save test files into a folder under `C:\Users\David Grbic\` and
 delete it at once.
 
