@@ -53,9 +53,9 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-09)
 
-- Rounds 1 to 103 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
-  the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Every file is
-  within its budget (since round 98).
+- Rounds 1 to 104 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+  the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Round 104:
+  docs have a soft and a hard limit, files grow by splitting, never by cutting ([testing.md](testing.md), "Size budgets").
 - Round 92 done (92a, 92b): every doc within budget and in the present tense, no round numbers in the manual's text;
   `css/style.css` also has a character budget. Round 93 done: `tools.js` step B0 (the shared tool state in one object `S`, the head in `js/tools-base.js`). Round 94
   done: `tools.js` split as pure moves into five `tools-*.js` files. Round 95 done: the analysis of core.js, render.js, style.css

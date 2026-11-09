@@ -107,3 +107,10 @@ nothing else in this file.
 - Own choices: window maximised, no menu bar, version in the title, one app at a time; a "Close the Drafting Tool?" question and a "This folder cannot be used" message (Electron shows neither by itself); the release made as a draft, published when complete.
 - Tested: built app and installed 1.0.0 with real mouse and keys and the real Windows dialogs (draw, Save, Open, system folder, close question); per-user install unelevated; 1.0.0 offered 1.0.1, Install and restart, 1.0.1 running; uninstall, then 1.0.1 installed again (left installed); index.html from file:// and the test server. Not tested: pixel, render, Text menu tests (no app file changed); his work PC.
 - Open: whether his work PC allows it (the gate before E2).
+
+**Round 104, 2026-11-09: documentation budgets get a soft and a hard limit; files grow by splitting, never by cutting.**
+- Agreed: his brief: docs soft limit = today's values (passes, "needs a split soon"), hard = 1.5 times (fails, split first); never cut to meet a budget; the master chat keeps the list, one docs round per two or three files; AGENTS.md, START.md, open-items.md, js and css stay hard caps.
+- Changed: tests/budgets.js (two tiers, `soft: true`, new output); testing.md "Size budgets"; AGENTS.md steps 3 and 5; the list in open-items.md; START.md current state.
+- Own choices: README.md (exactly 160 KB) also on the list besides the five files; no file split; the script names files only once they are over, so the at-limit files are listed by hand.
+- Tested: `node tests/budgets.js` on the repo (all within budget) and on a copy with files made over soft, over hard and AGENTS.md over its cap (outputs and exit codes as agreed). Not tested: render, pixel, Text menu tests (no app file changed).
+- Open: none.

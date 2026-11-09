@@ -197,14 +197,25 @@ The user's own Edge and windows are never touched. The DevTools port must stay b
 
 ## Size budgets: `node tests/budgets.js`
 
-Lists every file over its budget with its size and its budget (exit code 1), else prints "all within budget"; plain Node,
-no browser, under a second. Budgets: every file under `js/` and `css/` 1,200 lines; every file under
-`docs/features/` and `docs/design/`, `docs/code.md`, `docs/architecture.md`, this file 32 KB; `README.md` 160 KB;
-`docs/START.md` 12 KB; `AGENTS.md` 4 KB; `docs/open-items.md` 24 KB (1 KB = 1,000 characters, about 250 tokens).
-Every file under `css/` also 64 KB, because CSS lines are long and the line budget alone does not catch it. Not
-checked: `docs/history/`. Every round runs it before committing; the rule (what an over-budget file may and may not get,
-the "Over budget: …" line of the end report) is in [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a
-line in the script's `BUDGETS` list.
+The budgets exist so a session does not have to read whole books of documentation; file length is a signal for when to
+split, never a reason to delete content. Plain Node, no browser, under a second; every round runs it before committing.
+
+- **Docs: a soft and a hard limit.** Every file under `docs/features/` and `docs/design/`, `docs/code.md`,
+  `docs/architecture.md`, this file: soft 32 KB, hard 48 KB; `README.md`: soft 160 KB, hard 240 KB (hard = 1.5 times
+  soft). Over the soft limit the script prints "needs a split soon: <file>" and still passes; slightly over is fine.
+  Over the hard limit it prints "OVER HARD LIMIT" and fails (exit code 1): the round splits the file before committing.
+- **Fixed hard caps:** every file under `js/` and `css/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
+  `docs/START.md` 12 KB, `AGENTS.md` 4 KB, `docs/open-items.md` 24 KB, because every session reads them at start. Over
+  one: the script fails. 1 KB = 1,000 characters, about 250 tokens. Not checked: `docs/history/`.
+- **Grow by splitting, never by cutting.** When a feature touches a file over its soft limit, the round decides: split
+  the file by topic (as the code was split), or give the new feature its own file. Each new file gets its own row or
+  line in the map in [START.md](START.md). Nothing is deleted to meet a budget.
+- **The list.** Every round names the files over a soft limit in its end report ("Needs a split soon: …"); the master
+  chat keeps the list ([open-items.md](open-items.md)) and schedules one small docs round when two or three files are on
+  it, not one round per file.
+
+The rule for the end report: [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a line in the script's
+`BUDGETS` list (`soft: true` for a docs budget).
 
 ## The desktop app: releasing and testing it
 

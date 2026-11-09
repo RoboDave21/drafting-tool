@@ -1,28 +1,32 @@
-// tests/budgets.js: the size budgets. Lists every file over its budget with its size and its budget.
+// tests/budgets.js: the size budgets. Lists every file over a limit with its size and the limit.
 //
-//   node tests/budgets.js     exit code 1 when any file is over, else "all within budget"
+//   node tests/budgets.js     exit code 1 when any file is over a hard limit, else 0
 //
-// The rule (every round runs it before committing and names every file over budget in its end report): AGENTS.md.
-// What it checks: docs/testing.md, "Size budgets". Plain Node, no dependencies.
+// Two kinds of budget. A fixed budget (code, AGENTS.md, START.md, open-items.md) is a hard limit. A docs budget has a
+// soft limit (over it: "needs a split soon", the script still passes) and a hard limit of 1.5 times the soft one (over
+// it: the script fails, the round splits the file first). Files grow by splitting, never by cutting.
+// The rule for rounds: AGENTS.md. What it checks: docs/testing.md, "Size budgets". Plain Node, no dependencies.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const KB = 1000; // 1 KB = 1,000 characters (about 250 tokens)
+const HARD = 1.5; // a docs hard limit is 1.5 times its soft limit
 
-// One entry per budget: a folder (every file in it and below) or one file; lines or characters.
+// One entry per budget: a folder (every file in it and below) or one file; lines or characters;
+// soft: true for the docs budgets (the value is the soft limit), else the value is a hard limit.
 const BUDGETS = [
   { dir: 'js', lines: 1200 },
   { dir: 'css', lines: 1200 },
   { dir: 'css', chars: 64 * KB }, // CSS lines are long, so the line budget alone does not catch it
-  { dir: 'docs/features', chars: 32 * KB },
-  { dir: 'docs/design', chars: 32 * KB },
-  { file: 'docs/code.md', chars: 32 * KB },
-  { file: 'docs/architecture.md', chars: 32 * KB },
-  { file: 'docs/testing.md', chars: 32 * KB },
-  { file: 'README.md', chars: 160 * KB },
-  { file: 'docs/START.md', chars: 12 * KB },
+  { dir: 'docs/features', chars: 32 * KB, soft: true },
+  { dir: 'docs/design', chars: 32 * KB, soft: true },
+  { file: 'docs/code.md', chars: 32 * KB, soft: true },
+  { file: 'docs/architecture.md', chars: 32 * KB, soft: true },
+  { file: 'docs/testing.md', chars: 32 * KB, soft: true },
+  { file: 'README.md', chars: 160 * KB, soft: true },
+  { file: 'docs/START.md', chars: 12 * KB }, // every session reads these three at start: hard caps
   { file: 'AGENTS.md', chars: 4 * KB },
   { file: 'docs/open-items.md', chars: 24 * KB },
   // not checked: docs/history/ (the history files and the round 88 review), everything else
@@ -45,29 +49,32 @@ function lineCount(text) {
 }
 
 const fmt = (n) => n.toLocaleString('en-US');
-const over = [];
+const size = (b, n) => b.lines ? fmt(n) + ' lines' : fmt(n) + ' characters (' + (n / KB).toFixed(1) + ' KB)';
+const hardOver = [];
+const splitSoon = [];
 let checked = 0;
 for (const b of BUDGETS) {
   const files = b.dir ? filesUnder(b.dir) : [b.file];
+  const limit = b.lines || b.chars;
+  const hard = b.soft ? Math.round(limit * HARD) : limit;
   for (const f of files) {
     const full = path.join(ROOT, f);
-    if (!fs.existsSync(full)) { console.log('MISSING ' + f); over.push(f); continue; }
+    if (!fs.existsSync(full)) { hardOver.push(f + ': MISSING'); continue; }
     const text = fs.readFileSync(full, 'utf8');
     checked++;
-    if (b.lines) {
-      const n = lineCount(text);
-      if (n > b.lines) over.push(f + ': ' + fmt(n) + ' lines, budget ' + fmt(b.lines) + ' lines');
-    } else {
-      const n = text.length;
-      if (n > b.chars) over.push(f + ': ' + fmt(n) + ' characters, budget ' + fmt(b.chars) + ' (' + b.chars / KB + ' KB)');
-    }
+    const n = b.lines ? lineCount(text) : text.length;
+    if (n > hard) hardOver.push(f + ': ' + size(b, n) + ', hard limit ' + size(b, hard));
+    else if (n > limit) splitSoon.push(f + ': ' + size(b, n) + ', soft limit ' + size(b, limit) + ', hard limit ' + size(b, hard));
   }
 }
 
-if (over.length) {
-  console.log('Over budget (' + over.length + ' of ' + checked + ' files checked):');
-  for (const o of over) console.log('  ' + o);
+for (const s of splitSoon) console.log('needs a split soon: ' + s);
+for (const h of hardOver) console.log('OVER HARD LIMIT (split it before committing): ' + h);
+if (hardOver.length) {
+  console.log('FAIL: ' + hardOver.length + ' of ' + checked + ' files over a hard limit');
   process.exitCode = 1;
+} else if (splitSoon.length) {
+  console.log('pass: ' + checked + ' files checked, none over a hard limit; ' + splitSoon.length + ' over a soft limit');
 } else {
   console.log('all within budget (' + checked + ' files checked)');
 }

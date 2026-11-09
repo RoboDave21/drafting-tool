@@ -44,6 +44,11 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 `tools-<name>.js` file); the split rounds proposed by round 95 ([history/round-95-analysis.md](history/round-95-analysis.md)):
 `core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
+**Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
+schedules one small docs round when two or three files are over their soft limit): `features/drawing-tools.md`,
+`features/style.md`, `features/modify.md`, `design/guidelines.md`, `code.md` (each at its 32 KB soft limit) and
+`README.md` (at 160 KB). Each is split when a feature next pushes it over, or in that docs round.
+
 **Next:**
 
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask

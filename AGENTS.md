@@ -40,9 +40,9 @@ kind of task what to read, check and document). `README.md` is the user manual.
    - Tested: which tests ran and why (the rule in testing.md); not tested: what and why.
    - Open: questions for David (also in questions-for-david.md), or "none".
    ```
-3. Run `node tests/budgets.js`. Never make a file that is over its budget larger, except by your own history entry or
-   Decisions row; the master chat then opens a split round.
+3. Run `node tests/budgets.js`. Over a soft limit: fine, name it in the report; over a hard limit: split by topic
+   first. Never cut content to meet a budget.
 4. Commit, push to GitHub (`origin main`).
 5. The end report to David, under 20 lines: what changed; the commit hash; which tests ran and why, which did not;
-   "Over budget: …" (every file the script names); the session's own choices; questions for David; then
+   "Needs a split soon: … / Over hard limit: …"; the session's own choices; questions for David; then
    "Should I clean up?" (yes deletes the folders of this and earlier rounds).
