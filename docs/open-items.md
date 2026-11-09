@@ -7,8 +7,7 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 
 ## Waiting for the user's feedback
 
-Round 106 (the Settings window): his try in Edge and, after "Release it", in the app; one question in
-[questions-for-david.md](questions-for-david.md). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
+Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
 
 ## Never tested by the AI

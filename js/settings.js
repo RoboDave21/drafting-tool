@@ -7,14 +7,15 @@
  *   follows Windows live; every window of the tool follows a change made in another one (storage event). Only the
  *   interface changes: the drawing, plans, exports and the palettes stay on white paper. index.html sets the mode before
  *   the page is first drawn.
- * - Updates (the desktop app only, window.dtNative): the version running, the state in plain words, Check now, the one
+ * Edge shows exactly what the app shows (his wish); what only the app can do is greyed there, its tip says why.
+ * - Updates (works in the desktop app, window.dtNative): the version running, the state in plain words, Check now, the one
  *   button that does what is needed (Restart now for new tool files, Install and restart for an installer), the automatic
  *   check at start, the time of the last check. A ready update puts a blue dot on the gear and on the word Updates.
- * - Advanced: Hardware acceleration (desktop app only; electron/prefs.js, read before the window opens, so after a
+ * - Advanced: Hardware acceleration (works in the desktop app; electron/prefs.js, read before the window opens, so after a
  *   restart); Your settings: Export (every dt.* preference of localStorage, and in the app its own two switches, into one
  *   file), Import (after a question; replaces them), Reset (after a question; back to how the tool starts on a new PC).
- *   Drawings (their tabs, the crash backup in IndexedDB) are never touched. In the browser too, so settings can be carried
- *   from Edge to the app and between PCs.
+ *   Drawings (their tabs, the crash backup in IndexedDB) are never touched. Works in the browser too, so settings can be
+ *   carried from Edge to the app and between PCs.
  * - About: the name, the version running, the copyright.
  */
 (function () {
@@ -51,7 +52,7 @@
   const cats = $('setCats'), pane = $('setPane');
   const CATS = [
     { id: 'general', name: 'General' },
-    { id: 'updates', name: 'Updates', app: true },
+    { id: 'updates', name: 'Updates' },
     { id: 'advanced', name: 'Advanced' },
     { id: 'about', name: 'About' },
   ];
@@ -60,13 +61,14 @@
   let upd = null; // the update state (updater.js state())
   let msg = ''; // the line under Export / Import / Reset
 
-  function row(label, note, ctl, cls) {
-    return '<div class="sRow' + (cls ? ' ' + cls : '') + '"><div class="sLbl"><div>' + label + '</div>' + (note ? '<div class="sNote">' + note + '</div>' : '') + '</div>' +
+  // cls 'off': greyed, with tip the reason (in the browser the rows that only the desktop app can do; greyed, not hidden)
+  function row(label, note, ctl, cls, tip) {
+    return '<div class="sRow' + (cls ? ' ' + cls : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '><div class="sLbl"><div>' + label + '</div>' + (note ? '<div class="sNote">' + note + '</div>' : '') + '</div>' +
       '<div class="sCtl">' + ctl + '</div></div>';
   }
-  function seg(key, opts, val) {
+  function seg(key, opts, val, off) {
     return '<div class="seg" data-set="' + key + '">' + opts.map(function (o) {
-      return '<button type="button" data-v="' + o[0] + '"' + (o[0] === val ? ' class="active"' : '') + '>' + o[1] + '</button>';
+      return '<button type="button" data-v="' + o[0] + '"' + (o[0] === val ? ' class="active"' : '') + (off ? ' disabled' : '') + '>' + o[1] + '</button>';
     }).join('') + '</div>';
   }
   const ONOFF = [['off', 'Off'], ['on', 'On']];
@@ -101,6 +103,13 @@
       return row('Theme', 'System follows the Windows setting. The drawing always stays on white paper.',
         seg('theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], chosenTheme()));
     }
+    if (id === 'updates' && !N) { // the browser: the same rows, greyed (Edge gets a new version as a new copy of the tool folder)
+      const why = 'Only in the desktop app: in Edge a new version comes as a new copy of the tool folder';
+      return row('Version', '', '<span class="sVal">Browser version</span>', 'off', why) +
+        row('Status', 'Not checked', '<span class="sVal">Only in the desktop app</span>', 'off', why) +
+        row('', '', '<button type="button" disabled>Check now</button><button type="button" class="primary" disabled>Restart now</button>', 'sBtns off', why) +
+        row('Check for updates automatically', 'At every start. Off: only Check now looks.', seg('autoCheck', ONOFF, 'on', true), 'off', why);
+    }
     if (id === 'updates') {
       const w = updWords(upd), u = upd || {}, shell = u.shell && u.shell !== version() ? 'Program part ' + esc(u.shell) : '';
       const noCheck = !u.enabled ? 'Not available: updates are not set up in this copy' : w.busy ? 'Not now: a check or download is under way' : '';
@@ -112,10 +121,12 @@
         row('Check for updates automatically', 'At every start. Off: only Check now looks.', seg('autoCheck', ONOFF, app && !app.autoCheck ? 'off' : 'on'));
     }
     if (id === 'advanced') {
-      return (N ? row('Hardware acceleration', 'Uses the graphics card. Applies after a restart.', seg('hardwareAcceleration', ONOFF, app && !app.hardwareAcceleration ? 'off' : 'on')) : '') +
+      return (N ? row('Hardware acceleration', 'Uses the graphics card. Applies after a restart.', seg('hardwareAcceleration', ONOFF, app && !app.hardwareAcceleration ? 'off' : 'on'))
+        : row('Hardware acceleration', 'Uses the graphics card. Applies after a restart.', seg('hardwareAcceleration', ONOFF, 'on', true), 'off',
+          'Only in the desktop app: Edge has its own (Edge settings, System and performance, Use graphics acceleration)')) +
         '<div class="sSec">Your settings</div>' +
-        row('Export, import or reset', 'Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard' + (N ? ', updates and hardware acceleration' : '') +
-          ', in one file: for another PC, or from the browser to the app. Drawings are never touched.', '', 'sWide') +
+        row('Export, import or reset', 'Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard' +
+          ' (in the app also updates and hardware acceleration), in one file: for another PC, or from the browser to the app. Drawings are never touched.', '', 'sWide') +
         row('', '<span id="setMsg">' + esc(msg) + '</span>', '<button type="button" id="setExport" title="Save your settings into a file">Export…</button>' +
           '<button type="button" id="setImport" title="Read settings from such a file (asks first)">Import…</button>' +
           '<button type="button" id="setReset" title="Back to how the tool starts on a new PC (asks first)">Reset…</button>', 'sBtns');
@@ -128,14 +139,13 @@
   // the list of categories (Updates only in the app) and the dot of a ready update
   function showCats() {
     const ready = !!(N && updWords(upd).ready);
-    cats.innerHTML = CATS.filter(function (c) { return N || !c.app; }).map(function (c) {
+    cats.innerHTML = CATS.map(function (c) { // the same in the browser and the app
       return '<button type="button" data-cat="' + c.id + '"' + (c.id === cat ? ' class="active"' : '') + '>' + c.name +
         (c.id === 'updates' ? '<span class="sDot"' + (ready ? '' : ' hidden') + '></span>' : '') + '</button>';
     }).join('');
     $('btnSettings').classList.toggle('upd', ready);
   }
   function render() {
-    if (!N && CATS.find(function (c) { return c.id === cat; }).app) cat = 'general';
     showCats();
     pane.innerHTML = html(cat); // ui-pixels.js puts its boxes on whole screen pixels by itself (it watches the page)
   }
@@ -143,7 +153,7 @@
   function fitHeight() {
     pane.style.height = 'auto';
     let h = 0;
-    CATS.forEach(function (c) { if (N || !c.app) { pane.innerHTML = html(c.id); h = Math.max(h, pane.scrollHeight); } });
+    CATS.forEach(function (c) { pane.innerHTML = html(c.id); h = Math.max(h, pane.scrollHeight); });
     pane.style.height = Math.ceil(h / 4) * 4 + 'px';
   }
 

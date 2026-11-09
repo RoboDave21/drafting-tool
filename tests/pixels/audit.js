@@ -25,7 +25,7 @@ const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadow
 const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgPdfPage', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp', 'dlgSetImport', 'dlgSetReset'];
 // round 106: the Settings window, one screen per category; Updates and Advanced as in the desktop app (a stand-in for its
 // bridge, with an update ready, so the blue dot shows on the gear and on the word Updates)
-const SET = { setGeneral: 'general', setUpdates: 'updates', setAdvanced: 'advanced', setAbout: 'about' };
+const SET = { setGeneral: 'general', setUpdates: 'updates', setAdvanced: 'advanced', setAbout: 'about', setUpdatesWeb: 'updates' }; // setUpdatesWeb: as in Edge (greyed)
 const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, ...Object.keys(SET), 'helpFind', 'selList', 'tip', 'tipLong']; // tip, tipLong: round 83 (a tooltip: Save with its key caps, Cut over five lines); hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
@@ -139,7 +139,7 @@ async function scene(b, name) {
   if (SET[name]) { // round 106: the Settings window (settings.js), the app's pages through a stand-in for its bridge
     await b.evalJs(`(async function(){ const n = ${JSON.stringify(name)};
       const st = { autoCheck: true, hardwareAcceleration: true, gpuNow: true, update: { app: { status: 'none', version: '' }, tool: { status: 'ready', version: '1.0.4' }, running: '1.0.3', shell: '1.0.3', enabled: true, checking: false, lastCheck: Date.now() } };
-      await DT.settings.native(n === 'setGeneral' ? null : { app: 'desktop', version: '1.0.3', settings: { get: async () => st, set: async () => st, theme() {} }, update: { check: async () => st.update, apply() {}, onChange() {} } });
+      await DT.settings.native(n === 'setGeneral' || n === 'setUpdatesWeb' ? null : { app: 'desktop', version: '1.0.3', settings: { get: async () => st, set: async () => st, theme() {} }, update: { check: async () => st.update, apply() {}, onChange() {} } });
       DT.settings.open(${JSON.stringify(SET[name])}); await new Promise((r) => setTimeout(r, 100)); return 1; })()`);
     roots = ['dialog#dlgSettings', '#btnSettings'];
   }

@@ -111,6 +111,8 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #setPane .sCtl { flex: none; display: flex; align-items: center; gap: 8px; }
 #setPane .sVal { color: var(--text-2); }
 #setPane .sErr { color: var(--danger); }
+#setPane .sRow.off > * { opacity: var(--off); } /* the browser: what only the app can do, greyed (one fade, like .prow.off), its tip says why */
+#setPane .sRow.off button:disabled { opacity: 1; }
 #setPane .sSec { padding: 16px 0 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-3); }
 #setPane .sRow:first-child.sSec, #setPane .sSec:first-child { padding-top: 4px; }
 #setPane .sAbout { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; line-height: 20px; }

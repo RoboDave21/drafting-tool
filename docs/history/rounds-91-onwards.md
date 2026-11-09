@@ -127,4 +127,11 @@ nothing else in this file.
 - Changed: js/settings.js (new, the theme moved from ui-bars.js), `ICON.gear`, dialogs in index.html, menus.css; electron/prefs.js (new), main.js, preload.js, updater.js (`apply`, `onChange`); `DT.loadPipeTable`; the pixel test's Settings screens.
 - Own choices: on / off rows as Off | On switches; Export / Import / Reset also in Edge (else nothing to carry from Edge to the app); the app's window frame follows the theme.
 - Tested: real mouse and keys on the test server, `file://` and the unpacked app with a local update feed (notice, dot, Check now, Restart now into 1.0.4 / 1.0.5, error, auto check off, GPU off after restart, Export / Reset / Import via Windows dialogs); full pixel run: only the known pipe table / colour picker items (same as HEAD). Not tested: Install and restart (needs a packaged installer), render and Text menu tests (not touched).
-- Open: whether Edge keeps Advanced (questions-for-david.md).
+- Open: whether Edge keeps Advanced (answered in 106b).
+
+**Round 106b, 2026-11-09: Settings in Edge exactly as in the app.**
+- Agreed: his answer to the round 106 question: "Edge should be exactly the same as the electron app".
+- Changed: settings.js (every category and row in the browser too), menus.css `.sRow.off`; the pixel test's `setUpdatesWeb`.
+- Own choices: what only the app can do (Updates, Hardware acceleration) is greyed in Edge, not hidden (the "greyed, not hidden" rule), its tip says why; Edge's About says "Browser version".
+- Tested: real mouse and keys on the test server and `file://` (four categories, greyed rows, their tips, export / import / reset again); the app copy (nothing greyed); pixel test of the Settings screens at 100 / 125 / 150 %, light and dark: no problems. Not tested: the full pixel run (only the Settings window changed).
+- Open: none.
