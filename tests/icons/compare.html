@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Icon comparison</title>
+<title>Icon comparison (109a, 109b)</title>
 <!--
-  tests/icons/compare.html (round 109a): David's icon comparison page. Opens by double-click (file://), no server, no build.
+  tests/icons/compare.html (rounds 109a, 109b): David's icon comparison page. Opens by double-click (file://), no server, no build.
   "A today" is drawn by the app's own code: js/ui-icons.js (the icons, opacityIcon) and js/ui-pixels.js (pixelIcon, fitDashes,
   placeOnPixels), loaded unchanged. ui-pixels.js redraws every svg inside #topbar for this screen's scaling, as in the app.
-  The other letters are this page's own drawings. Each icon is shown at true size and enlarged 6 times: the enlargement is the
+  The other letters are this page's own drawings; 109b's E are pixel maps (EMAP), drawn as whole-pixel rectangles. Each icon is shown at true size and enlarged 6 times: the enlargement is the
   same svg drawn into a canvas at this screen's pixel size and blown up with image-rendering: pixelated, so it shows the real
   screen pixels, not a sharper re-render. The page reloads itself when the scaling changes (another screen).
 -->
@@ -48,6 +48,7 @@
   .dark { --bar: #2c2c2c; --btn: #3b3b3b; --field: #3b3b3b; --seg-track: #3b3b3b; --text: #f2f2f2; --icon-fill: #3b3b3b; --icon-tone: #808080; --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9; color: var(--text); }
   .bg-bar { background: var(--bar); } .bg-btn { background: var(--btn); } .bg-field { background: var(--field); } .bg-seg { background: var(--seg-track); }
   svg .ifill { fill: var(--icon-fill); } svg .itone { fill: var(--icon-tone); }
+  svg .epink { fill: var(--icon-pink); }
   svg .ired { stroke: var(--icon-red); } svg .igreen { stroke: var(--icon-green); } svg .ipink { stroke: var(--icon-pink); }
   /* the toolbar strip: the icons side by side at true size, as in the left toolbar */
   .row { display: flex; gap: 0; }
@@ -61,12 +62,14 @@
 <div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
 
 <header>
-  <h1>Icon comparison (round 109a)</h1>
+  <h1>Icon comparison (rounds 109a and 109b)</h1>
   <p><span class="warn">Look at this page with the browser zoom at <b>100 %</b> (press <b>Ctrl + 0</b>).</span></p>
   <p>This screen draws at <span class="scale" id="scaleWord">…</span>. Every icon is shown twice: at <b>true size</b>, exactly as the app
     draws it on this screen, and <b>enlarged 6 times</b>, so you can see each screen pixel (a grey pixel is a soft edge). Light on top, dark below.</p>
-  <p>How to answer: the icon and the letter, for example <b>"pipe C, freehand C, rotate B, opacity C, grid B, dashes B, circle B"</b>.
-    Please look at it on your work PC (100 %) and, if you can, at home (150 %).</p>
+  <p><b>New (109b):</b> the first section, pixel-tuned icons for 100 % (E) beside the soft ones (B). Sections 1 to 6 below are the
+    109a comparison, unchanged (your picks there: B overall, group A).</p>
+  <p>How to answer: the icon and the letter, for example <b>"pipe E, hand B, circle E2, opacity E1"</b>.
+    Please look at it on your work PC (100 %); at home (150 %) the E columns show B.</p>
   <table class="letters"><tr>
     <td><b>A</b> today</td>
     <td><b>B</b> soft, 1 px: curves and slanted lines drawn plainly, like the bent line (no stairs)</td>
@@ -78,6 +81,21 @@
 </header>
 
 <main id="topbar"><!-- the id: the app's ui-pixels.js redraws every svg in here for this screen, as it does in the top bar -->
+  <section id="s0">
+    <h2>109b. Pixel-tuned icons for 100 % (E) beside the soft ones (B)</h2>
+    <p><span class="warn" id="eScale">…</span></p>
+    <p>At 100 % a 16 or 20 px icon has too few pixels for automatic smoothing, so <b>E</b> is drawn pixel by pixel, the way small
+      icons are made by hand: every line, straight or curved, has <b>one fully dark pixel</b> per step, with a lighter pixel beside it
+      only where the curve leans that way, so curves weigh the same as straight lines. The top, bottom, left and right of a circle
+      have <b>at most 3 dark pixels</b> in a row, with lighter shoulders, so they do not look cut off. At 125 and 150 % the soft
+      drawing <b>B</b> stays (there are enough pixels there); E is a 100 % design only.</p>
+    <p class="note">E1 / E2: two ways where there was a real choice. A circle or oval with an odd width (E2) has its flats exactly 3 px,
+      but cannot sit exactly in the middle of its button (half a pixel off). How to answer: the icon and the letter, for example
+      <b>"pipe E, hand B, circle E2, opacity E1"</b>.</p>
+    <table id="t0"></table>
+    <h2 style="margin-top:16px">Side by side at true size: the toolbar (with line and bent line, which you said look right), then undo, snap and rotate</h2>
+    <table id="t0row"></table>
+  </section>
   <section id="s1">
     <h2>1. Pipe, freehand, rotate by reference, and the four that look good today</h2>
     <p class="note">The last four rows are the reference you said looks perfect (bent line, line, arrow, edit points). They are shown in B, C
@@ -366,6 +384,475 @@
     document.getElementById('t1row').appendChild(tr);
   });
 
+
+  // ---------- round 109b: E, pixel maps drawn by hand for 100 % ----------
+  // Each map is one row of text per screen pixel at 100 %: '.' empty, 1 to 9 the share of the icon's colour (9 = full, 4 = 4/9).
+  // Drawn in currentColor (the pink layer in --icon-pink), so the same map works light and dark. Rule: every line, straight or
+  // curved, one fully dark pixel per step; a lighter neighbour only where the curve leans towards it; at the top / bottom /
+  // left / right of a circle at most 3 dark pixels in a row, with lighter shoulders.
+  const EMAP = {
+    circle1: [
+      '....................',
+      '....................',
+      '....................',
+      '.......469964.......',
+      '.....3994..4993.....',
+      '....392......293....',
+      '....92........29....',
+      '...49..........94...',
+      '...64..........46...',
+      '...9............9...',
+      '...9............9...',
+      '...64..........46...',
+      '...49..........94...',
+      '....92........29....',
+      '....392......293....',
+      '.....3994..4993.....',
+      '.......469964.......',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    circle2: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '.......2799972......',
+      '......493...394.....',
+      '.....49.......94....',
+      '....29.........92...',
+      '....73.........37...',
+      '....9...........9...',
+      '....9...........9...',
+      '....9...........9...',
+      '....73.........37...',
+      '....29.........92...',
+      '.....49.......94....',
+      '......493...394.....',
+      '.......2799972......',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    oval1: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '......35799753......',
+      '....2994....4992....',
+      '...39..........93...',
+      '..29............92..',
+      '..73............37..',
+      '..9..............9..',
+      '..9..............9..',
+      '..73............37..',
+      '..29............92..',
+      '...39..........93...',
+      '....2994....4992....',
+      '......35799753......',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    oval2: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '.......4799974......',
+      '.....9992...2999....',
+      '....94.........49...',
+      '...49...........94..',
+      '...9.............9..',
+      '...9.............9..',
+      '...9.............9..',
+      '...49...........94..',
+      '....94.........49...',
+      '.....9992...2999....',
+      '.......4799974......',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    rotref: [
+      '................',
+      '................',
+      '.....479974.....',
+      '....992..299....',
+      '...93......39...',
+      '..49........94..',
+      '..72........27..',
+      '..9....99....9..',
+      '..9....99....9..',
+      '............27..',
+      '............94..',
+      '.......393.39...',
+      '......393299....',
+      '......99974.....',
+      '......393.......',
+      '.......393......'
+    ],
+    undo: [
+      '................',
+      '................',
+      '................',
+      '....393.........',
+      '...393..........',
+      '..393...........',
+      '..9999999998....',
+      '..393......39...',
+      '...393......37..',
+      '....393......9..',
+      '.............9..',
+      '............37..',
+      '...........39...',
+      '.......99998....',
+      '................',
+      '................'
+    ],
+    snap: [
+      '................',
+      '................',
+      '...9999..9999...',
+      '...9..9..9..9...',
+      '...9..9..9..9...',
+      '...9999..9999...',
+      '...9..9..9..9...',
+      '...9..9..9..9...',
+      '...9..9..9..9...',
+      '...82.3993.28...',
+      '...29......92...',
+      '.....93..39.....',
+      '.....279972.....',
+      '................',
+      '................',
+      '................'
+    ],
+    pipe: [
+      '....................',
+      '....................',
+      '.........299999999..',
+      '.......2994......9..',
+      '......992........9..',
+      '.....94..........9..',
+      '....94....3999.9.99.',
+      '...29....993.....9..',
+      '...92...92.......9..',
+      '..29...92........9..',
+      '..94..39...2999999..',
+      '..9...93..29........',
+      '..9...9...9.........',
+      '..9...9...9.........',
+      '..9.......9.........',
+      '..9...9...9.........',
+      '..9.......9.........',
+      '..999999999.........',
+      '......9.............',
+      '....................'
+    ],
+    pan: [
+      '....................',
+      '....................',
+      '........3993........',
+      '........9..9993.....',
+      '.....3999..9..9.....',
+      '.....9..9..9..9993..',
+      '.....9..9..9..9..9..',
+      '.....9..9..9..9..9..',
+      '.....9..9..9..9..9..',
+      '..3999..9..9..9..9..',
+      '..9..9..9..9..9..9..',
+      '..9..............9..',
+      '..393............9..',
+      '...393...........9..',
+      '....393.........47..',
+      '.....393........9...',
+      '.......92.....49....',
+      '.......49999997.....',
+      '....................',
+      '....................'
+    ],
+    call: [
+      '....................',
+      '....................',
+      '....................',
+      '..........49994.....',
+      '.........99...99....',
+      '........49..9..94...',
+      '........9..99...9...',
+      '........9...9...9...',
+      '........9...9...9...',
+      '........49..9..94...',
+      '.........99...99....',
+      '.......39349994.....',
+      '......393...........',
+      '.....393............',
+      '...999..............',
+      '...999..............',
+      '...999..............',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    snappt1: { grey: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '..999999............',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '....................'
+    ], pink: [
+      '....................',
+      '....................',
+      '.............9......',
+      '.............9......',
+      '...........29992....',
+      '..........29.9.92...',
+      '..........9..9..9...',
+      '........99999999999.',
+      '..........9..9..9...',
+      '..........29.9.92...',
+      '...........29992....',
+      '.............9......',
+      '.............9......',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ] },
+    snappt2: { grey: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '..999999............',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '.............9......',
+      '....................'
+    ], pink: [
+      '....................',
+      '....................',
+      '.............9......',
+      '...........49994....',
+      '..........99.9.99...',
+      '.........49..9..94..',
+      '.........9...9...9..',
+      '........99999999999.',
+      '.........9...9...9..',
+      '.........49..9..94..',
+      '..........99.9.99...',
+      '...........49994....',
+      '.............9......',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ] },
+    cloud1: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....99.99..99.99....',
+      '...9..9..99..9..9...',
+      '..9..............9..',
+      '..9..............9..',
+      '...9............9...',
+      '..9..............9..',
+      '..9..............9..',
+      '...9............9...',
+      '..9..............9..',
+      '..9..............9..',
+      '...9..9..99..9..9...',
+      '....99.99..99.99....',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    cloud2: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....99.99.99.99.....',
+      '...9..9..9..9..9....',
+      '..9.............9...',
+      '..9.............9...',
+      '...9...........9....',
+      '..9.............9...',
+      '..9.............9...',
+      '...9...........9....',
+      '..9.............9...',
+      '..9.............9...',
+      '...9..9..9..9..9....',
+      '....99.99.99.99.....',
+      '....................',
+      '....................',
+      '....................',
+      '....................'
+    ],
+    op1: [
+      '.39999999993.',
+      '39.........93',
+      '9........2..9',
+      '9.......292.9',
+      '9........2..9',
+      '9.....2..2..9',
+      '9....292292.9',
+      '9.....2..2..9',
+      '9..2..2..2..9',
+      '9.292292292.9',
+      '9..2..2..2..9',
+      '39.........93',
+      '.39999999993.'
+    ],
+    op2: [
+      '.3999999993.',
+      '39........93',
+      '9.44.44.44.9',
+      '9.44.44.44.9',
+      '9..........9',
+      '9.44.99.44.9',
+      '9.44.99.44.9',
+      '9..........9',
+      '9.44.44.44.9',
+      '9.44.44.44.9',
+      '39........93',
+      '.3999999993.'
+    ],
+    op3: [
+      '.3999999993.',
+      '39........93',
+      '9.......99.9',
+      '9.......99.9',
+      '9..........9',
+      '9....99.99.9',
+      '9....99.99.9',
+      '9..........9',
+      '9.99.99.99.9',
+      '9.99.99.99.9',
+      '39........93',
+      '.3999999993.'
+    ],
+    op4: [
+      '.3999999993.',
+      '39........93',
+      '9.......55.9',
+      '9.......55.9',
+      '9..........9',
+      '9....55.77.9',
+      '9....55.77.9',
+      '9..........9',
+      '9.55.77.99.9',
+      '9.55.77.99.9',
+      '39........93',
+      '.3999999993.'
+    ]
+  };
+  function mapSvg(m) { // a map (or { grey, pink }) as an svg of whole-pixel rectangles, one screen pixel each at 100 %
+    const layers = Array.isArray(m) ? [[m, '']] : [[m.grey, ''], [m.pink, ' class="epink"']], N = layers[0][0].length;
+    let body = '';
+    layers.forEach(function (L) {
+      L[0].forEach(function (row, y) {
+        for (let x = 0; x < row.length;) {
+          const c = row[x]; let n = 1;
+          while (row[x + n] === c) n++;
+          if (c !== '.') body += '<rect x="' + x + '" y="' + y + '" width="' + n + '" height="1"' + (c === '9' ? '' : ' fill-opacity="' + (+c / 9).toFixed(3) + '"') + L[1] + '/>';
+          x += n;
+        }
+      });
+    });
+    return '<svg width="' + N + '" height="' + N + '" viewBox="0 0 ' + N + ' ' + N + '" fill="currentColor" stroke="none" shape-rendering="crispEdges">' + body + '</svg>';
+  }
+  const E_OK = pct === 100; // E is drawn for 100 %; at 125 / 150 % its cells show B
+  document.getElementById('eScale').textContent = E_OK ? 'This screen is at 100 %: the E columns show E.' :
+    'This screen is not at 100 %: E is drawn for 100 % only, so the E columns show B here. Look at E on your work PC.';
+  const circleB = svg('<circle cx="10" cy="10" r="6.5"/>', 20, 20);
+  const OP_B = opacityWith('soft15');
+  const ROWS_E = [ // name, where, bar colour, B, the E variants [letter, words, map]
+    { name: 'Pipe', note: 'toolbar', bg: 'bar', B: svg(plain(TOOL_ICON.pipe), 20, 20), E: [['E', 'pixel-tuned', EMAP.pipe]] },
+    { name: 'Move view (hand)', note: 'toolbar', bg: 'bar', B: T20('pan'), E: [['E', 'pixel-tuned', EMAP.pan]] },
+    { name: 'Undo', note: 'top bar', bg: 'btn', B: svg(ICON.undo, 18), E: [['E', 'pixel-tuned', EMAP.undo]] },
+    { name: 'Rotate by reference', note: 'style bar, Modify', bg: 'btn', B: I16('rotref'), E: [['E', 'pixel-tuned', EMAP.rotref]] },
+    { name: 'Circle', note: 'toolbar, no centre dot', bg: 'bar', B: circleB, E: [['E1', '14 px, centred', EMAP.circle1], ['E2', '13 px, ½ px off the middle', EMAP.circle2]] },
+    { name: 'Oval', note: 'toolbar', bg: 'bar', B: T20('oval'), E: [['E1', '16 × 12, centred', EMAP.oval1], ['E2', '15 × 11, ½ px off the middle', EMAP.oval2]] },
+    { name: 'Callout', note: 'toolbar', bg: 'bar', B: T20('call'), E: [['E', 'pixel-tuned', EMAP.call]] },
+    { name: 'Snap point', note: 'toolbar (pink circle)', bg: 'bar', B: T20('snappt'), E: [['E1', 'circle 7 px', EMAP.snappt1], ['E2', 'circle 9 px', EMAP.snappt2]] },
+    { name: 'Snap (magnet)', note: 'top bar', bg: 'btn', B: I16('snap'), E: [['E', 'pixel-tuned', EMAP.snap]] },
+    { name: 'Cloud', note: 'toolbar', bg: 'bar', B: T20('cloud'), E: [['E1', 'dark dips, centred', EMAP.cloud1], ['E2', 'equal dips, ½ px left', EMAP.cloud2]] },
+    { name: 'Opacity', note: 'Line / Fill fields', bg: 'field', small: true, B: OP_B, A: U.opacityIcon(d),
+      E: [['E1', 'each dot sharp, soft around', EMAP.op1], ['E2', 'sharp middle dot, soft dots around', EMAP.op2], ['E3', 'squares 2 px', EMAP.op3], ['E4', 'squares fading', EMAP.op4]] }
+  ];
+  ROWS_E.forEach(function (r) {
+    const tr = el('tr'); tr.appendChild(nameCell(r));
+    const cols = (r.A ? [['A', 'today', r.A]] : []).concat([['B', r.A ? 'soft (109a B)' : 'soft vector', r.B]]).concat(r.E.map(function (v) {
+      return E_OK ? v.concat([mapSvg(v[2])]) : [v[0], 'shows B here', null, r.B];
+    }));
+    cols.forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1]));
+      td.appendChild(sample(v.length > 3 ? v[3] : v[2], r.bg, r.small)); tr.appendChild(td);
+    });
+    document.getElementById('t0').appendChild(tr);
+  });
+  // the strips: the icons side by side at true size, as in the toolbar and the top bar
+  const pick = function (name, k) { const r = ROWS_E.find(function (x) { return x.name === name; }); if (!E_OK || k === 'B') return r.B; return mapSvg((r.E[k === 'E2' && r.E[1] ? 1 : 0])[2]); };
+  const STRIP_T = ['Line', 'Bent line', 'Pipe', 'Move view (hand)', 'Circle', 'Oval', 'Cloud', 'Callout', 'Snap point'], STRIP_B = ['Undo', 'Snap (magnet)', 'Rotate by reference'];
+  ['B', 'E1', 'E2'].forEach(function (L) {
+    const tr = el('tr'); tr.appendChild(el('td', 'name', '<b>' + L + '</b><span>' + (L === 'B' ? 'soft vector' : E_OK ? (L === 'E1' ? 'E, E1 where there are two' : 'E, E2 where there are two') : 'shows B (not 100 %)') + '</span>'));
+    const cell = el('td');
+    THEMES.forEach(function (th) {
+      const s = el('div', 'strip ' + th), row = el('div', 'row'), row2 = el('div', 'row');
+      STRIP_T.forEach(function (n) {
+        const b = el('div', 'box bg-bar');
+        b.innerHTML = n === 'Line' ? T20('line') : n === 'Bent line' ? T20('arc') : pick(n, L);
+        row.appendChild(b);
+      });
+      STRIP_B.forEach(function (n) { const b = el('div', 'box bg-btn'); b.innerHTML = pick(n, L); row2.appendChild(b); });
+      row2.style.marginLeft = '12px';
+      s.appendChild(row); s.appendChild(row2); cell.appendChild(s);
+    });
+    tr.appendChild(cell);
+    document.getElementById('t0row').appendChild(tr);
+  });
+
   // ---------- after ui-pixels.js has drawn the icons for this screen ----------
   const drawnSvg = function (box) { return box.querySelector('svg'); };
   function ready() { return Array.prototype.every.call(document.querySelectorAll('#topbar svg'), function (g) { return g._hd === d; }); }
@@ -403,7 +890,7 @@
       c.setAttribute('style', 'color:' + cs.color);
       const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
       st.textContent = '.ifill{fill:' + cs.getPropertyValue('--icon-fill') + '}.itone{fill:' + cs.getPropertyValue('--icon-tone') + '}.ired{stroke:' + cs.getPropertyValue('--icon-red') +
-        '}.igreen{stroke:' + cs.getPropertyValue('--icon-green') + '}.ipink{stroke:' + cs.getPropertyValue('--icon-pink') + '}';
+        '}.igreen{stroke:' + cs.getPropertyValue('--icon-green') + '}.ipink{stroke:' + cs.getPropertyValue('--icon-pink') + '}.epink{fill:' + cs.getPropertyValue('--icon-pink') + '}';
       c.insertBefore(st, c.firstChild);
       const cv = document.createElement('canvas');
       cv.width = n; cv.height = n; cv.className = 'big';

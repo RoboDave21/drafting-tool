@@ -93,3 +93,47 @@ drawn per scaling in screen pixels. Look: **good** (plain, like the bent line), 
 6. **Process:** every new or changed icon is put on `tests/icons/compare.html` beside the reference icons and looked at
    enlarged at 100 / 125 / 150 %, light and dark; the pixel test's sharpness measure applies to straight icons only,
    curves are judged against the bent line.
+
+## 109b: pixel-tuned icons for 100 % (2026-11-09)
+
+**Your verdict on the 109a page** (work PC, 2K at 100 %): B overall (freehand, bent line, line, arrow, edit points,
+polyline, ungroup, subtract, mirror; grid B and dashed B perfect), group A, the gear later. Still wrong in B: pipe, hand
+and undo look uneven (crisp 1 px straights next to soft curves spread over 2 to 3 grey pixels); the circle in rotate, the
+circle and oval tools, the callout, snap point and undo show flat, cut-off runs; no opacity variant right; the cloud's
+inner points too faint; circle and oval without a centre dot.
+
+**Best practice for curves on a tiny grid:** at 100 % a 16 or 20 px icon has too few pixels for automatic smoothing
+(anti-aliasing spreads a 1 px curve over two half-grey pixels, which reads thicker and softer than a crisp straight line).
+Small icons are therefore hinted by hand: Windows' icon font carries pixel instructions for its small sizes, and classic
+16 px icon design is pixel work. Larger scalings have enough pixels, so the vector drawing is left alone there.
+
+**Figma, from your screenshots** (`7.png` 150 %, `8.png` 125 %, `9.webp` 100 %; all 1920 × 1140, so scaled to 75 % of a
+2560 px screen and, for 100 %, WebP-compressed: appearance only, not exact pixels). The shape menu's rectangle, line,
+arrow, ellipse, polygon and star use **one weight for everything, about 1.5 px, and everything soft**: even the rectangle's
+straight sides spread over two pixel rows, so straight and curved parts carry the same grey and the icon looks even. The
+ellipse has a dark core all round with grey on one side; its flats at top, bottom and sides are about 4 px with grey
+shoulders; slanted edges of the polygon and star are a dark pixel plus a grey neighbour. Figma gets even weight by making
+straights as soft as curves (and a little heavier), not by making curves crisp. To measure exact pixels the screenshots
+would be needed unscaled, as PNG.
+
+**Variant E** (the first section of `tests/icons/compare.html`, map `EMAP`): pipe, hand, undo, rotate by reference,
+circle, oval, callout, snap point, the snap magnet, cloud and opacity drawn as pixel maps for 100 % (one text row per
+pixel row, `.` empty, 1 to 9 the share of the icon colour, in `currentColor`, the snap point's circle in pink). The rule
+used: every line one fully dark pixel per step; a light neighbour (2 to 4 of 9) only where the curve leans towards it;
+45° strokes a dark pixel with a 3/9 pixel left and right (the look of the soft line you like); circles at most 3 dark
+pixels in a row at top, bottom, left and right, with shoulders of at most 7/9. E1 / E2: circle and oval even-sized and
+centred (flats of 2) or odd-sized (flats of exactly 3, half a pixel off the middle); snap point circle 7 or 9 px; cloud
+dips symmetric (the middle one 2 px) or all equal; opacity E1 each dot sharp with a soft cross, E2 a sharp middle dot
+among soft ones, E3 2 px squares, E4 squares fading towards the top left. Checked: at 100 % every E on whole pixels,
+light and dark, the longest dark run at a circle's extremes 2 or 3; at 125 / 150 % the E columns show B (stated on the
+page).
+
+**Recommended final rule for round 109** (your picks decide per icon):
+
+1. 125 and 150 %: B for every icon, the soft 1 px vector, straight lines crisp on pixel centres (as `pixelIcon` today).
+2. 100 %: every icon with curves or slants that does not already look right gets a hand-tuned pixel map (E) by the rule
+   above; straight lines 1 crisp px; the icons you called right (line, arrow, bent line, edit points, freehand and the
+   others in B) keep B. Maps live beside the icons in `ui-icons.js` and are drawn instead of the svg at 100 % only.
+3. Dots at least 2 px or a sharp core with soft surround (your opacity pick), dashes on whole pixels, repeated cells
+   equal (grid B, dashed B), no centre dot in circle and oval; every new or changed icon goes on the comparison page and
+   is looked at enlarged at 100 / 125 / 150 %, light and dark; the pixel test checks that maps sit on whole pixels.

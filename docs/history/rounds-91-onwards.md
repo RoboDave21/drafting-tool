@@ -156,3 +156,10 @@ nothing else in this file.
 - Own choices: C / D thicken only curves and slanted lines (straight lines stay 1 px), widths in screen px at every scaling; the toolbar strip and the reference icons in all four letters; the page reloads itself on another scaling.
 - Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark strips: no errors, every icon and enlargement on whole pixels, B / C / D differ from A at 100 % for pipe and freehand; node tests/budgets.js. No pixel, render or Text menu test: no app file changed. Not tested: his screens.
 - Open: his picks per icon (open-items.md, item 0).
+
+**Round 109b, 2026-11-09: pixel-tuned 100 % icons beside the soft versions.**
+- Agreed: his 109a verdict (B overall, group A; pipe, hand, undo uneven; flat spots on small circles; opacity not right; cloud points faint) and the plan: hand-tuned 100 % maps (E) beside B; no app change.
+- Changed: tests/icons/compare.html (new first section: B beside E / E1 / E2 at true size and 6 times, light and dark, toolbar and top-bar strips; E maps in `EMAP`), history/round-109a-icons.md (109b: Figma, E's rule, the rule for round 109), open-items.
+- Own choices: E as explicit text maps, not a rasterizer (hand-tuned beat the generated ones); 45° strokes like the soft line (a 3/9 pixel either side); E2 options with odd sizes (flats of exactly 3, half a pixel off the middle).
+- Tested: the page from file:// in headless Edge at 100 / 125 / 150 %: no errors, every E on whole pixels, dark runs at circle extremes 2 or 3, B shown in the E columns at 125 / 150 %; node tests/budgets.js. No pixel, render or Text menu test: no app file changed. Not tested: his work screen.
+- Open: his picks per icon and the opacity pattern (open-items.md, item 0); the Figma screenshots unscaled, if exact pixels are wanted.
