@@ -11,7 +11,7 @@ Round 106 (the Settings window): his try in Edge and, after "Release it", in the
 "Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
 `-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
-round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
+round 63 to 67 questions are under their history entries). Round 113 (Copy style's pointer at once, everywhere): his try; his choice per function in the pointer table ([questions-for-david.md](questions-for-david.md)). A round he has not tried yet is listed here.
 
 ## Never tested by the AI
 

@@ -212,3 +212,10 @@ nothing else in this file.
 - Own choices: eight manual chapters by what the user does, sections in their old order; docs/manual's soft limit 40 KB (the Style section alone is 24 KB), README's lowered to 20 KB; style.md's colour rows split off (one clean topic), not its text or hatch rows.
 - Tested: node tests/budgets.js (all within budget); a word count of old against new files (no word lost, only link and intro lines new); every relative link and anchor in all docs resolves. No app file changed, so no pixel, render or Text menu test.
 - Open: none.
+
+**Round 113, 2026-11-09: Copy style's pointer at once, everywhere.**
+- Agreed: his wish: the eyedropper as soon as Copy style starts, then the brush, everywhere over the drawing until it ends; the bars keep the arrow and handles do not override it (master chat's, accepted); every other function listed for his choice, nothing else changed.
+- Changed: tools.js (`DT.brushCursor`: set on start, every move, after Space and the middle mouse), ui-keys.js; questions-for-david.md (the pointer table).
+- Own choices: a click beside an object keeps doing what it did (pick step: nothing; give step: ends); the pointer artwork unchanged.
+- Tested: a script with real mouse and keys (start with and without a selection, empty space, objects, handles, Space, wheel, Esc, tool switch) on the server, file:// at 100 and 150 % and in the desktop test app; no pixel test (no bar or menu changed; the pointer test does not cover pointers), no render test.
+- Open: his choice per function in the pointer table (questions-for-david.md).

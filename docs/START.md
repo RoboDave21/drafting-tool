@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-09)
 
-- Rounds 1 to 112 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 113 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); not released yet: the next release is a full

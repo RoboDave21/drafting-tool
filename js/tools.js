@@ -82,6 +82,7 @@
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'rotref' && t !== 'scalef' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? DT.PAN_CURSOR : t === 'text' ? 'text' : 'crosshair';
     if (DT.trim && DT.trim.owns(t)) canvas.style.cursor = DT.trim.CURSORS[t]; // round 39: a pick box with its sign
+    if (t === 'brush') canvas.style.cursor = brushCursor(); // round 113 (his wish): the step's pointer at once, everywhere over the drawing
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
   };
@@ -95,15 +96,19 @@
     DT.setTool('brush');
   };
   DT.brushPicking = function () { return DT.tool === 'brush' && !S.brushStyle; };
+  // Copy style's pointer (round 113, his wish: "see which function I am in from the look of the mouse"): the eyedropper
+  // while it waits for the object to copy from, then the brush; everywhere over the drawing, handles included, until it ends
+  function brushCursor() { return S.brushStyle ? BRUSH_CURSOR : PICK_CURSOR; }
+  DT.brushCursor = brushCursor;
 
   // ---------- mouse ----------
   // Copy style: the object a click at wp would take the style from (pick step) or give it to (round 24b), drawn over in
-  // blue, and the pointer; elsewhere the plain arrow
+  // blue; the pointer is the step's everywhere (round 113)
   function brushHoverAt(wp) {
     const h = pick(wp);
     const ok = !h ? null : !S.brushStyle ? (!DT.isPlan(h) && styleOf(h) ? h.id : null) // a plan lies under everything: not a source here
       : Object.keys(S.brushStyle).some(function (k) { return DT.accepts(h, k); }) ? h.id : null;
-    canvas.style.cursor = ok ? (S.brushStyle ? BRUSH_CURSOR : PICK_CURSOR) : 'default';
+    canvas.style.cursor = brushCursor(); // round 113: also beside the objects (was the arrow there)
     if (ok !== DT.brushHover) { DT.brushHover = ok; DT.requestRender(); }
   }
   function handleCursor(sp) {
@@ -805,7 +810,7 @@
     const snapMark = DT.overlay.snap;
     DT.overlay.snap = null;
     if (d.mode === 'pan') {
-      canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : 'default';
+      canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : DT.tool === 'brush' ? brushCursor() : 'default';
       if (d.mid) midClick(d, sp);
     } else if (d.mode === 'callpt2') { // round 64: the second click of a callout
       if (S.callA) finishCall(e, wp);

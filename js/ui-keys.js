@@ -160,7 +160,7 @@
     if (e.key === 'Alt') e.preventDefault();
     if (e.key === ' ' && DT.spaceDown) {
       DT.spaceDown = false;
-      DT.canvas.style.cursor = DT.tool === 'pan' ? DT.PAN_CURSOR : DT.tool === 'select' ? 'default' : 'crosshair';
+      DT.canvas.style.cursor = DT.tool === 'pan' ? DT.PAN_CURSOR : DT.tool === 'select' ? 'default' : DT.tool === 'brush' ? DT.brushCursor() : 'crosshair'; // round 113: Copy style's own
       DT.picEdit.cursor(); // Pick areas: the bucket again (round 42)
       e.preventDefault();
       if (!spaceUsed && performance.now() - spaceAt < 600) spaceTap(); // a short tap: repeat (round 23)
