@@ -277,7 +277,7 @@
   DT.canvas.addEventListener('pointerleave', function () { $('mousePos').textContent = ''; });
 
   // DT.ui: the part of the user interface the other files use
-  DT.ui = { closePops: closePops, hoverPanels: hoverPanelsOpen, closeHoverPanels: hpCloseAll, stepper: stepper, refresh: refresh, askCalibration: askCalibration, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
+  DT.ui = { closePops: closePops, hoverPanels: hoverPanelsOpen, closeHoverPanels: hpCloseAll, stepper: stepper, refresh: refresh, askCalibration: askCalibration, askPdfPage: U.askPdfPage, scaleDialog: scaleDialog, openDialog: openDialog, contextMenu: contextMenu, menu: menu, nameSnap: nameSnap };
 
   // for the other ui files
   Object.assign(U, { refresh: refresh });

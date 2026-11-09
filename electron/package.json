@@ -1,7 +1,7 @@
 {
   "name": "drafting-tool",
   "productName": "Drafting Tool",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Drafting Tool: scaled layout sketches of biogas plants on PDF plans",
   "author": "David Grbic",
   "license": "UNLICENSED",
@@ -23,7 +23,7 @@
     "productName": "Drafting Tool",
     "copyright": "© David Grbic, all rights reserved",
     "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "updater.js", "update-key.js", "package.json"],
+    "files": ["main.js", "preload.js", "updater.js", "toolpack.js", "update-key.js", "package.json"],
     "extraResources": [
       { "from": "../index.html", "to": "web/index.html" },
       { "from": "../js", "to": "web/js" },

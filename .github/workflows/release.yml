@@ -1,6 +1,9 @@
-# Builds the desktop app's installer and publishes it to the private releases repository
-# (docs/code.md, "The desktop app"). Starts when a version tag is pushed: git tag v1.0.1 && git push origin v1.0.1
+# Publishes a release of the desktop app to the private releases repository (docs/testing.md, "The desktop app").
+# Starts when a version tag is pushed: git tag v1.0.3 && git push origin v1.0.3 (only when David says "Release it").
 # The tag must match "version" in electron/package.json. The web app itself needs no build.
+# Every release: the small package of the tool files (Drafting-Tool-Files-<version>.zip and tool.json, about 3 MB).
+# Only when electron/ changed since the last installer (.github/release-kind.js): also the installer (about 120 MB),
+# and the release is marked "latest" (electron-updater looks only at that one).
 name: Release the desktop app
 
 on:
@@ -19,6 +22,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the tag of the last installer, for release-kind.js
 
       - uses: actions/setup-node@v5
         with:
@@ -31,9 +36,17 @@ jobs:
           v=$(node -p "require('./package.json').version")
           if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; fi
 
+      - name: Installer or tool files only
+        id: kind
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: node ../.github/release-kind.js
+
       - run: npm ci
+        if: steps.kind.outputs.installer == 'true'
 
       - name: The read-only update key, written into this build only
+        if: steps.kind.outputs.installer == 'true'
         env:
           KEY: ${{ secrets.RELEASES_READ_TOKEN }}
         run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('update-key.js', 'module.exports = ' + JSON.stringify(process.env.KEY) + ';\n');"
@@ -42,17 +55,28 @@ jobs:
       - name: A draft release in RoboDave21/drafting-tool-releases
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft --title "Drafting Tool ${GITHUB_REF_NAME#v}" --notes "Installer of the Drafting Tool ${GITHUB_REF_NAME#v}."
+        run: |
+          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then what="Installer and tool files"; else what="Tool files (small update, needs the app ${{ steps.kind.outputs.shell }})"; fi
+          gh release create "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft --title "Drafting Tool ${GITHUB_REF_NAME#v}" --notes "$what of the Drafting Tool ${GITHUB_REF_NAME#v}."
 
       - name: Build the installer and upload it into the draft
+        if: steps.kind.outputs.installer == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: npx electron-builder --win nsis --publish always
+
+      - name: Pack the tool files and upload them into the draft
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          node toolpack.js pack .. ../tool-package "${GITHUB_REF_NAME#v}" "${{ steps.kind.outputs.shell }}"
+          gh release upload "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases ../tool-package/*
 
       - name: Publish the release (installed copies see it from now on)
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: |
+          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then want=5; latest=--latest; else want=2; latest=--latest=false; fi
           n=$(gh release view "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --json assets --jq '.assets | length')
-          if [ "$n" != "3" ]; then echo "Expected 3 files in the release, found $n"; exit 1; fi
-          gh release edit "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft=false --latest
+          if [ "$n" != "$want" ]; then echo "Expected $want files in the release, found $n"; exit 1; fi
+          gh release edit "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft=false $latest

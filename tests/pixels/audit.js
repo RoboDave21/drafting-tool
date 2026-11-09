@@ -22,7 +22,7 @@ const HOVER = { free: 'freePop', dim: 'dimPop', cloud: 'cloudPop', arrow: 'arrow
 const CLICK = { text: ['btnTextColor', 'textPop'], shadow: ['btnShadow', 'shadowPop'], hatch: ['btnHatch', 'hatchPop'], align: ['btnAlign', 'alignPop'], combine: ['btnCombine', 'combinePop'],
   resize: ['btnRealSize', 'resizePop'], textH: ['btnTextH', 'textHPop'], unit: ['btnUnit', 'unitPop'], bg: ['btnBg', 'bgPop'], lines: ['btnLines', 'picColorPop'], fill: ['btnFill', 'fillPop'] };
 // the dialogs: opened as they are (showModal); dlgPipes through the pipe panel's Edit table… (its table is built then)
-const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
+const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgPdfPage', 'dlgSnapName', 'dlgPipes', 'dlgRestore', 'dlgPalReset', 'dlgStyleReset', 'dlgCloseTab', 'dlgExport', 'dlgHelp'];
 const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, 'helpFind', 'selList', 'tip', 'tipLong']; // tip, tipLong: round 83 (a tooltip: Save with its key caps, Cut over five lines); hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.

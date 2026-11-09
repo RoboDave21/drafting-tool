@@ -1,15 +1,16 @@
 'use strict';
 // The desktop app (docs/code.md, "The desktop app"): one window around the same index.html the browser opens by
 // double-click. Nothing of the web app changes; the page sees window.dtNative (preload.js), absent in the browser.
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const updater = require('./updater');
 
-// packaged: the web files are copied next to the app (package.json, "extraResources"); unpackaged: the project folder
-const WEB = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..');
-const INDEX = path.join(WEB, 'index.html');
-const INDEX_URL = pathToFileURL(INDEX).href;
+// Which tool files run (updater.js): the newest unpacked update package that works, else the copy inside the app
+// (package.json, "extraResources"; unpackaged: the project folder). Each is tried in turn: a page that does not load, has
+// an uncaught error or does not report ready (preload.js, dtNative.ready) within READY_MS is not used again.
+let tools = [], tool = null, readyTimer = 0, restarting = false;
+const indexOf = function (t) { return path.join(t.dir, 'index.html'); };
 let win = null;
 
 // one app at a time: starting it again brings the open window to the front (its tabs hold every drawing)
@@ -22,7 +23,10 @@ if (!app.requestSingleInstanceLock()) {
     win.focus();
   });
   app.whenReady().then(start);
-  app.on('window-all-closed', function () { app.quit(); });
+  app.on('window-all-closed', function () {
+    if (restarting) app.relaunch(); // "Restart now" for new tool files
+    app.quit();
+  });
 }
 
 function start() {
@@ -30,24 +34,23 @@ function start() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 800, minHeight: 500,
     show: false,
-    title: 'Drafting Tool ' + app.getVersion(),
-    icon: path.join(WEB, 'windows', 'drafting-tool.ico'),
+    title: 'Drafting Tool',
+    icon: path.join(updater.BUNDLED, 'windows', 'drafting-tool.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
-      additionalArguments: ['--dt-version=' + app.getVersion()],
     },
   });
   win.maximize();
   win.once('ready-to-show', function () { win.show(); });
 
-  // the page's own title ("Untitled – Drafting Tool") with the version after it
+  // the page's own title ("Untitled – Drafting Tool") with the version of the tool files after it
   win.on('page-title-updated', function (e, title) {
     e.preventDefault();
-    win.setTitle(title + ' ' + app.getVersion());
+    win.setTitle(title + ' ' + (tool ? tool.version : app.getVersion()));
   });
 
   // unsaved drawings: the page asks to stay (beforeunload); Electron shows no question of its own, so this does
@@ -58,6 +61,7 @@ function start() {
       buttons: ['Close', 'Cancel'], defaultId: 1, cancelId: 1,
     });
     if (r === 0) e.preventDefault(); // preventing the prevention closes the window
+    else restarting = false; // Cancel also cancels "Restart now"
   });
 
   // Save / Open into a folder Chromium keeps closed (AppData, Program Files, Windows ...): Edge says "contains system
@@ -76,12 +80,57 @@ function start() {
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', function (e, url) {
-    if (url.split(/[?#]/)[0] === INDEX_URL) return; // a reload of the tool itself
+    if (tool && url.split(/[?#]/)[0] === pathToFileURL(indexOf(tool)).href) return; // a reload of the tool itself
     e.preventDefault();
     if (/^https?:/i.test(url)) shell.openExternal(url);
   });
 
+  // the start check of the tool files (above); only what comes from the files being tried counts (a page being replaced
+  // still sends its own errors for a moment)
+  const wc = win.webContents;
+  wc.on('did-fail-load', function (e, code, desc, url, mainFrame) {
+    if (mainFrame && code !== -3 && mine(url)) fail('the page did not load (' + desc + ')'); // -3: replaced, not failed
+  });
+  wc.on('render-process-gone', function (e, d) { fail('the page stopped (' + d.reason + ')'); });
+  wc.on('console-message', function (e, level, message, line, source) {
+    const lv = typeof level === 'number' ? level : e.level, msg = String(typeof message === 'string' ? message : e.message);
+    if ((lv === 3 || lv === 'error') && /^Uncaught/.test(msg) && mine(typeof source === 'string' ? source : e.sourceId)) fail(msg.slice(0, 300));
+  });
+
   win.on('closed', function () { win = null; });
-  win.loadFile(INDEX);
-  updater.start(function () { return win; });
+  tools = updater.candidates();
+  load(0);
 }
+
+// an address inside the tool files being tried
+function mine(url) {
+  return !!tool && String(url || '').toLowerCase().indexOf(pathToFileURL(tool.dir).href.toLowerCase() + '/') === 0;
+}
+function load(i) {
+  tool = tools[i];
+  tool.ok = false;
+  updater.trying(tool);
+  clearTimeout(readyTimer);
+  readyTimer = setTimeout(function () { fail('no ready within ' + updater.READY_MS / 1000 + ' s'); }, updater.READY_MS);
+  win.setTitle('Drafting Tool ' + tool.version);
+  win.loadFile(indexOf(tool));
+}
+function fail(why) {
+  if (!tool || tool.ok || !win) return;
+  clearTimeout(readyTimer);
+  updater.failed(tool, why);
+  if (tool.bundled) { tool.ok = true; afterStart(); return; } // the last fallback stays, whatever it does
+  load(tools.indexOf(tool) + 1);
+}
+function afterStart() {
+  updater.start(function () { return win; }, function () { restarting = true; if (win) win.close(); });
+}
+// the page is up (preload.js); also the version the page and the title show
+ipcMain.on('dt-ready', function (e) {
+  if (!win || e.sender !== win.webContents || !tool || tool.ok || !e.senderFrame || !mine(e.senderFrame.url)) return;
+  tool.ok = true;
+  clearTimeout(readyTimer);
+  updater.ready(tool);
+  afterStart();
+});
+ipcMain.on('dt-info', function (e) { e.returnValue = { version: tool ? tool.version : app.getVersion() }; });

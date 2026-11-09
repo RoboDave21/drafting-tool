@@ -508,6 +508,19 @@
 </dialog>
 
 
+<!-- The page of a multi-page PDF (asked on import; the desktop app has no browser question) -->
+<dialog id="dlgPdfPage">
+  <form method="dialog">
+    <h3>Which page?</h3>
+    <p>This PDF has <span id="pdfPageCount">3</span> pages. Which page do you want to use?</p>
+    <p class="row"><label for="pdfPageN">Page</label><input type="text" id="pdfPageN" class="num wide" value="1" title="Up / Down or the mouse wheel: the next page (Shift: 10 pages)"> <span class="muted">of <span id="pdfPageOf">3</span></span></p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Name of a snap point (round 23): double-click it, or right-click > Name... -->
 <dialog id="dlgSnapName">
   <form method="dialog">
@@ -708,5 +721,7 @@
 <script src="js/tabs.js"></script>
 <script src="js/io.js"></script>
 <script src="js/backup.js"></script>
+<!-- the desktop app only: the tool has started (electron/main.js goes back to the previous version without this) -->
+<script>if (window.dtNative && window.dtNative.ready && window.DT && DT.ui && DT.io && DT.tabs) window.dtNative.ready();</script>
 </body>
 </html>

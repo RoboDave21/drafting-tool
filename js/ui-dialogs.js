@@ -1,7 +1,7 @@
 'use strict';
 /*
  * ui-dialogs.js - the dialogs: openDialog, Cancel and Enter in every dialog, the dialogs' dropdowns (dressSelect), the
- * scale, calibration, Resize and snap point name dialogs, the steps of their number fields, and the toast.
+ * scale, calibration, Resize, snap point name and PDF page dialogs, the steps of their number fields, and the toast.
  */
 (function () {
   const DT = window.DT, U = DT.uiShared;
@@ -187,6 +187,7 @@
   stepper(AL, { step: 0.01, big: 0.1, wheel: 0.05, wheelBig: 0.5, grid: 0.01, min: DT.AUTO_LINE_LIM[0] / 1000, max: DT.AUTO_LINE_LIM[1] / 1000, run: DIALOG_RUN, commit: false });
   stepper($('exDpi'), { list: [72, 96, 150, 200, 300, 400, 600, 1200], run: DIALOG_RUN, commit: false });
   stepper($('exPx'), { step: 10, wheel: 100, big: 100, min: 100, run: DIALOG_RUN, commit: false });
+  stepper($('pdfPageN'), { step: 1, big: 10, min: 1, max: function () { return pgCount; }, run: DIALOG_RUN, commit: false });
   $('btnCalibrate').onclick = function () {
     $('dlgScale').close('calib');
     DT.setTool('calibrate');
@@ -219,6 +220,29 @@
     return done;
   }
 
+  // The page of a multi-page PDF (plan.js DT.readPlanFile): the app's own question, as the desktop app has no prompt().
+  // Resolves with the page (1 to count), or 0 for Cancel. A typed number is rounded and kept within the pages; something
+  // else shows the page from before. Up / Down and the wheel one page, Shift 10 (docs/design/fields.md, a count).
+  const PG = $('pdfPageN');
+  let pgCount = 1;
+  const pageTyped = function () {
+    const v = Math.round(DT.parseNum(PG.value));
+    PG.value = PG.dataset.now = String(v >= 1 ? Math.min(pgCount, v) : PG.dataset.now || 1);
+    return Number(PG.value);
+  };
+  PG.addEventListener('change', pageTyped);
+  let pgFocusing = false; // a click selects the whole value, so typing replaces it
+  PG.addEventListener('mousedown', function () { pgFocusing = document.activeElement !== PG; });
+  PG.addEventListener('mouseup', function (e) { if (pgFocusing) { e.preventDefault(); PG.select(); } pgFocusing = false; });
+  function askPdfPage(count) {
+    pgCount = count;
+    $('pdfPageCount').textContent = $('pdfPageOf').textContent = String(count);
+    PG.value = PG.dataset.now = '1';
+    const done = openDialog($('dlgPdfPage')).then(function (r) { return r === 'ok' ? pageTyped() : 0; });
+    PG.focus(); PG.select();
+    return done;
+  }
+
   let toastTimer = 0;
   DT.toast = function (msg, ms) {
     const t = $('toast');
@@ -229,6 +253,6 @@
   };
 
   // for the other ui files
-  Object.assign(U, { askCalibration: askCalibration, nameSnap: nameSnap,
+  Object.assign(U, { askCalibration: askCalibration, askPdfPage: askPdfPage, nameSnap: nameSnap,
     openDialog: openDialog, scaleDialog: scaleDialog, scaleText: scaleText });
 })();

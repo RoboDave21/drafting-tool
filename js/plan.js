@@ -528,7 +528,7 @@
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
       let n = 1;
       if (pdf.numPages > 1) {
-        n = parseInt(prompt('This PDF has ' + pdf.numPages + ' pages. Which page do you want to use?', '1'), 10);
+        n = await DT.ui.askPdfPage(pdf.numPages); // the app's own question (ui-dialogs.js): the desktop app has no prompt()
         if (!(n >= 1 && n <= pdf.numPages)) { pdf.destroy(); return null; }
       }
       const vp = (await pdf.getPage(n)).getViewport({ scale: 1 });
