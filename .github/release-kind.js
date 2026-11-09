@@ -6,8 +6,11 @@
 // need> to $GITHUB_OUTPUT. Needs GH_TOKEN (the write key) and the whole Git history (fetch-depth: 0).
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const path = require('path');
 
-const run = function (cmd, args) { return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); };
+// git runs in the project folder, whichever folder the script is started from (the release build starts it in electron/)
+const root = path.join(__dirname, '..');
+const run = function (cmd, args) { return execFileSync(cmd, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); };
 const version = require('../electron/package.json').version;
 const out = function (installer, shell, why) {
   console.log((installer ? 'Installer and tool files' : 'Tool files only') + ' (' + why + '); the tool files need the app ' + shell);
@@ -27,7 +30,7 @@ if (!latest) { out(true, version, 'no installer release yet'); process.exit(0); 
 const tag = latest.tagName;
 const changed = run('git', ['diff', '--name-only', tag, 'HEAD', '--', 'electron/']).split('\n').filter(Boolean).filter(function (f) {
   if (!/^electron\/package(-lock)?\.json$/.test(f)) return true;
-  return plain(run('git', ['show', tag + ':' + f])) !== plain(fs.readFileSync(f, 'utf8'));
+  return plain(run('git', ['show', tag + ':' + f])) !== plain(fs.readFileSync(path.join(root, f), 'utf8'));
 });
 if (changed.length) out(true, version, 'changed since ' + tag + ': ' + changed.join(', '));
 else out(false, tag.replace(/^v/, ''), 'electron/ unchanged since ' + tag);
