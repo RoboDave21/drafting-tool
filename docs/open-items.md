@@ -57,7 +57,7 @@ feature next pushes it over, or in the next docs round.
    findings ([history/round-109a-icons.md](history/round-109a-icons.md), "109b", "109c"). His picks so far: B overall,
    group A, grid B, dashed B; E (pixel art, 109b) rejected; his rule: one weight for every line of an icon, like Figma.
    **Waiting for** his 109c picks at work (100 %): F1, F2 or F3 (all or per icon) and opacity O1 / O2; a true 100 % Figma
-   screenshot (PNG); a second AI's report (`round-109b\second-opinioneport.md`, his prompt). Round 109 then applies
+   screenshot (PNG); a second AI's report (`round-109b\second-opinion\report.md`, his prompt). Round 109 then applies
    it to every icon and updates the icon rules ([design/icons.md](design/icons.md)) and the pixel test. The Settings gear (`ICON.gear`) is a
    placeholder for it.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
