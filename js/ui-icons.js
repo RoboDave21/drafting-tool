@@ -124,9 +124,8 @@
     xcross: '<path d="M1 8.5h14M8.5 1v14" class="ired"/><circle cx="8.5" cy="8.5" r="1.75" fill="currentColor" stroke="none"/>',
     // snap point (round 23): a cross in a small circle on the corner of a shape
     snappt: '<path d="M1.5 5.5H7M10.5 9v5.5"/><circle cx="10.5" cy="5.5" r="3" class="ipink"/><path d="M10.5 1.5v8M6.5 5.5h8" class="ipink"/>',
-    // light or dark interface (round 26): the button shows the mode a click switches to
-    moon: '<path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/>',
-    sun: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 1.5V3M8.5 14v1.5M1.5 8.5H3M14 8.5h1.5M3.5 3.5l1 1M12.5 12.5l1 1M3.5 13.5l1-1M12.5 4.5l1-1"/>',
+    // Settings (a plain placeholder until the icon round): a ring with eight short teeth and a hole in the middle
+    gear: '<circle cx="8.5" cy="8.5" r="4.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M8.5 1.5V4M8.5 13v2.5M1.5 8.5H4M13 8.5h2.5M3.5 3.5l1.5 1.5M12 12l1.5 1.5M3.5 13.5L5 12M12 5l1.5-1.5"/>',
     trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>',
     // round 39: Cut (the piece that goes dashed, crossed out), Extend (the growth dashed up to the edge), Offset (a corner and its
     // parallel copy, dashed). Round 39b (his wish: sharp at this size): the dashes square-ended on whole pixels (2 on, 1 off), the

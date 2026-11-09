@@ -28,7 +28,8 @@ textH unit bg lines fill`; the hover panels `free dim cloud arrow ellipse rect p
 and `ctxSub` (the right-click menu and its submenu), `ctxConv` and `ctxConvSub` (a conveyor's), `ctxPic` (a picture's, round 81); `pickHex pickRgb pickLch`
 (the colour picker); `arrRect arrPolar` (the Array panel); the dialogs `dlgScale dlgPlanScale dlgCalib dlgSnapName
 dlgPipes dlgRestore dlgPalReset dlgStyleReset dlgCloseTab dlgExport dlgHelp`, `helpFind` (the Keyboard shortcuts window
-with `cut` searched), `selList` (a dialog's dropdown), `tip` and `tipLong` (a tooltip: Save with its key caps, Cut over five lines; round 83). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
+with `cut` searched), `setGeneral setUpdates setAdvanced setAbout` (the Settings window per category; Updates and Advanced
+through a stand-in for the app's bridge, an update ready) and `dlgSetImport dlgSetReset`, `selList` (a dialog's dropdown), `tip` and `tipLong` (a tooltip: Save with its key caps, Cut over five lines; round 83). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
 a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM; every opened menu, panel or dialog must lie
 inside the window (round 84). Details: `tests/pixels/README.md`.
 
@@ -222,8 +223,9 @@ The rule for the end report: [AGENTS.md](../AGENTS.md), "When a round is done". 
 `electron/` wraps the same files; the web app itself needs **no build** (double-click `index.html` as always). `main.js`:
 the window (no menu, the page's title plus the version, the close question, closed system folders in Save / Open, web links
 to the browser, which tool files start and the fallback); `preload.js`: `window.dtNative` (`{ app: 'desktop', version,
-ready }`, absent in the browser); `updater.js`: every update step, both layers (the Settings window will reuse `check()` and
-`state()`); `toolpack.js`: the small package (packs it in the release build, checks and unpacks it in the app); `package.json`:
+ready, settings, update }`, absent in the browser; the Settings window, `js/settings.js`); `updater.js`: every update step, both
+layers (`state()`, `check()`, `apply()`, `onChange()` for the Settings window); `prefs.js`: the app's own settings
+(`settings.json`: automatic check, hardware acceleration, last check; read before the window opens); `toolpack.js`: the small package (packs it in the release build, checks and unpacks it in the app); `package.json`:
 the version and the installer (NSIS per user; `appId` never changes, or Windows sees another program). The web files go into
 the app unchanged (`extraResources`: `index.html`, `js/`, `css/`, `lib/`, the icon) and into the package (`FOLDERS` in
 toolpack.js): a new folder the page loads must be added in both. The inline script after the last script of `index.html`

@@ -1,5 +1,5 @@
 'use strict';
-// Updates, all in this one file (the Settings window reuses check() and state later). Two layers:
+// Updates, all in this one file (the Settings window, Updates: state(), check(), apply(), onChange()). Two layers:
 // - The tool files (index.html, js, css, lib; about 3 MB): every release carries them as a small package (toolpack.js:
 //   a zip without any program, and tool.json with its version, size, SHA-512 and the app version it needs). At start the
 //   newest package is downloaded quietly, checked, unpacked into %APPDATA%\Drafting Tool\tool\<version>\ and used from
@@ -14,6 +14,7 @@ const { app, dialog, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const pack = require('./toolpack');
+const prefs = require('./prefs');
 
 const OWNER = 'RoboDave21';
 const REPO = 'drafting-tool-releases';
@@ -28,6 +29,11 @@ let state = { status: 'idle', version: '' }; // the installer: idle | off | chec
 let tool = { status: 'idle', version: '' }; // the tool files: idle | off | checking | none | downloading | ready | error
 let running = null; // the tool files in use: { version, dir, bundled }
 let started = false;
+let checking = null; // the check under way (a Promise), so "Check now" during the start check waits for that one
+let listener = function () {};
+// every change of the state goes to the Settings window (main.js sends it to the page)
+function setApp(s) { state = s; listener(); }
+function setTool(s) { tool = s; listener(); }
 
 function key() {
   try { return String(require('./update-key.js') || ''); } catch (e) { return ''; }
@@ -97,7 +103,7 @@ function trying(t) {
 function failed(t, why) {
   if (t.bundled) { log('the tool inside the app (' + t.version + ') did not report ready: ' + why); return; }
   markBad(t.version, why);
-  tool = { status: 'idle', version: '' };
+  setTool({ status: 'idle', version: '' });
 }
 // the page reported ready: from now on this version is the one that works; the previous package is kept, older ones go
 function ready(t) {
@@ -154,9 +160,9 @@ function asset(a, token) { return fetchBuf(a.url, 'application/octet-stream', to
 async function checkTool() {
   const token = key();
   if (!running) return tool;
-  if (!token && API === 'https://api.github.com') { tool = { status: 'off', version: '' }; return tool; }
+  if (!token && API === 'https://api.github.com') { setTool({ status: 'off', version: '' }); return tool; }
   if (tool.status === 'downloading' || tool.status === 'ready') return tool;
-  tool = { status: 'checking', version: '' };
+  setTool({ status: 'checking', version: '' });
   try {
     const bad = readState().bad, shell = app.getVersion();
     const have = folders().reduce(function (v, f) { return pack.cmp(f.version, v) > 0 ? f.version : v; }, running.version);
@@ -172,7 +178,7 @@ async function checkTool() {
       if (pack.cmp(m.shell, shell) > 0) { log('tool ' + c.v + ' needs the app ' + m.shell + ' (installer update)'); continue; }
       const z = (c.r.assets || []).find(function (a) { return a.name === m.file; });
       if (!z || z.size !== m.size) { log('tool ' + c.v + ': the package is missing or has the wrong size'); continue; }
-      tool = { status: 'downloading', version: c.v };
+      setTool({ status: 'downloading', version: c.v });
       log('tool ' + c.v + ': downloading ' + m.file + ' (' + m.size + ' bytes)');
       const buf = await asset(z, token);
       if (buf.length !== m.size || pack.sha512(buf) !== m.sha512) throw new Error('tool ' + c.v + ': the download is incomplete or changed (SHA-512)');
@@ -183,14 +189,14 @@ async function checkTool() {
       fs.writeFileSync(path.join(part, pack.MANIFEST), JSON.stringify(m, null, 2));
       fs.rmSync(dir, { recursive: true, force: true });
       fs.renameSync(part, dir);
-      tool = { status: 'ready', version: c.v };
+      setTool({ status: 'ready', version: c.v });
       log('tool ' + c.v + ': ready for the next start');
       askTool(c.v);
       return tool;
     }
-    tool = { status: 'none', version: '' };
+    setTool({ status: 'none', version: '' });
   } catch (err) {
-    tool = { status: 'error', version: '' };
+    setTool({ status: 'error', version: '' });
     log(err);
   }
   return tool;
@@ -214,19 +220,19 @@ function askTool(version) {
 function get() {
   if (updater) return updater;
   const token = key();
-  if (!app.isPackaged || !token) { state = { status: 'off', version: '' }; return null; }
+  if (!app.isPackaged || !token) { setApp({ status: 'off', version: '' }); return null; }
   updater = require('electron-updater').autoUpdater;
   updater.logger = { info: log, warn: log, error: log, debug: function () {} };
   updater.autoDownload = true;
   updater.autoInstallOnAppQuit = true;
   updater.disableDifferentialDownload = true; // the partial download fails on private releases and only costs time
   updater.setFeedURL({ provider: 'github', owner: OWNER, repo: REPO, private: true, token: token });
-  updater.on('checking-for-update', function () { state = { status: 'checking', version: '' }; });
-  updater.on('update-not-available', function () { state = { status: 'none', version: '' }; });
-  updater.on('update-available', function (info) { state = { status: 'downloading', version: info.version }; });
-  updater.on('error', function (err) { state = { status: 'error', version: '' }; log(err); });
+  updater.on('checking-for-update', function () { setApp({ status: 'checking', version: '' }); });
+  updater.on('update-not-available', function () { setApp({ status: 'none', version: '' }); });
+  updater.on('update-available', function (info) { setApp({ status: 'downloading', version: info.version }); });
+  updater.on('error', function (err) { setApp({ status: 'error', version: '' }); log(err); });
   updater.on('update-downloaded', function (info) {
-    state = { status: 'ready', version: info.version };
+    setApp({ status: 'ready', version: info.version });
     ask(info.version);
   });
   return updater;
@@ -246,31 +252,63 @@ function ask(version) {
 
 function checkInstaller() {
   const u = get();
-  if (!u) return Promise.resolve(state);
+  if (!u || state.status === 'downloading' || state.status === 'ready') return Promise.resolve(state); // one at a time; a ready one waits for its restart
   return u.checkForUpdates().then(function () { return state; }, function (err) {
-    state = { status: 'error', version: '' };
+    setApp({ status: 'error', version: '' });
     log(err);
     return state;
   });
 }
 
-// looks for a newer version once (the installer first, then the tool files); resolves to both states
+// looks for a newer version once (the installer first, then the tool files); resolves to both states. Called at start
+// (when "Check for updates automatically" is on) and by "Check now"; a second call while one runs gets that one.
 function check() {
-  return checkInstaller().then(function () { return checkTool(); }).then(function () { return { app: state, tool: tool }; });
+  if (checking) return checking;
+  checking = checkInstaller().then(function () { return checkTool(); }).then(function () {
+    prefs.set({ lastCheck: Date.now() });
+    checking = null;
+    listener();
+    return { app: state, tool: tool };
+  }, function (err) {
+    log(err);
+    prefs.set({ lastCheck: Date.now() });
+    checking = null;
+    listener();
+    return { app: state, tool: tool };
+  });
+  listener(); // now with checking set
+  return checking;
 }
 
-// once, after the page is up (main.js)
+// the one button of the Settings window: the installer first (it brings newer tool files itself), else new tool files
+function apply() {
+  if (state.status === 'ready' && updater) { updater.quitAndInstall(true, true); return true; }
+  if (tool.status === 'ready') { restart(); return true; }
+  return false;
+}
+
+// once, after the page is up (main.js); no check at start when "Check for updates automatically" is off
 function start(windowGetter, restarter) {
   if (started) return;
   started = true;
   getWin = windowGetter;
   restart = restarter || restart;
-  log('start: app ' + app.getVersion() + ', tool files ' + (running ? running.version + (running.bundled ? ' (inside the app)' : '') : 'none ready'));
-  check();
+  const auto = prefs.get().autoCheck;
+  log('start: app ' + app.getVersion() + ', tool files ' + (running ? running.version + (running.bundled ? ' (inside the app)' : '') : 'none ready') + (auto ? '' : ', automatic check off'));
+  if (auto) check();
+}
+
+// what the Settings window shows: both layers, the running tool files, whether updates are set up in this copy at all
+// (a key, or the local test feed), whether a check runs, and when the last one ended
+function info() {
+  return {
+    app: state, tool: tool, running: running ? running.version : '', shell: app.getVersion(),
+    enabled: !!key() || API !== 'https://api.github.com', checking: !!checking, lastCheck: prefs.get().lastCheck,
+  };
 }
 
 module.exports = {
-  start: start, check: check, candidates: candidates, trying: trying, failed: failed, ready: ready, log: log,
-  READY_MS: READY_MS, BUNDLED: BUNDLED,
-  state: function () { return { app: state, tool: tool, running: running ? running.version : '' }; },
+  start: start, check: check, apply: apply, candidates: candidates, trying: trying, failed: failed, ready: ready, log: log,
+  READY_MS: READY_MS, BUNDLED: BUNDLED, state: info,
+  onChange: function (f) { listener = f || function () {}; },
 };

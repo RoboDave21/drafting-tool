@@ -121,3 +121,10 @@ nothing else in this file.
 - Own choices: a package counts as broken without the ready signal in 20 s and is never tried again; the running and the previous package are kept; a tool-files release is not marked "latest", so the installer updater ignores it.
 - Tested: the dialog with real mouse and keys (test server, file://, the app); pixel test for the new dialog; render test; small updates against a local stand-in for GitHub with broken, tampered and too-new packages; this PC 1.0.1 to 1.0.2 by the installer, then to 1.0.3 by the 3,131,252-byte package (1.0.3 left installed). A first 1.0.2 build came out as tool files only (script run in the wrong folder), was deleted and rebuilt. Not tested: Text menu test (text styling unchanged); his work PC.
 - Open: none.
+
+**Round 106, 2026-11-09: the Settings window with theme, updates, hardware acceleration and settings export.**
+- Agreed: his mock-up: a gear (Ctrl+comma) instead of sun / moon; General (Theme Light | Dark | System), Updates and Advanced in the app, About; a blue dot for a ready update; icons only placeholders; no release.
+- Changed: js/settings.js (new, the theme moved from ui-bars.js), `ICON.gear`, dialogs in index.html, menus.css; electron/prefs.js (new), main.js, preload.js, updater.js (`apply`, `onChange`); `DT.loadPipeTable`; the pixel test's Settings screens.
+- Own choices: on / off rows as Off | On switches; Export / Import / Reset also in Edge (else nothing to carry from Edge to the app); the app's window frame follows the theme.
+- Tested: real mouse and keys on the test server, `file://` and the unpacked app with a local update feed (notice, dot, Check now, Restart now into 1.0.4 / 1.0.5, error, auto check off, GPU off after restart, Export / Reset / Import via Windows dialogs); full pixel run: only the known pipe table / colour picker items (same as HEAD). Not tested: Install and restart (needs a packaged installer), render and Text menu tests (not touched).
+- Open: whether Edge keeps Advanced (questions-for-david.md).

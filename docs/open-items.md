@@ -7,7 +7,8 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 
 ## Waiting for the user's feedback
 
-Nothing. Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
+Round 106 (the Settings window): his try in Edge and, after "Release it", in the app; one question in
+[questions-for-david.md](questions-for-david.md). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
 
 ## Never tested by the AI
@@ -46,11 +47,14 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 
 **Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
 schedules one small docs round when two or three files are over their soft limit): `features/drawing-tools.md`,
-`features/style.md`, `features/modify.md`, `design/guidelines.md`, `code.md` (each at its 32 KB soft limit) and
-`README.md` (at 160 KB). Each is split when a feature next pushes it over, or in that docs round.
+`features/style.md`, `features/modify.md`, `features/files-export.md`, `design/guidelines.md`, `code.md` (each at or
+just over its 32 KB soft limit) and
+`README.md` (162 KB). Each is split when a feature next pushes it over, or in that docs round.
 
 **Next:**
 
+0. **The icon round** (his plan): he reworks the icons. The Settings gear (`ICON.gear`, round 106) is a placeholder for
+   it; no other icon was added since.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any
@@ -68,8 +72,10 @@ without admin rights ([features/files-export.md](features/files-export.md), row 
 - **The gate, passed:** it installs on his work PC (his IT allowed the GitHub release address).
 - **E2a, done (round 105):** small updates of the tool files (about 3 MB), the installer only when Electron changes, the
   fallback to the version before; the multi-page PDF question as the app's own dialog. Releases only on his "Release it".
-- **E2 (round 106):** a Settings window (gear button: General / Updates / Advanced / About) with the update state and
-  Check now, the hardware acceleration switch.
+- **E2b, done (round 106):** the Settings window (gear, Ctrl+comma: General / Updates / Advanced / About): theme
+  Light | Dark | System, the update state with Check now and one button, the automatic check, hardware acceleration,
+  export / import / reset of the PC settings. Not published: the next release (an installer: `electron/` changed) waits
+  for his "Release it".
 - **E3:** real files: `.dtool` double-click opens in the app, Save into the opened file, the native dialogs.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")

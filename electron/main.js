@@ -1,10 +1,16 @@
 'use strict';
 // The desktop app (docs/code.md, "The desktop app"): one window around the same index.html the browser opens by
 // double-click. Nothing of the web app changes; the page sees window.dtNative (preload.js), absent in the browser.
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, shell } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const updater = require('./updater');
+const prefs = require('./prefs');
+
+// Settings window, Advanced: "Hardware acceleration" off (prefs.js) is decided here, before Electron is ready; it applies
+// from the next start. GPU: whether this run uses it (the switch may already say otherwise until the restart).
+const GPU = prefs.get().hardwareAcceleration;
+if (!GPU) app.disableHardwareAcceleration();
 
 // Which tool files run (updater.js): the newest unpacked update package that works, else the copy inside the app
 // (package.json, "extraResources"; unpackaged: the project folder). Each is tried in turn: a page that does not load, has
@@ -134,3 +140,30 @@ ipcMain.on('dt-ready', function (e) {
   afterStart();
 });
 ipcMain.on('dt-info', function (e) { e.returnValue = { version: tool ? tool.version : app.getVersion() }; });
+
+// ---------- the Settings window (js/settings.js through preload.js) ----------
+// only the tool's own page may ask (the window's page, from the tool files in use)
+const fromTool = function (e) { return !!win && e.sender === win.webContents && !!e.senderFrame && mine(e.senderFrame.url); };
+ipcMain.handle('dt-settings-get', function (e) {
+  if (!fromTool(e)) return null;
+  const p = prefs.get();
+  return { autoCheck: p.autoCheck, hardwareAcceleration: p.hardwareAcceleration, gpuNow: GPU, update: updater.state() };
+});
+ipcMain.handle('dt-settings-set', function (e, patch) {
+  if (!fromTool(e) || !patch || typeof patch !== 'object') return null;
+  const p = prefs.set({ autoCheck: 'autoCheck' in patch ? patch.autoCheck : prefs.get().autoCheck,
+    hardwareAcceleration: 'hardwareAcceleration' in patch ? patch.hardwareAcceleration : prefs.get().hardwareAcceleration });
+  return { autoCheck: p.autoCheck, hardwareAcceleration: p.hardwareAcceleration, gpuNow: GPU };
+});
+ipcMain.handle('dt-update-check', function (e) {
+  if (!fromTool(e)) return null;
+  return updater.check().then(function () { return updater.state(); });
+});
+ipcMain.on('dt-update-apply', function (e) { if (fromTool(e)) updater.apply(); });
+// the window's own frame (title bar) in the page's light or dark mode; 'system' follows Windows again
+ipcMain.on('dt-theme', function (e, t) {
+  if (fromTool(e) && (t === 'light' || t === 'dark' || t === 'system')) nativeTheme.themeSource = t;
+});
+updater.onChange(function () {
+  if (win && !win.isDestroyed() && tool && tool.ok) win.webContents.send('dt-update', updater.state());
+});

@@ -90,6 +90,36 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #helpList .hNone { grid-column: 1 / -1; padding: 24px 0; color: var(--text-3); text-align: center; }
 #dlgHelp .actions { align-items: center; margin-top: 12px; }
 #dlgHelp .hHint { margin-right: auto; color: var(--text-3); font-size: 12px; }
+/* the Settings window (settings.js): the categories on the left (the chosen one --sel-bg), the chosen one's rows on the
+   right (a label with a small note under it, its control at the right), Close. Width, padding and row heights are
+   multiples of 4, the pane as high as the tallest category, so the window never changes size. */
+#dlgSettings { width: 640px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; }
+#dlgSettings h3 { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
+#dlgSettings .sBody { display: flex; gap: 24px; }
+#setCats { flex: none; width: 136px; display: flex; flex-direction: column; gap: 4px; }
+#setCats button { display: flex; align-items: center; gap: 8px; height: 28px; padding: .5px 8px 0; line-height: 26px; background: transparent; border-radius: 6px; text-align: left; }
+#setCats button:hover { background: var(--hover-bg); }
+#setCats button.active { background: var(--sel-bg); }
+#setPane { flex: 1 1 auto; min-width: 0; overflow-y: auto; }
+#setPane .sRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
+#setPane .sRow:first-child, #setPane .sSec + .sRow, #setPane .sBtns, #setPane .sWide + .sRow { border-top: 0; }
+#setPane .sBtns { min-height: 32px; padding-top: 0; }
+#setPane .sWide .sCtl:empty { display: none; }
+#setPane .sWide { padding-bottom: 8px; }
+#setPane .sLbl { min-width: 0; line-height: 20px; }
+#setPane .sNote { color: var(--text-3); font-size: 12px; line-height: 16px; }
+#setPane .sCtl { flex: none; display: flex; align-items: center; gap: 8px; }
+#setPane .sVal { color: var(--text-2); }
+#setPane .sErr { color: var(--danger); }
+#setPane .sSec { padding: 16px 0 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-3); }
+#setPane .sRow:first-child.sSec, #setPane .sSec:first-child { padding-top: 4px; }
+#setPane .sAbout { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; line-height: 20px; }
+#setPane .sAbout .sName { font-size: 16px; line-height: 24px; font-weight: 600; }
+/* a ready update: a small blue dot on the gear and after the word Updates (the colour of the unsaved dot of a tab) */
+#btnSettings { position: relative; }
+#btnSettings.upd::after { content: ''; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-line); }
+#setCats .sDot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-line); }
+#setCats .sDot[hidden] { display: none; }
 
 /* ---------- text colour menu, text size, proportion lock ---------- */
 .pop {

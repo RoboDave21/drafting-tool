@@ -451,33 +451,7 @@
   $('btnFit').onclick = function () { DT.fit(); };
   // the ? button: help.js (round 65)
 
-  // ---------- light or dark interface (round 26) ----------
-  // The choice of the sun / moon button is kept in the browser (dt.theme); without one the Windows setting is
-  // followed, also when it changes. index.html sets the mode before the page is first drawn; every window of the
-  // tool follows a change made in another one (storage event). Only the interface changes: the drawing, plans,
-  // exports and the colour palettes stay as they are (white paper).
-  const darkOS = window.matchMedia('(prefers-color-scheme: dark)');
-  function storedTheme() {
-    try { const t = localStorage.getItem('dt.theme'); return t === 'dark' || t === 'light' ? t : null; } catch (e) { return null; }
-  }
-  let chosenTheme = storedTheme();
-  function showTheme() {
-    const t = chosenTheme || (darkOS.matches ? 'dark' : 'light'), dark = t === 'dark', b = $('btnTheme');
-    DT.motion.pause(function () { document.documentElement.dataset.theme = t; }); // round 87: every colour at once
-    b.innerHTML = svg(dark ? ICON.sun : ICON.moon, 16);
-    b.title = dark ? 'Light mode (the drawing always stays on white paper)' : 'Dark mode (the drawing stays on white paper, exports do not change)';
-    const meta = document.querySelector('meta[name=theme-color]'); // the colour of the window's title bar
-    if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--app').trim();
-  }
-  $('btnTheme').onclick = function () {
-    chosenTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('dt.theme', chosenTheme); } catch (e) { /* storage not available: this window only */ }
-    showTheme();
-    this.blur(); // the new icon replaced the clicked one, so the general blur below cannot find this button
-  };
-  darkOS.addEventListener('change', showTheme);
-  window.addEventListener('storage', function (e) { if (e.key === 'dt.theme' || e.key === null) { chosenTheme = storedTheme(); showTheme(); } });
-  showTheme();
+  // light or dark interface: the Theme of the Settings window (settings.js)
   // the unit of the drawing (round 29d, his report: the browser's own dropdown did not fit the look): a menu button like
   // Shadow or Colours and a small list like the text heights; the button keeps the old dropdown's width, so nothing moves
   [['mm', 'millimetres'], ['cm', 'centimetres'], ['m', 'metres']].forEach(function (u) {

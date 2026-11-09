@@ -42,6 +42,7 @@
         ['Paste a screenshot as a picture', ['Ctrl + V'], '', 'image greenshot'],
         ['Duplicate', ['Ctrl + D'], '', 'copy']]],
       ['Menus and dialogs', [
+        ['Settings', ['Ctrl + ,'], 'theme, updates, your settings', 'preferences options light dark mode gear', '#btnSettings'],
         ['Menu: cut, copy, paste …', ['*Right-click'], 'Esc closes it', 'context shape'],
         ['OK / cancel in a dialog', ['Enter', '/', 'Esc']],
         ['Edit a colour of this drawing', ['*Right-click the colour'], '', 'palette swatch']]],
@@ -304,6 +305,7 @@
     if (find.value) { e.preventDefault(); find.value = ''; render(); }
   });
   $('btnHelp').onclick = function () {
+    try { const c = localStorage.getItem('dt.helpCat'); cat = CATS.some(function (x) { return x.id === c; }) ? c : 'general'; } catch (e) { /* storage not available */ } // Settings: Import / Reset
     find.value = '';
     dlg.showModal();
     MOUSE = mouseSvg(window.devicePixelRatio || 1);

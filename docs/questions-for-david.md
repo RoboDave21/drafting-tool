@@ -23,3 +23,9 @@ New questions go here.
 
 1. **The work PC:** does the Drafting Tool install and start there (installer from the private releases, "More info" →
    "Run anyway" once)? If IT blocks it, the exact message Windows shows; then code signing comes before E2.
+
+## From round 106 (the Settings window, E2b)
+
+1. **Your settings in Edge:** the brief said the browser shows only General and About, but also that Export and Import
+   should carry your settings from Edge to the app; that needs Export in Edge. So Edge shows `Advanced` too, with only
+   `Your settings` (Export, Import, Reset; no hardware switch). Keep it like that, or hide it in Edge?

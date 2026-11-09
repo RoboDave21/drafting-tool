@@ -90,8 +90,11 @@
   const st = { hex: '#000000', h: 0, s: 0, v: 0, L: 0, C: 0, H: 0 };
   // round 51: the chroma asked for; moving lightness or hue tries this chroma again (the screen may show less on the way)
   let wantC = 0;
-  let fmt = 'hex';
-  try { fmt = ['hex', 'rgb', 'oklch'].indexOf(localStorage.getItem(FMT_KEY)) >= 0 ? localStorage.getItem(FMT_KEY) : 'hex'; } catch (e) { /* storage not available */ }
+  // the format chosen last on this PC, read again at every opening (Settings: Import and Reset change it)
+  function storedFmt() {
+    try { const f = localStorage.getItem(FMT_KEY); return ['hex', 'rgb', 'oklch'].indexOf(f) >= 0 ? f : 'hex'; } catch (e) { return 'hex'; }
+  }
+  let fmt = storedFmt();
   function recent() {
     try { const r = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(r) ? r.filter(normHex).slice(0, RECENT_N) : []; } catch (e) { return []; }
   }
@@ -487,6 +490,7 @@
     st.h = hs.h; st.s = hs.s; st.v = hs.v; st.hex = start;
     fillLCH(false);
     showRecent();
+    fmt = storedFmt();
     buildFields();
     if (DT.tips) DT.tips.hide(); // round 83: ui-tips.js loads after this file
     el.classList.add('open');

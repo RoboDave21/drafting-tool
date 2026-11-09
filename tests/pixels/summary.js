@@ -4,7 +4,7 @@
 // Known measuring limits, looked at on zoomed screen images in round 52 and found right: they stay "check" (with the reason).
 // Add one only after looking at it zoomed at 100 / 125 / 150 %, light and dark; say why.
 const KNOWN = [
-  [/#btnBrush|tintModeBtns button "The lines keep|textPop span "Align"|textAlignRow span "Align"|convPop span "Type"|hatchAngRow span "Angle"/, 'a word with g, p or y: its ink box reaches below the line'],
+  [/#btnBrush|tintModeBtns button "The lines keep|textPop span "Align"|textAlignRow span "Align"|convPop span "Type"|hatchAngRow span "Angle"|#setPane button "Light"/, 'a word with g, p or y: its ink box reaches below the line'],
   [/#btnTextColor/, 'the bar under the A is the text colour (dark on dark in dark mode is not seen as ink)'],
   [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],

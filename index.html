@@ -11,8 +11,8 @@
 <link rel="icon" href="windows/drafting-tool.ico">
 <meta name="theme-color" content="#e5e7eb">
 <script>
-  // Light or dark interface (round 26): the choice of the sun / moon button, else the Windows setting. Set here,
-  // before the page is first drawn, so it never flashes light; ui.js keeps it up to date.
+  // Light or dark interface: the Theme of the Settings window (dt.theme: light, dark; system or none: the Windows
+  // setting). Set here, before the page is first drawn, so it never flashes light; settings.js keeps it up to date.
   (function () {
     let t = null;
     try { t = localStorage.getItem('dt.theme'); } catch (e) { /* storage not available */ }
@@ -73,7 +73,7 @@
   <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure) -->
   <button id="btnMeasure" class="ico" title="Drag from one point to another; not part of the drawing"></button>
   <span class="grow"></span>
-  <button id="btnTheme" class="ico" aria-label="Light or dark mode"></button>
+  <button id="btnSettings" class="ico" title="Settings" aria-label="Settings"></button>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
 </header>
 
@@ -659,6 +659,42 @@
   </form>
 </dialog>
 
+<!-- Settings (js/settings.js): the gear button or Ctrl+comma; categories on the left, the chosen one's rows on the right.
+     In the browser only General, Advanced (your settings) and About; Updates and the hardware switch only in the desktop app. -->
+<dialog id="dlgSettings">
+  <form method="dialog">
+    <h3>Settings</h3>
+    <div class="sBody">
+      <div class="sCats" id="setCats"></div>
+      <div class="sPane" id="setPane"></div>
+    </div>
+    <div class="actions"><button value="ok" class="primary">Close</button></div>
+  </form>
+</dialog>
+
+<!-- Settings, Advanced: Import and Reset ask first -->
+<dialog id="dlgSetImport">
+  <form method="dialog">
+    <h3>Import these settings?</h3>
+    <p>The settings in <b id="setImportName"></b> (saved <span id="setImportWhen"></span>) replace yours on this PC: theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard<span class="nativeOnly">, the automatic update check and hardware acceleration</span>. Your drawings stay as they are.</p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary" autofocus>Import</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlgSetReset">
+  <form method="dialog">
+    <h3>Reset your settings?</h3>
+    <p>Theme, Snap, Axes, the pipe table, recent colours, the colour format and the Auto sizes standard go back to how the tool starts on a new PC<span class="nativeOnly">; updates are checked automatically and hardware acceleration is on</span>. Your drawings stay as they are.</p>
+    <div class="actions">
+      <button type="button" class="cancel">Cancel</button>
+      <button value="ok" class="primary" autofocus>Reset</button>
+    </div>
+  </form>
+</dialog>
+
+<input type="file" id="fileSettings" accept=".json,application/json" hidden>
 <input type="file" id="fileOpen" accept=".dtool,.json" hidden>
 <input type="file" id="fileImport" accept=".pdf,image/*" hidden>
 
@@ -717,6 +753,7 @@
 <script src="js/ui-pixels.js"></script>
 <script src="js/ui-keys.js"></script>
 <script src="js/help.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/array.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/io.js"></script>

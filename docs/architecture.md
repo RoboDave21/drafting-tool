@@ -164,7 +164,7 @@ with the tab, a new drawing the standard, never an undo step): the tool styles (
 own colours (`palettes`, round 62), the tool choices (`toolChoices`, round 77: the next pipe's size, bend and label, the
 conveyor panel, the callout kind, Circle / Oval, the construction line kind, the helper the Helpers button shows (round 84), the crop form, the forms the shape buttons show,
 Offset's last distance, the hatch's last own colour, a picture's last line colour). **On the PC** (`localStorage`, for every
-drawing): dark mode (`dt.theme`), Snap (`dt.snap`), Axes (`dt.axes`), the shortcuts window's category (`dt.helpCat`), the
+drawing; Settings → Advanced exports, imports and resets every `dt.*` key): the theme (`dt.theme`), Snap (`dt.snap`), Axes (`dt.axes`), the shortcuts window's category (`dt.helpCat`), the
 recent colours (`dt.recentColours`), Hex / RGB / OKLCH (`dt.colourFormat`), the window id (`dt.win`, `sessionStorage`) and
 his pipe table (`dt.pipeTable`: a library of standard values, not a choice). A new memory goes into the drawing (a key of
 `toolChoices` or a tool style); a new `localStorage` key only for a preference, named in this list.

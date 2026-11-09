@@ -59,7 +59,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-icons.js` | `svg()`, the icons `ICON` (16 px) and `TOOL_ICON` (20 px), `opacityIcon(d)`. |
 | `js/ui-colours.js` | The colour rows: the palettes, Edit colour… / Reset, the own colour. |
 | `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |
-| `js/ui-bars.js` | The toolbar (`TOOLS`, `HINTS`), the style bar and its menus, the top bar. |
+| `js/ui-bars.js` | The toolbar (`TOOLS`, `HINTS`), the style bar and its menus, the top bar (not the gear: settings.js). |
 | `js/ui-fields.js` | The bar number fields ([design/fields.md](design/fields.md)). |
 | `js/ui-panels.js` | The toolbar's hover panels, `panelTool`. |
 | `js/ui-pictures.js` | The Image / PDF menus. |
@@ -68,6 +68,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills`. |
 | `js/ui-keys.js` | `TOOL_KEYS`, keydown / keyup, Space = repeat (`REPEAT_TOOLS`), the leave question, ⌀ / ∅ → Ø. |
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |
+| `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
 | `js/array.js` | Arrays: the Array panel, its preview (`DT.array.list()`), the copies, `Edit array…`. |
 | `js/tabs.js` | One drawing per tab: the global state swapped, the tab row, joining a newer window. |
 | `js/io.js` | New / open / save, import and the scale question, the export, app start at its end (select tool, first fit). |

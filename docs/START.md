@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-09)
 
-- Rounds 1 to 104 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
+- Rounds 1 to 106 are built and pushed. Round 91 (the process round): the documentation rule, the short history entry and
   the size budgets in [AGENTS.md](../AGENTS.md), checked by `node tests/budgets.js`; every rule in one home. Round 104:
   docs have a soft and a hard limit, files grow by splitting, never by cutting ([testing.md](testing.md), "Size budgets").
 - Round 92 done (92a, 92b): every doc within budget and in the present tense, no round numbers in the manual's text;
@@ -70,7 +70,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **In progress:** the desktop app (Electron): E1 and E2a done (rounds 103, 105); next round 106, the Settings window, then
+- **In progress:** the desktop app (Electron): E1, E2a, E2b done (rounds 103, 105, 106 the Settings window); next
   E3 ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.

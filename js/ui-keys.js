@@ -116,6 +116,7 @@
       else if (k === 'o') DT.io.open();
       else if (k === 'e') DT.io.exportDialog();
       else if (k === 'g') { if (e.shiftKey) DT.ungroupSel(); else DT.groupSel(); }
+      else if (k === ',') DT.settings.open(); // the Settings window (settings.js)
       else used = false;
     } else if (k === ' ') {
       if (!DT.spaceDown) { DT.spaceDown = true; DT.canvas.style.cursor = DT.PAN_CURSOR; spaceAt = performance.now(); spaceUsed = e.repeat; }

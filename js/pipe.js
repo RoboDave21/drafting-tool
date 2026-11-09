@@ -32,9 +32,13 @@
     try { const v = JSON.parse(localStorage.getItem(key)); if (v) return v; } catch (e) { /* storage not available */ }
     return def;
   }
-  DT.pipeTable = load('dt.pipeTable', null);
-  if (!DT.pipeTable || !Array.isArray(DT.pipeTable.rows) || !Array.isArray(DT.pipeTable.bends) || !DT.pipeTable.rows.length) DT.pipeTable = DT.pipeStandard();
-  else for (const r of DT.pipeTable.rows) r.dn = DT.fixDia(r.dn); // round 67: ⌀ and ∅ become Ø (core-text.js DT.fixDia), like in the drawings
+  // the pipe table of this PC (also again after Settings: Import or Reset)
+  DT.loadPipeTable = function () {
+    DT.pipeTable = load('dt.pipeTable', null);
+    if (!DT.pipeTable || !Array.isArray(DT.pipeTable.rows) || !Array.isArray(DT.pipeTable.bends) || !DT.pipeTable.rows.length) DT.pipeTable = DT.pipeStandard();
+    else for (const r of DT.pipeTable.rows) r.dn = DT.fixDia(r.dn); // round 67: ⌀ and ∅ become Ø (core-text.js DT.fixDia), like in the drawings
+  };
+  DT.loadPipeTable();
   DT.savePipeTable = function (t) {
     DT.pipeTable = t;
     try { localStorage.setItem('dt.pipeTable', JSON.stringify(t)); } catch (e) { /* ignore */ }
