@@ -17,7 +17,8 @@
   // 1 px (2 px from 200 %), so the pointer is as sharp at 150 % as at 100 %. The parts melt into one outline: all of
   // them are drawn black and a little larger first, then white. The hot spot is in CSS pixels (the middle, 16 16).
   // Parts: r: [x0, y0, x1, y1, corner radius] a rectangle, p: [[x, y] …] a polygon, l: [x0, y0, x1, y1, width] a thick
-  // line with round ends, a: [cx, cy, r, from°, to°, width] an arc, cut: [x, y0, x, y1] a black gap (between fingers).
+  // line with round ends, a: [cx, cy, r, from°, to°, width] an arc, cut: [x, y0, x, y1] a black gap (between fingers),
+  // vl: [x, y0, y1] / hl: [y, x0, x1] a hairline one edge width wide (the crosshair of the sign pointers, round 113).
   // A polygon with snap: true has its corners rounded to whole screen pixels like the rectangles (round 54b).
   const CURSOR_SCALES = [1, 1.25, 1.5, 2, 3];
   function cursorSvg(parts, k, turn) {
@@ -41,6 +42,10 @@
         const w = (q.l ? q.l[4] : q.a[5]) * k;
         black += '<path d="' + d + '" fill="none" stroke-width="' + (w + 2 * e) + '"/>';
         white += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + w + '"/>';
+      } else if (q.vl || q.hl) { // a hairline (round 113): one edge width wide at every scaling, its left / top on a whole screen pixel
+        const c = q.vl || q.hl, a = R(c[0]), b0 = R(c[1]), b1 = R(c[2]);
+        const el = q.vl ? '<rect x="' + a + '" y="' + b0 + '" width="' + e + '" height="' + (b1 - b0) + '"/>' : '<rect x="' + b0 + '" y="' + a + '" width="' + (b1 - b0) + '" height="' + e + '"/>';
+        black += el; white += el;
       } else if (q.cut) {
         const x = R(q.cut[0]), y = R(q.cut[1]);
         cuts += '<rect x="' + x + '" y="' + y + '" width="' + e + '" height="' + (R(q.cut[3]) - y) + '"/>';
@@ -89,6 +94,22 @@
   // brush, round 54b; the roller before); the hot spot is its tip
   const PICK_CURSOR = cursorCss([{ l: [17.5, 14.5, 23, 9, 3] }, { l: [21, 7, 25, 11, 3] }, { l: [24.5, 7.5, 27, 5, 5] }, { l: [16, 16, 18, 14, 1.5] }], 'pointer');
   DT.PICK_CURSOR = PICK_CURSOR; // for tests
+  // Round 113 (his choice from the pointer table: "see which function I am in from the look of the mouse"): Rotate by
+  // reference, Resize (by a length or a factor) and Measure show a crosshair with a small sign at its lower right, like the
+  // pick box of Cut / Extend / Offset (trim.js). The cross: hairlines through the hot spot's pixel (16 16), arms 9 px (19 across, like Windows'), so
+  // its middle is one sharp screen pixel at every scaling; the sign echoes the function's button icon.
+  const CROSS = [{ vl: [16, 7, 26] }, { hl: [16, 7, 26] }];
+  const SIGN_PARTS = { // in the lower right square from 20 20, clear of the arms; 1 px lines on half pixels, arc extremes on half pixels
+    // a turning arrow: straight sides with round corners (a 9 px circle stayed grey at 100 %), the head pointing back
+    rotref: [{ l: [21.5, 26.5, 21.5, 22.5, 1] }, { a: [23.5, 22.5, 2, 180, 270, 1] }, { l: [23.5, 20.5, 27.5, 20.5, 1] }, { a: [27.5, 22.5, 2, 270, 360, 1] },
+      { l: [29.5, 22.5, 29.5, 26.5, 1] }, { a: [27.5, 26.5, 2, 0, 90, 1] }, { l: [27.5, 28.5, 26, 28.5, 1] }, { p: [[23, 28.5], [26, 26], [26, 31]] }],
+    realsize: [{ l: [23.5, 27.5, 27.5, 23.5, 1] }, { p: [[20, 31], [20, 26], [25, 31]], snap: true }, { p: [[31, 20], [26, 20], [31, 25]], snap: true }], // a slanted double arrow
+    measure: [{ r: [20, 25, 31, 31] }, { cut: [22, 25, 22, 27] }, { cut: [24, 25, 24, 28] }, { cut: [26, 25, 26, 27] }, { cut: [28, 25, 28, 28] }] // a ruler with ticks
+  };
+  SIGN_PARTS.scalef = SIGN_PARTS.realsize;
+  DT.SIGN_CURSORS = {};
+  for (const t in SIGN_PARTS) DT.SIGN_CURSORS[t] = cursorCss(CROSS.concat(SIGN_PARTS[t]), 'crosshair');
+  DT.SIGN_PARTS = SIGN_PARTS; DT.CROSS_PARTS = CROSS; // for tests
   // Moving the view (round 29c, his report: the browser's hand took the lime pointer colour of his Windows accessibility
   // settings; round 34 drawn like Windows' pointers): an open hand while waiting, a gripping hand while dragging
   const PALM = { r: [9, 14, 24, 26, 5] };

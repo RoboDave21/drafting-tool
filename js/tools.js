@@ -82,6 +82,7 @@
     if (t !== 'select' && t !== 'pan' && t !== 'realsize' && t !== 'rotref' && t !== 'scalef' && t !== 'crop' && t !== 'origin' && t !== 'node' && t !== 'array' && t !== 'exwin' && !DT.picEdit.owns(t)) DT.sel = new Set();
     canvas.style.cursor = t === 'select' || t === 'crop' || t === 'node' || t === 'array' ? 'default' : t === 'pan' ? DT.PAN_CURSOR : t === 'text' ? 'text' : 'crosshair';
     if (DT.trim && DT.trim.owns(t)) canvas.style.cursor = DT.trim.CURSORS[t]; // round 39: a pick box with its sign
+    if (DT.SIGN_CURSORS[t]) canvas.style.cursor = DT.SIGN_CURSORS[t]; // round 113: Rotate by reference, Resize, Measure: a crosshair with a sign
     if (t === 'brush') canvas.style.cursor = brushCursor(); // round 113 (his wish): the step's pointer at once, everywhere over the drawing
     if (t === 'node') DT.points.begin(); else DT.points.stop(); // Edit points (round 20, points.js) takes a single selected shape
     DT.refresh();
@@ -810,7 +811,7 @@
     const snapMark = DT.overlay.snap;
     DT.overlay.snap = null;
     if (d.mode === 'pan') {
-      canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : DT.tool === 'brush' ? brushCursor() : 'default';
+      canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : DT.tool === 'brush' ? brushCursor() : DT.SIGN_CURSORS[DT.tool] || 'default';
       if (d.mid) midClick(d, sp);
     } else if (d.mode === 'callpt2') { // round 64: the second click of a callout
       if (S.callA) finishCall(e, wp);

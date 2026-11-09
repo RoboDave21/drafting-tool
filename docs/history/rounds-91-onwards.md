@@ -219,3 +219,10 @@ nothing else in this file.
 - Own choices: a click beside an object keeps doing what it did (pick step: nothing; give step: ends); the pointer artwork unchanged.
 - Tested: a script with real mouse and keys (start with and without a selection, empty space, objects, handles, Space, wheel, Esc, tool switch) on the server, file:// at 100 and 150 % and in the desktop test app; no pixel test (no bar or menu changed; the pointer test does not cover pointers), no render test.
 - Open: his choice per function in the pointer table (questions-for-david.md).
+
+**Round 113b, 2026-11-09: a cross with a sign for Rotate by reference, Resize and Measure.**
+- Agreed: his answer to the pointer table, "All three": a cross with a turning arrow, a double arrow, a ruler, everywhere over the drawing while the function runs; drawn by the pointer rule; the question removed.
+- Changed: tools-pointers.js (`DT.SIGN_CURSORS`, hairline parts `vl` / `hl` in `cursorSvg`), tools.js, ui-keys.js.
+- Own choices: our own cross of hairlines (one sharp pixel at every scaling) instead of the browser's; the turning arrow with straight sides and round corners (a 9 px circle stayed grey at 100 %); one sign for both ways of Resize.
+- Tested: the pointers drawn enlarged at 100 / 125 / 150 %; a script with real mouse and keys (start, empty space, objects, handles, Space, middle mouse, the function's clicks, Esc, tool switch) from file:// at 100 / 125 / 150 %, on the server and in the desktop test app; Copy style's test again. No pixel test (it does not show pointers), no render test.
+- Open: none.
