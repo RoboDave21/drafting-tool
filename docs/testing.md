@@ -35,11 +35,11 @@ inside the window (round 84). Details: `tests/pixels/README.md`.
 
 ## Sharp at every scaling: the test pattern
 
-The rule is in [design/guidelines.md](design/guidelines.md), "Sharp at every scaling"; the scripts are in `tests/pixels/`.
+The rule is in [design/sharp.md](design/sharp.md); the scripts are in `tests/pixels/`.
 His PCs run Windows at 100 % (most), 150 % (a few) and 125 % (fewest). Every new or changed tool, icon, field, menu, panel or
 dialog is checked at all three, light and dark, before it is handed over.
 
-1. **Build it by the rule** in [design/guidelines.md](design/guidelines.md), "Sharp at every scaling".
+1. **Build it by the rule** in [design/sharp.md](design/sharp.md).
 2. **A new menu, panel or dialog**: add it to the test (above). Forgotten, the test says so by itself.
 3. **Run** the changed screens, or the full run when the bars or shared styling changed. It must end with **No problems**: no
    soft edge, nothing more than 1 screen px off its middle, the gap around every chosen switch pill and the chosen colour
@@ -202,7 +202,7 @@ The budgets exist so a session does not have to read whole books of documentatio
 split, never a reason to delete content. Plain Node, no browser, under a second; every round runs it before committing.
 
 - **Docs: a soft and a hard limit.** Every file under `docs/features/` and `docs/design/`, `docs/code.md`,
-  `docs/architecture.md`, this file: soft 32 KB, hard 48 KB; `README.md`: soft 160 KB, hard 240 KB (hard = 1.5 times
+  `docs/data-model.md`, `docs/architecture.md`, this file: soft 32 KB, hard 48 KB; `README.md`: soft 160 KB, hard 240 KB (hard = 1.5 times
   soft). Over the soft limit the script prints "needs a split soon: <file>" and still passes; slightly over is fine.
   Over the hard limit it prints "OVER HARD LIMIT" and fails (exit code 1): the round splits the file before committing.
 - **Fixed hard caps:** every file under `js/` and `css/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
@@ -230,7 +230,7 @@ the version and the installer (NSIS per user; `appId` never changes, or Windows 
 the app unchanged (`extraResources`: `index.html`, `js/`, `css/`, `lib/`, the icon) and into the package (`FOLDERS` in
 toolpack.js): a new folder the page loads must be added in both. The inline script after the last script of `index.html`
 (`dtNative.ready()`) must stay: without it every package counts as broken. How the updates behave: row "Small updates" in
-[features/files-export.md](features/files-export.md).
+[features/windows-desktop.md](features/windows-desktop.md).
 
 **A new release: only when David says "Release it"** (the master chat or a session then publishes). Raise `"version"` in
 `electron/package.json` (and the two in `package-lock.json`), commit, push, then `git tag v1.0.4` and

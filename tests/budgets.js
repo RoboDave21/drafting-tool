@@ -23,6 +23,7 @@ const BUDGETS = [
   { dir: 'docs/features', chars: 32 * KB, soft: true },
   { dir: 'docs/design', chars: 32 * KB, soft: true },
   { file: 'docs/code.md', chars: 32 * KB, soft: true },
+  { file: 'docs/data-model.md', chars: 32 * KB, soft: true },
   { file: 'docs/architecture.md', chars: 32 * KB, soft: true },
   { file: 'docs/testing.md', chars: 32 * KB, soft: true },
   { file: 'README.md', chars: 160 * KB, soft: true },

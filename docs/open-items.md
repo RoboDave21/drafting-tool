@@ -45,10 +45,10 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 `core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
 **Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
-schedules one small docs round when two or three files are over their soft limit): `features/drawing-tools.md`,
-`features/style.md`, `features/modify.md`, `features/files-export.md`, `design/guidelines.md`, `code.md` (each at or
-just over its 32 KB soft limit) and
-`README.md` (162 KB). Each is split when a feature next pushes it over, or in that docs round.
+schedules one small docs round when two or three files are over their soft limit): `README.md` (162.6 KB of 160 KB;
+not split in round 107, which split `code.md`, `design/guidelines.md`, `features/files-export.md` by topic). Close to
+the 32 KB soft limit: `features/drawing-tools.md`, `features/style.md`, `features/modify.md`. Each is split when a
+feature next pushes it over, or in the next docs round.
 
 **Next:**
 
@@ -66,7 +66,7 @@ just over its 32 KB soft limit) and
 ## In progress: the desktop app (Electron)
 
 His IT department blocked `Setup.cmd` and its helpers on his work PC; Electron apps such as Obsidian install there per user
-without admin rights ([features/files-export.md](features/files-export.md), row "Desktop app"). Three rounds, agreed:
+without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
 - **E1, done (round 103):** the app, the per-user installer, private releases built by GitHub Actions, updates at start.
 - **The gate, passed:** it installs on his work PC (his IT allowed the GitHub release address).
 - **E2a, done (round 105):** small updates of the tool files (about 3 MB), the installer only when Electron changes, the

@@ -8,8 +8,7 @@ kind of task what to read, check and document). `README.md` is the user manual.
 - Plain JavaScript, no build step, no modules: `index.html` must work by double-click (`file://`). After every finished
   change in the drawing call `DT.commit()`. Home: `docs/code.md`, "Rules".
 - Everything visible sharp and centred at Windows scaling 100, 125 and 150 %, light and dark (sizes in multiples of 4 px,
-  controls 24 px high, every pill evenly inside its grey track). Home: `docs/design/guidelines.md`, "Sharp at every
-  scaling". When he reports that something looks off: measure, fix the cause everywhere, extend the test.
+  controls 24 px high, every pill evenly inside its grey track). Home: `docs/design/sharp.md`. When he reports that something looks off: measure, fix the cause everywhere, extend the test.
 - Every number field follows `docs/design/fields.md`; every icon or pointer `docs/design/icons.md`.
 - Which tests (his rule: "it needs to be logical"): always the change itself; nothing visible changed, no pixel test;
   something visible, the pixel test for those screens only; the bars or shared styling, the full run; text styling or the

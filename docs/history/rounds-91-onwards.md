@@ -135,3 +135,10 @@ nothing else in this file.
 - Own choices: what only the app can do (Updates, Hardware acceleration) is greyed in Edge, not hidden (the "greyed, not hidden" rule), its tip says why; Edge's About says "Browser version".
 - Tested: real mouse and keys on the test server and `file://` (four categories, greyed rows, their tips, export / import / reset again); the app copy (nothing greyed); pixel test of the Settings screens at 100 / 125 / 150 %, light and dark: no problems. Not tested: the full pixel run (only the Settings window changed).
 - Open: none.
+
+**Round 107, 2026-11-09: code.md, guidelines.md and files-export.md split by topic; nothing cut.**
+- Agreed: his brief: split the three docs over their soft limit by topic, every sentence moved unchanged, links fixed, each new file in the map; README not split.
+- Changed: new docs/data-model.md (from code.md), docs/design/sharp.md (from guidelines.md), docs/features/windows-desktop.md (Windows helpers and the desktop app, from files-export.md); the map in START.md, budgets.js, links in AGENTS.md, architecture, fields, testing, open-items, tests/pixels/README.md.
+- Own choices: the old headings "Data model" and "Sharp at every scaling" stay as one-line pointers, so the code comments that name them still lead there (no app file touched); START.md's rounds 92 to 98 bullet shortened to stay under 12 KB.
+- Tested: node tests/budgets.js (only README over its soft limit); a word count of old against new files (only the rewritten intro lines differ). No render, pixel or Text menu test: no app file changed.
+- Open: none.

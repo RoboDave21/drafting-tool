@@ -3,7 +3,7 @@
 Part of the handover notes: start at [START.md](../START.md). The one home of the field rule (his wish in round 54: "a field
 guideline for the future", after the Array panel's fields had been forgotten in the rounds that set the steps). **Every new
 or changed number field follows this file** and is added to the inventory below; a field that cannot follow it says why in
-its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every scaling" applies to fields too); typing,
+its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every scaling", [sharp.md](sharp.md), applies to fields too); typing,
 `+30` and the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
 
 ## How a field looks
@@ -35,7 +35,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   Measured in Inter 13 px: a digit 7.6 px, the point 3.6 px, `mm` (12 px) 19.4 px. A field whose longest value is not one of these
   gives it on its input as `data-fit="…"` (for example `data-fit="123456"` on W, H, X, Y; `data-fit="12"` on Close gaps); the pixel
   test reads it.
-- **Sharp at every scaling**: the rule in [guidelines.md](guidelines.md); a field uses the classes `.fld`, `.k`, `.u` (so `snapIcons` handles it).
+- **Sharp at every scaling**: the rule in [sharp.md](sharp.md); a field uses the classes `.fld`, `.k`, `.u` (so `snapIcons` handles it).
 - **Auto shows greyed** (round 75): a field whose value Auto gives (Width, the text height) shows that value with the faded
   value of a disabled field (`.fld.auto`, `--fld-dis` on the value only), but takes typing and steps; while it has the cursor
   the value is plain, and a typed or stepped value turns Auto off.
