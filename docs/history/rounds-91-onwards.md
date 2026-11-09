@@ -177,3 +177,10 @@ nothing else in this file.
 - Own choices: G added after ui-pixels.js so the browser scales it the ordinary way at 125 / 150 %; G4 for the old radius at 1.25 px; P2's dots as paths (Edge drew same-size tiny circles unevenly).
 - Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark: no errors, every icon on whole pixels, P2's six dots equal; node tests/budgets.js. No app file changed, so no pixel, render or Text menu test. Not tested: his screens.
 - Open: his picks (open-items.md, item 0); the even-weight measure is for round 109.
+
+**Round 109e, 2026-11-09: the icon research parked and archived.**
+- Agreed: his brief: save and document everything about the icons in its own place under tests/, change no icon, write down no process (none works yet); he resumes it later after his own comparison and research.
+- Changed: tests/icons/README.md (new: status, contents, story, open points), findings.md (moved from docs/history/round-109a-icons.md), second-opinion/ (the second AI's report and page), archive/ (round 102a, 109a, 109b working files); open-items item 0, design/icons.md (one pointer line).
+- Own choices: done in the master chat, not a build session (docs only); his Figma screenshots stay outside the repository (round-109b\figma); the round 102a sheet included because it is the same topic.
+- Tested: node tests/budgets.js. No app file changed, so no pixel, render or Text menu test.
+- Open: the whole icon topic, parked (tests/icons/README.md).

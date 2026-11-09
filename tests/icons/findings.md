@@ -1,5 +1,9 @@
 # Round 109a: icon inventory and the comparison page (2026-11-09)
 
+**Archive.** The notes of rounds 109a to 109d as written then. Every "recommended" rule below was a proposal of its day,
+not an agreed process; the topic is parked, see [README.md](README.md). The second AI's report is in
+[second-opinion/report.md](second-opinion/report.md).
+
 Your report (work PC, 2K at 100 %): pipe, freehand and rotate by reference look rough, jagged and thin; bent line, line,
 arrow and edit points look perfect; the grid's squares are not equal; the opacity dots are too small and sharp; the dashed
 sample shows 2 dashes and almost a dot at work (3 at home); the circle should lose its centre dot. This note lists every

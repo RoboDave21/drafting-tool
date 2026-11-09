@@ -53,13 +53,10 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icon round** (his plan): rounds 109a to 109d done, the comparison page `tests/icons/compare.html` and the
-   findings ([history/round-109a-icons.md](history/round-109a-icons.md), "109b" to "109d", with the second AI's report).
-   His picks so far: B overall, group A, grid B, dashed B; E (pixel art) rejected; F "looks better"; his rule: one weight
-   for every line of an icon, like Figma. **Waiting for** his picks at work (100 %) and at home (150 %): G1 / G2 / G3 or F
-   (all or per icon), circle and oval radius, cloud, opacity P1 / P2 (or O1 / O2). Round 109 then applies it to every
-   icon and updates the icon rules ([design/icons.md](design/icons.md)) and the pixel test (curves judged by even weight,
-   not by full pixels).
+0. **The icon round: parked** (his decision, 2026-11-09). The app's icons stay as they are; no process is agreed
+   and none is written down until he has compared on his own screens and done his own research. Everything from rounds
+   102a and 109a to 109d (comparison page, findings, the second AI's report, working files, open points) is in
+   [tests/icons/README.md](../tests/icons/README.md). Resume only when he brings it back.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

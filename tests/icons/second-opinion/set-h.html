@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set H · Drafting icon comparison</title>
+<style>
+  :root { color-scheme: light; font: 15px/1.45 system-ui, sans-serif; color: #172725; background: #edf1ef; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { max-width: 1120px; margin: auto; padding: 32px 24px 40px; }
+  header { border-bottom: 1px solid #cbd8d4; padding-bottom: 20px; margin-bottom: 20px; }
+  .kicker { margin: 0; color: #256659; font-size: 12px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.04em; margin: 8px 0 12px; }
+  .intro { margin: 0; max-width: 70ch; color: #435955; }
+  .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  .actions button { border: 1px solid #79988f; background: white; padding: 8px 12px; border-radius: 8px; color: #184b40; font: inherit; font-weight: 650; cursor: pointer; }
+  .actions button[aria-pressed="true"] { background: #d9eee5; }
+  button:focus-visible { outline: 2px solid #176852; outline-offset: 3px; }
+  #scale, footer { color: #435955; font-size: 13px; }
+  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel { --bar: #fff; --button: #f0f0f0; --ink: #1e1e1e; --muted: #4b5754; --rule: #e0e6e2; --accent: #c026d3;
+    background: var(--bar); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; min-width: 0; overflow: auto; }
+  .dark { --bar: #2c2c2c; --button: #3b3b3b; --ink: #f2f2f2; --muted: #c1c7c4; --rule: #484e4b; --accent: #e879f9; }
+  .panel h2 { margin: 0; padding: 12px 16px; font-size: 17px; border-bottom: 1px solid var(--rule); }
+  .ref { display: flex; align-items: center; flex-wrap: wrap; gap: 0; min-height: 48px; padding: 4px 16px; border-bottom: 1px solid var(--rule); }
+  .ref span { color: var(--muted); font-size: 12px; padding-right: 8px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 4px 8px; border-bottom: 1px solid var(--rule); }
+  thead th { padding-top: 8px; padding-bottom: 8px; font-size: 12px; text-align: center; color: var(--muted); }
+  thead th:first-child, tbody th { text-align: left; padding-left: 16px; }
+  tbody th { font-size: 14px; font-weight: 650; line-height: 1.25; }
+  tbody th small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 400; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .cell { display: grid; justify-items: center; align-items: center; gap: 8px; }
+  .sample { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: var(--bar); color: var(--ink); }
+  .sample.button { background: var(--button); }
+  .sample.field { width: 24px; height: 24px; margin: 6px; background: var(--button); }
+  .sample svg { display: block; overflow: hidden; }
+  .accent, .ipink { stroke: var(--accent); }
+  .ifill { fill: var(--bar); }
+  .zoom { display: block; image-rendering: pixelated; outline: 1px solid var(--rule); margin: 0 auto 4px; }
+  .magnified .panel table { min-width: 416px; }
+  footer { padding: 12px 0 0; }
+  @media (max-width: 900px) {
+    .magnified .themes { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    main { padding: 20px 12px; }
+    .themes { grid-template-columns: 1fr; }
+  }
+</style>
+<main>
+  <header>
+    <p class="kicker">Drafting tool · Independent icon study</p>
+    <h1>Set H</h1>
+    <p class="intro">Eleven icons at the size they appear in the app, including the circle I kept from G1. Claude’s G1 sits beside H at the same display size. The opacity comparison uses G’s P1.</p>
+    <div class="actions">
+      <button type="button" id="magnify" aria-pressed="false">Show 6× detail</button>
+      <span id="scale"></span>
+    </div>
+  </header>
+  <div class="themes" id="themes"></div>
+  <footer>Look at the small icons first. The enlarged view is a diagnostic render of the SVG at this display scale. Both samples start on the same screen-pixel grid. For a like-for-like check, set browser zoom to 100% with Ctrl+0.</footer>
+</main>
+<script>
+'use strict';
+const baseline = ["<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.5 2.5H13.5A11 11 0 0 0 2.5 13.5V17.5H10.5V13.5A3 3 0 0 1 13.5 10.5H17.5Z\"/><path d=\"M19 6.5H13.5A7 7 0 0 0 6.5 13.5V19\" stroke-dasharray=\"2 1 1 1 12 1 1 1 2\" stroke-linecap=\"butt\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5.5 10.7V6A1.5 1.5 0 0 1 8.5 6V4.5A1.5 1.5 0 0 1 11.5 4.5V5A1.5 1.5 0 0 1 14.5 5V7A1.5 1.5 0 0 1 17.5 7V12.5A5 5 0 0 1 12.5 17.5H10.5C8.9 17.5 7.6 17 6.5 15.9L2.6 12A1.5 1.5 0 0 1 4.7 9.9Z\"/><path d=\"M8.5 6V10.5M11.5 5V10.5M14.5 7V10.5\"/></svg>","<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 2.5v5.5a4.5 4.5 0 0 0 9 0V2.5h-3v5.5a1.5 1.5 0 0 1-3 0V2.5z\"/><path d=\"M3.5 5.5h3M9.5 5.5h3\"/></svg>","<svg width=\"18\" height=\"18\" viewBox=\"-1 -1 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5.5 3.5l-3 3 3 3\"/><path d=\"M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7.5\"/></svg>","<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 8A5.5 5.5 0 1 1 8 13.5H6.5\"/><path d=\"M8.5 11.5l-2 2 2 2\"/><rect x=\"7\" y=\"7\" width=\"2\" height=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"10\" cy=\"10\" r=\"6\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"10\" cy=\"10\" rx=\"7\" ry=\"5\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12.5\" cy=\"7.5\" r=\"4\"/><path d=\"M12.5 5.5v4M11.5 6.5l1-1M9.5 10.5l-4 4\"/><rect x=\"3\" y=\"14\" width=\"3\" height=\"3\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 7.5H9M13.5 12v6.5\"/><circle cx=\"13.5\" cy=\"7.5\" r=\"3.5\" class=\"ipink\"/><path d=\"M13.5 2.5v10M8.5 7.5h10\" class=\"ipink\"/></svg>","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.05 6.05A1.49 1.49 0 1 1 7.03 6.05A1.49 1.49 0 1 1 10.00 6.05A1.49 1.49 0 1 1 12.97 6.05A1.49 1.49 0 1 1 15.95 6.05A1.33 1.33 0 1 1 15.95 8.68A1.33 1.33 0 1 1 15.95 11.32A1.33 1.33 0 1 1 15.95 13.95A1.49 1.49 0 1 1 12.97 13.95A1.49 1.49 0 1 1 10.00 13.95A1.49 1.49 0 1 1 7.03 13.95A1.49 1.49 0 1 1 4.05 13.95A1.33 1.33 0 1 1 4.05 11.32A1.33 1.33 0 1 1 4.05 8.68A1.33 1.33 0 1 1 4.05 6.05z\"/></svg>","<svg width=\"13\" height=\"13\" viewBox=\"0 0 13 13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\"><rect x=\"1.5\" y=\"1.5\" width=\"10\" height=\"10\" rx=\"1.5\"/><g fill=\"currentColor\" stroke=\"none\"><circle cx=\"9.5\" cy=\"3.5\" r=\".5\"/><circle cx=\"9.5\" cy=\"5.5\" r=\".5\"/><circle cx=\"7.5\" cy=\"5.5\" r=\".5\"/><circle cx=\"9.5\" cy=\"7.5\" r=\".5\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\"/><circle cx=\"5.5\" cy=\"7.5\" r=\".5\"/><circle cx=\"9.5\" cy=\"9.5\" r=\".5\"/><circle cx=\"7.5\" cy=\"9.5\" r=\".5\"/><circle cx=\"5.5\" cy=\"9.5\" r=\".5\"/><circle cx=\"3.5\" cy=\"9.5\" r=\".5\"/></g></svg>"];
+const references = [["Line","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16.5l13-13\"/></svg>"],["Arrow","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6\"/></svg>"],["Bent line","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5\"/></svg>"],["Edit points","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 16C4 9.5 9.5 4 16 4\"/><rect x=\"2.5\" y=\"14.5\" width=\"3\" height=\"3\" class=\"ifill\"/><rect x=\"14.5\" y=\"2.5\" width=\"3\" height=\"3\" class=\"ifill\"/><path d=\"M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z\" fill=\"currentColor\" stroke=\"none\"/></svg>"],["Freehand","<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16C4.5 11 5.5 7.5 7.5 7.5S10.5 12.5 12.5 12.5 15.5 9 16.5 4\"/></svg>"]];
+
+function opacityDrawing() {
+  const ratio = devicePixelRatio;
+  const pitch = Math.round(3 * ratio) / ratio;
+  const dots = [[1,-1],[0,0],[1,0],[-1,1],[0,1],[1,1]].map(function (p) {
+    const x = (6.5 + p[0] * pitch).toFixed(6), y = (6.5 + p[1] * pitch).toFixed(6);
+    return '<path transform="translate(' + x + ' ' + y + ')" d="M.83 0C.83 .458 .458 .83 0 .83S-.83 .458 -.83 0 -.458 -.83 0 -.83 .83 -.458 .83 0Z"/>';
+  }).join('');
+  return '<g opacity=".82"><rect x="1.5" y="1.5" width="10" height="10" rx="1.5"/>' +
+    '<g fill="currentColor" stroke="none">' + dots + '</g></g>';
+}
+
+const designs = [
+  ['Pipe', 'Open elbow with a quieter centre line', 20, 'bar',
+    '<path d="M17 3H13A10 10 0 0 0 3 13V17H10V13A3 3 0 0 1 13 10H17Z"/>' +
+    '<path d="M15.75 6.5H13A6.5 6.5 0 0 0 6.5 13V15.75" stroke-dasharray="1.25 1 11.21 1 1.25" stroke-linecap="butt" opacity=".75"/>'],
+  ['Move view', 'Open hand with wider finger gaps', 20, 'bar',
+    '<path d="M6.25 10.35V6.4a1.35 1.35 0 0 1 2.7 0v2.4a.75 .75 0 0 0 1.5 0V4.9a1.4 1.4 0 0 1 2.8 0v4a.75 .75 0 0 0 1.5 0V6.8a1.35 1.35 0 0 1 2.7 0v5.7c0 2.9-2.1 5-5 5h-1.1c-2.05 0-3.5-.73-4.9-2.05L3.1 12.1c-.65-.65-.65-1.6 0-2.25.7-.7 1.66-.61 2.25.09.29.35.6.72.78.67Q6.25 10.58 6.25 10.35Z"/>'],
+  ['Snap magnet', 'Balanced U with a wider inner return', 16, 'button',
+    '<path d="M2.75 8.25v-5.1q0-.4.4-.4h2.2q.4 0 .4.4v5.1a2.25 2.25 0 0 0 4.5 0v-5.1q0-.4.4-.4h2.2q.4 0 .4.4v5.1a5.25 5.25 0 0 1-10.5 0Z"/>' +
+    '<path d="M2.75 5.65h3m4.5 0h3" stroke-linecap="butt"/>'],
+  ['Undo', 'Clear arrowhead and a smooth return', 16, 'button',
+    '<path d="M5.5 3.5 2.75 6.25 5.5 9m-2.75-2.75H9.6a3.4 3.4 0 0 1 0 6.8H7.3"/>'],
+  ['Rotate by reference', 'Arrow stays tangent to the arc', 16, 'button',
+    '<path d="M2.6 8A5.4 5.4 0 1 1 8 13.4h-.75M9 11.65 7.25 13.4 9 15.15"/>' +
+    '<circle cx="8" cy="8" r=".95" fill="currentColor" stroke="none"/>'],
+  ['Circle', 'Centred radius from the G comparison', 20, 'bar',
+    '<circle cx="10" cy="10" r="6"/>'],
+  ['Oval', 'A slightly rounder, centred oval', 20, 'bar',
+    '<ellipse cx="10" cy="10" rx="6.8" ry="5.2"/>'],
+  ['Callout', 'More room around the numeral', 20, 'bar',
+    '<circle cx="12.75" cy="7.25" r="4.3"/><path d="M12.75 9.45V5.05l-1.35 1.12M9.7 10.3l-5.05 5.05"/>' +
+    '<circle cx="4.65" cy="15.35" r="1.3" fill="currentColor" stroke="none"/>'],
+  ['Snap point', 'Pink ring with a lighter footprint', 20, 'bar',
+    '<path d="M3 7.75H8.85M13.25 12.15V17.5" stroke-linecap="butt"/>' +
+    '<path class="accent" d="M13.25 3.35v8.8M8.85 7.75h8.8"/><circle class="accent" cx="13.25" cy="7.75" r="3.5"/>'],
+  ['Cloud', 'A broader crown and smaller scallops below', 20, 'bar',
+    '<path d="M4.6 7C4.45 5.48 5.54 4.5 6.78 4.5c.63 0 1.12.2 1.57.59.28-1.08 1.3-1.84 2.53-1.84 1.28 0 2.32.78 2.58 1.94.39-.23.83-.34 1.28-.34 1.36 0 2.43 1.02 2.43 2.3 0 .44-.12.86-.34 1.21 1.08.37 1.72 1.22 1.72 2.22 0 1.02-.63 1.9-1.63 2.21.04.16.06.31.06.49 0 1.32-1.07 2.25-2.36 2.25-.65 0-1.22-.22-1.67-.65-.46.77-1.3 1.27-2.25 1.27s-1.76-.48-2.22-1.24c-.45.43-1 .65-1.66.65-1.23 0-2.18-.87-2.36-1.99-1.27-.25-2.01-1.14-2.01-2.28 0-.77.34-1.45.98-1.91C2.87 8.58 3.6 7.4 4.6 7Z"/>'],
+  ['Opacity', 'Six larger dots in a centred frame', 13, 'field', opacityDrawing]
+];
+
+function icon(body, size) {
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size +
+    '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
+    body + '</svg>';
+}
+
+function drawPanel(theme) {
+  const panel = document.createElement('section');
+  panel.className = 'panel ' + theme.toLowerCase();
+  const ref = references.map(function (r) {
+    return '<div class="sample" title="' + r[0] + '">' + r[1] + '</div>';
+  }).join('');
+  const rows = designs.map(function (r, i) {
+    const previous = r[3] === 'field' ? 'P1' : 'G1';
+    const markup = typeof r[4] === 'function' ? r[4]() : r[4];
+    return '<tr><th scope="row">' + r[0] + '<small>' + r[1] + '</small></th>' +
+      '<td><div class="cell"><div class="sample ' + r[3] + '" title="' + previous + '">' + baseline[i] + '</div></div></td>' +
+      '<td><div class="cell"><div class="sample ' + r[3] + '" title="H">' + icon(markup, r[2]) + '</div></div></td></tr>';
+  }).join('');
+  panel.innerHTML = '<h2>' + theme + '</h2><div class="ref"><span>Reference row</span>' + ref + '</div>' +
+    '<table><thead><tr><th scope="col">Tool</th><th scope="col">Claude · G1 / P1</th><th scope="col">Codex · H</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>';
+  return panel;
+}
+
+const themes = document.getElementById('themes');
+['Light', 'Dark'].forEach(function (theme) { themes.appendChild(drawPanel(theme)); });
+const button = document.getElementById('magnify');
+const scale = document.getElementById('scale');
+
+function alignSamples() {
+  const ratio = devicePixelRatio;
+  const drawings = Array.from(themes.querySelectorAll('.sample svg'));
+  drawings.forEach(function (svg) { svg.style.position = svg.style.left = svg.style.top = ''; });
+  const offsets = drawings.map(function (svg) {
+    const r = svg.getBoundingClientRect();
+    return [Math.round(r.x * ratio) / ratio - r.x, Math.round(r.y * ratio) / ratio - r.y];
+  });
+  drawings.forEach(function (svg, i) {
+    svg.style.position = 'relative';
+    svg.style.left = offsets[i][0] + 'px';
+    svg.style.top = offsets[i][1] + 'px';
+  });
+}
+
+function showScale() {
+  scale.textContent = Math.round(devicePixelRatio * 100) + '% effective display scale';
+}
+
+async function enlarge(sample) {
+  const source = sample.querySelector('svg');
+  const size = Number(source.getAttribute('width')) * devicePixelRatio;
+  const side = Math.ceil(size - .0001);
+  const canvas = document.createElement('canvas');
+  canvas.className = 'zoom';
+  canvas.width = canvas.height = side;
+  canvas.style.width = canvas.style.height = side * 6 / devicePixelRatio + 'px';
+  canvas.setAttribute('aria-hidden', 'true');
+  const context = canvas.getContext('2d');
+  const css = getComputedStyle(sample);
+  const copy = source.cloneNode(true);
+  copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const box = copy.getAttribute('viewBox').split(/\s+/).map(Number);
+  box[2] *= side / size;
+  box[3] *= side / size;
+  copy.setAttribute('viewBox', box.join(' '));
+  copy.setAttribute('width', side);
+  copy.setAttribute('height', side);
+  copy.removeAttribute('style');
+  copy.style.color = css.color;
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = '.accent,.ipink{stroke:' + css.getPropertyValue('--accent') + '}.ifill{fill:' +
+    css.getPropertyValue('--bar') + '}';
+  copy.prepend(style);
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+  await img.decode();
+  context.fillStyle = css.backgroundColor;
+  context.fillRect(0, 0, side, side);
+  context.drawImage(img, 0, 0);
+  return canvas;
+}
+
+let version = 0;
+async function renderDetail() {
+  const current = ++version;
+  const show = button.getAttribute('aria-pressed') === 'true';
+  themes.classList.toggle('magnified', show);
+  themes.querySelectorAll('.zoom').forEach(function (canvas) { canvas.remove(); });
+  alignSamples();
+  if (!show) return;
+  const samples = Array.from(themes.querySelectorAll('.cell .sample'));
+  const canvases = await Promise.all(samples.map(enlarge));
+  if (current !== version) return;
+  samples.forEach(function (sample, i) { sample.after(canvases[i]); });
+  alignSamples();
+}
+function refresh() {
+  showScale();
+  renderDetail().catch(function () { scale.textContent += ' · detail unavailable'; });
+}
+button.addEventListener('click', function () {
+  const show = button.getAttribute('aria-pressed') !== 'true';
+  button.setAttribute('aria-pressed', String(show));
+  button.textContent = show ? 'Hide 6× detail' : 'Show 6× detail';
+  refresh();
+});
+let displayRatio = devicePixelRatio;
+window.addEventListener('resize', function () {
+  if (displayRatio !== devicePixelRatio) {
+    displayRatio = devicePixelRatio;
+    themes.replaceChildren(drawPanel('Light'), drawPanel('Dark'));
+    refresh();
+  } else alignSamples();
+});
+refresh();
+</script>
+</html>

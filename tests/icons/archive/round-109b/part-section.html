@@ -1,0 +1,15 @@
+  <section id="s0">
+    <h2>109b. Pixel-tuned icons for 100 % (E) beside the soft ones (B)</h2>
+    <p><span class="warn" id="eScale">…</span></p>
+    <p>At 100 % a 16 or 20 px icon has too few pixels for automatic smoothing, so <b>E</b> is drawn pixel by pixel, the way small
+      icons are made by hand: every line, straight or curved, has <b>one fully dark pixel</b> per step, with a lighter pixel beside it
+      only where the curve leans that way, so curves weigh the same as straight lines. The top, bottom, left and right of a circle
+      have <b>at most 3 dark pixels</b> in a row, with lighter shoulders, so they do not look cut off. At 125 and 150 % the soft
+      drawing <b>B</b> stays (there are enough pixels there); E is a 100 % design only.</p>
+    <p class="note">E1 / E2: two ways where there was a real choice. A circle or oval with an odd width (E2) has its flats exactly 3 px,
+      but cannot sit exactly in the middle of its button (half a pixel off). How to answer: the icon and the letter, for example
+      <b>"pipe E, hand B, circle E2, opacity E1"</b>.</p>
+    <table id="t0"></table>
+    <h2 style="margin-top:16px">Side by side at true size: the toolbar (with line and bent line, which you said look right), then undo, snap and rotate</h2>
+    <table id="t0row"></table>
+  </section>

@@ -6,6 +6,9 @@ overall look is in [guidelines.md](guidelines.md).
 
 ## Rule for icons
 
+The icon look is under review and parked (no new rule agreed): the research is in
+[tests/icons/README.md](../../tests/icons/README.md). Until he decides, this rule stands and the icons stay as they are.
+
 - **Drawn on the grid they are shown at** (16 px; the left toolbar 20 px; the field icons 13 px; the small arrows 14 px) with
   **1 px lines on half pixels** (x.5), filled parts on whole pixels; pass `svg(inner, size, grid)` and never let it scale (a
   bigger `size` only adds a margin). Straight lines on half pixels, diagonals through pixel centres (x + y a whole number),
