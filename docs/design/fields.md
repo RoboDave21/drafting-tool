@@ -143,6 +143,7 @@ Width in CSS px.
 | `exDpi` | Export dialog | list | 68 (dialog) | 72, 96, 150, 200, 300, 400, 600, 1200 |
 | `exPx` | Export dialog | pixels | 68 (dialog) | 10 / 100 px |
 | `calibLen` | calibration dialog | typed length | 68 (dialog) | typed exactly, no steps (`realLen` of the Resize dialog gone in round 80) |
+| `pdfPageN` | `Which page?` dialog (a multi-page PDF) | count | 68 (dialog) | starts at 1; Up / Down and the wheel 1 page, Shift 10, from 1 to the page count; a typed number is rounded and kept within the pages, anything else shows the page before; Enter is OK, Esc or Cancel imports nothing |
 | pipe table cells | Edit table… dialog | names, mm | 64 (dialog) | a table to type in |
 | `typeIn0`, `typeIn1` | at the mouse while drawing | typed box (`.typein`) | grows with the text | sizes, lengths, angles, the diameter, the angle of Rotate by reference, the factor of Resize by a factor (`×`, `%` allowed), round 80 the real length of Resize with two points (`L`, the distance shown first) and a bent line's radius (`R`, `∞` while straight; a minus = the other side); typed only, Enter applies, Esc puts back |
 | `offsetIn`, `segIn` | at the mouse | typed box (`.typein`) | grows with the text | the Offset distance (remembered in the drawing, `toolChoices.offset`) and a middle grip's distance; typed only |

@@ -10,7 +10,7 @@ The same tool as a Windows program; it updates itself. For colleagues:
 2. If Windows shows "Windows protected your PC": `More info`, then `Run anyway` (the installer is not signed yet).
 3. It installs into your own user folder, without administrator rights, and starts. `Drafting Tool` is then on the desktop and in the Start menu.
 
-**Updates:** at each start it looks for a newer version, downloads it, then asks "Version x.y.z is ready. Install and restart?" (`Later` = when you close it). The window title shows the version.
+**Updates:** at each start it looks for a newer version and downloads it quietly. Usually that is a small update of about 3 MB: "Version x.y.z is ready. Restart to use it." (`Later` = it is used the next time you start the tool). Only when the program itself changes it is the whole program (about 120 MB): "Version x.y.z is ready. Install and restart?" (`Later` = when you close it). If a new version does not start properly, the tool goes back to the version before by itself. The window title shows the version that is running.
 
 **Good to know:** Save and Open work as in Edge (not into system folders, e.g. AppData). Drawings stay where you save them, also on update or uninstall. Settings and crash backup are separate from Edge's. A double-click on a `.dtool` does not open it yet.
 
@@ -35,7 +35,7 @@ On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is a
 **Share with colleagues:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
-- `Open` opens a saved drawing (`.dtool`) in a new tab. `Import` brings in a PDF page or an image (see "Plans and objects" below).
+- `Open` opens a saved drawing (`.dtool`) in a new tab. `Import` brings in a PDF page or an image (see "Plans and objects" below). A PDF with several pages first asks `Which page?`: type the page number (or Up / Down, the mouse wheel), then Enter.
 - Or drag a file from Windows Explorer onto the open tool: a `.dtool` drawing opens (and `Save` then saves straight back to that file, like after `Open`), a PDF or an image lands where you drop it.
 - Screenshots: copy them and press Ctrl+V in the tool. With Greenshot, choose `Copy to clipboard` in the menu that appears after the screenshot (or set it as the standard action in Greenshot's settings), then click into the tool and press Ctrl+V.
 - **How it comes in decides nothing:** `Import`, a drop, Ctrl+V and Greenshot all do the same. Into an **empty drawing** a PDF page or an image becomes a **plan** to draw on and the tool asks its scale; into a drawing that has anything in it, it becomes an **object** you can place anywhere. Right-click it to switch: `Use as plan` / `Use as object`.

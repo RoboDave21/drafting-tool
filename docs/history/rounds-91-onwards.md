@@ -114,3 +114,10 @@ nothing else in this file.
 - Own choices: README.md (exactly 160 KB) also on the list besides the five files; no file split; the script names files only once they are over, so the at-limit files are listed by hand.
 - Tested: `node tests/budgets.js` on the repo (all within budget) and on a copy with files made over soft, over hard and AGENTS.md over its cap (outputs and exit codes as agreed). Not tested: render, pixel, Text menu tests (no app file changed).
 - Open: none.
+
+**Round 105, 2026-11-09: small updates of the tool files; multi-page PDFs import in the desktop app.**
+- Agreed: his brief: tool files as a small package (about 3 MB) with every release, the installer only when electron/ changes, fallback to the version before when new files fail; the PDF page question as the app's own dialog; releases only on his "Release it".
+- Changed: electron/toolpack.js (new), updater.js, main.js, preload.js; .github/release-kind.js (new), release.yml; dialog `dlgPdfPage` (ui-dialogs.js, plan.js); the ready line in index.html.
+- Own choices: a package counts as broken without the ready signal in 20 s and is never tried again; the running and the previous package are kept; a tool-files release is not marked "latest", so the installer updater ignores it.
+- Tested: the dialog with real mouse and keys (test server, file://, the app); pixel test for the new dialog; render test; small updates against a local stand-in for GitHub with broken, tampered and too-new packages; this PC 1.0.1 to 1.0.2 by the installer, then to 1.0.3 by the 3,131,252-byte package (1.0.3 left installed). A first 1.0.2 build came out as tool files only (script run in the wrong folder), was deleted and rebuilt. Not tested: Text menu test (text styling unchanged); his work PC.
+- Open: none.

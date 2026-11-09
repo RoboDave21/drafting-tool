@@ -221,18 +221,28 @@ The rule for the end report: [AGENTS.md](../AGENTS.md), "When a round is done". 
 
 `electron/` wraps the same files; the web app itself needs **no build** (double-click `index.html` as always). `main.js`:
 the window (no menu, the page's title plus the version, the close question, closed system folders in Save / Open, web links
-to the browser); `preload.js`: `window.dtNative` (`{ app: 'desktop', version }`, absent in the browser); `updater.js`: every
-update step (the Settings window will reuse `check()` and `state()`); `package.json`: the version and the installer (NSIS
-per user; `appId` never changes, or Windows sees another program). The web files go into the app unchanged
-(`extraResources`: `index.html`, `js/`, `css/`, `lib/`, the icon): a new folder the page loads must be added there.
+to the browser, which tool files start and the fallback); `preload.js`: `window.dtNative` (`{ app: 'desktop', version,
+ready }`, absent in the browser); `updater.js`: every update step, both layers (the Settings window will reuse `check()` and
+`state()`); `toolpack.js`: the small package (packs it in the release build, checks and unpacks it in the app); `package.json`:
+the version and the installer (NSIS per user; `appId` never changes, or Windows sees another program). The web files go into
+the app unchanged (`extraResources`: `index.html`, `js/`, `css/`, `lib/`, the icon) and into the package (`FOLDERS` in
+toolpack.js): a new folder the page loads must be added in both. The inline script after the last script of `index.html`
+(`dtNative.ready()`) must stay: without it every package counts as broken. How the updates behave: row "Small updates" in
+[features/files-export.md](features/files-export.md).
 
-**A new release:** raise `"version"` in `electron/package.json`, commit, push, then `git tag v1.0.2` and
-`git push origin v1.0.2`. GitHub Actions (`.github/workflows/release.yml`, a Windows machine) checks the tag against the
-version, writes the read-only key (secret `RELEASES_READ_TOKEN`) into `electron/update-key.js` inside the build only, builds
-the installer and publishes it with `RELEASES_WRITE_TOKEN` as a release of the private `RoboDave21/drafting-tool-releases`
-(`Drafting-Tool-Setup-<version>.exe`, its `.blockmap`, `latest.yml`); every installed copy finds it at its next start. Watch
-it with `gh run watch`. A failed run publishes nothing: fix, delete the tag (`git push origin :v1.0.2`), tag again. Keys are
-never printed, logged or committed.
+**A new release: only when David says "Release it"** (the master chat or a session then publishes). Raise `"version"` in
+`electron/package.json` (and the two in `package-lock.json`), commit, push, then `git tag v1.0.4` and
+`git push origin v1.0.4`. Pushing a change of `.github/workflows/` needs a key with the workflow permission. GitHub Actions
+(`.github/workflows/release.yml`, a Windows machine) checks the tag against the version and decides with
+`.github/release-kind.js`: `electron/` changed since the release marked "latest" (version numbers do not count) = installer
+and tool files, otherwise tool files only. It makes a draft in the private `RoboDave21/drafting-tool-releases`, for an
+installer writes the read-only key (secret `RELEASES_READ_TOKEN`) into `electron/update-key.js` inside the build only and
+uploads `Drafting-Tool-Setup-<version>.exe`, its `.blockmap` and `latest.yml`; always `Drafting-Tool-Files-<version>.zip`
+and `tool.json`; then checks the count (5 or 2) and publishes, an installer release as "latest", a tool-files release not
+(`--latest=false`). Every installed copy finds it at its next start. Watch it with `gh run watch`. A failed run publishes
+nothing (a draft may remain: delete it with `gh release delete`): fix, delete the tag (`git push origin :v1.0.4`), tag
+again. Never publish a package that was not tested; the last published release must be a good one. Keys are never printed,
+logged or committed.
 
 **Building on this PC** (no key, so no update check): copy `index.html`, `js`, `css`, `lib`, `windows/drafting-tool.ico` and
 `electron` into the round folder (never `node_modules` in the project), there `npm install` and `npx electron-builder --win
@@ -247,6 +257,14 @@ misses half of the Save dialog while the screen is locked; this PC's Windows is 
 a classic question box (the uninstaller's "Are you sure", process `Un_A`) takes `WM_COMMAND` with the button's id to the
 dialog, not `BM_CLICK`. The update: install the older release, publish the newer, start the older normally (no switches):
 the question comes within a minute; the log is `%APPDATA%\Drafting Tool\update.log`.
+**Testing small updates without publishing:** the unpacked app (`electron.exe .` in the round folder copy, so never an
+installed one) reads a local stand-in for GitHub when `DT_UPDATE_API=http://127.0.0.1:<port>` is set: a small Node server
+that answers `/repos/RoboDave21/drafting-tool-releases/releases` with one release per folder (`v1.0.3/` holding the output
+of `node electron/toolpack.js pack <folder with the tool files> <out> 1.0.3 1.0.2`) and serves each asset by a redirect, as
+GitHub does. Start it with `--user-data-dir=<round folder>` (its unpacked packages and `state.json` with the broken ones
+then land there). Broken packages to try: a syntax error in a script, an `index.html` without the ready line, a changed
+byte in the zip, a `tool.json` that needs a newer app, the app ended while it tries a version. An installed copy that is
+open (a window title with `*` = unsaved) belongs to David: never close it; an installer update closes running copies.
 The round folder lies under AppData, which Save refuses: save test files into a folder under `C:\Users\David Grbic\` and
 delete it at once.
 

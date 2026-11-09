@@ -63,14 +63,15 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
   four files as pure moves), round 97 done (`style.css` into `style.css`, `bars.css`, `panels.css`, `menus.css` as
   pure moves), round 98 done (`render.js` into `render.js`, `render-shapes.js`, `render-marks.js` as pure moves, the
   render state in one object `R`).
-- Recent: round 103, the desktop app (row "Desktop app" in [features/files-export.md](features/files-export.md)); round 102, the pipe, freehand and opacity icons redrawn sharp, the second row reads Position, then Size ([design/icons.md](design/icons.md)); round 101, a short press is a click in every two-click tool, new drawings start the screw motor at the start ([features/drawing-tools.md](features/drawing-tools.md)); round 100, every tooltip judged one by one, never over a panel ([design/guidelines.md](design/guidelines.md)); round 99, the chosen colour square's ring blue ([features/style.md](features/style.md)); round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
+- Recent: rounds 103 and 105, the desktop app and its small updates (rows "Desktop app", "Small updates" in
+  [features/files-export.md](features/files-export.md)); round 102, the pipe, freehand and opacity icons redrawn sharp, the second row reads Position, then Size ([design/icons.md](design/icons.md)); round 101, a short press is a click in every two-click tool, new drawings start the screw motor at the start ([features/drawing-tools.md](features/drawing-tools.md)); round 100, every tooltip judged one by one, never over a panel ([design/guidelines.md](design/guidelines.md)); round 99, the chosen colour square's ring blue ([features/style.md](features/style.md)); round 90b, tabs moved by dragging; round 90, Width 0.25 to 4 mm, text up to 24 mm; round 89, his own Auto sizes
   in the plant and the text size per tool ([features/style.md](features/style.md)); round 87, one shared motion system;
   round 84, the left toolbar only makes, the top bars change ([design/guidelines.md](design/guidelines.md)); round 81,
   every picture and PDF page is a Plan or an Object ([features/images-pdf.md](features/images-pdf.md)); rounds 69 to 73,
   the render test, the code split into files, [architecture.md](architecture.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **In progress:** the desktop app (Electron): round 103 (E1) built the app, its per-user installer and private updates;
-  next he tries it on his work PC, then E2 / E3 ([open-items.md](open-items.md)). **Planned next:** the template library,
+- **In progress:** the desktop app (Electron): E1 and E2a done (rounds 103, 105); next round 106, the Settings window, then
+  E3 ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 

@@ -65,9 +65,11 @@ schedules one small docs round when two or three files are over their soft limit
 His IT department blocked `Setup.cmd` and its helpers on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/files-export.md](features/files-export.md), row "Desktop app"). Three rounds, agreed:
 - **E1, done (round 103):** the app, the per-user installer, private releases built by GitHub Actions, updates at start.
-- **The gate:** he installs it on his work PC. Blocked by IT: next comes code signing, not E2.
-- **E2:** a Settings window with the update button (and Check now), the hardware acceleration switch; turn off the partial
-  download in `updater.js` (it fails on private releases and costs about 10 s before the full download).
+- **The gate, passed:** it installs on his work PC (his IT allowed the GitHub release address).
+- **E2a, done (round 105):** small updates of the tool files (about 3 MB), the installer only when Electron changes, the
+  fallback to the version before; the multi-page PDF question as the app's own dialog. Releases only on his "Release it".
+- **E2 (round 106):** a Settings window (gear button: General / Updates / Advanced / About) with the update state and
+  Check now, the hardware acceleration switch.
 - **E3:** real files: `.dtool` double-click opens in the app, Save into the opened file, the native dialogs.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")

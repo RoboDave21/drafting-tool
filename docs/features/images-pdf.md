@@ -15,7 +15,7 @@ the clipboard in [ui-bars-keys.md](ui-bars-keys.md); Resize and Rotate by refere
   corners, edge middles, centre and edges are snap targets. **Plan:** locked when it gets the role, always below everything
   else (any number, ordered among themselves), fade, `Plan scale…`, the scissors. A PDF page is sharp at any zoom in both
   roles without waiting while panning (also with several in view); in both roles its Lines modes and `PDF lines`.
-- **How it comes in decides nothing:** `Import` (a page choice for multi-page PDFs), a drop, Ctrl+V and Greenshot: into an
+- **How it comes in decides nothing:** `Import` (a multi-page PDF asks its page in the app's own dialog `Which page?`, ui-dialogs.js `askPdfPage`, never the browser's `prompt()`, which the desktop app does not have), a drop, Ctrl+V and Greenshot: into an
   empty drawing (no objects) a Plan, then "Scale of this plan" (typed 1:N, two points, or later Resize → `Plan scale…`);
   otherwise an Object in the middle of the view (a drop: at the drop point): a picture at screen size (1 image pixel = 1
   device pixel), a PDF page at its paper size at the drawing's scale, no question.
