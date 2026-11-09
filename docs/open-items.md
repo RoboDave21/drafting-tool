@@ -53,12 +53,12 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icon round** (his plan, the hybrid rule): rounds 109a and 109b done, the comparison page `tests/icons/compare.html`
-   and the inventory with the recommended rule ([history/round-109a-icons.md](history/round-109a-icons.md), "109b"). His
-   109a picks: B overall, group A, grid B, dashed B. **Waiting for his 109b picks** at work (100 %): B or E per icon for
-   pipe, hand, undo, rotate, circle, oval, callout, snap point, snap, cloud, and the opacity pattern (E1 to E4). Round 109
-   then applies everything to every icon (B at 125 / 150 %, his E maps at 100 %) and updates the icon rules
-   ([design/icons.md](design/icons.md)) and the pixel test. The Settings gear (`ICON.gear`) is a
+0. **The icon round** (his plan): rounds 109a to 109c done, the comparison page `tests/icons/compare.html` and the
+   findings ([history/round-109a-icons.md](history/round-109a-icons.md), "109b", "109c"). His picks so far: B overall,
+   group A, grid B, dashed B; E (pixel art, 109b) rejected; his rule: one weight for every line of an icon, like Figma.
+   **Waiting for** his 109c picks at work (100 %): F1, F2 or F3 (all or per icon) and opacity O1 / O2; a true 100 % Figma
+   screenshot (PNG); a second AI's report (`round-109b\second-opinioneport.md`, his prompt). Round 109 then applies
+   it to every icon and updates the icon rules ([design/icons.md](design/icons.md)) and the pixel test. The Settings gear (`ICON.gear`) is a
    placeholder for it.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×

@@ -137,3 +137,26 @@ page).
 3. Dots at least 2 px or a sharp core with soft surround (your opacity pick), dashes on whole pixels, repeated cells
    equal (grid B, dashed B), no centre dot in circle and oval; every new or changed icon goes on the comparison page and
    is looked at enlarged at 100 / 125 / 150 %, light and dark; the pixel test checks that maps sit on whole pixels.
+
+## 109c: one weight for every line of an icon (2026-11-09)
+
+**Your verdict on 109b:** E (pixel art) is too sharp and still uneven; B best for circle, oval, snap point and
+freehand; the cloud only as today (just a little more distinct); opacity only A, better like Figma's. Your rule: inside
+one icon every line must look the same, the straights as heavy and soft as the bends, as in Figma; straights may get
+heavier if needed. A system, not icon-by-icon guessing.
+
+**Your Figma screenshots are not at 100 %** (measured): all three have the same browser frame, only Figma's zoom
+changes; Figma's layer rows are 40 / 50 / 60 px and its toolbar buttons 40 px in `9.webp` (about 32 px at a true 100 %),
+so the three are about 125, 156 and 188 % effective. At those sizes Figma's 1 px lines fall between pixels everywhere:
+straights and bends are equally soft, which is why its icons look even. Our B makes straights crisp and bends soft. A
+true 100 % Figma screenshot (Edge zoom 100 %, PNG) would show what Figma does at 100 %. Figma's opacity icon: a rounded
+square with a staircase of 1 + 2 + 3 + 4 small dots towards the lower right.
+
+**Variant F** (the first section of `tests/icons/compare.html`): B's drawing for this screen, every stroked line of the
+icon given one width, filled dots unchanged; F1 1.25 px and the lines a quarter pixel off the grid (so straights get the
+same soft edge as bends), F2 1.5 px off the grid, F3 1.25 px on the grid. The same rule at 100, 125 and 150 %. Opacity
+O1 like Figma's (dots 1 px at 100 %, 2 px at 125 / 150 %), O2 with lighter dots. Checked: 100 / 125 / 150 %, light and
+dark, no errors; in F1 and F2 straights and bends show the same dark core and soft edge.
+
+**The rule this tests:** an icon with any bend is drawn with one width and one softness for all its lines (F); an icon of
+only straight lines stays crisp 1 px; dots and the opacity icon as you pick.

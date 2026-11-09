@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Icon comparison (109a, 109b)</title>
+<title>Icon comparison (109a to 109c)</title>
 <!--
-  tests/icons/compare.html (rounds 109a, 109b): David's icon comparison page. Opens by double-click (file://), no server, no build.
+  tests/icons/compare.html (rounds 109a to 109c): David's icon comparison page. Opens by double-click (file://), no server, no build.
   "A today" is drawn by the app's own code: js/ui-icons.js (the icons, opacityIcon) and js/ui-pixels.js (pixelIcon, fitDashes,
   placeOnPixels), loaded unchanged. ui-pixels.js redraws every svg inside #topbar for this screen's scaling, as in the app.
-  The other letters are this page's own drawings; 109b's E are pixel maps (EMAP), drawn as whole-pixel rectangles. Each icon is shown at true size and enlarged 6 times: the enlargement is the
+  The other letters are this page's own drawings; 109b's E are pixel maps (EMAP), drawn as whole-pixel rectangles;
+  109c's F are B's drawing after ui-pixels.js with one stroke width for every line (uniform). Each icon is shown at true size and enlarged 6 times: the enlargement is the
   same svg drawn into a canvas at this screen's pixel size and blown up with image-rendering: pixelated, so it shows the real
   screen pixels, not a sharper re-render. The page reloads itself when the scaling changes (another screen).
 -->
@@ -62,14 +63,14 @@
 <div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
 
 <header>
-  <h1>Icon comparison (rounds 109a and 109b)</h1>
+  <h1>Icon comparison (rounds 109a to 109c)</h1>
   <p><span class="warn">Look at this page with the browser zoom at <b>100 %</b> (press <b>Ctrl + 0</b>).</span></p>
   <p>This screen draws at <span class="scale" id="scaleWord">…</span>. Every icon is shown twice: at <b>true size</b>, exactly as the app
     draws it on this screen, and <b>enlarged 6 times</b>, so you can see each screen pixel (a grey pixel is a soft edge). Light on top, dark below.</p>
-  <p><b>New (109b):</b> the first section, pixel-tuned icons for 100 % (E) beside the soft ones (B). Sections 1 to 6 below are the
-    109a comparison, unchanged (your picks there: B overall, group A).</p>
-  <p>How to answer: the icon and the letter, for example <b>"pipe E, hand B, circle E2, opacity E1"</b>.
-    Please look at it on your work PC (100 %); at home (150 %) the E columns show B.</p>
+  <p><b>New (109c):</b> the first section, one weight for every line of an icon (F). Below it 109b (pixel-tuned E, which you
+    rejected) and the 109a comparison (sections 1 to 6), unchanged.</p>
+  <p>How to answer: the icon and the letter, for example <b>"F1 for all, opacity O1"</b>. Please look at it on your work PC (100 %)
+    and, if you can, at home (150 %).</p>
   <table class="letters"><tr>
     <td><b>A</b> today</td>
     <td><b>B</b> soft, 1 px: curves and slanted lines drawn plainly, like the bent line (no stairs)</td>
@@ -81,6 +82,20 @@
 </header>
 
 <main id="topbar"><!-- the id: the app's ui-pixels.js redraws every svg in here for this screen, as it does in the top bar -->
+  <section id="sF">
+    <h2>109c. One weight for every line of an icon (F)</h2>
+    <p>Your rule: inside one icon every line must look the same, the straight parts as heavy and as soft as the bends, the way Figma
+      draws its icons. <b>F</b> takes today's soft drawing (B) and gives <b>every</b> line of the icon, straight or curved, the same width;
+      in F1 and F2 the whole drawing is also moved a quarter pixel, so no straight line sits exactly on the pixel grid and it gets the
+      same soft edge as the bends (that is what Figma's icons look like on your screenshots). Dots stay as they are. F works the same
+      at 100, 125 and 150 %.</p>
+    <p class="note">F1: lines 1.25 px, a quarter pixel off the grid. F2: lines 1.5 px, a quarter pixel off the grid. F3: lines 1.25 px,
+      straight lines on the grid (a dark middle with a faint edge). Opacity: O1 like Figma's (a square with 1 + 2 + 3 + 4 small dots),
+      O2 the same with lighter dots. How to answer: for example <b>"F1 for all, opacity O1"</b> or per icon.</p>
+    <table id="tF"></table>
+    <h2 style="margin-top:16px">Side by side at true size: the toolbar (line and arrow have no bends, so they stay as they are), then undo, snap and rotate</h2>
+    <table id="tFrow"></table>
+  </section>
   <section id="s0">
     <h2>109b. Pixel-tuned icons for 100 % (E) beside the soft ones (B)</h2>
     <p><span class="warn" id="eScale">…</span></p>
@@ -853,10 +868,113 @@
     document.getElementById('t0row').appendChild(tr);
   });
 
+
+  // ---------- round 109c: F, one weight for every line of an icon ----------
+  // F is the soft drawing B (as ui-pixels.js drew it for this screen) with every stroked line of the icon, straight or
+  // curved, given the same width w (screen px), and, where shift > 0, all lines moved shift px right and down, so no straight
+  // line sits exactly on the pixel grid: then straight lines get the same soft edge as the curves (Figma's look). Filled dots
+  // stay as they are. Works at every scaling.
+  const F_VARIANTS = [['F1', '1.25 px, ¼ px off the grid', 1.25, 0.25], ['F2', '1.5 px, ¼ px off the grid', 1.5, 0.25], ['F3', '1.25 px on the grid', 1.25, 0]];
+  function uniform(src, w, shift) {
+    const g = src.cloneNode(true);
+    g.removeAttribute('style'); delete g.dataset.ax; delete g.dataset.ay;
+    const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    if (shift) wrap.setAttribute('transform', 'translate(' + shift + ' ' + shift + ')');
+    Array.prototype.slice.call(g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon')).forEach(function (e) {
+      const st = e.getAttribute('stroke'), f = e.getAttribute('fill');
+      if (st === 'none' || (f && f !== 'none' && !e.getAttribute('class'))) return; // a filled dot: as it is
+      e.setAttribute('stroke-width', w); e.removeAttribute('shape-rendering');
+      wrap.appendChild(e);
+    });
+    g.appendChild(wrap); g._hd = d;
+    return g;
+  }
+  // the opacity icon like Figma's: a rounded square, a staircase of 1 + 2 + 3 + 4 small dots towards the lower right, for
+  // this scaling in screen px (dots 1 px at 100 %, 2 px at 125 / 150 %), dots in the icon colour (alpha a)
+  function opacityFigma(a) {
+    const S = 13 * d, s = d < 1.2 ? 1 : 2;
+    let best = null;
+    for (let F = Math.floor(S + 0.01); F >= Math.floor(S) - 3; F--) for (let p = Math.max(s + 1, 2 * s - 1); p <= 2 * s + 1; p++) {
+      const free = F - 2 - (3 * p + s); if (free < 2 || free % 2) continue;
+      const cost = (Math.floor(S) - F) + Math.abs(p - 2 * s) * 0.5 + Math.abs(free / 2 - 2) * 0.3;
+      if (!best || cost < best[0]) best = [cost, F, p, free / 2];
+    }
+    const F = best[1], p = best[2], m = best[3], at = function (k) { return 1 + m + k * p; };
+    let dots = '';
+    for (let j = 0; j < 4; j++) for (let i = 3 - j; i < 4; i++) dots += '<rect x="' + at(i) + '" y="' + at(j) + '" width="' + s + '" height="' + s + '"/>';
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1">' +
+      '<rect x=".5" y=".5" width="' + (F - 1) + '" height="' + (F - 1) + '" rx="' + 1.5 * d + '"/><g fill="currentColor" fill-opacity="' + a + '" stroke="none">' + dots + '</g></svg>';
+  }
+  const ROWS_F = [
+    { name: 'Pipe', note: 'toolbar', bg: 'bar', B: svg(plain(TOOL_ICON.pipe), 20, 20) },
+    { name: 'Move view (hand)', note: 'toolbar', bg: 'bar', B: T20('pan') },
+    { name: 'Undo', note: 'top bar', bg: 'btn', B: svg(ICON.undo, 18) },
+    { name: 'Rotate by reference', note: 'style bar, Modify', bg: 'btn', B: I16('rotref') },
+    { name: 'Circle', note: 'toolbar, no centre dot', bg: 'bar', B: circleB },
+    { name: 'Oval', note: 'toolbar', bg: 'bar', B: T20('oval') },
+    { name: 'Callout', note: 'toolbar', bg: 'bar', B: T20('call') },
+    { name: 'Snap point', note: 'toolbar', bg: 'bar', B: T20('snappt') },
+    { name: 'Snap (magnet)', note: 'top bar', bg: 'btn', B: I16('snap') },
+    { name: 'Cloud', note: 'toolbar', bg: 'bar', B: T20('cloud') },
+    { name: 'Freehand', note: 'toolbar (you liked B)', bg: 'bar', B: svg(plainFree(TOOL_ICON.free), 20, 20) },
+    { name: 'Bent line', note: 'toolbar (you liked B)', bg: 'bar', B: T20('arc') }
+  ];
+  const laterF = []; // [strip set, the B row, w, shift], made once ui-pixels.js has drawn B
+  ROWS_F.forEach(function (r) {
+    const tr = el('tr'); tr.appendChild(nameCell(r));
+    const tdB = el('td'); tdB.appendChild(head('B', 'soft (today\'s drawing)')); tdB.appendChild(sample(r.B, r.bg)); tr.appendChild(tdB);
+    F_VARIANTS.forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1])); const s = sample(null, r.bg); td.appendChild(s); tr.appendChild(td);
+      laterF.push([s, tr, v[2], v[3]]);
+    });
+    document.getElementById('tF').appendChild(tr);
+  });
+  (function () { // opacity
+    const r = { name: 'Opacity', note: 'Line / Fill fields', bg: 'field' }, tr = el('tr'); tr.appendChild(nameCell(r));
+    [['A', 'today', U.opacityIcon(d)], ['O1', 'like Figma: 1 + 2 + 3 + 4 dots', opacityFigma(1)], ['O2', 'the same, dots lighter', opacityFigma(0.6)]].forEach(function (v) {
+      const td = el('td'); td.appendChild(head(v[0], v[1])); td.appendChild(sample(v[2], r.bg, true)); tr.appendChild(td);
+    });
+    document.getElementById('tF').appendChild(tr);
+  })();
+  // the strips: B and each F side by side (line and arrow have no curves: they stay as they are in every row)
+  const STRIP_F = ['Line', 'Arrow', 'Bent line', 'Freehand', 'Pipe', 'Move view (hand)', 'Circle', 'Oval', 'Cloud', 'Callout', 'Snap point'], STRIP_F2 = ['Undo', 'Snap (magnet)', 'Rotate by reference'];
+  const laterFS = [];
+  [['B', 'soft (today)', 0, 0]].concat(F_VARIANTS).forEach(function (v) {
+    const tr = el('tr'); tr.appendChild(el('td', 'name', '<b>' + v[0] + '</b><span>' + v[1] + '</span>'));
+    const cell = el('td');
+    THEMES.forEach(function (th) {
+      const s = el('div', 'strip ' + th), row = el('div', 'row'), row2 = el('div', 'row');
+      STRIP_F.forEach(function (n) {
+        const b = el('div', 'box bg-bar'); row.appendChild(b);
+        if (n === 'Line' || n === 'Arrow') b.innerHTML = T20(n === 'Line' ? 'line' : 'arrow'); else laterFS.push([b, n, v[2], v[3], th]);
+      });
+      STRIP_F2.forEach(function (n) { const b = el('div', 'box bg-btn'); row2.appendChild(b); laterFS.push([b, n, v[2], v[3], th]); });
+      row2.style.marginLeft = '12px';
+      s.appendChild(row); s.appendChild(row2); cell.appendChild(s);
+    });
+    tr.appendChild(cell);
+    document.getElementById('tFrow').appendChild(tr);
+  });
+  function makeF() {
+    laterF.forEach(function (x) {
+      const src = x[1].cells[1].querySelector('.box svg');
+      x[0].querySelectorAll('.box').forEach(function (b) { b.appendChild(uniform(src, x[2], x[3])); });
+    });
+    const rowsF = document.getElementById('tF').rows;
+    laterFS.forEach(function (x) {
+      const r = Array.prototype.find.call(rowsF, function (row) { return row.cells[0].querySelector('b').textContent === x[1]; });
+      const src = r.cells[1].querySelector('.box svg');
+      const g = x[2] ? uniform(src, x[2], x[3]) : src.cloneNode(true);
+      g.removeAttribute('style'); delete g.dataset.ax; delete g.dataset.ay; g._hd = d;
+      x[0].appendChild(g);
+    });
+  }
+
   // ---------- after ui-pixels.js has drawn the icons for this screen ----------
   const drawnSvg = function (box) { return box.querySelector('svg'); };
   function ready() { return Array.prototype.every.call(document.querySelectorAll('#topbar svg'), function (g) { return g._hd === d; }); }
   function finish() {
+    makeF();
     later.forEach(function (x) {
       const strips = x.s.querySelectorAll('.box');
       const src = drawnSvg(x.row.children[2].querySelectorAll('.box')[0]); // B, light

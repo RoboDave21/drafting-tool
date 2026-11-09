@@ -163,3 +163,10 @@ nothing else in this file.
 - Own choices: E as explicit text maps, not a rasterizer (hand-tuned beat the generated ones); 45° strokes like the soft line (a 3/9 pixel either side); E2 options with odd sizes (flats of exactly 3, half a pixel off the middle).
 - Tested: the page from file:// in headless Edge at 100 / 125 / 150 %: no errors, every E on whole pixels, dark runs at circle extremes 2 or 3, B shown in the E columns at 125 / 150 %; node tests/budgets.js. No pixel, render or Text menu test: no app file changed. Not tested: his work screen.
 - Open: his picks per icon and the opacity pattern (open-items.md, item 0); the Figma screenshots unscaled, if exact pixels are wanted.
+
+**Round 109c, 2026-11-09: one weight for every line of an icon (F).**
+- Agreed: his 109b verdict (E rejected, B best of those, opacity like Figma) and his rule: every line of an icon the same weight, straights heavier if needed; build F.
+- Changed: tests/icons/compare.html (new first section: B beside F1 / F2 / F3 and opacity O1 / O2, true size and enlarged, light and dark, strips), history/round-109a-icons.md (109c: Figma screenshots not 100 %, F), open-items.
+- Own choices: F made from B's drawing for each screen (one stroke width, a quarter-pixel offset), so one rule serves 100, 125 and 150 %; dots unchanged; line and arrow (no bends) unchanged in the strips.
+- Tested: the page from file:// in headless Edge at 100 / 125 / 150 %, light and dark: no errors, every icon on whole pixels; node tests/budgets.js. No app file changed, so no pixel, render or Text menu test. Not tested: his work screen.
+- Open: his F and opacity picks; a true 100 % Figma screenshot; the second AI's report (open-items.md, item 0).
