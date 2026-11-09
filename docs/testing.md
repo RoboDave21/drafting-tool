@@ -206,6 +206,36 @@ checked: `docs/history/`. Every round runs it before committing; the rule (what 
 the "Over budget: …" line of the end report) is in [AGENTS.md](../AGENTS.md), "When a round is done". A new budget is a
 line in the script's `BUDGETS` list.
 
+## The desktop app: releasing and testing it
+
+`electron/` wraps the same files; the web app itself needs **no build** (double-click `index.html` as always). `main.js`:
+the window (no menu, the page's title plus the version, the close question, closed system folders in Save / Open, web links
+to the browser); `preload.js`: `window.dtNative` (`{ app: 'desktop', version }`, absent in the browser); `updater.js`: every
+update step (the Settings window will reuse `check()` and `state()`); `package.json`: the version and the installer (NSIS
+per user; `appId` never changes, or Windows sees another program). The web files go into the app unchanged
+(`extraResources`: `index.html`, `js/`, `css/`, `lib/`, the icon): a new folder the page loads must be added there.
+
+**A new release:** raise `"version"` in `electron/package.json`, commit, push, then `git tag v1.0.2` and
+`git push origin v1.0.2`. GitHub Actions (`.github/workflows/release.yml`, a Windows machine) checks the tag against the
+version, writes the read-only key (secret `RELEASES_READ_TOKEN`) into `electron/update-key.js` inside the build only, builds
+the installer and publishes it with `RELEASES_WRITE_TOKEN` as a release of the private `RoboDave21/drafting-tool-releases`
+(`Drafting-Tool-Setup-<version>.exe`, its `.blockmap`, `latest.yml`); every installed copy finds it at its next start. Watch
+it with `gh run watch`. A failed run publishes nothing: fix, delete the tag (`git push origin :v1.0.2`), tag again. Keys are
+never printed, logged or committed.
+
+**Building on this PC** (no key, so no update check): copy `index.html`, `js`, `css`, `lib`, `windows/drafting-tool.ico` and
+`electron` into the round folder (never `node_modules` in the project), there `npm install` and `npx electron-builder --win
+nsis --publish never` (`--dir`: only the unpacked app), with `npm_config_cache`, `ELECTRON_CACHE`, `ELECTRON_BUILDER_CACHE`,
+`TMP` and `TEMP` in the round folder. A 504 while it downloads is GitHub's: run it again.
+
+**Testing it** with real mouse and keys: start `Drafting Tool.exe --remote-debugging-port=<port>` (an unpacked one also with
+`--user-data-dir=<round folder>`) and drive the page through DevTools as in Edge. The native dialogs (Save, Open, the message
+boxes) through Windows messages to their controls: `EnumChildWindows` of the dialog (class `#32770`), `WM_SETTEXT` on the
+file name field (id 1001 in Save, 1148 in Open), `BM_CLICK` on button id 1, message box buttons by their text. UI Automation
+misses half of the Save dialog while the screen is locked; this PC's Windows is German ("Speichern unter", "Dateiname:").
+The round folder lies under AppData, which Save refuses: save test files into a folder under `C:\Users\David Grbic\` and
+delete it at once.
+
 ## Cleaning up (his wish, 2026-11-07: his disk has been full several times)
 
 - **One folder per round:** every build session puts everything it makes (test screenshots, measurements, before and after

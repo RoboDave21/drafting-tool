@@ -1,9 +1,22 @@
 # Drafting Tool
 
 A drawing tool for rough, scaled layout sketches (for example biogas plants) on top of a PDF plan.
-It runs in the browser. Nothing is installed and nothing is sent to the internet.
+It runs in the browser, or as a Windows program (next section). Your drawings are never sent to the internet.
 
-## Install and start
+## The desktop app (Windows)
+
+The same tool as a Windows program; it updates itself. For colleagues:
+1. Get `Drafting-Tool-Setup-<version>.exe` from David (Teams or OneDrive) and double-click it.
+2. If Windows shows "Windows protected your PC": `More info`, then `Run anyway` (the installer is not signed yet).
+3. It installs into your own user folder, without administrator rights, and starts. `Drafting Tool` is then on the desktop and in the Start menu.
+
+**Updates:** at each start it looks for a newer version, downloads it, then asks "Version x.y.z is ready. Install and restart?" (`Later` = when you close it). The window title shows the version.
+
+**Good to know:** Save and Open work as in Edge (not into system folders, e.g. AppData). Drawings stay where you save them, also on update or uninstall. Settings and crash backup are separate from Edge's. A double-click on a `.dtool` does not open it yet.
+
+**Uninstall:** `Settings` → `Apps` → `Installed apps` → `Drafting Tool` → `…` → `Uninstall`.
+
+## Install and start (in the browser)
 
 Nothing has to be installed. The tool is a folder of files that your browser opens.
 
@@ -11,9 +24,9 @@ Nothing has to be installed. The tool is a folder of files that your browser ope
 1. Open the project page on GitHub (you have to be signed in; the project is private), click the green `Code` button and then `Download ZIP`.
 2. Right-click the downloaded ZIP file, choose `Extract all…`, and pick a fixed place, for example `C:\Users\<your name>\Programs\drafting-tool`. Do not start the tool from inside the ZIP file.
 3. Double-click `index.html` in that folder. It opens in Edge or Chrome (use one of these two; Firefox works but has no proper "Save" dialog).
-4. Handy: right-click `index.html` → `Send to` → `Desktop (create shortcut)`. Then the tool starts from the desktop.
+4. Handy: right-click `index.html` → `Send to` → `Desktop (create shortcut)`.
 
-On the PC where the tool is developed, the folder `C:\Users\David Grbic\Coding\Programs\drafting-tool` is always the newest version; there is nothing to download.
+On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is always the newest version.
 
 **Keep your drawings outside the tool folder**, for example in `Documents\Drawings`. Then updating the tool never touches them.
 
@@ -35,34 +48,27 @@ A web page cannot be opened by Windows with a file, so the folder contains a sma
 - a double-click on a `.dtool` drawing in Explorer opens it in such a window, and `.dtool` files get the tool's blue icon;
 - Greenshot's menu after a screenshot has an entry `Drafting tool`: it opens a new drawing with the screenshot as its plan, filling the screen, ready to draw on; the scale question offers `Two points on the plan` or `Later` (see "Plans and objects" below). For a screenshot in a drawing that is already open, keep using `Copy to clipboard` and Ctrl+V: there it becomes an object.
 
-The setup needs no administrator rights and downloads nothing. It only changes settings of your own Windows user. Do it once on every PC:
+The setup needs no administrator rights, downloads nothing and only changes settings of your own Windows user. Once per PC:
 1. Double-click `Setup.cmd` in the tool folder. A black window explains each step.
-   - If Windows shows "Windows protected your PC" (happens when the folder came as a ZIP from the internet): click `More info`, then `Run anyway`. This needs no administrator rights.
+   - If Windows shows "Windows protected your PC" (happens when the folder came as a ZIP from the internet): click `More info`, then `Run anyway`.
 2. It builds the helper with a program that is part of Windows and sets up the `.dtool` files.
 3. If Greenshot is running, it asks whether it may close Greenshot for a moment to add `Drafting tool` to Greenshot's menu. Press `Y`. Greenshot starts again by itself.
 4. Press any key to close the window. Test it: double-click a `.dtool` drawing.
 
 Good to know:
-- A drawing opened by double-click has to be saved with `Save` once more to the same place: the first `Save` asks where. The window opens in the folder where you last opened or saved a drawing, with the name filled in, so usually it is just Enter and `Yes` to replace the file. After that `Save` and Ctrl+S save straight to it. The browser does not let a web page save over a file it did not pick itself, even if it knows where the file is.
-- If the tool is already open, a double-clicked drawing (or a Greenshot screenshot) still appears in a new window in front, but the drawings of the open window move into it as tabs and the old window closes itself: you end up with one window with all your drawings. Undo, zoom and unsaved changes move along. If the open window is busy (a question or a Save dialog is open, you are typing a text), the file opens in a window of its own instead.
+- The first `Save` of a double-clicked drawing asks where (a web page may not save over a file it did not pick itself): the window opens in the folder of your last drawing with the name filled in, so usually Enter and `Yes`. After that Ctrl+S saves straight to it.
+- If the tool is already open, a double-clicked drawing (or a Greenshot screenshot) opens in a new window in front and the open window's drawings move into it as tabs, with undo, zoom and unsaved changes; the old window closes. If it is busy (a question or a Save dialog is open, you are typing), the file gets a window of its own.
 - Double-clicking `index.html` still works and opens the tool as a normal browser tab.
 - Moved the tool folder or updated it? Double-click `Setup.cmd` again; it fixes everything.
-- The helper copies the opened file into the `inbox` folder of the tool for a moment and deletes the copy after 3 minutes.
 
-**Save into a double-clicked drawing (optional, second setup).** A web page cannot open its save window in the folder of a double-clicked file, so the first `Save` of such a drawing asks where to save. With this extra setup it gets easier: double-click `SetupSave.cmd` (after `Setup.cmd`). From then on a double-clicked drawing remembers where its file is. The first `Save` (or Ctrl+S) puts the whole path of the file into the clipboard and says so; in the save window press **Ctrl+V**, **Enter** and **Yes** (replace). After that, Ctrl+S saves straight into the file. This also works after a reload.
+**Save into a double-clicked drawing (optional, second setup).** Makes that first `Save` easier: double-click `SetupSave.cmd` (after `Setup.cmd`). From then on a double-clicked drawing remembers where its file is. The first `Save` (or Ctrl+S) puts the whole path of the file into the clipboard and says so; in the save window press **Ctrl+V**, **Enter** and **Yes** (replace). After that, Ctrl+S saves straight into the file. This also works after a reload.
 - It is a separate small program (`windows\DraftingToolSave.exe`), so `Setup.cmd` stays as it is. If `SetupSave.cmd` says it cannot run on a PC (company rules), nothing changes: double-click keeps working as before.
 - To go back to how it was: double-click `Setup.cmd` again. `Uninstall.cmd` removes both.
 - The first Save overwrites what was in the clipboard.
 
 **If the company blocks it.** Some companies do not allow programs that were made on the PC itself. Setup then says so and switches by itself to a second way that does the same with PowerShell (part of Windows). With that way a black window can flash up for a moment when a file opens. If both ways are blocked, setup says so and changes nothing; then use drag and drop and Ctrl+V as described above.
 
-**Add Greenshot by hand** (only if setup could not do it, or you answered `N`; setup shows the exact lines):
-1. Right-click the Greenshot icon next to the clock and choose `Preferences`.
-2. Tab `Plugins`: select `External command`, click `Configure`, then `New`.
-3. Name: `Drafting tool`. Command: the file `DraftingTool.exe` in the `windows` folder of the tool, for example `C:\Users\<your name>\Programs\drafting-tool\windows\DraftingTool.exe`. Argument: `"{0}"` (with the quotes).
-4. `OK`, `OK`.
-
-With the PowerShell way, the command is `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe` and the argument is `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "<tool folder>\windows\open-file.ps1" "{0}"`.
+**Add Greenshot by hand** (only if setup could not do it, or you answered `N`): right-click the Greenshot icon next to the clock → `Preferences` → tab `Plugins` → `External command` → `Configure` → `New`. Name `Drafting tool`; the command and the argument are the exact lines setup shows (the helper `windows\DraftingTool.exe` with the argument `"{0}"`, quotes included). `OK`, `OK`.
 
 **Undo it:** double-click `Uninstall.cmd`. It removes the `.dtool` setting, the two `Drafting Tool` shortcuts, the Greenshot entry (asks before closing Greenshot), the helper and the `inbox` folder. The tool keeps working by double-clicking `index.html`. Your drawings are not touched. Greenshot's settings from before the setup are kept as `Greenshot.ini.before-drafting-tool` in `%APPDATA%\Greenshot`.
 

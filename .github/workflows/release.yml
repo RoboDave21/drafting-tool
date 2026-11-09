@@ -1,0 +1,44 @@
+# Builds the desktop app's installer and publishes it to the private releases repository
+# (docs/code.md, "The desktop app"). Starts when a version tag is pushed: git tag v1.0.1 && git push origin v1.0.1
+# The tag must match "version" in electron/package.json. The web app itself needs no build.
+name: Release the desktop app
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: electron
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+
+      - name: The tag matches the version in electron/package.json
+        run: |
+          v=$(node -p "require('./package.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; fi
+
+      - run: npm ci
+
+      - name: The read-only update key, written into this build only
+        env:
+          KEY: ${{ secrets.RELEASES_READ_TOKEN }}
+        run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('update-key.js', 'module.exports = ' + JSON.stringify(process.env.KEY) + ';\n');"
+
+      - name: Build the installer and publish it to RoboDave21/drafting-tool-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: npx electron-builder --win nsis --publish always

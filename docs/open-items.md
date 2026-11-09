@@ -55,11 +55,14 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Planned later
+## In progress: the desktop app (Electron)
 
-- **An Electron app** (his plan, 2026-11-07, at a later date, together with the AI): `Setup.cmd` worked on his work PC, then
-  his IT department blocked it; Electron apps such as Obsidian install there without admin rights. Not in the plan for now
-  (the costs: [features/files-export.md](features/files-export.md), row "Own window").
+His IT department blocked `Setup.cmd` and its helpers on his work PC; Electron apps such as Obsidian install there per user
+without admin rights ([features/files-export.md](features/files-export.md), row "Desktop app"). Three rounds, agreed:
+- **E1, done (round 103):** the app, the per-user installer, private releases built by GitHub Actions, updates at start.
+- **The gate:** he installs it on his work PC. Blocked by IT: next comes code signing, not E2.
+- **E2:** a Settings window with the update button (and Check now), the hardware acceleration switch.
+- **E3:** real files: `.dtool` double-click opens in the app, Save into the opened file, the native dialogs.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 

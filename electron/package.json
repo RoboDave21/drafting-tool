@@ -1,0 +1,52 @@
+{
+  "name": "drafting-tool",
+  "productName": "Drafting Tool",
+  "version": "1.0.0",
+  "description": "Drafting Tool: scaled layout sketches of biogas plants on PDF plans",
+  "author": "David Grbic",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.davidgrbic.draftingtool",
+    "productName": "Drafting Tool",
+    "copyright": "© David Grbic, all rights reserved",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "updater.js", "update-key.js", "package.json"],
+    "extraResources": [
+      { "from": "../index.html", "to": "web/index.html" },
+      { "from": "../js", "to": "web/js" },
+      { "from": "../css", "to": "web/css" },
+      { "from": "../lib", "to": "web/lib" },
+      { "from": "../windows/drafting-tool.ico", "to": "web/windows/drafting-tool.ico" }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../windows/drafting-tool.ico",
+      "artifactName": "Drafting-Tool-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Drafting Tool",
+      "uninstallDisplayName": "Drafting Tool",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      { "provider": "github", "owner": "RoboDave21", "repo": "drafting-tool-releases", "releaseType": "release", "private": true }
+    ]
+  }
+}

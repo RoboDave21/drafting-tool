@@ -8,10 +8,10 @@ file under [features/](features/).
 
 | Topic | Decision |
 |---|---|
-| Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step, no installation. |
+| Platform | Browser app opened from `index.html` by double-click (`file://`). No server, no build step; also a desktop app (`electron/`). |
 | Browser | Edge or Chrome (the native Save / Open dialogs need them). Firefox falls back to downloads. |
 | Language | English user interface. |
-| Libraries | In `lib/`, unchanged (offline): Inter (interface font), Arimo (drawing font; its files: [features/style.md](features/style.md)), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. The canvas code is our own. |
+| Libraries | In `lib/`, unchanged (offline): Inter (interface font), Arimo (drawing font; its files: [features/style.md](features/style.md)), pdf.js 3.11.174, jsPDF 2.5.1, Clipper 6.4.2 (`clipper.js`, Boost licence), the licences. |
 | Code style | Plain JavaScript in classic `<script>` files, no modules (they do not load from `file://`). Each file is an immediately invoked function adding to the one global `window.DT`. |
 | Units | Display unit mm, cm or m (top bar `#btnUnit`, `DT.doc.unit`, one undo step); world units, paper mm, Auto sizes: below. |
 
@@ -80,6 +80,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel, Text menu and render tests (`cdp.js` starts the headless Edge for all three): [testing.md](testing.md). |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
 | `Setup.cmd`, `Uninstall.cmd`, `SetupSave.cmd`, `windows/` | The Windows helper ([features/files-export.md](features/files-export.md); built `.exe` not in Git); `.cmd` files keep CRLF (`.gitattributes`); `make-icon.py` draws `drafting-tool.ico` (Python with Pillow). |
+| `electron/`, `.github/` | The desktop app and its release: [testing.md](testing.md), "The desktop app". |
 | `inbox/`, `.gitignore` | Hand-over files of the helper (3 minutes); what stays out of Git: [testing.md](testing.md). |
 | `README.md`, `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
 ## Data model
@@ -343,4 +344,3 @@ The checklist for a new tool or capability: [architecture.md](architecture.md), 
   `textBaseline = 'middle'`, which lies elsewhere in Arimo.
 - pdf.js and jsPDF have their own pitfalls ("fake worker", `endClip`): [features/images-pdf.md](features/images-pdf.md),
   [features/files-export.md](features/files-export.md).
-- Headless Edge sends `resize` events by itself now and then: never close a panel on resize.

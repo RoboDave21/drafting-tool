@@ -9,3 +9,8 @@
 
 # the render test writes its reference and diff pictures here (tests/render/README.md)
 /tests/render/out/
+
+# the desktop app (electron/): installed packages, built installers, and the update key the release build writes
+/electron/node_modules/
+/electron/dist/
+/electron/update-key.js
