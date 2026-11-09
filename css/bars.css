@@ -115,9 +115,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
    Before: the value 57 / 42 px wide, the field as wide as its content (82 to 115 px, wider in mm than in m). */
 .fld { width: 76px; } /* a value and its unit (line width, grid spacing, the conveyor's height) */
 .fld:has(input.pct) { width: 76px; } /* % (and Close gaps' px): "100" and the % (was 74 px, not a multiple of 4) */
-#gGeo .fld, #gPos .fld:has(#geoX), #gPos .fld:has(#geoY) { width: 124px; } /* W, H, X, Y: a letter, "-123456.7" and mm (measured on screen at 100 / 125 / 150 %: 65.9 px with the caret; 104 px held only 6 digits) */
-#gGeo .fld:has(#geoR) { width: 96px; } /* the corner radius: its icon, "999.9" and mm (92 px is 1.4 px short) */
-#gPos .fld:has(#geoA) { width: 80px; } /* the angle: its icon, "359.9" and the degree sign (76 px is 3 px short) */
+#gGeo .fld, #gPos .fld:has(#geoX), #gPos .fld:has(#geoY) { width: 116px; } /* W, H, X, Y: a letter, a minus, 6 digits and the point ("-12345.6") and mm (his rule, round 110b; measured on screen at 100 / 125 / 150 %) */
+#gGeo .fld:has(#geoR) { width: 88px; } /* the corner radius: its icon, 3 digits and the point ("999.") and mm */
+#gPos .fld:has(#geoA) { width: 72px; } /* the angle: its icon, 3 digits and the point ("359.") and the degree sign */
 .fld:has(#textHIn) { width: 96px; } /* text height: the value, mm and the list button (was 100.4) */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }

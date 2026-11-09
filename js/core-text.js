@@ -126,6 +126,10 @@
   };
   // an angle in degrees (no units)
   DT.parseAngle = function (str) { return DT.calc(str, function (k) { return k ? NaN : 1; }); };
+  // round 110b: the other fields calculate too (his rule: what the field shows is worked out, in every field): a plain number
+  // or factor (DT.parsePlain), a size in mm (DT.parseMm: line widths, text heights, the conveyor's sizes; cm and m allowed)
+  DT.parsePlain = DT.parseAngle;
+  DT.parseMm = function (str) { return DT.calc(str, function (k) { return k === 'cm' ? 10 : k === 'm' ? 1000 : 1; }); };
   // round 110 (his rule): a direction as shown and typed is 0 to under 360, never negative: -20 is 340, 380 is 20, 360 is 0.
   // Rounded to dec decimals first (default 9), so 359.97 shown with 1 decimal is 0, not 360. Amounts (a turn) keep their sign.
   DT.dirAngle = function (v, dec) {
@@ -135,14 +139,13 @@
     return r || 0; // never -0
   };
 
-  // A typed value of a size, angle or position field: "30" = 30, "+30" = 30 more than now, "-30" = 30
-  // less, "=-30" = exactly -30. now = the current value; parse turns the typed text into a value.
+  // A typed value of a number field. Round 110b (his rule: "the calculation shouldn't happen with invisible numbers"): only
+  // what the field shows is worked out, so "-30" = -30, "+30" = 30, "50-30" = 20 (the cursor after the shown 50), "=-30" = -30
+  // (the = is dropped). Until round 110 a "+30" / "-30" typed over the selected value added to or took from the hidden value.
+  // now is no longer used (kept so every caller stays as it is).
   DT.parseEntry = function (str, now, parse) {
-    const t = String(str).trim(), c = t.charAt(0);
-    if (c === '=') return parse(t.slice(1));
-    if (c !== '+' && c !== '-') return parse(t);
-    const v = parse(t); // "-30" = -30, so now + v; also "+30-5"
-    return isNaN(v) ? NaN : now + v;
+    const t = String(str).trim();
+    return parse(t.charAt(0) === '=' ? t.slice(1) : t);
   };
 
 })();

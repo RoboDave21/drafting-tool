@@ -191,3 +191,10 @@ nothing else in this file.
 - Own choices: X / Y / W / H 124 px; angle 80 and radius 96 unchanged (4 px less is too narrow); hatch Angle a direction, 0 to 359.99; the Array's Angle an amount (it is the fill), construction lines 0 to 180, the turn of several objects an amount.
 - Tested: the examples, wheel, keys, hatch and typed box with real keys on the server, file:// and the desktop app; screen images at 100 / 125 / 150 %; pixel test bars, hatch, arrRect, arrPolar (3 problems: the Array fields, open). No render test: drawing and format unchanged.
 - Open: the Array panel's Diameter and centre X / Y in mm (questions-for-david.md).
+
+**Round 110b, 2026-11-09: fields fit the digits and the point; only what a field shows is worked out.**
+- Agreed: his test at 150 %: fit a minus, 6 digits and the point, never a digit more (also angle and radius); a field works out only what it shows (`-50` over 50 or into an emptied field = -50; after the shown 50 = 0), in every field.
+- Changed: bars.css (X / Y / W / H 116, angle 72, radius 88), menus.css (hatch back to 84), index.html (`data-fit`, tips), core-text.js (`DT.parseEntry` never adds to a hidden value; `DT.parseMm`, `DT.parsePlain`), ui-fields.js, ui-bars.js, ui-panels.js, help.js.
+- Own choices: angle and radius 3 digits and the point (his "every other one"); Width, text height, hatch width and scale, the conveyor's sizes now calculate too; dialogs keep plain numbers.
+- Tested: his Y examples, typing over, after the value and into an emptied field, the angles, wheel and keys with real keys on the server, file:// and the desktop app; screen images at 100 / 125 / 150 %; pixel test bars, hatch, arrRect, arrPolar, dlgHelp. No render test: drawing unchanged.
+- Open: the Array panel's fields in mm (questions-for-david.md).

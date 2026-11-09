@@ -52,8 +52,7 @@
       ['Number fields', [
         ['One step more / less', ['↑', '/', '↓', '*Wheel'], '', 'number field clicked first up down'],
         ['Bigger steps', ['~hold', 'Shift'], 'with ↑ ↓ or the wheel'],
-        ['30 more / 30 less', ['+30', '/', '-30'], 'typed', 'type plus minus'],
-        ['Exactly at -30 (X or Y)', ['=-30'], 'typed', 'type equals position'],
+        ['30 more / 30 less', ['+30', '/', '-30'], 'click again first: the cursor after the value', 'type plus minus add calculate'],
         ['Throw away what was typed', ['Esc']]]]] },
     { id: 'view', name: 'View & snap', secs: [
       ['View', [

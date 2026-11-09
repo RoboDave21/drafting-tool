@@ -24,7 +24,7 @@ drawing). A style chosen with nothing selected marks the drawing unsaved, never 
 - Each colour row: none, the 12 places of its palette (shape or text), the own colour, the colour wheel (the app's own colour
   picker); a right-click on a place edits it, `Reset to default colours`; kept per drawing.
 - Size fields W / H (L for lines, dimensions and conveyors), the proportion lock (a chain link), `R` (the corner radius of
-  rectangles and polygons, also the corner dots), Position X / Y / angle / Lock; `+n` / `-n` / `=-n` typing.
+  rectangles and polygons, also the corner dots), Position X / Y / angle / Lock; typing and calculating ([fields.md](../design/fields.md)).
 - The **Text menu** works on every kind of text, alone or mixed; the **drawing's font is Arimo** (screen, PNG, PDF).
 - **Auto** text and lines are sized in the plant (out of the box 1.4 m, 0.2 m), so they fit every scale; a fixed size is mm
   on paper, as in CAD.

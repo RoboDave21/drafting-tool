@@ -450,11 +450,11 @@
     for (const w of DT.CONV[kind].sizes) addBtn($('convWBtns'), String(w), '', w, function () { pickConv({ w: w }); });
   }
   $('convWIn').onchange = function () {
-    const C = convShownSpec(), v = typed(this, C.w, DT.parseNum);
+    const C = convShownSpec(), v = typed(this, C.w, DT.parseMm);
     if (v > 0) pickConv({ w: Math.min(5000, Math.max(50, Math.round(v))) }); else DT.refresh();
   };
   $('convHIn').onchange = function () {
-    const C = convShownSpec(), v = typed(this, DT.convHeight(C), DT.parseNum);
+    const C = convShownSpec(), v = typed(this, DT.convHeight(C), DT.parseMm);
     if (v > 0) pickConv({ h: Math.min(5000, Math.max(20, Math.round(v))) }); else DT.refresh();
   };
   stepper($('convWIn'), { step: 10, big: 100, wheel: 50, min: 50, max: 5000 });

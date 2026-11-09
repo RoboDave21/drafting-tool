@@ -307,7 +307,7 @@
 
   // ---------- the fields of the panel ----------
   // Every field shows a value of the settings; typing changes the preview at once. As in the style bar a click
-  // selects the value, "+2" / "-2" add or take away, "=-2" is exactly -2, calculations and units work.
+  // selects the value; only what the field shows is worked out ("-2" is -2, round 110b), calculations and units work.
   // Spacing, gap and angle are shown without a sign; their direction is the arrow button next to them
   // (typing a negative value turns it round).
   const count = function (t) { const v = DT.calc(t, function (u) { return u ? NaN : 1; }); return Math.round(v); };

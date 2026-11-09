@@ -8,7 +8,7 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 ## Waiting for the user's feedback
 
 Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Round 110 (X / Y / W / H for
-`-123456.7 mm`, directions 0 to 359.9): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
+`-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
 

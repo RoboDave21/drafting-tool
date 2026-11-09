@@ -14,7 +14,7 @@
 
   // ---------- style and size fields ----------
   $('widthIn').onchange = function () {
-    const v = DT.parseNum(this.value);
+    const v = DT.parseMm(this.value);
     if (v > 0) apply({ strokeWidth: Math.min(20, Math.max(0.05, Math.round(v * 100) / 100)), autoW: false }); else DT.refresh(); // round 43b: 2 decimals
   };
   // opacity fields in % (round 27, they were sliders): typed, or stepped with Up / Down (1 %, round 41) and the wheel (5 %); stored 0.1 to 1
@@ -23,7 +23,7 @@
     const v = typed(el, DT.parseNum(el.dataset.now), pctOf);
     if (!isFinite(v)) return NaN;
     const p = Math.min(100, Math.max(10, Math.round(v))); // whole per cent only (round 37b, his wish)
-    el.value = el.dataset.now = String(p); // shows what counts (150 = 100); the next "+5" adds to it. The % is the unit after it (round 37b)
+    el.value = el.dataset.now = String(p); // shows what counts (150 = 100). The % is the unit after it (round 37b)
     return p / 100;
   }
   $('fillOpacity').onchange = function () {
@@ -48,10 +48,9 @@
   function shownRot(rot) { return DT.dirAngle(-(rot || 0)); } // a shape's rot as shown: 0 .. under 360 (round 110; was -180 < v <= 180)
   function rotOfShown(v) { let r = -v || 0; while (r > 180) r -= 360; while (r <= -180) r += 360; return r || 0; } // stored as before: -180 < rot <= 180
   // Number fields of the bars. A click selects the whole value, so typing replaces it (round 17b: the
-  // cursor landed in front of the number, and "+3" became "+34"). In the size and position fields:
-  // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
-  // "=-500" = -500 (DT.parseEntry). Typed into the shown value instead (cursor placed with a second
-  // click): the whole text is worked out, so "38+3" = 41.
+  // cursor landed in front of the number, and "+3" became "+34"). Round 110b: what the field shows is worked out, never a
+  // hidden value: "-500" = -500 (also typed over the selected value), "38+3" = 41 with the cursor after the shown 38
+  // (DT.parseEntry).
   ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'lineOpacity', 'picOpacity',
     'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn', 'hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth'].forEach(function (id) { // round 35, 35c; the hatch: round 53
     const el = $(id);
@@ -198,7 +197,7 @@
     const c = DT.commit;
     stepEl = el; DT.commit = DT.refresh;
     try { el.onchange(); } finally { DT.commit = c; stepEl = null; }
-    el.dataset.now = el.value; // "+5" typed next adds to the new value
+    el.dataset.now = el.value;
   }
   function limit(v) { return typeof v === 'function' ? v() : v; }
   function nextValue(spec, v, dir, shift, wheel) {

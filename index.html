@@ -103,16 +103,16 @@
   </div>
   <div class="brk"></div><!-- second row: Position, Size, Arrange, Modify (first where, then how big); places never change with the selection -->
   <div class="grp" id="gPos"><label>Position</label>
-    <label class="fld" title="Bottom left corner (a line: its first point). Type +30 to move by 30, =-30 for the position -30"><span class="k">X</span><input type="text" id="geoX" data-fit="-123456.7"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Y goes up. Type +30 to move by 30, =-30 for the position -30"><span class="k">Y</span><input type="text" id="geoY" data-fit="-123456.7"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Angle, counter-clockwise (0° to the right), 0 to 359.9. Type +15 to turn further, -15 to turn back"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s" data-fit="359.9"><span class="u">&deg;</span></label>
+    <label class="fld" title="Bottom left corner (a line: its first point). To move by 30: click again, then type +30 after the value"><span class="k">X</span><input type="text" id="geoX" data-fit="-12345.6"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Y goes up. To move by 30: click again, then type +30 after the value"><span class="k">Y</span><input type="text" id="geoY" data-fit="-12345.6"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Angle, counter-clockwise (0° to the right), 0 to 359.9. To turn further: click again, then type +15 after the value"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s" data-fit="359."><span class="u">&deg;</span></label>
     <button id="btnPin" title="No longer moved, resized or turned by accident. To unlock: click it, then Lock again"></button>
   </div>
   <div class="grp" id="gGeo"><label>Size</label>
-    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="-123456.7"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Type +5 or -5 to add or take away"><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="-123456.7"><span class="u unitLen">m</span></label>
+    <label class="fld" title="To add 5: click again, then type +5 after the value"><span class="k" id="geoWLabel">W</span><input type="text" id="geoW" data-fit="-12345.6"><span class="u unitLen">m</span></label>
+    <label class="fld" title="To add 5: click again, then type +5 after the value"><span class="k" id="geoHLabel">H</span><input type="text" id="geoH" data-fit="-12345.6"><span class="u unitLen">m</span></label>
     <button id="btnLock" tabindex="-1" title="Keep the proportions"></button>
-    <label class="fld" title="Corner radius; it stays the same when you resize the shape"><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s" data-fit="999.9"><span class="u unitLen">m</span></label>
+    <label class="fld" title="Corner radius; it stays the same when you resize the shape"><span class="k" id="geoRLabel"></span><input type="text" id="geoR" class="s" data-fit="999."><span class="u unitLen">m</span></label>
   </div>
   <div class="grp" id="gArrange"><label>Arrange</label>
     <div class="btns">
@@ -303,8 +303,8 @@
   <div class="pform">
     <!-- round 63: the six patterns as picture tiles right in the menu (was a dropdown): one click picks one, Off removes the hatch -->
     <div class="prow top" id="hatchPatRow"><span class="plbl">Pattern</span><div class="seg tiles" id="hatchPatBtns"></div></div>
-    <div class="prow" id="hatchAngRow" data-tip="Added to the pattern's own angle (ANSI 31 at 0° = lines at 45°). Type +15 to turn it further.">
-      <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle" data-fit="359.99"><span class="u">&deg;</span></label>
+    <div class="prow" id="hatchAngRow" data-tip="Added to the pattern's own angle (ANSI 31 at 0° = lines at 45°). To turn it further: click again, then type +15 after the value.">
+      <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle" data-fit="359."><span class="u">&deg;</span></label>
     </div>
     <div class="prow" id="hatchScRow" data-tip="1 = the standard size in reality (ANSI: lines 110 mm apart), so it follows the drawing scale; 2 = twice as wide.">
       <span class="plbl">Scale</span><label class="fld"><span class="k sck"></span><input type="text" id="hatchScale"><span class="u">&times;</span></label>

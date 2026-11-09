@@ -107,7 +107,7 @@
   let autoOpen = null; // the drawing's sizes when the dialog opened: { text, line } (real mm)
   const shownM = function (mm) { return String(parseFloat((mm / 1000).toFixed(3))); };
   const mOf = function (str) { return DT.calc(str, function (u) { return u ? DT.UNITS[u] / 1000 : 1; }); }; // m; "140 cm" works too
-  // the size a field gives in real mm (typed "+0.2" adds to the value it showed), within its limits; NaN while not a number
+  // the size a field gives in real mm (what it shows, worked out), within its limits; NaN while not a number
   function fieldMm(el, lim) {
     const v = DT.parseEntry(el.value, DT.parseNum(el.dataset.now), mOf);
     return isFinite(v) && v > 0 ? Math.min(lim[1], Math.max(lim[0], Math.round(v * 1000))) : NaN;

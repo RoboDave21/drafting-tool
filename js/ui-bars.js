@@ -347,7 +347,7 @@
     if (isFinite(v)) apply({ hatchAngle: Math.round(((((v % 360) + 540) % 360) - 180) * 100) / 100 }); else DT.refresh(); // stored -180 .. 180 as before; shown 0 .. 359.99
   };
   $('hatchScale').onchange = function () {
-    const v = DT.parseNum(this.value);
+    const v = DT.parsePlain(this.value);
     if (v > 0) apply({ hatchScale: Math.min(DT.HATCH_SCALE[1], Math.max(DT.HATCH_SCALE[0], Math.round(v * 100) / 100)) }); else DT.refresh();
   };
   $('hatchOpacity').onchange = function () {
@@ -355,7 +355,7 @@
     if (!isNaN(v)) apply({ hatchOpacity: v }); else DT.refresh();
   };
   $('hatchWidth').onchange = function () { // a width of its own turns Auto off (round 53d, like a pipe's width chosen in the bar)
-    const v = DT.parseNum(this.value);
+    const v = DT.parseMm(this.value);
     if (v > 0) apply({ hatchWidth: Math.min(DT.HATCH_WIDTH[1], Math.max(DT.HATCH_WIDTH[0], DT.hatchWidthRound(v))), hatchAuto: false }); else DT.refresh(); // round 76: 0.025 stays 0.025
   };
   // round 53d, his wish: Auto like the pipe's Auto width (on for new hatches); round 76: it follows the drawing scale
@@ -411,7 +411,7 @@
   }
   popup($('btnTextH'), $('textHPop'), $('textHIn').closest('.fld'));
   $('textHIn').onchange = function () {
-    const v = DT.parseNum(this.value);
+    const v = DT.parseMm(this.value);
     if (v > 0) apply({ textH: Math.min(150, Math.max(0.3, v)), textAuto: false }); else DT.refresh();
   };
   $('btnRealSize').innerHTML = svg(ICON.realsize, 16); // round 59: the icon only, in the Modify group
