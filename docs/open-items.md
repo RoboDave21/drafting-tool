@@ -7,7 +7,9 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 
 ## Waiting for the user's feedback
 
-Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
+Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Round 110 (X / Y / W / H for
+`-123456.7 mm`, directions 0 to 359.9): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
+([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). A round he has not tried yet is listed here.
 
 ## Never tested by the AI
@@ -128,6 +130,9 @@ have to work for both roles (and would make a see-through PDF page Object possib
 - **Sizes:** objects drawn from round 58 on carry `sizeRules: 2`; an older copy of the tool draws their arrowheads and
   dimension parts with the old, larger rules. Copy style does not carry the rules, so a style copied from an old arrow to a
   new one gives the new one's smaller head (and the other way round).
+- **Pixel test, Array panel fields** (round 110): since the test measures length fields in `mm` and to the exact width,
+  it reports `Diameter` (136 px) and the centre's `X` / `Y` (104 px) as too narrow for `123456 mm` (39.5 and 46.6 of 47.3
+  px; in m they fit). Not changed: widening them moves the panel's second column; waiting for his answer.
 - **Pixel test:** on the Array panel the words `Rectangular` (its tab) and `Spacing` (its switch) sit 1.5 px off their middle
   left / right at 125 % light (1 px at 150 % light), dark mode not; known since round 57, not fixed yet (a small fix for a
   later round).

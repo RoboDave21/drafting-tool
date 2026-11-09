@@ -18,7 +18,7 @@
     resizeCursor = T.resizeCursor, rotateCursor = T.rotateCursor, styleOf = T.styleOf, withShadow = T.withShadow;
   // the tool state and the shared helpers: tools-base.js (round 93)
   const S = T.S, circleTool = T.circleTool, pos = T.pos, isDrag = T.isDrag, pick = T.pick, pickX = T.pickX, snapPt = T.snapPt,
-    snapAngle = T.snapAngle, snapDraw = T.snapDraw, ccwText = T.ccwText, sizeLabel = T.sizeLabel,
+    snapAngle = T.snapAngle, snapDraw = T.snapDraw, ccwText = T.ccwText, ccwDir = T.ccwDir, sizeLabel = T.sizeLabel,
     makeShape = T.makeShape, circleShape = T.circleShape, makeDim = T.makeDim, makeFree = T.makeFree,
     setBend = T.setBend, SNAP_TOOLS = T.SNAP_TOOLS;
   // the parts of single tools (round 94)
@@ -551,7 +551,7 @@
       const b = e.shiftKey ? snapAngle(S.xA, wp) : snapDraw(e, wp);
       tiMouse(e, wp, b);
       xlineShow(b);
-      if (S.drag && S.drag.mode === 'xpt') DT.overlay.label = { text: parseFloat(((Math.atan2(-(b.y - S.xA.y), b.x - S.xA.x) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y }; // dragging: the angle at the mouse, no box
+      if (S.drag && S.drag.mode === 'xpt') DT.overlay.label = { text: parseFloat((((Math.atan2(-(b.y - S.xA.y), b.x - S.xA.x) * 180) / Math.PI + 360) % 180).toFixed(1)) % 180 + '°', x: sp.x, y: sp.y }; // dragging: the angle at the mouse, no box; round 110: 0 to 179.9 like its field
       DT.requestRender();
       return;
     }
@@ -638,7 +638,7 @@
       a = e.shiftKey ? Math.round(a / 15) * 15 : Math.round(a * 10) / 10;
       if (a > 180) a -= 360;
       s.rot = a;
-      DT.overlay.label = { text: ccwText(a), x: sp.x, y: sp.y };
+      DT.overlay.label = { text: ccwDir(a), x: sp.x, y: sp.y }; // round 110: the shape's direction, 0 to 359.9
     } else if (d.mode === 'callend') { // round 64: one end of a callout; the text end gets the guides from the tip
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       if (!d.moved) return;
@@ -661,7 +661,7 @@
       let a = ((Math.atan2(wp.y - d.c.y, wp.x - d.c.x) - d.a0) * 180) / Math.PI;
       if (e.shiftKey) { const g = (d.ang0 * 180) / Math.PI; a = Math.round((g + a) / 15) * 15 - g; } else a = Math.round(a * 10) / 10;
       DT.rotateShape(s, d.o, d.c, a);
-      DT.overlay.label = { text: parseFloat(((-Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI).toFixed(1)) + '°', x: sp.x, y: sp.y };
+      DT.overlay.label = { text: DT.dirAngle((-Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI, 1) + '°', x: sp.x, y: sp.y }; // round 110: 0 to 359.9
     } else if (d.mode === 'endpoint') {
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
       wp = e.shiftKey ? snapAngle(other, wp, [s.id]) : snapPt(e, wp, [s.id], d.ext);

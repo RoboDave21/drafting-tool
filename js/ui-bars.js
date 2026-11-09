@@ -342,9 +342,9 @@
   });
   buildSwatches($('hatchSw'), 'hatchColor', false);
   $('hatchAngle').onchange = function () {
-    const s = hatchables()[0], now = s ? DT.drawnStyle(s, 'hatchAngle') || 0 : DT.style.hatchAngle;
+    const s = hatchables()[0], now = DT.dirAngle(s ? DT.drawnStyle(s, 'hatchAngle') || 0 : DT.style.hatchAngle || 0, 2); // as shown (round 110)
     const v = typed(this, now, DT.parseAngle);
-    if (isFinite(v)) apply({ hatchAngle: Math.round(((((v % 360) + 540) % 360) - 180) * 100) / 100 }); else DT.refresh(); // -180 .. 180
+    if (isFinite(v)) apply({ hatchAngle: Math.round(((((v % 360) + 540) % 360) - 180) * 100) / 100 }); else DT.refresh(); // stored -180 .. 180 as before; shown 0 .. 359.99
   };
   $('hatchScale').onchange = function () {
     const v = DT.parseNum(this.value);
@@ -384,7 +384,7 @@
     for (const id of ['hatchAngRow', 'hatchScRow', 'hatchColModeRow', 'hatchOpRow', 'hatchWRow']) rowOff($(id), !kind, why);
     rowOff($('hatchSwRow'), !kind || !col, kind ? "Like the line: the hatch has the colour of the shape's line." : why);
     for (const id of ['hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth']) $(id).disabled = !kind;
-    setVal($('hatchAngle'), String(parseFloat(Number(v('hatchAngle') || 0).toFixed(2))));
+    setVal($('hatchAngle'), String(DT.dirAngle(Number(v('hatchAngle') || 0), 2))); // round 110: 0 to 359.99, never a minus
     setVal($('hatchScale'), String(parseFloat(Number(v('hatchScale') || 1).toFixed(2))));
     setVal($('hatchOpacity'), String(Math.round((v('hatchOpacity') == null ? 1 : v('hatchOpacity')) * 100)));
     const auto = !!kind && !!v('hatchAuto'); // round 53d: Auto shows the width it has now

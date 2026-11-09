@@ -215,7 +215,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .plbl { font-size: 12px; color: var(--text-2); white-space: nowrap; padding-top: 1px; } /* round 47: 0.5 px lower, level with the middle of its control (it sat 1 px high, 1.5 screen px at 125 %) */
 .picPop .fld { width: 96px; } /* round 54: an icon, 4 digits and mm (PDF lines, the hatch's line width; was 98); the % and px fields 76 */
 .picPop .fld:has(input.pct) { width: 76px; }
-.picPop .fld:has(#hatchAngle), .picPop .fld:has(#hatchScale) { width: 84px; } /* an icon, the value, ° or × (the same width, one above the other) */
+.picPop .fld:has(#hatchAngle), .picPop .fld:has(#hatchScale) { width: 88px; } /* an icon, the value, ° or × (the same width, one above the other); 88 holds "359.99 °" (84 was 2.8 px short) */
 .hwBox { display: flex; align-items: center; gap: 8px; } /* round 53d: the hatch's Line width and its Auto switch */
 #hatchAutoBtns > button { width: auto; padding: 0 8px; font-size: 12px; line-height: 24px; }
 .psep { height: var(--hair, 1px); margin: 2px 0; background: var(--line-soft); } /* before the extra settings */

@@ -259,7 +259,8 @@
   };
   // Round 54 (the field rule, docs/design/fields.md): every number field of the open scene, in CSS px: its width and height
   // multiples of 4 (sharp at 100 / 125 / 150 %), and its longest standard value fitting without scrolling: data-fit on the
-  // input if set, else by its unit (% and px: "100"; no unit, a count: "100"; any other: 4 digits and a point, "20.00").
+  // input if set, else by its unit (% and px: "100"; no unit, a count: "100"; any other: 4 digits and a point, "20.00"); a length
+  // field with mm, the widest unit (round 110).
   A.fields = function (rootSels) {
     const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
     roots.forEach((root) => root.querySelectorAll('.fld').forEach((f) => {
@@ -274,7 +275,12 @@
       document.body.appendChild(sp);
       const need = sp.getBoundingClientRect().width + 1; // + the caret
       sp.remove();
-      res.push({ kind: 'field size', name: name(inp), w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, fit, need: Math.round(need * 10) / 10, have: Math.round(inp.clientWidth * 10) / 10 });
+      // round 110: a length field is measured with mm, the widest unit (the test drawing is in m)
+      const ul = f.querySelector(':scope > .u.unitLen'), was = ul && ul.textContent;
+      if (ul) ul.textContent = 'mm';
+      const have = inp.getBoundingClientRect().width; // not clientWidth: it rounds to whole px (round 110)
+      if (ul) ul.textContent = was;
+      res.push({ kind: 'field size', name: name(inp), w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100, fit, need: Math.round(need * 10) / 10, have: Math.round(have * 10) / 10 });
     }));
     return res;
   };

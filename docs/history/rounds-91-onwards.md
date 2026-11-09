@@ -184,3 +184,10 @@ nothing else in this file.
 - Own choices: done in the master chat, not a build session (docs only); his Figma screenshots stay outside the repository (round-109b\figma); the round 102a sheet included because it is the same topic.
 - Tested: node tests/budgets.js. No app file changed, so no pixel, render or Text menu test.
 - Open: the whole icon topic, parked (tests/icons/README.md).
+
+**Round 110, 2026-11-09: field widths and angles 0 to 359.9.**
+- Agreed: his brief: X / Y / W / H fit `-123456.7 mm` at 100 / 125 / 150 %; angle and radius as narrow as `359.9 °` / `999.9 mm` allow; every direction 0 to 359.9 (at 0 `-20` = 340), the wheel and keys go round; amounts keep their minus; the file format unchanged.
+- Changed: bars.css, menus.css (hatch Angle / Scale 88), index.html (`data-fit`), core-text.js (`DT.dirAngle`), ui-fields.js (`wrap`), ui-bars.js, ui-refresh.js, tools.js, tools-base.js (`ccwDir`), tools-typein.js; page-audit.js measures length fields in mm, exact widths.
+- Own choices: X / Y / W / H 124 px; angle 80 and radius 96 unchanged (4 px less is too narrow); hatch Angle a direction, 0 to 359.99; the Array's Angle an amount (it is the fill), construction lines 0 to 180, the turn of several objects an amount.
+- Tested: the examples, wheel, keys, hatch and typed box with real keys on the server, file:// and the desktop app; screen images at 100 / 125 / 150 %; pixel test bars, hatch, arrRect, arrPolar (3 problems: the Array fields, open). No render test: drawing and format unchanged.
+- Open: the Array panel's Diameter and centre X / Y in mm (questions-for-david.md).

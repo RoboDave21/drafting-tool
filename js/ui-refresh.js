@@ -172,10 +172,10 @@
       if (drawn) { setVal(w, DT.fmt(drawn.l != null ? drawn.l : drawn.w, false)); if (drawn.h != null) setVal(h, DT.fmt(drawn.h, false)); }
     }
     else if (tp === 'conv') { // round 50: its length and angle; its width only in the panel
-      setVal(w, DT.fmt(lineLen(one), false)); h.value = ''; setVal(a, parseFloat(lineAng(one).toFixed(1)));
+      setVal(w, DT.fmt(lineLen(one), false)); h.value = ''; setVal(a, DT.dirAngle(lineAng(one), 1));
     } else if (tp === 'line' || tp === 'dim') {
       setVal(w, DT.fmt(tp === 'line' ? DT.lineLen(one) : lineLen(one), false)); h.value = ''; // an arc: its length
-      if (tp === 'dim') a.value = ''; else setVal(a, parseFloat(lineAng(one).toFixed(1)));
+      if (tp === 'dim') a.value = ''; else setVal(a, DT.dirAngle(lineAng(one), 1)); // round 110: 0 to 359.9
     } else if (tp === 'snap' || tp === 'call') { w.value = h.value = a.value = ''; // a snap point, a callout (round 64): only X and Y
     } else if (openPoly(one)) { // a polyline: its length along all its pieces (round 21)
       setVal(w, DT.fmt(DT.pathLen(one), false)); h.value = a.value = '';
@@ -185,7 +185,7 @@
     } else {
       const z = DT.size(one);
       setVal(w, DT.fmt(z.w, false)); setVal(h, DT.fmt(z.h, false));
-      setVal(a, parseFloat(U.shownRot(one.rot).toFixed(1)) || 0); // round 74: counter-clockwise
+      setVal(a, DT.dirAngle(U.shownRot(one.rot), 1)); // round 74: counter-clockwise; round 110: 0 to 359.9
     }
 
     $('btnUndo').disabled = !DT.canUndo();
@@ -259,7 +259,7 @@
     if (me) {
       const dx = me.b.x - me.a.x, dy = me.b.y - me.a.y;
       info = 'Distance ' + DT.fmt(Math.hypot(dx, dy)) + '   horizontal ' + DT.fmt(Math.abs(dx)) + '   vertical ' + DT.fmt(Math.abs(dy)) +
-        '   angle ' + parseFloat(((Math.atan2(-dy, dx) * 180) / Math.PI).toFixed(1)) + '\u00b0';
+        '   angle ' + DT.dirAngle((Math.atan2(-dy, dx) * 180) / Math.PI, 1) + '\u00b0'; // round 110: a direction, 0 to 359.9
     }
     const nLocked = sel.filter(function (x) { return x.locked; }).length;
     if (locked && !me) info += (info ? ', ' : '') + (nLocked < sel.length ? nLocked + ' locked' : 'locked'); // round 24: "4 dimensions selected, …, 1 locked"

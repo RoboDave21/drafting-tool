@@ -127,10 +127,11 @@
   }
   function snapDraw(e, wp) { return snapPt(e, wp, undefined, drawGuides()); }
   function lineAngle(s) { // round 74: counter-clockwise, 0° to the right (Y up), as the Position field shows it
-    return Math.round(((Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI) * 10) / 10 || 0;
+    return DT.dirAngle((Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI, 1); // round 110: 0 to 359.9
   }
   // round 74: a turn or a shape's rot (clockwise on the screen, world y down) as shown: counter-clockwise, -180 < v <= 180
-  function ccwText(a) { let v = -a; while (v > 180) v -= 360; while (v <= -180) v += 360; return parseFloat(v.toFixed(1)) + '°'; }
+  function ccwText(a) { let v = -a; while (v > 180) v -= 360; while (v <= -180) v += 360; return parseFloat(v.toFixed(1)) + '°'; } // a turn (an amount)
+  function ccwDir(a) { return DT.dirAngle(-a, 1) + '°'; } // round 110: a shape's rot as a direction, 0 to 359.9
   function sizeLabel(s) {
     if (s.type === 'line' && DT.arcOf(s)) return DT.fmt(DT.lineLen(s)) + '   R ' + DT.fmt(DT.arcOf(s).r);
     if (s.type === 'line' || s.type === 'dim' || s.type === 'conv') return DT.fmt(Math.hypot(s.x2 - s.x1, s.y2 - s.y1)) + '   ' + lineAngle(s) + '°';
@@ -209,6 +210,6 @@
   }
 
   Object.assign(T, { circleTool: circleTool, pos: pos, isDrag: isDrag, pick: pick, pickX: pickX, snapPt: snapPt, snapAngle: snapAngle,
-    snapDraw: snapDraw, ccwText: ccwText, sizeLabel: sizeLabel, makeShape: makeShape, circleShape: circleShape, makeDim: makeDim,
+    snapDraw: snapDraw, ccwText: ccwText, ccwDir: ccwDir, sizeLabel: sizeLabel, makeShape: makeShape, circleShape: circleShape, makeDim: makeDim,
     makeFree: makeFree, makePline: makePline, setBend: setBend, SNAP_TOOLS: SNAP_TOOLS });
 })();

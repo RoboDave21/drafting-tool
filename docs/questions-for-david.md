@@ -11,3 +11,8 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 ([history/rounds-68-90.md](history/rounds-68-90.md)).
 
 New questions go here.
+
+- **Round 110, the Array panel's fields in mm:** in a drawing in mm, `Diameter` and the centre's `X` / `Y` do not fit 6
+  digits (`123456 mm`; a minus and a decimal even less); in m and cm they do. Widening them moves the panel's second column
+  4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
+  (the centre's X / Y can be negative), or stay as they are?

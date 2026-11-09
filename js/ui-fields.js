@@ -40,13 +40,13 @@
   // round 74 (his rule, the Einheitskreis): every angle he sees or types counts counter-clockwise, 0° to the right, 90° up.
   // The drawing keeps its own numbers (world y points down, so a shape's `rot` turns clockwise on the screen); only the
   // fields and labels show them with the sign turned (shownRot, rotOfShown).
-  function lineAng(s) { return (Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI; } // Y up, -180 .. 180
+  function lineAng(s) { return DT.dirAngle((Math.atan2(s.y1 - s.y2, s.x2 - s.x1) * 180) / Math.PI); } // Y up, 0 .. under 360 (round 110)
   function setLine(s, len, ang) {
     const a = (ang * Math.PI) / 180;
     s.x2 = s.x1 + Math.cos(a) * len; s.y2 = s.y1 - Math.sin(a) * len;
   }
-  function shownRot(rot) { let v = -(rot || 0) || 0; while (v > 180) v -= 360; while (v <= -180) v += 360; return v; } // a shape's rot as shown: -180 < v <= 180
-  function rotOfShown(v) { return -v || 0; }
+  function shownRot(rot) { return DT.dirAngle(-(rot || 0)); } // a shape's rot as shown: 0 .. under 360 (round 110; was -180 < v <= 180)
+  function rotOfShown(v) { let r = -v || 0; while (r > 180) r -= 360; while (r <= -180) r += 360; return r || 0; } // stored as before: -180 < rot <= 180
   // Number fields of the bars. A click selects the whole value, so typing replaces it (round 17b: the
   // cursor landed in front of the number, and "+3" became "+34"). In the size and position fields:
   // typed into a replaced or emptied field: "500" = 500, "+500" = 500 more, "-500" = 500 less,
@@ -220,6 +220,7 @@
       if (!on && !shift) n = (dir > 0 ? Math.ceil(k) : Math.floor(k)) * g;
       n = Math.round(Math.round(n / g) * g * 1e9) / 1e9;
     }
+    if (spec.wrap) n = DT.dirAngle(n); // round 110: a direction goes round, 359.9 + 0.1 = 0, 0 - 0.1 = 359.9
     if (max != null && n > max) { if (v >= max) return null; n = max; }
     if (min != null && n < min) { if (v <= min) return null; n = min; }
     if (spec.pos && n <= 0) return null;
@@ -290,7 +291,8 @@
   stepper($('geoY'), UNIT_STEP);
   // round 74 (docs/design/fields.md, his wish): every angle field steps 0.1° per key (fine) and 1° per wheel notch (rough),
   // keeping the decimals; Shift ten times (keys 1°, wheel 10°), like Size and Position. Round 54 to 73: 1° / 15°.
-  const ANGLE = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true };
+  // Round 110: a direction (the Position angle, the hatch Angle) goes round at 360 (`wrap`).
+  const ANGLE = { step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true, wrap: true };
   stepper($('geoA'), ANGLE);
   stepper($('widthIn'), { step: 0.01, wheel: 0.1, big: 1, min: 0.05, max: 20, grid: 0.01 }); // round 43b, his wish: Up / Down 0.01 mm (fine), the wheel 0.1 mm (rough, to the next 0.1); Shift 1 mm
   // round 66, his wish: the wheel walks the list (0.7, 1.0, 1.2, 1.4 …), Up / Down 0.1 mm (fine; first agreed 0.01, then his

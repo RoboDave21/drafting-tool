@@ -25,16 +25,17 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   | a value and its unit (line width, grid spacing, a height in mm) | 4 digits and a point: `20.00 mm`, `99.5 mm` | 76 px |
   | the same with an icon (corner radius, the menus' mm fields: PDF lines, hatch line width) | `20.00 mm` | 96 px |
   | the same with the list button (text height) | `14.15 mm` | 96 px |
-  | an angle with its icon (Position) | `359.5 °` | 80 px |
-  | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `20.00 °` / `12.50 ×` | 84 px |
+  | an angle with its icon (Position) | `359.9 °` (a direction, 0 to 359.9) | 80 px (76 is 3 px short) |
+  | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `359.99 °` / `12.50 ×` | 88 px |
   | `%` (all opacity fields, Tolerance, Turns black) and Close gaps (px) | `100 %` | 76 px |
-  | a letter, a length (Size W / H, Position X / Y) | 6 digits: `123456 mm` | 104 px |
+  | a letter, a length (Size W / H, Position X / Y) | a minus, 6 digits and a decimal: `-123456.7 mm` | 124 px |
   | a word and a value (the Array panel: Columns, Rows, Count, Angle, X, Y) | 6 digits (lengths), `1000` (counts) | 108 px (Diameter 136, the centre's X / Y 104) |
   | a word and mm (the conveyor's `Other` width) | `1500 mm` | 112 px |
 
   Measured in Inter 13 px: a digit 7.6 px, the point 3.6 px, `mm` (12 px) 19.4 px. A field whose longest value is not one of these
-  gives it on its input as `data-fit="…"` (for example `data-fit="123456"` on W, H, X, Y; `data-fit="12"` on Close gaps); the pixel
-  test reads it.
+  gives it on its input as `data-fit="…"` (for example `data-fit="-123456.7"` on W, H, X, Y, `data-fit="999.9"` on the corner radius; `data-fit="12"` on Close gaps); the pixel
+  test reads it, a length field with `mm` (the widest unit), from the field's exact width. The widths were measured on screen
+  images at 100 / 125 / 150 %: the last pixel of `-123456.7 mm` has 2 to 5 screen px free.
 - **Sharp at every scaling**: the rule in [sharp.md](sharp.md); a field uses the classes `.fld`, `.k`, `.u` (so `snapIcons` handles it).
 - **Auto shows greyed** (round 75): a field whose value Auto gives (Width, the text height) shows that value with the faded
   value of a disabled field (`.fld.auto`, `--fld-dis` on the value only), but takes typing and steps; while it has the cursor
@@ -42,6 +43,13 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
 - **Greyed, never hidden**: a field that does not apply now is `disabled` (the box fades, `--fld-dis`; in a menu row `rowOff` with
   the reason in its tip), so nothing moves.
 - **Angles count counter-clockwise** (round 74, his rule, the Einheitskreis): 0° to the right, 90° up, in every field, typed
+- **A direction is 0 to 359.9** (round 110, his rule): every field, typed box and label that shows a direction (the
+  Position angle, the hatch Angle, the angle while drawing, the angle next to the mouse, the measuring tool) shows 0 up to
+  under 360, never a minus (`DT.dirAngle`): at 0, `-20` gives 340; at 340, `-20` gives 320; `=-20` gives 340; `380` gives 20;
+  `360` gives 0. The wheel and Up / Down go round (`wrap` in the spec: 359.9 + 0.1 = 0, 0 - 0.1 = 359.9). Amounts keep their
+  sign: the turn of Rotate by reference and of the rotate handles of several objects, the Array's Angle (how far to fill,
+  1 to 360); construction lines show 0 to 180. The drawing keeps its numbers (a shape's `rot` -180 to 180, the hatch
+  angle -180 to 180), so the file format does not change.
   box, label and toast; a field shows the drawing's clockwise `rot` with its sign turned.
 - **The tip says the steps**: "Click into it, then the mouse wheel: … per notch (rough), Up / Down: … per press (fine). Shift: …".
 
@@ -66,7 +74,7 @@ its row. The overall look is in [guidelines.md](guidelines.md) ("Sharp at every 
   | line width in mm on paper (Width, hatch Line width) | 0.01 mm | 0.1 mm to the next 0.1 | 1 mm | `{ step: 0.01, wheel: 0.1, big: 1, grid: 0.01, min: 0.05, max: 20 }` (hatch width 0.01 to 20) |
   | % (every opacity, Turns black, Tolerance) | 1 % | 5 % to the next multiple of 5 | 25 % (Tolerance 5 %) | `{ step: 1, wheel: 5, big: 25, min: 10, max: 100 }` (Turns black 5 to 95, Tolerance 0 to 60) |
   | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
-  | angle (Position angle, the Array's Angle, hatch Angle; round 74, his wish, was 1° / 15°) | 0.1° | 1° (decimals kept) | keys 1°, wheel 10° | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `ANGLE`, array.js `ANGLE`, the same as a distance) |
+  | angle (Position angle, the Array's Angle, hatch Angle; round 74, his wish, was 1° / 15°) | 0.1° | 1° (decimals kept) | keys 1°, wheel 10° | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `ANGLE` with `wrap: true`: a direction goes round at 360; array.js `ANGLE`, an amount, without) |
   | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
   | a value with standard sizes (PDF lines) | the next size of its list | the same | the same | `{ list: [...] }` |
   | text height (his wish) | 0.1 mm (a value between goes to the next 0.1 first) | the next size of its list | keys 1 mm, wheel the list | `{ list: TEXT_HEIGHTS, step: 0.1, big: 1, grid: 0.1, min: 0.3, max: 150 }`: the list only on the wheel (ui-fields.js `nextValue`: a list with its own `step`) |
@@ -115,9 +123,9 @@ Width in CSS px.
 | `fillOpacity` | style bar, Fill | % | 76 | |
 | `widthIn` | style bar, Width | line width | 76 | the switch beside it: `A` = Auto (round 75: 0.2 m in the plant; round 87b, his wish: the letter A in a pill as wide as the samples', was the word Auto, 36 px) then 0.25 / 0.5 / 1 / 2 / 4 mm (round 90; until then 0.1 to 2 mm); no list, any width typed; shown with up to 2 decimals; with Auto on the width Auto gives, greyed; a typed or stepped width turns Auto off (also a pipe's, a conveyor's) |
 | `textHIn` | style bar, Text | text height | 96 | the list behind its arrow starts with `Auto · n mm` (round 75: 1.4 m in the plant, the height it gives here); the wheel walks the sizes (0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20, 24 mm; 24 since round 90), Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (`14.15 mm` fits, measured); with Auto on the height Auto gives, greyed; a typed or stepped height turns Auto off; the only text-height field |
-| `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 104 | `data-fit="123456"`; W / H read-only while a shape is drawn (they show the typed size) |
-| `geoR` | Size | distance | 96 | the corner radius; its stepper stops at `DT.maxCornerR` |
-| `geoA` | Position | angle | 80 | counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
+| `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 124 | `data-fit="-123456.7"`; W / H read-only while a shape is drawn (they show the typed size) |
+| `geoR` | Size | distance | 96 | the corner radius, never below 0; `data-fit="999.9"` (92 px is 1.4 px short); its stepper stops at `DT.maxCornerR` |
+| `geoA` | Position | angle | 80 | `data-fit="359.9"`; a direction, 0 to 359.9, the wheel and keys go round; counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
 | `gridSize` | top bar | distance | 76 | |
 | `picOpacity` | Image / PDF | % | 76 | |
 | `keyTol` | Background menu | % | 76 | Tolerance, 0 to 60, Shift 5 |
@@ -125,8 +133,8 @@ Width in CSS px.
 | `planLineIn` | Lines menu | list | 96 | PDF lines: steps through `DT.PLAN_LINES`, takes any typed value from 0.02 to 1 mm |
 | `inFillOpacity` | Fill menu | % | 76 | |
 | `inGapIn` | Fill menu | count (px) | 76 | Close gaps 0 to 12, `data-fit="12"` |
-| `hatchAngle` | Hatch menu | angle | 84 | counter-clockwise, 2 decimals shown |
-| `hatchScale` | Hatch menu | factor | 84 | 0.05 to 200 |
+| `hatchAngle` | Hatch menu | angle | 88 | a direction, 0 to 359.99 shown (`data-fit="359.99"`), the wheel and keys go round; counter-clockwise, 2 decimals shown; stored -180 to 180 |
+| `hatchScale` | Hatch menu | factor | 88 | 0.05 to 200; as wide as the Angle above it |
 | `hatchOpacity` | Hatch menu | % | 76 | |
 | `hatchWidth` | Hatch menu | line width | 96 | 0.01 to 20; with `Auto` on it shows the Auto width, a typed or stepped one turns Auto off; round 76: up to 3 decimals below 1 mm when needed (`0.025`), 2 from 1 mm (`DT.hatchWidthRound`) |
 | `convWIn` | conveyor panel | real mm | 112 | a 4-digit width (`1500`) |

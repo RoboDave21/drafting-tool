@@ -126,6 +126,14 @@
   };
   // an angle in degrees (no units)
   DT.parseAngle = function (str) { return DT.calc(str, function (k) { return k ? NaN : 1; }); };
+  // round 110 (his rule): a direction as shown and typed is 0 to under 360, never negative: -20 is 340, 380 is 20, 360 is 0.
+  // Rounded to dec decimals first (default 9), so 359.97 shown with 1 decimal is 0, not 360. Amounts (a turn) keep their sign.
+  DT.dirAngle = function (v, dec) {
+    const k = Math.pow(10, dec == null ? 9 : dec);
+    let r = Math.round((((Math.round(v * k) / k) % 360) + 360) % 360 * k) / k;
+    if (r >= 360) r -= 360;
+    return r || 0; // never -0
+  };
 
   // A typed value of a size, angle or position field: "30" = 30, "+30" = 30 more than now, "-30" = 30
   // less, "=-30" = exactly -30. now = the current value; parse turns the typed text into a value.

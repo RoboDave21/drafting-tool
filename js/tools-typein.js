@@ -228,7 +228,7 @@
       if (rot) ang = -S.rotJob.deg; // the turn, anticlockwise positive as typed
       else {
         q = xlineEnd(t.m || S.xA);
-        ang = Math.hypot(q.x - S.xA.x, q.y - S.xA.y) > 0 ? (Math.atan2(-(q.y - S.xA.y), q.x - S.xA.x) * 180) / Math.PI : 0;
+        ang = Math.hypot(q.x - S.xA.x, q.y - S.xA.y) > 0 ? parseFloat(((((Math.atan2(-(q.y - S.xA.y), q.x - S.xA.x) * 180) / Math.PI) + 360) % 180).toFixed(1)) % 180 : 0; // round 110: 0 to 179.9 like its field
       }
       const html = '<span class="k">∠</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">°</span>';
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
@@ -272,7 +272,7 @@
     const keys = kind === 'box' ? ['W', 'H'] : ['L', '∠'];
     tiEls.forEach(function (el, i) {
       const txt = t.text[i], ang = kind === 'line' && i === 1;
-      const v = txt || (ang ? String(parseFloat(vals[1].toFixed(1))) : DT.fmt(vals[i], false));
+      const v = txt || (ang ? String(DT.dirAngle(vals[1], 1)) : DT.fmt(vals[i], false)); // round 110: the mouse's direction 0 to 359.9
       const html = '<span class="k">' + keys[i] + '</span><span class="v ' + (txt ? 'typed' : 'mouse') + '"></span><span class="u">' + (ang ? '°' : DT.doc.unit) + '</span>';
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
       el.querySelector('.v').textContent = v;
