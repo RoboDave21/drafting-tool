@@ -38,7 +38,21 @@ jobs:
           KEY: ${{ secrets.RELEASES_READ_TOKEN }}
         run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('update-key.js', 'module.exports = ' + JSON.stringify(process.env.KEY) + ';\n');"
 
-      - name: Build the installer and publish it to RoboDave21/drafting-tool-releases
+      # one draft first (the uploads in parallel would each try to create the release), published when complete
+      - name: A draft release in RoboDave21/drafting-tool-releases
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft --title "Drafting Tool ${GITHUB_REF_NAME#v}" --notes "Installer of the Drafting Tool ${GITHUB_REF_NAME#v}."
+
+      - name: Build the installer and upload it into the draft
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: npx electron-builder --win nsis --publish always
+
+      - name: Publish the release (installed copies see it from now on)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
+        run: |
+          n=$(gh release view "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --json assets --jq '.assets | length')
+          if [ "$n" != "3" ]; then echo "Expected 3 files in the release, found $n"; exit 1; fi
+          gh release edit "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft=false --latest

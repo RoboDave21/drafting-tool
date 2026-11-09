@@ -46,7 +46,7 @@
       "deleteAppDataOnUninstall": false
     },
     "publish": [
-      { "provider": "github", "owner": "RoboDave21", "repo": "drafting-tool-releases", "releaseType": "release", "private": true }
+      { "provider": "github", "owner": "RoboDave21", "repo": "drafting-tool-releases", "releaseType": "draft", "private": true }
     ]
   }
 }
