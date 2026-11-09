@@ -16,7 +16,8 @@ kind of task what to read, check and document). `README.md` is the user manual.
   three unchanged. Home: `docs/testing.md`, "Which tests to run".
 - Fewer steps: read the files the map names in one command; make small edits to a file in one script.
   Never read every file under `docs/`, never a closed history file (only grep one where the map sends you), never
-  `README.md` whole: find the topic's heading (`grep -n "^\*\*\|^## " README.md`) and read only that part.
+  the whole manual: README.md's contents name the topic's file in `docs/manual/`; grep its heading
+  (`grep -n "^\*\*" <file>`), read only that part.
 - Never commit `.dtool` drawings or exported plans (customer data). If the disk is full, stop and say so.
 - Clean up (home: `docs/testing.md`, "Cleaning up"): everything a session makes goes into
   `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-NN\`, nothing elsewhere; delete your own
@@ -25,8 +26,8 @@ kind of task what to read, check and document). `README.md` is the user manual.
 
 ## When a round is done
 
-1. Update exactly four places: `README.md` (only where the user sees the change), the topic's feature file,
-   `docs/open-items.md` (and "Current state" in `docs/START.md` when the state changes), one history entry at the end of
+1. Update exactly four places: the manual (`docs/manual/`, what the user sees), the topic's feature file,
+   `docs/open-items.md` (and "Current state": START.md, `recent-rounds.md`), one history entry at the end of
    the newest file in `docs/history/`. Nothing else carries history: feature, design and code docs describe the present
    only, no round chains, no "since round NN" stories.
 2. The history entry: at most 12 lines and 1,500 characters, these five bullets and nothing else (no lists of function

@@ -115,7 +115,7 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
    fitting: "number field not a multiple of 4 px", "number field too narrow"); a field in a new menu or panel needs that menu in
    `tests/pixels/audit.js` (`CLICK`, `HOVER` or `DLG`; forgotten, the test names it). Run the pixel test for that screen
    ([testing.md](../testing.md)).
-6. Manual (README.md) and the inventory below.
+6. Manual (its file in `docs/manual/`) and the inventory below.
 
 ## Inventory: every number field of the app
 

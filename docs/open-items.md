@@ -53,9 +53,9 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 `core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
 **Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
-schedules one small docs round when two or three files are over their soft limit): `README.md` (162.6 KB of 160 KB;
-not split in round 107, which split `code.md`, `design/guidelines.md`, `features/files-export.md` by topic). Close to
-the 32 KB soft limit: `features/drawing-tools.md`, `features/style.md`, `features/modify.md`. Each is split when a
+schedules one small docs round when two or three files are over their soft limit): none over (round 112 split
+README.md into its chapters in `docs/manual/`, `testing.md`, `features/style.md` and START.md's round list). Close to
+the 32 KB soft limit: `features/drawing-tools.md`, `features/modify.md`. Each is split when a
 feature next pushes it over, or in the next docs round.
 
 **Next:**

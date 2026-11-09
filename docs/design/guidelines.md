@@ -42,10 +42,10 @@ soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its ow
   chosen one stays 20 × 20: a 2 px blue `--accent-line` ring at its edge, 1 px of the bar's colour, the colour inset 3 px with
   concentric corners; nothing sticks out over a neighbour. A square's edge is the colour's own shade, only where it would
   melt into the background (white in light, black in dark). Every square sits on whole screen pixels (`snapIcons`). A real pick pops the square
-  (`--motion-base`); a redraw does not. Details: [style.md](../features/style.md), row "Colour squares".
+  (`--motion-base`); a redraw does not. Details: [colours.md](../features/colours.md), row "Colour squares".
 - **Colour picker:** the app's own panel for every colour wheel and `Edit colour…`, never `<input type=color>`; a menu like
   the others, built from the app's parts. What the screen cannot show is striped grey, never a false colour. Details:
-  [style.md](../features/style.md), row "Colour picker". **Palettes:** [style.md](../features/style.md).
+  [colours.md](../features/colours.md), row "Colour picker". **Palettes:** [colours.md](../features/colours.md).
 - **When something looks off again** (his question): measure it with the pixel test, fix the cause everywhere it occurs,
   extend `tests/pixels` so this kind of fault is caught from then on, and add the rule here.
 

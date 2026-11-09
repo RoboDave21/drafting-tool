@@ -205,3 +205,10 @@ nothing else in this file.
 - Own choices: the visible strip, not each tab, is "no grab" (hidden tabs blocked the grab area); no scroll bar, the wheel scrolls, `+` sticky, the open tab shown; a normal window's top 8 px stay Windows' resize edge (as in Edge), the strip grabs when maximised.
 - Tested: in the test app at 150 %: Windows' answer at every point with 1 / 12 / 30 tabs, maximised and not; double-click and window menu through Windows messages; a real drag resized it; colours for Light / Dark / System; tabs, ×, +, drag, wheel; Edge file:// and server; full pixel test (no new problem, compared with the last commit). Not tested: a real-mouse move and snap (the PC locked itself), the frame at 100 / 125 %.
 - Open: none (his try in the test app; it reaches his installed app with the next release, a full installer).
+
+**Round 112, 2026-11-09: the docs split by topic (manual, START, testing, style).**
+- Agreed: the master chat's brief ("Docs split first", accepted by David): split by topic, never cut.
+- Changed: README.md keeps the intro, the desktop app, install and the contents; "How to use it" moved to eight files in docs/manual/; START.md's round list to docs/recent-rounds.md; testing.md's desktop-app part to docs/testing-desktop.md; style.md's colour rows to features/colours.md; links, the map, AGENTS.md and tests/budgets.js follow.
+- Own choices: eight manual chapters by what the user does, sections in their old order; docs/manual's soft limit 40 KB (the Style section alone is 24 KB), README's lowered to 20 KB; style.md's colour rows split off (one clean topic), not its text or hatch rows.
+- Tested: node tests/budgets.js (all within budget); a word count of old against new files (no word lost, only link and intro lines new); every relative link and anchor in all docs resolves. No app file changed, so no pixel, render or Text menu test.
+- Open: none.

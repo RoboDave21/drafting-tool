@@ -84,7 +84,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `tests/test-app.js` | Sets up "Drafting Tool (test)" on this PC: [testing.md](testing.md), "The test app". |
 | `electron/`, `.github/` | The desktop app and its release: main.js (the window, one app at a time, the test app), preload.js (`dtNative`), prefs.js (its settings), files.js (Open, Save, recent drawings, files from Windows), greenshot.js, updater.js and toolpack.js (updates), installer.nsh (the uninstaller removes the `.dtool` link), `drafting-tool.ico` (drawn by `make-icon.py`, Python with Pillow; also the browser's tab icon). Releasing: [testing.md](testing.md), "The desktop app"; how it behaves: [features/windows-desktop.md](features/windows-desktop.md). |
 | `.gitignore` | What stays out of Git: [testing.md](testing.md). |
-| `README.md`, `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
+| `README.md` (its chapters in `docs/manual/`), `docs/`, `PROJECT.md`, `AGENTS.md`, `CLAUDE.md` | The user manual; the handover notes (start at `docs/START.md`); a pointer to it; the instructions AI tools load. |
 ## Data model
 
 What a `.dtool` holds, every shape type, coordinates and compatibility (`DT.migrate`): [data-model.md](data-model.md).
