@@ -61,7 +61,7 @@ On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is a
 The manual is one file per topic. A name in quotes (for example "Arrange") is one of the sections listed here, after its file.
 
 - [The screen, the bars and the keys](docs/manual/basics.md): Small panels that open on hover; Which bar holds what; Tips; Interface font; Right-click menu; Settings; Repeat with Space; Bottom bar; Move around; Keyboard shortcuts; Dialogs.
-- [Drawing shapes, text and dimensions](docs/manual/drawing.md): Draw; Rectangle and polygon buttons; Circle and oval; Typing exact sizes while drawing (like AutoCAD); Drawing font; Revision cloud; Text; Dimension; Bent line (bow); Callout (N); Freehand line.
+- [Drawing shapes, text and dimensions](docs/manual/drawing.md): Draw; Rectangle and polygon buttons; Circle and oval; Typing exact sizes while drawing (like AutoCAD); Drawing font; Revision cloud; Text; Dimension; Bent line (bow); Callout (N); Height marks; Freehand line.
 - [Polylines, pipes and conveyors](docs/manual/lines-pipes.md): Polyline (one continuous line, for pipe runs); Pipe (I); Conveyor (U).
 - [Style: the style bar, shadows and hatches](docs/manual/style.md): Style; Shadow; Hatch.
 - [Selecting, sizes, arranging and changing shapes](docs/manual/modify.md): Exact sizes; Position (X and Y); Handles; Mouse pointer; Several shapes at once; Arrange; Array; Resize; Cut, Extend and Offset (like AutoCAD's TRIM, EXTEND and OFFSET); Edit points.

@@ -226,3 +226,10 @@ nothing else in this file.
 - Own choices: our own cross of hairlines (one sharp pixel at every scaling) instead of the browser's; the turning arrow with straight sides and round corners (a 9 px circle stayed grey at 100 %); one sign for both ways of Resize.
 - Tested: the pointers drawn enlarged at 100 / 125 / 150 %; a script with real mouse and keys (start, empty space, objects, handles, Space, middle mouse, the function's clicks, Esc, tool switch) from file:// at 100 / 125 / 150 %, on the server and in the desktop test app; Copy style's test again. No pixel test (it does not show pointers), no render test.
 - Open: none.
+
+**Round 114, 2026-11-10: height marks for a section and a top view.**
+- Agreed: his wish and the master chat's recommendation from the mock-ups: in the callout's panel `Section` (open triangle on a level line) and `Top view` (Revit's target); a click on the point or a drag beside it; the height typed in m becomes `+2.75` / `±0.00` / `-1.20`, then free text; size, style and everything else as callouts.
+- Changed: js/height.js (new, `DT.heightGeom`, `DT.heightText`, `DT.heightTool`), callout.js, render-shapes.js (`drawHeight`), tools.js, tools-textedit.js, ui-panels.js, ui-icons.js (`hsec`, `htop`), index.html, panels.css; docs/features/annotations.md split off drawing-tools.md.
+- Own choices: kinds of the callout, not a new type; proportions (triangle 1.25 × text height, target r 0.7 ×), the extension at half the line width, white inside the symbols; a top view's text above its shoulder.
+- Tested: real mouse and keys from file:// (100 / 150 %), the server and the desktop test app; render test (4 marks added, --update), Text menu test (a height mark added, 197 checks), pixel test `call` at 100 / 125 / 150 % light and dark: no problems.
+- Open: his look at the proportions (open-items.md).

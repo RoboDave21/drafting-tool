@@ -28,6 +28,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/pipe.js` | Pipes: the pipe tables (`dt.pipeTable`), `DT.pipeStyle`, geometry, Make pipe, size and bends, the bottom bar text. |
 | `js/conveyor.js` | Conveyors: sizes and heights, `DT.convStyle`, geometry (`DT.convGeom`), names, making and changing them. |
 | `js/callout.js` | Callouts: layout and wrap (`DT.callGeom`), hit test, snap points, numbering, making and styling them (`DT.callStyle`). |
+| `js/height.js` | Height marks, the callout's kinds `hsec` / `htop`: the typed height (`DT.heightText`), layout (`DT.heightGeom`), hit test, snap points, placing (`DT.heightTool`; [features/annotations.md](features/annotations.md)). |
 | `js/hatch.js` | Hatches: the patterns, `DT.canHatch`, `DT.drawHatch` (screen, PNG, PDF), the Hatch menu pictures. |
 | `js/render.js` | The canvas, shadows, moving / still, plans on the screen, ghosts, `render()`, zoom, fit; `R` (below). |
 | `js/render-shapes.js` | `DT.drawShape` (screen and export) and all it draws. |
@@ -169,6 +170,8 @@ The checklist for a new tool or capability: [architecture.md](architecture.md), 
   `MENU_TOOLS` (tools.js), `TYPE_BOX` (tools-typein.js), `KIND_NAMES` (tools-style-keys.js), `REPEAT_TOOLS` (ui-keys.js), `DT.SHAPE_GROUPS` /
   `SHAPE_PANELS` (ui-panels.js), `STYLE_SHARE`, `shapeSub` (`Shape ▸`, ui-popups.js); a non-polygon also `boxPath`
   (render-shapes.js), `outlineRings`, `shapeArea` (arrange.js).
+- **New kind of an existing type** (latest: the height marks, round 114, kinds of the callout): its branch in the type's
+  geometry (`DT.callGeom` → `DT.heightGeom`), hit, box and snap functions, so everything else follows.
 - **New shape type** (latest: conveyors, callouts): `DT.aabb`, `hit`, `size`, `frame`, `moveFrom`, `scaleShape`,
   `rotateShape`, `refPoint`, `shadowArea` (core-geom.js); `DT.drawShape` (render-shapes.js), `DT.handles`, `drawSelection` (render-marks.js);
   `DT.snapGeom`; `DT.isClosed`, `DT.outlineRings` if it can be combined, mirror (arrange.js); the array anchor; `ACCEPTS`,

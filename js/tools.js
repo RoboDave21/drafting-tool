@@ -147,6 +147,7 @@
   // leader follows; the handle beside a note's text sets its width. Dragging the leader moves all of it.
   DT.callTextAt = function (s, p) {
     const G = DT.callGeom(s), t = 3 / DT.view.zoom;
+    if (G.height) return DT.heightTextAt(s, p, t); // round 114: the text of a height mark (its symbol moves it whole)
     if (G.circle) return Math.hypot(p.x - G.circle.c.x, p.y - G.circle.c.y) <= G.circle.r + t;
     const b = G.bg;
     return p.x >= b.x - t && p.x <= b.x + b.w + t && p.y >= b.y - t && p.y <= b.y + b.h + t;
@@ -444,6 +445,7 @@
       DT.draft = makeFree(S.drag.pts, S.drag.sample, false);
       return;
     }
+    if (t === 'call' && DT.isHeightKind(DT.callStyle.kind)) return DT.heightTool.down(e, sp, sw); // round 114: a height mark (height.js)
     if (t === 'call') { // round 64: click the tip on the object, then where the text goes (or drag from one to the other)
       if (!S.callA) { S.callA = sw; DT.sel = new Set(); DT.draft = callDraft(sw, e); S.drag = { mode: 'callpt', sp: sp }; }
       else S.drag = { mode: 'callpt2', sp: sp }; // placed when the button comes up (the editor must keep the focus)
@@ -479,6 +481,7 @@
     if (DT.tool === 'array') return DT.array.move(e, sp, wp); // picking the centre of a polar array
     if (DT.picEdit.owns(DT.tool) && !S.drag) return DT.picEdit.move(e, sp, wp); // round 35 (picedit.js)
     if (DT.trim.owns(DT.tool) && !S.drag) return DT.trim.move(e, sp, wp); // round 39 (trim.js)
+    if (S.drag && S.drag.mode === 'heightpt') return DT.heightTool.move(e, sp, wp); // round 114
     if (S.callA && DT.tool === 'call' && DT.draft && (!S.drag || S.drag.mode === 'callpt' || S.drag.mode === 'callpt2')) { // round 64: the text end follows the mouse
       const b = callPoint(e, wp);
       DT.draft.x2 = b.x; DT.draft.y2 = b.y;
@@ -651,6 +654,7 @@
       const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
       let q = { x: wp.x + d.off.x, y: wp.y + d.off.y };
       q = e.shiftKey ? snapAngle(other, q, [s.id]) : snapPt(e, q, [s.id], d.which === 'p2' ? guideSet(other, piecesAt(other), 'straight on') : null);
+      if (s.kind === 'hsec') { if (d.which === 'p2') q.y = s.y1; else s.y2 = q.y; } // round 114: a section mark stays on its level
       if (d.which === 'p1') { s.x1 = q.x; s.y1 = q.y; } else { s.x2 = q.x; s.y2 = q.y; }
     } else if (d.mode === 'callw') { // round 64: the width of a note; its text wraps, its height follows
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 1) d.moved = true;
@@ -813,6 +817,8 @@
     if (d.mode === 'pan') {
       canvas.style.cursor = DT.tool === 'pan' || DT.spaceDown ? DT.PAN_CURSOR : DT.tool === 'brush' ? brushCursor() : DT.SIGN_CURSORS[DT.tool] || 'default';
       if (d.mid) midClick(d, sp);
+    } else if (d.mode === 'heightpt') { // round 114: a height mark is placed when the button comes up
+      DT.heightTool.up(e, sp, wp, d);
     } else if (d.mode === 'callpt2') { // round 64: the second click of a callout
       if (S.callA) finishCall(e, wp);
       DT.refresh();

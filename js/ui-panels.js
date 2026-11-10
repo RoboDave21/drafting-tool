@@ -477,12 +477,17 @@
   let callHover = false, callShown = '';
   hoverPanel(callBtn, callPop, function (on) { callHover = on; refreshCallPop(); });
   function selCalls() { return DT.selected().filter(DT.isCall); }
-  const CALL_NAMES = { circle: 'Callout, number in a circle', line: 'Callout, number on a line', note: 'Callout, note with an arrow' };
-  const CALL_ICONS = { circle: 'call', line: 'callLine', note: 'callNote' };
+  const CALL_NAMES = { circle: 'Callout, number in a circle', line: 'Callout, number on a line', note: 'Callout, note with an arrow',
+    hsec: 'Height mark, section', htop: 'Height mark, top view' }; // round 114: the height marks
+  const CALL_ICONS = { circle: 'call', line: 'callLine', note: 'callNote', hsec: 'hsec', htop: 'htop' };
   [['circle', 'Number', 'A position number in a circle: click the object (a dot goes there), then where the number goes. It is the next free number of this drawing.'],
     ['line', 'On a line', 'A position number over a short line: click the object (a dot goes there), then where the line starts. The next free number of this drawing.'],
     ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.']].forEach(function (k) {
     addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
+  });
+  // round 114: the height marks, the same panel (the annotations together); a click places one on the point, a drag beside it
+  [['hsec', 'Section'], ['htop', 'Top view']].forEach(function (k) {
+    addBtn($('callHeightBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
   });
   [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
@@ -493,19 +498,20 @@
       apply({ arrowType: d[0] });
     });
   });
-  function pickCall(kind) {
-    const cs = selCalls(), free = cs.filter(function (x) { return !x.locked; });
+  function pickCall(kind) { // round 114: the height tiles change height marks, the others callouts
+    const h = DT.isHeightKind(kind), cs = selCalls().filter(function (x) { return DT.isHeight(x) === h; }), free = cs.filter(function (x) { return !x.locked; });
     DT.callStyle.kind = kind; // the open drawing's choice (round 77)
     showCallBtn();
     if (cs.length) {
       for (const x of free) DT.setCallKind(x, kind, DT.toolStyle('call'));
-      if (!free.length) DT.toast('The selected callout is locked. Unlock it first (Lock).'); else DT.commit();
+      if (!free.length) DT.toast('The selected ' + (h ? 'height mark' : 'callout') + ' is locked. Unlock it first (Lock).'); else DT.commit();
       return;
     }
     const d = DT.draft;
+    if (d && d.type === 'call' && DT.isHeight(d) !== h) { DT.setTool('call'); return; } // round 114: a callout half placed and a height mark picked: start again
     if (d && d.type === 'call') { // being placed: it changes at once
       DT.setCallKind(d, kind, DT.toolStyle('call'));
-      d.text = kind === 'note' ? '' : DT.callNextNum();
+      d.text = kind === 'note' || h ? '' : DT.callNextNum();
     }
     if (DT.tool !== 'call') DT.setTool('call'); else DT.refresh();
   }
@@ -515,7 +521,8 @@
     if (callShown === k) return;
     callShown = k;
     callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20, 20);
-    callBtn.title = CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes';
+    callBtn.title = DT.isHeightKind(k) ? CALL_NAMES[k] + ': click the point (or drag from it to where the mark goes), then type the height'
+      : CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes';
   }
   showCallBtn();
   function refreshCallPop() {
@@ -524,10 +531,12 @@
     const cs = selCalls(), kind = cs.length ? cs[0].kind : DT.callStyle.kind;
     const notes = cs.filter(function (x) { return x.kind === 'note'; }), headOn = cs.length ? notes.length > 0 : kind === 'note';
     mark($('callKindBtns'), kind);
-    rowOff($('callHeadRow'), !headOn, 'Only for notes (a number has a dot).');
+    mark($('callHeightBtns'), kind); // round 114
+    rowOff($('callHeadRow'), !headOn, 'Only for notes (a number has a dot, a height mark none).');
     $('callHeadBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !headOn; });
     mark($('callHeadBtns'), notes.length ? notes[0].arrowType || 'filled' : DT.toolStyle('call').arrowType || 'filled');
-    $('callNote').textContent = cs.length ? 'Changes the selected callout' + (cs.length > 1 ? 's' : '') + '. Double-click one to change its text.' : 'For the next callouts';
+    const hs = cs.filter(DT.isHeight).length, what = !hs ? 'callout' : hs === cs.length ? 'height mark' : 'object';
+    $('callNote').textContent = cs.length ? 'Changes the selected ' + what + (cs.length > 1 ? 's' : '') + '. Double-click one to change its text.' : 'For the next callouts and height marks';
     placeSide(callPop, callBtn); // round 84: placed after its content is filled in
   }
   function refreshConvPop() {

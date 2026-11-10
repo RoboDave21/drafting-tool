@@ -23,7 +23,7 @@
   // the kind of the next callout: DT.callStyle, kept in the drawing since round 77 (core.js DT.toolChoices); the toolbar
   // button shows it
   DT.isCall = function (s) { return !!s && s.type === 'call'; };
-  DT.callIsNum = function (s) { return DT.isCall(s) && s.kind !== 'note'; };
+  DT.callIsNum = function (s) { return DT.isCall(s) && (s.kind === 'circle' || s.kind === 'line'); }; // not notes, not height marks (round 114)
 
   // ---------- the next free number ----------
   // One more than the highest number of the position numbers (circle and line) in the drawing; a text that starts with a
@@ -75,6 +75,7 @@
   // lead: [from, to] (to = the tip) or null, head (the size of the dot or arrowhead), box (the text area with the line,
   // { x, y, w, h }), bg (the background: the circle, or a rectangle), wrap (the note's width), grip (its width handle) }
   DT.callGeom = function (s) {
+    if (DT.isHeightKind(s.kind)) return DT.heightGeom(s); // round 114: height marks (height.js)
     const cap = s.textH || DT.TEXT_H, f = cap / DT.CAP, w = s.strokeWidth || 0.25, gap = 0.35 * f, pad = 0.25 * f;
     const tip = { x: s.x1, y: s.y1 }, land = { x: s.x2, y: s.y2 };
     const dir = s.x2 >= s.x1 ? 1 : -1;
@@ -122,7 +123,7 @@
   // the leader as a line, for drawing (render-shapes.js drawLine draws its dot or arrowhead at the tip)
   DT.callLeader = function (s, G) {
     G = G || DT.callGeom(s);
-    if (!G.lead) return null;
+    if (!G.lead || G.height) return null;
     return { type: 'line', x1: G.lead[0].x, y1: G.lead[0].y, x2: G.lead[1].x, y2: G.lead[1].y, stroke: s.stroke, strokeOpacity: s.strokeOpacity,
       strokeWidth: s.strokeWidth, dash: 'solid', arrowEnd: true, arrowType: s.kind === 'note' ? s.arrowType || 'filled' : 'dot', sizeRules: s.sizeRules };
   };
@@ -132,6 +133,7 @@
     return [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x + b.w, y: b.y + b.h }, { x: b.x, y: b.y + b.h }];
   };
   DT.callBox = function (s) {
+    if (DT.isHeight(s)) return DT.heightBox(s);
     const G = DT.callGeom(s), b = G.bg.r ? { x: G.bg.c.x - G.bg.r, y: G.bg.c.y - G.bg.r, w: 2 * G.bg.r, h: 2 * G.bg.r } : G.bg;
     const e = G.head * 0.5 + (s.strokeWidth || 0);
     let x0 = Math.min(b.x, G.tip.x - e), y0 = Math.min(b.y, G.tip.y - e), x1 = Math.max(b.x + b.w, G.tip.x + e), y1 = Math.max(b.y + b.h, G.tip.y + e);
@@ -139,6 +141,7 @@
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   };
   DT.callHit = function (s, p, tol) {
+    if (DT.isHeight(s)) return DT.heightHit(s, p, tol);
     const G = DT.callGeom(s), sw = (s.strokeWidth || 0) / 2;
     if (G.circle) { if (Math.hypot(p.x - G.circle.c.x, p.y - G.circle.c.y) <= G.circle.r + tol + sw) return true; }
     else { const b = G.bg; if (p.x >= b.x - tol && p.x <= b.x + b.w + tol && p.y >= b.y - tol && p.y <= b.y + b.h + tol) return true; }
@@ -148,6 +151,7 @@
   // the snap points and pieces of a callout (snap.js): the tip, the landing (the circle's centre), the far end of the line
   // under the text; the leader, the line and the circle as outline pieces
   DT.callSnap = function (s, P, segs) {
+    if (DT.isHeight(s)) return DT.heightSnap(s, P, segs);
     const G = DT.callGeom(s);
     P(G.tip, 'end');
     P(G.land, G.circle ? 'center' : 'end');
@@ -166,7 +170,7 @@
   // a new callout of the kind chosen in the panel, in the style the tool remembers (st), from the tip a to the text at b
   DT.makeCall = function (a, b, st, kind) {
     kind = kind || DT.callStyle.kind;
-    const s = { type: 'call', kind: kind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, text: kind === 'note' ? '' : DT.callNextNum(),
+    const s = { type: 'call', kind: kind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, text: kind === 'note' || DT.isHeightKind(kind) ? '' : DT.callNextNum(),
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth, fill: st.fill, fillOpacity: st.fillOpacity,
       textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
     if (kind === 'note') { s.w = DT.CALL_W; s.arrowType = st.arrowType || 'filled'; }
@@ -178,9 +182,11 @@
     s.kind = kind;
     if (kind === 'note') { if (!(s.w > 0)) s.w = DT.CALL_W; if (!s.arrowType) s.arrowType = (st && st.arrowType) || 'filled'; }
     else s.text = numText(s);
+    if (kind === 'hsec') s.y2 = s.y1; // round 114: a section mark sits on the level of its point
   };
   // the bottom bar
   DT.callInfo = function (s) {
+    if (DT.isHeight(s)) return DT.heightInfo(s);
     const name = s.kind === 'circle' ? 'Position number in a circle' : s.kind === 'line' ? 'Position number on a line' : 'Note with an arrow';
     const t = String(s.text || '').replace(/\s*\n\s*/g, ' ');
     return name + (t ? ' "' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '"' : '') + '. Double-click to change the text; drag the tip or the text to move that end'

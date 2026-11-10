@@ -79,6 +79,7 @@ Key in the shortcuts window):
 | Pipe | y (+ own points) | y | in Edit points | y | L ∠ | 15° | y | y | Sel+ | no | y (size too, R77) | y | y |
 | Conveyor | y | y | y (own axis) | y | L ∠ | 15° | y | y | Sel | no | y (type too, R77) | y | y |
 | Callout | y | y | – | y (from the tip) | no·I3 | 15° | y | y | Sel+ (R78) | y | y (kind too, R77) | y | y |
+| Height mark (R114, a kind of the callout) | y | y | – | y (from the point, when dragged) | no·I3 (only the height, in its text) | 15° (dragged) | y | y | Sel+ | y | y (the callout's) | the callout's | the callout's |
 | Cut / Extend | own pick | – | – | – | – | swaps them | – | y | stroke, then Sel | y | – | – | y |
 | Offset | y (through the mouse) | y | – | – | distance (own box) | – | y | y | other object, then Sel | y | y (distance, R77) | – | y |
 | Edit points | y | y | y | y (from the neighbours, R78) | grip distance, X / Y | 15° | y | finishes | Sel+ | y | – | – | y |
@@ -105,6 +106,7 @@ render test drawing):
 | Pipe | y (not the size) | Continue pipe, Bend at this corner, Edit points, Hide / Show label | y (label) | y / y | y | y (corners) | y | y | y | y | y | y (centre line screen only) | y |
 | Conveyor | y | Reverse, Arrows ▸, Hide / Show label | y (label) | y / y | no·I10 | no·I10 | – | y | y | y (stays readable) | y | y | y |
 | Callout | y | – | y | no·I11 (ignored) | no·I11 | no·I11 | – | y | y | y (stays readable) | y | y | y |
+| Height mark (R114) | y | – | y | no·I11 (ignored) | no·I11 | no·I11 | – | y | y | y (stays readable) | y | y | y |
 | Picture, PDF page as an Object (R81) | y (picture: colours, see-through, fill; PDF page: colours, PDF lines) | Use as plan, Remove fill | – | – | – | free crop outline | – | y | y | y | y | y (at its place in the order) | y (both) |
 | Plan (picture or PDF page, R81) | y (as a source no·I12) | Use as object | – | – | – | free crop outline (unlocked) | – | no·I12 | no·I12 | y | locked when it gets the role | y (below everything) | no (old drawings: the PDF check) |
 | Measure | – | – | – | – | – | – | – | – | – | – | – | no (never saved) | – |

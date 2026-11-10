@@ -27,7 +27,8 @@ uses). "undo" = part of the undo snapshot.
   palettes: { version: 1, shape: { places: [12 × "#rrggbb"], own }, text: { places, own } }, // not undo; DT.cleanPalettes
   toolChoices: { version: 1, // what each tool offers next (missing = standard); not undo; DT.cleanToolChoices
     pipe: { dn, bend, label }, conv: { kind, view, belt, screw, arrows, motor, label, h: { belt?, screw? } },
-    call: { kind }, ellipse: 'circle'|'oval', xline: 'line'|'cross', helper: 'xline'|'snappt', crop: 'rect'|'free',
+    call: { kind }, // kind: a callout's or a height mark's (round 114)
+    ellipse: 'circle'|'oval', xline: 'line'|'cross', helper: 'xline'|'snappt', crop: 'rect'|'free',
     shapes: { rect, poly }, offset, // Offset's last distance, real mm (0 = none)
     hatchColor, tint }, // the hatch's last own colour, a picture's last line colour ('' = none)
   xlines: [ { id, x, y, dx, dy } ], // construction lines: the clicked point, direction of length 1 (very old ones may
@@ -117,7 +118,8 @@ conv:  { id, type:"conv", x1, y1, x2, y2, // a conveyor: start and end of its ce
           arrows: 'off'|'one'|'rev'|'both', motor: 'end'|'start', label: true|false },
   text, // the label ("Conveyor 1", "Screw 1"; kept when the label is off)
   stroke, strokeWidth, autoW, dash, fill, fillOpacity, textH, textColor, bold, italic, underline } // + shadow, hatch
-call:  { id, type:"call", kind: 'circle'|'line'|'note', // a callout
+call:  { id, type:"call", kind: 'circle'|'line'|'note'|'hsec'|'htop', // a callout; hsec / htop a height mark for a section
+    // or a top view (round 114): x1, y1 the point, x2, y2 the mark (hsec: y2 = y1), text the height as typed, no arrowType
   x1, y1, // the tip on the object (a dot; a note: the arrowhead's tip)
   x2, y2, // circle: its centre; line, note: the landing (the end of the line under the text)
   w, // note: wrap width, mm on paper (missing = DT.CALL_W 40)

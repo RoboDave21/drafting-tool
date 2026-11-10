@@ -83,12 +83,12 @@ motion itself sets `DTMOTION=1` and samples the page while it moves (a menu's `g
 
 `node tests/text-menu/run.js` (about 1 minute; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test
 server). A headless Edge with its own profile (`tests/pixels/cdp.js`, deleted afterwards) gets a pipe with its label, a text, a
-box with a label, a box without one, a closed polyline with a label, a conveyor, a dimension, a line, a callout number and a
-note, and the test clicks the real tiles of the Text menu with the mouse: Bold / Italic / Underline on and off again on each
+box with a label, a box without one, a closed polyline with a label, a conveyor, a dimension, a line, a callout number, a
+note and a height mark, and the test clicks the real tiles of the Text menu with the mouse: Bold / Italic / Underline on and off again on each
 kind alone (the object, the tile blue / grey, one undo step per click with Ctrl+Z and Ctrl+Y); mixed selections (the first
 decides, a click sets all, a second click unsets all); Align greyed for pipes, conveyors and dimensions; Vertical greyed
 except for labels in shapes; the text colour shown from the first and set on all; every row greyed for a line alone; nothing
-selected (the style for the next text); save and open. It ends with **All passed (179 checks)** or lists each FAIL. A new
+selected (the style for the next text); save and open. It ends with **All passed (197 checks)** or lists each FAIL. A new
 kind of object with text: add it to the objects and to `kinds` in the script.
 
 ## The render test
@@ -96,7 +96,7 @@ kind of object with text: add it to the objects and to `kinds` in the script.
 `node tests/render/run.js` (about 10 seconds; `file://` by default, `set DTURL=http://localhost:8765/index.html` for the test
 server; README in `tests/render/`). A headless Edge drawing in software (`tests/pixels/cdp.js` with `--disable-gpu`: with the
 graphics card a few blended pixels differed by one level from run to run) gets a drawing built by code in the page
-(`tests/render/drawing.js`: 59 objects of 26 kinds, every form, hatch, shadow, head and text style, a synthetic picture, a
+(`tests/render/drawing.js`: 66 objects of 29 kinds, every form, hatch, shadow, head and text style, a synthetic picture, a
 group, a combined shape, arrays), once at 1:100 and once at 1:400. Each: `DT.io.renderExport` at 8 px/mm hashed (SHA-256 of
 every pixel) against `tests/render/reference.json`; saved (`DT.docForSave`), opened (`DT.io.loadDoc`), saved again: the same
 text and the same pixels; the vector PDF rendered back with pdf.js (at three times the size, scaled down, so hairlines keep

@@ -299,7 +299,7 @@
     m.conv.motor = oneOf(c.motor, ['start', 'end'], 'end'); // none stored: at the end, as before round 101
     if (typeof c.label === 'boolean') m.conv.label = c.label;
     if (isObj(c.h)) for (const k of ['belt', 'screw']) { const v = posNum(c.h[k], 0, 5000); if (v) m.conv.h[k] = v; }
-    m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note'], 'circle');
+    m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note', 'hsec', 'htop'], 'circle'); // round 114: the height marks
     m.ellipse = oneOf(o.ellipse, ['circle', 'oval'], 'circle');
     m.xline = oneOf(o.xline, ['line', 'cross'], 'line');
     m.helper = oneOf(o.helper, ['xline', 'snappt'], 'xline');

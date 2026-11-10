@@ -32,6 +32,17 @@
       ta.style.top = bottom - ta.offsetHeight + 'px';
       return;
     }
+    if (G.height && G.align !== 'center') { // round 114: a height mark's text from its side of the symbol, on its baseline
+      const l = G.lines[0], at = DT.toScreen({ x: l.x, y: l.y });
+      ta.style.transform = 'none';
+      ta.style.whiteSpace = 'pre';
+      ta.style.textAlign = G.align;
+      ta.rows = 1;
+      ta.cols = Math.max(6, ta.placeholder.length + 1, ta.value.length + 2); // the hint fits
+      ta.style.left = (G.align === 'left' ? at.x - 5 : at.x - ta.offsetWidth + 5) + 'px';
+      ta.style.top = at.y + 0.22 * fs + 3 - ta.offsetHeight + 'px';
+      return;
+    }
     const l = G.lines[0], p = DT.toScreen({ x: l.x, y: l.y - G.cap / 2 }), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
@@ -65,6 +76,7 @@
     DT.editingId = s.id;
     editOrig = s.text || '';
     ta.value = s.type === 'dim' ? editOrig || '<>' : editOrig; // a dimension shows its "<>" (the measured length)
+    ta.placeholder = DT.isHeight(s) && S.callNew === s.id ? 'Height in m' : ''; // round 114: a new height mark asks for its height
     ta.style.display = 'block';
     placeEditor();
     ta.focus();
@@ -83,6 +95,7 @@
     if (s) {
       s.text = keep ? ta.value.replace(/\s+$/, '') : editOrig;
       if (s.type === 'call' && s.kind !== 'note') s.text = s.text.replace(/\s*\n\s*/g, ' ').trim(); // round 64: a number is one line
+      if (fresh === s.id && DT.isHeight(s) && keep) s.text = DT.heightText(s.text); // round 114: the typed height, +2.75; later edits stay as typed
       if (s.type === 'call' && !s.text) { // round 64: a callout without text goes (like an empty text block)
         DT.doc.shapes.splice(DT.doc.shapes.indexOf(s), 1);
         DT.sel.delete(s.id);

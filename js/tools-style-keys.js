@@ -121,12 +121,12 @@
   // The kind is what the user drew it as: a rectangle, a cloud, a line, an arrow, a dimension ... Members of
   // groups count (like a Ctrl + click pick), locked objects too (style changes work on them).
   const KIND_NAMES = { rect: 'rectangles', round: 'rounded rectangles', ellipse: 'circles and ovals', triangle: 'triangles',
-    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', call: 'callouts',
+    rtriangle: 'right-angled triangles', diamond: 'diamonds', pentagon: 'pentagons', hexagon: 'hexagons', octagon: 'octagons', cloud: 'revision clouds', line: 'lines', arrow: 'arrows', arc: 'bent lines', pline: 'polylines', pipe: 'pipes', conv: 'conveyors', call: 'callouts', height: 'height marks',
     poly: 'free shapes', dim: 'dimensions', text: 'texts', free: 'freehand lines', path: 'combined shapes', image: 'images',
     plan: 'plans', pdf: 'PDF pages', snap: 'snap points' };
   DT.kindOf = function (s) {
     const k = s.type === 'box' ? s.kind : s.type === 'line' ? (DT.arcOf(s) ? 'arc' : s.arrowStart || s.arrowEnd ? 'arrow' : 'line')
-      : s.type === 'poly' ? (s.pipe ? 'pipe' : s.closed ? 'poly' : 'pline') : s.type === 'plan' && !DT.isPlan(s) ? 'pdf' : s.type; // round 81: PDF pages as objects
+      : s.type === 'poly' ? (s.pipe ? 'pipe' : s.closed ? 'poly' : 'pline') : s.type === 'plan' && !DT.isPlan(s) ? 'pdf' : DT.isHeight(s) ? 'height' : s.type; // round 81: PDF pages as objects; round 114: height marks
     return { key: k, name: KIND_NAMES[k] || 'objects' };
   };
   function allOfKind(s) {

@@ -191,6 +191,10 @@
     call: '<circle cx="12.5" cy="7.5" r="4"/><path d="M12.5 5.5v4M11.5 6.5l1-1M9.5 10.5l-4 4"/><rect x="3" y="14" width="3" height="3" fill="currentColor" stroke="none"/>',
     callLine: '<path d="M8 11.5H18M13.5 4.5v4M12.5 5.5l1-1M8.5 11.5l-4 4"/><rect x="2" y="15" width="3" height="3" fill="currentColor" stroke="none"/>',
     callNote: '<path d="M8 12.5H18M10 6.5H18M10 9.5H15M8.5 12.5l-5 5M3.5 17.5h4M3.5 17.5v-4"/>', // round 34 (his wish: a clearer T): a plain block capital T
+    // round 114: height marks. Section: an open triangle (white inside, sides at 2:1) pointing down onto a level line, a
+    // plus beside it; top view: a target (two opposite quarters filled, their edges on whole pixels), a plus beside it.
+    hsec: '<path d="M2 14.5H18M15.5 8v5M13 10.5h5"/><path class="ifill" d="M3.5 6.5h8l-4 8z"/>',
+    htop: '<circle cx="7" cy="10" r="5.5"/><path d="M7 10V4.5A5.5 5.5 0 0 1 12.5 10ZM7 10V15.5A5.5 5.5 0 0 1 1.5 10Z" fill="currentColor" stroke="none"/><path d="M15.5 8v5M13 10.5h5"/>',
     dim: '<path d="M2.5 5.5v10M17.5 5.5v10M2.5 10.5h15M2.5 10.5l3-2.5M2.5 10.5l3 2.5M17.5 10.5l-3-2.5M17.5 10.5l-3 2.5"/>',
     measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
     xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',

@@ -1,24 +1,24 @@
 {
-  "edge": "Edg/156.0.0.0",
+  "edge": "Edg/157.0.0.0",
   "ppu": 8,
   "drawings": {
     "1-100": {
-      "hash": "af7b52b21822e1937bbf766eb982f77d0826c2e075bd8803113ec453fa7feff3",
-      "W": 2448,
+      "hash": "3e57b7c7805f13c064626cadab8917bc97446a37e56a17cddd84cb87bf5fe85a",
+      "W": 2821,
       "H": 1478,
-      "shapes": 62
+      "shapes": 66
     },
     "1-400": {
-      "hash": "64e5d1ad4b8c4f8352564165f84efbe0a328405f13ea4b42e2621e29d85681a4",
-      "W": 2448,
+      "hash": "6e693dc1b91fb10c93b7f4620795fdd4aaceae408f1eaf0bfff654d07fb71383",
+      "W": 2821,
       "H": 1478,
-      "shapes": 62
+      "shapes": 66
     },
     "auto-1-100-at-500": {
-      "hash": "6b5e2290f5530d7a9afb822e800c1824793399c6387eeb18773f1de53cd71b9f",
-      "W": 2533,
+      "hash": "11647c3775622dae6a6305cff6ee455af77ee8ab8e7c3ead3f3749746d897a6b",
+      "W": 2881,
       "H": 1480,
-      "shapes": 62
+      "shapes": 66
     }
   }
 }

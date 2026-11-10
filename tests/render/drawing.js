@@ -101,6 +101,12 @@
   call(265, 112, 280, 118, 'circle', { fill: '#fef9c3' });
   call(265, 125, 285, 125, 'line', {});
   call(265, 135, 285, 140, 'note', { text: 'Check the valve\nbefore the start', w: 30, arrowType: 'open', fill: '#ecfccb' });
+  // round 114: height marks, a section mark on its point and one dragged aside (the extension), a top view mark on its point
+  // and one with a leader and a background
+  call(322, 112, 322, 112, 'hsec', { text: '+2.75' });
+  call(350, 125, 330, 125, 'hsec', { text: '-1.20', bold: true });
+  call(322, 140, 322, 140, 'htop', { text: '±0.00' });
+  call(325, 157, 335, 149, 'htop', { text: 'FOK +3.10', fill: '#fef9c3' });
   // row E: a group, a combined shape, two arrays, a snap point, construction lines
   box('rect', 25, 165, 14, 10, { group: 'gA', fill: '#e5e7eb' });
   box('ellipse', 45, 165, 10, 10, { group: 'gA' });

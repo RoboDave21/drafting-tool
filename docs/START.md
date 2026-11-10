@@ -51,9 +51,9 @@ it; the feature file what is true now, in a few lines, with the reason in its De
 Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](design/icons.md) every icon or pointer,
 [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
-## Current state (2026-11-09)
+## Current state (2026-11-10)
 
-- Rounds 1 to 113 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 114 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); not released yet: the next release is a full
@@ -76,7 +76,8 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 | code moved or restructured (files split, functions moved, no behaviour change) | [code.md](code.md); [architecture.md](architecture.md) and the round 71 entry in [history/rounds-68-90.md](history/rounds-68-90.md) (grep it; how tools.js should be split further: step B) | the render test, the **full** pixel test and the Text menu test must all pass unchanged | the file table in [code.md](code.md) |
 | the bars, CSS tokens, fonts, icons in general, shared styling | [design/guidelines.md](design/guidelines.md), [design/sharp.md](design/sharp.md), [design/icons.md](design/icons.md) | the **full** `node tests/pixels/audit.js` | [design/guidelines.md](design/guidelines.md) |
 | a new tool, a new capability of a tool, or anything several tools share | [architecture.md](architecture.md) (the shared systems, the matrix, the checklist); ask David the sibling question there before building | the shared systems it must use (no second copy) | the matrix and the shared-systems table in [architecture.md](architecture.md) |
-| shapes, lines, polylines, freehand, pipes, conveyors, text, callouts, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |
+| shapes, lines, polylines, freehand, pipes, conveyors, text, dimensions, measuring, construction lines, clouds, typed sizes | [features/drawing-tools.md](features/drawing-tools.md) | as the rows above say | the same file; a new tool: the recipe in [code.md](code.md) |
+| callouts, height marks | [features/annotations.md](features/annotations.md) | as the rows above say | the same file |
 | Cut, Extend, Offset, Edit points, middle grips, order, mirror, Lock, groups, Align, Combine, Array, Rotate by reference, Resize | [features/modify.md](features/modify.md) | | the same file |
 | the style bar, line / fill / width / dashes / ends, arrowheads, shadows, hatches, palettes, the colour picker, tool styles, Copy style | [features/style.md](features/style.md); the palettes, squares and colour picker: [features/colours.md](features/colours.md) | | the same files |
 | pictures and PDF pages (Plan or Object), import and plan scale, crop, background, lines, fill inside, fade, plan sharpness | [features/images-pdf.md](features/images-pdf.md) | | the same file |

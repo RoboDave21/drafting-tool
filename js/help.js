@@ -76,7 +76,7 @@
         ['Triangle, diamond, polygons', ['*Rest on the triangle button'], '', 'pentagon hexagon octagon right-angled'],
         ['Revision cloud', ['K'], '', '', '[data-tool=cloud]'],
         ['Text', ['T'], '', '', '[data-tool=text]'],
-        ['Callout', ['N'], 'number, on a line, note', 'position number label leader', '[data-tool=call]']]],
+        ['Callout', ['N'], 'number, on a line, note', 'position number label leader height mark level elevation section top view', '[data-tool=call]']]],
       ['Lines', [
         ['Line', ['L'], '', '', '[data-tool=line]'],
         ['Polyline', ['Shift + L'], 'click point after point', '', '[data-tool=pline]'],
