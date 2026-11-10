@@ -233,6 +233,7 @@ nothing else in this file.
 - Own choices: kinds of the callout, not a new type; proportions (triangle 1.25 × text height, target r 0.7 ×), the extension at half the line width, white inside the symbols; a top view's text above its shoulder.
 - Tested: real mouse and keys from file:// (100 / 150 %), the server and the desktop test app; render test (4 marks added, --update), Text menu test (a height mark added, 197 checks), pixel test `call` at 100 / 125 / 150 % light and dark: no problems.
 - Open: his look at the proportions (open-items.md).
+
 **Release 1.0.4, 2026-11-10: rounds 106 to 114 for the installed app.**
 - Agreed: his "Release it".
 - Changed: electron/package.json and package-lock.json 1.0.3 to 1.0.4; tag v1.0.4; the release build made a full installer (electron/ changed since 1.0.2).
