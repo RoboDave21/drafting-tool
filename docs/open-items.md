@@ -7,8 +7,8 @@ tokens (20,000 characters); a session that would make it longer moves text into 
 
 ## Waiting for the user's feedback
 
-Round 106 (the Settings window): his try in Edge and, after "Release it", in the app. Round 111 (no title bar): his try in
-"Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
+Round 106 (the Settings window): his try in Edge and in the app (released in 1.0.4). Round 111 (no title bar): his try in
+the app (1.0.4) or "Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
 `-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
 round 63 to 67 questions are under their history entries). Rounds 113 / 113b (Copy style's pointer at once, everywhere; the cross with a sign for Rotate by reference, Resize, Measure): his try at 100 / 150 %. Round 114 (height marks): his try, and whether the proportions (triangle, target, gaps) look right to him. A round he has not tried yet is listed here.
@@ -73,7 +73,7 @@ feature next pushes it over, or in the next docs round.
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Done, waiting for "Release it": the desktop app (Electron)
+## Done and released (1.0.4, 2026-11-10): the desktop app (Electron)
 
 His IT department blocked the old Windows helper (`Setup.cmd`, removed in round 108) on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
@@ -83,13 +83,12 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   fallback to the version before; the multi-page PDF question as the app's own dialog. Releases only on his "Release it".
 - **E2b, done (round 106):** the Settings window (gear, Ctrl+comma: General / Updates / Advanced / About): theme
   Light | Dark | System, the update state with Check now and one button, the automatic check, hardware acceleration,
-  export / import / reset of the PC settings. Not published: the next release (an installer: `electron/` changed) waits
-  for his "Release it".
+  export / import / reset of the PC settings. Released in 1.0.4.
 - **E3, done (round 108):** Open / Save / Save as through the Windows dialogs and by path (Ctrl+S into the opened file),
   double-click on a `.dtool` (the installer registers it per user), Greenshot into the running app (Settings, Files, Add to
   Greenshot), the last 10 drawings on Open, the last drawings reopened at the start (on by default), the window's place,
-  Ctrl+T / W / Shift+T; the old helper removed; "Drafting Tool (test)" on his PC. Not released: the next release is a full
-  installer (`electron/` changed); every PC gets the `.dtool` link with it.
+  Ctrl+T / W / Shift+T; the old helper removed; "Drafting Tool (test)" on his PC. Released in 1.0.4 (an installer): every PC gets
+  the `.dtool` link with it.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 

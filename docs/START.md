@@ -56,8 +56,8 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 - Rounds 1 to 114 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered; nothing waits for his feedback.
-- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); not released yet: the next release is a full
-  installer, only when David says "Release it" ([open-items.md](open-items.md)). **Planned next:** the template library,
+- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
+  ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.
 
