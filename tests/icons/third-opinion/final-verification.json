@@ -1,0 +1,29 @@
+{
+  "100": {
+    "scale": 1,
+    "snapCheck": {
+      "dpr": 1,
+      "svgCount": 174,
+      "maxSnapErrorScreenPx": 0
+    },
+    "metrics": {}
+  },
+  "125": {
+    "scale": 1.25,
+    "snapCheck": {
+      "dpr": 1.25,
+      "svgCount": 174,
+      "maxSnapErrorScreenPx": 0.0157
+    },
+    "metrics": {}
+  },
+  "150": {
+    "scale": 1.5,
+    "snapCheck": {
+      "dpr": 1.5,
+      "svgCount": 174,
+      "maxSnapErrorScreenPx": 0.0157
+    },
+    "metrics": {}
+  }
+}
