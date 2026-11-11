@@ -254,3 +254,10 @@ nothing else in this file.
 - Own choices: of the five candidate options only these two kept (65 MB written per start without, 15 MB with; the other three changed nothing measurable); a crashed run's profile counts as such after two minutes.
 - Tested: Temp before / after: old helper 8 MB for one screen, about 730 MB (extension installs) for two screens at three scalings; new helper nothing, in every run. Render test, Text menu test, full pixel test: pass; the full run's 32 problems show with the old helper too (compared screen by screen, run to run noise in the pipe table and conveyor tiles).
 - Open: none.
+
+**Decision, 2026-11-11: the icon rule is Set K's with the softer colour (notes only).**
+- Agreed: his verdict on Sets K and L: K on almost every icon, with the icon colour at 85 % like Excel; exact pixels only for straight lines, bends by K's rule; all other pixel rules of the interface stay; every icon reworked in later rounds; then an icon editor for his own last pixels.
+- Changed: design/icons.md (the rule, "Making a new icon"; today's drawing rules kept below it until the rework), open-items.md (the order of the rounds), tests/icons/README.md. Nothing in `js/`.
+- Own choices: written down by the master chat before the rework, so a later session finds the rule; the rework before the editor, so he tunes final drawings.
+- Tested: nothing to test (notes only); `node tests/budgets.js`.
+- Open: his "Start it" for the rework (open-items.md).

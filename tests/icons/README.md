@@ -1,17 +1,20 @@
 # Icon research
 
-**Status, 2026-11-11: reopened by David; Sets K and L wait for his look.** Open
-[set-k/set-k.html](set-k/set-k.html): it shows today's icons, I, J, K and L side by side. Nothing is decided: the app's
-icons stay exactly as they are (the state of round 102). No icon in `js/` was changed by any icon round (109a to 109d,
-115a, 115b); everything they made lives in this folder. It was parked from 2026-11-09 to 2026-11-11.
+**Status, 2026-11-11: decided.** David chose **Set K, with the softer icon colour (85 %, the checkbox on Set L's page)**:
+K "almost perfect" on almost every icon, L (the fuller line) not. The rule is now in
+[docs/design/icons.md](../../docs/design/icons.md); the app's icons are not converted yet (the plan:
+[docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
+so after the rework he tunes the 100 % pictures himself in an icon editor. No icon in `js/` was changed by any icon round
+so far (109a to 109d, 115a, 115b); everything they made lives in this folder. The page to look at:
+[set-k/set-k.html](set-k/set-k.html). The topic was parked from 2026-11-09 to 2026-11-11.
 
 **Why it was parked (his words, summarised):** choosing icons needs a lot of manual checking and comparing on his own
 screens, and research with other AIs and on his own. No drawing process has been found yet that works, so none is
 written down as a rule. He wants to come back to it later and find the very best process, then choose.
 
-**Do not** treat any "recommended rule" in [findings.md](findings.md) or the second opinion as agreed: each was a proposal
-at the time, and most of them failed when he looked at them. The binding icon rule is still the one in
-[docs/design/icons.md](../../docs/design/icons.md) until he decides otherwise.
+**Do not** treat any "recommended rule" in [findings.md](findings.md), the second or the third opinion as agreed: each was a
+proposal at the time, and most of them failed when he looked at them. The binding rule is the one in
+[docs/design/icons.md](../../docs/design/icons.md).
 
 ## What is in this folder
 
@@ -71,7 +74,8 @@ Not in the repository (his screenshots are never committed): his true-100 % Figm
    pixel corners two pixels of 0.66 (why the bent line looks good). At 1 px every bend has a weak two-pixel spot where it
    changes pixel row: either the straights are softened to match (I, K) or the line gets wider (L).
 9. **115a / 115b, Sets K and L** (two Opus sessions, briefed by the master chat): K = I refined by measuring, L = a fuller
-   line with a dark core; 14 icons each (the 11, plus redo, rounded rectangle, freehand). **Not judged on his screens yet.**
+   line with a dark core; 14 icons each (the 11, plus redo, rounded rectangle, freehand). **His verdict: K, with the softer
+   colour; freehand and a few others need small changes.**
 
 ## Open, for when the topic comes back
 

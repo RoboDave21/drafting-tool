@@ -6,8 +6,34 @@ overall look is in [guidelines.md](guidelines.md).
 
 ## Rule for icons
 
-The icon look is under review and parked (no new rule agreed): the research is in
-[tests/icons/README.md](../../tests/icons/README.md). Until he decides, this rule stands and the icons stay as they are.
+**Agreed 2026-11-11 (David): the rule of Set K with the softer icon colour.** It holds for every new icon and every icon
+that is reworked. The app's own icons are not converted yet (the plan: [open-items.md](../open-items.md)); until then they
+are drawn as "How today's icons are drawn" says. The rule is about the icons' own lines only: everything else in the
+interface stays exact to the pixel and centred, vertically and horizontally (pills in their track, fields, buttons:
+[sharp.md](sharp.md)). How the rule was found: [tests/icons/README.md](../../tests/icons/README.md).
+
+- **Straight lines exact, bends even.** An icon of only horizontal, vertical and 45° lines is 1 screen px, crisp, on pixel
+  centres (the bullets below). An icon with a bend cannot be exact to the pixel; the aim is that its whole outline looks
+  like one pen.
+- **One line width per icon,** 1.0 to 1.1 screen px at every scaling.
+- **A straight next to a bend is softened evenly:** paired walls mirrored about the icon's middle, about a quarter pixel
+  off the pixel centre, never the whole icon shifted one way, so straight and bend are equally dark (the darkest pixel
+  about 75 to 85 %).
+- **Every bend is tuned by measuring, not by eye:** radius, centre and wall positions chosen with
+  `tests/icons/set-k/measure.js` so the darkest pixel along the outline stays about the same (no flat dark bars, no pale
+  spots); where it can, a bend's 45° point runs through pixel centres. Edge draws the horizontal edges of a path that has
+  curves in quarter-pixel steps, the vertical ones exactly: place horizontal and vertical walls separately.
+- **Details stay crisp and full strength** on pixel centres or whole pixels: numerals, crosses, pole lines, arrowheads, dots.
+- **Drawn for each scaling** (100 / 125 / 150 %) in whole screen pixels, centred; 100 % on the 2K screen has priority.
+- **Softer icon colour:** an icon is drawn at 85 % of the icon colour over the surface behind it (as Excel does), light
+  and dark, because only lines that land exactly on a pixel are crisp anyway. Not in the app yet.
+- **Making a new icon:** draw it by this rule as a vector at the size it is shown; measure it; put it on a comparison page
+  like `tests/icons/set-k/set-k.html` at true size beside its neighbours and enlarged, 100 % first, light and dark; David
+  looks at it on his 2K screen at 100 %, and his eye decides. For the last pixel he will tune the 100 % picture himself in
+  the icon editor (planned); the vector stays for 125 / 150 % and any zoom.
+- **The models:** Set K's 14 icons, `tests/icons/set-k/set-k.js` and its `report.md`.
+
+### How today's icons are drawn (until they are reworked)
 
 - **Drawn on the grid they are shown at** (16 px; the left toolbar 20 px; the field icons 13 px; the small arrows 14 px) with
   **1 px lines on half pixels** (x.5), filled parts on whole pixels; pass `svg(inner, size, grid)` and never let it scale (a
