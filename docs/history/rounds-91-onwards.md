@@ -247,3 +247,10 @@ nothing else in this file.
 - Own choices: K = Set I refined by measuring every bend (1.0 to 1.1 px, straights softened evenly), L = one fuller line with a dark core (1.4 px at 100 %, 2 screen px at 125 / 150 %), so the two test opposite answers; 14 icons (the 11, plus redo, rounded rectangle, freehand); the sessions ran side by side without git, the master chat committed.
 - Tested: both pages in headless Edge from file:// at 100 / 125 / 150 %, light and dark, true size and enlarged; the measured darkness along every outline (reports). No pixel, render or Text menu test: the app did not change. Not tested: his real screens.
 - Open: his picks between K, L and I (questions-for-david.md not needed: the page records picks).
+
+**Round 116, 2026-11-11: Edge's temporary files deleted with the test profile.**
+- Agreed: his brief: whatever headless Edge writes during a test or a build session is deleted when the run ends, every time; round folders and the question "Should I clean up?" stay.
+- Changed: tests/pixels/cdp.js (Edge's TEMP / TMP inside its profile, start options `--disable-component-update` and `--disable-sync`, profiles of crashed runs no running Edge uses deleted at every start); testing.md, "Cleaning up".
+- Own choices: of the five candidate options only these two kept (65 MB written per start without, 15 MB with; the other three changed nothing measurable); a crashed run's profile counts as such after two minutes.
+- Tested: Temp before / after: old helper 8 MB for one screen, about 730 MB (extension installs) for two screens at three scalings; new helper nothing, in every run. Render test, Text menu test, full pixel test: pass; the full run's 32 problems show with the old helper too (compared screen by screen, run to run noise in the pipe table and conveyor tiles).
+- Open: none.

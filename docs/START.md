@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-11)
 
-- Rounds 1 to 114 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 114 and 116 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Waits for his look (2026-11-11):** the
   icon Sets K and L (rounds 115a, 115b; research only, the app's icons unchanged): [tests/icons/README.md](../tests/icons/README.md).

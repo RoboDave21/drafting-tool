@@ -117,7 +117,7 @@ are not real), or `Network.setCacheDisabled` + `Page.reload` with `ignoreCache` 
 page stops `requestAnimationFrame`, so pdf.js, redraws, `img.decode()` and frame timings never finish): start it through
 `tests/pixels/cdp.js` (own profile under the round folder or the temp folder, `--force-device-scale-factor`, the DevTools
 protocol, real `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` / wheel events, element screenshots with a `clip`,
-`Browser.close` and the profile deleted at the end; several at once are fine). Node 22+ has `WebSocket`; `Runtime.evaluate`
+`Browser.close` and the profile, with Edge's temporary files, deleted at the end; several at once are fine). Node 22+ has `WebSocket`; `Runtime.evaluate`
 with `awaitPromise`; wrap every DevTools call in a timeout and log each step, so a stall shows where it happened. The user's own Edge and windows are never touched. The DevTools port must stay below 65536.
 
 - **Keys and mouse through DevTools:** modifiers 1 Alt, 2 Ctrl, 8 Shift; Shift held as a `rawKeyDown` with modifier 8; a
@@ -230,6 +230,12 @@ window frame, the test app, small updates).
   `tests/pixels/cdp.js` already does this for the test scripts; a session that starts Edge itself uses a profile folder
   inside its round folder and deletes it (Edge keeps the profile locked for about a second after `Browser.close`: wait,
   then delete; stop every `msedge.exe` whose command line holds the profile folder first).
+- **Edge's temporary files:** Edge unpacks downloads and extension installs into the system's temporary folder, outside
+  its profile (`scoped_dir*`, `msedge_*`, 8 to 120 MB per start, measured, the extension install included). The helper starts Edge with
+  `TEMP` and `TMP` inside the profile, so they go with it, with `--disable-component-update` and `--disable-sync`
+  (65 MB written per start without them, 15 MB with), and at every start deletes `dtool-pixels-prof-*` folders of crashed
+  runs that no running Edge uses. A session that starts Edge itself does the same: `TEMP` and `TMP` of the Edge process
+  inside the profile in its round folder, deleted before reporting.
 - **The report** to David ends with the question "Should I clean up?". Yes deletes that round's folder and the round folders
   of earlier rounds under `drafting-tool-rounds`; the before and after pictures have been shown by then.
 - **Never touched:** his drawings, the project folder, any other folder under `Temp\claude`, the folders of other sessions.
