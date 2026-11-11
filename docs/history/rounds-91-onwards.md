@@ -240,3 +240,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself (no build session needed: version, tag, watch).
 - Tested: the release build passed; RoboDave21/drafting-tool-releases shows 1.0.4 as "latest" with all 5 files (installer 123 MB, tool files 3.1 MB). Not tested: the update on his PCs (his installed 1.0.3 finds it at its next start).
 - Open: none.
+
+**Rounds 115a and 115b, 2026-11-11: icon Sets K and L (research, the app unchanged).**
+- Agreed: his brief: he reopened the icon topic with his verdict on the 2K screen at 100 % (Set I best) and asked for two new sets built by Opus sessions briefed by the master chat: one improving the best icons by his feedback, one with a free design language; straight-only icons stay 1 px crisp.
+- Changed: tests/icons/set-k/ (115a: `set-k.js`, the comparison page `set-k.html`, `measure.js`, report, screenshots), tests/icons/set-l/ (115b: `set-l.js`, `set-l.html`, `measure.js`, `ij.js`, report, screenshots); tests/icons/README.md, open-items.md. Nothing in `js/`.
+- Own choices: K = Set I refined by measuring every bend (1.0 to 1.1 px, straights softened evenly), L = one fuller line with a dark core (1.4 px at 100 %, 2 screen px at 125 / 150 %), so the two test opposite answers; 14 icons (the 11, plus redo, rounded rectangle, freehand); the sessions ran side by side without git, the master chat committed.
+- Tested: both pages in headless Edge from file:// at 100 / 125 / 150 %, light and dark, true size and enlarged; the measured darkness along every outline (reports). No pixel, render or Text menu test: the app did not change. Not tested: his real screens.
+- Open: his picks between K, L and I (questions-for-david.md not needed: the page records picks).

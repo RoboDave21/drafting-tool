@@ -60,10 +60,10 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icon round: parked** (his decision, 2026-11-09). The app's icons stay as they are; no process is agreed
-   and none is written down until he has compared on his own screens and done his own research. Everything from rounds
-   102a and 109a to 109d (comparison page, findings, the second AI's report, working files, open points) is in
-   [tests/icons/README.md](../tests/icons/README.md). Resume only when he brings it back.
+0. **The icon round: reopened 2026-11-11, waits for his look at Sets K and L.** The app's icons stay as they are; no
+   process is agreed and none is written down until he has chosen on his own screens. His verdict on the earlier sets,
+   the two new sets (K: Set I refined, light and soft; L: a fuller line with a dark core) and the page to open are in
+   [tests/icons/README.md](../tests/icons/README.md). Next: his picks, then one round applies the chosen rule to every icon.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

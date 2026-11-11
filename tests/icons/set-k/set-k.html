@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set K · icon comparison</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1d2433; background: #eceef2; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { max-width: 1800px; margin: 0 auto; padding: 20px 20px 40px; }
+  header { background: #fff; border: 1px solid #d3d8e0; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+  .kicker { margin: 0; color: #3b4a8c; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  h1 { font-size: 23px; margin: 4px 0 8px; letter-spacing: -.01em; }
+  .intro { margin: 0 0 8px; max-width: 100ch; color: #3e4656; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid #e4e7ec; }
+  button { border: 1px solid #8f99ad; background: #fff; padding: 6px 11px; border-radius: 6px; color: #1d2a4a; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  button[aria-pressed="true"] { background: #2f3f7a; color: #fff; border-color: #2f3f7a; }
+  button:hover:not([aria-pressed="true"]) { background: #e8ebf3; }
+  .pill { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #22305e; background: #e3e8f5; padding: 5px 10px; border-radius: 6px; }
+  .pill.warn { background: #fff3cd; color: #7a5200; }
+  .picks { margin-top: 10px; padding: 8px 12px; background: #f4f6fa; border: 1px solid #d9dee8; border-radius: 6px; display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 12.5px; }
+  .picks code { font: 12px ui-monospace, Consolas, monospace; color: #1f2d5c; word-break: break-word; }
+  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .magnified .themes { grid-template-columns: 1fr; }
+  .panel { --bar: #ffffff; --button: #f0f0f0; --ink: #1e1e1e; --muted: #5d6573; --rule: #e3e6eb; --accent: #c026d3; --fill: #ffffff; --tone: #b3b3b3; --pick: #16a34a;
+    background: var(--bar); color: var(--ink); border: 1px solid #cdd3dc; border-radius: 10px; min-width: 0; overflow: hidden; }
+  .panel.dark { --bar: #2c2c2c; --button: #3b3b3b; --ink: #f2f2f2; --muted: #b3b9c4; --rule: #454a52; --accent: #e879f9; --fill: #3b3b3b; --tone: #808080; --pick: #4ade80; border-color: #3d424a; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  .panel-head h2 { margin: 0; font-size: 16px; }
+  .panel-head span { font-size: 12px; color: var(--muted); }
+  .strips { padding: 8px 14px 10px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+  .strip { display: flex; align-items: center; margin-bottom: 2px; }
+  .strip b { width: 34px; font-size: 11.5px; color: var(--muted); flex: none; }
+  .strip .sep { width: 1px; height: 22px; background: var(--rule); margin: 0 5px; flex: none; }
+  .s { display: grid; place-items: center; width: 32px; height: 32px; flex: none; background: var(--bar); color: var(--ink); }
+  .s.button { width: 28px; height: 28px; border-radius: 4px; background: var(--button); margin: 0 2px; }
+  .s.field { width: 24px; height: 24px; border-radius: 4px; background: var(--button); margin: 0 4px; }
+  .s svg { display: block; overflow: visible; }
+  .ipink { stroke: var(--accent); } .ipink-fill, .epink { fill: var(--accent); stroke: none; } .ifill { fill: var(--fill); } .itone { fill: var(--tone); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { font-size: 12px; font-weight: 650; color: var(--muted); text-align: center; }
+  thead th:first-child, tbody th { text-align: left; padding-left: 14px; width: 17%; }
+  tbody th { font-size: 13px; font-weight: 650; padding-top: 10px; }
+  tbody th small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 2px; border-radius: 6px; cursor: pointer; border: 1.5px solid transparent; }
+  .cell:hover { background: rgba(128, 128, 128, .1); }
+  .cell.picked { border-color: var(--pick); background: rgba(22, 163, 74, .1); }
+  .cell .s { width: 36px; height: 36px; border-radius: 4px; }
+  .cell .s.button { width: 28px; height: 28px; margin: 4px; }
+  .cell .s.field { width: 24px; height: 24px; margin: 6px; }
+  .tag { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .none { font-size: 11px; color: var(--muted); padding: 12px 0; text-align: center; }
+  .zoom { display: block; image-rendering: pixelated; outline: 1px solid var(--rule); }
+  footer { margin-top: 14px; color: #4a5263; font-size: 12.5px; }
+  @media (max-width: 1100px) { .themes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Drafting tool · icon research · round 115a</p>
+    <h1>Set K: soft and even</h1>
+    <p class="intro">Set K is Set I made systematic: one line width per icon; straight walls that meet a bend softened the same amount on
+      both sides; every bend's size and position chosen by measuring its pixels, so a line looks equally dark all the way round;
+      small details (the callout's 1, the snap point's cross, arrowheads) crisp. Look at the toolbar strips first (true size, beside
+      line, arrow, bent line, edit points and the rectangle), then the table. Click an icon to pick it; <b>Blind mode</b> hides the names.</p>
+    <p class="intro"><b>A</b> today (the app's own drawing) · <b>I</b>, <b>J</b> Gemini's sets · <b>K</b> this set · <b>L</b> the other new set, if its file is there.
+      Rows marked "alternative" are a second offer of the same icon.</p>
+    <div class="controls">
+      <button type="button" id="btnZoom" aria-pressed="false">Show enlarged pixels</button>
+      <button type="button" id="btnBlind" aria-pressed="false">Blind mode</button>
+      <button type="button" id="btnReveal" hidden>Reveal names</button>
+      <span class="pill" id="scaleInfo"></span>
+    </div>
+    <div class="picks"><span><b>Your picks:</b> <code id="pickText">none yet</code></span><button type="button" id="btnClear">Clear picks</button></div>
+  </header>
+  <div class="themes" id="themes"></div>
+  <footer>Keep the browser zoom at <b>100 %</b> (Ctrl + 0). Every icon is moved onto whole screen pixels; the enlarged view draws each
+    icon again into a canvas of this screen's pixels (measured: the same pixels as on screen), 6 times larger.</footer>
+</main>
+
+<!-- what the app's ui-pixels.js expects: today's icons (A) are drawn in #topbar and redrawn for this screen's scaling -->
+<div id="topbar" hidden></div><div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
+<script>window.DT = {};</script>
+<script src="../../../js/core-geom.js"></script>
+<script>
+  DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
+  DT.motion = { still: function (f) { f(); } };
+</script>
+<script src="../../../js/ui-icons.js"></script>
+<script src="set-k.js"></script>
+<script src="../set-l/set-l.js" onerror="void 0"></script>
+<script>
+// Gemini's Sets I and J, copied unchanged from ../third-opinion/set-j.html
+window.OTHER_SETS = (function () {
+  'use strict';
+  const CLOUD_I_PATH = (function () {
+    const cx = 10, cy = 10;
+    const pts = [
+      [-5.1, -3.3], [-1.85, -3.7], [1.85, -3.7], [5.1, -3.3],
+      [5.6, 0], [5.1, 3.3],
+      [1.85, 3.7], [-1.85, 3.7], [-5.1, 3.3],
+      [-5.6, 0]
+    ];
+    const radii = [2.1, 2.2, 2.1, 2.15, 2.15, 2.1, 2.2, 2.1, 2.15, 2.15];
+    let d = 'M' + (cx + pts[0][0]).toFixed(2) + ' ' + (cy + pts[0][1]).toFixed(2);
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[(i + 1) % pts.length], r = radii[i];
+      d += 'A' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 0 1 ' + (cx + p1[0]).toFixed(2) + ' ' + (cy + p1[1]).toFixed(2);
+    }
+    return d + 'Z';
+  })();
+
+  function opacityI10() {
+    const d = window.devicePixelRatio || 1;
+    const k = d < 1.1 ? 0 : d < 1.4 ? 1 : 2;
+    const S = 13 * d;
+    // 100% (S=13): frame 1.5..11.5 (mid 6.5), dots at 3.5, 5.5, 7.5, 9.5 (.5 centres, pitch 2), r=0.52
+    // 125% (S=16.25): frame 2.5..14.5 (12x12, mid 8.5), dots at 5.5, 7.5, 9.5, 11.5 (.5 centres, pitch 2), r=0.58
+    // 150% (S=19.5): frame 1.5..17.5 (16x16, mid 9.5), dots at 5.0, 8.0, 11.0, 14.0 (.0 corners, pitch 3), r=0.72
+    const fx = [1.5, 2.5, 1.5][k], fw = [10, 12, 16][k], rx = [1.5, 1.85, 2.25][k];
+    const x0 = [3.5, 5.5, 5.0][k], p = [2, 2, 3][k], r = [0.52, 0.58, 0.72][k];
+    let dots = '';
+    for (let j = 0; j < 4; j++) {
+      for (let i = 3 - j; i < 4; i++) {
+        const cx = x0 + i * p, cy = x0 + j * p;
+        dots += '<path d="M' + (cx - r).toFixed(3) + ' ' + cy.toFixed(3) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r).toFixed(3) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r).toFixed(3) + ' 0z"/>';
+      }
+    }
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1"><g opacity=".88"><rect x="' + fx + '" y="' + fx + '" width="' + fw + '" height="' + fw + '" rx="' + rx + '"/><g fill="currentColor" stroke="none">' + dots + '</g></g></svg>';
+  }
+
+  function opacityI6() {
+    const d = window.devicePixelRatio || 1;
+    const k = d < 1.1 ? 0 : d < 1.4 ? 1 : 2;
+    const S = 13 * d;
+    // 100% (S=13): frame 1.5..11.5 (mid 6.5), dots at 3.6, 6.5, 9.4 (pitch 2.9), rounded-rect 1.24x1.24 rx=0.35
+    // 125% (S=16.25): frame 1.5..14.5 (mid 8.0), dots at 5.0, 8.0, 11.0 (.0 corners, pitch 3.0), r=0.82
+    // 150% (S=19.5): frame 1.5..18.5 (mid 10.0), dots at 6.0, 10.0, 14.0 (.0 corners, pitch 4.0), r=0.92
+    const fx = 1.5, fw = [10, 13, 17][k], rx = [1.5, 1.9, 2.25][k];
+    const x0 = [3.6, 5.0, 6.0][k], p = [2.9, 3.0, 4.0][k], r = [0.62, 0.82, 0.92][k];
+    let dots = '';
+    [[2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(function (q) {
+      const cx = x0 + q[0] * p, cy = x0 + q[1] * p;
+      if (k === 0) {
+        dots += '<rect x="' + (cx - r).toFixed(3) + '" y="' + (cy - r).toFixed(3) + '" width="' + (2 * r).toFixed(3) + '" height="' + (2 * r).toFixed(3) + '" rx="0.32"/>';
+      } else {
+        dots += '<path d="M' + (cx - r).toFixed(3) + ' ' + cy.toFixed(3) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r).toFixed(3) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r).toFixed(3) + ' 0z"/>';
+      }
+    });
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1"><g opacity=".88"><rect x="' + fx + '" y="' + fx + '" width="' + fw + '" height="' + fw + '" rx="' + rx + '"/><g fill="currentColor" stroke="none">' + dots + '</g></g></svg>';
+  }
+
+  const J_PATHS = {
+  "pipe": "M2 18V13.5C2.00 6.91 6.91 2.00 13.50 2.00H18V11H13.5C12.36 11.00 11.00 12.36 11.00 13.50V18ZM3 17V13.5C3.00 7.94 7.94 3.00 13.50 3.00H17V10H13.5C11.33 10.00 10.00 11.33 10.00 13.50V17Z",
+  "snap": "M2 2H6V8C6.00 8.80 7.12 9.82 8.00 9.82C8.88 9.82 10.00 8.80 10.00 8.00V2H14V8C14.00 11.42 11.53 13.82 8.00 13.82C4.47 13.82 2.00 11.42 2.00 8.00ZM3 3H5V5H3ZM11 3H13V5H11ZM3 6V8C3.00 10.43 5.46 12.78 8.00 12.78C10.54 12.78 13.00 10.43 13.00 8.00V6H11V8C11.00 9.79 9.88 10.86 8.00 10.86C6.12 10.86 5.00 9.79 5.00 8.00V6Z",
+  "undo": "M3.2 5H9.5C12.02 5 13.82 6.67 13.82 9C13.82 11.33 12.02 13 9.5 13H5V12H9.5C11.20 12 12.76 10.57 12.76 9C12.76 7.43 11.20 6 9.5 6H3.2Z",
+  "rotref": "M7.65 13.83C6.90 13.79 6.14 13.62 5.46 13.29C4.77 12.97 4.14 12.52 3.63 11.95C3.12 11.39 2.75 10.71 2.49 10.00C2.23 9.29 2.13 8.52 2.16 7.77C2.19 7.01 2.34 6.26 2.66 5.56C2.97 4.87 3.40 4.23 3.96 3.71C4.51 3.19 5.18 2.80 5.89 2.53C6.60 2.25 7.36 2.15 8.12 2.16C8.87 2.18 9.63 2.31 10.33 2.61C11.02 2.91 11.68 3.33 12.21 3.87C12.74 4.42 13.14 5.08 13.43 5.78C13.72 6.48 13.84 7.25 13.84 8.00A0.52 0.52 0 0 1 12.80 8.00C12.80 7.38 12.65 6.77 12.42 6.20C12.19 5.62 11.82 5.12 11.39 4.68C10.96 4.24 10.46 3.86 9.89 3.62C9.33 3.38 8.72 3.21 8.10 3.20C7.48 3.19 6.86 3.32 6.28 3.54C5.71 3.77 5.19 4.13 4.75 4.55C4.30 4.97 3.92 5.46 3.66 6.02C3.41 6.58 3.23 7.19 3.20 7.81C3.18 8.43 3.30 9.05 3.51 9.63C3.72 10.21 4.07 10.73 4.48 11.18C4.89 11.64 5.38 12.03 5.94 12.30C6.49 12.56 7.09 12.75 7.71 12.79Z",
+  "circle": "M16.84 10.00C16.84 10.83 16.66 11.86 16.34 12.63C16.03 13.39 15.46 14.29 14.88 14.88C14.29 15.46 13.39 16.03 12.63 16.34C11.86 16.66 10.83 16.84 10.00 16.84C9.17 16.84 8.14 16.66 7.37 16.34C6.61 16.03 5.71 15.46 5.12 14.88C4.54 14.29 3.97 13.39 3.66 12.63C3.34 11.86 3.16 10.83 3.16 10.00C3.16 9.17 3.34 8.14 3.66 7.37C3.97 6.61 4.54 5.71 5.12 5.12C5.71 4.54 6.61 3.97 7.37 3.66C8.14 3.34 9.17 3.16 10.00 3.16C10.83 3.16 11.86 3.34 12.63 3.66C13.39 3.97 14.29 4.54 14.88 5.12C15.46 5.71 16.03 6.61 16.34 7.37C16.66 8.14 16.84 9.17 16.84 10.00ZM15.80 10.00C15.80 9.17 15.65 8.56 15.33 7.79C15.02 7.03 14.65 6.52 14.06 5.94C13.48 5.35 12.97 4.98 12.21 4.67C11.44 4.35 10.83 4.20 10.00 4.20C9.17 4.20 8.56 4.35 7.79 4.67C7.03 4.98 6.52 5.35 5.94 5.94C5.35 6.52 4.98 7.03 4.67 7.79C4.35 8.56 4.20 9.17 4.20 10.00C4.20 10.83 4.35 11.44 4.67 12.21C4.98 12.97 5.35 13.48 5.94 14.06C6.52 14.65 7.03 15.02 7.79 15.33C8.56 15.65 9.17 15.80 10.00 15.80C10.83 15.80 11.44 15.65 12.21 15.33C12.97 15.02 13.48 14.65 14.06 14.06C14.65 13.48 15.02 12.97 15.33 12.21C15.65 11.44 15.80 10.83 15.80 10.00Z",
+  "oval": "M17.84 10.00C17.84 10.69 17.60 11.65 17.24 12.29C16.87 12.93 16.19 13.71 15.51 14.20C14.83 14.69 13.84 15.14 12.96 15.40C12.07 15.67 10.96 15.80 10.00 15.80C9.04 15.80 7.93 15.67 7.04 15.40C6.16 15.14 5.17 14.69 4.49 14.20C3.81 13.71 3.13 12.93 2.76 12.29C2.40 11.65 2.16 10.69 2.16 10.00C2.16 9.31 2.40 8.35 2.76 7.71C3.13 7.07 3.81 6.29 4.49 5.80C5.17 5.31 6.16 4.86 7.04 4.60C7.93 4.33 9.04 4.20 10.00 4.20C10.96 4.20 12.07 4.33 12.96 4.60C13.84 4.86 14.83 5.31 15.51 5.80C16.19 6.29 16.87 7.07 17.24 7.71C17.60 8.35 17.84 9.31 17.84 10.00ZM16.80 10.00C16.80 9.31 16.65 8.89 16.29 8.25C15.92 7.61 15.52 7.22 14.84 6.73C14.16 6.24 13.53 5.91 12.64 5.65C11.76 5.38 10.96 5.24 10.00 5.24C9.04 5.24 8.24 5.38 7.36 5.65C6.47 5.91 5.84 6.24 5.16 6.73C4.48 7.22 4.08 7.61 3.71 8.25C3.35 8.89 3.20 9.31 3.20 10.00C3.20 10.69 3.35 11.11 3.71 11.75C4.08 12.39 4.48 12.78 5.16 13.27C5.84 13.76 6.47 14.09 7.36 14.35C8.24 14.62 9.04 14.76 10.00 14.76C10.96 14.76 11.76 14.62 12.64 14.35C13.53 14.09 14.16 13.76 14.84 13.27C15.52 12.78 15.92 12.39 16.29 11.75C16.65 11.11 16.80 10.69 16.80 10.00Z",
+  "callRing": "M17.36 7.50C17.36 8.07 17.24 8.85 17.02 9.37C16.80 9.90 16.38 10.58 15.98 10.98C15.58 11.38 14.90 11.80 14.37 12.02C13.85 12.24 13.07 12.36 12.50 12.36C11.93 12.36 11.15 12.24 10.63 12.02C10.10 11.80 9.42 11.38 9.02 10.98C8.62 10.58 8.20 9.90 7.98 9.37C7.76 8.85 7.64 8.07 7.64 7.50C7.64 6.93 7.76 6.15 7.98 5.63C8.20 5.10 8.62 4.42 9.02 4.02C9.42 3.62 10.10 3.20 10.63 2.98C11.15 2.76 11.93 2.64 12.50 2.64C13.07 2.64 13.85 2.76 14.37 2.98C14.90 3.20 15.58 3.62 15.98 4.02C16.38 4.42 16.80 5.10 17.02 5.63C17.24 6.15 17.36 6.93 17.36 7.50ZM16.34 7.50C16.34 6.93 16.24 6.57 16.02 6.04C15.80 5.52 15.58 5.23 15.17 4.83C14.77 4.42 14.48 4.20 13.96 3.98C13.43 3.76 13.07 3.66 12.50 3.66C11.93 3.66 11.57 3.76 11.04 3.98C10.52 4.20 10.23 4.42 9.83 4.83C9.42 5.23 9.20 5.52 8.98 6.04C8.76 6.57 8.66 6.93 8.66 7.50C8.66 8.07 8.76 8.43 8.98 8.96C9.20 9.48 9.42 9.77 9.83 10.17C10.23 10.58 10.52 10.80 11.04 11.02C11.57 11.24 11.93 11.34 12.50 11.34C13.07 11.34 13.43 11.24 13.96 11.02C14.48 10.80 14.77 10.58 15.17 10.17C15.58 9.77 15.80 9.48 16.02 8.96C16.24 8.43 16.34 8.07 16.34 7.50Z",
+  "snapRing": "M17.33 7.50C17.33 7.93 17.23 8.58 17.07 8.98C16.90 9.38 16.56 9.94 16.25 10.25C15.94 10.56 15.38 10.90 14.98 11.07C14.58 11.23 13.93 11.33 13.50 11.33C13.07 11.33 12.42 11.23 12.02 11.07C11.62 10.90 11.06 10.56 10.75 10.25C10.44 9.94 10.10 9.38 9.93 8.98C9.77 8.58 9.67 7.93 9.67 7.50C9.67 7.07 9.77 6.42 9.93 6.02C10.10 5.62 10.44 5.06 10.75 4.75C11.06 4.44 11.62 4.10 12.02 3.93C12.42 3.77 13.07 3.67 13.50 3.67C13.93 3.67 14.58 3.77 14.98 3.93C15.38 4.10 15.94 4.44 16.25 4.75C16.56 5.06 16.90 5.62 17.07 6.02C17.23 6.42 17.33 7.07 17.33 7.50ZM16.31 7.50C16.31 7.07 16.23 6.84 16.07 6.44C15.90 6.03 15.75 5.86 15.44 5.56C15.14 5.25 14.97 5.10 14.56 4.93C14.16 4.77 13.93 4.69 13.50 4.69C13.07 4.69 12.84 4.77 12.44 4.93C12.03 5.10 11.86 5.25 11.56 5.56C11.25 5.86 11.10 6.03 10.93 6.44C10.77 6.84 10.69 7.07 10.69 7.50C10.69 7.93 10.77 8.16 10.93 8.56C11.10 8.97 11.25 9.14 11.56 9.44C11.86 9.75 12.03 9.90 12.44 10.07C12.84 10.23 13.07 10.31 13.50 10.31C13.93 10.31 14.16 10.23 14.56 10.07C14.97 9.90 15.14 9.75 15.44 9.44C15.75 9.14 15.90 8.97 16.07 8.56C16.23 8.16 16.31 7.93 16.31 7.50Z"
+};
+
+  function opacityJ(mode) {
+    if (mode === '6') return opacityI6();
+    const d = window.devicePixelRatio || 1;
+    const k = d < 1.1 ? 0 : d < 1.4 ? 1 : 2;
+    const S = 13 * d;
+    const fx = [1.5, 2.5, 1.5][k], fw = [10, 12, 16][k], rx = [1.6, 1.9, 2.25][k];
+    const x0 = [3.5, 5.5, 5.0][k], p = [2, 2, 3][k], r = [0.54, 0.60, 0.75][k];
+    const tiers = [0.58, 0.74, 0.88, 1.00];
+    let dots = '';
+    for (let j = 0; j < 4; j++) {
+      for (let i = 3 - j; i < 4; i++) {
+        const cx = x0 + i * p, cy = x0 + j * p;
+        const tier = i + j - 3; // 0, 1, 2, 3
+        const opAttr = (mode === 'fade' && tiers[tier] < 0.99) ? ' fill-opacity="' + tiers[tier] + '"' : '';
+        dots += '<path' + opAttr + ' d="M' + (cx - r).toFixed(3) + ' ' + cy.toFixed(3) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * r).toFixed(3) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r).toFixed(3) + ' 0z"/>';
+      }
+    }
+    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1"><rect x="' + fx + '" y="' + fx + '" width="' + fw + '" height="' + fw + '" rx="' + rx + '"/><g fill="currentColor" stroke="none">' + dots + '</g></svg>';
+  }
+
+  const J_DEFS = {
+    pipe: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="' + J_PATHS.pipe + '"/>' +
+             '<path stroke-linecap="butt" stroke-width="1" stroke-dasharray="5.2 2 1.8 2 5.2" d="M6.5 16.5V13.5A7 7 0 0 1 13.5 6.5H16.5"/></svg>',
+        tag: 'crisp .5 walls (2.5 & 10.5) + 3-px gaps + optical elbow',
+        note: 'J: crisp .5 walls (2.5 & 10.5), dead-centre 6.5 line (3 px clear each side), optical elbow'
+      };
+    },
+    hand: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path stroke-width="1" d="M5.5 11V4.25M8.5 9.5V3.25M11.5 9.5V3.25M14.5 10V4.25M17.5 12.5V5.75M8.5 17.5H12.5"/>' +
+             '<path stroke-width="1.08" d="M5.5 4.25a1.5 1.5 0 0 1 3 0M8.5 3.25a1.5 1.5 0 0 1 3 0M11.5 4.25a1.5 1.5 0 0 1 3 0M14.5 5.75a1.5 1.5 0 0 1 3 0"/>' +
+             '<path stroke-width="1.1" d="M5.5 11l-1.55-.85a1.35 1.35 0 0 0-1.85.5c-.28.48-.22 1.08.12 1.55l3.15 4.05c.62.8 1.58 1.25 2.63 1.25M12.5 17.5a5 5 0 0 0 5-5"/></svg>',
+        tag: '4 equal 3-px fingers on .5 (2 clear px each) + optical palm',
+        note: 'J: all 4 fingers 3.0 px wide on .5 (5.5..17.5, 2 clear px inside each) + optical palm'
+      };
+    },
+    magnet: function () {
+      return {
+        svg: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1">' +
+             '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="' + J_PATHS.snap + '"/></svg>',
+        tag: 'crisp .5 legs (2.5, 5.5, 10.5, 13.5), 4-px slot, optical U',
+        note: 'J: crisp .5 legs (2 px inside legs, 4 px centre slot) + optical U-arch'
+      };
+    },
+    undo: function () {
+      return {
+        svg: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path fill="currentColor" stroke="none" d="' + J_PATHS.undo + '"/>' +
+             '<path stroke-width="1.12" d="M5.6 2.6L2.6 5.5l3 2.9"/></svg>',
+        tag: 'native 16×16 grid: crisp .5 shafts (5.5 & 12.5) + optical U',
+        note: 'J: native 16×16 grid (unscaled) with crisp .5 shafts (5.5 & 12.5) + optical U-bend'
+      };
+    },
+    rotref: function () {
+      return {
+        svg: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+             '<rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/>' +
+             '<path fill="currentColor" stroke="none" d="' + J_PATHS.rotref + '"/>' +
+             '<path stroke-width="1.05" d="M6.8 11.1L8.55 13.25 6.25 14.95"/></svg>',
+        tag: 'optical r 5.32 contour + tangent arrow + crisp 2×2 pivot',
+        note: 'J: optical r 5.32 contour (0.86 peak all round) + tangent arrow + 2×2 pivot'
+      };
+    },
+    circle: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path fill="currentColor" fill-rule="evenodd" d="' + J_PATHS.circle + '"/></svg>',
+        tag: 'optical ring (r 6.32, w 1.04→1.15: 0.86 peak all round)',
+        note: 'J: optical contour (1.04 px cardinals, 1.15 px diagonals → uniform 0.86 peak)'
+      };
+    },
+    oval: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path fill="currentColor" fill-rule="evenodd" d="' + J_PATHS.oval + '"/></svg>',
+        tag: 'optical 7.32 × 5.28 ring (uniform 0.86 peak all round)',
+        note: 'J: optical 7.32 × 5.28 contour (1.04 px cardinals, 1.15 px diagonals)'
+      };
+    },
+    callout: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path stroke-width="1.12" d="M4.5 15.5l4.85-4.85"/>' +
+             '<path fill="currentColor" stroke="none" d="M2 15h3v3H2z"/>' +
+             '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="' + J_PATHS.callRing + '"/>' +
+             '<path stroke-width="1" stroke-linecap="butt" d="M12.5 5.2V9.8"/>' +
+             '<path stroke-width="1.08" d="M11.35 6.35L12.5 5.35"/></svg>',
+        tag: 'crisp 12.5 "1" stem + optical r 4.35 ring + 3×3 anchor',
+        note: 'J: crisp 1-px "1" stem on 12.5 inside optical r 4.35 ring + 1.12 px diagonal'
+      };
+    },
+    snappt: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path d="M2.5 7.5H8.6M13.5 13.4V18.5"/>' +
+             '<path class="ipink-fill" fill-rule="evenodd" d="' + J_PATHS.snapRing + '"/>' +
+             '<path class="ipink" d="M9.6 7.5H17.4M13.5 3.6V11.4"/></svg>',
+        tag: 'crisp .5 corner & crosshair + optical r 3.32 pink ring',
+        note: 'J: razor-sharp .5 corner & pink crosshair + optical r 3.32 pink ring'
+      };
+    },
+    cloud: function () {
+      return {
+        svg: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.06" stroke-linecap="round" stroke-linejoin="round">' +
+             '<path d="M4.3 6.3C4.8 4.25 7.2 4.15 7.9 5.75C8.6 4.22 11.4 4.22 12.1 5.75C12.8 4.15 15.2 4.25 15.7 6.3C17.55 6.7 17.75 9.2 16.2 10.0C17.75 10.8 17.55 13.3 15.7 13.7C15.2 15.75 12.8 15.85 12.1 14.25C11.4 15.78 8.6 15.78 7.9 14.25C7.2 15.85 4.8 15.75 4.3 13.7C2.45 13.3 2.25 10.8 3.8 10.0C2.25 9.2 2.45 6.7 4.3 6.3Z"/></svg>',
+        tag: '10-bump CAD cloud, .32/.68 equalized crests',
+        note: 'J: 10-bump CAD revision cloud with equalized 2-px crests on all 10 lobes'
+      };
+    },
+    opacity: function (iop) {
+      if (iop === '6') return { svg: opacityJ('6'), tag: 'J-6 · 6 crisp dots, 100% frame', note: 'J: full-contrast 11×11 frame on .5 + crisp pixel-centred dot lattice' };
+      return { svg: opacityJ('10'), tag: 'J-10 · 10 crisp .5 dots, 100% frame', note: 'J: full-contrast 11×11 frame on .5 + 10 crisp pixel-centred dots' };
+    }
+  };
+  const I = {
+
+  pipe: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M17.3 2.7H13.5A10.8 10.8 0 0 0 2.7 13.5V17.3H10.3V13.5A3.2 3.2 0 0 1 13.5 10.3H17.3Z"/><path d="M18.5 6.5H13.5A7 7 0 0 0 6.5 13.5V18.5" stroke-width="1" stroke-dasharray="7.5 2 2 2 7.5" stroke-linecap="butt" opacity=".85"/></svg>',
+  hand: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.03" stroke-linecap="round" stroke-linejoin="round"><path d="M5.3 10.5V6.1a1.55 1.55 0 0 1 3.1 0V4.6a1.55 1.55 0 0 1 3.1 0V5.1a1.55 1.55 0 0 1 3.1 0V7.1a1.55 1.55 0 0 1 3.1 0V12.4a4.9 4.9 0 0 1-4.9 4.9H10.6c-1.65 0-2.95-.52-4.05-1.62L2.8 11.9a1.45 1.45 0 0 1 2.05-2.05L5.3 10.3Z"/><path d="M8.4 6.1v3.7M11.5 5.1v4.7M14.6 7.1v2.7" stroke-width="1" opacity=".9"/></svg>',
+  magnet: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 2.5v5.5a4.7 4.7 0 0 0 9.4 0V2.5H9.8v5.5a1.8 1.8 0 0 1-3.6 0V2.5Z"/><path d="M3.3 5.5h2.9M9.8 5.5h2.9" stroke-width="1" stroke-linecap="butt"/></svg>',
+  undo: '<svg width="18" height="18" viewBox="-1 -1 18 18" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.3L2.5 6.3l3 3"/><path d="M2.5 6.3H9.8a3.7 3.7 0 0 1 0 7.4H7.2"/></svg>',
+  rotref: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.06" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 8A5.25 5.25 0 1 1 8 13.25H6.75"/><path d="M8.75 11.25l-2 2 2 2"/><rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/></svg>',
+  circle: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.05"><circle cx="10" cy="10" r="6.25"/></svg>',
+  oval: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.05"><ellipse cx="10" cy="10" rx="7.25" ry="5.2"/></svg>',
+  callout: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="7.35" r="4.35"/><path d="M12.5 5.55v3.85M11.4 6.55l1.1-1" stroke-width="1"/><path d="M9.42 10.43L5.2 14.65"/><rect x="3" y="14" width="3" height="3" fill="currentColor" stroke="none"/></svg>',
+  snappt: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5H8.7M13.5 12.3v6.2"/><circle cx="13.5" cy="7.5" r="3.4" class="ipink" stroke-width="1.05"/><path d="M13.5 2.5v10M8.5 7.5h10" class="ipink"/></svg>',
+    cloud: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"><path d="' + CLOUD_I_PATH + '"/></svg>',
+    opacity: function () { return opacityI10(); }
+  };
+  const J = {};
+  Object.keys(J_DEFS).forEach(function (k) { J[k] = function () { return J_DEFS[k]('10').svg; }; });
+  return { I: I, J: J };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const U = DT.uiShared, d = window.devicePixelRatio || 1, K = 6;
+  matchMedia('(resolution: ' + d + 'dppx)').addEventListener('change', function () { location.reload(); });
+  const TOOLS = [
+    { id: 'pipe', name: 'Pipe', slot: 'bar', A: ['TOOL_ICON', 'pipe', 20] },
+    { id: 'hand', name: 'Move view', slot: 'bar', A: ['TOOL_ICON', 'pan', 20] },
+    { id: 'circle', name: 'Circle', slot: 'bar', A: ['TOOL_ICON', 'circle', 20] },
+    { id: 'oval', name: 'Oval', slot: 'bar', A: ['TOOL_ICON', 'oval', 20] },
+    { id: 'round', name: 'Rounded rectangle', slot: 'bar', A: ['TOOL_ICON', 'round', 20] },
+    { id: 'free', name: 'Freehand', slot: 'bar', A: ['TOOL_ICON', 'free', 20] },
+    { id: 'cloud', name: 'Cloud', slot: 'bar', A: ['TOOL_ICON', 'cloud', 20] },
+    { id: 'callout', name: 'Callout', slot: 'bar', A: ['TOOL_ICON', 'call', 20] },
+    { id: 'snappt', name: 'Snap point', slot: 'bar', A: ['TOOL_ICON', 'snappt', 20] },
+    { id: 'undo', name: 'Undo', slot: 'button', A: ['ICON', 'undo', 18] },
+    { id: 'redo', name: 'Redo', slot: 'button', A: ['ICON', 'redo', 18] },
+    { id: 'magnet', name: 'Snap magnet', slot: 'button', A: ['ICON', 'snap', 16] },
+    { id: 'rotref', name: 'Rotate by reference', slot: 'button', A: ['ICON', 'rotref', 16] },
+    { id: 'opacity', name: 'Opacity', slot: 'field', A: 'opacity' }
+  ];
+  const REFS = [['Line', 'line'], ['Arrow', 'arrow'], ['Bent line', 'arc'], ['Edit points', 'node'], ['Rectangle', 'rect']];
+  const NOTES = {
+    pipe: 'smaller elbow, longer legs, the dot in the middle of the bend, equal gaps on the diagonal',
+    hand: 'Set I\'s four-finger hand, retuned', circle: 'radius chosen for an even ring', oval: 'even all round',
+    round: 'the rectangle with round corners, softened evenly', free: 'a soft wave, clean ends', cloud: 'deeper round bumps with clear cusps',
+    callout: 'even ring, the 1 crisp and full black', snappt: 'crisp corner and cross, even pink ring', undo: 'crisp arrowhead, even hook',
+    redo: 'today\'s drawing in the same language', magnet: 'even U, crisp poles', rotref: 'even arc, crisp arrowhead and dot', opacity: 'dots fading from top left to bottom right'
+  };
+  const OTHER = window.OTHER_SETS || {}, SETS_ALL = window.ICON_SETS || {};
+  const SETS = ['A', 'I', 'J', 'K'].concat(SETS_ALL.L ? ['L'] : []);
+  const NAMES = { A: 'A · today', I: 'I · Gemini', J: 'J · Gemini', K: 'K · this set', L: 'L · ' + ((SETS_ALL.L && SETS_ALL.L.name) || 'Set L') };
+  const ROWS = [];
+  TOOLS.forEach(function (t) {
+    ROWS.push({ key: t.id, tool: t, alt: false });
+    if (['K', 'L'].some(function (s) { return SETS_ALL[s] && SETS_ALL[s].alt && SETS_ALL[s].alt[t.id]; })) ROWS.push({ key: t.id + '-alt', tool: t, alt: true });
+  });
+  // icons of L that this page does not list get rows of their own
+  ['L'].forEach(function (s) {
+    const S = SETS_ALL[s]; if (!S || !S.icons) return;
+    Object.keys(S.icons).forEach(function (id) { if (!ROWS.some(function (r) { return r.tool.id === id; })) ROWS.push({ key: id, tool: { id: id, name: id, slot: 'bar' }, alt: false }); });
+    Object.keys(S.alt || {}).forEach(function (id) { if (!ROWS.some(function (r) { return r.key === id + '-alt'; })) ROWS.push({ key: id + '-alt', tool: { id: id, name: id, slot: 'bar' }, alt: true }); });
+  });
+
+  // today's icons (A): staged in #topbar, redrawn by the app's ui-pixels.js for this scaling, then copied
+  const A = {}, stage = document.getElementById('topbar');
+  function stageA() {
+    let html = '';
+    TOOLS.forEach(function (t) { if (t.A !== 'opacity') html += '<span data-k="' + t.id + '">' + U.svg(U[t.A[0]][t.A[1]], t.A[2], t.A[0] === 'ICON' ? 16 : 20) + '</span>'; });
+    REFS.forEach(function (r) { html += '<span data-k="ref-' + r[1] + '">' + U.svg(U.TOOL_ICON[r[1]], 20, 20) + '</span>'; });
+    stage.innerHTML = html;
+  }
+  function collectA() {
+    stage.querySelectorAll('span').forEach(function (s) { const g = s.querySelector('svg'); g.removeAttribute('style'); A[s.dataset.k] = g.outerHTML; });
+    A.opacity = U.opacityIcon(d);
+  }
+  function icon(set, row) {
+    const id = row.tool.id;
+    try {
+      if (set === 'A') return row.alt ? null : A[id] || null;
+      if (set === 'I' || set === 'J') { if (row.alt) return null; const f = OTHER[set] && OTHER[set][id]; return f ? (typeof f === 'function' ? f() : f) : null; }
+      const S = SETS_ALL[set]; if (!S) return null;
+      const f = row.alt ? S.alt && S.alt[id] : S.icons && S.icons[id];
+      return f ? f(d) : null;
+    } catch (e) { return null; }
+  }
+
+  // state
+  let zoom = false, blind = false, revealed = false, stripOrder = SETS.slice();
+  const order = {};
+  const picks = (function () { try { return JSON.parse(localStorage.getItem('setk-picks') || '{}'); } catch (e) { return {}; } })();
+  const savePicks = function () { try { localStorage.setItem('setk-picks', JSON.stringify(picks)); } catch (e) {} };
+  const shuffle = function (a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+  function setOrder() { ROWS.forEach(function (r) { order[r.key] = blind ? shuffle(SETS) : SETS.slice(); }); stripOrder = blind ? shuffle(SETS) : SETS.slice(); }
+  const masked = function () { return blind && !revealed; };
+
+  function rowName(r) { return r.tool.name + (r.alt ? ' · alternative' : ''); }
+  function pickText() {
+    const e = Object.keys(picks).map(function (k) { const r = ROWS.find(function (x) { return x.key === k; }); return r ? rowName(r) + ': ' + picks[k] : null; }).filter(Boolean);
+    document.getElementById('pickText').textContent = e.length ? e.join(', ') : 'none yet';
+  }
+  function panel(theme) {
+    const p = document.createElement('section');
+    p.className = 'panel ' + theme;
+    const refs = REFS.map(function (r) { return '<span class="s" title="' + r[0] + '">' + A['ref-' + r[1]] + '</span>'; }).join('');
+    const strips = stripOrder.map(function (set, i) {
+      const icons = function (slot) {
+        return ROWS.filter(function (r) { return !r.alt && r.tool.slot === slot; }).map(function (r) {
+          const g = icon(set, r); return '<span class="s ' + slot + '" title="' + r.tool.name + '">' + (g || '') + '</span>';
+        }).join('');
+      };
+      return '<div class="strip"><b>' + (masked() ? '#' + (i + 1) : set) + '</b>' + refs + '<span class="sep"></span>' + icons('bar') + '<span class="sep"></span>' + icons('button') + icons('field') + '</div>';
+    }).join('');
+    const heads = (blind ? SETS.map(function (s, i) { return 'Option ' + (i + 1); }) : SETS.map(function (s) { return NAMES[s]; })).map(function (h) { return '<th>' + h + '</th>'; }).join('');
+    const body = ROWS.map(function (r) {
+      const cols = order[r.key].map(function (set) {
+        const g = icon(set, r);
+        if (!g) return '<td><div class="none">–</div></td>';
+        return '<td><div class="cell' + (picks[r.key] === set ? ' picked' : '') + '" data-row="' + r.key + '" data-set="' + set + '"><span class="s ' + r.tool.slot + '">' + g + '</span>' + (blind && revealed ? '<span class="tag">' + set + '</span>' : '') + '</div></td>';
+      }).join('');
+      return '<tr><th>' + rowName(r) + '<small>' + (masked() ? 'pick the most even' : 'K: ' + (NOTES[r.tool.id] || '')) + '</small></th>' + cols + '</tr>';
+    }).join('');
+    p.innerHTML = '<div class="panel-head"><h2>' + (theme === 'light' ? 'Light' : 'Dark') + '</h2><span>true size: line, arrow, bent line, edit points, rectangle | toolbar | top bar | opacity field</span></div>' +
+      '<div class="strips">' + strips + '</div><table><thead><tr><th>Icon</th>' + heads + '</tr></thead><tbody>' + body + '</tbody></table>';
+    return p;
+  }
+  // every icon and enlargement on whole screen pixels (as the app's snapIcons does)
+  function align() {
+    const g = Array.from(document.querySelectorAll('.s svg, canvas.zoom'));
+    g.forEach(function (e) { e.style.position = e.style.left = e.style.top = ''; });
+    const o = g.map(function (e) { const r = e.getBoundingClientRect(); return [Math.round(r.x * d) / d - r.x, Math.round(r.y * d) / d - r.y]; });
+    g.forEach(function (e, i) { e.style.position = 'relative'; e.style.left = o[i][0] + 'px'; e.style.top = o[i][1] + 'px'; });
+  }
+  async function enlarge(s) {
+    const src = s.querySelector('svg'), css = getComputedStyle(s);
+    const W = parseFloat(src.getAttribute('width')) * d, n = Math.ceil(W - 0.001);
+    const c = src.cloneNode(true);
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.removeAttribute('style');
+    c.setAttribute('width', W); c.setAttribute('height', W); c.setAttribute('style', 'color:' + css.color);
+    const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    st.textContent = '.ipink{stroke:' + css.getPropertyValue('--accent') + '}.ipink-fill,.epink{fill:' + css.getPropertyValue('--accent') + ';stroke:none}.ifill{fill:' + css.getPropertyValue('--fill') + '}.itone{fill:' + css.getPropertyValue('--tone') + '}';
+    c.insertBefore(st, c.firstChild);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+    await img.decode();
+    const cv = document.createElement('canvas'); cv.width = cv.height = n; cv.className = 'zoom';
+    cv.style.width = cv.style.height = (n * K / d) + 'px';
+    const x = cv.getContext('2d'); x.fillStyle = css.backgroundColor; x.fillRect(0, 0, n, n); x.drawImage(img, 0, 0, W, W);
+    return cv;
+  }
+  let ver = 0;
+  async function render() {
+    const v = ++ver;
+    document.body.dataset.ready = '0';
+    const pct = Math.round(d * 100), el = document.getElementById('scaleInfo');
+    el.textContent = 'This screen: ' + pct + ' %' + (pct === 100 || pct === 125 || pct === 150 ? '' : ' (browser zoom not 100 %? Ctrl + 0)');
+    el.classList.toggle('warn', !(pct === 100 || pct === 125 || pct === 150));
+    document.getElementById('themes').replaceChildren(panel('light'), panel('dark'));
+    document.body.classList.toggle('magnified', zoom);
+    pickText();
+    if (zoom) {
+      const t = Array.from(document.querySelectorAll('#themes .cell .s'));
+      const cs = await Promise.all(t.map(enlarge));
+      if (v !== ver) return;
+      t.forEach(function (s, i) { s.after(cs[i]); });
+    }
+    align();
+    document.body.dataset.ready = '1';
+  }
+  document.getElementById('themes').addEventListener('click', function (e) {
+    const c = e.target.closest('.cell'); if (!c) return;
+    const k = c.dataset.row, s = c.dataset.set;
+    if (picks[k] === s) delete picks[k]; else picks[k] = s;
+    savePicks(); render();
+  });
+  document.getElementById('btnClear').addEventListener('click', function () { Object.keys(picks).forEach(function (k) { delete picks[k]; }); savePicks(); render(); });
+  document.getElementById('btnZoom').addEventListener('click', function () { zoom = !zoom; this.setAttribute('aria-pressed', String(zoom)); this.textContent = zoom ? 'Hide enlarged pixels' : 'Show enlarged pixels'; render(); });
+  document.getElementById('btnBlind').addEventListener('click', function () {
+    blind = !blind; revealed = false; this.setAttribute('aria-pressed', String(blind));
+    const r = document.getElementById('btnReveal'); r.hidden = !blind; r.textContent = 'Reveal names';
+    setOrder(); render();
+  });
+  document.getElementById('btnReveal').addEventListener('click', function () { revealed = !revealed; this.textContent = revealed ? 'Hide names' : 'Reveal names'; render(); });
+  window.addEventListener('resize', function () { if (document.body.dataset.ready === '1') align(); });
+  setOrder();
+  stageA();
+  // wait until ui-pixels.js has redrawn today's icons for this scaling
+  (function wait(n) {
+    const done = Array.prototype.every.call(stage.querySelectorAll('svg'), function (g) { return g._hd === d; });
+    if (done || n > 200) { collectA(); render(); } else requestAnimationFrame(function () { wait(n + 1); });
+  })(0);
+})();
+</script>
+<script src="../../../js/ui-pixels.js"></script>
+</body>
+</html>

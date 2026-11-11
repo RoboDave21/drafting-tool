@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set L · solid icons beside A, I, J (and K)</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #182422; background: #ebefed; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { max-width: 1760px; margin: 0 auto; padding: 24px 20px 44px; }
+  header { background: #fff; border: 1px solid #cdd8d4; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; }
+  .kicker { margin: 0; color: #1f6357; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 4px 0 8px; letter-spacing: -.02em; }
+  .intro { margin: 0 0 10px; max-width: 96ch; color: #3f524e; }
+  .intro b { color: #182422; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid #e3ebe8; }
+  .ctrl-group { display: inline-flex; align-items: center; gap: 4px; background: #eff4f2; padding: 3px; border-radius: 7px; border: 1px solid #d4e0dc; }
+  .ctrl-group > span { font-size: 12px; font-weight: 600; color: #3f524e; padding: 0 6px; }
+  button { border: 1px solid #8aa39c; background: #fff; padding: 6px 11px; border-radius: 6px; color: #183d36; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .ctrl-group button { border-color: transparent; background: transparent; padding: 4px 9px; border-radius: 5px; }
+  button[aria-pressed="true"] { background: #185a4e; color: #fff; border-color: #185a4e; }
+  button:hover:not([aria-pressed="true"]) { background: #e3efec; }
+  label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #183d36; cursor: pointer; }
+  .scale-pill { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #184b40; background: #dff0eb; padding: 5px 10px; border-radius: 6px; }
+  .scale-pill.warn { background: #fff3cd; color: #7a5200; border: 1px solid #e5c76b; }
+  .verdict-bar { margin-top: 10px; padding: 8px 12px; background: #f4f8f6; border: 1px solid #cfe0da; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+  .verdict-bar code { font-family: Consolas, monospace; font-size: 12px; color: #13463c; word-break: break-word; }
+  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel { --bar: #ffffff; --button: #f0f0f0; --ink: #1e1e1e; --muted: #586562; --rule: #e1e7e4; --accent: #c026d3; --ifill: #ffffff; --itone: #b3b3b3; --pick: #16a34a;
+    background: var(--bar); color: var(--ink); border: 1px solid #ccd6d2; border-radius: 10px; min-width: 0; overflow: hidden; }
+  .panel.dark { --bar: #2c2c2c; --button: #3b3b3b; --ink: #f2f2f2; --muted: #b5bfbc; --rule: #444a48; --accent: #e879f9; --ifill: #3b3b3b; --itone: #808080; --pick: #4ade80; border-color: #3d4341; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  .panel-head h2 { margin: 0; font-size: 16px; }
+  .panel-head span { font-size: 12px; color: var(--muted); }
+  .strips-box { padding: 8px 14px 10px; border-bottom: 1px solid var(--rule); }
+  .strip-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .strip-lbl { width: 30px; font-size: 11.5px; font-weight: 700; color: var(--muted); flex: none; }
+  .strip-icons { display: flex; align-items: center; flex-wrap: nowrap; }
+  .strip-icons .sep { width: 1px; height: 22px; background: var(--rule); margin: 0 4px; }
+  .strip-icons .sample { width: 32px; height: 32px; }
+  .strip-icons .sample.button { width: 24px; height: 24px; border-radius: 4px; margin: 0 2px; }
+  .strip-icons .sample.field { width: 24px; height: 24px; border-radius: 4px; margin: 0 0 0 4px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th { font-size: 12px; font-weight: 650; text-align: center; color: var(--muted); }
+  thead th:first-child, tbody th { text-align: left; padding-left: 14px; width: 22%; }
+  tbody th { font-size: 13.5px; font-weight: 650; line-height: 1.25; padding-top: 10px; }
+  tbody th small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 4px 2px; border-radius: 6px; cursor: pointer; border: 1.5px solid transparent; }
+  .cell:hover { background: rgba(128, 128, 128, .08); }
+  .cell.picked { border-color: var(--pick); background: rgba(22, 163, 74, .08); }
+  .cell.none { cursor: default; color: var(--muted); font-size: 11px; padding-top: 14px; }
+  .sample { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 4px; background: var(--bar); color: var(--ink); flex: none; }
+  .sample.button { background: var(--button); width: 28px; height: 28px; border-radius: 4px; }
+  .sample.field { width: 24px; height: 24px; margin: 2px; background: var(--button); }
+  .sample svg { display: block; overflow: visible; }
+  .ipink, .accent { stroke: var(--accent); } .ipink-fill, .epink { fill: var(--accent); stroke: none; }
+  .ifill { fill: var(--ifill); } .itone { fill: var(--itone); }
+  body.soft .sample { color: color-mix(in srgb, var(--ink) 85%, var(--bar)); }
+  body.soft .sample.button, body.soft .sample.field { color: color-mix(in srgb, var(--ink) 85%, var(--button)); }
+  .tag { font-size: 10.5px; line-height: 1.2; color: var(--muted); text-align: center; min-height: 13px; }
+  .zoom { display: block; image-rendering: pixelated; outline: 1px solid var(--rule); margin: 2px auto 0; }
+  footer { margin-top: 14px; color: #465a56; font-size: 12.5px; }
+  #holder { position: absolute; left: -400px; top: 0; width: 300px; }
+  @media (max-width: 1100px) { .themes { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<!-- what the app's ui-pixels.js expects to find; #topbar holds today's icons (A) while the app's own code redraws them for this screen -->
+<div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
+<div id="holder"><div id="topbar"></div></div>
+<main>
+  <header>
+    <p class="kicker">Drafting tool · icon research · round 115b</p>
+    <h1>Set L (solid) beside today (A), Set I, Set J<span id="kWord"></span></h1>
+    <p class="intro">
+      <b>Set L:</b> icons that combine bends and straight lines get one fuller line for their whole outline, straight parts included
+      (1.4 px at 100 %, 2 screen pixels at 125 / 150 %), so every bend keeps a dark core; straight lines sit in the middle of a pixel,
+      with an equal faint pixel on each side. Thin details (the pipe's centre line, finger lines, the callout's 1, the snap point's
+      cross) stay 1 px and full black. Line, arrow, bent line, edit points and the rectangle are today's icons, shown first in every row
+      for comparison. Look at true size first, then the 6× view.
+    </p>
+    <div class="controls">
+      <button type="button" id="btnZoom" aria-pressed="false">Show 6× pixel view</button>
+      <button type="button" id="btnBlind" aria-pressed="false">Blind mode (shuffle &amp; hide names)</button>
+      <button type="button" id="btnReveal" hidden>Reveal names</button>
+      <div class="ctrl-group" role="group" aria-label="L cloud"><span>L cloud:</span>
+        <button type="button" data-lc="0" aria-pressed="true">3 + 2 bumps</button><button type="button" data-lc="1" aria-pressed="false">2 + 2 bumps</button></div>
+      <div class="ctrl-group" role="group" aria-label="L opacity"><span>L opacity:</span>
+        <button type="button" data-lo="0" aria-pressed="true">fading squares</button><button type="button" data-lo="1" aria-pressed="false">growing squares</button></div>
+      <div class="ctrl-group" role="group" aria-label="L undo"><span>L undo:</span>
+        <button type="button" data-lu="0" aria-pressed="true">hook</button><button type="button" data-lu="1" aria-pressed="false">round</button></div>
+      <label class="chk"><input type="checkbox" id="chkSoft"> Softer icon colour (85 %, like Excel)</label>
+      <span class="scale-pill" id="scaleInfo"></span>
+    </div>
+    <div class="verdict-bar">
+      <span><b>Your picks</b> (click an icon in the table; a mix of sets is fine): <code id="pickText">none selected yet</code></span>
+      <button type="button" id="btnClearPicks">Clear picks</button>
+    </div>
+  </header>
+  <div class="themes" id="themes"></div>
+  <footer>Keep the browser zoom at <b>100 %</b> (Ctrl + 0). Every icon sits on whole screen pixels. A is drawn by the app's own code
+    (ui-icons.js, ui-pixels.js); I and J exactly as on the third opinion's page; L by set-l.js.</footer>
+</main>
+
+<script>window.DT = {};</script>
+<script src="../../../js/core-geom.js"></script>
+<script>
+  DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
+  DT.motion = { still: function (f) { f(); } };
+</script>
+<script src="../../../js/ui-icons.js"></script>
+<script src="ij.js"></script>
+<script src="set-l.js"></script>
+<script src="../set-k/set-k.js" onerror="void 0"></script>
+<script>
+(function () {
+  'use strict';
+  const U = DT.uiShared, ICON = U.ICON, TI = U.TOOL_ICON, svg = U.svg;
+  const dpr = window.devicePixelRatio || 1;
+  // another screen or zoom: draw everything again
+  matchMedia('(resolution: ' + dpr + 'dppx)').addEventListener('change', function () { location.reload(); });
+
+  const ROWS = [
+    ['pipe', 'Pipe', 'bar', 'L: walls and bend one width; centre line, dot and dashes 1 px; equal gaps'],
+    ['hand', 'Move view', 'bar', 'L: four fingers, round palm, finger lines 1 px'],
+    ['circle', 'Circle', 'bar', 'L: no centre dot, even ring'],
+    ['oval', 'Oval', 'bar', 'L: even ring'],
+    ['round', 'Rounded rectangle', 'bar', 'L: judge it beside the 1 px rectangle (first in each strip)'],
+    ['free', 'Freehand', 'bar', 'L: your plain wave, fuller line'],
+    ['cloud', 'Cloud', 'bar', 'L: a square cloud, deep bumps, clear points'],
+    ['callout', 'Callout', 'bar', 'L: the 1 in full black'],
+    ['snappt', 'Snap point', 'bar', 'L: pink ring fuller, cross and lines 1 px'],
+    ['undo', 'Undo', 'button', 'L: today’s hook, fuller line (round undo: L undo switch)'],
+    ['redo', 'Redo', 'button', 'L: today’s idea, fuller line'],
+    ['magnet', 'Snap magnet', 'button', 'L: simpler: one U line, filled poles'],
+    ['rotref', 'Rotate by reference', 'button', 'L: fuller arc, 2 × 2 pivot'],
+    ['opacity', 'Opacity', 'field', 'L: no frame, lightest top left, darkest bottom right']
+  ];
+  const REFS = [['Line', 'line'], ['Arrow', 'arrow'], ['Bent line', 'arc'], ['Edit points', 'node'], ['Rectangle', 'rect']];
+  // today's icons (A), as the app draws them
+  const A_SRC = {
+    pipe: svg(TI.pipe, 20, 20), hand: svg(TI.pan, 20, 20), circle: svg(TI.circle, 20, 20), oval: svg(TI.oval, 20, 20), round: svg(TI.round, 20, 20),
+    free: svg(TI.free, 20, 20), cloud: svg(TI.cloud, 20, 20), callout: svg(TI.call, 20, 20), snappt: svg(TI.snappt, 20, 20),
+    undo: svg(ICON.undo, 16), redo: svg(ICON.redo, 16), magnet: svg(ICON.snap, 16), rotref: svg(ICON.rotref, 16)
+  };
+  REFS.forEach(function (r) { A_SRC['ref_' + r[1]] = svg(TI[r[1]], 20, 20); });
+  const holder = document.getElementById('topbar');
+  holder.innerHTML = Object.keys(A_SRC).map(function (k) { return '<span data-k="' + k + '">' + A_SRC[k] + '</span>'; }).join('');
+  const A = {};
+
+  let showZoom = false, blind = false, revealed = false, lCloud = 0, lOp = 0, lUndo = 0;
+  const picks = {}, order = {};
+  const SETS = function () { const s = ['A', 'I', 'J']; if (window.ICON_SETS.K) s.push('K'); s.push('L'); return s; };
+  function sample(setKey, id) {
+    if (setKey === 'A') return id === 'opacity' ? U.opacityIcon(dpr) : A[id] || null;
+    const S = window.ICON_SETS[setKey]; if (!S) return null;
+    if (setKey === 'L' && id === 'cloud' && lCloud) return S.alt.cloud(dpr);
+    if (setKey === 'L' && id === 'opacity' && lOp) return S.alt.opacity(dpr);
+    if (setKey === 'L' && id === 'undo' && lUndo) return S.alt.undo(dpr);
+    const f = S.icons[id];
+    try { return f ? f(dpr) : null; } catch (e) { return null; }
+  }
+  function label(setKey) { return { A: 'A · today', I: 'I · Gemini soft', J: 'J · Gemini crisp', K: 'K · ' + ((window.ICON_SETS.K || {}).name || 'Set K'), L: 'L · solid' }[setKey]; }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function initOrder() { const s = SETS(); ROWS.forEach(function (r) { order[r[0]] = blind ? shuffle(s) : s; }); order._strips = blind ? shuffle(s) : s; }
+
+  function panel(theme) {
+    const p = document.createElement('section');
+    p.className = 'panel ' + theme.toLowerCase();
+    const masked = blind && !revealed, sets = SETS();
+    const strips = order._strips.map(function (k, n) {
+      const refs = REFS.map(function (r) { return '<div class="sample" title="' + r[0] + ' (today)">' + A['ref_' + r[1]] + '</div>'; }).join('');
+      const icons = ROWS.map(function (r, i) {
+        const s = sample(k, r[0]);
+        const sep = (i === 9 || i === 13) ? '<span class="sep"></span>' : '';
+        return sep + '<div class="sample ' + r[2] + '" title="' + r[1] + '">' + (s || '') + '</div>';
+      }).join('');
+      return '<div class="strip-row"><span class="strip-lbl">' + (masked ? '#' + (n + 1) : k) + '</span><div class="strip-icons">' + refs + '<span class="sep"></span>' + icons + '</div></div>';
+    }).join('');
+    // in blind mode every row has its own order, so the columns are options (revealed: the set's letter under each icon)
+    const heads = sets.map(function (k, i) { return '<th scope="col">' + (blind ? 'Option ' + (i + 1) : label(k)) + '</th>'; }).join('');
+    const rows = ROWS.map(function (r) {
+      const cols = order[r[0]].map(function (k, i) {
+        const s = sample(k, r[0]);
+        if (!s) return '<td><div class="cell none">—</div></td>';
+        const tag = masked ? 'Option ' + (i + 1) : (blind ? '<b>' + k + '</b>' : '');
+        return '<td><div class="cell' + (picks[r[0]] === k ? ' picked' : '') + '" data-id="' + r[0] + '" data-set="' + k + '"><div class="sample ' + r[2] + '">' + s + '</div><div class="tag">' + tag + '</div></div></td>';
+      }).join('');
+      return '<tr><th scope="row">' + r[1] + '<small>' + (masked ? 'Click the one that looks most even' : r[3]) + '</small></th>' + cols + '</tr>';
+    }).join('');
+    p.innerHTML = '<div class="panel-head"><h2>' + theme + '</h2><span>today’s line, arrow, bent line, edit points, rectangle → toolbar icons → top-bar buttons → opacity field</span></div>' +
+      '<div class="strips-box">' + strips + '</div><table><thead><tr><th scope="col">Icon</th>' + heads + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    return p;
+  }
+  function pickText() {
+    const e = [];
+    ROWS.forEach(function (r) { const k = picks[r[0]]; if (!k) return; e.push(r[1] + ': ' + (blind && !revealed ? 'Option ' + (order[r[0]].indexOf(k) + 1) : k + (k === 'L' && r[0] === 'cloud' && lCloud ? ' (2 + 2)' : k === 'L' && r[0] === 'opacity' && lOp ? ' (growing)' : k === 'L' && r[0] === 'undo' && lUndo ? ' (round)' : ''))); });
+    document.getElementById('pickText').textContent = e.length ? e.join(', ') : 'none selected yet';
+  }
+  // every icon on whole screen pixels
+  function align() {
+    const g = Array.from(document.querySelectorAll('.sample svg, canvas.zoom'));
+    g.forEach(function (s) { s.style.position = s.style.left = s.style.top = ''; });
+    const off = g.map(function (s) { const r = s.getBoundingClientRect(); return [Math.round(r.x * dpr) / dpr - r.x, Math.round(r.y * dpr) / dpr - r.y]; });
+    g.forEach(function (s, i) { s.style.position = 'relative'; s.style.left = off[i][0] + 'px'; s.style.top = off[i][1] + 'px'; });
+  }
+  async function enlarge(box) {
+    const src = box.querySelector('svg'), size = Number(src.getAttribute('width')) * dpr, side = Math.ceil(size - 0.0001);
+    const cv = document.createElement('canvas'); cv.className = 'zoom'; cv.width = cv.height = side;
+    cv.style.width = cv.style.height = (side * 6 / dpr) + 'px';
+    const css = getComputedStyle(box), c = src.cloneNode(true);
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const vb = c.getAttribute('viewBox').split(/[\s,]+/).map(Number); vb[2] *= side / size; vb[3] *= side / size;
+    c.setAttribute('viewBox', vb.join(' ')); c.setAttribute('width', side); c.setAttribute('height', side); c.removeAttribute('style');
+    c.style.color = css.color;
+    const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    st.textContent = '.accent,.ipink{stroke:' + css.getPropertyValue('--accent') + '}.ipink-fill,.epink{fill:' + css.getPropertyValue('--accent') + ';stroke:none}.ifill{fill:' + css.getPropertyValue('--ifill') + '}.itone{fill:' + css.getPropertyValue('--itone') + '}';
+    c.prepend(st);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+    await img.decode();
+    const x = cv.getContext('2d'); x.fillStyle = css.backgroundColor; x.fillRect(0, 0, side, side); x.drawImage(img, 0, 0);
+    return cv;
+  }
+  let ver = 0;
+  async function render() {
+    const v = ++ver;
+    document.body.dataset.ready = '0';
+    const pct = Math.round(dpr * 100), el = document.getElementById('scaleInfo');
+    el.textContent = 'This screen: ' + pct + ' %' + (pct === 100 || pct === 125 || pct === 150 ? '' : ' (set the browser zoom to 100 %: Ctrl + 0)');
+    el.classList.toggle('warn', !(pct === 100 || pct === 125 || pct === 150));
+    document.getElementById('kWord').textContent = window.ICON_SETS.K ? ' and Set K' : '';
+    document.getElementById('themes').replaceChildren(panel('Light'), panel('Dark'));
+    pickText();
+    align();
+    if (showZoom) {
+      const t = Array.from(document.querySelectorAll('#themes td .sample'));
+      const c = await Promise.all(t.map(enlarge));
+      if (v !== ver) return;
+      t.forEach(function (s, i) { s.after(c[i]); });
+      align();
+    }
+    document.body.dataset.ready = '1';
+  }
+
+  document.getElementById('themes').addEventListener('click', function (e) {
+    const c = e.target.closest('.cell[data-id]'); if (!c) return;
+    const id = c.dataset.id, k = c.dataset.set;
+    if (picks[id] === k) delete picks[id]; else picks[id] = k;
+    render();
+  });
+  document.getElementById('btnClearPicks').addEventListener('click', function () { Object.keys(picks).forEach(function (k) { delete picks[k]; }); render(); });
+  document.getElementById('btnZoom').addEventListener('click', function () { showZoom = !showZoom; this.setAttribute('aria-pressed', String(showZoom)); this.textContent = showZoom ? 'Hide 6× pixel view' : 'Show 6× pixel view'; render(); });
+  document.getElementById('btnBlind').addEventListener('click', function () {
+    blind = !blind; revealed = false; this.setAttribute('aria-pressed', String(blind));
+    const r = document.getElementById('btnReveal'); r.hidden = !blind; r.textContent = 'Reveal names';
+    initOrder(); render();
+  });
+  document.getElementById('btnReveal').addEventListener('click', function () { revealed = !revealed; this.textContent = revealed ? 'Hide names again' : 'Reveal names'; render(); });
+  document.querySelectorAll('[data-lc]').forEach(function (b) { b.addEventListener('click', function () { lCloud = +b.dataset.lc; document.querySelectorAll('[data-lc]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); }); });
+  document.querySelectorAll('[data-lo]').forEach(function (b) { b.addEventListener('click', function () { lOp = +b.dataset.lo; document.querySelectorAll('[data-lo]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); }); });
+  document.querySelectorAll('[data-lu]').forEach(function (b) { b.addEventListener('click', function () { lUndo = +b.dataset.lu; document.querySelectorAll('[data-lu]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); }); });
+  document.getElementById('chkSoft').addEventListener('change', function () { document.body.classList.toggle('soft', this.checked); render(); });
+  window.addEventListener('resize', function () { if (document.body.dataset.ready === '1') align(); });
+
+  // wait until the app's ui-pixels.js has drawn today's icons for this screen, then keep them as markup
+  (function wait(n) {
+    const all = Array.from(holder.querySelectorAll('svg'));
+    if (all.every(function (g) { return g._hd === dpr; }) || n > 120) {
+      all.forEach(function (g) {
+        const c = g.cloneNode(true); c.removeAttribute('style'); c.removeAttribute('data-ax'); c.removeAttribute('data-ay');
+        A[g.parentElement.dataset.k] = c.outerHTML;
+      });
+      window.ICON_SETS.A = { name: 'A today', icons: {} };
+      ROWS.forEach(function (r) { window.ICON_SETS.A.icons[r[0]] = function () { return sample('A', r[0]); }; });
+      delete window.ICON_SETS.A.icons.opacity;
+      initOrder(); render();
+      window.L_READY = true;
+    } else requestAnimationFrame(function () { wait(n + 1); });
+  })(0);
+})();
+</script>
+<script src="../../../js/ui-pixels.js"></script>
+</body>
+</html>

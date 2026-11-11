@@ -1,9 +1,11 @@
-# Icon research (parked)
+# Icon research
 
-**Status, 2026-11-09: parked by David, nothing decided.** The app's icons stay exactly as they are (the state of round
-102). No icon in `js/` was changed by any of the icon rounds 109a to 109d; everything they made lives in this folder.
+**Status, 2026-11-11: reopened by David; Sets K and L wait for his look.** Open
+[set-k/set-k.html](set-k/set-k.html): it shows today's icons, I, J, K and L side by side. Nothing is decided: the app's
+icons stay exactly as they are (the state of round 102). No icon in `js/` was changed by any icon round (109a to 109d,
+115a, 115b); everything they made lives in this folder. It was parked from 2026-11-09 to 2026-11-11.
 
-**Why it is parked (his words, summarised):** choosing icons needs a lot of manual checking and comparing on his own
+**Why it was parked (his words, summarised):** choosing icons needs a lot of manual checking and comparing on his own
 screens, and research with other AIs and on his own. No drawing process has been found yet that works, so none is
 written down as a rule. He wants to come back to it later and find the very best process, then choose.
 
@@ -22,13 +24,18 @@ at the time, and most of them failed when he looked at them. The binding icon ru
 | [third-opinion/report.md](third-opinion/report.md) | The third AI's first report (Gemini in Antigravity, 2026-11-10): a review of G and H icon by icon, a pilot study (total ink, peak darkness, spread of straights against bends, `pilot-metrics.json`) and its own "Set I". |
 | [third-opinion/report-j.md](third-opinion/report-j.md) | The third AI's second report: "Set J", sharpest for a 2K screen at 100 % (crisp straights, slightly heavier bends, whole-pixel gaps), with its generator functions. |
 | [third-opinion/set-i.html](third-opinion/set-i.html), [set-j.html](third-opinion/set-j.html) | The third AI's comparison pages: G, H and I (and J) side by side, light and dark, a 6x pixel view, a blind mode (names hidden, order shuffled) and picks per icon. Double-click; the two pages link to each other. |
+| [set-k/set-k.html](set-k/set-k.html) | **The current comparison page** (round 115a): A today, I, J, K and L, true size beside line, arrow, bent line, edit points and the rectangle, an enlarged pixel view, light and dark, blind mode, picks; alternatives (cloud, opacity) as extra rows. Double-click, Ctrl+0. Its `k-*.png` screenshots show Set L's first, round undo (later redrawn as a hook; the page itself is current). |
+| [set-k/report.md](set-k/report.md), `set-k.js`, `measure.js` | Set K, "soft and even": Set I refined. One line of 1.0 to 1.1 screen px per icon, straights next to a bend softened evenly on both sides, every bend's radius and centre chosen by measuring; the report, the set, the measuring script. |
+| [set-l/report.md](set-l/report.md), [set-l/set-l.html](set-l/set-l.html), `set-l.js`, `measure.js`, `ij.js` | Set L, "solid": one fuller line for icons with bends (1.4 px at 100 %, 2 screen px at 125 / 150 %) with a dark core, straights on pixel centres, shapes redrawn bigger and simpler, details as crisp 1 px hairlines. Its own page also has a "softer icon colour" checkbox (85 % contrast, as Excel). `ij.js`: Sets I and J taken from `third-opinion/set-j.html`. |
 | `third-opinion/*.png`, `*.json` | The third AI's headless-Edge screenshots at 100 / 125 / 150 % (true size and enlarged) and its measurements. |
 | `archive/round-102a/` | Round 102a: the icon weight sheet (1, 1.5 and 2 px at 100 / 125 / 150 %, `icon-weight-sheet.png`) and the scripts that made it. His decision then: icons stay 1 px. The round's notes: [docs/history/round-102a-icon-weight.md](../../docs/history/round-102a-icon-weight.md). |
 | `archive/round-109a/` | The headless-Edge screenshots and checks of the first comparison page. |
 | `archive/round-109b/` | The working files of rounds 109b to 109d: the pixel maps of E (`emap.js`, `maps.txt`), the builders of F and G (`part-f.js`, `part-g.js`, `build.js`, `gen.js`), the screenshot and zoom scripts (`shoot.js`, `zoom.py`), measured boxes and the enlarged renders. They were written for one session; read them as notes, they may not run as they are. |
 
-Not in the repository: his Figma screenshots (`7.png`, `8.png`, `9.webp`; his screenshots are never committed). They stay
-in `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-109b\figma\`. They were measured as about
+Not in the repository (his screenshots are never committed): his true-100 % Figma and Excel screenshots of 2026-11-11
+(2K screen), in `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-115\refs\` and, untracked, in
+`tests/icons/figma & Excel/`; and his earlier Figma screenshots (`7.png`, `8.png`, `9.webp`), which stay in
+`C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-109b\figma\`. They were measured as about
 125, 156 and 188 % effective (browser zoom), not 100 / 125 / 150 %.
 
 ## The story so far, in short
@@ -52,11 +59,26 @@ in `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-10
    them and made Set I (straight walls softened a little to match the bends) and Set J (straights crisp, bends slightly
    heavier, for 2K at 100 %). Neither judged on his screens yet.
 
+7. **Reopened 2026-11-11, his verdict on the 2K screen at 100 %:** Set I the best (pipe, hand, magnet, undo, rotate, oval,
+   callout, snap point; "a slight shadow, but not that bad"), J second (its hand has a flat bottom), G2 the only decent
+   G, G3 the worst ("everything has a shadow"), H all bad. I's pipe: the outer bend too big, the centre line not in the
+   middle of the bend. Circle: every set a bit rough. Cloud: none good, "a square cloud that looks like a cloud".
+   Opacity: a new idea, the square filled with dots, lightest top left, blackest bottom right. His rule: icons of only
+   straight lines stay 1 px crisp; icons that mix bends and straights may get a thicker line, straights included.
+8. **Measured on his true-100 % screenshots (master chat):** Figma and Excel have no trick: straights one full pixel,
+   bends plain anti-aliased 1 px; they look decent because radii are large, shapes big and simple, outlines continuous;
+   Excel's icon colour has only about 80 % contrast. A 1 px line at 45° through pixel centres has a core of 0.91, through
+   pixel corners two pixels of 0.66 (why the bent line looks good). At 1 px every bend has a weak two-pixel spot where it
+   changes pixel row: either the straights are softened to match (I, K) or the line gets wider (L).
+9. **115a / 115b, Sets K and L** (two Opus sessions, briefed by the master chat): K = I refined by measuring, L = a fuller
+   line with a dark core; 14 icons each (the 11, plus redo, rounded rectangle, freehand). **Not judged on his screens yet.**
+
 ## Open, for when the topic comes back
 
 - Which process makes icons look even at 100 % and sharp enough at 125 / 150 % (none agreed yet).
 - A true 100 % Figma screenshot (Edge zoom 100 %, saved as PNG) if exact pixels are wanted.
-- His picks on G (G1 / G2 / G3, circle and oval radius, cloud, opacity P1 / P2) or F, if those are still the candidates.
+- His picks on K against L (and I): the weight (light and soft, or fuller), then per icon; cloud and opacity variants; whether
+  the rounded rectangle may be softer or heavier than the crisp rectangle beside it.
 - An automatic "even weight" check (ink per length and peak darkness, straight against bend), suggested by the second AI.
 - Fixed independently of the process: grid cells equal (grid B), dashed sample on whole pixels (dashed B), circle and
   oval without a centre dot, the gear redesigned.
