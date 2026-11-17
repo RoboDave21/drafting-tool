@@ -34,7 +34,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/render-shapes.js` | `DT.drawShape` (screen and export) and all it draws. |
 | `js/render-marks.js` | Handles, selection, grid, axes, construction lines, snap marks, export frame, overlay. |
 | `js/snap.js` | Snapping: each shape's snap points and outlines, targets in view, `snapPoint`, `snapMove`, `snapAlong`, grid spacing. |
-| `js/tools-pointers.js` | The own mouse pointers ([design/icons.md](design/icons.md)); no state; before tools.js, trim.js, picedit.js (they use them while loading). |
+| `js/tools-pointers.js` | The own mouse pointers ([design/pointers.md](design/pointers.md)); no state; before tools.js, trim.js, picedit.js (they use them while loading). |
 | `js/tools-style-keys.js` | No state: what each kind takes and is drawn with (`ACCEPTS`, `DRAWN`, `DT.drawnStyle`), `DT.applyTo`, `DT.rememberStyle`, `DT.styleToolOf`, the kinds (`DT.kindOf`); shared with tools.js: `withShadow` (every new object's style, sets `sizeRules`), `BRUSH_KEYS`, `styleOf` (Copy style). |
 | `js/tools-guides.js` | The direction guides, shared with tools.js: `guideSet(p, dirs, label)`, `piecesAt(p)`, `GUIDE_TYPES`. |
 | `js/tools-base.js` | The tool state `S` (`T.S`: `drag`, `pl`, the multi-click state) of every tools file; the shared helpers `pick`, `SNAP_TOOLS`, `snapPt`, `snapAngle`, `snapDraw`, `drawGuides`, `makeShape` and the other `make…`. |
@@ -57,8 +57,9 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/colorpick.js` | `DT.colorPicker`, the own colour picker and the colour maths. |
 | `js/ui.js` | `DT.uiShared`, `$`, `apply(patch)` (all styling), `addBtn`, `rowOff`, `mark`. |
 | `js/ui-motion.js`, `js/ui-tips.js` | `DT.motion` (the sliding pill, measuring at rest) and `DT.tips` (the tooltips): [architecture.md](architecture.md). |
-| `js/ui-icons-px.js` | The icons drawn by the icon rule (Set K's, copied from `tests/icons/set-k/`), drawn for each scaling in screen px: `pxSvg(name, size)`, `drawPx` (called by `pixelIcon`) ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
+| `js/ui-icons-px.js` | The icons drawn by the icon rule (Set K's, copied from `tests/icons/set-k/`), drawn for each scaling in screen px: `pxSvg(name, size)`, `drawPx` (called by `pixelIcon`), `pxKit` (the helpers, `axisMap`: the grid `pixelIcon` also uses, `fn(name)`: a drawing for its smaller twin) ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
 | `js/ui-icons-bars.js` | The other icons of the bars drawn by the icon rule (round 118a), one table row per scaling, added with `pxAdd` ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
+| `js/ui-icons-menus.js` | The icons of menus, panels and dialogs drawn by the icon rule (round 118b), one table row per scaling, the 16 px twins of toolbar icons as the toolbar's drawings with their own values, added with `pxAdd` ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
 | `js/ui-icons.js` | `svg()`, the icons `ICON` (16 px) and `TOOL_ICON` (20 px; an entry `{ px: name }` is drawn by ui-icons-px.js), `opacityIcon(d)`. |
 | `js/ui-colours.js` | The colour rows: the palettes, Edit colour… / Reset, the own colour. |
 | `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |

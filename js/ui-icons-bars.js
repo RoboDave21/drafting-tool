@@ -287,6 +287,8 @@
   const FILLSQ = [{ a: 2.5, b: 13.5, c: 1 }, { a: 2.5, b: 16.5, c: 2 }, { a: 3.5, b: 20.5, c: 2 }];
   function fillsq(d, p) { p = T(FILLSQ, d, p); return out(1, '<path class="fsq" d="' + bevel(p.a, p.a, p.b, p.b, p.c) + '"' + crisp + '/>'); }
 
+  // the helpers for ui-icons-menus.js
+  Object.assign(K, { P: P, crisp: crisp, boxes: boxes, ring: ring, bevel: bevel, dot: dot, frame: frame });
   U.pxAdd({ select: [select, 20], dim: [dim, 20], conv: [conv, 20], screw: [screw, 20], hsec: [hsec, 20], htop: [htop, 20], xline: [xline, 20],
     grid: [grid, 16], origin: [origin, 16], gear: [gear, 16], dash: [sample('dash'), 16], solid: [sample('solid'), 16], dot: [sample('dot'), 16], textA: [textA, 16], brush: [brush, 16], lock: [lock, 16],
     link: [link, 16], mirrorH: [function (d, p) { return mirror(d, p, false); }, 16], mirrorV: [function (d, p) { return mirror(d, p, true); }, 16],

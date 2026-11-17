@@ -1,8 +1,8 @@
 # Design guidelines
 
 Part of the handover notes: start at [START.md](../START.md). Read this for anything visible: the look, colours, fonts, the
-soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its own file, [sharp.md](sharp.md). Icons and mouse pointers:
-[icons.md](icons.md); number fields: [fields.md](fields.md).
+soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its own file, [sharp.md](sharp.md). Icons:
+[icons.md](icons.md); mouse pointers: [pointers.md](pointers.md); number fields: [fields.md](fields.md).
 
 ## The rules in short
 

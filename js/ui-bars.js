@@ -263,12 +263,8 @@
   // size) in mm on paper. Changes the selection, or the next shapes when nothing is selected. Not for plans.
   const SHADOWS = [['', 'None', 'No shadow'], ['soft', 'Soft', 'A soft shadow to the bottom right'],
     ['hard', 'Hard', 'A sharp copy of the outline to the bottom right'], ['glow', 'Glow', 'A soft glow all around']];
-  const SHADOW_ICON = { // 16 px grid like ICON; the shadow is grey on purpose (it is a shadow)
-    '': '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>',
-    soft: '<defs><filter id="shSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor" fill-opacity=".55" stroke="none" filter="url(#shSoft)"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" class="ifill"/>',
-    hard: '<rect x="5" y="5" width="10" height="10" rx="1" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" class="ifill"/>',
-    glow: '<defs><filter id="shGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="2" y="2" width="12" height="12" rx="1.5" fill="currentColor" fill-opacity=".95" stroke="none" filter="url(#shGlow)"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" class="ifill"/>'
-  };
+  // 16 px grid, drawn by the icon rule (ui-icons-menus.js, round 118b); the shadow is grey and soft on purpose (it is a shadow)
+  const SHADOW_ICON = { '': { px: 'shNone' }, soft: { px: 'shSoft' }, hard: { px: 'shHard' }, glow: { px: 'shGlow' } };
   $('btnShadow').innerHTML = svg(ICON.shadow, 16); // round 54 (his wish): the icon only, the tip says it
   SHADOWS.forEach(function (k) {
     addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', '', k[0], function () { apply({ shadow: k[0] }); });

@@ -135,7 +135,7 @@
       b.dataset.v = c;
       if (c === 'none') { // round 27f: the sign for "none" (a circle with a slash) on an empty swatch, 1 px lines on the 18 px inside
         b.className = 'none'; b.title = noneTitle || (key === 'fill' ? 'No fill' : 'No line');
-        b.innerHTML = svg('<circle cx="9" cy="9" r="5.5"/><path d="M5.2 12.8l7.6-7.6"/>', 18, 18);
+        b.innerHTML = svg({ px: 'none' }, 18); // round 118b: by the icon rule (ui-icons-menus.js)
       } else { b.style.setProperty('--c', c); b.title = c; } // round 45: the colour is the square's background in CSS (.sw button)
       b.onclick = function () { box.last = b; const p = {}; p[key] = b.dataset.v; apply(p); popSwatch(b); if (onPick) onPick(); };
       b.oncontextmenu = function (e) { swatchMenu(e, b); };

@@ -2,7 +2,7 @@
 
 Part of the handover notes: start at [START.md](../START.md). The one home of the rule "Sharp at every scaling": sizes,
 screen-pixel units, whole screen pixels, text in the middle, pills even in their track, handles. The rest of the look:
-[guidelines.md](guidelines.md); icons and pointers: [icons.md](icons.md); number fields: [fields.md](fields.md).
+[guidelines.md](guidelines.md); icons: [icons.md](icons.md); mouse pointers: [pointers.md](pointers.md); number fields: [fields.md](fields.md).
 
 His wish: "At all sizes the icons, the fields, the text, everything should stay sharp, aligned, most importantly aligned,
 centred. It should just look right." His PCs run Windows at **100 %** (most), **150 %** (a few) and **125 %** (fewest),

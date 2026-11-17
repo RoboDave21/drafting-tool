@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 118b · the icons of menus, panels and dialogs, before and after</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1d2433; background: #eceef2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1900px; margin: 0 auto; padding: 20px 20px 40px; }
+  header { background: #fff; border: 1px solid #d3d8e0; border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+  .kicker { margin: 0; color: #3b4a8c; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  h1 { font-size: 23px; margin: 4px 0 8px; }
+  h2 { font-size: 18px; margin: 22px 0 8px; }
+  .intro { margin: 0 0 8px; max-width: 110ch; color: #3e4656; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid #e4e7ec; }
+  .controls button { border: 1px solid #8f99ad; background: #fff; padding: 6px 11px; border-radius: 6px; color: #1d2a4a; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: #2f3f7a; color: #fff; border-color: #2f3f7a; }
+  .pill { margin-left: auto; font-size: 12.5px; font-weight: 600; color: #22305e; background: #e3e8f5; padding: 5px 10px; border-radius: 6px; }
+  .pill.warn { background: #fff3cd; color: #7a5200; }
+  .themes { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  /* the app's colours (css/style.css), light and dark */
+  .panel { --bar: #ffffff; --btn: #f0f0f0; --field: #f0f0f0; --text: #1e1e1e; --sel: #d6e4fc; --track: #f0f0f0; --on: #ffffff; --onl: rgba(0,0,0,.12);
+    --fill: #ffffff; --tone: #b3b3b3; --red: #dc2626; --green: #16a34a; --pink: #c026d3; --muted: #5d6573; --rule: #e3e6eb; --ring: rgba(0,0,0,.25); --menu: #ffffff;
+    background: var(--bar); color: var(--text); border: 1px solid #cdd3dc; border-radius: 10px; min-width: 0; overflow: hidden; }
+  .panel.dark { --bar: #2c2c2c; --btn: #3b3b3b; --field: #3b3b3b; --text: #f2f2f2; --sel: #2f4b75; --track: #3b3b3b; --on: #575757; --onl: rgba(255,255,255,.10);
+    --fill: #3b3b3b; --tone: #808080; --red: #f87171; --green: #4ade80; --pink: #e879f9; --muted: #b3b9c4; --rule: #454a52; --ring: rgba(255,255,255,.3); --menu: #2c2c2c; border-color: #3d424a; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+  .panel-head h3 { margin: 0; font-size: 15px; }
+  .panel-head span { font-size: 12px; color: var(--muted); }
+  .strips { padding: 8px 14px 10px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+  .strip { display: flex; align-items: center; gap: 4px; min-height: 40px; }
+  .strip > b { width: 48px; font-size: 11.5px; color: var(--muted); flex: none; }
+  /* the controls as in the app: toolbar 36 x 36, icon buttons 24 x 24, buttons with a word, switch pills, fields */
+  .x { --ibg: var(--bar); position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--text); font-size: 13px; }
+  .x svg { display: block; overflow: visible; color: color-mix(in srgb, var(--text) 85%, var(--ibg)); }
+  .x.tool { width: 36px; height: 36px; border-radius: 4px; }
+  .x.btn { --ibg: var(--btn); min-width: 24px; height: 24px; border-radius: 4px; background: var(--btn); }
+  .x.word { --ibg: var(--btn); height: 24px; padding: 0 7px; gap: 4px; border-radius: 4px; background: var(--btn); }
+  .x.seg { --ibg: var(--track); height: 24px; padding: 2px; border-radius: 6px; background: var(--track); }
+  .x.seg > span { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 20px; border-radius: 4px; }
+  .x.seg.on { --ibg: var(--on); } .x.seg.on > span { background: var(--on); box-shadow: inset 0 0 0 1px var(--onl); }
+  .x.fld { --ibg: var(--field); height: 24px; padding: 0 6px 0 4px; gap: 4px; border-radius: 4px; background: var(--field); }
+  .x.fld > i { font-style: normal; font-variant-numeric: tabular-nums; }
+  .x.active { --ibg: var(--sel); background: var(--sel); }
+  .x .ifill { fill: var(--fill); } .x .itone { fill: var(--tone); } .x .ired { stroke: var(--red); } .x .igreen { stroke: var(--green); } .x .ipink { stroke: var(--pink); }
+  .x .tcBar { fill: #111827; stroke: var(--ring); } .x .fsq { fill: none; }
+  .x.tile { --ibg: var(--track); width: 52px; height: 48px; flex-direction: column; gap: 1px; padding: 2px 4px 4px; border-radius: 7px; background: var(--track); font-size: 11px; }
+  .x.tile.active { --ibg: var(--on); background: var(--on); box-shadow: inset 0 0 0 1px var(--onl); }
+  .x.tile > span { line-height: 13px; }
+  .x.row { --ibg: var(--menu); width: 230px; height: 41px; justify-content: flex-start; gap: 9px; padding: 5px 8px; border-radius: 4px; background: var(--menu); }
+  .x.row.active { --ibg: var(--sel); background: var(--sel); }
+  .x.row > div { display: flex; flex-direction: column; } .x.row b { font-size: 13px; } .x.row i { font-style: normal; font-size: 11px; color: var(--muted); }
+  .x.ctx { --ibg: var(--menu); width: 200px; height: 26px; justify-content: flex-start; gap: 8px; padding: 0 8px; border-radius: 4px; background: var(--menu); }
+  .x.ctx.active { --ibg: var(--sel); background: var(--sel); }
+  .x.pill { --ibg: var(--track); height: 24px; padding: 2px; border-radius: 6px; background: var(--track); }
+  .x.pill > span { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 20px; border-radius: 4px; }
+  .x.pill.active { --ibg: var(--on); background: var(--track); } .x.pill.active > span { background: var(--on); box-shadow: inset 0 0 0 1px var(--onl); }
+  .x.sw { --ibg: var(--menu); width: 20px; height: 20px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--menu); }
+  .x.sw.active { box-shadow: inset 0 0 0 2px var(--text); }
+  .x.kbd { --ibg: var(--btn); --kbdink: var(--muted); height: 20px; padding: 0 6px; gap: 4px; border-radius: 4px; background: var(--btn); font-size: 12px; }
+  .x.kbd svg { color: color-mix(in srgb, var(--kbdink) 85%, var(--ibg)); }
+  .x.kbd.active { --ibg: var(--sel); background: var(--sel); }
+  .gap { width: 10px; flex: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 6px 6px; border-bottom: 1px solid var(--rule); vertical-align: middle; text-align: center; }
+  thead th { font-size: 12px; font-weight: 650; color: var(--muted); }
+  tbody th { text-align: left; font-size: 13px; font-weight: 650; padding-left: 14px; width: 16%; }
+  tbody th small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 2px; }
+  td .x { margin: 0 auto; }
+  .zoom { display: block; margin: 0 auto; image-rendering: pixelated; outline: 1px solid var(--rule); }
+  .src { display: inline-block; }
+  .cards { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+  .card { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; }
+  .card > b { display: block; font-size: 12px; margin-bottom: 4px; }
+  .card .row { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .card .row .z canvas { margin: 0; }
+  footer { margin-top: 14px; color: #4a5263; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Drafting tool · round 118b</p>
+    <h1>The icons of menus, panels and dialogs by the icon rule: before and after</h1>
+    <p class="intro">Every icon of the menus, panels and dialogs that had a bend, a ring, a rounded corner, a small dot, a slant that is not 45°
+      or a dash pattern, redrawn by the rule (one line of 1.0 to 1.1 screen pixels, bends even, details crisp, drawn for 100 / 125 / 150 %),
+      grouped by menu or panel. Each group first at true size, <b>before</b> above <b>after</b> (the icons that stay as they are are in the strip too);
+      then every reworked icon in its real tile, row or button, normal and chosen, and enlarged (each square is one pixel of this screen).
+      The small circle, oval, rounded rectangle, cloud, snap point, screw conveyor and construction line are the toolbar's own drawings, made smaller.</p>
+    <div class="controls">
+      <button type="button" id="btnZoom" aria-pressed="true">Enlarged pixels: on</button>
+      <button type="button" id="btnCompact" aria-pressed="false">Compact view: off</button>
+      <span class="pill" id="scaleInfo"></span>
+    </div>
+  </header>
+  <div id="bars"></div>
+  <footer>Keep the browser zoom at <b>100 %</b> (Ctrl + 0). The icons are placed on whole screen pixels and their drawing centred as the app
+    does; the enlarged view copies the control's pixels of this screen, 8 times larger. Open this page at Windows 100 %, 125 % and 150 %.</footer>
+</main>
+
+<!-- what the app's files expect; the icons are staged in #topbar and drawn for this screen's scaling by the app's ui-pixels.js -->
+<div id="topbar" style="position:absolute;left:-9999px;top:0"></div><div id="statusbar" hidden></div><div id="stage" hidden></div><div id="toolbarStub" hidden></div>
+<script>
+  window.DT = {};
+  DT.motion = { still: function (f) { f(); } };
+  DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
+</script>
+<script src="../../../js/core-geom.js"></script>
+<!-- before: the frozen icons (the icons drawn by the icon rule before this round come from the app's files, unchanged) -->
+<script src="../../../js/ui-icons-px.js"></script>
+<script src="../../../js/ui-icons-bars.js"></script>
+<script src="../../../js/ui-icons-menus.js"></script>
+<script src="../archive/ui-icons-before-118b.js"></script>
+<script>
+  window.BEFORE = DT.uiShared;
+  DT.uiShared = { $: BEFORE.$, toolbar: BEFORE.toolbar };
+</script>
+<!-- after: the app's icons today -->
+<script src="../../../js/ui-icons-px.js"></script>
+<script src="../../../js/ui-icons-bars.js"></script>
+<script src="../../../js/ui-icons-menus.js"></script>
+<script src="../../../js/ui-icons.js"></script>
+<script>
+(function () {
+  'use strict';
+  const B = window.BEFORE, N = DT.uiShared, d = window.devicePixelRatio || 1;
+  let Z = /compact/.test(location.search) ? 6 : 8;
+  matchMedia('(resolution: ' + d + 'dppx)').addEventListener('change', function () { location.reload(); });
+  // [name, look, before, after, reworked?, word]; before / after: ['I', ICON key, size, grid] (the frozen or today's ICON),
+  // ['L', key, size, grid] (the frozen inline icons), ['X', drawing, size] (today's drawing by the rule), 'mouse' (the key caps' mouse)
+  const I = function (k, s, g) { return ['I', k, s || 16, g || 16]; }, L = function (k, s, g) { return ['L', k, s || 16, g || 16]; }, X = function (k, s) { return ['X', k, s || 16]; };
+  const same = function (name, look, b, w) { return [name, look, b, b, 0, w]; };
+  const BARS = [
+    { name: 'Combine menu', items: [same('Unite', 'row', I('unite', 20), 'Unite'), ['Minus front', 'row', I('minus', 20), I('minus', 20), 1, 'Minus front'],
+      ['Intersect', 'row', I('intersect', 20), I('intersect', 20), 1, 'Intersect'], same('Exclude', 'row', I('exclude', 20), 'Exclude'), same('Divide', 'row', I('divide', 20), 'Divide'),
+      ['Join lines', 'row', I('join', 20), I('join', 20), 1, 'Join lines']] },
+    { name: 'Crop panel', items: [same('Rectangle', 'row', I('crop', 20), 'Rectangle'), same('Free shape', 'row', I('freecrop', 20), 'Free shape'),
+      ['Show everything again', 'row', I('uncrop', 20), I('uncrop', 20), 1, 'Show everything again']] },
+    { name: 'Shadow menu', items: [['None', 'tile', L('shNone', 20), X('shNone', 20), 1, 'None'], ['Soft', 'tile', L('shSoft', 20), X('shSoft', 20), 1, 'Soft'],
+      ['Hard', 'tile', L('shHard', 20), X('shHard', 20), 1, 'Hard'], ['Glow', 'tile', L('shGlow', 20), X('shGlow', 20), 1, 'Glow']] },
+    { name: 'Text menu', items: [same('Align left', 'pill', I('alignL')), same('Centre', 'pill', I('alignC')), same('Align right', 'pill', I('alignR')), 0,
+      ['Top', 'pill', I('alignT'), I('alignT'), 1], ['Middle', 'pill', I('alignM'), I('alignM'), 1], ['Bottom', 'pill', I('alignB'), I('alignB'), 1]] },
+    { name: 'Lines and Fill inside menus: field icons', items: [['Turns black', 'fld', L('bw', 13, 13), I('bw', 13), 1], same('PDF lines', 'fld', L('plk', 13, 13)), same('Close gaps', 'fld', L('gapk', 13, 13))] },
+    { name: 'Rectangle and Polygon panels', items: [same('Rectangle', 'tile', I('rect', 22), 'Rectangle'), ['Rounded', 'tile', I('round', 22), I('round', 22), 1, 'Rounded'], 0,
+      same('Triangle', 'tile', I('triangle', 22), 'Triangle'), same('Right angle', 'tile', I('rtriangle', 22), 'Right'), same('Diamond', 'tile', I('diamond', 22), 'Diamond'),
+      same('Pentagon', 'tile', I('pentagon', 22), 'Pentagon'), same('Hexagon', 'tile', I('hexagon', 22), 'Hexagon'), same('Octagon', 'tile', I('octagon', 22), 'Octagon')] },
+    { name: 'Circle / Oval panel', items: [['Circle', 'tile', I('circle', 22), I('circle', 22), 1, 'Circle'], ['Oval', 'tile', I('oval', 22), I('oval', 22), 1, 'Oval']] },
+    { name: 'Cloud panel', items: [['Small bumps', 'tile', L('bumpS', 22), X('bumpS', 22), 1, 'Small'], ['Medium bumps', 'tile', L('bumpM', 22), X('cloud16', 22), 1, 'Medium'],
+      ['Large bumps', 'tile', L('bumpL', 22), X('bumpL', 22), 1, 'Large']] },
+    { name: 'Arrowheads (Arrow, Dimension and Callout panels)', items: [['Filled', 'tile', L('headFilled', 22), X('headFilled', 22), 1, 'Filled'],
+      ['Open', 'tile', L('headOpen', 22), X('headOpen', 22), 1, 'Open'], ['Dot', 'tile', L('headDot', 22), X('headDot', 22), 1, 'Dot']] },
+    { name: 'Conveyor panel', items: [same('Belt', 'tile', L('convBelt', 22), 'Belt'), ['Screw', 'tile', L('convScrew', 22), X('screw16', 22), 1, 'Screw'],
+      same('Plan', 'tile', L('convPlan', 22), 'Plan'), ['Side', 'tile', L('convSide', 22), X('convSide', 22), 1, 'Side'], 0,
+      ['Arrows off', 'tile', L('convOff', 22), X('convOff', 22), 1, 'Off'], ['One way', 'tile', L('convOne', 22), X('convOne', 22), 1, 'One way'],
+      ['Reverse', 'tile', L('convRev', 22), X('convRev', 22), 1, 'Reverse'], ['Both', 'tile', L('convBoth', 22), X('convBoth', 22), 1, 'Both']] },
+    { name: 'Helpers panel', items: [['Construction line', 'tile', I('xline', 22), I('xline', 22), 1, 'Line'], ['Construction cross', 'tile', I('xcross', 22), I('xcross', 22), 1, 'Cross'],
+      ['Snap point', 'tile', I('snappt', 22), I('snappt', 22), 1, 'Snap point'], ['Delete all (also Clear areas)', 'word', I('trash'), I('trash'), 1, 'Delete all']] },
+    { name: 'Array panel', items: [same('Right', 'btn', L('arrRight')), same('Left', 'btn', L('arrLeft')), same('Up', 'btn', L('arrUp')), same('Down', 'btn', L('arrDown')), 0,
+      ['Turn clockwise', 'btn', L('arrCw'), X('turnCw'), 1], ['Turn anticlockwise', 'btn', L('arrCcw'), X('turnCcw'), 1]] },
+    { name: 'Right-click menu: Shape', items: [same('Rectangle', 'ctx', I('rect'), 'Rectangle'), ['Rounded rectangle', 'ctx', I('round'), I('round'), 1, 'Rounded rectangle'],
+      ['Circle / oval', 'ctx', I('ellipse'), I('ellipse'), 1, 'Circle / oval'], same('Triangle', 'ctx', I('triangle'), 'Triangle'),
+      ['Revision cloud', 'ctx', I('cloud'), I('cloud'), 1, 'Revision cloud']] },
+    { name: 'Colour picker and colour squares', items: [['Pick a colour from the screen', 'btn', I('picker'), I('picker'), 1], ['None (no line, no fill)', 'sw', L('none', 18, 18), X('none', 18), 1]] },
+    { name: 'Keyboard shortcuts window', items: [['Mouse in the key caps', 'kbd', 'mouse', 'mouse', 1, 'Click'], ['Search (lens)', 'fld', L('lens'), X('lens'), 1]] }
+  ];
+  B.INLINE.plk = '<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>';
+  B.INLINE.gapk = '<path d="M.5 6.5h4M8.5 6.5h4M4.5 3.5v6M8.5 3.5v6"/>';
+  function src(set, ic) {
+    const U = set === 'b' ? B : N;
+    if (ic === 'mouse') return set === 'b' ? B.INLINE.mouseSvg(d) : N.pxSvg('mouse', 12, d);
+    if (ic[0] === 'I') return U.svg(U.ICON[ic[1]], ic[2], ic[3]);
+    if (ic[0] === 'L') return B.svg(B.INLINE[ic[1]], ic[2], ic[3]);
+    return N.svg({ px: ic[1] }, ic[2]);
+  }
+  // stage every icon in #topbar: ui-pixels.js draws it for this screen's scaling; then copy it
+  const stage = document.getElementById('topbar'), DRAWN = {};
+  let html = '';
+  BARS.forEach(function (bar, bi) { bar.items.forEach(function (it, ii) { if (it) ['b', 'a'].forEach(function (s) { html += '<span data-k="' + s + bi + '-' + ii + '">' + src(s, s === 'b' ? it[2] : it[3]) + '</span>'; }); }); });
+  stage.innerHTML = html;
+  function collect() { stage.querySelectorAll('span').forEach(function (s) { const g = s.querySelector('svg'); g.removeAttribute('style'); DRAWN[s.dataset.k] = g.outerHTML; }); }
+  function control(it, svgHtml, active) {
+    const look = it[1], cls = 'x ' + look + (active ? ' active' : '');
+    if (look === 'pill') return '<span class="' + cls + '" title="' + it[0] + '"><span>' + svgHtml + '</span></span>';
+    if (look === 'tile') return '<span class="' + cls + '" title="' + it[0] + '">' + svgHtml + '<span>' + it[5] + '</span></span>';
+    if (look === 'row') return '<span class="' + cls + '" title="' + it[0] + '">' + svgHtml + '<div><b>' + it[5] + '</b><i>as in the menu</i></div></span>';
+    if (look === 'word' || look === 'ctx' || look === 'kbd') return '<span class="' + cls + '" title="' + it[0] + '">' + svgHtml + '<span>' + it[5] + '</span></span>';
+    if (look === 'fld') return '<span class="' + cls + '" title="' + it[0] + '">' + svgHtml + '<i>' + (it[0] === 'Search (lens)' ? 'cut' : '50') + '</i></span>';
+    return '<span class="' + cls + '" title="' + it[0] + '">' + svgHtml + '</span>';
+  }
+  let zoom = true, compact = /compact/.test(location.search);
+  function panel(theme) {
+    const p = document.createElement('section');
+    p.className = 'panel ' + theme;
+    let h = '<div class="panel-head"><h3>' + (theme === 'light' ? 'Light' : 'Dark') + '</h3><span>true size</span></div>';
+    BARS.forEach(function (bar, bi) {
+      const strip = function (s) {
+        return '<div class="strip"><b>' + (s === 'b' ? 'before' : 'after') + '</b>' + bar.items.map(function (it, ii) { return it ? control(it, DRAWN[s + bi + '-' + ii]) : '<span class="gap"></span>'; }).join('<span style="width:4px;flex:none"></span>') + '</div>';
+      };
+      h += '<div class="strips"><div style="font-size:12px;font-weight:650;color:var(--muted);margin-bottom:2px">' + bar.name + '</div>' + strip('b') + strip('a') + '</div>';
+      const sp = function (k, html) { return '<span class="src" data-s="' + k + '">' + html + '</span>'; };
+      if (compact) { // one card per icon: true size, then before, after and after active enlarged
+        h += '<div class="cards">' + bar.items.map(function (it, ii) {
+          if (!it || !it[4]) return '';
+          const b = DRAWN['b' + bi + '-' + ii], a = DRAWN['a' + bi + '-' + ii];
+          return '<div class="card"><b>' + it[0] + '</b><div class="row">' + sp('b', control(it, b)) + sp('a', control(it, a)) + sp('c', control(it, a, true)) + '</div>' +
+            '<div class="row"><span class="z" data-k="b"></span><span class="z" data-k="a"></span><span class="z" data-k="c"></span></div></div>';
+        }).join('') + '</div>';
+        return;
+      }
+      const rows = bar.items.map(function (it, ii) {
+        if (!it || !it[4]) return '';
+        const b = DRAWN['b' + bi + '-' + ii], a = DRAWN['a' + bi + '-' + ii];
+        return '<tr><th>' + it[0] + '</th><td>' + sp('b', control(it, b)) + '</td><td>' + sp('a', control(it, a)) + '</td><td>' + sp('c', control(it, a, true)) + '</td>' +
+          (zoom ? '<td class="z" data-k="b"></td><td class="z" data-k="a"></td><td class="z" data-k="c"></td>' : '') + '</tr>';
+      }).join('');
+      h += '<table><thead><tr><th style="text-align:left;padding-left:14px">' + bar.name + ': reworked</th><th>before</th><th>after</th><th>after, chosen</th>' +
+        (zoom ? '<th>before, enlarged</th><th>after, enlarged</th><th>after, chosen, enlarged</th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    });
+    p.innerHTML = h;
+    return p;
+  }
+  // as the app's placeOnPixels: the drawing's ink centred in its control on whole screen pixels (up and down always, left and
+  // right when the icon is alone), every control on whole pixels
+  function inkBox(g) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon').forEach(function (e) {
+      const r = e.getBBox(), cs = getComputedStyle(e), hw = cs.stroke && cs.stroke !== 'none' ? parseFloat(cs.strokeWidth) / 2 : 0;
+      let tx = 0, ty = 0;
+      for (let p = e.parentNode; p && p !== g; p = p.parentNode) { const t = p.transform && p.transform.baseVal ? p.transform.baseVal.consolidate() : null; if (t) { tx += t.matrix.e; ty += t.matrix.f; } }
+      x0 = Math.min(x0, r.x - hw + tx); y0 = Math.min(y0, r.y - hw + ty); x1 = Math.max(x1, r.x + r.width + hw + tx); y1 = Math.max(y1, r.y + r.height + hw + ty);
+    });
+    const vb = g.viewBox.baseVal, k = vb && vb.width ? g.width.baseVal.value / vb.width : 1;
+    if (g.dataset.px) { x0 = Math.floor(x0 + 0.1); y0 = Math.floor(y0 + 0.1); x1 = Math.ceil(x1 - 0.1); y1 = Math.ceil(y1 - 0.1); }
+    return { x: (x0 - vb.x) * k, y: (y0 - vb.y) * k, w: (x1 - x0) * k, h: (y1 - y0) * k };
+  }
+  function align() {
+    const xs = Array.from(document.querySelectorAll('#bars .x'));
+    xs.forEach(function (x) { x.style.left = x.style.top = ''; x.style.position = 'relative'; });
+    xs.forEach(function (x) { const r = x.getBoundingClientRect(); x.style.left = (Math.round(r.left * d) / d - r.left) + 'px'; x.style.top = (Math.round(r.top * d) / d - r.top) + 'px'; });
+    const gs = Array.from(document.querySelectorAll('#bars .x svg'));
+    gs.forEach(function (g) { g.style.position = 'relative'; g.style.left = g.style.top = '0px'; });
+    const plan = gs.map(function (g) {
+      const host = g.parentElement.closest('.x'), box = g.parentElement.matches('.pill > span') ? g.parentElement : host, col = host.matches('.tile');
+      // as the app: a picture tile's drawing centred in its own square, an icon alone in its button both ways, rows up and down only
+      const pr = col ? g.getBoundingClientRect() : box.getBoundingClientRect(), r = g.getBoundingClientRect(), ib = inkBox(g), alone = col || host.matches('.btn, .sw, .pill');
+      const dy = Math.round((pr.top + pr.height / 2 - (r.top + ib.y + ib.h / 2)) * d) / d;
+      const dx = alone ? Math.round((pr.left + pr.width / 2 - (r.left + ib.x + ib.w / 2)) * d) / d : Math.round(r.left * d) / d - r.left;
+      return [g, dx, dy + (Math.round(r.top * d) / d - r.top)];
+    });
+    plan.forEach(function (p) { p[0].style.left = p[1] + 'px'; p[0].style.top = p[2] + 'px'; });
+  }
+  // the enlarged view: the control's own pixels (its background, the icon where the page put it), Z times
+  async function enlarge(x) {
+    // the icon's square and 3 px around it (a row or a tile would be too large enlarged)
+    const g = x.querySelector('svg'), gr = g.getBoundingClientRect(), cs = getComputedStyle(x), gs = getComputedStyle(g);
+    const r = { left: gr.left - 3, top: gr.top - 3, width: gr.width + 6, height: gr.height + 6 };
+    const W = Math.round(r.width * d), H = Math.round(r.height * d), c = g.cloneNode(true), sw = parseFloat(g.getAttribute('width')) * d;
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.removeAttribute('style');
+    c.setAttribute('width', sw); c.setAttribute('height', sw); c.setAttribute('style', 'color:' + gs.color);
+    const st = document.createElementNS('http://www.w3.org/2000/svg', 'style'), v = function (n) { return cs.getPropertyValue(n); };
+    st.textContent = '.ifill{fill:' + v('--fill') + '}.itone{fill:' + v('--tone') + '}.ired{stroke:' + v('--red') + '}.igreen{stroke:' + v('--green') + '}.ipink{stroke:' + v('--pink') + '}.tcBar{fill:#111827;stroke:' + v('--ring') + '}.fsq{fill:none}';
+    c.insertBefore(st, c.firstChild);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+    await img.decode();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.className = 'zoom';
+    cv.style.width = W * Z / d + 'px'; cv.style.height = H * Z / d + 'px';
+    const k = cv.getContext('2d'), inner = x.matches('.pill') ? x.firstElementChild : null;
+    k.fillStyle = cs.backgroundColor; k.fillRect(0, 0, W, H);
+    if (inner) { const ir = inner.getBoundingClientRect(), ic = getComputedStyle(inner); if (ic.backgroundColor !== 'rgba(0, 0, 0, 0)') { k.fillStyle = ic.backgroundColor; k.fillRect(Math.round((ir.left - r.left) * d), Math.round((ir.top - r.top) * d), Math.round(ir.width * d), Math.round(ir.height * d)); } }
+    k.drawImage(img, Math.round((gr.left - r.left) * d), Math.round((gr.top - r.top) * d), sw, sw);
+    return cv;
+  }
+  let ver = 0;
+  async function render() {
+    const vv = ++ver, pct = Math.round(d * 100), el = document.getElementById('scaleInfo');
+    document.body.dataset.ready = '0';
+    el.textContent = 'This screen: ' + pct + ' %' + (pct === 100 || pct === 125 || pct === 150 ? '' : ' (browser zoom not 100 %? Ctrl + 0)');
+    el.classList.toggle('warn', !(pct === 100 || pct === 125 || pct === 150));
+    const host = document.getElementById('bars'), wrap = document.createElement('div');
+    wrap.className = 'themes'; wrap.append(panel('light'), panel('dark'));
+    host.replaceChildren(wrap);
+    align();
+    if (zoom) {
+      const cells = Array.from(document.querySelectorAll('.z'));
+      const cs = await Promise.all(cells.map(function (td) { return enlarge(td.closest('tr, .card').querySelector('.src[data-s=' + td.dataset.k + '] .x')); }));
+      if (vv !== ver) return;
+      cells.forEach(function (td, i) { td.appendChild(cs[i]); });
+      align();
+    }
+    document.body.dataset.ready = '1';
+  }
+  document.getElementById('btnZoom').addEventListener('click', function () { zoom = !zoom; this.setAttribute('aria-pressed', String(zoom)); this.textContent = 'Enlarged pixels: ' + (zoom ? 'on' : 'off'); render(); });
+  const bc = document.getElementById('btnCompact');
+  bc.setAttribute('aria-pressed', String(compact)); bc.textContent = 'Compact view: ' + (compact ? 'on' : 'off');
+  bc.addEventListener('click', function () { compact = !compact; zoom = zoom || compact; this.setAttribute('aria-pressed', String(compact)); this.textContent = 'Compact view: ' + (compact ? 'on' : 'off'); render(); });
+  window.addEventListener('resize', function () { if (document.body.dataset.ready === '1') align(); });
+  (function wait(n) {
+    const done = Array.prototype.every.call(stage.querySelectorAll('svg'), function (g) { return g._hd === d; });
+    if (done || n > 200) { collect(); render(); } else requestAnimationFrame(function () { wait(n + 1); });
+  })(0);
+})();
+</script>
+<script src="../../../js/ui-pixels.js"></script>
+</body>
+</html>

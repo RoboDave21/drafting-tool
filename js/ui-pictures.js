@@ -101,7 +101,7 @@
     setVal($('bwLevelIn'), String(Math.round(DT.bwLevelOf(o) * 100)));
   }
   // the icons inside the fields of these menus (13 px grid like the other field icons)
-  document.querySelector('.bwk').innerHTML = svg('<circle cx="6.5" cy="6.5" r="5"/><path d="M6.5 1.5a5 5 0 0 1 0 10z" fill="currentColor"/>', 13, 13);
+  document.querySelector('.bwk').innerHTML = svg(ICON.bw, 13); // round 118b: by the icon rule (ui-icons-menus.js)
   document.querySelector('.plk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
   document.querySelector('.gapk').innerHTML = svg('<path d="M.5 6.5h4M8.5 6.5h4M4.5 3.5v6M8.5 3.5v6"/>', 13, 13);
   $('btnLines').innerHTML = svg(ICON.lines, 16) + 'Lines'; // round 35b: was "Colours"

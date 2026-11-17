@@ -3,7 +3,7 @@
  * tools-pointers.js - our own mouse pointers (round 34, moved out of tools.js in round 73): cursorSvg, cursorCss, the
  * turning pointer (rotateCursor), the Copy style brush and eyedropper, the open and gripping hand (DT.PAN_CURSOR,
  * DT.PAN_DRAG_CURSOR), the double arrows of size handles (resizeCursor). No state. Loads before tools.js, trim.js and
- * picedit.js, which use DT.cursorSvg while they load. Every pointer follows docs/design/icons.md.
+ * picedit.js, which use DT.cursorSvg while they load. Every pointer follows docs/design/pointers.md.
  */
 (function () {
   const DT = window.DT, T = DT.toolsShared || (DT.toolsShared = {}); // what tools.js and the tools-*.js files share (round 73)

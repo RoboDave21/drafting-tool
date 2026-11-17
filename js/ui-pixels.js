@@ -34,7 +34,8 @@
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon').forEach(function (e) {
       const r = e.getBBox(), cs = getComputedStyle(e), h = cs.stroke && cs.stroke !== 'none' ? parseFloat(cs.strokeWidth) / 2 : 0;
-      const t = e.parentNode !== g && e.parentNode.transform ? e.parentNode.transform.baseVal.consolidate() : null, tx = t ? t.matrix.e : 0, ty = t ? t.matrix.f : 0;
+      let tx = 0, ty = 0; // the moves of every group between the part and the svg (a margin's translate round a group of dots)
+      for (let p = e.parentNode; p && p !== g; p = p.parentNode) { const t = p.transform && p.transform.baseVal.consolidate(); if (t) { tx += t.matrix.e; ty += t.matrix.f; } }
       x0 = Math.min(x0, r.x - h + tx); y0 = Math.min(y0, r.y - h + ty); x1 = Math.max(x1, r.x + r.width + h + tx); y1 = Math.max(y1, r.y + r.height + h + ty);
     });
     if (!(x1 > x0)) return g.getBBox();
@@ -96,19 +97,7 @@
   // in proportion (slanted lines, curves); lines are 1 screen px wide (his choice for 150 %: 1 px, crisp and light; 2 px
   // looked bold). At 100 % nothing changes (the grid already is the screen's pixels). The original drawing is kept
   // (_src), so a change of the scaling draws it again from there.
-  function axisMap(size, d) { // grid units 0 .. size -> screen px from the icon's own left / top edge
-    const c = size / 2, C = Math.round(c * d);
-    const E = function (k) { const t = k - c; return C + Math.sign(t) * Math.round(Math.abs(t) * d); };
-    const kn = [];
-    for (let k = -4; k <= Math.ceil(size) + 4; k++) {
-      const a = E(k), b = E(k + 1);
-      kn.push([k, a], [k + 0.5, b - a <= 1 ? a + 0.5 : (k + 0.5 < c ? b - 0.5 : a + 0.5)]);
-    }
-    return function (u) {
-      for (let i = 1; i < kn.length; i++) if (u <= kn[i][0]) { const p = kn[i - 1], q = kn[i]; return p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]); }
-      const p = kn[kn.length - 1]; return p[1] + (u - p[0]) * d;
-    };
-  }
+  const axisMap = function (size, d) { return U.pxKit.axisMap(size, d); }; // grid units -> screen px (ui-icons-px.js)
   function mapPath(dd, fx, fy, d) {
     const tok = dd.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) || [], out = [];
     let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0;

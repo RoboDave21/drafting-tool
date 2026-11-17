@@ -40,14 +40,14 @@
 
   // ---------- circle and oval ----------
   const CIRCLE = [{ r: 6.6, w: 1 }, { r: 8.3, w: 1.05 }, { r: 9.8, w: 1.05 }];
-  function circle(d, p) { p = T(CIRCLE, d, p); const m = 10 * d; return svg(20, d, p.w, '<circle cx="' + f(m) + '" cy="' + f(m) + '" r="' + f(p.r) + '"/>'); }
+  function circle(d, p) { p = T(CIRCLE, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<circle cx="' + f(m) + '" cy="' + f(m) + '" r="' + f(p.r) + '"/>'); }
   const OVAL = [{ rx: 7.6, ry: 5.4, w: 1.05 }, { rx: 9.75, ry: 6.75, w: 1.05 }, { rx: 11.4, ry: 8.4, w: 1.05 }];
-  function oval(d, p) { p = T(OVAL, d, p); const m = 10 * d; return svg(20, d, p.w, '<ellipse cx="' + f(m) + '" cy="' + f(m) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '"/>'); }
+  function oval(d, p) { p = T(OVAL, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<ellipse cx="' + f(m) + '" cy="' + f(m) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '"/>'); }
 
   // ---------- rounded rectangle (TOOL_ICON.round, 13 x 9 round 10 / 10) ----------
   const ROUND = [{ x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { x0: 4.7, y0: 7.3, r: 4.4, w: 1.05 }, { x0: 5.7, y0: 8.3, r: 4.5, w: 1.05 }];
   function round(d, p) {
-    p = T(ROUND, d, p); const S = 20 * d;
+    p = T(ROUND, d, p); const S = p.S || 20 * d;
     return svg(20, d, p.w, '<rect x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(S - 2 * p.x0) + '" height="' + f(S - 2 * p.y0) + '" rx="' + f(p.r) + '"/>');
   }
 
@@ -208,6 +208,26 @@
     g._hd = d; g._bb = null;
   }
 
-  // for the other ui files; ui-icons-bars.js adds the bars' drawings (pxAdd) with the same helpers (pxKit)
-  Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx, pxAdd: function (o) { Object.assign(PX, o); }, pxKit: { f: f, A: A, path: path, T: T, lvl: lvl } });
+  // The grid of an icon drawn on whole grid numbers (ui-pixels.js pixelIcon, and the straight parts of the icons of menus and
+  // panels): grid units 0 .. size -> screen px from the icon's own left / top edge at scaling d. Whole numbers (edges of
+  // filled parts) to whole screen pixels and half numbers (line centres) to pixel centres, symmetric about the icon's middle,
+  // in proportion between them. At 100 % nothing changes.
+  function axisMap(size, d) {
+    const c = size / 2, C = Math.round(c * d);
+    const E = function (k) { const t = k - c; return C + Math.sign(t) * Math.round(Math.abs(t) * d); };
+    const kn = [];
+    for (let k = -4; k <= Math.ceil(size) + 4; k++) {
+      const a = E(k), b = E(k + 1);
+      kn.push([k, a], [k + 0.5, b - a <= 1 ? a + 0.5 : (k + 0.5 < c ? b - 0.5 : a + 0.5)]);
+    }
+    return function (u) {
+      for (let i = 1; i < kn.length; i++) if (u <= kn[i][0]) { const p = kn[i - 1], q = kn[i]; return p[1] + (q[1] - p[1]) * (u - p[0]) / (q[0] - p[0]); }
+      const p = kn[kn.length - 1]; return p[1] + (u - p[0]) * d;
+    };
+  }
+
+  // for the other ui files; ui-icons-bars.js and ui-icons-menus.js add their drawings (pxAdd) with the same helpers (pxKit;
+  // fn(name) gives a drawing, so a smaller twin is the very same drawing with its own values)
+  Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx, pxAdd: function (o) { Object.assign(PX, o); },
+    pxKit: { f: f, A: A, path: path, T: T, lvl: lvl, axisMap: axisMap, fn: function (id) { return PX[id][0]; } } });
 })();

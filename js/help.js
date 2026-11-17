@@ -158,19 +158,13 @@
   ];
 
   // Round 65b (his report: the wheel did not look centred on the mouse): the mouse is drawn in screen pixels for the
-  // scaling, 12 x 12 CSS px (12 / 15 / 18 screen px), its outline an odd number of screen pixels wide (7 / 9 / 11), so
-  // the 1 px wheel is exactly the middle pixel; pixelIcon leaves it alone (its viewBox is not its size) and placeMice puts
-  // each one on whole screen pixels. (Drawn on an 11 px grid and redrawn by pixelIcon, the outline came out 8 and 10 px
-  // wide at 125 / 150 % and the wheel sat half a pixel to the left.)
-  function mouseSvg(d) {
-    const S = Math.round(12 * d), W = 2 * Math.round((7 * d - 1) / 2) + 1, x0 = Math.floor((S - W) / 2), c = x0 + (W - 1) / 2 + 0.5;
-    const w0 = Math.round(2 * d) + 0.5, wl = Math.max(2, Math.round(2 * d));
-    return '<svg width="12" height="12" viewBox="0 0 ' + S + ' ' + S + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="' + (x0 + 0.5) + '" y="0.5" width="' + (W - 1) + '" height="' + (S - 1) + '" rx="' + (W - 1) / 2 + '"/><path d="M' + c + ' ' + w0 + 'v' + wl + '"/></svg>';
-  }
+  // scaling, 12 x 12 CSS px (12 / 15 / 18 screen px), the wheel a 1 px line exactly on its middle pixel; round 118b: by the
+  // icon rule (ui-icons-menus.js mouse: the outline's straight sides softened evenly, its round ends tuned). placeMice puts
+  // each one (and the search field's lens) on whole screen pixels.
+  function mouseSvg(d) { return DT.uiShared.pxSvg('mouse', 12, d); }
   let MOUSE = mouseSvg(window.devicePixelRatio || 1);
   function placeMice() {
-    const d = window.devicePixelRatio || 1, ms = Array.from(dlg.querySelectorAll('#helpList kbd.m svg'));
+    const d = window.devicePixelRatio || 1, ms = Array.from(dlg.querySelectorAll('#helpList kbd.m svg, #helpLens svg')); // round 118b: the lens too
     ms.forEach(function (g) { g.style.left = g.style.top = ''; });
     const rs = ms.map(function (g) { return g.getBoundingClientRect(); });
     ms.forEach(function (g, i) {
@@ -194,7 +188,7 @@
   }
   window.addEventListener('resize', placeDlg);
   window.addEventListener('dt-scale', function () { MOUSE = mouseSvg(window.devicePixelRatio || 1); if (dlg.open) { render(); placeDlg(); } });
-  const LENS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="9" height="9" rx="3"/><path d="M11 11l2.5 2.5"/></svg>';
+  const LENS = DT.uiShared.pxSvg('lens', 16); // round 118b: by the icon rule (ui-icons-menus.js)
   const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
 
   // the text with every searched word marked

@@ -2,7 +2,8 @@
 /*
  * ui-icons.js - the icons of the interface: svg() (an icon drawn on its grid, shown 1:1), the 16 px icons (ICON), the
  * left toolbar's 20 px icons (TOOL_ICON), cloudIcon. Every icon follows docs/design/icons.md; the icons drawn by its rule
- * come as { px: name } from ui-icons-px.js (Set K's) and ui-icons-bars.js (the other icons of the bars, round 118a).
+ * come as { px: name } from ui-icons-px.js (Set K's), ui-icons-bars.js (the other icons of the bars, round 118a) and
+ * ui-icons-menus.js (the icons of menus, panels and dialogs, round 118b).
  */
 (function () {
   const DT = window.DT, U = DT.uiShared;
@@ -35,11 +36,8 @@
     node: '<path d="M3 13C3 7.5 7.5 3 13 3"/><rect x="1.5" y="11.5" width="3" height="3" class="ifill"/><rect x="11.5" y="1.5" width="3" height="3" class="ifill"/>' +
       '<path d="M8 8l6.5 4.3-2.8.6 1.6 2.9-1.3.7-1.6-2.9-2.3 2z" fill="currentColor" stroke="none"/>',
     rect: '<rect x="2.5" y="4.5" width="11" height="7"/>',
-    round: '<rect x="2.5" y="4.5" width="11" height="7" rx="2.5"/>',
-    ellipse: '<circle cx="8" cy="8" r="5.5"/>',
-    // round 30: the two ways of the ellipse tool; the circle with its centre (it is drawn from there), the oval in its frame
-    circle: '<circle cx="8" cy="8" r="5.5"/><rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/>',
-    oval: '<ellipse cx="8" cy="8" rx="6.5" ry="4.5"/>',
+    // round 118b: the 16 px twins of the toolbar's rounded rectangle, circle, oval and cloud (ui-icons-menus.js: the same drawings)
+    round: PX('round16'), ellipse: PX('circle16'), circle: PX('circle16'), oval: PX('oval16'),
     triangle: '<path d="M8 2.5l6 11H2z"/>',
     diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
     // round 34: the other forms of the polygon button; straight edges on half pixels
@@ -47,16 +45,14 @@
     pentagon: '<path d="M8 1.5L14.5 6.5 12 13.5H4L1.5 6.5Z"/>',
     hexagon: '<path d="M5 2.5H11L14.5 8 11 13.5H5L1.5 8Z"/>',
     octagon: '<path d="M5.5 1.5H10.5L14.5 5.5V10.5L10.5 14.5H5.5L1.5 10.5V5.5Z"/>',
-    // round 30b (his report: the Shape menu still showed the old cloud): like the toolbar's (round 29), four small bumps
-    // across and three down, the frame 13 x 9 on half pixels (1.5 / 14.5, 3.5 / 12.5)
-    cloud: cloudIcon(13, 9, 2.6),
+    cloud: PX('cloud16'),
     shadow: '<rect x="5" y="5" width="10" height="10" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" class="ifill"/>',
     // round 53: a square with lines at 45° (ANSI 31), every line through the centres of the pixels it crosses, ending on the frame
     hatch: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 5.5l3-3M2.5 9.5l7-7M2.5 13.5l11-11M6.5 13.5l7-7M10.5 13.5l3-3"/>',
     line: '<path d="M2.5 13.5l11-11"/>',
     // polyline (round 21): straight pieces through clicked points
     pline: '<path d="M1.5 13.5l4-8 5 6 4-9"/><rect x="4.5" y="4.5" width="2" height="2" class="ifill"/><rect x="9.5" y="10.5" width="2" height="2" class="ifill"/>',
-    join: '<path d="M1.5 12.5l4-6H8M8 6.5h2.5l4-4"/><circle cx="8" cy="6.5" r="1.5" fill="currentColor" stroke="none"/><path d="M3.5 14.5h9" stroke-dasharray="1.5 1.5"/>',
+    join: PX('join'),
     arrow: '<path d="M2.5 13.5l11-11M13.5 2.5h-5M13.5 2.5v5"/>',
     arc: '<path d="M2.5 13.5C2.5 7 7 2.5 13.5 2.5"/>',
     text: '<path d="M2.5 2.5H13.5V5.5H9.5V13.5H6.5V5.5H2.5Z" class="itone"/>', // round 34: a plain block T
@@ -81,18 +77,17 @@
     disty: '<rect x="3.5" y="1.5" width="9" height="2" class="itone"/><rect x="3.5" y="6.5" width="9" height="2" class="itone"/><rect x="3.5" y="11.5" width="9" height="2" class="itone"/>',
     // combine: the result grey, what is taken away dashed
     unite: '<path d="M2.5 2.5h7v4h4v7h-7v-4h-4z" class="itone"/>',
-    minus: '<path d="M2.5 2.5h7v4h-3v3h-4z" class="itone"/><path d="M6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/>',
-    intersect: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z" stroke-dasharray="1.5 1.5"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
+    minus: PX('minus'), intersect: PX('intersect'), // round 118b: the dashes of whole pixels
     exclude: '<path d="M2.5 2.5h7v4h-3v3h-4zM9.5 6.5h4v7h-7v-4h3z" class="itone"/>',
     divide: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
     bgcut: PX('bgcut'),
     crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
     freecrop: PX('freecrop'), // round 35: an outline of points
-    picker: '<path d="M10.5 1.5l4 4-2 2-4-4z"/><path d="M9.5 6.5l-6 6-1 2 2-1 6-6"/>', // round 35: an eyedropper
+    picker: PX('picker'), // round 35: an eyedropper (round 118b: every line at 45 degrees)
     // round 35b: the Background (a checkerboard: see-through), Lines (a line drawing) and Fill menus, Show everything again
     bg: PX('bg'),
     lines: PX('lines'), // round 35b: a line drawing
-    uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h6M8.5 5.5v6" stroke-linecap="square"/>', // round 87b: the plus on half pixels (its upright on x 8 was smeared over two pixels)
+    uncrop: PX('uncrop'), // a frame and a plus in its middle (round 118b: bevelled corners, the plus centred)
     realsize: PX('realsize'),
     scalef: '<path d="M1.5 9.5h5v5h-5z" class="itone"/><path d="M1.5 9.5V6.5h8v8h-3"/><path d="M10.5 0.5l4 4M14.5 0.5l-4 4"/>', // round 60: a small square, the bigger one around the same corner, a times sign
     rotref: PX('rotref'), // Set K: a turning arrow round a dot
@@ -106,9 +101,7 @@
     // round 87b (his report: the middle one looked blurry, its lines lay on whole numbers, between two pixels): the two lines
     // on half pixels, two free rows between them, so the middle pair sits exactly in the middle of the 12 free rows; top and
     // bottom the same pair, two rows from the frame
-    alignT: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 3.5h7M4.5 5.5h7"/>',
-    alignM: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 7.5h7M4.5 9.5h7"/>',
-    alignB: '<rect x="1.5" y="1.5" width="13" height="14" rx="1.5"/><path d="M4.5 11.5h7M4.5 13.5h7"/>',
+    alignT: PX('alignT'), alignM: PX('alignM'), alignB: PX('alignB'), // round 118b: the frame's corners bevelled
     // drawing order: the grey square is the selection, the white ones are the others
     toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="itone"/>',
     forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6.5" y="6.5" width="7" height="7" class="itone"/>',
@@ -121,13 +114,13 @@
     pin: PX('lock'),
     white: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M1.5 14.5l13-13M6 14.5l8.5-8.5M10.5 14.5l4-4"/>',
     // construction lines (round 19): endless lines through the clicked point (red since round 19b)
-    xline: '<path d="M1 13.5L15 3" class="ired"/><circle cx="6" cy="9.7" r="1.75" fill="currentColor" stroke="none"/>',
-    xcross: '<path d="M1 8.5h14M8.5 1v14" class="ired"/><circle cx="8.5" cy="8.5" r="1.75" fill="currentColor" stroke="none"/>',
+    xline: PX('xline16'), xcross: PX('xcross'), // round 118b: the toolbar's construction line on 16 px; the cross's dot of whole pixels
     // snap point (round 23): a cross in a small circle on the corner of a shape
-    snappt: '<path d="M1.5 5.5H7M10.5 9v5.5"/><circle cx="10.5" cy="5.5" r="3" class="ipink"/><path d="M10.5 1.5v8M6.5 5.5h8" class="ipink"/>',
+    snappt: PX('snappt16'), // round 118b: the toolbar's snap point on 16 px
     // Settings: a gear of eight teeth round a hole (round 118a: redrawn by the icon rule, ui-icons-bars.js)
     gear: PX('gear'),
-    trash: '<path d="M2.5 4.5h11M6.5 4.5v-2h3v2M4 4.5l.7 9h6.6l.7-9M6.5 7v4.5M9.5 7v4.5"/>',
+    trash: PX('trash'), // round 118b: straight sides
+    bw: PX('bw'), // the field icon of Turns black (13 px)
     // round 39: Cut (the piece that goes dashed, crossed out), Extend (the growth dashed up to the edge), Offset (a corner and its
     // parallel copy, dashed). Round 39b (his wish: sharp at this size): the dashes square-ended on whole pixels (2 on, 1 off), the
     // diagonals through pixel centres, Offset straight (an arc cannot be sharp at 16 px)

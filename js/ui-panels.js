@@ -97,9 +97,9 @@
     });
   });
   // round 66: the dimensions' arrowheads, the same three as the Arrow tool's and the callout notes'
-  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
-    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
+    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
     addBtn($('dimHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
       apply({ arrowType: d[0] });
@@ -125,7 +125,7 @@
   hoverPanel(cloudBtn, cloudPop, function (on) { cloudHover = on; refreshCloudPop(); });
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
-    addBtn($('bumpBtns'), svg(cloudIcon(14, 10, [2.2, 3.3, 5.4][i]), 22) + '<span>' + d[0] + '</span>', '', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
+    addBtn($('bumpBtns'), svg({ px: ['bumpS', 'cloud16', 'bumpL'][i] }, 22) + '<span>' + d[0] + '</span>', '', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
   });
   function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
   function refreshCloudPop() {
@@ -144,9 +144,9 @@
   const arrowPop = $('arrowPop'), arrowBtn = document.querySelector('#toolbar [data-tool=arrow]');
   let arrowHover = false;
   hoverPanel(arrowBtn, arrowPop, function (on) { arrowHover = on; refreshArrowPop(); });
-  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
-    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
+    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
     addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
   });
   function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); }
@@ -410,16 +410,12 @@
     showConvBtn();
     DT.commit();
   }
-  const CONV_ICON = { // the panel's pictures, 16 px grid, lines on half pixels
+  const CONV_ICON = { // the panel's pictures, 16 px grid; belt and plan straight lines on half pixels, the others by the icon rule (round 118b)
     belt: '<rect x="1.5" y="5.5" width="13" height="5"/><path d="M4.5 4.5v7M11.5 4.5v7"/>',
-    screw: '<rect x="5.5" y="5.5" width="9" height="5"/><path d="M13 5.5l-1.5 5M10.5 5.5l-1.5 5M8 5.5l-1.5 5"/><rect x="4.5" y="7" width="1" height="2" fill="currentColor" stroke="none"/><circle cx="2.5" cy="8" r="2"/>', // round 84: turned by 180° like the toolbar's
+    screw: { px: 'screw16' }, // the toolbar's screw conveyor on 16 px (the motor on the left, round 84)
     plan: '<rect x="1.5" y="4.5" width="13" height="7"/><path d="M4.5 3.5v9M11.5 3.5v9"/>',
-    side: '<path d="M4.5 5.5h7a2.5 2.5 0 0 1 0 5h-7a2.5 2.5 0 0 1 0-5z"/><circle cx="4.5" cy="8" r="1"/><circle cx="11.5" cy="8" r="1"/>',
-    off: '<path d="M1.5 8.5h13" stroke-dasharray="1 2" stroke-linecap="butt"/>',
-    one: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M10.5 8.5L6.5 5.5v6z" fill="currentColor"/>',
-    rev: '<path d="M1.5 8.5h5M9.5 8.5h5" stroke-dasharray="1 2" stroke-linecap="butt"/><path d="M5.5 8.5L9.5 5.5v6z" fill="currentColor"/>',
-    // round 57: the two heads point apart, as the chevrons of Both on the conveyor (before: towards each other)
-    both: '<path d="M2 8.5L6.5 5.5v6zM14 8.5L9.5 5.5v6z" fill="currentColor"/><path d="M6.5 8.5h3"/>'
+    side: { px: 'convSide' }, off: { px: 'convOff' }, one: { px: 'convOne' }, rev: { px: 'convRev' },
+    both: { px: 'convBoth' } // round 57: the two heads point apart, as the chevrons of Both on the conveyor
   };
   [['belt', 'Belt', 'Belt conveyor: the belt with a drum at each end'], ['screw', 'Screw', 'Screw conveyor: the trough with its flights and a motor at one end']].forEach(function (k) {
     addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickConv({ kind: k[0] }); });
@@ -489,9 +485,9 @@
   [['hsec', 'Section'], ['htop', 'Top view']].forEach(function (k) {
     addBtn($('callHeightBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
   });
-  [['filled', 'Filled', 'A filled triangle', '<path d="M1.5 8.5h9"/><path d="M14.5 8.5L9.5 6v5z" fill="currentColor"/>'],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', '<path d="M1.5 8.5h12.5M10.5 5l3.5 3.5-3.5 3.5"/>'],
-    ['dot', 'Dot', 'A round dot on the end point', '<path d="M1.5 8.5h10"/><circle cx="12" cy="8.5" r="2.5" fill="currentColor"/>']].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
+    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
     addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       const notes = selCalls().filter(function (x) { return x.kind === 'note'; });
       panelTool('call', notes.length);
