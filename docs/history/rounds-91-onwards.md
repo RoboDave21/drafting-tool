@@ -268,3 +268,10 @@ nothing else in this file.
 - Own choices: one surface per background (`--icon-bg`) instead of a see-through colour, which darkens where parts of an icon overlap; the callout tile shows K too (the same drawing); Set K's circle has no centre dot, kept as K.
 - Tested: each of the 14 against set-k.js pixel for pixel, normal and active, 100 / 125 / 150 %, light and dark (150 of 150 the same); hover colours; file://, test server, desktop test app; full pixel audit: 32 problems, the same as before the round (colour picker, pipe table, Array fields). No render or Text menu test: drawing and text styling unchanged.
 - Open: none (his look at the pictures in the round folder).
+
+**Round 118a, 2026-11-17: the other icons of the bars by the icon rule.**
+- Agreed: his "Let's do the icon runs": every icon of the always visible bars not in round 117 sorted (straight only 24, approved 11, reworked 29) and the third group redrawn by the rule; the equal grid, the dashed sample with three dashes and a new gear; undo / redo checked.
+- Changed: new js/ui-icons-bars.js (`pxAdd` / `pxKit` from ui-icons-px.js), ICON / TOOL_ICON and the bars' inline icons as `{ px }` (ui-icons.js, ui-bars.js, ui-pictures.js; `.fsq`, menus.css); tests/icons/round-118a/before-after.html, archive/ui-icons-before-118a.js.
+- Own choices: the solid and dotted samples drawn the same way as the dashed one (soft at 150 % before); small rounded corners as a one-pixel bevel; non-45° slants as 2 : 1, 1 : 3 or 3 : 4 through pixel centres.
+- Tested: the change with real mouse and keys from file:// (100 / 150 %), the test server (125 %) and the desktop test app; each icon enlarged in its real button at 100 / 150 / 125 %, light and dark, normal and active; evenness measured (round folder); undo / redo half a pixel (odd ink), left; full pixel audit (the bars). No render or Text menu test: drawing and text styling unchanged.
+- Open: his look at the page on his 2K screen; the menus, panels and dialogs are round 118b.

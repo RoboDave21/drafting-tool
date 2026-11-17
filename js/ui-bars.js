@@ -127,8 +127,9 @@
   }
   sizeWidthSamples();
   window.addEventListener('dt-scale', sizeWidthSamples);
-  [['solid', ''], ['dash', '4 2'], ['dot', '2 2']].forEach(function (d) {
-    addBtn($('dashBtns'), svg('<path stroke-width="2" stroke-linecap="butt" stroke-dasharray="' + d[1] + '" d="M1 8h14"/>', 16), d[0], d[0], function () { apply({ dash: d[0] }); });
+  // round 118a: the samples drawn on whole pixels for each scaling (the dashed one: three dashes at every scaling, ui-icons-bars.js)
+  ['solid', 'dash', 'dot'].forEach(function (d) {
+    addBtn($('dashBtns'), svg(ICON[d], 16), d, d, function () { apply({ dash: d }); });
   });
   // Ends (round 33: four buttons, the arrowhead at the start new; it mirrors the one at the end)
   addBtn($('endBtns'), svg('<path d="M2.5 8.5h11"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
@@ -137,11 +138,11 @@
   addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
-  $('geoRLabel').innerHTML = svg('<path d="M2.5 11.5V6.5a4 4 0 0 1 4-4h5"/>', 13, 13);
+  $('geoRLabel').innerHTML = svg(ICON.radius, 13);
   // opacity: the icon of every opacity field (ui-icons-px.js; snapIcons draws it again on another screen)
   document.querySelectorAll('.opk').forEach(function (k) { k.innerHTML = U.opacityIcon(); });
-  $('geoALabel').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
-  $('btnLock').innerHTML = svg('<path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/>', 16);
+  $('geoALabel').innerHTML = svg(ICON.angle, 13);
+  $('btnLock').innerHTML = svg(ICON.link, 16);
 
   // text menu under the "A" button: bold, alignment (text blocks and labels), text colour.
   // Bold, Italic, Underline: three on / off tiles (round 46), each toggles on its own; Align / Vertical: switches (pick one)
@@ -176,7 +177,7 @@
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
   popup($('btnTextColor'), textPop);
   // round 27d: an A on the 16 px grid with 1 px lines, centred (axis x = 8) over a bar of the text colour
-  $('textColorA').innerHTML = svg('<path d="M3.5 10.5L8 1.5l4.5 9M5 7.5h6"/><rect class="tcBar" x="2.5" y="12.5" width="11" height="3" rx=".5"/>', 16);
+  $('textColorA').innerHTML = svg(ICON.textA, 16); // round 118a: drawn by the icon rule (ui-icons-bars.js)
 
   // ---------- arrange: group, align, combine ----------
   [['btnToFront', 'toFront', 'order', true], ['btnForward', 'forward', 'orderStep', true], ['btnBackward', 'backward', 'orderStep', false],
@@ -304,7 +305,7 @@
   $('btnHatch').dataset.tip = $('btnHatch').title;
   // the icons inside the fields (13 px grid like the other field icons): the angle as in the Position group, the scale as
   // a double arrow, the line width as a short bar
-  document.querySelector('.angk').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
+  document.querySelector('.angk').innerHTML = svg(ICON.angle, 13);
   document.querySelector('.sck').innerHTML = svg('<path d="M1.5 6.5h10M1.5 6.5l2.5-2.5M1.5 6.5l2.5 2.5M11.5 6.5l-2.5-2.5M11.5 6.5l-2.5 2.5"/>', 13, 13);
   document.querySelector('.hwk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
   function hatchables() { return DT.selected().filter(DT.canHatch); }

@@ -191,13 +191,13 @@
   // (whole pixels doubled); any other the nearest of the three, scaled by the browser
   const base = function (d) { return d >= 1.75 ? 1 : d < 1.125 ? 1 : d < 1.375 ? 1.25 : 1.5; };
   // the drawing for scaling d in an svg of size CSS px (a bigger size than the grid adds a margin of whole screen pixels)
-  function parts(id, size, d) {
-    const k = PX[id], b = base(d), m = Math.round((size - k[1]) / 2 * b), p = k[0](b);
+  function parts(id, size, d, o) { // o: other values for the drawing (the measuring scripts)
+    const k = PX[id], b = base(d), m = Math.round((size - k[1]) / 2 * b), p = k[0](b, o);
     return { vb: '0 0 ' + f(size * b) + ' ' + f(size * b), w: p.w, extra: p.extra, body: m ? '<g transform="translate(' + m + ' ' + m + ')">' + p.body + '</g>' : p.body, b: b };
   }
-  function pxSvg(id, size, d) {
+  function pxSvg(id, size, d, o) {
     d = d || window.devicePixelRatio || 1; size = size || PX[id][1];
-    const p = parts(id, size, d);
+    const p = parts(id, size, d, o);
     return '<svg data-px="' + id + '" data-size="' + size + '" width="' + size + '" height="' + size + '" viewBox="' + p.vb + '" fill="none" stroke="currentColor" stroke-width="' + f(p.w) +
       '" stroke-linecap="round" stroke-linejoin="round"' + p.extra + '>' + p.body + '</svg>';
   }
@@ -208,6 +208,6 @@
     g._hd = d; g._bb = null;
   }
 
-  // for the other ui files
-  Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx });
+  // for the other ui files; ui-icons-bars.js adds the bars' drawings (pxAdd) with the same helpers (pxKit)
+  Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx, pxAdd: function (o) { Object.assign(PX, o); }, pxKit: { f: f, A: A, path: path, T: T, lvl: lvl } });
 })();

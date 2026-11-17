@@ -268,6 +268,7 @@ svg .itone { fill: var(--icon-tone); }
 svg .ired { stroke: var(--icon-red); }
 svg .igreen { stroke: var(--icon-green); }
 svg .ipink { stroke: var(--icon-pink); }
+svg .fsq { fill: var(--fsq, none); } /* round 118a: the Fill button shows the fill colour inside its square */
 /* the softer icon colour (round 117, docs/design/icons.md): every icon is drawn at --icon-soft of its colour (currentColor, or
    --icon-ink) over the surface behind it (--icon-bg), as Excel does; text keeps its colour, the coloured parts, the grey and
    the white inside keep theirs (their own fill / stroke). One number: --icon-soft (style.css). Each surface under icons

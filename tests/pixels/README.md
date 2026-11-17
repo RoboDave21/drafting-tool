@@ -36,7 +36,7 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
     a menu label against the middle of its control; the value in a field;
   - **icon sharpness**: how much of each icon's ink lies in fully drawn pixels (about the same at every scaling); the
     icons drawn by the icon rule (`data-px`, soft bends, round 117) are not in it: they must sit on whole screen pixels
-    and their line be even (10th percentile of the darkest pixel next to each pixel of their ink, at least 0.55);
+    and their line be even (10th percentile of the darkest pixel next to each pixel of their ink, at least 0.55; not for icons whose fills are part of the measure: the opacity dots, the text colour A, the brush);
   - **icon colour** (round 117): every icon at 85 % of its colour over the background really behind it (a surface
     missing from `--icon-bg` in css/menus.css shows here);
   - **all four sides the same**: the gap around each chosen switch pill, the ring and white gap of the chosen colour square;

@@ -58,6 +58,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui.js` | `DT.uiShared`, `$`, `apply(patch)` (all styling), `addBtn`, `rowOff`, `mark`. |
 | `js/ui-motion.js`, `js/ui-tips.js` | `DT.motion` (the sliding pill, measuring at rest) and `DT.tips` (the tooltips): [architecture.md](architecture.md). |
 | `js/ui-icons-px.js` | The icons drawn by the icon rule (Set K's, copied from `tests/icons/set-k/`), drawn for each scaling in screen px: `pxSvg(name, size)`, `drawPx` (called by `pixelIcon`) ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
+| `js/ui-icons-bars.js` | The other icons of the bars drawn by the icon rule (round 118a), one table row per scaling, added with `pxAdd` ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
 | `js/ui-icons.js` | `svg()`, the icons `ICON` (16 px) and `TOOL_ICON` (20 px; an entry `{ px: name }` is drawn by ui-icons-px.js), `opacityIcon(d)`. |
 | `js/ui-colours.js` | The colour rows: the palettes, Edit colour… / Reset, the own colour. |
 | `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |

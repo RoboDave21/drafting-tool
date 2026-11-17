@@ -3,7 +3,8 @@
 **Status, 2026-11-11: decided.** David chose **Set K, with the softer icon colour (85 %, the checkbox on Set L's page)**:
 K "almost perfect" on almost every icon, L (the fuller line) not. The rule is now in
 [docs/design/icons.md](../../docs/design/icons.md); round 117 brought Set K's 14 icons and the softer colour into the app
-(js/ui-icons-px.js), the other icons follow (the plan: [docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
+(js/ui-icons-px.js), round 118a every other icon of the bars (js/ui-icons-bars.js, the page
+[round-118a/before-after.html](round-118a/before-after.html)), the menus, panels and dialogs follow (the plan: [docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
 so after the rework he tunes the 100 % pictures himself in an icon editor. The research rounds (109a to 109d, 115a, 115b) changed nothing in `js/`; everything they made lives in this folder. The page to look at:
 [set-k/set-k.html](set-k/set-k.html). The topic was parked from 2026-11-09 to 2026-11-11.
 
@@ -30,6 +31,8 @@ proposal at the time, and most of them failed when he looked at them. The bindin
 | [set-k/report.md](set-k/report.md), `set-k.js`, `measure.js` | Set K, "soft and even": Set I refined. One line of 1.0 to 1.1 screen px per icon, straights next to a bend softened evenly on both sides, every bend's radius and centre chosen by measuring; the report, the set, the measuring script. |
 | [set-l/report.md](set-l/report.md), [set-l/set-l.html](set-l/set-l.html), `set-l.js`, `measure.js`, `ij.js` | Set L, "solid": one fuller line for icons with bends (1.4 px at 100 %, 2 screen px at 125 / 150 %) with a dark core, straights on pixel centres, shapes redrawn bigger and simpler, details as crisp 1 px hairlines. Its own page also has a "softer icon colour" checkbox (85 % contrast, as Excel). `ij.js`: Sets I and J taken from `third-opinion/set-j.html`. |
 | `third-opinion/*.png`, `*.json` | The third AI's headless-Edge screenshots at 100 / 125 / 150 % (true size and enlarged) and its measurements. |
+| [round-118a/before-after.html](round-118a/before-after.html) | **Round 118a:** every reworked icon of the bars before and after, each whole bar at true size (before above after), then each icon in its real button, normal and active, and enlarged, light and dark; a compact view. Double-click, Ctrl+0; open it at 100, 125 and 150 %. The "before" drawings: `archive/ui-icons-before-118a.js`. |
+| `archive/ui-icons-before-118a.js` | The app's icons before round 118a, frozen (with the bar icons that lived inside ui-bars.js then): the "before" of round-118a/before-after.html. |
 | `archive/ui-icons-before-117.js` | The app's icons before round 117, frozen: the column "A" of compare.html, set-k.html and set-l.html. |
 | `archive/round-102a/` | Round 102a: the icon weight sheet (1, 1.5 and 2 px at 100 / 125 / 150 %, `icon-weight-sheet.png`) and the scripts that made it. His decision then: icons stay 1 px. The round's notes: [docs/history/round-102a-icon-weight.md](../../docs/history/round-102a-icon-weight.md). |
 | `archive/round-109a/` | The headless-Edge screenshots and checks of the first comparison page. |

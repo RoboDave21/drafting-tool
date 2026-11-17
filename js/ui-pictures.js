@@ -169,7 +169,8 @@
     // the buttons show what is on: Background and Lines blue, Fill with its colour in the icon
     $('btnBg').classList.toggle('active', images.some(function (x) { return x.whiteKey || DT.keyColorOf(x); }));
     $('btnFill').classList.toggle('active', !!fill);
-    $('btnFill').innerHTML = svg('<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"' + (fill ? ' fill="' + fill + '"' : '') + '/>', 16) + 'Fill';
+    if (!$('btnFill').querySelector('svg')) $('btnFill').innerHTML = svg(ICON.fillsq, 16) + 'Fill'; // round 118a: the inside is --fsq (css .fsq)
+    $('btnFill').style.setProperty('--fsq', fill || 'none');
     if (!s) { $('bgPop').classList.remove('open'); $('fillPop').classList.remove('open'); return; }
     mark($('bgBtns'), DT.tool === 'keypick' ? 'pick' : bgMode(s));
     const noKey = 'Only for a see-through colour: choose Auto or Pick colour… in Mode above.';

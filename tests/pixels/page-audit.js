@@ -168,7 +168,7 @@
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = col(x, y); if (!c) continue; const v = Math.max(0, Math.min(1, blend(c, fill, ext))); if (v < 0.08) continue; mass += v; n++; if (v >= 0.8) crisp += v; else if (v > 0.2) part++; }
           const ib2 = ink(x0, x1, y0, y1), px = e.iconPx[ii];
           let even = null;
-          if (px && px !== 'opacity') { // (the opacity icon's dots fade on purpose: not a line)
+          if (px && ['opacity', 'textA', 'brush'].indexOf(px) < 0) { // (fills, not lines: the opacity dots fade on purpose, the A's bar is the text colour, the brush's bristles a grey tone)
             const V = (x, y) => { const c = col(x, y); return c ? Math.max(0, Math.min(1, blend(c, fill, ext))) : 0; }, near = [];
             for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (V(x, y) >= 0.2) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) m = Math.max(m, V(x + i, y + j)); near.push(m); }
             near.sort((a, b) => a - b); even = near.length ? +near[Math.floor(near.length * 0.1)].toFixed(2) : null;

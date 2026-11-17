@@ -53,17 +53,19 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 `core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
 **Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
-schedules one small docs round when two or three files are over their soft limit): none over (round 112 split
-README.md into its chapters in `docs/manual/`, `testing.md`, `features/style.md` and START.md's round list). Close to
+schedules one small docs round when two or three files are over their soft limit): `design/icons.md` (34 KB, round
+118a; a split by topic: the icon rule and its Decisions, the pointers). (Round 112 split
+README.md into its chapters in `docs/manual/`, `testing.md`, `features/style.md` and START.md's round list.) Close to
 the 32 KB soft limit: `features/drawing-tools.md`, `features/modify.md`. Each is split when a
 feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icons: the rule is decided (2026-11-11); Set K's 14 icons and the 85 % colour are in the app (round 117).**
-   The rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b) next:**
-   every other icon reworked by the rule, in two or three parts (bars, menus and panels, field icons), each shown to him
-   before and after, including the 16 px twins of circle, oval, cloud, rounded rectangle and snap point in the panels;
+0. **The icons: the rule is decided (2026-11-11); Set K's 14 icons and the 85 % colour are in the app (round 117), every
+   other icon of the bars too (round 118a).** The rule: [design/icons.md](design/icons.md). The order, each round on his
+   go: **(a)** done (round 117); **(b)** every other icon reworked by the rule, each part shown to him before and after:
+   the bars done (round 118a, `tests/icons/round-118a/before-after.html`); **next (118b):** menus, panels and dialogs,
+   including the 16 px twins of circle, oval, cloud, rounded rectangle and snap point in the panels;
    **(c)** the icon editor, a helper page that loads all of the app's icons and also the icons of the test sets in
    `tests/icons/`, and shows each icon's vector drawing beside its pixels, so he can tune single pixels at 100 % and draw new
    ones (agreed 2026-11-17); **(d)** his pixels into the app. The research and the sets:
