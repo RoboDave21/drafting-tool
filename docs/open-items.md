@@ -53,16 +53,17 @@ its step C is a rule now ([architecture.md](architecture.md), "Conventions for n
 `core.js` (round 96), `style.css` (round 97), `render.js` (round 98). Every file is within its budget.
 
 **Needs a split soon** (the docs budgets: [testing.md](testing.md), "Size budgets"; the master chat keeps this list and
-schedules one small docs round when two or three files are over their soft limit): `design/icons.md` (34.6 KB after
-round 118b moved the mouse pointers to `design/pointers.md`; next by topic: the icons of straight lines only, or the
-Decisions of the rework rounds 117 to 118b). (Round 112 split
+schedules one small docs round when two or three files are over their soft limit): `design/icons.md` (38 KB after
+round 119; next by topic: the icons of straight lines only, or the Decisions of the rework rounds 117 to 119). (Round 112 split
 README.md into its chapters in `docs/manual/`, `testing.md`, `features/style.md` and START.md's round list.) Close to
 the 32 KB soft limit: `features/drawing-tools.md`, `features/modify.md`. Each is split when a
 feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icons: the rule is decided (2026-11-11); every icon of the app is drawn by it (rounds 117, 118a, 118b).** The
+0. **The icons: the rule is decided (2026-11-11); every icon of the app is drawn by it (rounds 117, 118a, 118b), one
+   black level and centred marks (round 119).** His pick of the five black-level settings on
+   `tests/icons/round-119/black-level.html` (setting 2 is in the app; another pick changes only `--icon-crisp`). The
    rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b)** done:
    every other icon reworked by the rule, each part shown to him before and after (the bars: round 118a,
    `tests/icons/round-118a/before-after.html`; menus, panels and dialogs: round 118b,

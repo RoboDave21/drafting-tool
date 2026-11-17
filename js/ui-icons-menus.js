@@ -32,7 +32,7 @@
   // ---------- twins of toolbar icons (16 px grid; at 125 % the 20 screen px of the toolbar's 100 % drawing) ----------
   const CIRCLE16 = [{ m: 8, r: 5.35, w: 1.05 }, { m: 10, r: 6.6, w: 1 }, { m: 12.5, r: 8.35, w: 1.05 }];
   const OVAL16 = [{ m: 8, rx: 6.35, ry: 4.35, w: 1.05 }, { m: 10, rx: 7.6, ry: 5.4, w: 1.05 }, { m: 12, rx: 9.4, ry: 6.4, w: 1.05 }];
-  const ROUND16 = [{ S: 16, x0: 2.75, y0: 4.75, r: 3.2, w: 1.05 }, { S: 20, x0: 3.6, y0: 5.6, r: 3.5, w: 1.05 }, { S: 24, x0: 4.25, y0: 6.75, r: 3.8, w: 1.05 }];
+  const ROUND16 = [{ S: 16, x0: 2.75, y0: 4.75, r: 3.2, w: 1.05 }, { S: 20, x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { S: 24, x0: 4.25, y0: 6.75, r: 3.8, w: 1.05 }];
   const CLOUD16 = [{ hw: 4.6, hh: 3, nx: 3, ny: 2, th: 200, w: 1.05, cx: 8, cy: 8 }, { hw: 6, hh: 4.1, nx: 3, ny: 2, th: 200, w: 1.05, cx: 10, cy: 10 },
     { hw: 7, hh: 4.8, nx: 3, ny: 2, th: 200, w: 1.05, cx: 12, cy: 12 }];
   // the bump tiles of the cloud panel: the same cloud with smaller and larger bumps
@@ -134,11 +134,11 @@
 
   // ---------- conveyor panel (16 px grid in a 22 px tile) ----------
   // side view: a belt loop round two drums; the belt's ends tuned half rounds, the drums 2 x 2 px
-  const SIDE = [{ a: 5, b: 11, c: 8, r: 2.3, w: 1.05 }, { a: 6, b: 14, c: 10, r: 3.25, w: 1.05 }, { a: 7, b: 17, c: 12, r: 3.7, w: 1.05 }];
+  const SIDE = [{ a: 5, b: 11, c: 8, r: 2.3, w: 1.05 }, { a: 6, b: 14, c: 10, r: 3.25, w: 1.05 }, { a: 7, b: 17, c: 12, r: 3.6, w: 1.05, full: true }];
   function side(d, p) {
     p = T(SIDE, d, p);
     const a = p.a, b = p.b, c = p.c, r = p.r;
-    return out(p.w, path('M' + a + ' ' + f(c - r) + 'H' + b + A(r, r, 0, 1, b, c + r) + 'H' + a + A(r, r, 0, 1, a, c - r) + 'Z') + boxes([[a - 1, c - 1, 2, 2], [b - 1, c - 1, 2, 2]]));
+    return out(p.w, path('M' + a + ' ' + f(c - r) + 'H' + b + A(r, r, 0, 1, b, c + r) + 'H' + a + A(r, r, 0, 1, a, c - r) + 'Z', p.full ? '' : K.SOFT) /* full: measured near full strength, bends too (150 %): the crisp tone */ + boxes([[a - 1, c - 1, 2, 2], [b - 1, c - 1, 2, 2]]));
   }
   // the arrows: a dotted centre line of single pixels 3 apart, heads with their base on whole pixels and 45 degree sides
   // y: the line's row, k: half the head, dots: the pixels of the dots; one: the head's base and tip; S: the grid (rev mirrors one)
@@ -180,7 +180,7 @@
     return function (d, p) {
       p = T(TURN, d, p);
       const X = function (x) { return cw ? x : p.S - x; }, cx = p.c[0], cy = p.c[1], r = p.r, h = p.h, m = (h[0] + h[1]) / 2;
-      return out(p.w, path('M' + f(X(cx - r)) + ' ' + cy + A(r, r, 0, cw ? 1 : 0, X(cx + r), cy), ' stroke-linecap="butt"') +
+      return out(p.w, path('M' + f(X(cx - r)) + ' ' + cy + A(r, r, 0, cw ? 1 : 0, X(cx + r), cy), ' stroke-linecap="butt"' + K.SOFT) +
         fillP([[X(h[0]), cy], [X(h[1]), cy], [X(m), cy + (h[1] - h[0]) / 2]]) + boxes([[X(cx) - 1, cy - 1, 2, 2]]));
     };
   }
@@ -201,12 +201,12 @@
   // ---------- Keyboard shortcuts window ----------
   // the mouse in the key caps (12 px): an outline of two half rounds on straight sides softened evenly, the wheel a crisp line
   // on its middle pixel (x0 / x1: the side walls, y0 / y1: top and bottom, wl: the wheel's pixel column, its top and length)
-  const MOUSE = [{ x0: 2.65, x1: 8.35, y0: 0.75, y1: 11.25, wh: [5, 2, 2], w: 1.05 }, { x0: 3.75, x1: 11.25, y0: 0.6, y1: 14.4, wh: [7, 3, 3], w: 1.05 },
+  const MOUSE = [{ x0: 2.75, x1: 8.25, y0: 0.75, y1: 11.25, wh: [5, 2, 2], w: 1.05 }, { x0: 3.75, x1: 11.25, y0: 0.6, y1: 14.4, wh: [7, 3, 3], w: 1.05 },
     { x0: 3.75, x1: 13.25, y0: 0.75, y1: 17.25, wh: [8, 3, 3], w: 1.05 }];
   function mouse(d, p) {
     p = T(MOUSE, d, p);
     const r = (p.x1 - p.x0) / 2;
-    return out(p.w, '<rect x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(p.x1 - p.x0) + '" height="' + f(p.y1 - p.y0) + '" rx="' + f(r) + '"/>' +
+    return out(p.w, '<rect' + K.SOFT + ' x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(p.x1 - p.x0) + '" height="' + f(p.y1 - p.y0) + '" rx="' + f(r) + '"/>' +
       boxes([[p.wh[0], p.wh[1], 1, p.wh[2]]]));
   }
   // the lens of the search field (16 px): a rounded square softened evenly, a crisp 45 degree handle from its corner
@@ -215,7 +215,7 @@
   function lens(d, p) {
     p = T(LENS, d, p);
     const s = p.x1 - p.x0;
-    return out(1, '<rect x="' + f(p.x0) + '" y="' + f(p.x0) + '" width="' + f(s) + '" height="' + f(s) + '" rx="' + f(p.r) + '" stroke-width="' + p.w + '"/>' +
+    return out(1, '<rect' + K.SOFT + ' x="' + f(p.x0) + '" y="' + f(p.x0) + '" width="' + f(s) + '" height="' + f(s) + '" rx="' + f(p.r) + '" stroke-width="' + p.w + '"/>' +
       path('M' + p.hd[0] + ' ' + p.hd[0] + 'L' + p.hd[1] + ' ' + p.hd[1]));
   }
 

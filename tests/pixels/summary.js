@@ -46,7 +46,10 @@ module.exports = function (R) {
     // round 87b (his report): a line width sample sits exactly in the middle of its pill (its thickness has the pill's parity,
     // ui-bars.js sizeWidthSamples); only the 1 px hairline (the thinnest, 0.25 mm since round 90) at 100 % is half a pixel off, his choice
     if (r.kind === 'sample') { if (Math.abs(r.vOff) > 0.01 && !(r.scale === 1 && /"0\.25 mm"/.test(r.name))) put('line width sample not exactly in the middle of its pill, up / down (screen px, + = low)', 'problem', who, sc, r.vOff); return; }
-    if (r.kind === 'icon colour') { put('icon colour not 85 % of its colour over the background behind it (a surface missing in css/menus.css --icon-bg)', 'problem', who, sc, r.where); return; } // round 117
+    if (r.kind === 'icon colour') { put('icon colour not its tone (--icon-crisp / --icon-curve) of its colour over the background behind it (a surface missing in css/menus.css --icon-bg)', 'problem', who, sc, r.where); return; } // round 117
+    if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: the whole drawing scaled, soft and off)', 'problem', who, sc, r.where); return; } // round 119
+    if (r.kind === 'mark off') { put('mark not centred (a ring with a cross not a mirror image of itself, a dot off its line)', 'problem', who, sc, r.where); return; } // round 119
+    if (r.kind === 'mark') return; // round 119: the measured values, for report.json
     if (r.kind === 'blurry line') { put('icon with a straight 1 px line on a whole number (smeared over two pixels; lines go on x.5)', 'problem', who, sc, r.where); return; } // round 87b
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
       const m4 = (v) => Math.abs(v / 4 - Math.round(v / 4)) < 0.01;

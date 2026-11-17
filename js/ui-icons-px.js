@@ -14,13 +14,16 @@
   const path = function (d, extra) { return '<path d="' + d + '"' + (extra || '') + '/>'; };
   const A = function (rx, ry, large, sweep, x, y) { return 'A' + f(rx) + ' ' + f(ry) + ' 0 ' + large + ' ' + sweep + ' ' + f(x) + ' ' + f(y); };
   const crisp = ' stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter"';
+  // a soft line (a bend, a ring, the straights softened next to them): drawn in the stronger tone --icon-curve (css/menus.css,
+  // docs/design/icons.md "One black level"), so its typical pixel is as dark as a crisp line's
+  const SOFT = ' class="isoft"';
 
   // ---------- pipe: an elbow; vertical walls at x ao / ai, horizontal walls at y bo / bi, the bend round c / c ----------
   // (the arcs are concentric quarter ellipses, rx from the vertical walls, ry from the horizontal ones: at most 0.2 px apart)
   const PIPE = [
-    { ao: 2.7, ai: 10.3, bo: 2.75, bi: 10.25, c: 12.3, w: 1.05, cw: 1, co: 0.85, round: true, dr: 0.95, dot: 0, gap: 1.4, ext: 1.2 },
-    { ao: 3.7, ai: 13.3, bo: 3.75, bi: 13.25, c: 15.4, w: 1.05, cw: 1, co: 0.85, round: true, dr: 1.15, dot: 0, gap: 1.75, ext: 1.5 },
-    { ao: 3.7, ai: 15.3, bo: 3.75, bi: 15.25, c: 18.4, w: 1.05, cw: 1, co: 0.85, round: true, dr: 1.35, dot: 0, gap: 2.1, ext: 1.8 }
+    { ao: 2.7, ai: 10.3, bo: 2.75, bi: 10.25, c: 12.3, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 0.95, dot: 0, gap: 1.4, ext: 1.2 },
+    { ao: 3.7, ai: 13.3, bo: 3.75, bi: 13.25, c: 15.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.15, dot: 0, gap: 1.75, ext: 1.5 },
+    { ao: 3.7, ai: 15.3, bo: 3.75, bi: 15.25, c: 18.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.35, dot: 0, gap: 2.1, ext: 1.8 }
   ];
   function pipe(d, p) {
     p = T(PIPE, d, p);
@@ -32,23 +35,30 @@
     // dash, dot, dash: the dot exactly in the middle of the bend; as a short dash (round: false) or a round dot (round: true)
     const d1 = mid - p.dot / 2 - p.gap, d2 = Lt - d1 - 2 * p.gap - p.dot;
     const dash = p.round ? [d1, 2 * p.gap + p.dot, d2 + 5] : [d1, p.gap, p.dot, p.gap, d2 + 5];
-    let centre = path('M' + f(X) + ' ' + f(bc) + 'H' + f(c) + A(rx, ry, 0, 0, ac, c) + 'V' + f(Y),
-      ' stroke-width="' + p.cw + '" stroke-linecap="butt" stroke-dasharray="' + dash.map(f).join(' ') + '"' + (p.co < 1 ? ' opacity="' + p.co + '"' : ''));
-    if (p.round) centre += '<circle cx="' + f(c - rx / Math.SQRT2) + '" cy="' + f(c - ry / Math.SQRT2) + '" r="' + f(p.dr || 0.8) + '" fill="currentColor" stroke="none"' + (p.co < 1 ? ' opacity="' + p.co + '"' : '') + '/>';
-    return svg(20, d, p.w, path(outline) + centre);
+    const co = p.co < 1 ? ' opacity="' + p.co + '"' : '', cs = ' stroke-width="' + p.cw + '" stroke-linecap="butt"';
+    let centre;
+    if (p.round) {
+      // round 119 (his report at 125 %: the bend paler than the straights): the straight dashes crisp on their pixel centres, the
+      // two curved pieces between them and the dot soft lines of their own (isoft, no extra opacity: measured as dark as the dashes)
+      const t = (q / 2 - p.gap) / q * Math.PI / 2, pt = function (a) { return f(c - rx * Math.sin(a)) + ' ' + f(c - ry * Math.cos(a)); };
+      centre = path('M' + f(X) + ' ' + f(bc) + 'H' + f(c) + 'M' + f(ac) + ' ' + f(c) + 'V' + f(Y), cs + co) +
+        path('M' + f(c) + ' ' + f(bc) + 'A' + f(rx) + ' ' + f(ry) + ' 0 0 0 ' + pt(t) + 'M' + pt(Math.PI / 2 - t) + A(rx, ry, 0, 0, ac, c), ' stroke-width="' + (p.aw || p.cw) + '" stroke-linecap="butt"' + SOFT);
+    } else centre = path('M' + f(X) + ' ' + f(bc) + 'H' + f(c) + A(rx, ry, 0, 0, ac, c) + 'V' + f(Y), cs + ' stroke-dasharray="' + dash.map(f).join(' ') + '"' + co);
+    if (p.round) centre += '<circle cx="' + f(c - rx / Math.SQRT2) + '" cy="' + f(c - ry / Math.SQRT2) + '" r="' + f(p.dr || 0.8) + '" fill="currentColor" stroke="none"' + SOFT + (p.co < 1 ? ' opacity="' + p.co + '"' : '') + '/>';
+    return svg(20, d, p.w, path(outline, SOFT) + centre);
   }
 
   // ---------- circle and oval ----------
   const CIRCLE = [{ r: 6.6, w: 1 }, { r: 8.3, w: 1.05 }, { r: 9.8, w: 1.05 }];
-  function circle(d, p) { p = T(CIRCLE, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<circle cx="' + f(m) + '" cy="' + f(m) + '" r="' + f(p.r) + '"/>'); }
+  function circle(d, p) { p = T(CIRCLE, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<circle' + SOFT + ' cx="' + f(m) + '" cy="' + f(m) + '" r="' + f(p.r) + '"/>'); }
   const OVAL = [{ rx: 7.6, ry: 5.4, w: 1.05 }, { rx: 9.75, ry: 6.75, w: 1.05 }, { rx: 11.4, ry: 8.4, w: 1.05 }];
-  function oval(d, p) { p = T(OVAL, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<ellipse cx="' + f(m) + '" cy="' + f(m) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '"/>'); }
+  function oval(d, p) { p = T(OVAL, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<ellipse' + SOFT + ' cx="' + f(m) + '" cy="' + f(m) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '"/>'); }
 
   // ---------- rounded rectangle (TOOL_ICON.round, 13 x 9 round 10 / 10) ----------
   const ROUND = [{ x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { x0: 4.7, y0: 7.3, r: 4.4, w: 1.05 }, { x0: 5.7, y0: 8.3, r: 4.5, w: 1.05 }];
   function round(d, p) {
     p = T(ROUND, d, p); const S = p.S || 20 * d;
-    return svg(20, d, p.w, '<rect x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(S - 2 * p.x0) + '" height="' + f(S - 2 * p.y0) + '" rx="' + f(p.r) + '"/>');
+    return svg(20, d, p.w, '<rect' + SOFT + ' x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(S - 2 * p.x0) + '" height="' + f(S - 2 * p.y0) + '" rx="' + f(p.r) + '"/>');
   }
 
   // ---------- move view: an open hand of four fingers (Set I's drawing), walls x0 + i p ----------
@@ -66,7 +76,7 @@
     let seams = '';
     // the seams are details: at 125 / 150 % on the nearest pixel centre (at most a quarter pixel off the finger's wall)
     for (let i = 1; i < 4; i++) { const sx = p.ss ? Math.round(X(i) - 0.5) + 0.5 : X(i); seams += 'M' + f(sx) + ' ' + f(Math.max(tips[i - 1], tips[i])) + 'V' + f(9.8 * s); }
-    return svg(20, d, p.w, path(dd) + path(seams, ' stroke-width="' + p.sw + '"' + (p.so < 1 ? ' opacity="' + p.so + '"' : '')));
+    return svg(20, d, p.w, path(dd, SOFT) + path(seams, ' stroke-width="' + p.sw + '"' + (p.so < 1 ? ' opacity="' + p.so + '"' : '')));
   }
 
   // ---------- snap magnet (16): legs at xo / xi (mirrored), arcs round 8 / cy down to ybo / ybi, crisp pole tops and lines ----
@@ -77,7 +87,7 @@
     const dd = 'M' + f(p.xo) + ' ' + f(p.top) + 'V' + f(p.cy) + A(m - p.xo, p.ybo - p.cy, 0, 0, xo2, p.cy) + 'V' + f(p.top) + 'H' + f(xi2) +
       'V' + f(p.cy) + A(m - p.xi, p.ybi - p.cy, 0, 1, p.xi, p.cy) + 'V' + f(p.top) + 'Z';
     const poles = 'M' + f(p.xo) + ' ' + f(p.pole) + 'H' + f(p.xi) + 'M' + f(xi2) + ' ' + f(p.pole) + 'H' + f(xo2);
-    return svg(16, d, p.w, path(dd) + path(poles, crisp));
+    return svg(16, d, p.w, path(dd, SOFT) + path(poles, crisp));
   }
 
   // ---------- undo (16): a crisp arrowhead, a shaft at yt, a half round back to yb ----------
@@ -88,7 +98,7 @@
     const body = 'M' + f(p.x0) + ' ' + f(p.yt) + 'H' + f(p.xr) + A(p.rx, ry, 0, 1, p.xr, p.yb) + 'H' + f(p.xe);
     const hy = p.hy == null ? p.yt : p.hy; // the head's tip on a pixel centre, so its 45 degree sides are crisp
     const head = 'M' + f(p.x0 + p.h) + ' ' + f(hy - p.h) + 'L' + f(p.x0) + ' ' + f(hy) + 'L' + f(p.x0 + p.h) + ' ' + f(hy + p.h);
-    return svg(16, d, p.w, path(body) + path(head, p.hw ? ' stroke-width="' + p.hw + '"' : ''));
+    return svg(16, d, p.w, path(body, SOFT) + path(head, p.hw ? ' stroke-width="' + p.hw + '"' : ''));
   }
   // ---------- redo (16): today's drawing (ICON.redo), a round arrow running into a crisp L-shaped head ----------
   const REDO = [{ cx: 7.8, cy: 8.75, a0: 35, hx: 13.5, hy: 6.5, hl: 4, w: 1 }, { cx: 10.25, cy: 10.5, a0: 35, hx: 16.5, hy: 8.5, hl: 5, w: 1 }, { cx: 12.25, cy: 12.75, a0: 35, hx: 20.5, hy: 9.5, hl: 6, w: 1.05 }];
@@ -99,7 +109,7 @@
     const a = p.a0 * Math.PI / 180, sx = p.cx + R * Math.cos(a), sy = p.cy + R * Math.sin(a);
     const body = 'M' + f(sx) + ' ' + f(sy) + A(R, R, 1, 1, ex, ey) + 'L' + f(p.hx) + ' ' + f(p.hy);
     const head = 'M' + f(p.hx) + ' ' + f(p.hy - p.hl) + 'V' + f(p.hy) + 'H' + f(p.hx - p.hl);
-    return svg(16, d, p.w, path(body) + path(head, ' stroke-width="1" stroke-linecap="square" stroke-linejoin="miter"'));
+    return svg(16, d, p.w, path(body, SOFT) + path(head, ' stroke-width="1" stroke-linecap="square" stroke-linejoin="miter"'));
   }
 
   // ---------- rotate by reference (16): an arc of radius r round the middle, a crisp chevron, a 2 x 2 dot ----------
@@ -112,7 +122,7 @@
     const body = 'M' + f(m - r) + ' ' + f(m) + A(r, r, 1, 1, m, yb) + 'H' + f(tip);
     const chev = 'M' + f(tip + h) + ' ' + f(yb - h) + 'L' + f(tip) + ' ' + f(yb) + 'L' + f(tip + h) + ' ' + f(yb + h);
     const dot = '<rect x="' + f(m - p.dot / 2) + '" y="' + f(m - p.dot / 2) + '" width="' + p.dot + '" height="' + p.dot + '" fill="currentColor" stroke="none"/>';
-    return svg(16, d, p.w, path(body) + path(chev, p.cw ? ' stroke-width="' + p.cw + '"' : '') + dot);
+    return svg(16, d, p.w, path(body, SOFT) + path(chev, (p.cw ? ' stroke-width="' + p.cw + '"' : '') + SOFT) + dot);
   }
 
   // ---------- callout: a ring round cx / cy, a crisp 1 of whole pixels inside, a 45 degree leader to a filled square ----------
@@ -121,7 +131,7 @@
     { cx: 18.5, cy: 11.5, r: 6.2, w: 1.05, n: [18, 8, 1, 7], flag: [17, 9, 1, 1], sq: [4, 21, 5], gap: 1.3 }];
   function callout(d, p) {
     p = T(CALL, d, p);
-    const ring = '<circle cx="' + f(p.cx) + '" cy="' + f(p.cy) + '" r="' + f(p.r) + '"/>';
+    const ring = '<circle' + SOFT + ' cx="' + f(p.cx) + '" cy="' + f(p.cy) + '" r="' + f(p.r) + '"/>';
     const rect = function (a) { return '<rect x="' + a[0] + '" y="' + a[1] + '" width="' + a[2] + '" height="' + a[3] + '" fill="currentColor" stroke="none"/>'; };
     // the leader on the line through the ring's middle and the square's top right corner (x + y the same)
     const k = p.sq[0] + p.sq[2] + p.sq[1], o = (p.r + p.gap) / Math.SQRT2;
@@ -145,7 +155,7 @@
     const P = function (x, y) { return f(x * p.s + p.dx) + ' ' + f(y * p.s + p.dy); };
     const e0 = p.e0 || [3.5, 16], e1 = p.e1 || [16.5, 4];
     const dd = 'M' + P(e0[0], e0[1]) + 'C' + P(4.5, 11) + ' ' + P(5.5, 7.5) + ' ' + P(7.5, 7.5) + 'S' + P(10.5, 12.5) + ' ' + P(12.5, 12.5) + ' ' + P(15.5, 9) + ' ' + P(e1[0], e1[1]);
-    return svg(20, d, p.w, path(dd, ' stroke-linecap="' + p.cap + '"'));
+    return svg(20, d, p.w, path(dd, ' stroke-linecap="' + p.cap + '"' + SOFT));
   }
 
   // ---------- revision cloud: arcs between cusps on a rectangle (nx across, ny down), each arc sweeping th degrees ----------
@@ -163,24 +173,19 @@
       const a = pts[i], b = pts[(i + 1) % pts.length], ch = Math.hypot(b[0] - a[0], b[1] - a[1]), r = ch / (2 * Math.sin(th / 2));
       dd += A(r, r, p.th > 180 ? 1 : 0, 1, b[0], b[1]);
     }
-    return svg(20, d, p.w, path(dd + 'Z'));
+    return svg(20, d, p.w, path(dd + 'Z', SOFT));
   }
 
-  // ---------- opacity (13 CSS px field icon), drawn per scaling in whole screen pixels ----------
-  // F: the frame's size outside to outside (its 1 px line on half pixels), n x n dots of s px, g px apart, m px from the frame
-  // the main drawing: a full lattice of small dots; alt: 3 x 3 larger dots; both fade from the top left to the bottom right
-  const OPA = [{ F: 13, n: 5, s: 1, g: 1, rx: 2, alt: { F: 12, n: 3, s: 2, g: 1, rx: 2 } }, { F: 15, n: 4, s: 2, g: 1, rx: 2.5, alt: { F: 15, n: 3, s: 3, g: 1, rx: 2.5 } },
-    { F: 18, n: 5, s: 2, g: 1, rx: 3, alt: { F: 18, n: 3, s: 4, g: 1, rx: 3 } }];
+  // ---------- opacity (13 CSS px field icon): Set L's lattice, drawn per scaling in whole screen pixels ----------
+  // 4 x 4 squares of s px at a pitch of q px from o, no frame; faint at the top left, full at the bottom right. The seven
+  // steps (k = column + row) are classes ok0 .. ok6 whose strength is --ok0 .. --ok6 (css/style.css, per light and dark):
+  // equal steps in what is seen (round 119, docs/design/icons.md "The opacity icon")
+  const OPA = [{ s: 2, q: 3, o: 1 }, { s: 3, q: 4, o: 1 }, { s: 3, q: 5, o: 1 }];
   function opacity(d, p) {
     p = T(OPA, d, p);
-    const S = 13 * d, o = Math.floor((S - p.F) / 2), span = p.n * p.s + (p.n - 1) * p.g, m = (p.F - 2 - span) / 2;
-    let dots = '';
-    for (let j = 0; j < p.n; j++) for (let i = 0; i < p.n; i++) {
-      const t = (i + j) / (2 * p.n - 2), x = o + 1 + m + i * (p.s + p.g), y = o + 1 + m + j * (p.s + p.g);
-      dots += '<rect x="' + x + '" y="' + y + '" width="' + p.s + '" height="' + p.s + '"' + (t < 1 ? ' fill-opacity="' + f(0.12 + 0.88 * t) + '"' : '') + '/>';
-    }
-    return { w: 1, extra: '', body: '<rect x="' + (o + 0.5) + '" y="' + (o + 0.5) +
-      '" width="' + (p.F - 1) + '" height="' + (p.F - 1) + '" rx="' + p.rx + '"/><g fill="currentColor" stroke="none">' + dots + '</g>' };
+    let sq = '';
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) sq += '<rect class="ok' + (i + j) + '" x="' + (p.o + i * p.q) + '" y="' + (p.o + j * p.q) + '" width="' + p.s + '" height="' + p.s + '"/>';
+    return { w: 1, extra: '', body: '<g fill="currentColor" stroke="none">' + sq + '</g>' };
   }
 
   // name -> [drawing, its grid in CSS px]
@@ -229,5 +234,5 @@
   // for the other ui files; ui-icons-bars.js and ui-icons-menus.js add their drawings (pxAdd) with the same helpers (pxKit;
   // fn(name) gives a drawing, so a smaller twin is the very same drawing with its own values)
   Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx, pxAdd: function (o) { Object.assign(PX, o); },
-    pxKit: { f: f, A: A, path: path, T: T, lvl: lvl, axisMap: axisMap, fn: function (id) { return PX[id][0]; } } });
+    pxKit: { f: f, A: A, path: path, SOFT: SOFT, T: T, lvl: lvl, axisMap: axisMap, fn: function (id) { return PX[id][0]; }, list: function () { return PX; } } });
 })();

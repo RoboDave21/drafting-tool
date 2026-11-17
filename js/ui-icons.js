@@ -15,6 +15,11 @@
     if (inner && inner.px) return U.pxSvg(inner.px, size);
     size = size || 20; grid = grid || 16;
     const o = (grid - size) / 2;
+    // round 119 (one black level): a curved part (a path with arcs or curves, a ring) is a soft line, drawn in the stronger
+    // tone (class isoft, css/menus.css); a part that already has a class keeps it
+    inner = String(inner).replace(/<(path|circle|ellipse)\b(?![^>]*\bclass=)([^>]*)>/g, function (m, tag, rest) {
+      return tag !== 'path' || /\bd="[^"]*[AaCcQqSsTt]/.test(rest) ? '<' + tag + ' class="isoft"' + rest + '>' : m;
+    });
     return '<svg width="' + size + '" height="' + size + '" viewBox="' + o + ' ' + o + ' ' + size + ' ' + size + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
   };
 

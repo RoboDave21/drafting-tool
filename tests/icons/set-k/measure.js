@@ -45,7 +45,7 @@ window.KM = {
     host.innerHTML = svgStr;
     const svg = host.querySelector('svg');
     const W = parseFloat(svg.getAttribute('width')), H = parseFloat(svg.getAttribute('height'));
-    const n = Math.round(W * dpr), m = Math.round(H * dpr);
+    const n = Math.ceil(W * dpr - 0.01), m = Math.ceil(H * dpr - 0.01); // (round 119: a 13 px icon is 16.25 screen px at 125 %: drawn 1:1, not squeezed into 16)
     const els = Array.from(svg.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon'));
     const info = els.map(function (e) {
       const cs = getComputedStyle(e);
@@ -54,7 +54,7 @@ window.KM = {
     async function raster(only) {
       const c = svg.cloneNode(true);
       c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      c.setAttribute('width', n); c.setAttribute('height', m);
+      c.setAttribute('width', W * dpr); c.setAttribute('height', H * dpr);
       c.setAttribute('style', 'color:#000');
       if (only != null) Array.from(c.querySelectorAll('path,circle,ellipse,rect,line,polyline,polygon')).forEach(function (e, i) { if (i !== only) e.setAttribute('visibility', 'hidden'); });
       const img = new Image();

@@ -18,7 +18,7 @@
       return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '"/>';
     }).join('') + '</g>';
   };
-  const ring = function (cx, cy, r, w, cls) { return '<circle' + (cls ? ' class="' + cls + '"' : '') + ' cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; };
+  const ring = function (cx, cy, r, w, cls) { return '<circle class="' + (cls || 'isoft') + '"' + ' cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '"' + (w ? ' stroke-width="' + w + '"' : '') + '/>'; };
   // a rectangle on half pixels with its corners bevelled by c pixels (a small rounded corner, crisp)
   const bevel = function (x0, y0, x1, y1, c) {
     return 'M' + f(x0 + c) + ' ' + f(y0) + 'H' + f(x1 - c) + 'L' + f(x1) + ' ' + f(y0 + c) + 'V' + f(y1 - c) + 'L' + f(x1 - c) + ' ' + f(y1) +
@@ -68,7 +68,7 @@
     p = T(SCREW, d, p);
     const h = p.y1 - p.y0;
     return out(1, path('M' + p.x0 + ' ' + p.y0 + 'H' + p.x1 + 'V' + p.y1 + 'H' + p.x0 + 'Z', crisp) +
-      path(p.fb.map(function (x) { return P([[x, p.y1], [x + h / 3, p.y0]]); }).join('')) + boxes([p.sh]) + ring(p.mx, p.my, p.r, p.w));
+      path(p.fb.map(function (x) { return P([[x, p.y1], [x + h / 3, p.y0]]); }).join(''), K.SOFT) + boxes([p.sh]) + ring(p.mx, p.my, p.r, p.w));
   }
   // height mark, section: an open triangle (sides 2 : 1 through pixel centres) on a level line, a plus beside it
   const HSEC = [{ cx: 7.5, ty: 6.5, dx: 4, lx: [2, 18], ly: 14.5, px: 15.5, py: 10.5, a: 2.5 },
@@ -168,13 +168,13 @@
       '<path class="itone" d="' + P([[b[0], y[1]], [b[1], y[1]], [b[1], p.sy], [b[1] - n, p.sy - n], [b[1] - 2 * n, p.sy], [b[0] + 2 * n, p.sy], [b[0] + n, p.sy - n], [b[0], p.sy]], true) + '"/>');
   }
   // Lock: a padlock; the body crisp with bevelled corners, the shackle a half round on legs softened evenly (mirrored)
-  const LOCK = [{ b: [3.5, 7.5, 12.5, 14.5], c: 8, xo: 5.7, top: 2.5, w: 1.05 }, { b: [4.5, 9.5, 15.5, 18.5], c: 10, xo: 7.2, top: 3.25, w: 1.05 },
-    { b: [5.5, 11.5, 18.5, 22.5], c: 12, xo: 8.4, top: 3.5, w: 1.05 }];
+  const LOCK = [{ b: [3.5, 7.5, 12.5, 14.5], c: 8, xo: 5.7, top: 2.5, w: 1.05 }, { b: [4.5, 9.5, 15.5, 18.5], c: 10, xo: 7.35, top: 3.25, w: 1.05 },
+    { b: [5.5, 11.5, 18.5, 22.5], c: 12, xo: 8.3, top: 3.5, w: 1.05 }];
   function lock(d, p) {
     p = T(LOCK, d, p);
     const r = p.c - p.xo, yc = p.top + r, b = p.b;
     return out(1, path(bevel(b[0], b[1], b[2], b[3], 1), crisp) +
-      path('M' + f(p.xo) + ' ' + b[1] + 'V' + f(yc) + A(r, r, 0, 1, 2 * p.c - p.xo, yc) + 'V' + b[1], ' stroke-width="' + p.w + '" stroke-linecap="butt"'));
+      path('M' + f(p.xo) + ' ' + b[1] + 'V' + f(yc) + A(r, r, 0, 1, 2 * p.c - p.xo, yc) + 'V' + b[1], ' stroke-width="' + p.w + '" stroke-linecap="butt"' + K.SOFT));
   }
   // keep proportions: a chain link of two halves (45 degree legs, a half round each) and the bar between them
   const LINK = [{ c: 8, r: 2, u0: 2.12, u1: 3.8, bar: 2.12, w: 1.05 }, { c: 10, r: 2.3, u0: 2.4, u1: 4.4, bar: 2.12, w: 1.05 },
@@ -183,7 +183,7 @@
     p = T(LINK, d, p);
     const s = Math.SQRT1_2, Q = function (u, v) { return [p.c + (u + v) * s, p.c + (v - u) * s]; }, r = p.r;
     const half = function (k) { const e = Q(k * p.u1, k * r); return P([Q(k * p.u0, -k * r), Q(k * p.u1, -k * r)]) + A(r, r, 0, 1, e[0], e[1]) + 'L' + P([Q(k * p.u0, k * r)]).slice(1); };
-    return out(1, path(half(1) + half(-1), ' stroke-width="' + p.w + '"') + path(P([Q(-p.bar, 0), Q(p.bar, 0)])));
+    return out(1, path(half(1) + half(-1), ' stroke-width="' + p.w + '"' + K.SOFT) + path(P([Q(-p.bar, 0), Q(p.bar, 0)])));
   }
   // angle (13 px field icon): a base, an arm at 45 degrees through pixel centres, an even arc between them
   const ANGLE = [{ x: 1.5, y: 10.5, l: 10, a: 8, r: 5.4, w: 1.05 }, { x: 1.5, y: 13.5, l: 13, a: 10, r: 6.6, w: 1.05 }, { x: 1.5, y: 15.5, l: 15, a: 12, r: 7.5, w: 1.05 }];
@@ -191,13 +191,17 @@
     p = T(ANGLE, d, p);
     const q = p.r * Math.SQRT1_2;
     return out(1, path('M' + p.x + ' ' + p.y + 'H' + (p.x + p.l) + 'M' + p.x + ' ' + p.y + 'L' + (p.x + p.a) + ' ' + (p.y - p.a)) +
-      path('M' + f(p.x + p.r) + ' ' + p.y + A(p.r, p.r, 0, 0, p.x + q, p.y - q), ' stroke-width="' + p.w + '" stroke-linecap="butt"'));
+      path('M' + f(p.x + p.r) + ' ' + p.y + A(p.r, p.r, 0, 0, p.x + q, p.y - q), ' stroke-width="' + p.w + '" stroke-linecap="butt"' + K.SOFT));
   }
   // corner radius (13 px field icon): a corner rounded by r; both straights softened by the same amount
   const RADIUS = [{ x: 2.6, r: 4, e: 11.5, w: 1.05 }, { x: 3.5, r: 5, e: 14.5, w: 1.05 }, { x: 3.5, r: 6, e: 17.5, w: 1.05 }];
   function radius(d, p) {
     p = T(RADIUS, d, p);
-    return out(p.w, path('M' + f(p.x) + ' ' + p.e + 'V' + f(p.x + p.r) + A(p.r, p.r, 0, 1, p.x + p.r, p.x) + 'H' + p.e));
+    const arc = 'M' + f(p.x) + ' ' + f(p.x + p.r) + A(p.r, p.r, 0, 1, p.x + p.r, p.x);
+    // straights on pixel centres (125 / 150 %) are crisp lines in the crisp tone, the bend a soft line (round 119: drawn as
+    // one soft line, the straights came out darker than the bend)
+    if (Math.abs(p.x % 1 - 0.5) < 0.01) return out(p.w, path('M' + f(p.x) + ' ' + p.e + 'V' + f(p.x + p.r) + 'M' + f(p.x + p.r) + ' ' + f(p.x) + 'H' + p.e, crisp) + path(arc, ' stroke-linecap="butt"' + K.SOFT));
+    return out(p.w, path('M' + f(p.x) + ' ' + p.e + 'V' + f(p.x + p.r) + A(p.r, p.r, 0, 1, p.x + p.r, p.x) + 'H' + p.e, K.SOFT));
   }
   // mirror: the dashed axis (whole pixels), the shape (grey) and its image (outline), right triangles with 2 : 1 sides
   const MIRROR = [{ a: 7.5, e: 2, top: 4.5, h: 8, ax: [[2, 3], [7, 3], [12, 3]] }, { a: 10.5, e: 3, top: 4.5, h: 10, ax: [[3, 3], [8, 3], [13, 3]] },

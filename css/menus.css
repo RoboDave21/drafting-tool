@@ -269,11 +269,16 @@ svg .ired { stroke: var(--icon-red); }
 svg .igreen { stroke: var(--icon-green); }
 svg .ipink { stroke: var(--icon-pink); }
 svg .fsq { fill: var(--fsq, none); } /* round 118a: the Fill button shows the fill colour inside its square */
-/* the softer icon colour (round 117, docs/design/icons.md): every icon is drawn at --icon-soft of its colour (currentColor, or
-   --icon-ink) over the surface behind it (--icon-bg), as Excel does; text keeps its colour, the coloured parts, the grey and
-   the white inside keep theirs (their own fill / stroke). One number: --icon-soft (style.css). Each surface under icons
+svg .ok0 { fill-opacity: var(--ok0); } svg .ok1 { fill-opacity: var(--ok1); } svg .ok2 { fill-opacity: var(--ok2); } svg .ok3 { fill-opacity: var(--ok3); } svg .ok4 { fill-opacity: var(--ok4); } svg .ok5 { fill-opacity: var(--ok5); } /* round 119: the opacity icon's steps (style.css) */
+/* the softer icon colour (round 117, docs/design/icons.md): every icon is drawn at --icon-crisp of its colour (currentColor,
+   or --icon-ink) over the surface behind it (--icon-bg), as Excel does, its soft lines at --icon-curve; text keeps its colour,
+   the coloured parts, the grey and the white inside keep theirs (their own fill / stroke). The numbers: style.css. Each surface under icons
    names its background here; the pixel test compares every icon's colour with the real background behind it. */
-svg { color: color-mix(in srgb, var(--icon-ink, currentColor) var(--icon-soft), var(--icon-bg)); }
+svg { color: color-mix(in srgb, var(--icon-ink, currentColor) calc(var(--icon-curve) * 100%), var(--icon-bg)); }
+/* round 119 (one black level, docs/design/icons.md): the svg holds the stronger tone of the soft lines (class isoft); every
+   other part (a crisp line, a detail, every part of an icon of straight lines only) is mixed down to --icon-crisp. A mix of a
+   mix in srgb multiplies, so a part is exactly --icon-crisp of its colour over --icon-bg. */
+svg :is(path, circle, ellipse, rect, line, polyline, polygon):not(.isoft, .isoft *) { color: color-mix(in srgb, currentColor calc(var(--icon-crisp) / var(--icon-curve) * 100%), var(--icon-bg)); }
 /* (the same selectors as the backgrounds they name, in the same order) */
 button, kbd { --icon-bg: var(--btn); }
 button:hover { --icon-bg: var(--btn-hover); }

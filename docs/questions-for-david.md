@@ -16,3 +16,7 @@ New questions go here.
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
+- **Round 119, the black level of the icons:** open `tests/icons/round-119/black-level.html` on the 2K screen (and the
+  laptop): which of the five settings makes the straight and the rounded icons look equally black and fit the words
+  beside them? Setting 2 is in the app (the rounded icons stronger, the straight ones as before); another pick changes one
+  number. And does the opacity icon's fade (its last part on the page) now look even?

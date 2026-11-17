@@ -53,10 +53,10 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 
 ## Current state (2026-11-17)
 
-- Rounds 1 to 118b are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 119 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons (2026-11-11):** the rule is decided
-  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs; the icon editor next ([open-items.md](open-items.md)).
+  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs, round 119 one black level for all icons (the rounded ones stronger), centred marks and Set L's opacity icon; his pick of the five settings on `tests/icons/round-119/black-level.html`, then the icon editor ([open-items.md](open-items.md)).
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.

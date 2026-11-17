@@ -3,7 +3,8 @@
 // soft each edge is (a line between the two colours), where the ink (text, icon) sits inside (vOff / hOff: + = low / right,
 // in screen pixels, half the difference of the free space on both sides), how much of each icon's ink lies in full pixels
 // (iconSharp; for the icons drawn by the icon rule, data-px, instead: on whole pixels and how even the line is), and where a
-// menu label sits against the middle of its control. AUD.iconColours: every icon's colour against 85 % over its background.
+// menu label sits against the middle of its control. AUD.iconColours: every icon's colour against its tone over its background;
+// AUD.marks: every icon at its own size, the marks of the snap point, zero point and construction helpers centred (round 119).
 (function () {
   const A = window.AUD = {};
   const vis = (e) => {
@@ -36,10 +37,12 @@
       const kEl = kind === 'field' ? e.querySelector(':scope > .k') : null, uEl = kind === 'field' ? e.querySelector(':scope > .u') : null;
       const kb = kEl && vis(kEl) && !kEl.querySelector('svg') && kEl.textContent.trim() ? box(kEl) : null, ub = uEl && vis(uEl) && uEl.textContent.trim() ? box(uEl) : null;
       const svgs = Array.from(e.querySelectorAll('svg')).filter(vis), icons = svgs.map((s) => box(s)), iconPx = svgs.map((s) => s.dataset.px || '');
+      // round 119: the opacity icon's faint squares are lighter than the ink threshold: its drawing's box counts as its ink
+      const geo = svgs.filter((s) => s.dataset.px === 'opacity' && s.querySelector('g')).map((s) => box(s.querySelector('g')));
       const txt = (e.innerText || '').trim(), ecs = getComputedStyle(e);
       const framed = kind === 'square' && parseFloat(ecs.borderTopWidth) > 0 && ecs.borderTopColor !== 'rgba(0, 0, 0, 0)' && ecs.borderTopColor !== ecs.backgroundColor; // a frame line by design
       const rec = Object.assign({ i: LIST.length, kind, name: name(e), b: box(e, o && o.inset), r: (rad(e) - ((o && o.inset) || 0)) * dpr, greyed, txt,
-        framed, inp: inp && vis(inp) ? box(inp) : null, icons, iconPx, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
+        framed, inp: inp && vis(inp) ? box(inp) : null, icons, iconPx, geo, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
       // the control a label belongs to (a menu row's label, a group word)
       if (kind === 'label' && e.closest('.prow.top')) return; // a label beside the first row of a colour grid (by design)
       if (kind === 'label') {
@@ -128,6 +131,12 @@
             if (e.kind !== 'label' && R > 1) { const dx = Math.max(P.l + R - x - 0.5, x + 0.5 - (P.r - R), 0), dy = Math.max(P.t + R - y - 0.5, y + 0.5 - (P.b - R), 0); if (dx > 0 && dy > 0 && dx * dx + dy * dy > (R - 1.5) * (R - 1.5)) continue; }
             if (Math.abs(L(D, p) - lf) > thr) { a = Math.min(a, x); c = Math.max(c, x); d = Math.min(d, y); f = Math.max(f, y); rowsN[y] = (rowsN[y] || 0) + 1; }
           }
+          (e.geo || []).forEach((g) => { // round 119 (above)
+            const gx0 = Math.round(g[0]), gx1 = Math.round(g[2]), gy0 = Math.round(g[1]), gy1 = Math.round(g[3]);
+            if (gx1 <= x0 || gx0 >= x1 || gy1 <= y0 || gy0 >= y1) return;
+            a = Math.min(a, gx0); c = Math.max(c, gx1 - 1); d = Math.min(d, gy0); f = Math.max(f, gy1 - 1);
+            for (let y = gy0; y < gy1; y++) rowsN[y] = (rowsN[y] || 0) + (gx1 - gx0);
+          });
           if (c < 0) return null;
           // the base line of text: the lowest row with at least a quarter of the busiest row's ink (descenders are thin)
           const mx = Math.max(...Object.values(rowsN)); let base = f; while (base > d && (rowsN[base] || 0) < mx * 0.25) base--;
@@ -201,6 +210,63 @@
       const side = (x, y, dx, dy) => { const a = runs(x, y, dx, dy, n); return sq ? a.slice(0, 2) : a.slice(0, 1); };
       res.push({ name: name(e), kind: sq ? 'colour square ring' : 'switch pill gap', l: side(L, my, 1, 0), r: side(R - 1, my, -1, 0), t: side(mx, T, 0, 1), b: side(mx, B - 1, 0, -1) });
     });
+    return res;
+  };
+  // Round 119 (his report at 125 %: the construction cross's dot off its crossing, the snap point's ring not cut into four
+  // equal quarters; the cause: a picture tile squeezed its picture 0.3 px, so the whole drawing was scaled). Every shown icon
+  // is drawn at its own size ('icon squeezed' otherwise), and the marks are measured on the screen image: a ring with a cross
+  // (snap point, zero point) and the cross with its dot are mirror images of themselves about the cross's column and row
+  // (the snap point's grey arms lie on them; the share of ink that differs from its mirror pixel, at most 0.12); the dot of
+  // the construction line lies on its red line (the distance of the dot's middle from the line through the red pixels, at
+  // most 0.35 screen px).
+  const MARKS = { snappt: 'ring', snappt16: 'ring', origin: 'ring', xcross: 'ring', xline: 'dotLine', xline16: 'dotLine' };
+  A.marks = async function (dataUrl, rootSels) {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
+    const col = (x, y) => { const p = (y * W + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
+    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
+      if (seen.has(g) || !vis(g)) return; seen.add(g);
+      const r = g.getBoundingClientRect(), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
+      const host = g.closest('button, label, [data-title], .k, kbd') || g;
+      if (w && h && (Math.abs(r.width - w) > 0.02 || Math.abs(r.height - h) > 0.02)) res.push({ kind: 'icon squeezed', name: name(host) + (g.dataset.px ? ' (' + g.dataset.px + ')' : ''), where: 'shown ' + r.width.toFixed(2) + ' x ' + r.height.toFixed(2) + ' of ' + w + ' x ' + h });
+      const how = MARKS[g.dataset.px]; if (!how) return;
+      const x0 = Math.max(0, Math.floor(r.left * d)), y0 = Math.max(0, Math.floor(r.top * d)), x1 = Math.min(W, Math.ceil(r.right * d)), y1 = Math.min(H, Math.ceil(r.bottom * d));
+      const bg = col(x0, y0); // the corner of the icon's square: its background
+      const ink = (c) => Math.max(Math.abs(c[0] - bg[0]), Math.abs(c[1] - bg[1]), Math.abs(c[2] - bg[2])) / 255;
+      const V = (x, y) => (x < x0 || y < y0 || x >= x1 || y >= y1 ? 0 : ink(col(x, y)));
+      if (how === 'ring') {
+        let bc = -1, bcn = -1, br = -1, brn = -1;
+        for (let x = x0; x < x1; x++) { let n = 0; for (let y = y0; y < y1; y++) n += V(x, y) > 0.3 ? 1 : 0; if (n > bcn) { bcn = n; bc = x; } }
+        for (let y = y0; y < y1; y++) { let n = 0; for (let x = x0; x < x1; x++) n += V(x, y) > 0.3 ? 1 : 0; if (n > brn) { brn = n; br = y; } }
+        let sx = 0, dx = 0, sy = 0, dy = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+          const v = V(x, y); if (v < 0.04) continue;
+          if (y !== br) { sx += v; dx += Math.abs(v - V(2 * bc - x, y)); }
+          if (x !== bc) { sy += v; dy += Math.abs(v - V(x, 2 * br - y)); }
+        }
+        const ax = sx ? dx / sx : 0, ay = sy ? dy / sy : 0;
+        if (ax > 0.12 || ay > 0.12) res.push({ kind: 'mark off', name: name(host) + ' (' + g.dataset.px + ')', where: 'not a mirror image of itself about its cross: left / right ' + ax.toFixed(2) + ', up / down ' + ay.toFixed(2) });
+        res.push({ kind: 'mark', name: name(host) + ' (' + g.dataset.px + ')', ax: +ax.toFixed(3), ay: +ay.toFixed(3) });
+      } else {
+        // the red line (stroke much redder than grey) and the dot (ink that is not red)
+        const red = [], dot = [];
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+          const c = col(x, y), v = ink(c); if (v < 0.1) continue;
+          const rr = (c[0] - Math.max(c[1], c[2])) - (bg[0] - Math.max(bg[1], bg[2]));
+          if (rr > 40) red.push([x + 0.5, y + 0.5, rr]); else if (v > 0.3) dot.push([x + 0.5, y + 0.5, v]);
+        }
+        if (red.length < 4 || !dot.length) return;
+        const cen = (a) => { const s = a.reduce((t, p) => t + p[2], 0); return [a.reduce((t, p) => t + p[0] * p[2], 0) / s, a.reduce((t, p) => t + p[1] * p[2], 0) / s]; };
+        const dc = cen(dot), far = red.filter((p) => Math.hypot(p[0] - dc[0], p[1] - dc[1]) > 3 * d);
+        const rc = cen(far); let sxx = 0, sxy = 0, syy = 0;
+        far.forEach((p) => { const a = p[0] - rc[0], b = p[1] - rc[1]; sxx += p[2] * a * a; sxy += p[2] * a * b; syy += p[2] * b * b; });
+        const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dist = Math.abs(-(dc[0] - rc[0]) * Math.sin(th) + (dc[1] - rc[1]) * Math.cos(th));
+        if (dist > 0.35) res.push({ kind: 'mark off', name: name(host) + ' (' + g.dataset.px + ')', where: 'the dot ' + dist.toFixed(2) + ' screen px off its line' });
+        res.push({ kind: 'mark', name: name(host) + ' (' + g.dataset.px + ')', dist: +dist.toFixed(3) });
+      }
+    }));
     return res;
   };
   // Round 52b (his report: the conveyor's "Both" pill closer to the right edge of its track, the "1500" pill farther): every
@@ -308,14 +374,15 @@
     }));
     return res;
   };
-  // Round 117 (the softer icon colour): every shown icon's colour is --icon-soft (85 %) of its own colour (the colour of the
-  // element it sits in, or --icon-ink) over the colour really behind it (the backgrounds from the icon upwards laid over each
-  // other); a surface whose --icon-bg (css/menus.css) does not name its background shows here
+  // Round 117 (the softer icon colour): every shown icon's colour is a share of its own colour (the colour of the element it
+  // sits in, or --icon-ink) over the colour really behind it (the backgrounds from the icon upwards laid over each other); a
+  // surface whose --icon-bg (css/menus.css) does not name its background shows here. Round 119 (one black level): the svg's
+  // colour, used by its soft lines (class isoft), is --icon-curve of it; every other part --icon-crisp (css/style.css).
   A.iconColours = function (rootSels) {
     const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
     const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return Array.from(cx.getImageData(0, 0, 1, 1).data).slice(0, 3); };
-    const soft = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--icon-soft')) / 100;
+    const root = getComputedStyle(document.documentElement), crisp = parseFloat(root.getPropertyValue('--icon-crisp')), curve = parseFloat(root.getPropertyValue('--icon-curve'));
     roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
       if (seen.has(g) || !vis(g)) return; seen.add(g);
       const list = [];
@@ -325,9 +392,15 @@
       }
       let bg = [255, 255, 255];
       for (let i = list.length - 1; i >= 0; i--) { const c = list[i]; bg = bg.map((v, k) => v * (1 - c[3]) + c[k] * c[3]); }
-      const own = getComputedStyle(g).getPropertyValue('--icon-ink').trim(), ink = rgb(own || getComputedStyle(g.parentElement).color), now = rgb(getComputedStyle(g).color);
-      const want = ink.map((v, k) => soft * v + (1 - soft) * bg[k]), dev = Math.max(...now.map((v, k) => Math.abs(v - want[k])));
-      if (dev > 2.5) { const host = g.closest('button, label, [data-title], .k, kbd') || g; res.push({ kind: 'icon colour', name: name(host), where: 'is ' + now.join(',') + ', wants ' + want.map(Math.round).join(',') }); }
+      const own = getComputedStyle(g).getPropertyValue('--icon-ink').trim(), ink = rgb(own || getComputedStyle(g.parentElement).color);
+      const host = g.closest('button, label, [data-title], .k, kbd') || g;
+      const check = (el, share, what) => {
+        const now = rgb(getComputedStyle(el).color), want = ink.map((v, k) => share * v + (1 - share) * bg[k]), dev = Math.max(...now.map((v, k) => Math.abs(v - want[k])));
+        if (dev > 2.5) res.push({ kind: 'icon colour', name: name(host) + ' (' + what + ')', where: 'is ' + now.join(',') + ', wants ' + want.map(Math.round).join(',') });
+      };
+      check(g, curve, 'soft lines');
+      const part = Array.from(g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon')).find((e) => !e.closest('.isoft'));
+      if (part) check(part, crisp, 'crisp lines');
     }));
     return res;
   };

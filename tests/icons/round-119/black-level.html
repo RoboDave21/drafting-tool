@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 119: one black level for the icons</title>
+<!--
+  tests/icons/round-119/black-level.html (round 119): the real left toolbar, top bar and style bar in five tone settings,
+  pixel for pixel at the screen's scaling (100 / 125 / 150 %), light and dark, and the opacity icon before and after.
+  The pictures are made by shots.js --compose (pictures/, pictures.js); double-click to open.
+-->
+<style>
+  @font-face { font-family: "Inter"; src: url("../../../lib/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  body { margin: 0; padding: 24px 32px 48px; font: 14px/20px Inter, "Segoe UI", sans-serif; background: #ffffff; color: #1e1e1e; }
+  body.dark { background: #1e1e1e; color: #f2f2f2; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0 0 8px; font-weight: 600; }
+  h2 { font-size: 16px; line-height: 24px; margin: 32px 0 8px; font-weight: 600; }
+  p { margin: 0 0 8px; max-width: 920px; }
+  .note { color: #6b6b6b; } body.dark .note { color: #bdbdbd; }
+  .switch { display: inline-flex; gap: 0; background: #f0f0f0; border-radius: 6px; padding: 2px; margin: 8px 0 4px; }
+  body.dark .switch { background: #3b3b3b; }
+  .switch button { border: 0; background: transparent; color: inherit; font: inherit; padding: 2px 12px; border-radius: 5px; cursor: pointer; }
+  .switch button.on { background: #ffffff; box-shadow: inset 0 0 0 1px #d9d9d9; } body.dark .switch button.on { background: #2c2c2c; box-shadow: inset 0 0 0 1px #555; }
+  .tools { display: flex; align-items: flex-start; gap: 24px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .num { font-weight: 600; }
+  .row { margin: 0 0 16px; }
+  .row .lbl { margin: 0 0 4px; }
+  .crop { position: relative; overflow: hidden; }
+  .crop img { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  .pick { color: #0d6efd; } body.dark .pick { color: #6ea8fe; }
+  .opa { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .opa figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .field { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 13px; }
+  canvas { image-rendering: pixelated; display: block; }
+</style>
+</head>
+<body>
+<h1>One black level for the icons</h1>
+<p>Each numbered setting shows the real bars of the app, pixel for pixel at your screen's scaling. Look for the setting in which
+  the straight icons (the rectangle, the line, the arrow) and the rounded ones (the circle, the hand, the pipe, the cloud) look
+  equally black, and in which the icons still fit the words beside them. <span class="pick">Setting 2 is in the app now.</span>
+  Tell me the number you like best; only one number in the app changes.</p>
+<p class="note" id="scaleNote"></p>
+<div class="switch" id="themeSw"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
+
+<h2>The settings</h2>
+<ol id="legend"></ol>
+
+<h2>Left toolbar</h2>
+<div class="tools" id="tools"></div>
+
+<h2>Top bar and style bar</h2>
+<div id="bars"></div>
+
+<h2>The opacity icon (the fields Line, Fill and Image opacity, the Fill and Hatch menus)</h2>
+<p>Before: Set K's frame filled with dots. Now: Set L's 4 × 4 squares without a frame, faint at the top left, full at the bottom
+  right, the steps made even to the eye (the middle squares lighter than before, the faintest a little stronger). Enlarged
+  12 times, then at true size in a field.</p>
+<div class="opa" id="opa"></div>
+
+<script src="pictures/pictures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const NAMES = {
+    today: 'Before this round: every line at 85 % of the icon colour.',
+    app: 'In the app now (measured): the soft lines (bends, rings) at the full icon colour, the straight lines at 85 %.',
+    lighter: 'The straight lines one step lighter (80 %), the soft lines at the full icon colour.',
+    darker: 'The straight lines one step darker (90 %), the soft lines at the full icon colour.',
+    pale: 'The other way round: the soft lines stay at 85 %, the straight lines lighter (72 %) to match them.'
+  };
+  const dpr = window.devicePixelRatio || 1;
+  const scale = dpr < 1.125 ? 100 : dpr < 1.375 ? 125 : 150;
+  const exact = Math.abs(dpr * 100 - scale) < 0.5;
+  document.getElementById('scaleNote').textContent = 'Your screen: ' + Math.round(dpr * 100) + ' %' + (exact ? ' (the pictures for ' + scale + ' % shown pixel for pixel).' :
+    '. The pictures are made for 100, 125 and 150 %: set the browser zoom to 100 % (Ctrl + 0) to see them pixel for pixel; now the ' + scale + ' % pictures are shown, scaled.');
+  const legend = document.getElementById('legend');
+  BL.tones.forEach(function (t) { const li = document.createElement('li'); li.textContent = NAMES[t[0]] || t[0]; if (t[0] === 'app') li.className = 'pick'; legend.appendChild(li); });
+
+  // a piece of a picture, shown at true size (natural pixels / devicePixelRatio)
+  function piece(src, x, y, w, h) {
+    const box = document.createElement('div'); box.className = 'crop';
+    box.style.width = w / dpr + 'px'; box.style.height = h / dpr + 'px';
+    const im = new Image(); im.onload = function () { im.style.width = im.naturalWidth / dpr + 'px'; }; im.src = src;
+    im.style.left = -x / dpr + 'px'; im.style.top = -y / dpr + 'px';
+    box.appendChild(im); return box;
+  }
+  function show(theme) {
+    document.body.classList.toggle('dark', theme === 'dark');
+    document.querySelectorAll('#themeSw button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === theme); });
+    const at = BL.at[scale][theme], base = 'pictures/bl-' + scale + '-' + theme;
+    const tools = document.getElementById('tools'); tools.innerHTML = '';
+    const tall = new Image();
+    tall.onload = function () {
+      BL.tones.forEach(function (t, i) {
+        const c = document.createElement('div'); c.className = 'col';
+        c.innerHTML = '<span class="num' + (t[0] === 'app' ? ' pick' : '') + '">' + (i + 1) + '</span>';
+        c.appendChild(piece(tall.src, at.cols[i], 0, at.colW, tall.naturalHeight)); tools.appendChild(c);
+      });
+    };
+    tall.src = base + '-toolbars.png';
+    const bars = document.getElementById('bars'); bars.innerHTML = '';
+    BL.tones.forEach(function (t, i) {
+      const r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = '<div class="lbl' + (t[0] === 'app' ? ' pick' : '') + '"><span class="num">' + (i + 1) + '</span> ' + (NAMES[t[0]] || t[0]) + '</div>';
+      const w = 1600 * (scale / 100);
+      r.appendChild(piece(base + '-bars.png', 0, at.rows[i], w, at.rowH)); bars.appendChild(r);
+    });
+    drawOpacity(theme);
+  }
+
+  // ---- the opacity icon, drawn here for this screen in whole screen pixels (the app's drawings, before and now) ----
+  const COL = { light: { bg: [240, 240, 240], ink: [107, 107, 107], ok: [0.18, 0.25, 0.34, 0.45, 0.59, 0.77, 1] },
+    dark: { bg: [59, 59, 59], ink: [189, 189, 189], ok: [0.14, 0.27, 0.41, 0.55, 0.70, 0.85, 1] } };
+  const s = scale / 100;
+  function mix(c) { return 'rgb(' + c.ink.map(function (v, k) { return Math.round(0.85 * v + 0.15 * c.bg[k]); }).join(',') + ')'; }
+  function before(c) { // Set K's opacity icon as the app had it (ui-icons-px.js before round 119)
+    const P = { 1: { F: 13, n: 5, s: 1, g: 1, rx: 2 }, 1.25: { F: 15, n: 4, s: 2, g: 1, rx: 2.5 }, 1.5: { F: 18, n: 5, s: 2, g: 1, rx: 3 } }[s];
+    const S = 13 * s, o = Math.floor((S - P.F) / 2), span = P.n * P.s + (P.n - 1) * P.g, m = (P.F - 2 - span) / 2;
+    let d = '';
+    for (let j = 0; j < P.n; j++) for (let i = 0; i < P.n; i++) { const t = (i + j) / (2 * P.n - 2); d += '<rect x="' + (o + 1 + m + i * (P.s + P.g)) + '" y="' + (o + 1 + m + j * (P.s + P.g)) + '" width="' + P.s + '" height="' + P.s + '" fill-opacity="' + (0.12 + 0.88 * t).toFixed(3) + '"/>'; }
+    return '<rect x="' + (o + 0.5) + '" y="' + (o + 0.5) + '" width="' + (P.F - 1) + '" height="' + (P.F - 1) + '" rx="' + P.rx + '" fill="none" stroke="' + mix(c) + '"/><g fill="' + mix(c) + '">' + d + '</g>';
+  }
+  function now(c) { // Set L's lattice with the even steps (ui-icons-px.js opacity, css --ok0 .. --ok5)
+    const P = { 1: [2, 3, 1], 1.25: [3, 4, 1], 1.5: [3, 5, 1] }[s];
+    let d = '';
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) d += '<rect x="' + (P[2] + i * P[1]) + '" y="' + (P[2] + j * P[1]) + '" width="' + P[0] + '" height="' + P[0] + '" fill-opacity="' + c.ok[i + j] + '"/>';
+    return '<g fill="' + mix(c) + '">' + d + '</g>';
+  }
+  const svgOf = function (body) { const S = 13 * s; return '<svg xmlns="http://www.w3.org/2000/svg" width="' + S + '" height="' + S + '" viewBox="0 0 ' + S + ' ' + S + '">' + body + '</svg>'; };
+  function drawOpacity(theme) {
+    const c = COL[theme], box = document.getElementById('opa'); box.innerHTML = '';
+    [['Before', before(c)], ['Now', now(c)]].forEach(function (k) {
+      const fig = document.createElement('figure'), S = Math.round(13 * s), Z = 12;
+      fig.innerHTML = '<span class="num">' + k[0] + '</span>';
+      const cv = document.createElement('canvas'); cv.width = S * Z; cv.height = S * Z; cv.style.width = cv.width / dpr + 'px';
+      const im = new Image(), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgOf(k[1]));
+      im.onload = function () {
+        const t = document.createElement('canvas'); t.width = S; t.height = S; const x = t.getContext('2d');
+        x.fillStyle = 'rgb(' + c.bg.join(',') + ')'; x.fillRect(0, 0, S, S); x.drawImage(im, 0, 0);
+        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, S * Z, S * Z);
+      };
+      im.src = url;
+      fig.appendChild(cv);
+      const f = document.createElement('span'); f.className = 'field'; f.style.background = 'rgb(' + c.bg.join(',') + ')';
+      f.innerHTML = '<img width="13" height="13" src="' + url + '"><span>80</span><span class="note">%</span>';
+      fig.appendChild(f); box.appendChild(fig);
+    });
+  }
+  // every picture on whole screen pixels (a picture at half a pixel is drawn blurred): moved by less than a pixel
+  function snap() {
+    document.querySelectorAll('.crop, #opa canvas').forEach(function (e) {
+      e.style.position = 'relative'; e.style.left = '0px'; e.style.top = '0px';
+      const r = e.getBoundingClientRect(), fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
+      e.style.left = -fx / dpr + 'px'; e.style.top = -fy / dpr + 'px';
+    });
+  }
+  let queued = false;
+  const later = function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; snap(); }); } };
+  window.addEventListener('resize', later); window.addEventListener('scroll', later); window.addEventListener('load', later);
+  document.getElementById('themeSw').addEventListener('click', function (e) { if (e.target.dataset.t) { show(e.target.dataset.t); setTimeout(later, 300); } });
+  show('light'); setTimeout(later, 300);
+})();
+</script>
+</body>
+</html>

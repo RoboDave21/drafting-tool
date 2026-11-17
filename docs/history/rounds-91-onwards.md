@@ -282,3 +282,10 @@ nothing else in this file.
 - Own choices: the panel's circle without its centre dot, like the toolbar's; filled arrowheads with a crisp base and 2 : 1 (tiles) or 45° (conveyor, Array) sides; the bin's sides straight, Small bumps five by three.
 - Tested: the change with real mouse and keys from file:// (full pixel audit) and the test server (125 %), each icon enlarged in its real tile at 100 / 150 / 125 %, light and dark, normal and chosen; evenness measured (round folder); full pixel audit: the 32 old problems once its 5 new ones were fixed (the shadows are soft on purpose, the lens placed, the small rounded rectangle at 125 %). Not tested: the desktop test app (he had it open); no render or Text menu test (drawing, text styling and that test's checks unchanged).
 - Open: none (his look at the page on his 2K screen).
+
+**Round 119, 2026-11-17: one black level for all icons, marks centred, the opacity gradient.**
+- Agreed: the master chat's brief with his answers: rounded icons brought up rather than icons made pale; marks centred (he saw it at 125 %); Set L's opacity icon with an even fade; a page with five settings for his eye.
+- Changed: css `--icon-crisp` / `--icon-curve` (style.css) and the `isoft` parts (menus.css, the drawings, `svg()`); `.seg svg { flex: none }`; Set L's lattice, `--ok0`..`--ok5`; the pixel test's size, mark and two-tone checks; tests/icons/round-119/.
+- Own choices: soft lines at the full colour, crisp at 85 % (measured 0.845, so nothing gets paler); the fade even in seen contrast (square root), per theme; details take the crisp tone.
+- Tested: his points reproduced at 125 % (the tile squeezed to 21.7 px), then 100 / 150 %; every rule icon measured at 100 / 125 / 150 % (tables in the round folder); the page from file:// and the server at three scalings; hover and active in the app; full pixel audit: the same 32 old problems (its reading of the faint opacity squares fixed). Not tested: the desktop test app (the same files). No render or Text menu test: drawing and text styling unchanged.
+- Open: his pick of the five settings and his look at the fade (questions-for-david.md).

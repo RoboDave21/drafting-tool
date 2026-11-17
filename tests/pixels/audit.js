@@ -166,6 +166,7 @@ async function scene(b, name) {
   const url = JSON.stringify('data:image/png;base64,' + shot.data);
   const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
   const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
+  const marks = JSON.parse(await b.evalJs('AUD.marks(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)')); // round 119
   // round 52b: every pill of every track at once, measured from the track's edges (page-audit.js AUD.tracks)
   await b.evalJs('AUD.pillsOn(true)'); await frames(b); await sleep(120); await frames(b);
   const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -175,7 +176,7 @@ async function scene(b, name) {
   // round 84 (a hover panel low in the toolbar reached below the window): every opened menu, panel or dialog inside the window
   const outside = JSON.parse(await b.evalJs('JSON.stringify(' + JSON.stringify(roots) + '.map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null || e && getComputedStyle(e).position === "fixed").map(e => { const r = e.getBoundingClientRect(); return { kind: "outside the window", name: (e.nodeName === "DIALOG" ? "dialog#" : "#") + e.id, l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom }; }).filter(o => o.l < -0.5 || o.t < -0.5 || o.r < -0.5 || o.b < -0.5))'));
   const blurry = JSON.parse(await b.evalJs('JSON.stringify(AUD.blurry(' + JSON.stringify(roots) + ').concat(AUD.samples(' + JSON.stringify(roots) + '), AUD.iconColours(' + JSON.stringify(roots) + ')))')); // round 87b; round 117 the icon colours
-  return { list, res, rings, tracks, fields: fields.concat(outside, blurry), png: shot.data, png2: shot2.data };
+  return { list, res, rings, tracks, fields: fields.concat(outside, blurry, marks), png: shot.data, png2: shot2.data };
 }
 
 (async () => {
