@@ -111,7 +111,7 @@
   DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
   DT.motion = { still: function (f) { f(); } };
 </script>
-<script src="../../../js/ui-icons.js"></script>
+<script src="../archive/ui-icons-before-117.js"></script>
 <script src="ij.js"></script>
 <script src="set-l.js"></script>
 <script src="../set-k/set-k.js" onerror="void 0"></script>
@@ -163,7 +163,7 @@
     const f = S.icons[id];
     try { return f ? f(dpr) : null; } catch (e) { return null; }
   }
-  function label(setKey) { return { A: 'A · today', I: 'I · Gemini soft', J: 'J · Gemini crisp', K: 'K · ' + ((window.ICON_SETS.K || {}).name || 'Set K'), L: 'L · solid' }[setKey]; }
+  function label(setKey) { return { A: 'A · before round 117', I: 'I · Gemini soft', J: 'J · Gemini crisp', K: 'K · ' + ((window.ICON_SETS.K || {}).name || 'Set K'), L: 'L · solid' }[setKey]; }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function initOrder() { const s = SETS(); ROWS.forEach(function (r) { order[r[0]] = blind ? shuffle(s) : s; }); order._strips = blind ? shuffle(s) : s; }
 

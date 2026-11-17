@@ -33,6 +33,8 @@
   --icon-fill: #ffffff;    /* inside of icons (the box in front of a shadow ...) */
   --icon-tone: #b3b3b3;    /* the grey inside of the selected / resulting object in an icon (Figma #b2b2b2) */
   --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3;
+  --icon-soft: 85%;        /* the softer icon colour: an icon is this much of its colour over the surface behind it (css/menus.css) */
+  --icon-bg: var(--bar);   /* the surface behind an icon (css/menus.css names the others) */
   --off: .4;               /* greyed groups and rows */
   --off-word: .5;          /* the word of a greyed group (LINE, PICTURE / PLAN): a little stronger, it is small */
   --dis: .4;               /* disabled buttons */

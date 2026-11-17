@@ -91,7 +91,7 @@
   DT.uiShared = { $: function (id) { return document.getElementById(id); }, toolbar: document.getElementById('toolbarStub') };
   DT.motion = { still: function (f) { f(); } };
 </script>
-<script src="../../../js/ui-icons.js"></script>
+<script src="../archive/ui-icons-before-117.js"></script>
 <script src="set-k.js"></script>
 <script src="../set-l/set-l.js" onerror="void 0"></script>
 <script>
@@ -332,7 +332,7 @@ window.OTHER_SETS = (function () {
   };
   const OTHER = window.OTHER_SETS || {}, SETS_ALL = window.ICON_SETS || {};
   const SETS = ['A', 'I', 'J', 'K'].concat(SETS_ALL.L ? ['L'] : []);
-  const NAMES = { A: 'A · today', I: 'I · Gemini', J: 'J · Gemini', K: 'K · this set', L: 'L · ' + ((SETS_ALL.L && SETS_ALL.L.name) || 'Set L') };
+  const NAMES = { A: 'A · before round 117', I: 'I · Gemini', J: 'J · Gemini', K: 'K · this set', L: 'L · ' + ((SETS_ALL.L && SETS_ALL.L.name) || 'Set L') };
   const ROWS = [];
   TOOLS.forEach(function (t) {
     ROWS.push({ key: t.id, tool: t, alt: false });

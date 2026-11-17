@@ -51,12 +51,12 @@ it; the feature file what is true now, in a few lines, with the reason in its De
 Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](design/icons.md) every icon or pointer,
 [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
-## Current state (2026-11-11)
+## Current state (2026-11-17)
 
-- Rounds 1 to 114 and 116 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 117 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons (2026-11-11):** the rule is decided
-  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); the app's icons are reworked in later rounds on his go ([open-items.md](open-items.md)).
+  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app; every other icon next, in parts, on his go ([open-items.md](open-items.md)).
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.

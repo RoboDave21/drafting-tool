@@ -46,6 +46,7 @@ module.exports = function (R) {
     // round 87b (his report): a line width sample sits exactly in the middle of its pill (its thickness has the pill's parity,
     // ui-bars.js sizeWidthSamples); only the 1 px hairline (the thinnest, 0.25 mm since round 90) at 100 % is half a pixel off, his choice
     if (r.kind === 'sample') { if (Math.abs(r.vOff) > 0.01 && !(r.scale === 1 && /"0\.25 mm"/.test(r.name))) put('line width sample not exactly in the middle of its pill, up / down (screen px, + = low)', 'problem', who, sc, r.vOff); return; }
+    if (r.kind === 'icon colour') { put('icon colour not 85 % of its colour over the background behind it (a surface missing in css/menus.css --icon-bg)', 'problem', who, sc, r.where); return; } // round 117
     if (r.kind === 'blurry line') { put('icon with a straight 1 px line on a whole number (smeared over two pixels; lines go on x.5)', 'problem', who, sc, r.where); return; } // round 87b
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
       const m4 = (v) => Math.abs(v / 4 - Math.round(v / 4)) < 0.01;
@@ -68,13 +69,23 @@ module.exports = function (R) {
   });
   // icon sharpness per scaling: the share of each icon's ink in full pixels (1 = every pixel fully drawn)
   const sharp = {};
-  R.forEach((r) => (r.iconSharp || []).forEach((s) => { if (s) (sharp[scaleName(r)] = sharp[scaleName(r)] || []).push(s.sharp); }));
+  // round 117: the icons drawn by the icon rule (soft bends) are not in this median; for them: on whole pixels, an even line
+  const even = {};
+  R.forEach((r) => (r.iconSharp || []).forEach((s) => {
+    if (!s) return;
+    if (!s.px) { (sharp[scaleName(r)] = sharp[scaleName(r)] || []).push(s.sharp); return; }
+    (even[scaleName(r)] = even[scaleName(r)] || []).push(s.even);
+    if (!s.whole) put('icon drawn by the icon rule not on whole screen pixels', 'problem', r.scene + ': ' + r.name + ' [' + s.px + ']', scaleName(r), 'off');
+    if (!r.greyed && s.even != null && s.even < 0.55) put('icon drawn by the icon rule uneven (pale spots: darkest pixel next to its ink, 10th percentile)', 'problem', r.scene + ': ' + r.name + ' [' + s.px + ']', scaleName(r), s.even);
+  }));
   const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
   console.log('Icon sharpness (median share of ink in full pixels; should be about the same at every scaling, 100 %: about 0.72):');
   Object.keys(sharp).sort().forEach((k) => {
     const m = med(sharp[k]); console.log('   ' + k.padEnd(14) + m.toFixed(2) + '  (' + sharp[k].length + ' icons)');
     if (m < 0.65) put('icons soft', 'problem', 'median ' + m.toFixed(2), k, m);
   });
+  console.log('Icons drawn by the icon rule, evenness (10th percentile of the darkest pixel next to their ink; about 0.7, at least 0.55):');
+  Object.keys(even).sort().forEach((k) => { const v = even[k].filter((x) => x != null); console.log('   ' + k.padEnd(14) + (v.length ? med(v).toFixed(2) + ', lowest ' + Math.min(...v).toFixed(2) : '-') + '  (' + even[k].length + ' icons)'); });
   let problems = 0, checks = 0;
   Object.keys(items).forEach((cat) => {
     const list = Object.entries(items[cat]);

@@ -138,17 +138,8 @@
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
   $('geoRLabel').innerHTML = svg('<path d="M2.5 11.5V6.5a4 4 0 0 1 4-4h5"/>', 13, 13);
-  // opacity: the icon of every opacity field, drawn for the screen's scaling (ui-icons.js opacityIcon), again on another screen
-  // (drawn in screen px: snapIcons gets its box in CSS px and does not redraw it)
-  const opacityIcons = function () {
-    const d = window.devicePixelRatio || 1;
-    document.querySelectorAll('.opk').forEach(function (k) {
-      k.innerHTML = U.opacityIcon(d);
-      const g = k.firstChild, F = +g.dataset.ink / d; g._hd = d; g._bb = { x: 0, y: 0, width: F, height: F };
-    });
-  };
-  opacityIcons();
-  window.addEventListener('dt-scale', opacityIcons);
+  // opacity: the icon of every opacity field (ui-icons-px.js; snapIcons draws it again on another screen)
+  document.querySelectorAll('.opk').forEach(function (k) { k.innerHTML = U.opacityIcon(); });
   $('geoALabel').innerHTML = svg('<path d="M1.5 10.5h10M1.5 10.5l7-8"/><path d="M6.5 10.5a5 5 0 0 0-1.5-3.6"/>', 13, 13);
   $('btnLock').innerHTML = svg('<path d="M6.5 9.5l3-3"/><path d="M7.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1"/><path d="M8.5 11.5l-1 1a2.5 2.5 0 0 1-3.5-3.5l1-1"/>', 16);
 

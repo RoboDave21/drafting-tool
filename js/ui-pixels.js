@@ -26,6 +26,27 @@
   // zero (the browser places in 1/64 px steps and rounds towards zero).
   const BOX_SEL = '#topbar > button, #topbar > .fld, #stylebar .seg, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open .seg, .pop.open button, .pop.open .fld, .pop.open .plbl, dialog[open] .seg, dialog[open] button, dialog[open] .fld'; // round 52: the switch tracks too (their options inside them come second)
   const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#topbar svg, #stylebar svg, #toolbar svg, .pop.open svg';
+  // an icon's drawing box in CSS px (its viewBox may be in screen px: the icons drawn for each scaling), kept once it is shown
+  // An icon drawn by the icon rule (data-px, its viewBox in screen px): the box of the pixels it inks, each part widened by
+  // half its line and taken out to the whole pixels it really darkens (its outline alone put the callout 1 px off the middle
+  // at 150 %)
+  function inkBox(g) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon').forEach(function (e) {
+      const r = e.getBBox(), cs = getComputedStyle(e), h = cs.stroke && cs.stroke !== 'none' ? parseFloat(cs.strokeWidth) / 2 : 0;
+      const t = e.parentNode !== g && e.parentNode.transform ? e.parentNode.transform.baseVal.consolidate() : null, tx = t ? t.matrix.e : 0, ty = t ? t.matrix.f : 0;
+      x0 = Math.min(x0, r.x - h + tx); y0 = Math.min(y0, r.y - h + ty); x1 = Math.max(x1, r.x + r.width + h + tx); y1 = Math.max(y1, r.y + r.height + h + ty);
+    });
+    if (!(x1 > x0)) return g.getBBox();
+    x0 = Math.floor(x0 + 0.1); y0 = Math.floor(y0 + 0.1); x1 = Math.ceil(x1 - 0.1); y1 = Math.ceil(y1 - 0.1); // a pixel the line covers less than a tenth of does not count
+    return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+  }
+  function cssBox(g) {
+    const b = g.dataset.px ? inkBox(g) : g.getBBox(), vb = g.viewBox.baseVal, k = vb && vb.width ? g.width.baseVal.value / vb.width : 1;
+    const r = { x: b.x * k, y: b.y * k, width: b.width * k, height: b.height * k };
+    if (r.width || r.height) g._bb = r;
+    return r;
+  }
   function placeOnPixels(list, dpr) {
     const plan = [];
     list.forEach(function (g) {
@@ -43,7 +64,7 @@
       // grid (the pipe 2 px low) moves by whole screen pixels, at most 4 px.
       // (Round 47 only chose between the two whole pixels next to it.)
       if (icon) {
-        const pe = g.parentElement, p = pe.getBoundingClientRect(), bb = g._bb || (g._bb = g.getBBox()), vb = g.viewBox.baseVal || { x: 0, y: 0 };
+        const pe = g.parentElement, p = pe.getBoundingClientRect(), bb = g._bb || cssBox(g), vb = g.viewBox.baseVal || { x: 0, y: 0 };
         const col = getComputedStyle(pe).flexDirection === 'column', alone = !pe.textContent.trim() && pe.children.length === 1;
         const place = function (b, w, ink, mid) {
           const t = Math.round((mid - ink) * dpr) / dpr - b;
@@ -139,6 +160,7 @@
     if (best) e.setAttribute('stroke-dasharray', best[1] + ' ' + best[2]);
   }
   function pixelIcon(g, d) {
+    if (g.dataset.px && U.drawPx) { U.drawPx(g, d); return; } // drawn by the icon rule for each scaling (ui-icons-px.js)
     if (g._src == null) { // first time: keep the original drawing
       if (!g.getAttribute('viewBox')) { g._hd = d; return; }
       g._src = g.innerHTML; g._vb = g.getAttribute('viewBox'); g._sw = g.getAttribute('stroke-width');

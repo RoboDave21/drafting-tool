@@ -100,7 +100,8 @@ from the tokens at the top of `css/style.css`.
 
 Interface colours are tokens at the top of `css/style.css`, set for light and dark. Controls have fills, not frames (his
 wish: flat like Figma); a 1 px transparent border keeps their size, hover shows a fill or a faint frame. A new button, menu
-or dialog uses the tokens (`var(--text)`, `var(--pop)` …), never a hex code, and icons use `currentColor` (`ifill` for the
+or dialog uses the tokens (`var(--text)`, `var(--pop)` …), never a hex code, and icons use `currentColor`, drawn at 85 % of it over the surface behind them (the softer
+icon colour, [icons.md](icons.md); a new surface behind icons adds its `--icon-bg` in css/menus.css) (`ifill` for the
 inside, `itone` for the grey inside of the marked object, `ired` / `igreen` / `ipink` for coloured strokes). The canvas and
 what is drawn on it are not themed. Check both modes.
 

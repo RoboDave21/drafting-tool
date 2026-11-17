@@ -261,3 +261,10 @@ nothing else in this file.
 - Own choices: written down by the master chat before the rework, so a later session finds the rule; the rework before the editor, so he tunes final drawings.
 - Tested: nothing to test (notes only); `node tests/budgets.js`.
 - Open: his "Start it" for the rework (open-items.md).
+
+**Round 117, 2026-11-17: Set K's icons and the softer icon colour in the app.**
+- Agreed: his brief ("Let's do the icon runs"): Set K's 14 icons as on set-k.html at 100 / 125 / 150 %, every icon at 85 % of its colour over its surface; straight icons and everything else unchanged.
+- Changed: new js/ui-icons-px.js (`pxSvg`, `drawPx`; ICON / TOOL_ICON hold `{ px: name }`), ui-pixels.js (`pixelIcon` hands them over, `cssBox` / `inkBox` centre their inked pixels), ui-bars.js; `--icon-soft`, `--icon-bg` (style.css, menus.css); pixel test: evenness and icon colour checks; research pages use archive/ui-icons-before-117.js.
+- Own choices: one surface per background (`--icon-bg`) instead of a see-through colour, which darkens where parts of an icon overlap; the callout tile shows K too (the same drawing); Set K's circle has no centre dot, kept as K.
+- Tested: each of the 14 against set-k.js pixel for pixel, normal and active, 100 / 125 / 150 %, light and dark (150 of 150 the same); hover colours; file://, test server, desktop test app; full pixel audit: 32 problems, the same as before the round (colour picker, pipe table, Array fields). No render or Text menu test: drawing and text styling unchanged.
+- Open: none (his look at the pictures in the round folder).

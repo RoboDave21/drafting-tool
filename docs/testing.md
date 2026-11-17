@@ -43,7 +43,8 @@ dialog is checked at all three, light and dark, before it is handed over.
 2. **A new menu, panel or dialog**: add it to the test (above). Forgotten, the test says so by itself.
 3. **Run** the changed screens, or the full run when the bars or shared styling changed. It must end with **No problems**: no
    soft edge, nothing more than 1 screen px off its middle, the gap around every chosen switch pill and the chosen colour
-   square's ring and gap the same on all four sides, icon sharpness about the same at every scaling (median about 0.72),
+   square's ring and gap the same on all four sides, icon sharpness about the same at every scaling (median about 0.72; the icons drawn by the icon rule instead on whole
+   pixels and even, at least 0.55), every icon at 85 % of its colour over the background behind it,
    every pill of every track (painted magenta in a second image `…-pills.png`) the same distance from the track's edge on all
    four sides and from each other, no icon with a straight 1 px line on a whole number (round 87b), every line width
    sample exactly in the middle of its pill (round 87b; the thinnest, the 1 px hairline, at 100 % excepted: 0.25 mm since round 90), the letter of every field in the middle up / down, every number field a multiple of 4 px

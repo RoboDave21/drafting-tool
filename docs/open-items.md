@@ -60,12 +60,14 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icons: the rule is decided (2026-11-11), the rework waits for his "Start it".** Set K's rule with the softer
-   icon colour (85 %): [design/icons.md](design/icons.md). Planned order, each round on his go: **(a)** Set K's 14 icons
-   and the 85 % colour into the app, the rule's "not in the app yet" notes removed; **(b)** every other icon reworked by
-   the rule, in two or three parts (bars, menus and panels, field icons), each shown to him before and after; **(c)** the
-   icon editor, a helper page that loads all of the app's icons so he can tune single pixels at 100 % and draw new ones;
-   **(d)** his pixels into the app. The research and the sets: [tests/icons/README.md](../tests/icons/README.md).
+0. **The icons: the rule is decided (2026-11-11); Set K's 14 icons and the 85 % colour are in the app (round 117).**
+   The rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b) next:**
+   every other icon reworked by the rule, in two or three parts (bars, menus and panels, field icons), each shown to him
+   before and after, including the 16 px twins of circle, oval, cloud, rounded rectangle and snap point in the panels;
+   **(c)** the icon editor, a helper page that loads all of the app's icons and also the icons of the test sets in
+   `tests/icons/`, and shows each icon's vector drawing beside its pixels, so he can tune single pixels at 100 % and draw new
+   ones (agreed 2026-11-17); **(d)** his pixels into the app. The research and the sets:
+   [tests/icons/README.md](../tests/icons/README.md).
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

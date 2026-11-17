@@ -84,7 +84,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #helpList kbd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px;
   background: var(--btn); color: var(--text); font: inherit; font-size: 12px; font-weight: 550; line-height: 20px; white-space: nowrap; }
 #helpList kbd.m { font-weight: 450; color: var(--text-2); padding-left: 5px; }
-#helpList kbd.m svg { flex: none; display: block; color: var(--text-3); }
+#helpList kbd.m svg { flex: none; display: block; --icon-ink: var(--text-3); }
 #helpList .hW { color: var(--text-3); font-size: 12px; }
 #helpList mark { background: var(--sel-bg); color: inherit; border-radius: 2px; }
 #helpList .hNone { grid-column: 1 / -1; padding: 24px 0; color: var(--text-3); text-align: center; }
@@ -268,6 +268,47 @@ svg .itone { fill: var(--icon-tone); }
 svg .ired { stroke: var(--icon-red); }
 svg .igreen { stroke: var(--icon-green); }
 svg .ipink { stroke: var(--icon-pink); }
+/* the softer icon colour (round 117, docs/design/icons.md): every icon is drawn at --icon-soft of its colour (currentColor, or
+   --icon-ink) over the surface behind it (--icon-bg), as Excel does; text keeps its colour, the coloured parts, the grey and
+   the white inside keep theirs (their own fill / stroke). One number: --icon-soft (style.css). Each surface under icons
+   names its background here; the pixel test compares every icon's colour with the real background behind it. */
+svg { color: color-mix(in srgb, var(--icon-ink, currentColor) var(--icon-soft), var(--icon-bg)); }
+/* (the same selectors as the backgrounds they name, in the same order) */
+button, kbd { --icon-bg: var(--btn); }
+button:hover { --icon-bg: var(--btn-hover); }
+button:disabled:hover { --icon-bg: var(--btn); }
+button.primary { --icon-bg: var(--accent); }
+button.primary:hover { --icon-bg: var(--accent-hover); }
+button.active { --icon-bg: var(--sel-bg); }
+.fld { --icon-bg: var(--field); }
+.fld .chev { --icon-bg: inherit; }
+.fld .chev:hover, .fld .chev.active { --icon-bg: var(--btn-hover); }
+.sizeList button, .sizeList button:disabled { --icon-bg: inherit; }
+.sizeList button:hover { --icon-bg: var(--hover-bg); }
+.sizeList button.active { --icon-bg: var(--sel-bg); }
+.seg > button, .seg > button:hover:not(:disabled), .seg > button:disabled:hover { --icon-bg: var(--seg-track); } /* a switch option's hover: a faint shade over the track */
+.seg > button.active, .seg > button.active:hover { --icon-bg: var(--seg-on); }
+.sw button.none, .sw button.none:hover, .sw button.none.active { --icon-bg: inherit; }
+#toolbar button { --icon-bg: inherit; }
+#toolbar button:hover:not(:disabled) { --icon-bg: var(--btn); }
+#toolbar button.active { --icon-bg: var(--sel-bg); }
+#setCats button { --icon-bg: inherit; }
+#setCats button:hover { --icon-bg: var(--hover-bg); }
+#setCats button.active { --icon-bg: var(--sel-bg); }
+.togs > button { --icon-bg: var(--seg-track); }
+.togs > button:hover:not(:disabled) { --icon-bg: var(--btn-hover); }
+.togs > button.active, .togs > button.active:hover { --icon-bg: var(--sel-bg); }
+#btnLock { --icon-bg: inherit; }
+#btnLock:hover { --icon-bg: var(--btn-hover); }
+#btnLock.active { --icon-bg: var(--sel-bg); }
+.menu button, .menu button:disabled:hover, #recentPop .menu button.off:hover { --icon-bg: inherit; }
+.menu button:hover:not(:disabled), .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { --icon-bg: var(--hover-bg); }
+.ctxMenu button.active { --icon-bg: var(--sel-bg); }
+#cropBtns button.active { --icon-bg: var(--sel-bg); }
+.cpEye { --icon-bg: var(--seg-track); }
+.cpEye:hover:not(:disabled) { --icon-bg: var(--btn-hover); }
+.cpEye.active, .cpEye.active:hover { --icon-bg: var(--sel-bg); }
+.cpWas, .cpWas:hover { --icon-bg: inherit; }
 
 /* ---------- round 52: text nudges that depend on the screen scaling (measured on screen images; index.html sets data-px) ----------
    The same text lands differently at 100 / 125 / 150 % (each line is rounded to screen pixels), so a few labels need a

@@ -1,14 +1,17 @@
 'use strict';
 /*
  * ui-icons.js - the icons of the interface: svg() (an icon drawn on its grid, shown 1:1), the 16 px icons (ICON), the
- * left toolbar's 20 px icons (TOOL_ICON), cloudIcon. Every icon follows docs/design/icons.md.
+ * left toolbar's 20 px icons (TOOL_ICON), cloudIcon. Every icon follows docs/design/icons.md; the icons drawn by its rule
+ * (Set K) come from ui-icons-px.js as { px: name }.
  */
 (function () {
   const DT = window.DT, U = DT.uiShared;
 
   // An icon drawn on a grid of 'grid' px (16 unless given), shown 1:1 at 'size' px: a bigger size only adds a margin
   // around it, so its 1 px lines stay on the screen's pixels (round 26c: scaled icons looked blurry)
+  // An icon drawn by the icon rule ({ px: name }) is drawn for the screen's scaling instead (ui-icons-px.js).
   const svg = function (inner, size, grid) {
+    if (inner && inner.px) return U.pxSvg(inner.px, size);
     size = size || 20; grid = grid || 16;
     const o = (grid - size) / 2;
     return '<svg width="' + size + '" height="' + size + '" viewBox="' + o + ' ' + o + ' ' + size + ' ' + size + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
@@ -25,6 +28,7 @@
   // the screen's pixels; svg() shows them at 1:1 (a bigger button only adds a margin, it never scales them).
   // The selected or resulting object has a grey inside (itone, like Figma's icons: a sharp outline and a soft fill, round 26d),
   // the others are only an outline.
+  const PX = function (name) { return { px: name }; }; // drawn by ui-icons-px.js for the screen's scaling
   const ICON = {
     select: '<path d="M3.5 2.5V12.5L6 10.2L7.9 14.2L9.6 13.4L7.7 9.5H11.5Z"/>',
     // Edit points (round 20): a curve with its points, and the pointer
@@ -59,9 +63,7 @@
     free: '<path d="M2 12c1.8-5 3.6-7 5.4-4.4s2.7 3.6 4.5 0S13.7 2.5 14.5 2.5"/>',
     dim: '<path d="M1.5 4.5v8M14.5 4.5v8M1.5 8.5h13M1.5 8.5l2.5-2M1.5 8.5l2.5 2M14.5 8.5l-2.5-2M14.5 8.5l-2.5 2"/>',
     measure: '<path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M7 6l1 1M9.5 3.5l1.5 1.5"/>',
-    undo: '<path d="M5.5 3.5l-3 3 3 3"/><path d="M2.5 6.5H10a3.5 3.5 0 0 1 0 7H7.5"/>',
-    redo: '<path d="M13.5 2.5v4h-4"/><path d="M13.2 10.2a5.5 5.5 0 1 1-1.5-5.5l1.8 1.8"/>',
-    snap: '<path d="M3.5 2.5v5.5a4.5 4.5 0 0 0 9 0V2.5h-3v5.5a1.5 1.5 0 0 1-3 0V2.5z"/><path d="M3.5 5.5h3M9.5 5.5h3"/>',
+    undo: PX('undo'), redo: PX('redo'), snap: PX('magnet'), // Set K
     grid: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 6.5h11M2.5 9.5h11M6.5 2.5v11M9.5 2.5v11"/>',
     group: '<rect x="1.5" y="1.5" width="13" height="13" stroke-dasharray="2 2"/><rect x="4.5" y="4.5" width="4" height="4"/><circle cx="10.5" cy="10.5" r="2"/>',
     array: '<rect x="2.5" y="2.5" width="4" height="4" class="itone"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', // round 22: the original grey, the copies outlined
@@ -91,10 +93,7 @@
     uncrop: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5.5 8.5h6M8.5 5.5v6" stroke-linecap="square"/>', // round 87b: the plus on half pixels (its upright on x 8 was smeared over two pixels)
     realsize: '<rect x="1.5" y="8.5" width="6" height="6"/><path d="M1.5 5.5v-4h13v13h-4" stroke-dasharray="1.5 1.5"/><path d="M7.5 8.5l5-5M12.5 3.5H9M12.5 3.5V7"/>',
     scalef: '<path d="M1.5 9.5h5v5h-5z" class="itone"/><path d="M1.5 9.5V6.5h8v8h-3"/><path d="M10.5 0.5l4 4M14.5 0.5l-4 4"/>', // round 60: a small square, the bigger one around the same corner, a times sign
-    // round 59: a turning arrow around a point; round 90 (his report: the dot not in the middle of the arrow; it was half a pixel
-    // off at 125 / 150 % and soft at 100 %): the circle round the icon's middle (8 / 8, radius 5.5, its extremes on half
-    // pixels), the dot a 2 x 2 square on whole pixels in the middle, so both stay centred on each other at every scaling
-    rotref: '<path d="M2.5 8A5.5 5.5 0 1 1 8 13.5H6.5"/><path d="M8.5 11.5l-2 2 2 2"/><rect x="7" y="7" width="2" height="2" fill="currentColor" stroke="none"/>',
+    rotref: PX('rotref'), // Set K: a turning arrow round a dot
     axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
     origin: '<circle cx="8.5" cy="8.5" r="2.5"/><path d="M8.5 1.5v4M8.5 11.5v4M1.5 8.5h4M11.5 8.5h4"/>',
     planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
@@ -148,15 +147,12 @@
     select: '<path d="M5.5 3.5V15.5L8.6 12.6L10.9 17.4L12.9 16.5L10.6 11.7H15.2Z"/>',
     node: '<path d="M4 16C4 9.5 9.5 4 16 4"/><rect x="2.5" y="14.5" width="3" height="3" class="ifill"/><rect x="14.5" y="2.5" width="3" height="3" class="ifill"/>' +
       '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none"/>',
-    // Move the view (round 34, his wish): an open hand, fingers 3 px wide with their sides on half pixels, the thumb at 45°
-    pan: '<path d="M5.5 10.7V6A1.5 1.5 0 0 1 8.5 6V4.5A1.5 1.5 0 0 1 11.5 4.5V5A1.5 1.5 0 0 1 14.5 5V7A1.5 1.5 0 0 1 17.5 7V12.5A5 5 0 0 1 12.5 17.5H10.5C8.9 17.5 7.6 17 6.5 15.9L2.6 12A1.5 1.5 0 0 1 4.7 9.9Z"/>' +
-      '<path d="M8.5 6V10.5M11.5 5V10.5M14.5 7V10.5"/>',
+    pan: PX('hand'), // Set K: an open hand
     rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
-    round: '<rect x="3.5" y="5.5" width="13" height="9" rx="3"/>',
+    round: PX('round'),
     ellipse: '<circle cx="10" cy="10" r="7"/>',
-    // round 30: the button shows the way chosen last (Circle from the centre, or Oval); edges on half pixels
-    circle: '<circle cx="10" cy="10" r="6.5"/><rect x="9" y="9" width="2" height="2" fill="currentColor" stroke="none"/>',
-    oval: '<ellipse cx="10" cy="10" rx="7.5" ry="5.5"/>',
+    // the button shows the way chosen last (Circle from the centre, or Oval); Set K
+    circle: PX('circle'), oval: PX('oval'),
     triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
     diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
     // round 34: the polygon button's other forms; straight edges on half pixels
@@ -164,16 +160,9 @@
     pentagon: '<path d="M10 2.5L17.5 8 14.5 16.5H5.5L2.5 8Z"/>',
     hexagon: '<path d="M6.5 3.5H13.5L17.5 10 13.5 16.5H6.5L2.5 10Z"/>',
     octagon: '<path d="M6.5 2.5H13.5L17.5 6.5V13.5L13.5 17.5H6.5L2.5 13.5V6.5Z"/>',
-    // round 29 (his wish): like the medium cloud of the bump panel, more and smaller bumps (four across, three down) instead
-    // of large ones; 15 x 11 around the middle, so the tops of the bumps touch half pixels (2.5 / 17.5, 4.5 / 15.5)
-    cloud: cloudIcon(15, 11, 3, 10),
+    cloud: PX('cloud'), // Set K: three bumps across, two down
     line: '<path d="M3.5 16.5l13-13"/>',
-    // a pipe coming in from the right and bending down on the left, its outline and a dash-dot centre line (docs/design/icons.md).
-    // Round 102 (his report: the bend blurry, the centre line not in the middle): 8 px wide (the only width whose middle is a
-    // whole screen pixel at 100, 125 and 150 %), the bend's radii 11 / 7 / 3 round 13.5 / 13.5, drawn on whole pixels
-    // (crispEdges); the centre line as separate pieces ending on whole pixels: the bend one dash, then a dot, then a dash
-    pipe: '<path d="M17.5 2.5H13.5A11 11 0 0 0 2.5 13.5V17.5H10.5V13.5A3 3 0 0 1 13.5 10.5H17.5Z" shape-rendering="crispEdges"/>' +
-      '<path d="M14 6.5H13.5A7 7 0 0 0 6.5 13.5V14M15 6.5H16M6.5 15V16M17 6.5H19M6.5 17V19" stroke-linecap="butt" shape-rendering="crispEdges"/>',
+    pipe: PX('pipe'), // Set K: an elbow with a dash-dot centre line
     // round 50: a belt conveyor seen from above (the belt, a drum near each end, an arrowhead) and a screw conveyor (the trough,
     // its slanted flights, the motor beyond its end); lines on half pixels. Round 84 (David): the screw turned by 180° (x -> 20 - x,
     // y -> 20 - y), the motor on the left; the flights keep their slant
@@ -182,13 +171,11 @@
     pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="4.5" y="4.5" width="4" height="4" class="ifill"/><rect x="10.5" y="11.5" width="4" height="4" class="ifill"/>', // round 87b: the corner squares' edges on half pixels (on whole numbers they were smeared over two pixels)
     arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
     arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
-    // round 102 (his report: the end blurry): the same wave, point-symmetric about the middle, its top and bottom on half
-    // pixels, square ends on whole pixels, drawn on whole pixels (crispEdges)
-    free: '<path d="M3.5 16C4.5 11 5.5 7.5 7.5 7.5S10.5 12.5 12.5 12.5 15.5 9 16.5 4" stroke-linecap="butt" shape-rendering="crispEdges"/>',
+    free: PX('free'), // Set K: a soft wave
     text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>',
     // round 64: callouts. A number in a circle (a 1 in it) with its leader to a dot; a number over a short line; a note: two
     // text lines over a line, the leader to an open arrowhead. Lines on half pixels, the leaders at 45° through pixel centres.
-    call: '<circle cx="12.5" cy="7.5" r="4"/><path d="M12.5 5.5v4M11.5 6.5l1-1M9.5 10.5l-4 4"/><rect x="3" y="14" width="3" height="3" fill="currentColor" stroke="none"/>',
+    call: PX('callout'), // Set K
     callLine: '<path d="M8 11.5H18M13.5 4.5v4M12.5 5.5l1-1M8.5 11.5l-4 4"/><rect x="2" y="15" width="3" height="3" fill="currentColor" stroke="none"/>',
     callNote: '<path d="M8 12.5H18M10 6.5H18M10 9.5H15M8.5 12.5l-5 5M3.5 17.5h4M3.5 17.5v-4"/>', // round 34 (his wish: a clearer T): a plain block capital T
     // round 114: height marks. Section: an open triangle (white inside, sides at 2:1) pointing down onto a level line, a
@@ -198,25 +185,12 @@
     dim: '<path d="M2.5 5.5v10M17.5 5.5v10M2.5 10.5h15M2.5 10.5l3-2.5M2.5 10.5l3 2.5M17.5 10.5l-3-2.5M17.5 10.5l-3 2.5"/>',
     measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
     xline: '<path d="M1.5 16.5l17-13" class="ired"/><circle cx="7.5" cy="11.9" r="2" fill="currentColor" stroke="none"/>',
-    snappt: '<path d="M2.5 7.5H9M13.5 12v6.5"/><circle cx="13.5" cy="7.5" r="3.5" class="ipink"/><path d="M13.5 2.5v10M8.5 7.5h10" class="ipink"/>',
+    snappt: PX('snappt'), // Set K
     bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>'
   };
 
-  // The opacity icon of every opacity field (round 27b, like Figma; round 102, his report: the dots too small to see): a rounded
-  // square, a staircase of 1 + 2 + 3 dots towards the lower right. Drawn for the scaling d in screen pixels (like the key caps'
-  // mouse), so the dots are whole pixels evenly apart: 100 %: 13 px, 1 px dots 2 px apart; 125 %: 16 px, 2 px dots;
-  // 150 %: 18 px, 2 px dots. The svg stays 13 CSS px (the field's slot); data-ink is the square's size in screen px, so
-  // ui-bars.js can give snapIcons its box in CSS px; ui-bars.js draws it again on 'dt-scale'.
-  function opacityIcon(d) {
-    const S = 13 * d, s = d < 1.2 ? 1 : Math.round(d * 1.4);
-    let F = Math.floor(S + 0.01); // the square, outside to outside
-    if ((F - 2 - 3 * s) % 2) F--;
-    const half = (F - 2 - 3 * s) / 2, g = Math.floor(half / 2), m = half - g, at = function (k) { return 1 + m + k * (s + g); };
-    let dots = '';
-    [[2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]].forEach(function (c) { dots += '<rect x="' + at(c[0]) + '" y="' + at(c[1]) + '" width="' + s + '" height="' + s + '"/>'; });
-    return '<svg width="13" height="13" viewBox="0 0 ' + S + ' ' + S + '" data-ink="' + F + '" fill="none" stroke="currentColor" stroke-width="1">' +
-      '<rect x=".5" y=".5" width="' + (F - 1) + '" height="' + (F - 1) + '" rx="' + 2 * d + '"/><g fill="currentColor" stroke="none">' + dots + '</g></svg>';
-  }
+  // The opacity icon of every opacity field (Set K: a rounded frame of dots fading towards the lower right), for scaling d
+  const opacityIcon = function (d) { return U.pxSvg('opacity', 13, d); };
 
   // for the other ui files
   Object.assign(U, { ICON: ICON, TOOL_ICON: TOOL_ICON, cloudIcon: cloudIcon, svg: svg, opacityIcon: opacityIcon });

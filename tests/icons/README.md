@@ -2,10 +2,9 @@
 
 **Status, 2026-11-11: decided.** David chose **Set K, with the softer icon colour (85 %, the checkbox on Set L's page)**:
 K "almost perfect" on almost every icon, L (the fuller line) not. The rule is now in
-[docs/design/icons.md](../../docs/design/icons.md); the app's icons are not converted yet (the plan:
-[docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
-so after the rework he tunes the 100 % pictures himself in an icon editor. No icon in `js/` was changed by any icon round
-so far (109a to 109d, 115a, 115b); everything they made lives in this folder. The page to look at:
+[docs/design/icons.md](../../docs/design/icons.md); round 117 brought Set K's 14 icons and the softer colour into the app
+(js/ui-icons-px.js), the other icons follow (the plan: [docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
+so after the rework he tunes the 100 % pictures himself in an icon editor. The research rounds (109a to 109d, 115a, 115b) changed nothing in `js/`; everything they made lives in this folder. The page to look at:
 [set-k/set-k.html](set-k/set-k.html). The topic was parked from 2026-11-09 to 2026-11-11.
 
 **Why it was parked (his words, summarised):** choosing icons needs a lot of manual checking and comparing on his own
@@ -20,17 +19,18 @@ proposal at the time, and most of them failed when he looked at them. The bindin
 
 | File | What it is |
 |---|---|
-| [compare.html](compare.html) | The comparison page. Double-click it (at work: GitHub → Code → Download ZIP, unpack, double-click), then Ctrl+0. Newest set first: G, F, E, then the 109a sets A to D. It draws "A today" with the app's own `ui-icons.js` and `ui-pixels.js`, the rest beside it, true size and enlarged, light and dark. |
+| [compare.html](compare.html) | The comparison page. Double-click it (at work: GitHub → Code → Download ZIP, unpack, double-click), then Ctrl+0. Newest set first: G, F, E, then the 109a sets A to D. It draws "A" (the app before round 117) with `archive/ui-icons-before-117.js` and the app's `ui-pixels.js`, the rest beside it, true size and enlarged, light and dark. |
 | [findings.md](findings.md) | The full notes of rounds 109a to 109d: the inventory of every icon, why the good ones look good, how other apps do it, every variant and his verdict on it. |
 | [second-opinion/report.md](second-opinion/report.md) | The second AI's report (Codex; Figma measured live, why each earlier variant failed, a test for "even weight"). |
 | [second-opinion/set-h.html](second-opinion/set-h.html) | The second AI's own sample page ("Set H", beside Claude's G1). Double-click it. |
 | [third-opinion/report.md](third-opinion/report.md) | The third AI's first report (Gemini in Antigravity, 2026-11-10): a review of G and H icon by icon, a pilot study (total ink, peak darkness, spread of straights against bends, `pilot-metrics.json`) and its own "Set I". |
 | [third-opinion/report-j.md](third-opinion/report-j.md) | The third AI's second report: "Set J", sharpest for a 2K screen at 100 % (crisp straights, slightly heavier bends, whole-pixel gaps), with its generator functions. |
 | [third-opinion/set-i.html](third-opinion/set-i.html), [set-j.html](third-opinion/set-j.html) | The third AI's comparison pages: G, H and I (and J) side by side, light and dark, a 6x pixel view, a blind mode (names hidden, order shuffled) and picks per icon. Double-click; the two pages link to each other. |
-| [set-k/set-k.html](set-k/set-k.html) | **The current comparison page** (round 115a): A today, I, J, K and L, true size beside line, arrow, bent line, edit points and the rectangle, an enlarged pixel view, light and dark, blind mode, picks; alternatives (cloud, opacity) as extra rows. Double-click, Ctrl+0. Its `k-*.png` screenshots show Set L's first, round undo (later redrawn as a hook; the page itself is current). |
+| [set-k/set-k.html](set-k/set-k.html) | **The current comparison page** (round 115a): A (the app before round 117), I, J, K and L, true size beside line, arrow, bent line, edit points and the rectangle, an enlarged pixel view, light and dark, blind mode, picks; alternatives (cloud, opacity) as extra rows. Double-click, Ctrl+0. Its `k-*.png` screenshots show Set L's first, round undo (later redrawn as a hook; the page itself is current). |
 | [set-k/report.md](set-k/report.md), `set-k.js`, `measure.js` | Set K, "soft and even": Set I refined. One line of 1.0 to 1.1 screen px per icon, straights next to a bend softened evenly on both sides, every bend's radius and centre chosen by measuring; the report, the set, the measuring script. |
 | [set-l/report.md](set-l/report.md), [set-l/set-l.html](set-l/set-l.html), `set-l.js`, `measure.js`, `ij.js` | Set L, "solid": one fuller line for icons with bends (1.4 px at 100 %, 2 screen px at 125 / 150 %) with a dark core, straights on pixel centres, shapes redrawn bigger and simpler, details as crisp 1 px hairlines. Its own page also has a "softer icon colour" checkbox (85 % contrast, as Excel). `ij.js`: Sets I and J taken from `third-opinion/set-j.html`. |
 | `third-opinion/*.png`, `*.json` | The third AI's headless-Edge screenshots at 100 / 125 / 150 % (true size and enlarged) and its measurements. |
+| `archive/ui-icons-before-117.js` | The app's icons before round 117, frozen: the column "A" of compare.html, set-k.html and set-l.html. |
 | `archive/round-102a/` | Round 102a: the icon weight sheet (1, 1.5 and 2 px at 100 / 125 / 150 %, `icon-weight-sheet.png`) and the scripts that made it. His decision then: icons stay 1 px. The round's notes: [docs/history/round-102a-icon-weight.md](../../docs/history/round-102a-icon-weight.md). |
 | `archive/round-109a/` | The headless-Edge screenshots and checks of the first comparison page. |
 | `archive/round-109b/` | The working files of rounds 109b to 109d: the pixel maps of E (`emap.js`, `maps.txt`), the builders of F and G (`part-f.js`, `part-g.js`, `build.js`, `gen.js`), the screenshot and zoom scripts (`shoot.js`, `zoom.py`), measured boxes and the enlarged renders. They were written for one session; read them as notes, they may not run as they are. |

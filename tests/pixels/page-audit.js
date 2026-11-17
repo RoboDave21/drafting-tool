@@ -2,7 +2,8 @@
 // AUD.analyze(png) measures them on one screen image of the page: the fill and the background around each control, how
 // soft each edge is (a line between the two colours), where the ink (text, icon) sits inside (vOff / hOff: + = low / right,
 // in screen pixels, half the difference of the free space on both sides), how much of each icon's ink lies in full pixels
-// (iconSharp), and where a menu label sits against the middle of its control.
+// (iconSharp; for the icons drawn by the icon rule, data-px, instead: on whole pixels and how even the line is), and where a
+// menu label sits against the middle of its control. AUD.iconColours: every icon's colour against 85 % over its background.
 (function () {
   const A = window.AUD = {};
   const vis = (e) => {
@@ -34,11 +35,11 @@
       // round 52b: the letter (or icon) and the unit of a field, measured on their own
       const kEl = kind === 'field' ? e.querySelector(':scope > .k') : null, uEl = kind === 'field' ? e.querySelector(':scope > .u') : null;
       const kb = kEl && vis(kEl) && !kEl.querySelector('svg') && kEl.textContent.trim() ? box(kEl) : null, ub = uEl && vis(uEl) && uEl.textContent.trim() ? box(uEl) : null;
-      const icons = Array.from(e.querySelectorAll('svg')).filter(vis).map((s) => box(s));
+      const svgs = Array.from(e.querySelectorAll('svg')).filter(vis), icons = svgs.map((s) => box(s)), iconPx = svgs.map((s) => s.dataset.px || '');
       const txt = (e.innerText || '').trim(), ecs = getComputedStyle(e);
       const framed = kind === 'square' && parseFloat(ecs.borderTopWidth) > 0 && ecs.borderTopColor !== 'rgba(0, 0, 0, 0)' && ecs.borderTopColor !== ecs.backgroundColor; // a frame line by design
       const rec = Object.assign({ i: LIST.length, kind, name: name(e), b: box(e, o && o.inset), r: (rad(e) - ((o && o.inset) || 0)) * dpr, greyed, txt,
-        framed, inp: inp && vis(inp) ? box(inp) : null, icons, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
+        framed, inp: inp && vis(inp) ? box(inp) : null, icons, iconPx, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
       // the control a label belongs to (a menu row's label, a group word)
       if (kind === 'label' && e.closest('.prow.top')) return; // a label beside the first row of a colour grid (by design)
       if (kind === 'label') {
@@ -155,16 +156,24 @@
             if (e.kind === 'field' && e.inp) { const v = ink(Math.round(e.inp[0]), Math.round(e.inp[2]), P.t + 1, P.b - 1); if (v && !/[gjpqy]/.test(e.el ? '' : '')) res.vOffValue = +((v.y0 - P.t) - (P.b - v.y1)).toFixed(2) / 2; }
           }
         }
-        // icon sharpness: share of the ink that sits in full pixels
-        res.iconSharp = e.icons.map((ib) => {
+        // icon sharpness: share of the ink that sits in full pixels. Round 117: an icon drawn by the icon rule (soft bends, data-px)
+        // is judged by what the rule asks instead: its drawing on whole screen pixels, and an even line, measured as the darkest
+        // pixel next to each pixel of its ink (relative to the icon's darkest), the 10th percentile (low: pale spots in the line)
+        res.iconSharp = e.icons.map((ib, ii) => {
           const x0 = Math.floor(ib[0]), y0 = Math.floor(ib[1]), x1 = Math.ceil(ib[2]), y1 = Math.ceil(ib[3]);
           let ext = null, ed = 0;
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = col(x, y); if (c && dist(c, fill) > ed) { ed = dist(c, fill); ext = c; } }
           if (!ext || ed < 30) return null;
           let mass = 0, crisp = 0, part = 0, n = 0;
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = col(x, y); if (!c) continue; const v = Math.max(0, Math.min(1, blend(c, fill, ext))); if (v < 0.08) continue; mass += v; n++; if (v >= 0.8) crisp += v; else if (v > 0.2) part++; }
-          const ib2 = ink(x0, x1, y0, y1);
-          return { sharp: +(crisp / mass).toFixed(2), part, n, vOff: ib2 ? +(((ib2.y0 - P.t) - (P.b - ib2.y1)) / 2).toFixed(2) : null, hOff: ib2 && e.kind !== 'field' ? +(((ib2.x0 - P.l) - (P.r - ib2.x1)) / 2).toFixed(2) : null };
+          const ib2 = ink(x0, x1, y0, y1), px = e.iconPx[ii];
+          let even = null;
+          if (px && px !== 'opacity') { // (the opacity icon's dots fade on purpose: not a line)
+            const V = (x, y) => { const c = col(x, y); return c ? Math.max(0, Math.min(1, blend(c, fill, ext))) : 0; }, near = [];
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (V(x, y) >= 0.2) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) m = Math.max(m, V(x + i, y + j)); near.push(m); }
+            near.sort((a, b) => a - b); even = near.length ? +near[Math.floor(near.length * 0.1)].toFixed(2) : null;
+          }
+          return { px, even, whole: Math.abs(ib[0] - Math.round(ib[0])) < 0.02 && Math.abs(ib[1] - Math.round(ib[1])) < 0.02, sharp: +(crisp / mass).toFixed(2), part, n, vOff: ib2 ? +(((ib2.y0 - P.t) - (P.b - ib2.y1)) / 2).toFixed(2) : null, hOff: ib2 && e.kind !== 'field' ? +(((ib2.x0 - P.l) - (P.r - ib2.x1)) / 2).toFixed(2) : null };
         });
       }
       res.parentKey = e.parentKey; res.ctlName = e.ctlName;
@@ -296,6 +305,29 @@
       const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn), q = s.getBoundingClientRect(), R = (v) => Math.round(v * d);
       const pt = R(r.top + parseFloat(cs.borderTopWidth)), pb = R(r.bottom - parseFloat(cs.borderBottomWidth));
       res.push({ kind: 'sample', name: name(btn), vOff: ((R(q.top) - pt) - (pb - R(q.bottom))) / 2, h: R(q.bottom) - R(q.top), pill: pb - pt });
+    }));
+    return res;
+  };
+  // Round 117 (the softer icon colour): every shown icon's colour is --icon-soft (85 %) of its own colour (the colour of the
+  // element it sits in, or --icon-ink) over the colour really behind it (the backgrounds from the icon upwards laid over each
+  // other); a surface whose --icon-bg (css/menus.css) does not name its background shows here
+  A.iconColours = function (rootSels) {
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
+    const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return Array.from(cx.getImageData(0, 0, 1, 1).data).slice(0, 3); };
+    const soft = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--icon-soft')) / 100;
+    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
+      if (seen.has(g) || !vis(g)) return; seen.add(g);
+      const list = [];
+      for (let p = g.parentElement; p; p = p.parentElement) {
+        const m = getComputedStyle(p).backgroundColor.match(/[\d.]+/g).map(Number), a = m.length > 3 ? m[3] : 1;
+        if (a > 0) list.push([m[0], m[1], m[2], a]); if (a >= 1) break;
+      }
+      let bg = [255, 255, 255];
+      for (let i = list.length - 1; i >= 0; i--) { const c = list[i]; bg = bg.map((v, k) => v * (1 - c[3]) + c[k] * c[3]); }
+      const own = getComputedStyle(g).getPropertyValue('--icon-ink').trim(), ink = rgb(own || getComputedStyle(g.parentElement).color), now = rgb(getComputedStyle(g).color);
+      const want = ink.map((v, k) => soft * v + (1 - soft) * bg[k]), dev = Math.max(...now.map((v, k) => Math.abs(v - want[k])));
+      if (dev > 2.5) { const host = g.closest('button, label, [data-title], .k, kbd') || g; res.push({ kind: 'icon colour', name: name(host), where: 'is ' + now.join(',') + ', wants ' + want.map(Math.round).join(',') }); }
     }));
     return res;
   };

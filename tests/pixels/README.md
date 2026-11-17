@@ -34,7 +34,11 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
   - **soft edges**: a line between the control's fill and the background that is neither (an edge on half a pixel);
   - **centred**: where the ink (text, icon) sits between the control's painted edges, up / down and left / right;
     a menu label against the middle of its control; the value in a field;
-  - **icon sharpness**: how much of each icon's ink lies in fully drawn pixels (about the same at every scaling);
+  - **icon sharpness**: how much of each icon's ink lies in fully drawn pixels (about the same at every scaling); the
+    icons drawn by the icon rule (`data-px`, soft bends, round 117) are not in it: they must sit on whole screen pixels
+    and their line be even (10th percentile of the darkest pixel next to each pixel of their ink, at least 0.55);
+  - **icon colour** (round 117): every icon at 85 % of its colour over the background really behind it (a surface
+    missing from `--icon-bg` in css/menus.css shows here);
   - **all four sides the same**: the gap around each chosen switch pill, the ring and white gap of the chosen colour square;
   - **pills evenly in their track** (round 52b): a second screen image with every pill of every switch track painted
     magenta (`…-pills.png`); from each pill outwards, the track's grey up to the track's edge (must be the same on all four
