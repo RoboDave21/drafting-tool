@@ -296,3 +296,10 @@ nothing else in this file.
 - Own choices: number 5 (edge pixels at half) in the app: sharpest that stays even along the line; one curve for both modes; the pipe's and hand's walls on whole pixels only on the page (6), as they change Set K's drawings.
 - Tested: every soft icon measured at 100 / 125 / 150 %, light and dark, seven ways (tables in the round folder); app and page from file:// (headless Edge) and the test server; normal, hovered, blue active; full pixel audit: the same 32 old problems, no check changed. Not tested: the desktop test app (he had it open); no render or Text menu test (drawing, export, text unchanged).
 - Open: his pick on tests/icons/round-119b/sharpness.html (questions-for-david.md).
+
+**Round 119b, his pick, 2026-11-20 (notes only).**
+- Agreed: his answer on `tests/icons/round-119b/sharpness.html`, looked at on the 2K screen at 100 %: "Keep 5".
+- Changed: nothing in the app (number 5 was in it); the pick written into design/icons.md, icons-decisions.md, open-items.md; the question removed.
+- Own choices: none.
+- Tested: nothing (notes only).
+- Open: whether the opacity icon's fade looks even (questions-for-david.md).

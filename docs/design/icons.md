@@ -53,7 +53,7 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   third at the edges 0.50, the 10th percentile 0.43 / 0.23 / 0.17: steps and pale spots), so this one is the balance. Works from `file://` and the test server in
   Edge (the desktop app runs the same Chromium), at the screen's own resolution (an identity curve gives the same pixels as
   none, within 1 of 255), normal, hovered and on the blue button.
-  His choice on `tests/icons/round-119b/sharpness.html`; what each number there changes in `ISOFT_TONE` (both modes unless
+  His choice on `tests/icons/round-119b/sharpness.html` (2026-11-20): number 5. What each number there changes in `ISOFT_TONE` (both modes unless
   named): 1 `[[0, 0], [1, 0.85]]`; 2 `[[0, 0], [1, 1]]`; 3 `[[0, 0], [0.4, 0.34], [0.8, 0.8], [1, 1]]`; 4 `[[0, 0], [0.3, 0.21],
   [0.75, 0.75], [1, 1]]`; 5 the present one; 6 `[[0, 0], [0.3, 0.15], [0.7, 0.75], [0.85, 0.85], [1, 0.85]]` and the walls on
   pixel centres: `PIPE` ao / ai / bo / bi 2.5 / 10.5 / 2.5 / 10.5, 3.5 / 13.5 / 3.5 / 13.5, 3.5 / 15.5 / 3.5 / 15.5 and

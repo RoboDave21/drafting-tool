@@ -63,8 +63,8 @@ feature next pushes it over, or in the next docs round.
 
 0. **The icons: the rule is decided (2026-11-11); every icon of the app is drawn by it (rounds 117, 118a, 118b), one
    black level and centred marks (round 119; his answer: setting 2 most even), the rounded lines sharp again through a
-   tone curve (round 119b).** His pick of the seven ways on `tests/icons/round-119b/sharpness.html` (number 5 is in the
-   app; another pick changes the numbers of `ISOFT_TONE`, [design/icons.md](design/icons.md)). The
+   tone curve (round 119b; his pick of the seven ways on `tests/icons/round-119b/sharpness.html`, 2026-11-20: number 5, the
+   one in the app).** The
    rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b)** done:
    every other icon reworked by the rule, each part shown to him before and after (the bars: round 118a,
    `tests/icons/round-118a/before-after.html`; menus, panels and dialogs: round 118b,
