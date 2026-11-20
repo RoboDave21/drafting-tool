@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 119b: sharp rounded icons</title>
+<!--
+  tests/icons/round-119b/sharpness.html (round 119b): the real left toolbar, top bar and style bar in each way tried to make
+  the rounded icons sharp at the even black level, pixel for pixel at the screen's scaling (100 / 125 / 150 %), light and
+  dark, and eight rounded icons enlarged. The pictures are made by shots.js (pictures/, pictures.js), the numbers by
+  measure.js and table.js (pictures/numbers.js); the ways themselves: cands.js. Double-click to open.
+-->
+<style>
+  @font-face { font-family: "Inter"; src: url("../../../lib/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  body { margin: 0; padding: 24px 32px 48px; font: 14px/20px Inter, "Segoe UI", sans-serif; background: #ffffff; color: #1e1e1e; }
+  body.dark { background: #1e1e1e; color: #f2f2f2; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0 0 8px; font-weight: 600; }
+  h2 { font-size: 16px; line-height: 24px; margin: 32px 0 8px; font-weight: 600; }
+  p { margin: 0 0 8px; max-width: 920px; }
+  .note { color: #6b6b6b; } body.dark .note { color: #bdbdbd; }
+  .switch { display: inline-flex; gap: 0; background: #f0f0f0; border-radius: 6px; padding: 2px; margin: 8px 0 4px; }
+  body.dark .switch { background: #3b3b3b; }
+  .switch button { border: 0; background: transparent; color: inherit; font: inherit; padding: 2px 12px; border-radius: 5px; cursor: pointer; }
+  .switch button.on { background: #ffffff; box-shadow: inset 0 0 0 1px #d9d9d9; } body.dark .switch button.on { background: #2c2c2c; box-shadow: inset 0 0 0 1px #555; }
+  ol { margin: 0; padding-left: 24px; max-width: 920px; } li { margin: 0 0 4px; }
+  .tools { display: flex; align-items: flex-start; gap: 24px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .num { font-weight: 600; }
+  .row { margin: 0 0 16px; }
+  .row .lbl { margin: 0 0 4px; }
+  .crop { position: relative; overflow: hidden; }
+  .crop img { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  .pick { color: #0d6efd; } body.dark .pick { color: #6ea8fe; }
+  .zoom { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin: 0 0 20px; }
+  .zoom figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .zoom .name { width: 72px; align-self: center; font-weight: 600; }
+  canvas { image-rendering: pixelated; display: block; }
+  table { border-collapse: collapse; margin: 4px 0 0; }
+  td, th { padding: 2px 12px 2px 0; text-align: left; font-weight: normal; }
+  th { color: #6b6b6b; } body.dark th { color: #bdbdbd; }
+  td.n { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>The rounded icons sharp at the even black level</h1>
+<p>Round 119 (number 2) made the rounded icons as black as the straight ones, but you found the hand, the cloud and the pipe
+  blurry since, in light mode above all: every pixel of a rounded line got stronger, the faint edge pixels too. Each numbered
+  way below shows the real bars of the app, pixel for pixel at your screen's scaling. Look at the hand, the cloud and the pipe
+  in light mode first, then dark. <span class="pick" id="inApp"></span> Tell me the number you like best: only a few numbers in
+  the app change.</p>
+<p class="note" id="scaleNote"></p>
+<div class="switch" id="themeSw"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
+
+<h2>The ways</h2>
+<ol id="legend"></ol>
+
+<h2>Left toolbar</h2>
+<div class="tools" id="tools"></div>
+
+<h2>Top bar and style bar</h2>
+<div id="bars"></div>
+
+<h2>Eight rounded icons enlarged</h2>
+<p>Each button enlarged eight times (one pixel of your screen is a square of eight), the numbers as above.</p>
+<div id="zoom"></div>
+
+<h2>Measured</h2>
+<p class="note">At your scaling, in the mode shown, over every rounded icon of the bars, menus, panels and dialogs: how black a
+  rounded line is at its darkest pixel (a straight line: <span id="crispPeak"></span>), how wide it reads to the eye
+  (a straight line: <span id="crispSeen"></span> px) and how much of that lies in its faint edge pixels (the blur). The tables
+  for every scaling: tables.md in the round folder.</p>
+<table id="num"></table>
+
+<script src="pictures/pictures.js"></script>
+<script src="pictures/numbers.js"></script>
+<script>
+(function () {
+  'use strict';
+  const NAMES = SH.names || {}, APP = SH.app || '';
+  const dpr = window.devicePixelRatio || 1;
+  const scale = dpr < 1.125 ? 100 : dpr < 1.375 ? 125 : 150;
+  const exact = Math.abs(dpr * 100 - scale) < 0.5;
+  document.getElementById('scaleNote').textContent = 'Your screen: ' + Math.round(dpr * 100) + ' %' + (exact ? ' (the pictures for ' + scale + ' % shown pixel for pixel).' :
+    '. The pictures are made for 100, 125 and 150 %: set the browser zoom to 100 % (Ctrl + 0) to see them pixel for pixel; now the ' + scale + ' % pictures are shown, scaled.');
+  const appN = SH.cands.indexOf(APP) + 1;
+  document.getElementById('inApp').textContent = appN ? 'Number ' + appN + ' is in the app now.' : '';
+  const legend = document.getElementById('legend');
+  SH.cands.forEach(function (c) { const li = document.createElement('li'); li.textContent = NAMES[c] || c; if (c === APP) li.className = 'pick'; legend.appendChild(li); });
+
+  // a piece of a picture, shown at true size (natural pixels / devicePixelRatio)
+  function piece(src, x, y, w, h) {
+    const box = document.createElement('div'); box.className = 'crop';
+    box.style.width = w / dpr + 'px'; box.style.height = h / dpr + 'px';
+    const im = new Image(); im.onload = function () { im.style.width = im.naturalWidth / dpr + 'px'; }; im.src = src;
+    im.style.left = -x / dpr + 'px'; im.style.top = -y / dpr + 'px';
+    box.appendChild(im); return box;
+  }
+  const label = function (i, c) { return '<span class="num' + (c === APP ? ' pick' : '') + '">' + (i + 1) + '</span>'; };
+  function show(theme) {
+    document.body.classList.toggle('dark', theme === 'dark');
+    document.querySelectorAll('#themeSw button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === theme); });
+    const at = SH.at[scale][theme], base = 'pictures/sh-' + scale + '-' + theme;
+    const tools = document.getElementById('tools'); tools.innerHTML = '';
+    const tall = new Image();
+    tall.onload = function () {
+      SH.cands.forEach(function (c, i) {
+        const col = document.createElement('div'); col.className = 'col'; col.innerHTML = label(i, c);
+        col.appendChild(piece(tall.src, at.cols[i], 0, at.colW, tall.naturalHeight)); tools.appendChild(col);
+      });
+      later();
+    };
+    tall.src = base + '-toolbars.png';
+    const bars = document.getElementById('bars'); bars.innerHTML = '';
+    SH.cands.forEach(function (c, i) {
+      const r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = '<div class="lbl' + (c === APP ? ' pick' : '') + '">' + label(i, c) + ' ' + (NAMES[c] || c) + '</div>';
+      r.appendChild(piece(base + '-bars.png', 0, at.rows[i], at.barW, at.rowH)); bars.appendChild(r);
+    });
+    // the enlarged icons: one row per icon, the ways side by side
+    const zoom = document.getElementById('zoom'); zoom.innerHTML = '';
+    const ic = new Image();
+    ic.onload = function () {
+      const Z = 8;
+      SH.icons.forEach(function (name, k) {
+        const row = document.createElement('div'); row.className = 'zoom';
+        row.innerHTML = '<span class="name">' + name + '</span>';
+        SH.cands.forEach(function (c, i) {
+          const q = at.icons[i][k], fig = document.createElement('figure'), cv = document.createElement('canvas');
+          cv.width = q[2] * Z; cv.height = q[3] * Z; cv.style.width = cv.width / dpr + 'px'; cv.style.height = cv.height / dpr + 'px';
+          const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(ic, q[0], q[1], q[2], q[3], 0, 0, cv.width, cv.height);
+          fig.appendChild(cv); fig.insertAdjacentHTML('beforeend', label(i, c)); row.appendChild(fig);
+        });
+        zoom.appendChild(row);
+      });
+      later();
+    };
+    ic.src = base + '-icons.png';
+    // the numbers
+    const N = window.NUM && NUM[scale] && NUM[scale][theme], tb = document.getElementById('num');
+    tb.innerHTML = '';
+    if (N) {
+      const any = N[SH.cands[0]];
+      document.getElementById('crispPeak').textContent = any ? any[0].toFixed(2) : '';
+      document.getElementById('crispSeen').textContent = any ? any[1].toFixed(2) : '';
+      tb.innerHTML = '<tr><th>Way</th><th>How black</th><th>Reads as wide as</th><th>In faint edge pixels</th></tr>' + SH.cands.map(function (c, i) {
+        const v = N[c]; if (!v) return '';
+        return '<tr><td>' + label(i, c) + '</td><td class="n">' + v[2].toFixed(2) + '</td><td class="n">' + v[3].toFixed(2) + ' px</td><td class="n">' + v[4].toFixed(2) + ' px</td></tr>';
+      }).join('');
+    }
+  }
+  // every picture on whole screen pixels (a picture at half a pixel is drawn blurred): moved by less than a pixel
+  function snap() {
+    document.querySelectorAll('.crop, .zoom canvas').forEach(function (e) {
+      e.style.position = 'relative'; e.style.left = '0px'; e.style.top = '0px';
+      const r = e.getBoundingClientRect(), fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
+      e.style.left = -fx / dpr + 'px'; e.style.top = -fy / dpr + 'px';
+    });
+  }
+  let queued = false;
+  function later() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; snap(); }); } }
+  window.addEventListener('resize', later); window.addEventListener('scroll', later); window.addEventListener('load', later);
+  document.getElementById('themeSw').addEventListener('click', function (e) { if (e.target.dataset.t) { show(e.target.dataset.t); setTimeout(later, 300); } });
+  show('light'); setTimeout(later, 300);
+})();
+</script>
+</body>
+</html>

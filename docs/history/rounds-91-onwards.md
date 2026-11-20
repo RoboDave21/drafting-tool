@@ -289,3 +289,10 @@ nothing else in this file.
 - Own choices: soft lines at the full colour, crisp at 85 % (measured 0.845, so nothing gets paler); the fade even in seen contrast (square root), per theme; details take the crisp tone.
 - Tested: his points reproduced at 125 % (the tile squeezed to 21.7 px), then 100 / 150 %; every rule icon measured at 100 / 125 / 150 % (tables in the round folder); the page from file:// and the server at three scalings; hover and active in the app; full pixel audit: the same 32 old problems (its reading of the faint opacity squares fixed). Not tested: the desktop test app (the same files). No render or Text menu test: drawing and text styling unchanged.
 - Open: his pick of the five settings and his look at the fade (questions-for-david.md).
+
+**Round 119b, 2026-11-20: the rounded icons sharp at the even black level.**
+- Agreed: the master chat's brief from his look at round 119 (2 most even, but hand, cloud, pipe blurry, in light mode above all): measure, try several ways, a page for his choice, the best into the app, split the icon notes.
+- Changed: js/ui-icons-px.js `ISOFT_TONE` and filters `#isoftL` / `#isoftD`, css/menus.css `svg .isoft` filter; docs/design/icons-decisions.md split from icons.md; tests/icons/round-119b/ (sharpness.html, cands.js, measure.js, table.js, shots.js).
+- Own choices: number 5 (edge pixels at half) in the app: sharpest that stays even along the line; one curve for both modes; the pipe's and hand's walls on whole pixels only on the page (6), as they change Set K's drawings.
+- Tested: every soft icon measured at 100 / 125 / 150 %, light and dark, seven ways (tables in the round folder); app and page from file:// (headless Edge) and the test server; normal, hovered, blue active; full pixel audit: the same 32 old problems, no check changed. Not tested: the desktop test app (he had it open); no render or Text menu test (drawing, export, text unchanged).
+- Open: his pick on tests/icons/round-119b/sharpness.html (questions-for-david.md).

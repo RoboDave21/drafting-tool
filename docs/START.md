@@ -37,7 +37,7 @@ The essentials are in [AGENTS.md](../AGENTS.md) (loaded automatically). Each rul
 - Code (plain JavaScript, `file://`, `DT.commit()`, `apply(patch)`, `DT.drawnStyle`, `DT.drawShape`): [code.md](code.md), "Rules".
 - Sharp at every scaling: [design/sharp.md](design/sharp.md). The colour tokens, one consistent design (soft menus,
   hover panels that close when the mouse leaves, greyed not hidden, buttons that never move): [design/guidelines.md](design/guidelines.md). Icons:
-  [design/icons.md](design/icons.md); mouse pointers: [design/pointers.md](design/pointers.md). Number fields: [design/fields.md](design/fields.md) and its inventory.
+  [design/icons.md](design/icons.md) (every single icon: [design/icons-decisions.md](design/icons-decisions.md)); mouse pointers: [design/pointers.md](design/pointers.md). Number fields: [design/fields.md](design/fields.md) and its inventory.
 - Which tests to run, cleaning up and the round folder, Git (never commit `.dtool` drawings or exported plans: customer
   data): [testing.md](testing.md).
 - What to document, the history entry, the size budgets, the end report: [AGENTS.md](../AGENTS.md), "When a round is
@@ -48,15 +48,15 @@ The essentials are in [AGENTS.md](../AGENTS.md) (loaded automatically). Each rul
 The four places of [AGENTS.md](../AGENTS.md): the manual [README.md](../README.md) says what the user sees and how to use
 it; the feature file what is true now, in a few lines, with the reason in its Decisions table;
 [open-items.md](open-items.md) only the questions for David and the agreed plan; the history entry the round in short.
-Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](design/icons.md) every icon, [design/pointers.md](design/pointers.md) every mouse pointer,
+Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisions.md](design/icons-decisions.md) every icon (the rule: [design/icons.md](design/icons.md)), [design/pointers.md](design/pointers.md) every mouse pointer,
 [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
-## Current state (2026-11-17)
+## Current state (2026-11-20)
 
-- Rounds 1 to 119 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 119b are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons (2026-11-11):** the rule is decided
-  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs, round 119 one black level for all icons (the rounded ones stronger), centred marks and Set L's opacity icon; his pick of the five settings on `tests/icons/round-119/black-level.html`, then the icon editor ([open-items.md](open-items.md)).
+  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs, round 119 one black level for all icons (the rounded ones stronger), centred marks and Set L's opacity icon, round 119b the rounded lines sharp again (a tone curve); his pick of the seven ways on `tests/icons/round-119b/sharpness.html`, then the icon editor ([open-items.md](open-items.md)).
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
@@ -70,7 +70,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons.md](des
 | the user manual | [README.md](../README.md): the intro, the desktop app, install, the contents; one file per topic in `manual/`: [basics](manual/basics.md), [drawing](manual/drawing.md), [lines-pipes](manual/lines-pipes.md), [style](manual/style.md), [modify](manual/modify.md), [snapping](manual/snapping.md), [plans-images](manual/plans-images.md), [files-tabs](manual/files-tabs.md) | | the topic's file; a new section: a name in the contents too |
 | behaviour or data only (saving, opening, behind the UI) | the feature file of the topic; [data-model.md](data-model.md) for the file format | as above; **no pixel test** | the feature file; the history entry |
 | a control, menu, panel or dialog | the feature file; [design/guidelines.md](design/guidelines.md), [design/sharp.md](design/sharp.md) | plus `node tests/pixels/audit.js 1,1.25,1.5 light,dark <screens>` for those screens only (a new screen added to the test first); a review against the guidelines: soft look, greyed not hidden, pills even in their track, 24 px controls, multiples of 4 px | the feature file; a new look rule in the guidelines |
-| a new icon or mouse pointer | [design/icons.md](design/icons.md); a pointer: [design/pointers.md](design/pointers.md) | plus the icon rules: 1 px lines on the pixel grid, drawn at the size it is shown, compared next to its neighbours; the pixel test for its screen | [design/icons.md](design/icons.md) (every icon), [design/pointers.md](design/pointers.md) (every pointer) |
+| a new icon or mouse pointer | [design/icons.md](design/icons.md); a pointer: [design/pointers.md](design/pointers.md) | plus the icon rules: 1 px lines on the pixel grid, drawn at the size it is shown, compared next to its neighbours; the pixel test for its screen | [design/icons-decisions.md](design/icons-decisions.md) (every icon; a rule: [design/icons.md](design/icons.md)), [design/pointers.md](design/pointers.md) (every pointer) |
 | a new or changed number field | [design/fields.md](design/fields.md) | plus the field rule and its inventory; the pixel test for its screen | the inventory in [design/fields.md](design/fields.md) |
 | text styling, the Text menu, or a new kind of object with text | [features/style.md](features/style.md) | plus `node tests/text-menu/run.js` (a new kind of object: add it to the script) | [features/style.md](features/style.md) |
 | drawing, rendering, the file format, export | [features/drawing-tools.md](features/drawing-tools.md), [features/files-export.md](features/files-export.md), [data-model.md](data-model.md) | plus the **render test** `node tests/render/run.js` (every kind of object rendered, saved and reopened, compared pixel by pixel, the PDF against the PNG; an agreed look change: `--update` after looking at the diff); a format change gets its conversion in `DT.migrate` | [data-model.md](data-model.md); the feature file |

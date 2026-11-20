@@ -16,7 +16,8 @@ New questions go here.
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
-- **Round 119, the black level of the icons:** open `tests/icons/round-119/black-level.html` on the 2K screen (and the
-  laptop): which of the five settings makes the straight and the rounded icons look equally black and fit the words
-  beside them? Setting 2 is in the app (the rounded icons stronger, the straight ones as before); another pick changes one
-  number. And does the opacity icon's fade (its last part on the page) now look even?
+- **Round 119b, the rounded icons sharp at the even black level** (round 119's black level: his answer "most even on 2"):
+  open `tests/icons/round-119b/sharpness.html` on the 2K screen and the laptop, light mode first: which of the seven
+  numbered ways makes the hand, the cloud and the pipe look sharpest while the black level stays as even as 2? Number 5 is
+  in the app; another pick changes a few numbers (6 also moves the pipe's and the hand's walls onto whole pixels). Still
+  open from round 119: does the opacity icon's fade (the last part of `tests/icons/round-119/black-level.html`) look even?

@@ -17,6 +17,24 @@
   // a soft line (a bend, a ring, the straights softened next to them): drawn in the stronger tone --icon-curve (css/menus.css,
   // docs/design/icons.md "One black level"), so its typical pixel is as dark as a crisp line's
   const SOFT = ' class="isoft"';
+  // round 119b (his report: the rounded icons blurry since round 119, in light mode above all): the tone curve of the soft
+  // lines. A soft line is drawn in the full icon colour; a filter (css/menus.css) maps how much of a pixel the line covers
+  // (0 .. 1) to how dark the pixel is drawn (0 .. 1 of the icon colour over the surface), straight between the points: the
+  // faint edge pixels fainter (half), the pixels that carry the line full, so the line is as black as a crisp one and reads
+  // no wider (docs/design/icons.md, "One black level"). One curve per mode; the other candidates: tests/icons/round-119b/.
+  const ISOFT_TONE = { light: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]], dark: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]] };
+  (function toneFilters() {
+    const table = function (pts) { // the curve as the 21 values of an feFuncA table (coverage 0, 0.05 .. 1)
+      const v = [];
+      for (let i = 0; i <= 20; i++) { const a = i / 20; let k = 1; while (k < pts.length - 1 && pts[k][0] < a) k++; const p = pts[k - 1], q = pts[k]; v.push(+(p[1] + (q[1] - p[1]) * (a - p[0]) / (q[0] - p[0])).toFixed(4)); }
+      return v.join(' ');
+    };
+    const one = function (id, pts) { return '<filter id="' + id + '" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="' + table(pts) + '"/></feComponentTransfer></filter>'; };
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    g.id = 'isoftTone'; g.setAttribute('width', '0'); g.setAttribute('height', '0'); g.setAttribute('aria-hidden', 'true'); g.style.position = 'absolute';
+    g.innerHTML = '<defs>' + one('isoftL', ISOFT_TONE.light) + one('isoftD', ISOFT_TONE.dark) + '</defs>';
+    document.body.appendChild(g);
+  })();
 
   // ---------- pipe: an elbow; vertical walls at x ao / ai, horizontal walls at y bo / bi, the bend round c / c ----------
   // (the arcs are concentric quarter ellipses, rx from the vertical walls, ry from the horizontal ones: at most 0.2 px apart)
