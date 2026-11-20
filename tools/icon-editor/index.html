@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icon editor - Drafting Tool</title>
+<!-- the app's look: its colour tokens, fonts, buttons, switches and fields, and its icon rules (the editor changes none of them) -->
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/bars.css">
+<link rel="stylesheet" href="../../css/menus.css">
+<link rel="stylesheet" href="editor.css">
+<script>
+  // light or dark (the editor's own choice, kept in this browser), set before the page is drawn
+  (function () {
+    let t = null;
+    try { t = localStorage.getItem('drafting-tool-icon-editor.theme'); } catch (e) { /* no storage */ }
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+  // one screen pixel and 2 px in whole screen pixels, as the app sets them (index.html)
+  (function () {
+    const set = function () {
+      const d = window.devicePixelRatio || 1, s = document.documentElement.style;
+      s.setProperty('--hair', (1 / d) + 'px'); s.setProperty('--g2', (Math.round(2 * d) / d) + 'px');
+    };
+    window.addEventListener('resize', set); set();
+  })();
+</script>
+</head>
+<body>
+
+<header id="ieTop">
+  <span class="brand">Icon editor</span>
+  <div class="seg" id="ieGroups" title="Which icons: the app's places, the test sets, or your own new icons"></div>
+  <button id="iePrev" title="The icon before this one (Page Up)">&lsaquo; Previous</button>
+  <button id="ieNext" title="The next icon (Page Down)">Next &rsaquo;</button>
+  <span class="grow"></span>
+  <button id="ieNewBtn" title="Draw a new icon on an empty grid">New icon</button>
+  <button id="ieOpen" title="Open a saved drafting-tool-icons.json (also from another PC)">Open file</button>
+  <button id="ieSave" title="Save everything into one file, drafting-tool-icons.json: the file to hand back">Save file</button>
+  <span id="ieSaved" class="ieSaved"></span>
+  <div class="seg" id="ieTheme" title="The editor in light or dark"><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+</header>
+
+<div id="ieNote" class="ieNote" hidden></div>
+<div id="ieStrip" title="Every icon of the group at true size, on the light bar (top) and the dark bar (below). Click one to tune it."></div>
+
+<main id="ieMain">
+  <aside id="ieTools">
+    <div class="ieName"><b id="ieTitle">Loading the icons...</b><span id="ieKey" class="muted"></span><span id="iePlaces" class="muted"></span></div>
+
+    <div class="ieLbl">Colour</div>
+    <div class="ieRow" id="ieKinds"></div>
+
+    <div class="ieLbl">Strength</div>
+    <div class="ieStr" id="ieStrength"></div>
+    <div class="ieRow">
+      <button id="ieLine" title="85: as dark as a straight line of the app">85 like a line</button>
+      <label class="fld" title="An exact strength, 0 to 100"><span class="k">Exact</span><input type="text" id="ieExact" class="s" value="85"></label>
+    </div>
+
+    <div class="ieLbl">Mirror while painting</div>
+    <div class="ieRow">
+      <button id="ieSymX" title="Every pixel you paint is also painted on the other side, left - right">Left - right</button>
+      <button id="ieSymY" title="Every pixel you paint is also painted on the other side, top - bottom">Top - bottom</button>
+    </div>
+
+    <div class="ieLbl">Whole icon</div>
+    <div class="ieRow">
+      <button class="ico" id="ieMoveL" title="Move the whole drawing one pixel left (arrow key)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M10.5 3.5l-4.5 4.5 4.5 4.5"/></svg></button>
+      <button class="ico" id="ieMoveU" title="Move the whole drawing one pixel up (arrow key)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M3.5 10.5l4.5-4.5 4.5 4.5"/></svg></button>
+      <button class="ico" id="ieMoveD" title="Move the whole drawing one pixel down (arrow key)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M3.5 5.5l4.5 4.5 4.5-4.5"/></svg></button>
+      <button class="ico" id="ieMoveR" title="Move the whole drawing one pixel right (arrow key)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M5.5 3.5l4.5 4.5-4.5 4.5"/></svg></button>
+    </div>
+    <div class="ieRow">
+      <button id="ieFlipX" title="Mirror the whole drawing left - right">Mirror left - right</button>
+      <button id="ieFlipY" title="Mirror the whole drawing top - bottom">Mirror top - bottom</button>
+    </div>
+    <div class="ieRow">
+      <button id="ieDarker" title="Every pixel of the drawing 5 darker">5 darker</button>
+      <button id="ieLighter" title="Every pixel of the drawing 5 lighter">5 lighter</button>
+    </div>
+    <div class="ieRow">
+      <button id="ieUndo" title="Undo (Ctrl + Z)">Undo</button>
+      <button id="ieRedo" title="Redo (Ctrl + Y)">Redo</button>
+    </div>
+
+    <div class="ieLbl">Start from</div>
+    <div class="ieRow ieWrap" id="ieStarts"></div>
+    <div class="ieRow">
+      <button id="ieReset" title="Back to where this icon started: your changes to it are discarded (Undo brings them back)">Back to start</button>
+    </div>
+
+    <div class="ieLbl">Your own icon</div>
+    <div class="ieRow">
+      <button id="ieRename" title="Give your own icon another name">Rename</button>
+      <button id="ieDelete" title="Delete your own icon (click twice)">Delete</button>
+    </div>
+  </aside>
+
+  <section id="ieCentre">
+    <p class="ieHelp">Each square is one screen pixel of the icon at Windows 100 %. Its number is how much of the full icon colour it shows over the bar behind it, 0 to 100: a straight line of the app is 85, the core of a bend goes up to 100.</p>
+    <div class="ieGrids">
+      <div class="ieCol">
+        <div class="ieHead"><b>Your pixels</b><span id="ieHover" class="muted"></span></div>
+        <canvas id="ieGrid" title=""></canvas>
+      </div>
+      <div class="ieCol">
+        <div class="ieHead"><div class="seg" id="ieCmp"></div></div>
+        <canvas id="ieCmpGrid"></canvas>
+      </div>
+    </div>
+    <div class="ieVerdictRow">
+      <span id="ieVerdict"></span>
+      <span class="grow"></span>
+      <button id="ieMarks" title="Outline the squares where your pixels differ clearly from the app's drawing at 100 %">Show differences</button>
+      <button id="ieNums" title="A number in every square that is not empty">Numbers in every square</button>
+    </div>
+    <p class="ieHelp muted">Mouse: left click or drag paints with the chosen strength, right click or drag empties, the wheel over a pixel makes it 5 darker or lighter (with Shift 1), Alt + click takes a pixel's strength. Keys: Ctrl + Z / Ctrl + Y, the arrow keys move the drawing, Page Down / Page Up the next or previous icon. Every change is kept in this browser at once.</p>
+  </section>
+
+  <aside id="ieSide">
+    <div class="ieLbl">In the app at 100 %</div>
+    <div id="ieTrue"></div>
+    <div class="ieLbl" id="ieRefLbl">Beside the grid, at true size</div>
+    <div id="ieRef"></div>
+    <p class="ieHelp muted" id="iePxNote">The pixels are the icons at Windows 100 %. At 125 %, 150 % and any browser zoom the app keeps drawing its vector (the views beside the grid show what those screens show).</p>
+    <p class="ieHelp" id="ieIconNote"></p>
+  </aside>
+</main>
+
+<dialog id="ieNewDlg">
+  <form method="dialog">
+    <div class="ieLbl" id="ieNewHead">New icon</div>
+    <div class="ieRow"><label class="fld ieNameFld" title="The name of your icon"><span class="k">Name</span><input type="text" id="ieNewName" value=""></label></div>
+    <div class="ieRow" id="ieNewSizeRow"><div class="seg" id="ieNewSize" title="Its size in pixels at 100 %: 20 the left toolbar, 16 the bars and menus, 13 a field, 22 a picture tile"></div></div>
+    <div class="ieRow ieEnd"><button value="cancel" id="ieNewCancel">Cancel</button><button value="ok" class="primary" id="ieNewOk">Create</button></div>
+  </form>
+</dialog>
+<input type="file" id="ieOpenFile" accept=".json,application/json" hidden>
+
+<!-- the app's icon drawings, loaded as they are (they change nothing): the tone curve of the soft lines, the icon tables -->
+<script>window.DT = { uiShared: {} };</script>
+<script src="../../js/ui-icons-px.js"></script>
+<script src="../../js/ui-icons-bars.js"></script>
+<script src="../../js/ui-icons-menus.js"></script>
+<script src="../../js/ui-icons.js"></script>
+<!-- the test sets I, J, K, L -->
+<script src="../../tests/icons/set-l/ij.js"></script>
+<script src="../../tests/icons/set-k/set-k.js"></script>
+<script src="../../tests/icons/set-l/set-l.js"></script>
+<!-- every icon the app shows (made by collect.js), the renderer, the editor -->
+<script src="app-icons.js"></script>
+<script src="iconmap.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

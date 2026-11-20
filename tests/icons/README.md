@@ -4,7 +4,7 @@
 K "almost perfect" on almost every icon, L (the fuller line) not. The rule is now in
 [docs/design/icons.md](../../docs/design/icons.md); round 117 brought Set K's 14 icons and the softer colour into the app
 (js/ui-icons-px.js), round 118a every other icon of the bars (js/ui-icons-bars.js, the page
-[round-118a/before-after.html](round-118a/before-after.html)), round 118b the menus, panels and dialogs (js/ui-icons-menus.js, the page [round-118b/before-after.html](round-118b/before-after.html)); the icon editor follows (the plan: [docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
+[round-118a/before-after.html](round-118a/before-after.html)), round 118b the menus, panels and dialogs (js/ui-icons-menus.js, the page [round-118b/before-after.html](round-118b/before-after.html)), rounds 119 and 119b one black level and the tone curve; round 120 the icon editor ([tools/icon-editor/](../../tools/icon-editor/README.md)), which also loads every set of this folder (I, J, K, L and their other versions); next his pixels into the app (the plan: [docs/open-items.md](../../docs/open-items.md)). His further conclusion: the last pixel is judged best by his own eye,
 so after the rework he tunes the 100 % pictures himself in an icon editor. The research rounds (109a to 109d, 115a, 115b) changed nothing in `js/`; everything they made lives in this folder. The page to look at:
 [set-k/set-k.html](set-k/set-k.html). The topic was parked from 2026-11-09 to 2026-11-11.
 

@@ -103,3 +103,6 @@ To continue in a new chat or with another AI, give it the repository or this fol
 read [`docs/START.md`](docs/START.md) first. That file and the files it points to contain the decisions, the feature list,
 the open items, the plan and a description of the code. AI tools that read `AGENTS.md` or `CLAUDE.md` are pointed there
 automatically.
+
+**Icon editor** (a helper page, not part of the tool): you tune the icons' pixels at Windows 100 % and hand back one file;
+how it works: [`tools/icon-editor/README.md`](tools/icon-editor/README.md).

@@ -68,9 +68,10 @@ feature next pushes it over, or in the next docs round.
    rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b)** done:
    every other icon reworked by the rule, each part shown to him before and after (the bars: round 118a,
    `tests/icons/round-118a/before-after.html`; menus, panels and dialogs: round 118b,
-   `tests/icons/round-118b/before-after.html`); **next (c)** the icon editor, a helper page that loads all of the app's icons and also the icons of the test sets in
-   `tests/icons/`, and shows each icon's vector drawing beside its pixels, so he can tune single pixels at 100 % and draw new
-   ones (agreed 2026-11-17); **(d)** his pixels into the app. The research and the sets:
+   `tests/icons/round-118b/before-after.html`); **(c)** done (round 120): the icon editor, `tools/icon-editor/index.html`
+   (its README), every icon of the app and of the test sets, his pixels at 100 % beside the vector, one file
+   `drafting-tool-icons.json`; **next (d)** when he hands the file back: his pixels into the app at exactly 100 % (`iconmap.js`
+   into `js/`), the vector at 125 / 150 % redrawn where the file's verdict says the shape has changed. The research and the sets:
    [tests/icons/README.md](../tests/icons/README.md).
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×

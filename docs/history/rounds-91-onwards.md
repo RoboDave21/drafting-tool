@@ -303,3 +303,10 @@ nothing else in this file.
 - Own choices: none.
 - Tested: nothing (notes only).
 - Open: whether the opacity icon's fade looks even (questions-for-david.md).
+
+**Round 120, 2026-11-20: the icon editor.**
+- Agreed: his go for the icon runs (2026-11-17) and the master chat's brief: a helper page where he tunes every icon's pixels at 100 % beside its vector and hands back one file; the app unchanged.
+- Changed: new tools/icon-editor/ (index.html, editor.js, editor.css, iconmap.js `iconFromMap`, app-icons.js made by collect.js, README.md); budgets.js knows tools/; one line in README.md.
+- Own choices: icons read on a canvas the graphics card draws (software draws 45° lines crisper than the screen); untouched icons in the file too, marked edited false; Open and Delete confirm by a second click instead of a window.
+- Tested: the page with real mouse and keys from file:// (100 / 125 / 150 %) and the test server, save, open, reload; 11 icons drawn back equal the app's own within 2 of 255 (one pixel 3: whole-number rounding; the opacity icon in dark 13, its dark map differs), normal, hovered, active, light and dark; maps the same on 125 / 150 % screens; round trip of all 152. No render, Text menu or pixel test: the app unchanged.
+- Open: none (his tuned file).

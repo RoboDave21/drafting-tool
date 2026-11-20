@@ -203,7 +203,7 @@ split, never a reason to delete content. Plain Node, no browser, under a second;
   `docs/recent-rounds.md`: soft 8 KB (hard = 1.5 times soft). Over the soft limit the script prints "needs a split soon:
   <file>" and still passes; slightly over is fine.
   Over the hard limit it prints "OVER HARD LIMIT" and fails (exit code 1): the round splits the file before committing.
-- **Fixed hard caps:** every file under `js/` and `css/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
+- **Fixed hard caps:** every file under `js/`, `css/` and `tools/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
   `docs/START.md` 12 KB, `AGENTS.md` 4 KB, `docs/open-items.md` 24 KB, because every session reads them at start. Over
   one: the script fails. 1 KB = 1,000 characters, about 250 tokens. Not checked: `docs/history/`.
 - **Grow by splitting, never by cutting.** When a feature touches a file over its soft limit, the round decides: split

@@ -1,0 +1,94 @@
+/* tools/icon-editor/editor.css - the icon editor's own layout, on top of the app's style.css, bars.css and menus.css
+   (their tokens, buttons, switches and fields). Sizes in multiples of 4 px, controls 24 px high. */
+body { background: var(--app); }
+#ieTop { display: flex; align-items: center; gap: 4px; padding: 6px 12px; background: var(--bar); border-bottom: 1px solid var(--line); flex: none; }
+#ieTop .seg > button { padding: 0 8px; }
+#ieTop .brand { margin-right: 8px; }
+.ieSaved { margin: 0 8px; color: var(--text-3); white-space: nowrap; }
+.ieSaved.dirty { color: var(--accent-line); font-weight: 600; }
+#ieSave.dirty::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 4px; background: var(--accent-line); vertical-align: 1px; }
+.ieNote { flex: none; padding: 4px 12px; background: var(--sel-bg); color: var(--text); }
+button.armed { background: var(--sel-bg); }
+
+/* ---------- the group: every icon at true size, light over dark ---------- */
+#ieStrip { flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px; max-height: 272px; overflow-y: auto; border-bottom: 1px solid var(--line); background: var(--app); }
+.ieCell { display: flex; flex-direction: column; border-radius: 6px; padding: 0; border: 0; height: auto; background: transparent; position: relative; }
+.ieCell:hover { background: transparent; }
+.ieCell.sel { box-shadow: 0 0 0 2px var(--accent-line); }
+.ieCell.edited::after { content: ""; position: absolute; right: 0; top: 0; width: 8px; height: 8px; border-radius: 4px; background: var(--accent-line); box-shadow: 0 0 0 2px var(--app); }
+.ieCell > .ieSurf:first-child { border-radius: 6px 6px 0 0; }
+.ieCell > .ieSurf:last-child { border-radius: 0 0 6px 6px; }
+
+/* a surface behind an icon box: the bar, a menu, a switch track */
+.ieSurf { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px; }
+.u-bar { background: var(--bar); }
+.u-pop { background: var(--pop); }
+.ieTrack { display: flex; padding: var(--g2); gap: calc(2 * var(--g2)); background: var(--seg-track); border-radius: 6px; }
+
+/* the boxes, as the app's (css/menus.css, bars.css): the icon colour is the box's text colour */
+.ieBox { position: relative; display: block; flex: none; border-radius: 4px; color: var(--text); }
+.ieBox > .ieIc { position: absolute; line-height: 0; }
+.ieBox svg { display: block; }
+.k-tool { background: transparent; }
+.k-tool.s-hover, .live.k-tool:hover { background: var(--btn); }
+.k-btn, .k-plain, .k-kbd { background: var(--btn); }
+.k-plain { background: transparent; }
+.k-btn.s-hover, .live.k-btn:hover { background: var(--btn-hover); }
+.k-seg, .k-tile { border-radius: 5px; color: var(--text-2); background: transparent; }
+.k-seg.s-hover, .k-tile.s-hover, .live.k-seg:hover, .live.k-tile:hover { background: var(--seg-hover); color: var(--text); }
+.k-seg.s-active, .k-tile.s-active { background: var(--seg-on); box-shadow: inset 0 0 0 var(--hair, 1px) var(--seg-on-line); color: var(--text); }
+.k-togs { background: var(--seg-track); border-radius: 6px; }
+.k-togs.s-hover, .live.k-togs:hover { background: var(--btn-hover); }
+.k-menu { background: transparent; }
+.k-menu.s-hover, .live.k-menu:hover { background: var(--hover-bg); }
+.k-fld { background: var(--field); border: 1px solid transparent; border-radius: 5px; color: var(--text-4); }
+.k-fld.s-hover, .live.k-fld:hover { border-color: var(--field-hover); }
+.k-kbd { color: var(--text-3); --icon-ink: var(--text-3); }
+.s-active:not(.k-seg):not(.k-tile):not(.k-fld) { background: var(--sel-bg); }
+
+/* ---------- the three columns ---------- */
+#ieMain { flex: 1; min-height: 0; display: flex; gap: 0; }
+#ieTools { flex: none; width: 260px; padding: 8px 12px; overflow-y: auto; background: var(--bar); border-right: 1px solid var(--line); }
+#ieCentre { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 8px 16px; overflow: hidden; }
+#ieSide { flex: none; width: 320px; padding: 8px 12px; overflow-y: auto; background: var(--bar); border-left: 1px solid var(--line); }
+.ieName { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+.ieName b { font-weight: 600; font-size: 13px; }
+.ieName .muted { font-size: 12px; overflow-wrap: anywhere; }
+.ieLbl { font-size: 12px; font-weight: 600; margin: 12px 0 4px; color: var(--text); }
+.ieRow { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.ieWrap { flex-wrap: wrap; }
+.ieRow > button { padding: 0 8px; white-space: nowrap; }
+.ieRow > button.ico { width: 24px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.ieRow > button.ico svg { display: block; }
+.ieStr { display: grid; grid-template-columns: repeat(6, 36px); gap: 4px; margin-bottom: 4px; }
+.ieStr > button { padding: 0; }
+.ieRow .fld { width: 88px; }
+.ieRow .fld input { width: 36px; }
+.ieSw { width: 24px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.ieSw > i { display: block; width: 12px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-line); }
+.ieHelp { margin: 0 0 8px; font-size: 12px; line-height: 16px; max-width: 880px; }
+.ieGrids { display: flex; gap: 16px; flex: 1; min-height: 0; }
+.ieCol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ieHead { display: flex; align-items: center; gap: 12px; height: 24px; }
+.ieHead .seg > button { padding: 0 8px; }
+.ieCol canvas { display: block; flex: none; image-rendering: pixelated; }
+#ieGrid { cursor: crosshair; }
+.ieVerdictRow { display: flex; align-items: center; gap: 4px; margin: 8px 0; min-height: 24px; }
+#ieVerdict { font-weight: 600; }
+#ieVerdict.v-same { color: var(--text-2); }
+#ieVerdict.v-small { color: var(--text); }
+#ieVerdict.v-shape { color: var(--danger); }
+#ieTrue, #ieRef { display: flex; flex-direction: column; gap: 4px; }
+.ieStates { display: flex; flex-direction: column; gap: 4px; }
+.ieStateRow { display: flex; align-items: center; gap: 8px; }
+.ieStateRow > span:first-child { width: 72px; font-size: 12px; color: var(--text-3); flex: none; }
+.ieStateRow .ieSurf { justify-content: flex-start; border-radius: 6px; }
+#ieIconNote { color: var(--text-2); }
+
+/* the New icon window */
+#ieNewDlg { border: 0; border-radius: 8px; padding: 12px 16px; background: var(--pop); color: var(--text); box-shadow: var(--dlg-shadow); }
+#ieNewDlg::backdrop { background: var(--backdrop); }
+#ieNewDlg .ieLbl { margin-top: 0; font-size: 13px; }
+.ieNameFld { width: 240px !important; }
+.ieNameFld input { width: 180px !important; text-align: left; }
+.ieEnd { justify-content: flex-end; margin-top: 12px; }

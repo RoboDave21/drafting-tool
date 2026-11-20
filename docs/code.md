@@ -84,6 +84,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `css/panels.css` | Colour picker, hover panels, right-click menu, Array panel. |
 | `css/menus.css` | Dialogs, menus, tooltips; at its end the nudges per scaling and reduced motion. |
 | `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel, Text menu and render tests (`cdp.js` starts the headless Edge for all three): [testing.md](testing.md). |
+| `tools/icon-editor/` | The icon editor, a helper page (not the app): `index.html`, `editor.js`, `editor.css`; `iconmap.js` (`iconFromMap(map)`, the renderer of his pixel maps); `app-icons.js` (every icon the app shows, made by `collect.js`). Its README. |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
 | `tests/test-app.js` | Sets up "Drafting Tool (test)" on this PC: [testing.md](testing.md), "The test app". |
 | `electron/`, `.github/` | The desktop app and its release: main.js (the window, one app at a time, the test app), preload.js (`dtNative`), prefs.js (its settings), files.js (Open, Save, recent drawings, files from Windows), greenshot.js, updater.js and toolpack.js (updates), installer.nsh (the uninstaller removes the `.dtool` link), `drafting-tool.ico` (drawn by `make-icon.py`, Python with Pillow; also the browser's tab icon). Releasing: [testing.md](testing.md), "The desktop app"; how it behaves: [features/windows-desktop.md](features/windows-desktop.md). |

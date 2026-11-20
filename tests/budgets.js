@@ -20,6 +20,7 @@ const BUDGETS = [
   { dir: 'js', lines: 1200 },
   { dir: 'css', lines: 1200 },
   { dir: 'css', chars: 64 * KB }, // CSS lines are long, so the line budget alone does not catch it
+  { dir: 'tools', lines: 1200 }, // round 120: the helper pages (the icon editor) like the app's code
   { dir: 'docs/features', chars: 32 * KB, soft: true },
   { dir: 'docs/design', chars: 32 * KB, soft: true },
   { file: 'docs/code.md', chars: 32 * KB, soft: true },

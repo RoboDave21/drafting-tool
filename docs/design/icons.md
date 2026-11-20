@@ -68,8 +68,12 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   test checks both ("icon not drawn at its own size", "mark not centred").
 - **Making a new icon:** draw it by this rule as a vector at the size it is shown; measure it; put it on a comparison page
   like `tests/icons/set-k/set-k.html` at true size beside its neighbours and enlarged, 100 % first, light and dark; David
-  looks at it on his 2K screen at 100 %, and his eye decides. For the last pixel he will tune the 100 % picture himself in
-  the icon editor (planned); the vector stays for 125 / 150 % and any zoom.
+  looks at it on his 2K screen at 100 %, and his eye decides. For the last pixel he tunes the 100 % picture himself in
+  the icon editor (`tools/icon-editor/`, its README): every icon of the app and of the test sets, read as the app draws it
+  at 100 % (a pixel map per colour, 0 to 100 of the full colour), with the vector at 100 / 125 / 150 % beside it; it saves
+  `drafting-tool-icons.json`. Its renderer `iconFromMap` (`tools/icon-editor/iconmap.js`) is what the app will use for his
+  maps; the vector stays for 125 / 150 % and any zoom. A new or changed icon of the app: run
+  `node tools/icon-editor/collect.js` so the editor's list knows it.
 - **The models:** Set K's 14 icons, `tests/icons/set-k/set-k.js` and its `report.md`; the app's copy: js/ui-icons-px.js.
 
 ### The rule's icons in the app
