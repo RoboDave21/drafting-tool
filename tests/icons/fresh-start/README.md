@@ -16,3 +16,10 @@ verdicts, no hint at how the app draws its icons now.
 What comes back (per AI: its method, `icons.html`, the icons to paste) goes into a folder of its own here, for example
 `astra/` and `argon/`. He judges the two pages on his screens (2K at 100 %, 4K at 150 %); the method he picks is then
 brought into the app in one round.
+
+## What came back
+
+- [opus/](opus/icons.html): Opus 5.5 (high), 2026-11-22, started on his wish in an empty folder with only the three files
+  (its log checked: it read and wrote nothing outside that folder). Its page `opus/icons.html`, its method `opus/method.md`,
+  the icons `opus/icons.js`, what it changed and where it is least satisfied `opus/changes.md`. Not judged by the master chat.
+
