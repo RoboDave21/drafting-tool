@@ -219,6 +219,49 @@
   // (the snap point's grey arms lie on them; the share of ink that differs from its mirror pixel, at most 0.12); the dot of
   // the construction line lies on its red line (the distance of the dot's middle from the line through the red pixels, at
   // most 0.35 screen px).
+  // Round 121 (his report on a 4K screen at 150 %: pale "shadow" lines beside the hand's fingers; the walls lay between pixels,
+  // a softening made for 100 %). At 125 and 150 % every straight line of an icon lies on its own pixels: on the screen image,
+  // a horizontal or vertical run of at least 4 screen px shared by two pixel columns (or rows) with nothing beside them, its
+  // two shares steady along the run, is a line between two pixels (both pale) or a line with a pale one beside it. The ink is
+  // measured against the icon's own background (the commonest colour round it) relative to its darkest pixel.
+  A.offPixels = async function (dataUrl, rootSels) {
+    const k = document.documentElement.dataset.px; if (k !== '125' && k !== '150') return [];
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
+    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
+      if (seen.has(g) || !vis(g) || g.dataset.px === 'opacity') return; seen.add(g);
+      const r = g.getBoundingClientRect(), x0 = Math.max(0, Math.floor(r.left * d) - 2), y0 = Math.max(0, Math.floor(r.top * d) - 2), x1 = Math.min(W, Math.ceil(r.right * d) + 2), y1 = Math.min(H, Math.ceil(r.bottom * d) + 2);
+      const w = x1 - x0, h = y1 - y0; if (w < 6 || h < 6) return;
+      const px = (x, y) => { const p = ((y0 + y) * W + x0 + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
+      const count = new Map(); let bg = null, best = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = px(x, y).join(','), n = (count.get(q) || 0) + 1; count.set(q, n); if (n > best) { best = n; bg = q; } }
+      bg = bg.split(',').map(Number);
+      const ink = new Float32Array(w * h); let mx = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = px(x, y), v = Math.max(Math.abs(q[0] - bg[0]), Math.abs(q[1] - bg[1]), Math.abs(q[2] - bg[2])); ink[y * w + x] = v; if (v > mx) mx = v; }
+      if (mx < 30) return;
+      const found = [];
+      const scan = (vert) => {
+        const n1 = vert ? w : h, n2 = vert ? h : w, I = (a, b) => (a < 0 || a >= n1) ? 0 : ink[vert ? b * w + a : a * w + b] / mx;
+        for (let a = 0; a < n1 - 1; a++) {
+          let run = [];
+          const flush = () => {
+            if (run.length >= 4) { const rg = (i) => Math.max(...run.map((q) => q[i])) - Math.min(...run.map((q) => q[i])); if (rg(1) <= 0.15 && rg(2) <= 0.15) found.push((vert ? 'upright line at x ' : 'level line at y ') + (a + 1 - (vert ? x0 - Math.floor(r.left * d) + 2 : y0 - Math.floor(r.top * d) + 2)) + ', ' + run.length + ' px: ' + run[0][1].toFixed(2) + ' / ' + run[0][2].toFixed(2)); }
+            run = [];
+          };
+          for (let b = 0; b < n2; b++) {
+            const p = I(a, b), q = I(a + 1, b), lo = Math.min(p, q);
+            if (lo >= 0.08 && lo < 0.85 && p + q >= 0.6 && p + q <= 1.6 && I(a - 1, b) < 0.08 && I(a + 2, b) < 0.08) run.push([b, p, q]); else flush();
+          }
+          flush();
+        }
+      };
+      scan(true); scan(false);
+      if (found.length) { const host = g.closest('button, label, [data-title], .k, kbd') || g; res.push({ kind: 'icon line off its pixels', name: name(host) + (g.dataset.px ? ' (' + g.dataset.px + ')' : ''), where: found.slice(0, 3).join('; ') }); }
+    }));
+    return res;
+  };
   const MARKS = { snappt: 'ring', snappt16: 'ring', origin: 'ring', xcross: 'ring', xline: 'dotLine', xline16: 'dotLine' };
   A.marks = async function (dataUrl, rootSels) {
     const img = new Image(); img.src = dataUrl; await img.decode();

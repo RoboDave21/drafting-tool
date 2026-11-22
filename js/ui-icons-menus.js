@@ -32,7 +32,7 @@
   // ---------- twins of toolbar icons (16 px grid; at 125 % the 20 screen px of the toolbar's 100 % drawing) ----------
   const CIRCLE16 = [{ m: 8, r: 5.35, w: 1.05 }, { m: 10, r: 6.6, w: 1 }, { m: 12.5, r: 8.35, w: 1.05 }];
   const OVAL16 = [{ m: 8, rx: 6.35, ry: 4.35, w: 1.05 }, { m: 10, rx: 7.6, ry: 5.4, w: 1.05 }, { m: 12, rx: 9.4, ry: 6.4, w: 1.05 }];
-  const ROUND16 = [{ S: 16, x0: 2.75, y0: 4.75, r: 3.2, w: 1.05 }, { S: 20, x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { S: 24, x0: 4.25, y0: 6.75, r: 3.8, w: 1.05 }];
+  const ROUND16 = [{ S: 16, x0: 2.75, y0: 4.75, r: 3.2, w: 1.05 }, { S: 20, x0: 3.5, y0: 5.5, r: 3.5, w: 1.05 }, { S: 24, x0: 4.5, y0: 6.5, r: 3.8, w: 1.05 }];
   const CLOUD16 = [{ hw: 4.6, hh: 3, nx: 3, ny: 2, th: 200, w: 1.05, cx: 8, cy: 8 }, { hw: 6, hh: 4.1, nx: 3, ny: 2, th: 200, w: 1.05, cx: 10, cy: 10 },
     { hw: 7, hh: 4.8, nx: 3, ny: 2, th: 200, w: 1.05, cx: 12, cy: 12 }];
   // the bump tiles of the cloud panel: the same cloud with smaller and larger bumps
@@ -134,7 +134,7 @@
 
   // ---------- conveyor panel (16 px grid in a 22 px tile) ----------
   // side view: a belt loop round two drums; the belt's ends tuned half rounds, the drums 2 x 2 px
-  const SIDE = [{ a: 5, b: 11, c: 8, r: 2.3, w: 1.05 }, { a: 6, b: 14, c: 10, r: 3.25, w: 1.05 }, { a: 7, b: 17, c: 12, r: 3.6, w: 1.05, full: true }];
+  const SIDE = [{ a: 5, b: 11, c: 8, r: 2.3, w: 1.05 }, { a: 6, b: 14, c: 10, r: 3.5, w: 1.05 }, { a: 7, b: 17, c: 12, r: 3.5, w: 1.05 }];
   function side(d, p) {
     p = T(SIDE, d, p);
     const a = p.a, b = p.b, c = p.c, r = p.r;
@@ -191,7 +191,7 @@
     { bulb: [[16.5, 1.5], [22.5, 7.5], [19.5, 10.5], [13.5, 4.5]], tube: [[15.5, 8.5], [5.5, 18.5], [6.5, 19.5], [16.5, 9.5]], nib: [[6, 19], [4.5, 20.5]] }];
   function picker(d, p) { p = T(PICKER, d, p); return out(1, path(P(p.bulb, true) + P(p.tube) + P(p.nib))); }
   // none: a ring and a slash at 45 degrees through pixel centres, ending on the ring (18 px)
-  const NONE = [{ c: 9, r: 5.35, w: 1.05 }, { c: 11, r: 6.85, w: 1.05 }, { c: 13.5, r: 8.3, w: 1.05 }];
+  const NONE = [{ c: 9, r: 5.35, w: 1.05 }, { c: 11, r: 6.5, w: 1.05 }, { c: 13.5, r: 8, w: 1.05 }]; // (125 / 150 %: the ring's sides on pixel centres, round 121)
   function none(d, p) {
     p = T(NONE, d, p);
     const c = p.c, q = p.r / Math.SQRT2;
@@ -201,8 +201,8 @@
   // ---------- Keyboard shortcuts window ----------
   // the mouse in the key caps (12 px): an outline of two half rounds on straight sides softened evenly, the wheel a crisp line
   // on its middle pixel (x0 / x1: the side walls, y0 / y1: top and bottom, wl: the wheel's pixel column, its top and length)
-  const MOUSE = [{ x0: 2.75, x1: 8.25, y0: 0.75, y1: 11.25, wh: [5, 2, 2], w: 1.05 }, { x0: 3.75, x1: 11.25, y0: 0.6, y1: 14.4, wh: [7, 3, 3], w: 1.05 },
-    { x0: 3.75, x1: 13.25, y0: 0.75, y1: 17.25, wh: [8, 3, 3], w: 1.05 }];
+  const MOUSE = [{ x0: 2.75, x1: 8.25, y0: 0.75, y1: 11.25, wh: [5, 2, 2], w: 1.05 }, { x0: 3.5, x1: 11.5, y0: 0.5, y1: 14.5, wh: [7, 3, 3], w: 1.05 },
+    { x0: 3.5, x1: 13.5, y0: 0.5, y1: 17.5, wh: [8, 3, 3], w: 1.05 }];
   function mouse(d, p) {
     p = T(MOUSE, d, p);
     const r = (p.x1 - p.x0) / 2;
@@ -210,8 +210,8 @@
       boxes([[p.wh[0], p.wh[1], 1, p.wh[2]]]));
   }
   // the lens of the search field (16 px): a rounded square softened evenly, a crisp 45 degree handle from its corner
-  const LENS = [{ x0: 2.75, x1: 11.25, r: 3.4, hd: [10.5, 13.5], w: 1.05 }, { x0: 3.75, x1: 14.25, r: 3.5, hd: [13.5, 16.5], w: 1.05 },
-    { x0: 3.75, x1: 16.25, r: 4.8, hd: [15.5, 19.5], w: 1.05 }];
+  const LENS = [{ x0: 2.75, x1: 11.25, r: 3.4, hd: [10.5, 13.5], w: 1.05 }, { x0: 3.5, x1: 14.5, r: 3.5, hd: [13.5, 16.5], w: 1.05 },
+    { x0: 3.5, x1: 16.5, r: 4.8, hd: [15.5, 19.5], w: 1.05 }];
   function lens(d, p) {
     p = T(LENS, d, p);
     const s = p.x1 - p.x0;
@@ -219,6 +219,8 @@
       path('M' + p.hd[0] + ' ' + p.hd[0] + 'L' + p.hd[1] + ' ' + p.hd[1]));
   }
 
+  // the plain 100 % drawings, used above 150 % only (ui-icons-px.js PLAIN): the straight walls next to a bend on pixel centres
+  K.plain('round16', { x0: 2.5, y0: 4.5 }); K.plain('convSide', { r: 2.5 }); K.plain('mouse', { x0: 2.5, x1: 8.5, y0: 0.5, y1: 11.5 }); K.plain('lens', { x0: 2.5, x1: 11.5 });
   U.pxAdd({ circle16: [twin('circle', CIRCLE16), 16], oval16: [twin('oval', OVAL16), 16], round16: [twin('round', ROUND16), 16],
     cloud16: [twin('cloud', CLOUD16), 16], bumpS: [twin('cloud', BUMPS), 16], bumpL: [twin('cloud', BUMPL), 16], snappt16: [twin('snappt', SNAP16), 16],
     screw16: [twin('screw', SCREW16), 16], xline16: [twin('xline', XLINE16), 16],

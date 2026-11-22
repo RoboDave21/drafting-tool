@@ -279,10 +279,12 @@ svg { color: color-mix(in srgb, var(--icon-ink, currentColor) calc(var(--icon-cu
    other part (a crisp line, a detail, every part of an icon of straight lines only) is mixed down to --icon-crisp. A mix of a
    mix in srgb multiplies, so a part is exactly --icon-crisp of its colour over --icon-bg. */
 svg :is(path, circle, ellipse, rect, line, polyline, polygon):not(.isoft, .isoft *) { color: color-mix(in srgb, currentColor calc(var(--icon-crisp) / var(--icon-curve) * 100%), var(--icon-bg)); }
-/* round 119b: the soft lines through their tone curve (js/ui-icons-px.js ISOFT_TONE): the faint edge pixels fainter, the
-   pixels that carry the line full, one curve per mode */
-:root:not([data-theme="dark"]) svg .isoft { filter: url(#isoftL); }
-:root[data-theme="dark"] svg .isoft { filter: url(#isoftD); }
+/* round 119b: the soft lines through their tone curve (js/ui-icons-px.js ISOFT_TONE): at 100 % the faint edge pixels fainter,
+   the pixels that carry the line full, one curve per mode; round 121: at every other scaling the plain tone (in proportion,
+   never darker than a crisp line) */
+:root[data-px="100"]:not([data-theme="dark"]) svg .isoft { filter: url(#isoftL); }
+:root[data-px="100"][data-theme="dark"] svg .isoft { filter: url(#isoftD); }
+:root:not([data-px="100"]) svg .isoft { filter: url(#isoftP); }
 /* (the same selectors as the backgrounds they name, in the same order) */
 button, kbd { --icon-bg: var(--btn); }
 button:hover { --icon-bg: var(--btn-hover); }

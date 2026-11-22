@@ -168,8 +168,8 @@
       '<path class="itone" d="' + P([[b[0], y[1]], [b[1], y[1]], [b[1], p.sy], [b[1] - n, p.sy - n], [b[1] - 2 * n, p.sy], [b[0] + 2 * n, p.sy], [b[0] + n, p.sy - n], [b[0], p.sy]], true) + '"/>');
   }
   // Lock: a padlock; the body crisp with bevelled corners, the shackle a half round on legs softened evenly (mirrored)
-  const LOCK = [{ b: [3.5, 7.5, 12.5, 14.5], c: 8, xo: 5.7, top: 2.5, w: 1.05 }, { b: [4.5, 9.5, 15.5, 18.5], c: 10, xo: 7.35, top: 3.25, w: 1.05 },
-    { b: [5.5, 11.5, 18.5, 22.5], c: 12, xo: 8.3, top: 3.5, w: 1.05 }];
+  const LOCK = [{ b: [3.5, 7.5, 12.5, 14.5], c: 8, xo: 5.7, top: 2.5, w: 1.05 }, { b: [4.5, 9.5, 15.5, 18.5], c: 10, xo: 7.5, top: 3.5, w: 1.05 },
+    { b: [5.5, 11.5, 18.5, 22.5], c: 12, xo: 8.5, top: 3.5, w: 1.05 }];
   function lock(d, p) {
     p = T(LOCK, d, p);
     const r = p.c - p.xo, yc = p.top + r, b = p.b;
@@ -177,8 +177,9 @@
       path('M' + f(p.xo) + ' ' + b[1] + 'V' + f(yc) + A(r, r, 0, 1, 2 * p.c - p.xo, yc) + 'V' + b[1], ' stroke-width="' + p.w + '" stroke-linecap="butt"' + K.SOFT));
   }
   // keep proportions: a chain link of two halves (45 degree legs, a half round each) and the bar between them
-  const LINK = [{ c: 8, r: 2, u0: 2.12, u1: 3.8, bar: 2.12, w: 1.05 }, { c: 10, r: 2.3, u0: 2.4, u1: 4.4, bar: 2.12, w: 1.05 },
-    { c: 12, r: 3, u0: 3.3, u1: 5, bar: 3.54, w: 1.05 }];
+  // (at 125 / 150 % r times the square root of 2 a whole number: the legs at 45 degrees through pixel centres, round 121)
+  const LINK = [{ c: 8, r: 2, u0: 2.12, u1: 3.8, bar: 2.12, w: 1.05 }, { c: 10, r: 3 / Math.SQRT2, u0: 2.4, u1: 4.4, bar: 2.12, w: 1.05 },
+    { c: 12, r: 4 / Math.SQRT2, u0: 3.3, u1: 5, bar: 3.54, w: 1.05 }];
   function link(d, p) {
     p = T(LINK, d, p);
     const s = Math.SQRT1_2, Q = function (u, v) { return [p.c + (u + v) * s, p.c + (v - u) * s]; }, r = p.r;
@@ -291,6 +292,8 @@
   const FILLSQ = [{ a: 2.5, b: 13.5, c: 1 }, { a: 2.5, b: 16.5, c: 2 }, { a: 3.5, b: 20.5, c: 2 }];
   function fillsq(d, p) { p = T(FILLSQ, d, p); return out(1, '<path class="fsq" d="' + bevel(p.a, p.a, p.b, p.b, p.c) + '"' + crisp + '/>'); }
 
+  // the plain 100 % drawings, used above 150 % only (ui-icons-px.js PLAIN): the straight walls next to a bend on pixel centres
+  K.plain('lock', { xo: 5.5 }); K.plain('radius', { x: 2.5 });
   // the helpers for ui-icons-menus.js
   Object.assign(K, { P: P, crisp: crisp, boxes: boxes, ring: ring, bevel: bevel, dot: dot, frame: frame });
   U.pxAdd({ select: [select, 20], dim: [dim, 20], conv: [conv, 20], screw: [screw, 20], hsec: [hsec, 20], htop: [htop, 20], xline: [xline, 20],

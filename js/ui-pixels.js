@@ -156,7 +156,9 @@
     } else { g.innerHTML = g._src; g.setAttribute('viewBox', g._vb); if (g._sw != null) g.setAttribute('stroke-width', g._sw); }
     g._hd = d; g._bb = null;
     const vb = g._vb.split(/[\s,]+/).map(Number), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
-    if (d === 1 || !(w === vb[2] && h === vb[3])) return; // 100 %, or an icon that is scaled anyway
+    // 100 %, 200 % and every whole scaling (the drawing enlarged by whole pixels: exact, its lines as thick as the icon rule's,
+    // round 121), or an icon that is scaled anyway
+    if (d === Math.round(d) || !(w === vb[2] && h === vb[3])) return;
     const mx = axisMap(vb[2], d), my = axisMap(vb[3], d);
     const fx = function (u) { return mx(u - vb[0]); }, fy = function (u) { return my(u - vb[1]); };
     g.setAttribute('viewBox', '0 0 ' + vb[2] * d + ' ' + vb[3] * d);
@@ -167,6 +169,9 @@
       const da = e.getAttribute('stroke-dasharray'); if (da) e.setAttribute('stroke-dasharray', da.split(/[\s,]+/).map(function (v) { return Math.max(1, Math.round(parseFloat(v) * d)); }).join(' '));
       const n = e.nodeName;
       if (n === 'path') { e.setAttribute('d', mapPath(e.getAttribute('d'), fx, fy, d)); if (da) fitDashes(e, da.split(/[\s,]+/).map(function (v) { return parseFloat(v) * d; })); }
+      // round 121: a filled part whose straight edge lies on a half number (drawn so at 100 %) moved by data-fx screen px, so the
+      // edge lies on a pixel edge at this scaling (the Edit points pointer: without it a pale column beside its upright side)
+      if (e.hasAttribute('data-fx')) e.setAttribute('transform', 'translate(' + e.getAttribute('data-fx') + ' 0)');
       else if (n === 'rect') {
         const x0 = fx(a('x')), x1 = fx(a('x') + a('width')), y0 = fy(a('y')), y1 = fy(a('y') + a('height'));
         e.setAttribute('x', x0); e.setAttribute('y', y0); e.setAttribute('width', x1 - x0); e.setAttribute('height', y1 - y0);

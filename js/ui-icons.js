@@ -146,7 +146,7 @@
   const TOOL_ICON = {
     select: PX('select'),
     node: '<path d="M4 16C4 9.5 9.5 4 16 4"/><rect x="2.5" y="14.5" width="3" height="3" class="ifill"/><rect x="14.5" y="2.5" width="3" height="3" class="ifill"/>' +
-      '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none"/>',
+      '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none" data-fx="-0.5"/>',
     pan: PX('hand'), // Set K: an open hand
     rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
     round: PX('round'),

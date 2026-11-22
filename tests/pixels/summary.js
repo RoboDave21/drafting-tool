@@ -50,6 +50,7 @@ module.exports = function (R) {
     if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: the whole drawing scaled, soft and off)', 'problem', who, sc, r.where); return; } // round 119
     if (r.kind === 'mark off') { put('mark not centred (a ring with a cross not a mirror image of itself, a dot off its line)', 'problem', who, sc, r.where); return; } // round 119
     if (r.kind === 'mark') return; // round 119: the measured values, for report.json
+    if (r.kind === 'icon line off its pixels') { put('icon with a straight line between two pixels or a pale line beside it (125 / 150 %: every straight line on its own pixels)', 'problem', who, sc, r.where); return; } // round 121
     if (r.kind === 'blurry line') { put('icon with a straight 1 px line on a whole number (smeared over two pixels; lines go on x.5)', 'problem', who, sc, r.where); return; } // round 87b
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
       const m4 = (v) => Math.abs(v / 4 - Math.round(v / 4)) < 0.01;

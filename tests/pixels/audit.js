@@ -166,7 +166,8 @@ async function scene(b, name) {
   const url = JSON.stringify('data:image/png;base64,' + shot.data);
   const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
   const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
-  const marks = JSON.parse(await b.evalJs('AUD.marks(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)')); // round 119
+  const marks = JSON.parse(await b.evalJs('AUD.marks(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)')) // round 119
+    .concat(JSON.parse(await b.evalJs('AUD.offPixels(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'))); // round 121
   // round 52b: every pill of every track at once, measured from the track's edges (page-audit.js AUD.tracks)
   await b.evalJs('AUD.pillsOn(true)'); await frames(b); await sleep(120); await frames(b);
   const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

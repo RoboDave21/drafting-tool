@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 121: icons at 125 and 150 %</title>
+<!--
+  tests/icons/round-121/scalings.html (round 121): the real left toolbar, top bar and style bar at the screen's scaling (125 or
+  150 %), light and dark, pixel for pixel, in three rows: 1 before this round, 2 clean with lines as wide as now (in the app),
+  3 clean with every line a little thicker at 150 %; below, seven icons enlarged. On a 100 % screen: nothing changed there,
+  so the 150 % pictures are shown enlarged. The pictures are made by shots.js (pictures/, pictures.js); the contact sheets of
+  every icon: pictures/sheets/ (sheet.js). Double-click to open.
+-->
+<style>
+  @font-face { font-family: "Inter"; src: url("../../../lib/InterVariable.woff2") format("woff2"); font-weight: 100 900; }
+  body { margin: 0; padding: 24px 32px 48px; font: 14px/20px Inter, "Segoe UI", sans-serif; background: #ffffff; color: #1e1e1e; }
+  body.dark { background: #1e1e1e; color: #f2f2f2; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0 0 8px; font-weight: 600; }
+  h2 { font-size: 16px; line-height: 24px; margin: 32px 0 8px; font-weight: 600; }
+  p { margin: 0 0 8px; max-width: 920px; }
+  .note { color: #6b6b6b; } body.dark .note { color: #bdbdbd; }
+  .big { font-size: 15px; font-weight: 600; }
+  .switch { display: inline-flex; gap: 0; background: #f0f0f0; border-radius: 6px; padding: 2px; margin: 8px 8px 4px 0; }
+  body.dark .switch { background: #3b3b3b; }
+  .switch button { border: 0; background: transparent; color: inherit; font: inherit; padding: 2px 12px; border-radius: 5px; cursor: pointer; }
+  .switch button.on { background: #ffffff; box-shadow: inset 0 0 0 1px #d9d9d9; } body.dark .switch button.on { background: #2c2c2c; box-shadow: inset 0 0 0 1px #555; }
+  ol { margin: 0; padding-left: 24px; max-width: 920px; } li { margin: 0 0 4px; }
+  .tools { display: flex; align-items: flex-start; gap: 24px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .num { font-weight: 600; }
+  .row { margin: 0 0 16px; }
+  .row .lbl { margin: 0 0 4px; }
+  .crop { position: relative; overflow: hidden; }
+  .crop img { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  .pick { color: #0d6efd; } body.dark .pick { color: #6ea8fe; }
+  .zoom { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; margin: 0 0 20px; }
+  .zoom figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .zoom .name { width: 80px; align-self: center; font-weight: 600; }
+  canvas { image-rendering: pixelated; display: block; }
+</style>
+</head>
+<body>
+<h1>The icons at 125 and 150 %</h1>
+<p>On your 4K screen at 150 % the hand had pale "shadow" lines beside its fingers and the freehand line looked thin and
+  jagged: the icons used tricks made for 100 %. Now, at 125 and 150 %, every straight line lies on whole pixels and the
+  rounded lines keep the normal smoothing, all icons still one thickness and one black. At 100 % not one pixel changed.</p>
+<p class="big" id="scaleNote"></p>
+<p><span class="pick" id="inApp"></span> Your choice: number 2 (lines as wide as now) or number 3 (every line a little
+  thicker at 150 %). Tell me the number; 3 is a small change afterwards.</p>
+<div class="switch" id="themeSw"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
+<div class="switch" id="scaleSw"></div>
+
+<h2>The three rows</h2>
+<ol id="legend"></ol>
+<p class="note" id="thickNote"></p>
+
+<h2>Left toolbar</h2>
+<div class="tools" id="tools"></div>
+
+<h2>Top bar and style bar</h2>
+<div id="bars"></div>
+
+<h2>Seven icons enlarged</h2>
+<p id="zoomNote">Each button enlarged eight times (one pixel of your screen is a square of eight), the numbers as above.</p>
+<div id="zoom"></div>
+
+<script src="pictures/pictures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const NAMES = SH.names || {}, APP = SH.app || '';
+  const dpr = window.devicePixelRatio || 1;
+  const own = dpr < 1.125 ? 100 : dpr < 1.375 ? 125 : 150;
+  const exact = Math.abs(dpr * 100 - own) < 0.5;
+  // on a 100 % screen nothing changed: the 150 % pictures, each screen pixel shown as two (125 % ones can be chosen)
+  let scale = own === 100 ? 150 : own, theme = 'light';
+  const note = document.getElementById('scaleNote');
+  if (own === 100) note.textContent = 'Your screen is at ' + Math.round(dpr * 100) + ' %: nothing changed there. Below are the pictures of a 150 % screen, each of its pixels shown as two of yours (open this page on the 4K screen at 150 % to see them at true size).';
+  else note.textContent = 'Your screen: ' + Math.round(dpr * 100) + ' %' + (exact ? ' (the ' + own + ' % pictures, pixel for pixel).' : '. The pictures are made for 125 and 150 %: set the browser zoom to 100 % (Ctrl + 0) to see them pixel for pixel; now the ' + own + ' % pictures are shown, scaled.');
+  const appN = SH.cands.indexOf(APP) + 1;
+  document.getElementById('inApp').textContent = appN ? 'Number ' + appN + ' is in the app now.' : '';
+  const legend = document.getElementById('legend');
+  SH.cands.forEach(function (c) { const li = document.createElement('li'); li.textContent = NAMES[c] || c; if (c === APP) li.className = 'pick'; legend.appendChild(li); });
+  document.getElementById('thickNote').textContent = 'Number 3: a line ' + SH.thick + ' screen pixels wide cannot lie on whole pixels, so every straight line gets a faint grey edge on both sides: it reads a little bolder and the rounded lines a little smoother, but it is not as crisp as number 2. At 125 % number 3 is the same as number 2.';
+  const sc = document.getElementById('scaleSw');
+  [125, 150].forEach(function (s) { const b = document.createElement('button'); b.dataset.s = s; b.textContent = s + ' %'; sc.appendChild(b); });
+  if (own === 125 || own === 150) sc.style.display = 'none';
+
+  // how many screen pixels one picture pixel takes: 1 on a 125 / 150 % screen, 2 on a 100 % one
+  const k = own === 100 ? 2 : 1;
+  function piece(src, x, y, w, h) {
+    const box = document.createElement('div'); box.className = 'crop';
+    box.style.width = w * k / dpr + 'px'; box.style.height = h * k / dpr + 'px';
+    const im = new Image(); im.onload = function () { im.style.width = im.naturalWidth * k / dpr + 'px'; }; im.src = src;
+    im.style.left = -x * k / dpr + 'px'; im.style.top = -y * k / dpr + 'px';
+    box.appendChild(im); return box;
+  }
+  const label = function (i, c) { return '<span class="num' + (c === APP ? ' pick' : '') + '">' + (i + 1) + '</span>'; };
+  function show() {
+    document.body.classList.toggle('dark', theme === 'dark');
+    document.querySelectorAll('#themeSw button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === theme); });
+    document.querySelectorAll('#scaleSw button').forEach(function (b) { b.classList.toggle('on', +b.dataset.s === scale); });
+    const at = SH.at[scale][theme], base = 'pictures/sh-' + scale + '-' + theme;
+    const tools = document.getElementById('tools'); tools.innerHTML = '';
+    const tall = new Image();
+    tall.onload = function () {
+      SH.cands.forEach(function (c, i) {
+        const col = document.createElement('div'); col.className = 'col'; col.innerHTML = label(i, c);
+        col.appendChild(piece(tall.src, at.cols[i], 0, at.colW, tall.naturalHeight)); tools.appendChild(col);
+      });
+      later();
+    };
+    tall.src = base + '-toolbars.png';
+    const bars = document.getElementById('bars'); bars.innerHTML = '';
+    SH.cands.forEach(function (c, i) {
+      const r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = '<div class="lbl' + (c === APP ? ' pick' : '') + '">' + label(i, c) + ' ' + (NAMES[c] || c) + '</div>';
+      r.appendChild(piece(base + '-bars.png', 0, at.rows[i], at.barW, at.rowH)); bars.appendChild(r);
+    });
+    const zoom = document.getElementById('zoom'); zoom.innerHTML = '';
+    const ic = new Image();
+    ic.onload = function () {
+      const Z = 8;
+      SH.icons.forEach(function (name, j) {
+        const row = document.createElement('div'); row.className = 'zoom';
+        row.innerHTML = '<span class="name">' + name + '</span>';
+        SH.cands.forEach(function (c, i) {
+          const q = at.icons[i][j], fig = document.createElement('figure'), cv = document.createElement('canvas');
+          cv.width = q[2] * Z; cv.height = q[3] * Z; cv.style.width = cv.width / dpr + 'px'; cv.style.height = cv.height / dpr + 'px';
+          const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(ic, q[0], q[1], q[2], q[3], 0, 0, cv.width, cv.height);
+          fig.appendChild(cv); fig.insertAdjacentHTML('beforeend', label(i, c)); row.appendChild(fig);
+        });
+        zoom.appendChild(row);
+      });
+      later();
+    };
+    ic.src = base + '-icons.png';
+  }
+  // every picture on whole screen pixels (a picture at half a pixel is drawn blurred): moved by less than a pixel
+  function snap() {
+    document.querySelectorAll('.crop, .zoom canvas').forEach(function (e) {
+      e.style.position = 'relative'; e.style.left = '0px'; e.style.top = '0px';
+      const r = e.getBoundingClientRect(), fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
+      e.style.left = -fx / dpr + 'px'; e.style.top = -fy / dpr + 'px';
+    });
+  }
+  let queued = false;
+  function later() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; snap(); }); } }
+  window.addEventListener('resize', later); window.addEventListener('scroll', later); window.addEventListener('load', later);
+  document.getElementById('themeSw').addEventListener('click', function (e) { if (e.target.dataset.t) { theme = e.target.dataset.t; show(); setTimeout(later, 300); } });
+  sc.addEventListener('click', function (e) { if (e.target.dataset.s) { scale = +e.target.dataset.s; show(); setTimeout(later, 300); } });
+  show(); setTimeout(later, 300);
+  // the window moved to a screen of another scaling (or the browser zoom changed): the page again for that scaling
+  const again = function () { if (Math.abs((window.devicePixelRatio || 1) - dpr) > 0.001) location.reload(); };
+  matchMedia('(min-resolution: ' + (dpr - 0.005) + 'dppx) and (max-resolution: ' + (dpr + 0.005) + 'dppx)').addEventListener('change', again);
+  window.addEventListener('resize', again); setInterval(again, 1000);
+})();
+</script>
+</body>
+</html>

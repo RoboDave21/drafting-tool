@@ -310,3 +310,10 @@ nothing else in this file.
 - Own choices: icons read on a canvas the graphics card draws (software draws 45° lines crisper than the screen); untouched icons in the file too, marked edited false; Open and Delete confirm by a second click instead of a window.
 - Tested: the page with real mouse and keys from file:// (100 / 125 / 150 %) and the test server, save, open, reload; 11 icons drawn back equal the app's own within 2 of 255 (one pixel 3: whole-number rounding; the opacity icon in dark 13, its dark map differs), normal, hovered, active, light and dark; maps the same on 125 / 150 % screens; round trip of all 152. No render, Text menu or pixel test: the app unchanged.
 - Open: none (his tuned file).
+
+**Round 121, 2026-11-22: the icons plain and clean at 125 % and 150 %.**
+- Agreed: the master chat's brief from his look on the 4K screen at 150 % (hand "shadows", freehand thin and jagged): the 100 % tricks off at 125 / 150 %, 100 % exactly as it is, one choice for him.
+- Changed: the 125 / 150 % rows of hand, pipe, round, round16, circle, magnet, undo, rotref, lock, link, convSide, mouse, lens, none; `ISOFT_TONE.plain` and `#isoftP` (css/menus.css by `data-px`); `PLAIN` / `pxKit.plain` for whole scalings; `pixelIcon` `data-fx` and whole scalings; the pixel test's off-pixels check; tests/icons/round-121/.
+- Own choices: the plain tone capped at the crisp black (measured: as black as the straights, curves even); at 200 % the 100 % drawing doubled for every icon; the circle's and none sign's sides on pixel centres.
+- Tested: contact sheets of all 239 icons at 125 / 150 % light and dark, looked at enlarged (lines off their pixels 4 / 10 before, 0 after); app with mouse and keys from file:// and the server, normal / hovered / chosen; 100 %: 180 screens, no pixel changed (only the clock); full pixel audit: the same 34 old problems. Not tested: the desktop test app (he had it open); no render or Text menu test.
+- Open: his pick on tests/icons/round-121/scalings.html, 2 or 3 (questions-for-david.md).

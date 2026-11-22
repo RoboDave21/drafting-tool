@@ -16,7 +16,7 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   centres (the bullets below). An icon with a bend cannot be exact to the pixel; the aim is that its whole outline looks
   like one pen.
 - **One line width per icon,** 1.0 to 1.1 screen px at every scaling.
-- **A straight next to a bend is softened evenly:** paired walls mirrored about the icon's middle, about a quarter pixel
+- **A straight next to a bend is softened evenly** (at 100 % only, see "At 125 and 150 %"): paired walls mirrored about the icon's middle, about a quarter pixel
   off the pixel centre, never the whole icon shifted one way, so straight and bend are equally dark (the darkest pixel
   about 75 to 85 %).
 - **Every bend is tuned by measuring, not by eye:** radius, centre and wall positions chosen with
@@ -25,6 +25,27 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   curves in quarter-pixel steps, the vertical ones exactly: place horizontal and vertical walls separately.
 - **Details stay crisp and full strength** on pixel centres or whole pixels: numerals, crosses, pole lines, arrowheads, dots.
 - **Drawn for each scaling** (100 / 125 / 150 %) in whole screen pixels, centred; 100 % on the 2K screen has priority.
+- **At 125 and 150 %: plain and clean** (round 121, his report on the 4K screen at 150 %: pale "shadows" beside the hand's
+  fingers, the freehand line thin and jagged; the softening and the tone curve were tuned for 100 % and look wrong there).
+  Every horizontal and vertical line on whole pixels (a 1 px line on a pixel centre), the straights next to a bend too: no
+  softening by placement; seams and details on the same pixels as the lines they belong to; bends plain arcs whose ends
+  meet their straights; the extremes of a fingertip or a ring's flat side on pixel centres where it looks cleaner. The
+  soft lines go through the plain tone (`ISOFT_TONE.plain`, filter `#isoftP`, css/menus.css on every `data-px` but 100):
+  a pixel's darkness in proportion to how much the line covers it, a little stronger, never darker than a crisp line
+  (`[[0, 0], [0.75, 0.85], [1, 0.85]]`), so curves keep the browser's smoothing and every line is one black. Measured over
+  every soft icon (`tests/icons/round-121/measure.js`, its `tables.md` in the round folder): the darkest pixel 0.84 (a
+  crisp line 0.82 / 0.83), evenness along the line (palest piece / typical, median) 0.66 / 0.74 at 125 / 150 % (the 100 %
+  curve there: 0.54 / 0.61; in proportion without the boost: darkest pixel 0.71, paler than the straights). Thickness: 1 to
+  1.05 screen px as at 100 %; his choice of a thicker line at 150 % (1.4 px; a line that wide cannot lie on whole pixels,
+  so straights get a faint edge on both sides) on `tests/icons/round-121/scalings.html`, row 3: then `pxSvg` / `drawPx`
+  and `pixelIcon` give every stroke 1.4 at 150 % (the page does it with css: `svg :is(path, …) { stroke-width: 1.4px }`
+  on `:root[data-px="150"]`).
+- **Above 150 %** (round 121): at 200 % and every whole scaling every icon is its 100 % drawing enlarged by whole pixels
+  (exact, lines 2 px at 200 %); the rule's icons take their plain 100 % values there (`PLAIN` in js/ui-icons-px.js, the
+  walls of the 100 % softening on pixel centres, `pxKit.plain` for the other files), so the softening does not show
+  doubled; `pixelIcon` leaves the straight-line icons at whole scalings to the browser too (before, they were redrawn 1 px
+  thin, half as thick as the rule's). At 175 % the browser scales the plain 100 % drawing of the rule's icons (soft, as
+  any program without its own 175 % drawing) and `pixelIcon` redraws the others. 100 % itself uses none of this.
 - **Softer icon colour, one black level** (round 119, his report: the rectangle looked much blacker than the rounded
   icons): a crisp line (fully on its pixels) is drawn at `--icon-crisp` (0.85) of the icon colour over the surface behind
   it, as Excel does; a soft line (a bend, a ring, a rounded rectangle, the straights softened next to them: class `isoft`)
@@ -39,7 +60,7 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   Each surface behind icons names its background as `--icon-bg` (css/menus.css, the same selectors as the backgrounds),
   so the mix is exact hovered and on the blue active button too. Text keeps its colour; the coloured strokes (`ired` /
   `igreen` / `ipink`), the grey `itone` and the white `ifill` inside keep theirs.
-- **Soft lines sharp: the tone curve** (round 119b, his report: since the stronger tone the hand, cloud and pipe looked
+- **Soft lines sharp: the tone curve** (at 100 %; round 119b, his report: since the stronger tone the hand, cloud and pipe looked
   blurry, much more in light mode: the faint edge pixels had got stronger with the core). A soft line goes through a filter
   that maps how much of a pixel it covers to how dark the pixel is drawn (`ISOFT_TONE` in js/ui-icons-px.js, one curve
   for light and one for dark, points straight between; the filters `#isoftL` / `#isoftD` it adds to the page, used by
@@ -84,7 +105,7 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   drawing; their twins on the 16 px grid are the same drawings too (below, "The icons of menus, panels and dialogs").
 - **How:** `ICON` / `TOOL_ICON` hold `{ px: name }`; `svg()` gives `pxSvg(name, size)`: an svg of `size` CSS px whose
   viewBox is in screen pixels (`data-px` its name; a size bigger than the grid adds a margin of whole screen pixels), drawn
-  for 100 / 125 / 150 %; at 200 % and more the 100 % drawing is enlarged, any other scaling takes the nearest drawing,
+  for 100 / 125 / 150 %; at 175 % and more the plain 100 % drawing is enlarged ("Above 150 %"), any other scaling takes the nearest drawing,
   scaled by the browser. `pixelIcon` leaves these icons to `drawPx`, which draws them again for another scaling;
   `placeOnPixels` puts the drawing on whole screen pixels and centres its box in the button like every icon's (an odd
   number of ink pixels in an even button: half a pixel off); the box counts the moves of every group above a part (the
@@ -113,7 +134,9 @@ interface stays exact to the pixel and centred, vertically and horizontally (pil
   the blue active button. The pixel test leaves them out of the icon sharpness median and checks instead that each sits
   on whole screen pixels and that its line is even (the 10th percentile of the darkest pixel next to each pixel of its
   ink, relative to its darkest: about 0.7, at least 0.55); it also checks every icon's two tones over the real background
-  behind it, that it is shown at its own size and that its marks are centred.
+  behind it, that it is shown at its own size and that its marks are centred; at 125 / 150 % that no icon has a straight
+  line between two pixels or a pale line beside it ("icon with a straight line between two pixels", round 121: a run of 4
+  screen px or more shared by two pixel columns or rows).
 
 ### Icons of straight lines only
 
@@ -133,7 +156,8 @@ polyline, the polygons) keep their drawing as a vector on their grid; `pixelIcon
   px, line centres on pixel centres, filled edges on pixel edges, symmetric about the middle; an arc's radius grows with its
   mapped ends, so a half circle stays a half circle), and `snapIcons` centres the drawing in its button. Draw a new icon
   centred in its grid anyway. A small icon with a 1 px middle line needs an odd width at every scaling (draw it per scaling
-  by the rule, as the mouse icon of the key caps).
+  by the rule, as the mouse icon of the key caps). A filled part whose straight edge lies on a half number at 100 % (the
+  Edit points pointer) carries `data-fx="-0.5"`: `pixelIcon` moves it half a screen pixel, so the edge lies on a pixel edge.
 - **Check it** enlarged (about ten times, nearest neighbour) in the real button at 100 / 125 / 150 %, light and dark, on a
   normal and an active button, next to its neighbours; then the pixel test for its screen (its icon sharpness, the share of
   ink in fully drawn pixels, should be about 0.72 like the other rows; the limit is 0.65). Filled heads are crisper than 45°

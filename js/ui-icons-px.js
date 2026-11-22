@@ -22,7 +22,12 @@
   // (0 .. 1) to how dark the pixel is drawn (0 .. 1 of the icon colour over the surface), straight between the points: the
   // faint edge pixels fainter (half), the pixels that carry the line full, so the line is as black as a crisp one and reads
   // no wider (docs/design/icons.md, "One black level"). One curve per mode; the other candidates: tests/icons/round-119b/.
-  const ISOFT_TONE = { light: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]], dark: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]] };
+  // Round 121 (his report on the 4K screen at 150 %: the freehand line thin and jagged): that curve is for 100 % only. At every
+  // other scaling (data-px not 100, css/menus.css) the plain tone: a pixel's darkness in proportion to how much the line
+  // covers it, a little stronger (so a bend's darkest pixels reach the crisp tone), never darker than a crisp line (0.85):
+  // the curves keep the browser's smoothing and every line is one black, the straights on pixel centres included.
+  const ISOFT_TONE = { light: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]], dark: [[0, 0], [0.3, 0.15], [0.7, 0.75], [1, 1]],
+    plain: [[0, 0], [0.75, 0.85], [1, 0.85]] };
   (function toneFilters() {
     const table = function (pts) { // the curve as the 21 values of an feFuncA table (coverage 0, 0.05 .. 1)
       const v = [];
@@ -32,7 +37,7 @@
     const one = function (id, pts) { return '<filter id="' + id + '" filterUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="table" tableValues="' + table(pts) + '"/></feComponentTransfer></filter>'; };
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     g.id = 'isoftTone'; g.setAttribute('width', '0'); g.setAttribute('height', '0'); g.setAttribute('aria-hidden', 'true'); g.style.position = 'absolute';
-    g.innerHTML = '<defs>' + one('isoftL', ISOFT_TONE.light) + one('isoftD', ISOFT_TONE.dark) + '</defs>';
+    g.innerHTML = '<defs>' + one('isoftL', ISOFT_TONE.light) + one('isoftD', ISOFT_TONE.dark) + one('isoftP', ISOFT_TONE.plain) + '</defs>';
     document.body.appendChild(g);
   })();
 
@@ -40,8 +45,8 @@
   // (the arcs are concentric quarter ellipses, rx from the vertical walls, ry from the horizontal ones: at most 0.2 px apart)
   const PIPE = [
     { ao: 2.7, ai: 10.3, bo: 2.75, bi: 10.25, c: 12.3, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 0.95, dot: 0, gap: 1.4, ext: 1.2 },
-    { ao: 3.7, ai: 13.3, bo: 3.75, bi: 13.25, c: 15.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.15, dot: 0, gap: 1.75, ext: 1.5 },
-    { ao: 3.7, ai: 15.3, bo: 3.75, bi: 15.25, c: 18.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.35, dot: 0, gap: 2.1, ext: 1.8 }
+    { ao: 3.5, ai: 13.5, bo: 3.5, bi: 13.5, c: 15.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.15, dot: 0, gap: 1.75, ext: 1.5 },
+    { ao: 3.5, ai: 15.5, bo: 3.5, bi: 15.5, c: 18.4, w: 1.05, cw: 1, co: 0.85, aw: 1.1, round: true, dr: 1.35, dot: 0, gap: 2.1, ext: 1.8 }
   ];
   function pipe(d, p) {
     p = T(PIPE, d, p);
@@ -67,24 +72,24 @@
   }
 
   // ---------- circle and oval ----------
-  const CIRCLE = [{ r: 6.6, w: 1 }, { r: 8.3, w: 1.05 }, { r: 9.8, w: 1.05 }];
+  const CIRCLE = [{ r: 6.6, w: 1 }, { r: 8.3, w: 1.05 }, { r: 9.5, w: 1.05 }]; // (150 %: its sides on pixel centres, round 121)
   function circle(d, p) { p = T(CIRCLE, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<circle' + SOFT + ' cx="' + f(m) + '" cy="' + f(m) + '" r="' + f(p.r) + '"/>'); }
   const OVAL = [{ rx: 7.6, ry: 5.4, w: 1.05 }, { rx: 9.75, ry: 6.75, w: 1.05 }, { rx: 11.4, ry: 8.4, w: 1.05 }];
   function oval(d, p) { p = T(OVAL, d, p); const m = p.m || 10 * d; return svg(20, d, p.w, '<ellipse' + SOFT + ' cx="' + f(m) + '" cy="' + f(m) + '" rx="' + f(p.rx) + '" ry="' + f(p.ry) + '"/>'); }
 
   // ---------- rounded rectangle (TOOL_ICON.round, 13 x 9 round 10 / 10) ----------
-  const ROUND = [{ x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { x0: 4.7, y0: 7.3, r: 4.4, w: 1.05 }, { x0: 5.7, y0: 8.3, r: 4.5, w: 1.05 }];
+  const ROUND = [{ x0: 3.75, y0: 5.75, r: 3.5, w: 1.05 }, { x0: 4.5, y0: 7.5, r: 4.4, w: 1.05 }, { x0: 5.5, y0: 8.5, r: 4.5, w: 1.05 }];
   function round(d, p) {
     p = T(ROUND, d, p); const S = p.S || 20 * d;
     return svg(20, d, p.w, '<rect' + SOFT + ' x="' + f(p.x0) + '" y="' + f(p.y0) + '" width="' + f(S - 2 * p.x0) + '" height="' + f(S - 2 * p.y0) + '" rx="' + f(p.r) + '"/>');
   }
 
   // ---------- move view: an open hand of four fingers (Set I's drawing), walls x0 + i p ----------
-  const HAND = [{ x0: 5.3, p: 3.1, yb: 17.5, s: 1, w: 1.03, sw: 1, so: 0.9 }, { x0: 6.3, p: 4.1, yb: 21.7, s: 1.25, w: 1.05, sw: 1, so: 0.9, ss: true }, { x0: 8.3, p: 4.6, yb: 26.25, s: 1.5, w: 1.05, sw: 1, so: 0.9, ss: true }];
+  const HAND = [{ x0: 5.3, p: 3.1, yb: 17.5, s: 1, w: 1.03, sw: 1, so: 0.9 }, { x0: 6.5, p: 4, yb: 21.5, s: 1.25, w: 1.05, sw: 1, so: 1, tips: [7.5, 5.5, 6.5, 8.5] }, { x0: 7.5, p: 5, yb: 26.5, s: 1.5, w: 1.05, sw: 1, so: 1, tips: [9, 7, 8, 11] }];
   function hand(d, p) {
     p = T(HAND, d, p);
     const s = p.s, r = p.p / 2, X = function (i) { return p.x0 + i * p.p; };
-    const tips = [6.1, 4.6, 5.1, 7.1].map(function (v) { return v * s + (p.ty || 0); });
+    const tips = p.tips || [6.1, 4.6, 5.1, 7.1].map(function (v) { return v * s + (p.ty || 0); }); // tips: where each finger's arc ends (its top on a pixel centre)
     const R = 4.9 * s, xr = X(4), yr = p.yb - R;
     let dd = 'M' + f(X(0)) + ' ' + f(10.5 * s) + 'V' + f(tips[0]);
     for (let i = 0; i < 4; i++) dd += A(r, r, 0, 1, X(i + 1), tips[i]) + (i < 3 ? 'V' + f(tips[i + 1]) : '');
@@ -98,7 +103,7 @@
   }
 
   // ---------- snap magnet (16): legs at xo / xi (mirrored), arcs round 8 / cy down to ybo / ybi, crisp pole tops and lines ----
-  const MAGNET = [{ xo: 3.3, xi: 6.3, cy: 8, ybo: 12.7, ybi: 9.6, top: 2.5, pole: 5.5, w: 1.05 }, { xo: 4.3, xi: 7.6, cy: 10, ybo: 15.75, ybi: 11.75, top: 3.5, pole: 6.5, w: 1.05 }, { xo: 5.3, xi: 9.4, cy: 12, ybo: 18.75, ybi: 14.5, top: 3.5, pole: 8.5, w: 1.05 }];
+  const MAGNET = [{ xo: 3.3, xi: 6.3, cy: 8, ybo: 12.7, ybi: 9.6, top: 2.5, pole: 5.5, w: 1.05 }, { xo: 4.5, xi: 7.5, cy: 10, ybo: 15.5, ybi: 11.5, top: 3.5, pole: 6.5, w: 1.05 }, { xo: 5.5, xi: 9.5, cy: 12, ybo: 18.5, ybi: 14.5, top: 3.5, pole: 8.5, w: 1.05 }];
   function magnet(d, p) {
     p = T(MAGNET, d, p);
     const S = 16 * d, m = S / 2, xo2 = S - p.xo, xi2 = S - p.xi;
@@ -109,7 +114,7 @@
   }
 
   // ---------- undo (16): a crisp arrowhead, a shaft at yt, a half round back to yb ----------
-  const UNDO = [{ x0: 2.5, yt: 5.75, yb: 13.4, xr: 9.6, rx: 3.9, xe: 7.2, h: 3, hy: 5.5, w: 1 }, { x0: 3.5, yt: 7.7, yb: 17.3, xr: 11.7, rx: 4.8, xe: 9, h: 4, hy: 7.5, w: 1 }, { x0: 3.5, yt: 8.7, yb: 20.3, xr: 14.7, rx: 5.8, xe: 10.8, h: 4, hy: 8.5, w: 1 }];
+  const UNDO = [{ x0: 2.5, yt: 5.75, yb: 13.4, xr: 9.6, rx: 3.9, xe: 7.2, h: 3, hy: 5.5, w: 1 }, { x0: 3.5, yt: 7.5, yb: 17.5, xr: 11.7, rx: 4.8, xe: 9, h: 4, hy: 7.5, w: 1 }, { x0: 3.5, yt: 8.5, yb: 20.5, xr: 14.7, rx: 5.8, xe: 10.8, h: 4, hy: 8.5, w: 1 }];
   function undo(d, p) {
     p = T(UNDO, d, p);
     const ry = (p.yb - p.yt) / 2;
@@ -131,7 +136,7 @@
   }
 
   // ---------- rotate by reference (16): an arc of radius r round the middle, a crisp chevron, a 2 x 2 dot ----------
-  const ROTREF = [{ r: 5.35, w: 1, tail: 1.25, dot: 2 }, { r: 6.4, w: 1, tail: 1.6, dot: 2 }, { r: 7.7, w: 1.05, tail: 1.9, dot: 2 }];
+  const ROTREF = [{ r: 5.35, w: 1, tail: 1.25, dot: 2 }, { r: 6.5, w: 1, tail: 1.6, dot: 2 }, { r: 7.5, w: 1.05, tail: 1.9, dot: 2 }];
   function rotref(d, p) {
     p = T(ROTREF, d, p);
     const m = 8 * d, r = p.r, yb = m + r;
@@ -210,12 +215,20 @@
   const PX = { pipe: [pipe, 20], hand: [hand, 20], circle: [circle, 20], oval: [oval, 20], round: [round, 20], free: [free, 20],
     cloud: [cloud, 20], callout: [callout, 20], snappt: [snappt, 20], magnet: [magnet, 16], undo: [undo, 16], redo: [redo, 16],
     rotref: [rotref, 16], opacity: [opacity, 13] };
-  // the scaling the drawing is made for: 100 / 125 / 150 % exactly; 200 % and more the 100 % drawing enlarged by the browser
-  // (whole pixels doubled); any other the nearest of the three, scaled by the browser
+  // the scaling the drawing is made for: 100 / 125 / 150 % exactly; 175 % and more the plain 100 % drawing enlarged by the
+  // browser (at 200 % whole pixels doubled: exact); any other the nearest of the three, scaled by the browser
   const base = function (d) { return d >= 1.75 ? 1 : d < 1.125 ? 1 : d < 1.375 ? 1.25 : 1.5; };
+  // round 121 (his report on the 4K screen at 150 %: pale "shadows" beside the hand's fingers): the plain 100 % drawing, used
+  // above 150 % only. The 100 % drawing softens a few straight walls by placing them between pixels (tuned for 100 %, his
+  // pick); enlarged, that shows as a dark line with a pale one beside it. Here those walls lie on pixel centres, as at 125 /
+  // 150 %. At exactly 100 % nothing of this is used. pxKit.plain(name, values) adds an icon's plain values.
+  const PLAIN = { pipe: { ao: 2.5, ai: 10.5, bo: 2.5, bi: 10.5 }, hand: { x0: 5.5, p: 3, so: 1, tips: [6, 5, 5, 7] }, round: { x0: 3.5, y0: 5.5 },
+    magnet: { xo: 3.5, xi: 6.5, ybo: 12.5, ybi: 9.5 }, undo: { yt: 5.5, yb: 13.5 }, rotref: { r: 5.5 } };
   // the drawing for scaling d in an svg of size CSS px (a bigger size than the grid adds a margin of whole screen pixels)
   function parts(id, size, d, o) { // o: other values for the drawing (the measuring scripts)
-    const k = PX[id], b = base(d), m = Math.round((size - k[1]) / 2 * b), p = k[0](b, o);
+    const k = PX[id], b = base(d), m = Math.round((size - k[1]) / 2 * b);
+    if (d >= 1.75 && PLAIN[id]) o = Object.assign({}, PLAIN[id], o);
+    const p = k[0](b, o);
     return { vb: '0 0 ' + f(size * b) + ' ' + f(size * b), w: p.w, extra: p.extra, body: m ? '<g transform="translate(' + m + ' ' + m + ')">' + p.body + '</g>' : p.body, b: b };
   }
   function pxSvg(id, size, d, o) {
@@ -252,5 +265,5 @@
   // for the other ui files; ui-icons-bars.js and ui-icons-menus.js add their drawings (pxAdd) with the same helpers (pxKit;
   // fn(name) gives a drawing, so a smaller twin is the very same drawing with its own values)
   Object.assign(U, { pxSvg: pxSvg, drawPx: drawPx, pxAdd: function (o) { Object.assign(PX, o); },
-    pxKit: { f: f, A: A, path: path, SOFT: SOFT, T: T, lvl: lvl, axisMap: axisMap, fn: function (id) { return PX[id][0]; }, list: function () { return PX; } } });
+    pxKit: { f: f, A: A, path: path, SOFT: SOFT, T: T, lvl: lvl, axisMap: axisMap, plain: function (id, o) { PLAIN[id] = o; }, fn: function (id) { return PX[id][0]; }, list: function () { return PX; } } });
 })();

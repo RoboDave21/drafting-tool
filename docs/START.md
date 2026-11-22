@@ -51,12 +51,12 @@ it; the feature file what is true now, in a few lines, with the reason in its De
 Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisions.md](design/icons-decisions.md) every icon (the rule: [design/icons.md](design/icons.md)), [design/pointers.md](design/pointers.md) every mouse pointer,
 [architecture.md](architecture.md) every shared system and every tool's capabilities. Nothing is written twice.
 
-## Current state (2026-11-20)
+## Current state (2026-11-22)
 
-- Rounds 1 to 120 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 121 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons (2026-11-11):** the rule is decided
-  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs, round 119 one black level for all icons (the rounded ones stronger), centred marks and Set L's opacity icon, round 119b the rounded lines sharp again (a tone curve); his pick of the seven ways on `tests/icons/round-119b/sharpness.html` (number 5), round 120 the icon editor (`tools/icon-editor/`); next his tuned file into the app ([open-items.md](open-items.md)).
+  (Set K's, icon colour 85 %: [design/icons.md](design/icons.md)); round 117 brought Set K's 14 icons and the 85 % colour into the app, round 118a every other icon of the bars, round 118b the icons of menus, panels and dialogs, round 119 one black level for all icons (the rounded ones stronger), centred marks and Set L's opacity icon, round 119b the rounded lines sharp again (a tone curve); his pick of the seven ways on `tests/icons/round-119b/sharpness.html` (number 5), round 120 the icon editor (`tools/icon-editor/`), round 121 the icons plain at 125 / 150 % (his pick on `tests/icons/round-121/scalings.html`); next his tuned file into the app ([open-items.md](open-items.md)).
 - **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
