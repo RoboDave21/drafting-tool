@@ -16,8 +16,7 @@ New questions go here.
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
-- **Round 121, the icons at 150 %:** on `tests/icons/round-121/scalings.html` (open it on the 4K screen at 150 %), number 2
-  (every line as wide as now, in the app) or number 3 (every line a little thicker at 150 %, 1.4 screen px: straights get a
-  faint grey edge on both sides)? A pick of 3 is a small change ([design/icons.md](design/icons.md), "At 125 and 150 %").
+- **The icons, a fresh start (2026-11-22):** which of the two other AIs' pages looks right on his screens (2K at 100 %, 4K at
+  150 %)? He sends `tests/icons/fresh-start/prompt.md` with the picture beside it and brings back what they made.
 - **Round 119, the opacity icon:** does the fade of Set L's 4 x 4 squares (the last part of
   `tests/icons/round-119/black-level.html`) look even now?

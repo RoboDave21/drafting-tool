@@ -11,7 +11,7 @@ Round 106 (the Settings window): his try in Edge and in the app (released in 1.0
 the app (1.0.4) or "Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
 `-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
-round 63 to 67 questions are under their history entries). Rounds 113 / 113b (Copy style's pointer at once, everywhere; the cross with a sign for Rotate by reference, Resize, Measure): his try at 100 / 150 %. Round 114 (height marks): his try, and whether the proportions (triangle, target, gaps) look right to him. Round 121 (the icons plain at 125 / 150 %): his look on the 4K screen at 150 % and his pick on `tests/icons/round-121/scalings.html`: 2 (lines as now, in the app) or 3 (a little thicker at 150 %) ([questions-for-david.md](questions-for-david.md)); in the installed app only after a release. A round he has not tried yet is listed here.
+round 63 to 67 questions are under their history entries). Rounds 113 / 113b (Copy style's pointer at once, everywhere; the cross with a sign for Rotate by reference, Resize, Measure): his try at 100 / 150 %. Round 114 (height marks): his try, and whether the proportions (triangle, target, gaps) look right to him. Round 121 (the icons plain at 125 / 150 %): looked at on the 4K screen, not accepted (below, item 0); in the installed app only after a release. A round he has not tried yet is listed here.
 
 ## Never tested by the AI
 
@@ -72,7 +72,11 @@ feature next pushes it over, or in the next docs round.
    (its README), every icon of the app and of the test sets, his pixels at 100 % beside the vector, one file
    `drafting-tool-icons.json`; **next (d)** when he hands the file back: his pixels into the app at exactly 100 % (`iconmap.js`
    into `js/`), the vector at 125 / 150 % redrawn where the file's verdict says the shape has changed. The research and the sets:
-   [tests/icons/README.md](../tests/icons/README.md).
+   [tests/icons/README.md](../tests/icons/README.md). **Stopped on 2026-11-22:** his look at round 121 on the 4K screen (150 %): the
+   hand is right, but the circle and the pipe's bend look jagged, the bend thicker than its straights, the hand's bottom
+   flat; row 3 (thicker) looks as if every line had a shadow. He wants no more rounds here: two other AIs build their own
+   icons and method from zero, with `tests/icons/fresh-start/prompt.md` and its picture only (no history, no verdicts).
+   No icon round, (d) included, before he has judged what they bring back.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

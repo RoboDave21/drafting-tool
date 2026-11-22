@@ -317,3 +317,10 @@ nothing else in this file.
 - Own choices: the plain tone capped at the crisp black (measured: as black as the straights, curves even); at 200 % the 100 % drawing doubled for every icon; the circle's and none sign's sides on pixel centres.
 - Tested: contact sheets of all 239 icons at 125 / 150 % light and dark, looked at enlarged (lines off their pixels 4 / 10 before, 0 after); app with mouse and keys from file:// and the server, normal / hovered / chosen; 100 %: 180 screens, no pixel changed (only the clock); full pixel audit: the same 34 old problems. Not tested: the desktop test app (he had it open); no render or Text menu test.
 - Open: his pick on tests/icons/round-121/scalings.html, 2 or 3 (questions-for-david.md).
+
+**Round 121b, 2026-11-22: his verdict on round 121; a fresh start with other AIs (notes only).**
+- Agreed: his look on the 4K screen at 150 %: the hand right, the circle and the pipe's bend jagged, the bend thicker than its straights, the hand's bottom flat, row 3 "a shadow around" every line. No more icon rounds here; two other AIs start from zero, uninfluenced.
+- Changed: new tests/icons/fresh-start/ (prompt.md, icons-reference.png: 26 bar icons enlarged 8 times, README.md); questions-for-david.md, open-items.md, tests/icons/README.md. No code.
+- Own choices: the first set is the 26 icons of the left toolbar and the top bar; the picture is the smoothed large drawing, no pixel view of today's icons; the prompt names goal, sizes, colours and screens only.
+- Tested: nothing to test (no code); not tested: nothing.
+- Open: which AI's page looks right on his screens (questions-for-david.md).
