@@ -17,6 +17,6 @@ New questions go here.
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
 - **The icons, a fresh start (2026-11-22):** which of the two other AIs' pages looks right on his screens (2K at 100 %, 4K at
-  150 %)? He sends `tests/icons/fresh-start/prompt.md` with the picture beside it and brings back what they made.
+  150 %)? He sends `tests/icons/fresh-start/prompt.md` with the vector sheet and its picture and brings back what they made.
 - **Round 119, the opacity icon:** does the fade of Set L's 4 x 4 squares (the last part of
   `tests/icons/round-119/black-level.html`) look even now?

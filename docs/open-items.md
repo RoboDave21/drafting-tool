@@ -75,7 +75,7 @@ feature next pushes it over, or in the next docs round.
    [tests/icons/README.md](../tests/icons/README.md). **Stopped on 2026-11-22:** his look at round 121 on the 4K screen (150 %): the
    hand is right, but the circle and the pipe's bend look jagged, the bend thicker than its straights, the hand's bottom
    flat; row 3 (thicker) looks as if every line had a shadow. He wants no more rounds here: two other AIs build their own
-   icons and method from zero, with `tests/icons/fresh-start/prompt.md` and its picture only (no history, no verdicts).
+   icons and method from zero, with `tests/icons/fresh-start/prompt.md` and its vector sheet only (no history, no verdicts).
    No icon round, (d) included, before he has judged what they bring back.
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×

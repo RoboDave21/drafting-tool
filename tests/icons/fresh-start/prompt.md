@@ -5,9 +5,13 @@ from scratch, your own way. I am not a programmer, so explain in plain language.
 HTML, CSS and JavaScript: no build step, no libraries, no icon fonts, nothing loaded from the internet. It must also work
 when its page is opened by double-click (`file://`).
 
-**The icons.** The attached picture shows my 26 current icons, enlarged, each with its name and its size. Use it only to
-see what each icon shows and what kind of icons they are. Yours should be recognisably similar; they do not have to be
-identical.
+**The icons.** Two files are attached. `icons-reference.svg` holds my 26 icons as plain vector shapes: each icon is its
+own nested `<svg>` with its name as `id` and its own box of 20, 18 or 16 units (one unit is one CSS pixel), shown on the
+sheet 8 times enlarged. `icons-reference.png` is a picture of the same sheet.
+- The shapes are ideal outlines. They are not fitted to any pixel grid, and their line width of 1 is only nominal. Where
+  lines sit, how wide they are and how corners and curves are drawn at the real sizes is for you to decide.
+- You are free to change an icon. If other proportions, another radius, a simpler detail or a slightly different shape
+  looks better at all three scalings, do it. It only has to stay recognisable as the same tool and fit the family.
 - Sizes in CSS pixels: 20 x 20 in the left toolbar (button 36 x 36), 18 x 18 and 16 x 16 in the top bar (buttons 24 high).
 - Light mode: icon colour #1e1e1e on a #ffffff bar. Dark mode: #f2f2f2 on #2c2c2c.
 - The chosen (active) button has the background #d6e4fc in light mode and #2f4b75 in dark mode.
@@ -34,6 +38,7 @@ The quality I am after is that of the toolbar icons in professional desktop soft
    whatever screen it is opened on (100 %, 125 % or 150 %).
 3. The icons in a form a developer can paste into the app (for example one JavaScript object, name to drawing), with a
    short note on how to use it.
+4. A short list of the icons whose shape you changed, and why.
 
 **Before you answer, check your own work.** Render your page at device pixel ratio 1, 1.5 and 1.25, in light and in dark
 mode, look at the actual screen pixels of every icon, and fix whatever does not meet the goal. If you cannot render it,

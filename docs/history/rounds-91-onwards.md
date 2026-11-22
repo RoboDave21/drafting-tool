@@ -320,7 +320,7 @@ nothing else in this file.
 
 **Round 121b, 2026-11-22: his verdict on round 121; a fresh start with other AIs (notes only).**
 - Agreed: his look on the 4K screen at 150 %: the hand right, the circle and the pipe's bend jagged, the bend thicker than its straights, the hand's bottom flat, row 3 "a shadow around" every line. No more icon rounds here; two other AIs start from zero, uninfluenced.
-- Changed: new tests/icons/fresh-start/ (prompt.md, icons-reference.png: 26 bar icons enlarged 8 times, README.md); questions-for-david.md, open-items.md, tests/icons/README.md. No code.
-- Own choices: the first set is the 26 icons of the left toolbar and the top bar; the picture is the smoothed large drawing, no pixel view of today's icons; the prompt names goal, sizes, colours and screens only.
+- Changed: new tests/icons/fresh-start/ (prompt.md, icons-reference.svg and .png: 26 bar icons as plain vector shapes, make-reference.py, README.md); questions-for-david.md, open-items.md, tests/icons/README.md. No code.
+- Own choices: the first set is the 26 icons of the left toolbar and the top bar; the shapes drawn fresh as ideal outlines after his look at a first picture taken from the app (sharp corners, a chain line in the pipe, a round dot, a real arrow); the prompt names goal, sizes, colours, screens and the freedom to change a shape.
 - Tested: nothing to test (no code); not tested: nothing.
 - Open: which AI's page looks right on his screens (questions-for-david.md).
