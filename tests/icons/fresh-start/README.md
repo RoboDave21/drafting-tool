@@ -68,3 +68,9 @@ brought into the app in one round.
     again) a corner radius of 1, taken from the app's cut corner pixel. With a one-pixel pen that is no curve: Astra's
     corner pixel came out half grey (160 of 255 at 100 %). Now radius 2 on the sheet; he tells Astra to redraw the five.
     The lock's body on sheet 2 has the same radius 1 (not changed, he has not named it).
+  - Astra finished (2026-11-23): all 146 icons are in `astra/drafting-icons.js` and on `astra/icons.html` (every id of
+    sheets 2 to 7 present; the page holds the same script as the file). The master chat's comparison with the state
+    saved after task 4: 61 of the 64 unchanged pixel for pixel at 100 / 125 / 150 %; Undo, Group and Resize redrawn by
+    Astra at the end (`astra/icon-refinements.html` shows them before and after, with Plan scale, the small revision
+    cloud, the colour picker and an alternative screw conveyor it did not take). Groups 4 to 7 (82 icons) came without
+    a saved state in between, so they have no comparison. The page he first picked: commit 84e63a8.

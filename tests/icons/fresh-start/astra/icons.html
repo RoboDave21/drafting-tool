@@ -93,7 +93,12 @@
   .tile-name{font-size:12px;font-weight:560}
   .tile-size{font:10px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
   #guide{border-top:1px solid var(--rule);margin:36px 0 48px}
-  #group-2,#group-3{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
+  #group-2,#group-3,#group-4,#group-5,#group-6,#group-7{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
+  #group-5 .app-menu .sample,#group-6 .app-menu .sample{width:22px;height:22px;min-width:22px;padding:0}
+  #group-7 .tool-palette{display:grid;grid-template-rows:repeat(4,36px);grid-auto-flow:column;grid-auto-columns:36px;gap:2px}
+  #group-7 .tool-palette .sample{width:36px;height:36px;padding:0}
+  #group-7 .app-menu .sample{padding:0}
+  #group-7 .app-menu .sample.submenu-row{gap:12px;padding:0 4px}
   .specs a{color:var(--blue);text-underline-offset:3px}
   .scene{padding:12px 16px 16px}
   .scene+.scene{border-top:1px solid var(--edge)}
@@ -121,8 +126,8 @@
   .search draft-pixel-icon{color:var(--fg)}
   .help-line{font-size:12px;color:var(--secondary)}
   .help-line .sample{height:18px;min-width:16px;padding:0 2px}
-  #group-2-atlas,#group-3-atlas{margin-top:24px}
-  #group-2-atlas h3,#group-3-atlas h3{font-size:19px;letter-spacing:-.035em}
+  #group-2-atlas,#group-3-atlas,#group-4-atlas,#group-5-atlas,#group-6-atlas,#group-7-atlas{margin-top:24px}
+  #group-2-atlas h3,#group-3-atlas h3,#group-4-atlas h3,#group-5-atlas h3,#group-6-atlas h3,#group-7-atlas h3{font-size:19px;letter-spacing:-.035em}
   @media(max-width:500px){.scene{padding:10px}.app-strip{gap:8px}.side-tools{padding-right:4px}}
   #group-3 .field{min-width:66px;justify-content:space-between}
   .line-swatch{width:15px;height:15px;border:1px solid var(--minor);border-radius:3px}
@@ -146,22 +151,22 @@
   @media(max-width:1100px) and (min-width:861px){.panel-body{padding-left:12px;padding-right:12px}.rail-layout{column-gap:3px}.rails{column-gap:0}.names>span{font-size:10px;overflow-wrap:anywhere;padding-left:3px}}
   @media(max-width:860px){.panels{grid-template-columns:1fr}.hero{grid-template-columns:1fr minmax(305px,.9fr);gap:18px}.blueprint{padding:10px}.mast .wrap{gap:16px}nav{gap:16px}.atlas-grid{grid-template-columns:repeat(auto-fill,minmax(143px,1fr))}.notes{grid-template-columns:1fr}.names>span{font-size:12px}}
   @media(max-width:640px){.mast .wrap{min-height:54px;justify-content:space-between}.mast nav{display:none}.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.blueprint{max-width:100%}.trace{height:62px}.geometry{margin-top:2px}.section-head{flex-wrap:wrap;gap:10px}.specs{margin-top:14px}.panel-body{padding:12px}.rail-layout{grid-template-columns:1fr}.rails{grid-template-columns:42px 42px minmax(0,1fr)}.rails .tool{align-self:center}.rails+.rails{margin-top:6px;padding-top:6px;border-top:1px solid var(--edge)}.atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.names>span{font-size:12px}.wordmark{gap:7px}.topbar .tool:nth-child(3){margin-left:2px}.tool[data-bar=top]{width:26px}.state-name{min-width:43px}.swatch{font-size:9px}.tile figcaption{flex-wrap:wrap}}
-  @media print{.mast,.hero,#specimens,#atlas,#group-2,#group-3,.controls,.section-head button,#guide .notes>aside{display:none}body{background:white;color:black}.wrap{width:auto;padding:0}.notes{display:block}#guide{border:0;margin:0}.section-head{margin-top:0}.steps li{font-size:12pt}h2{font-size:22pt}}
+  @media print{.mast,.hero,#specimens,#atlas,#group-2,#group-3,#group-4,#group-5,#group-6,#group-7,.controls,.section-head button,#guide .notes>aside{display:none}body{background:white;color:black}.wrap{width:auto;padding:0}.notes{display:block}#guide{border:0;margin:0}.section-head{margin-top:0}.steps li{font-size:12pt}h2{font-size:22pt}}
 </style>
 </head>
 <body>
 <header class="mast">
   <div class="wrap">
     <a class="wordmark" href="#top"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#254ac4"/><g fill="none" stroke="white" stroke-width="1.3" stroke-linejoin="round"><path d="M5 22 13 7h4l8 15H5Z"/><path d="m11 19 4-7 4 7ZM7.2 18h3m-1.3-3.7h2.7"/></g></svg>Icon workshop</a>
-    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#atlas">Group 1 atlas</a><a href="#guide">Drawing guide</a></nav>
+    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#group-4">Group 4</a><a href="#group-5">Group 5</a><a href="#group-6">Group 6</a><a href="#group-7">Group 7</a><a href="#atlas">Group 1 atlas</a><a href="#guide">Drawing guide</a></nav>
     <button type="button" class="download" id="download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Get icon code</button>
   </div>
 </header>
 <main class="wrap" id="top">
   <header class="hero">
     <div><h1>Drafting icons</h1>
-      <p class="lead">A family of 64 tools for drawing, editing and navigating a 2D workspace.</p>
-      <div class="specs"><span>12–20 CSS px</span><span class="display" id="display-ratio"></span><span><a href="#group-3">Review Group 3 ↓</a></span></div>
+      <p class="lead">A family of 146 tools for drawing, editing and navigating a 2D workspace.</p>
+      <div class="specs"><span>12–20 CSS px</span><span class="display" id="display-ratio"></span><span><a href="#group-7">Review Group 7 ↓</a></span></div>
     </div>
     <figure class="blueprint"><figcaption><span>Geometry comparison</span><span>3× detail</span></figcaption><div class="geometry" id="geometry"></div></figure>
   </header>
@@ -195,6 +200,54 @@
       </div><div class="atlas-grid" id="g3-tiles" data-theme="light" data-state="normal"></div>
     </section>
   </section>
+  <section id="group-4" aria-labelledby="g4-title">
+    <div class="section-head"><div><h2 id="g4-title">Group 4 · Image / PDF and text tools</h2><p>Select any of the 19 tools to see its pixels enlarged on the same background.</p></div><label class="colour-choice">Fill colour <input id="fill-colour" type="color" value="#2563eb"></label></div>
+    <div class="panels" id="group-4-panels"></div>
+    <section id="group-4-atlas" aria-labelledby="g4-atlas-title">
+      <div class="section-head"><div><h3 id="g4-atlas-title">Group 4 pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="g4-theme" role="group" aria-label="Group 4 atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="g4-state" role="group" aria-label="Group 4 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="g4-tiles" data-theme="light" data-state="normal"></div>
+    </section>
+  </section>
+  <section id="group-5" aria-labelledby="g5-title">
+    <div class="section-head"><div><h2 id="g5-title">Group 5 · Align, Combine, Revision cloud and Shadow</h2><p>Select any of the 20 tools to see its pixels enlarged on the same background.</p></div></div>
+    <div class="panels" id="group-5-panels"></div>
+    <section id="group-5-atlas" aria-labelledby="g5-atlas-title">
+      <div class="section-head"><div><h3 id="g5-atlas-title">Group 5 pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="g5-theme" role="group" aria-label="Group 5 atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="g5-state" role="group" aria-label="Group 5 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="g5-tiles" data-theme="light" data-state="normal"></div>
+    </section>
+  </section>
+  <section id="group-6" aria-labelledby="g6-title">
+    <div class="section-head"><div><h2 id="g6-title">Group 6 · Arrowheads, Shapes and Conveyor</h2><p>Select any of the 21 tools to see its pixels enlarged on the same background.</p></div></div>
+    <div class="panels" id="group-6-panels"></div>
+    <section id="group-6-atlas" aria-labelledby="g6-atlas-title">
+      <div class="section-head"><div><h3 id="g6-atlas-title">Group 6 pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="g6-theme" role="group" aria-label="Group 6 atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="g6-state" role="group" aria-label="Group 6 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="g6-tiles" data-theme="light" data-state="normal"></div>
+    </section>
+  </section>
+  <section id="group-7" aria-labelledby="g7-title">
+    <div class="section-head"><div><h2 id="g7-title">Group 7 · Toolbar, Construction and Array</h2><p>Select any of the 22 tools to see its pixels enlarged on the same background.</p></div></div>
+    <div class="panels" id="group-7-panels"></div>
+    <section id="group-7-atlas" aria-labelledby="g7-atlas-title">
+      <div class="section-head"><div><h3 id="g7-atlas-title">Group 7 pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="g7-theme" role="group" aria-label="Group 7 atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="g7-state" role="group" aria-label="Group 7 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="g7-tiles" data-theme="light" data-state="normal"></div>
+    </section>
+  </section>
   <section id="atlas" aria-labelledby="atlas-title">
     <div class="section-head"><div><h2 id="atlas-title">Group 1 pixel atlas</h2><p>Each screen pixel is enlarged to a 6 × 6 block. Labels give the original screen-pixel dimensions.</p></div>
       <div class="controls">
@@ -225,7 +278,7 @@
 &lt;/script&gt;</code></pre>
           <p>Centre the icon with <code>display:grid; place-items:center; padding:0</code> on the button. Use 36 × 36 CSS pixels for side buttons and a height of 24 for top buttons. Set button <code>color</code> to <code>#1e1e1e</code> or <code>#f2f2f2</code>. Set the matching bar background to <code>#ffffff</code> or <code>#2c2c2c</code>, and the active background to <code>#d6e4fc</code> or <code>#2f4b75</code>. Keep the icon at its supplied size.</p>
           <p>To add a named drawing, copy an entry in <code>drawings</code>. A box takes its left, top, right and bottom coordinates. A ring takes its centre and radius. Paths accept SVG path text from a vector editor. Put <code>@</code> before a coordinate to fit it to a screen-pixel stroke centre.</p>
-          <p>Parts inherit the button’s text colour. Wrap an accent in <code>p.ink("pink", () =&gt; p.stroke(path))</code>. The shade uses that button’s ink at 45%. Set the theme variables on the enclosing toolbar. <code>--icon-dark</code> switches the seven Opacity steps together. For Text style, set <code>--icon-live</code> on its button to the chosen text colour.</p>
+          <p>Parts inherit the button’s text colour. Wrap an accent in <code>p.ink("pink", () =&gt; p.stroke(path))</code>. The shade uses that button’s ink at 45%. Set the theme variables on the enclosing toolbar. <code>--icon-dark</code> switches the seven Opacity steps together. For Text style and Fill areas, set <code>--icon-live</code> on the button to its chosen colour.</p>
           <pre><code>[data-theme=light] { --icon-red:#dc2626; --icon-green:#16a34a; --icon-tone:#b3b3b3; --icon-pink:#c026d3; --icon-dark:0; }
 [data-theme=dark]  { --icon-red:#f87171; --icon-green:#4ade80; --icon-tone:#808080; --icon-pink:#e879f9; --icon-dark:1; }</code></pre>
           <pre><code>"new-box": ["New box", 20, p =&gt; {
@@ -309,6 +362,95 @@
     <div class="lower-line">
       <div class="cluster"><span class="app-label">Modify</span><button data-icon="cut"></button><button data-icon="extend"></button><button data-icon="offset"></button></div>
       <div class="app-menu"><span class="app-label">Modify menu</span><div class="cluster"><button data-icon="combine">Combine</button><button data-icon="resize">Resize</button></div></div>
+    </div>
+  </div>
+</template>
+<template id="image-template">
+  <div class="scene">
+    <h4></h4>
+    <div class="app-line">
+      <div class="cluster"><span class="app-label">Image / PDF</span>
+        <button data-icon="crop"></button><button data-icon="cut-out"></button><button data-icon="background"></button>
+        <button data-icon="line-colours"></button><button data-icon="fill-areas"></button>
+      </div>
+    </div>
+    <div class="app-line">
+      <div class="cluster"><span class="app-label">Black and white</span><button class="field" data-icon="black-white">128</button></div>
+      <div class="cluster"><span class="app-label">Line thickness</span><button class="field" data-icon="line-thickness">2 <span class="suffix">px</span></button></div>
+      <div class="cluster"><span class="app-label">Close gaps</span><button class="field" data-icon="gap">1 <span class="suffix">px</span></button></div>
+    </div>
+    <div class="lower-line">
+      <div class="app-menu"><span class="app-label">Text alignment</span>
+        <div class="cluster"><button data-icon="text-left"></button><button data-icon="text-centre"></button><button data-icon="text-right"></button></div>
+        <div class="cluster"><button data-icon="text-top"></button><button data-icon="text-middle"></button><button data-icon="text-bottom"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Crop menu</span>
+        <button data-icon="free-crop">Crop to a free shape</button><button data-icon="show-all">Show everything again</button>
+      </div>
+      <div class="app-menu"><span class="app-label">Commands</span>
+        <button data-icon="trash">Clear</button><button data-icon="resize-by-factor">Resize by a factor</button><button data-icon="plan-scale">Plan scale</button>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="menu-template">
+  <div class="scene">
+    <h4></h4>
+    <div class="lower-line">
+      <div class="app-menu"><span class="app-label">Align</span>
+        <div class="cluster"><button data-icon="align-centres"></button><button data-icon="align-right"></button><button data-icon="align-top"></button><button data-icon="align-middles"></button><button data-icon="align-bottom"></button><button data-icon="distribute-across"></button><button data-icon="distribute-down"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Combine</span>
+        <div class="cluster"><button data-icon="minus-front"></button><button data-icon="intersect"></button><button data-icon="exclude"></button><button data-icon="divide"></button><button data-icon="join-lines"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Revision cloud</span>
+        <div class="cluster"><button data-icon="cloud-small"></button><button data-icon="cloud-medium"></button><button data-icon="cloud-large"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Shadow</span>
+        <div class="cluster"><button data-icon="shadow-none"></button><button data-icon="shadow-soft"></button><button data-icon="shadow-hard"></button><button data-icon="shadow-glow"></button></div>
+      </div>
+    </div>
+    <div class="app-line"><div class="cluster"><span class="app-label">Hatch spacing</span><button class="field" data-icon="hatch-spacing">4 <span class="suffix">mm</span></button></div></div>
+  </div>
+</template>
+<template id="shape-menu-template">
+  <div class="scene">
+    <h4></h4>
+    <div class="lower-line">
+      <div class="app-menu"><span class="app-label">Arrowheads</span>
+        <div class="cluster"><button data-icon="head-filled"></button><button data-icon="head-open"></button><button data-icon="head-dot"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Shapes</span>
+        <div class="cluster"><button data-icon="circle-16"></button><button data-icon="oval-16"></button><button data-icon="rectangle-16"></button><button data-icon="rounded-16"></button><button data-icon="triangle-16"></button></div>
+        <div class="cluster"><button data-icon="right-triangle-16"></button><button data-icon="diamond-16"></button><button data-icon="pentagon-16"></button><button data-icon="hexagon-16"></button><button data-icon="octagon-16"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Conveyor</span>
+        <div class="cluster"><button data-icon="belt-16"></button><button data-icon="screw-16"></button><button data-icon="conveyor-plan"></button><button data-icon="conveyor-side"></button></div>
+        <div class="cluster"><button data-icon="arrows-off"></button><button data-icon="arrows-one-way"></button><button data-icon="arrows-reverse"></button><button data-icon="arrows-both"></button></div>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="toolbar-menu-template">
+  <div class="scene">
+    <h4></h4>
+    <div class="lower-line">
+      <div class="app-menu"><span class="app-label">Left toolbar</span>
+        <div class="tool-palette"><button data-icon="callout-on-line"></button><button data-icon="callout-note"></button><button data-icon="height-section"></button><button data-icon="height-top-view"></button><button data-icon="oval"></button><button data-icon="rounded-rectangle"></button><button data-icon="right-triangle"></button><button data-icon="diamond"></button><button data-icon="pentagon"></button><button data-icon="hexagon"></button><button data-icon="octagon"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Construction</span>
+        <div class="cluster"><button data-icon="construction-line-16"></button><button data-icon="construction-cross"></button><button data-icon="snap-point-16"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Array</span>
+        <div class="cluster"><button data-icon="go-right"></button><button data-icon="go-up"></button><button data-icon="turn-ccw"></button></div>
+        <div class="cluster"><button data-icon="go-left"></button><button data-icon="go-down"></button><button data-icon="turn-cw"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Colour</span>
+        <div class="cluster"><button data-icon="colour-picker"></button></div>
+      </div>
+      <div class="app-menu"><span class="app-label">Context menu</span>
+        <button class="submenu-row" data-icon="submenu-arrow">Shapes</button>
+      </div>
     </div>
   </div>
 </template>
@@ -405,7 +547,9 @@
       p.disc(5.1, 13.65, 1.8);
     }],
     undo: ["Undo", 18, p => {
-      p.stroke("M @3.5 @6.5 H 10.5 C 16.2 @6.5 16.2 @14.5 10.5 @14.5 H 8");
+      const top = p.fit(6.5), bottom = p.fit(14.5);
+      const radius = (bottom-top)/2, tangent = p.fit(14.8)-radius;
+      p.stroke(`M @3.5 ${top} H ${tangent} a ${radius} ${radius} 0 0 1 0 ${2*radius} H 8`);
       p.stroke("M 6.7 3.3 L @3.5 @6.5 L 6.7 9.7", 1.06, "round");
     }],
     redo: ["Redo", 18, p => {
@@ -552,15 +696,11 @@
       p.strokeCircle(lo+r, lo+r, r, 1.06);
     }],
     group: ["Group", 16, p => {
-      // The same two corners and centre dash on every side.
-      const lo = p.fit(1.5), hi = p.fit(14.5), tip = p.edge(4);
-      const start = p.edge(6), end = 16-start;
-      p.stroke(`M ${lo} ${tip} V ${lo} H ${tip} M ${16-tip} ${lo} H ${hi} V ${tip}
-        M ${lo} ${16-tip} V ${hi} H ${tip} M ${16-tip} ${hi} H ${hi} V ${16-tip}
-        M ${start} ${lo} H ${end} M ${start} ${hi} H ${end}
-        M ${lo} ${start} V ${end} M ${hi} ${start} V ${end}`);
-      p.box(4.5, 4.5, 7.5, 7.5);
-      p.ring(10, 10, 1.9);
+      const lo = p.fit(1.5), hi = p.fit(14.5), end = p.edge(5);
+      p.stroke(`M ${lo} ${end} V ${lo} H ${end} M ${16-end} ${lo} H ${hi} V ${end}
+        M ${lo} ${16-end} V ${hi} H ${end} M ${16-end} ${hi} H ${hi} V ${16-end}`);
+      p.box(3.5, 3.5, 6.5, 6.5);
+      p.ring(10, 10, 2.4);
     }],
     mirror: ["Mirror left – right", 16, p => {
       const x = p.fit(8);
@@ -703,9 +843,462 @@
         M ${hi} ${16-end} V ${hi} H ${16-end}`);
       p.box(1.5, 8.5, 7.5, 14.5);
       p.stroke("M @7.5 @8.5 L @11.5 @4.5", 1.08);
-      p.stroke("M @8.5 @4.5 H @11.5 V @7.5");
-    }]
+      const tipX = p.fit(11.5), tipY = p.fit(4.5);
+      const wing = Math.round(2.6*p.scale)/p.scale;
+      // Ease the extra ink where the two-pixel shaft meets the corner.
+      const headWeight = p.baseWidth*p.scale >= 2 ? 0.78 : 1;
+      p.stroke(`M ${tipX-wing} ${tipY} H ${tipX} V ${tipY+wing}`, headWeight);
+    }],
+
+    // Group 4. Image / PDF controls, text alignment and number fields.
+    crop: ["Crop", 16, p => {
+      const end = p.edge(1);
+      p.stroke(`M @4.5 ${end} V @11.5 H ${16-end} M ${end} @4.5 H @11.5 V ${16-end}`);
+    }],
+    "cut-out": ["Cut out", 16, p => {
+      const left = p.fit(2), right = p.fit(6.5), r = (right-left)/2;
+      const cx = left+r, cy = p.fit(14.5)-r;
+      const x = cx+r/Math.SQRT2, y = cy-r/Math.SQRT2;
+      const rise = y-2;
+      p.stroke(`M ${x} ${y} l ${rise} ${-rise} M ${16-x} ${y} l ${-rise} ${-rise}`, 1.08);
+      p.strokeCircle(cx, cy, r, 1.06);
+      p.strokeCircle(16-cx, cy, r, 1.06);
+    }],
+    background: ["Background (see-through)", 16, p => {
+      const cell = Math.round(4*p.scale), pen = Math.round(p.baseWidth*p.scale);
+      const inside = Math.floor((p.pixels-3*cell)/2);
+      const lo = (inside-pen/2)/p.scale, hi = (inside+3*cell+pen/2)/p.scale;
+      p.box(lo, lo, hi, hi);
+      for (const [col,row] of [[0,0],[2,0],[1,1],[0,2],[2,2]]) {
+        const x = inside+col*cell, y = inside+row*cell;
+        p.block(x/p.scale, y/p.scale, (x+cell)/p.scale, (y+cell)/p.scale);
+      }
+    }],
+    "line-colours": ["Line colours", 16, p => {
+      // Translate the two rising segments by whole pixels; both climb at 2:1.
+      const x = p.edge(1.5), y = p.fit(12.5), unit = Math.round(2*p.scale)/p.scale;
+      const rise = Math.round(3*p.scale)/p.scale, peak = Math.round(4*p.scale)/p.scale;
+      p.stroke(`M ${x} ${y} l ${rise} ${-2*rise} l ${unit} ${2*unit}
+        l ${peak} ${-2*peak} l ${peak} ${2*peak}`, 1.06, "round");
+    }],
+    "fill-areas": ["Fill areas", 16, p => {
+      const face = roundedSquare(p.fit(2.5), p.fit(13.5));
+      p.ink("live", () => p.fill(face));
+      p.stroke(face);
+    }],
+    "text-left": ["Align text left", 16, p => textRows(p, "left")],
+    "text-centre": ["Centre text", 16, p => textRows(p, "centre")],
+    "text-right": ["Align text right", 16, p => textRows(p, "right")],
+    "text-top": ["Text at the top", 16, p => framedText(p, "top")],
+    "text-middle": ["Text in the middle", 16, p => framedText(p, "middle")],
+    "text-bottom": ["Text at the bottom", 16, p => framedText(p, "bottom")],
+    "free-crop": ["Crop to a free shape", 16, p => {
+      const x = p.fit(2.5), y = p.fit(7.5);
+      p.stroke(`M ${x} ${y} l 4 -4 L @12.5 6.5 V 9.5 l -4 4 L 4.5 11.5 Z`);
+      const half = Math.round(p.scale)/p.scale+p.baseWidth/2;
+      p.block(x-half, y-half, x+half, y+half);
+    }],
+    "show-all": ["Show everything again", 16, p => {
+      const c = p.fit(8), r = Math.round(6*p.scale)/p.scale;
+      const arm = (Math.round(2.5*p.scale)+p.baseWidth*p.scale/2)/p.scale;
+      p.stroke(roundedSquare(c-r, c+r));
+      p.stroke(`M ${c-arm} ${c} H ${c+arm} M ${c} ${c-arm} V ${c+arm}`);
+    }],
+    "black-white": ["Black and white", 13, p => {
+      const c = 6.5, r = c-p.fit(1.5);
+      p.fill(`M ${c} ${c-r} a ${r} ${r} 0 0 1 0 ${2*r} Z`);
+      p.strokeCircle(c, c, r, 1.06);
+    }],
+    "line-thickness": ["Line thickness", 13, p => p.block(1, 5, 12, 8)],
+    trash: ["Clear", 16, p => {
+      const pitch = Math.round(2.75*p.scale)/p.scale;
+      const left = p.fit(8-1.5*pitch), right = left+3*pitch;
+      const a = left+pitch, b = right-pitch, overhang = Math.round(1.5*p.scale)/p.scale;
+      p.stroke(`M ${left-overhang-p.baseWidth/2} @4.5 H ${right+overhang+p.baseWidth/2}
+        M ${a} @4.5 V @2 H ${b} V @4.5 M ${left} @4.5 V @13.5 H ${right} V @4.5
+        M ${a} ${p.edge(7)} V ${p.edge(12)} M ${b} ${p.edge(7)} V ${p.edge(12)}`);
+    }],
+    gap: ["Close gaps", 13, p => {
+      const y = p.fit(6.5), half = Math.round(2.5*p.scale)/p.scale+p.baseWidth/2;
+      p.stroke(`M 0 ${y} H @4.5 M @8.5 ${y} H 13 M @4.5 ${y-half} V ${y+half}
+        M @8.5 ${y-half} V ${y+half}`);
+    }],
+    "resize-by-factor": ["Resize by a factor", 16, p => {
+      p.box(1.5, 6.5, 9.5, 14.5);
+      greyFace(p, "M @1.5 @9.5 H @6.5 V @14.5 H @1.5 Z");
+      p.stroke("M 10.5 1 l 4 4 M 14.5 1 l -4 4");
+    }],
+    "plan-scale": ["Plan scale", 16, p => {
+      const pitch = Math.round(3*p.scale)/p.scale;
+      const left = p.fit(8-2*pitch), right = left+4*pitch;
+      p.box(left, 3.5, right, 7.5);
+      for (let i = 1; i < 4; i++) {
+        const x = left+i*pitch;
+        const end = i === 2 ? p.fit(7.5) : p.edge(5.5);
+        p.stroke(`M ${x} @3.5 V ${end}`);
+      }
+      p.stroke(`M ${left} ${p.edge(10)} V ${p.edge(14)} M ${right} ${p.edge(10)} V ${p.edge(14)}
+        M ${left} @12.5 H ${right}`);
+    }],
+
+    // Group 5. Menu companions and the hatch spacing field.
+    "align-centres": ["Align centres", 16, p => alignBars(p, "centre", false)],
+    "align-right": ["Align right edges", 16, p => alignBars(p, "end", false)],
+    "align-top": ["Align top edges", 16, p => alignBars(p, "start", true)],
+    "align-middles": ["Align middles", 16, p => alignBars(p, "centre", true)],
+    "align-bottom": ["Align bottom edges", 16, p => alignBars(p, "end", true)],
+    "distribute-across": ["Same gaps, left to right", 16, p => distributeBars(p, false)],
+    "distribute-down": ["Same gaps, top to bottom", 16, p => distributeBars(p, true)],
+    "minus-front": ["Minus front", 16, p => combineShapes(p, "minus")],
+    intersect: ["Intersect", 16, p => combineShapes(p, "intersect")],
+    exclude: ["Exclude", 16, p => combineShapes(p, "exclude")],
+    divide: ["Divide", 16, p => combineShapes(p, "divide")],
+    "join-lines": ["Join lines", 16, p => {
+      const x = p.fit(8), y = p.fit(6.5);
+      const reach = Math.round(3*p.scale)/p.scale;
+      const halfNode = Math.max(1, Math.round(p.scale))/p.scale + p.baseWidth/2;
+      p.stroke(`M 2 12 L ${x-reach} ${y} H ${x+reach} l 4 -4`, 1, "round");
+      p.block(x-halfNode, y-halfNode, x+halfNode, y+halfNode);
+      dashRun(p, p.edge(3), p.edge(13), p.fit(14.5), false);
+    }],
+    "cloud-small": ["Revision cloud: small bumps", 16, p => {
+      // Four shallow lobes across and two down. The corner lobes turn
+      // continuously onto the sides; the medium cloud has three wider crowns.
+      p.stroke("M 2.6 5.1 C 2.6 3.25 4.45 2.75 5.25 4.5 C 5.75 2.65 7.45 2.55 8 4.4 C 8.55 2.55 10.25 2.65 10.75 4.5 C 11.55 2.75 13.4 3.25 13.4 5.1 C 15.15 5.15 15.15 7.35 13.6 8 C 15.15 8.65 15.15 10.85 13.4 10.9 C 13.4 12.75 11.55 13.25 10.75 11.5 C 10.25 13.35 8.55 13.45 8 11.6 C 7.45 13.45 5.75 13.35 5.25 11.5 C 4.45 13.25 2.6 12.75 2.6 10.9 C .85 10.85 .85 8.65 2.4 8 C .85 7.35 .85 5.15 2.6 5.1 Z", 1.06, "round");
+    }],
+    "cloud-medium": ["Revision cloud: medium bumps", 16, p => {
+      // The toolbar cloud at four fifths of its size, with the menu pen.
+      p.stroke("M 3.12 4.96 C 3.12 2.84 5.68 2.56 6.4 4.44 C 6.84 2.24 9.16 2.24 9.6 4.44 C 10.32 2.56 12.88 2.84 12.88 4.96 C 15.04 4.96 15.16 7.48 13.36 8 C 15.16 8.52 15.04 11.04 12.88 11.04 C 12.88 13.16 10.32 13.44 9.6 11.56 C 9.16 13.76 6.84 13.76 6.4 11.56 C 5.68 13.44 3.12 13.16 3.12 11.04 C .96 11.04 .84 8.52 2.64 8 C .84 7.48 .96 4.96 3.12 4.96 Z", 1.06, "round");
+    }],
+    "cloud-large": ["Revision cloud: large bumps", 16, p => scallopedCloud(p, 2, 1, 4.1, 5.25)],
+    "shadow-none": ["Shadow: none", 16, p => shadowSquare(p, "none")],
+    "shadow-soft": ["Shadow: soft", 16, p => shadowSquare(p, "soft")],
+    "shadow-hard": ["Shadow: hard", 16, p => shadowSquare(p, "hard")],
+    "shadow-glow": ["Shadow: glow", 16, p => shadowSquare(p, "glow")],
+    "hatch-spacing": ["Hatch spacing", 13, p => {
+      const left = p.fit(1.5), right = 13-left, y = p.fit(6.5);
+      const arm = Math.max(1, Math.round(2.5*p.scale))/p.scale;
+      p.stroke(`M ${left} ${y} H ${right} M ${left+arm} ${y-arm} L ${left} ${y} l ${arm} ${arm}
+        M ${right-arm} ${y-arm} L ${right} ${y} l ${-arm} ${arm}`, 1, "round");
+    }],
+
+    // Group 6. Arrowhead, shape and conveyor menus, drawn at 16 CSS pixels.
+    "head-filled": ["Arrowhead: filled", 16, p => {
+      const y = p.fit(8), tip = p.fit(13.5), base = p.edge(9);
+      p.stroke(`M @2.5 ${y} H ${base + p.baseWidth / 2}`);
+      p.fill(`M ${base} ${y-2.6} L ${tip} ${y} L ${base} ${y+2.6} Z`);
+    }],
+    "head-open": ["Arrowhead: open", 16, p => arrowEnd(p, "end")],
+    "head-dot": ["Arrowhead: dot", 16, p => {
+      const y = p.fit(8), r = p.fit(2.5), x = p.edge(14) - r;
+      p.stroke(`M @2.5 ${y} H ${x}`);
+      p.disc(x, y, r);
+    }],
+    "circle-16": ["Circle (small)", 16, p => p.ring(8, 8, 5.5)],
+    "oval-16": ["Oval (small)", 16, p => {
+      const rx = 8 - p.fit(1.5), ry = 8 - p.fit(3.5);
+      p.stroke(`M ${8-rx} 8 a ${rx} ${ry} 0 1 0 ${2*rx} 0 a ${rx} ${ry} 0 1 0 ${-2*rx} 0 Z`, 1.06);
+    }],
+    "rectangle-16": ["Rectangle (small)", 16, p => p.box(2.5, 4.5, 13.5, 11.5)],
+    "rounded-16": ["Rounded rectangle (small)", 16, p => {
+      const l = p.fit(2.5), t = p.fit(4.5), r = 2, arc = `a ${r} ${r} 0 0 1`;
+      p.stroke(`M ${l+r} ${t} H ${16-l-r} ${arc} ${r} ${r} V ${16-t-r} ${arc} ${-r} ${r}
+        H ${l+r} ${arc} ${-r} ${-r} V ${t+r} ${arc} ${r} ${-r} Z`);
+    }],
+    "triangle-16": ["Triangle (small)", 16, p => p.stroke("M 8 2.5 L 14 @13.5 H 2 Z", 1, "round")],
+    "right-triangle-16": ["Right-angled triangle (small)", 16, p => p.stroke("M @2.5 @2.5 V @13.5 H @13.5 Z", 1, "round")],
+    "diamond-16": ["Diamond (small)", 16, p => {
+      // Put all four 45-degree sides through pixel centres at each size.
+      const r = Math.round(6.4*p.scale)/p.scale;
+      p.stroke(`M 8 ${8-r} L ${8+r} 8 L 8 ${8+r} L ${8-r} 8 Z`);
+    }],
+    "pentagon-16": ["Pentagon (small)", 16, p => p.stroke("M 8 1.8 L 14.4 6.5 L 12 @13.5 H 4 L 1.6 6.5 Z")],
+    "hexagon-16": ["Hexagon (small)", 16, p => p.stroke("M 5 @2.5 H 11 L 14.5 8 L 11 @13.5 H 5 L 1.5 8 Z")],
+    "octagon-16": ["Octagon (small)", 16, p => p.stroke("M @5.5 @1.5 H @10.5 L @14.5 @5.5 V @10.5 L @10.5 @14.5 H @5.5 L @1.5 @10.5 V @5.5 Z")],
+    "belt-16": ["Conveyor: belt", 16, p => {
+      conveyorFrame(p, 5.5);
+      p.fill("M 7 6.6 L 10 8 L 7 9.4 Z");
+    }],
+    "screw-16": ["Conveyor: screw", 16, p => {
+      const top = p.fit(5.5), left = p.fit(6.5), right = p.fit(14.5);
+      const driveLeft = p.fit(1.2), driveRight = p.fit(5.2);
+      const radius = (driveRight-driveLeft)/2, cx = driveLeft+radius;
+      p.block(driveRight-p.baseWidth/2, 7, left, 9);
+      p.strokeCircle(cx, 8, radius, 1.06);
+      p.box(6.5, 5.5, 14.5, 10.5);
+      const pitch = Math.round((right-left)*p.scale/2) / p.scale;
+      for (const offset of [-pitch/2, pitch/2]) {
+        const mid = (left+right)/2 + offset;
+        p.stroke(`M ${mid-0.25*pitch} ${16-top} L ${mid+0.25*pitch} ${top}`);
+      }
+    }],
+    "conveyor-plan": ["Conveyor: plan view", 16, p => conveyorFrame(p, 4.5)],
+    "conveyor-side": ["Conveyor: side view", 16, p => {
+      const t = p.fit(4.9), r = 8-t, x = p.fit(1.5)+r;
+      p.stroke(`M ${x} ${t} H ${16-x} a ${r} ${r} 0 0 1 0 ${2*r} H ${x} a ${r} ${r} 0 0 1 0 ${-2*r} Z`);
+      p.disc(x, 8, 1.15);
+      p.disc(16-x, 8, 1.15);
+    }],
+    "arrows-off": ["Conveyor arrows: off", 16, p => conveyorArrows(p, "off")],
+    "arrows-one-way": ["Conveyor arrows: one way", 16, p => conveyorArrows(p, "right")],
+    "arrows-reverse": ["Conveyor arrows: reverse", 16, p => conveyorArrows(p, "left")],
+    "arrows-both": ["Conveyor arrows: both ways", 16, p => conveyorArrows(p, "both")],
+
+    // Group 7. Toolbar tools, Construction menu and Array panel.
+    "callout-on-line": ["Callout on a line", 20, p => {
+      const elbow = p.fit(8.5), rail = p.fit(11.5);
+      p.stroke(`M ${elbow-5} ${rail+5} L ${elbow} ${rail} H ${p.edge(18)}`, 1);
+      p.stroke("M 11.7 5.9 L @13.5 4.3 V 8.8", 1, "round");
+      p.block(2, 15, 5, 18);
+    }],
+    "callout-note": ["Note", 20, p => {
+      const x = p.fit(3.5), y = p.fit(16.5), rail = p.fit(11.5);
+      p.stroke(`M ${p.edge(18)} ${rail} H ${x+y-rail} L ${x} ${y} M ${x} ${y-4} V ${y} H ${x+4}`);
+      const pitch = Math.round(3*p.scale)/p.scale;
+      p.stroke(`M ${p.edge(10)} ${rail-2*pitch} H ${p.edge(18)} M ${p.edge(10)} ${rail-pitch} H ${p.edge(15)}`);
+    }],
+    "height-section": ["Height mark: section", 20, p => {
+      const x = p.fit(15.5), y = p.fit(4.5), arm = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${p.edge(2)} @16.5 H ${p.edge(18)} M ${x-arm} ${y} H ${x+arm} M ${x} ${y-arm} V ${y+arm}`);
+      const triangle = "M 3.5 @8.5 H 11.5 L 7.5 @16.5 Z";
+      p.clear(triangle);
+      p.stroke(triangle, 1, "round");
+    }],
+    "height-top-view": ["Height mark: top view", 20, p => {
+      const x = p.fit(6.5), y = p.fit(10), r = Math.round(5*p.scale)/p.scale;
+      const arc = `a ${r} ${r} 0 0 1`;
+      p.fill(`M ${x} ${y} v ${-r} ${arc} ${r} ${r} Z M ${x} ${y} v ${r} ${arc} ${-r} ${-r} Z`);
+      p.strokeCircle(x, y, r, 1.06);
+      const plus = p.fit(16.5), arm = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${plus-arm} ${y} H ${plus+arm} M ${plus} ${y-arm} V ${y+arm}`);
+    }],
+    "construction-line-16": ["Construction line (small)", 16, p => {
+      p.ink("red", () => p.stroke("M 1.6 12.8 L 14.4 3.2", 1.07));
+      p.disc(4.8, 10.4, 1.65);
+    }],
+    "construction-cross": ["Construction cross", 16, p => {
+      const c = p.fit(8), arm = c-p.edge(1.5);
+      p.ink("red", () => p.stroke(`M ${c-arm} ${c} H ${c+arm} M ${c} ${c-arm} V ${c+arm}`));
+      p.disc(c, c, 1.65);
+    }],
+    "snap-point-16": ["Snap point (small)", 16, p => {
+      const x = p.fit(10.5), y = p.fit(5.5), r = Math.round(3*p.scale)/p.scale;
+      const arm = r + p.baseWidth/2 + 1/p.scale;
+      const gap = p.baseWidth;
+      p.stroke(`M ${p.edge(1)} ${y} H ${x-arm-gap} M ${x} ${y+arm+gap} V ${p.edge(15)}`);
+      p.ink("pink", () => {
+        p.strokeCircle(x, y, r, 1.04);
+        p.stroke(`M ${x-arm} ${y} H ${x+arm} M ${x} ${y-arm} V ${y+arm}`);
+      });
+    }],
+    oval: ["Oval", 20, p => {
+      const rx = 10-p.fit(2.5), ry = 10-p.fit(4.5);
+      p.stroke(`M ${10-rx} 10 a ${rx} ${ry} 0 1 0 ${2*rx} 0 a ${rx} ${ry} 0 1 0 ${-2*rx} 0 Z`, 1.06);
+    }],
+    "rounded-rectangle": ["Rounded rectangle", 20, p => {
+      const l = p.fit(3.5), t = p.fit(5.5), r = 2.5, arc = `a ${r} ${r} 0 0 1`;
+      p.stroke(`M ${l+r} ${t} H ${20-l-r} ${arc} ${r} ${r} V ${20-t-r} ${arc} ${-r} ${r}
+        H ${l+r} ${arc} ${-r} ${-r} V ${t+r} ${arc} ${r} ${-r} Z`);
+    }],
+    "right-triangle": ["Right-angled triangle", 20, p => p.stroke("M @3.5 @3.5 V @16.5 H @16.5 Z", 1, "round")],
+    diamond: ["Diamond", 20, p => {
+      const r = Math.round(7.8*p.scale)/p.scale;
+      p.stroke(`M 10 ${10-r} L ${10+r} 10 L 10 ${10+r} L ${10-r} 10 Z`);
+    }],
+    pentagon: ["Pentagon", 20, p => p.stroke("M 10 2.5 L 17.6 8 L 14.7 @16.5 H 5.3 L 2.4 8 Z")],
+    hexagon: ["Hexagon", 20, p => p.stroke("M 6.25 @3.5 H 13.75 L 17.5 10 L 13.75 @16.5 H 6.25 L 2.5 10 Z")],
+    octagon: ["Octagon", 20, p => p.stroke("M @6.75 @2.5 H @13.25 L @17.5 @6.75 V @13.25 L @13.25 @17.5 H @6.75 L @2.5 @13.25 V @6.75 Z")],
+    "go-right": ["Direction: right", 16, p => arrayDirection(p, false, false)],
+    "go-up": ["Direction: up", 16, p => arrayDirection(p, true, true)],
+    "turn-ccw": ["Counter-clockwise", 16, p => arrayTurn(p, false)],
+    "go-left": ["Direction: left", 16, p => arrayDirection(p, false, true)],
+    "go-down": ["Direction: down", 16, p => arrayDirection(p, true, false)],
+    "turn-cw": ["Clockwise", 16, p => arrayTurn(p, true)],
+    "colour-picker": ["Pick a colour", 16, p => {
+      // The rubber grip is solid. A single collar separates it from the open glass tube.
+      p.fill("M 7.5 5.5 L 11 2 H 13 L 14 3 V 5 L 10.5 8.5 Z");
+      p.stroke("M 7.5 5.5 L 3 10 V 12 L 2 13 V 14 H 3 L 4 13 H 6 L 10.5 8.5", 1);
+      p.stroke("M 6.25 4.25 L 11.75 9.75", 1.06);
+    }],
+    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)]
   };
+
+  function arrayDirection(p, vertical, reverse) {
+    const axis = p.fit(8), tip = p.fit(13.5), wing = Math.round(3.5*p.scale)/p.scale;
+    const point = (along, across) => {
+      const pos = reverse ? 16-along : along;
+      return vertical ? `${across} ${pos}` : `${pos} ${across}`;
+    };
+    p.stroke(`M ${point(p.edge(2), axis)} L ${point(tip, axis)}`);
+    p.stroke(`M ${point(tip-wing, axis-wing)} L ${point(tip, axis)} L ${point(tip-wing, axis+wing)}`, 1.04);
+  }
+
+  function arrayTurn(p, clockwise) {
+    // An odd-width pivot has its centre halfway through a physical pixel.
+    const side = Math.round(2*p.scale)/p.scale;
+    const left = p.edge(6), top = p.edge(9);
+    const x = clockwise ? left+side/2 : 16-left-side/2, y = top+side/2;
+    const r = y-p.fit(5), dir = clockwise ? 1 : -1, end = x+dir*r;
+    p.stroke(`M ${x-dir*r} ${y} A ${r} ${r} 0 0 ${clockwise ? 1 : 0} ${end} ${y}`, 1.06);
+    const wing = Math.round(2.8*p.scale)/p.scale;
+    p.fill(`M ${end-wing} ${y} H ${end+wing} L ${end} ${y+wing} Z`);
+    p.block(x-side/2, top, x+side/2, top+side);
+  }
+
+  function conveyorFrame(p, top) {
+    p.box(1.5, top, 14.5, 16-top);
+    const end = p.edge(top-1.5);
+    p.stroke(`M @4.5 ${end} V ${16-end} M @11.5 ${end} V ${16-end}`);
+  }
+
+  function conveyorArrows(p, mode) {
+    const axis = p.fit(8), halfDot = p.baseWidth/2;
+    const pitch = Math.round(3*p.scale)/p.scale;
+    function dot(x) {
+      p.block(x-halfDot, axis-halfDot, x+halfDot, axis+halfDot);
+    }
+    function head(base, tip) {
+      p.fill(`M ${base} ${axis-3.2} L ${tip} ${axis} L ${base} ${axis+3.2} Z`);
+    }
+    if (mode === "both") {
+      head(axis-pitch, axis-2*pitch);
+      dot(axis);
+      head(axis+pitch, axis+2*pitch);
+    } else {
+      for (const step of [-2, -1, 1, 2]) dot(axis+step*pitch);
+      if (mode === "off") dot(axis);
+      else {
+        const half = (mode === "right" ? 1 : -1)*pitch/2;
+        head(axis-half, axis+half);
+      }
+    }
+  }
+
+  function rectPath(left, top, right, bottom) {
+    return `M ${left} ${top} H ${right} V ${bottom} H ${left} Z`;
+  }
+
+  function alignBars(p, align, vertical) {
+    const start = p.fit(4.5), centre = p.fit(8);
+    for (const [end, top, bottom] of [[14.5, 3.5, 6.5], [10.5, 9.5, 12.5]]) {
+      let a = start, b = p.fit(end);
+      if (align === "end") [a, b] = [16-b, 16-a];
+      if (align === "centre") {
+        const half = Math.round((b-a)*p.scale/2)/p.scale;
+        a = centre-half;
+        b = centre+half;
+      }
+      const lo = p.fit(top), hi = p.fit(bottom);
+      greyFace(p, vertical ? rectPath(lo, a, hi, b) : rectPath(a, lo, b, hi));
+    }
+    const rail = {start:p.fit(1.5), end:p.fit(14.5), centre}[align];
+    const a = p.edge(1), b = 16-a;
+    p.stroke(vertical ? `M ${a} ${rail} H ${b}` : `M ${rail} ${a} V ${b}`);
+  }
+
+  function distributeBars(p, horizontal) {
+    const span = Math.max(Math.round(2*p.scale), Math.round(p.baseWidth*p.scale)+1);
+    const pitch = Math.max(Math.round(5*p.scale), span + 1 + Math.round(p.baseWidth*p.scale));
+    const first = p.fit(8-span/(2*p.scale))-pitch/p.scale;
+    const lo = p.fit(3.5), hi = 16-lo;
+    for (let i = 0; i < 3; i++) {
+      const a = first+i*pitch/p.scale, b = a+span/p.scale;
+      greyFace(p, horizontal ? rectPath(lo, a, hi, b) : rectPath(a, lo, b, hi));
+    }
+  }
+
+  // The two end dashes mirror each other. The middle dash absorbs rounding.
+  function dashRun(p, start, end, rail, vertical) {
+    const span = Math.round((end-start)*p.scale);
+    const gap = Math.max(1, Math.round(span/7));
+    const cap = Math.max(1, Math.round((span-2*gap)/3));
+    for (const [a, b] of [[0, cap], [cap+gap, span-cap-gap], [span-cap, span]]) {
+      if (a >= b) continue;
+      const lo = start+a/p.scale, hi = start+b/p.scale;
+      p.stroke(vertical ? `M ${rail} ${lo} V ${hi}` : `M ${lo} ${rail} H ${hi}`);
+    }
+  }
+
+  function combineShapes(p, mode) {
+    const a = p.fit(2.5), b = p.fit(6.5), c = 16-b, d = 16-a;
+    const back = `M ${a} ${a} H ${c} V ${b} H ${b} V ${c} H ${a} Z`;
+    const front = `M ${c} ${b} H ${d} V ${d} H ${b} V ${c} H ${c} Z`;
+    if (mode === "minus" || mode === "exclude") greyFace(p, back);
+    if (mode === "exclude") greyFace(p, front);
+    if (mode === "minus" || mode === "intersect") {
+      const squares = mode === "minus" ? [[b, d]] : [[a, c], [b, d]];
+      for (const [lo, hi] of squares) {
+        for (const rail of [lo, hi]) {
+          dashRun(p, lo-p.baseWidth/2, hi+p.baseWidth/2, rail, false);
+          dashRun(p, lo-p.baseWidth/2, hi+p.baseWidth/2, rail, true);
+        }
+      }
+    }
+    if (mode === "divide") {
+      p.stroke(rectPath(a, a, c, c));
+      p.stroke(rectPath(b, b, d, d));
+    }
+    if (mode === "intersect" || mode === "divide") greyFace(p, rectPath(b, b, c, c));
+  }
+
+  function scallopedCloud(p, across, down, left, top) {
+    let path = `M ${left} ${top}`;
+    // Each cubic bows out along the edge normal. Opposite edges mirror.
+    function edge(count, dx, dy, depth) {
+      const x = dx/count, y = dy/count;
+      const nx = Math.sign(dy)*depth*4/3, ny = -Math.sign(dx)*depth*4/3;
+      for (let i = 0; i < count; i++) {
+        path += ` c ${nx} ${ny} ${x+nx} ${y+ny} ${x} ${y}`;
+      }
+    }
+    edge(across, 16-2*left, 0, top-2.8);
+    edge(down, 0, 16-2*top, left-1.4);
+    edge(across, 2*left-16, 0, top-2.8);
+    edge(down, 0, 2*top-16, left-1.4);
+    p.stroke(path+" Z", 1.06, "round");
+  }
+
+  function shadowSquare(p, style) {
+    const offset = style === "soft" || style === "hard";
+    const centered = p.fit(3.5), side = 16-2*centered;
+    const lo = offset ? p.fit(2.5) : centered;
+    const face = roundedSquare(lo, lo+side);
+    if (style !== "none") {
+      const rear = style === "glow" ? roundedSquare(2.5, 13.5) : roundedSquare(p.edge(5), p.edge(14));
+      p.ink("shade", () => {
+        if (style === "hard") p.fill(rear);
+        else p.softFill(rear, 0.9);
+      });
+      p.clear(face);
+    }
+    p.stroke(face);
+  }
+
+  function roundedSquare(lo, hi) {
+    const r = 2;
+    const corner = `a ${r} ${r} 0 0 1`;
+    return `M ${lo+r} ${lo} H ${hi-r} ${corner} ${r} ${r} V ${hi-r} ${corner} ${-r} ${r}
+      H ${lo+r} ${corner} ${-r} ${-r} V ${lo+r} ${corner} ${r} ${-r} Z`;
+  }
+
+  function textRows(p, align) {
+    const pitch = Math.round(3*p.scale)/p.scale, top = p.fit(8-1.5*pitch);
+    const left = p.edge(2), right = 16-left, inset = p.edge(2);
+    const offset = {left:0, centre:inset, right:2*inset}[align];
+    for (let i = 0; i < 4; i++) {
+      const a = left+(i%2)*offset, b = right-(i%2)*(2*inset-offset);
+      p.stroke(`M ${a} ${top+i*pitch} H ${b}`);
+    }
+  }
+
+  function framedText(p, align) {
+    const lo = p.fit(1.5), hi = 16-lo, left = p.edge(4);
+    const middle = p.fit(6.75), pitch = 2*(8-middle);
+    const first = lo+Math.round(2*p.scale)/p.scale;
+    const top = {top:first, middle, bottom:16-first-pitch}[align];
+    p.stroke(roundedSquare(lo, hi));
+    p.stroke(`M ${left} ${top} H ${16-left} M ${left} ${top+pitch} H ${16-left}`);
+  }
 
   function greyFace(p, outline, join = "miter") {
     p.ink("tone", () => p.fill(outline));
@@ -839,6 +1432,18 @@
         ctx.stroke(path(data));
       },
       fill(data) { ctx.fill(path(data)); },
+      softFill(data, radius) {
+        ctx.save();
+        ctx.filter = `blur(${radius*scale*samples}px)`;
+        ctx.fill(path(data));
+        ctx.restore();
+      },
+      clear(data) {
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fill(path(data));
+        ctx.restore();
+      },
       block(left, top, right, bottom) {
         ctx.fillRect(edge(left), edge(top), edge(right) - edge(left), edge(bottom) - edge(top));
       },
@@ -1031,7 +1636,15 @@
   const group2 = new Set(Array.from(sceneTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
   const styleTemplate = document.getElementById("style-template");
   const group3 = new Set(Array.from(styleTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
-  const approved = ids.filter(id => !group2.has(id) && !group3.has(id));
+  const imageTemplate = document.getElementById("image-template");
+  const group4 = new Set(Array.from(imageTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
+  const menuTemplate = document.getElementById("menu-template");
+  const group5 = new Set(Array.from(menuTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
+  const shapeMenuTemplate = document.getElementById("shape-menu-template");
+  const group6 = new Set(Array.from(shapeMenuTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
+  const toolbarMenuTemplate = document.getElementById("toolbar-menu-template");
+  const group7 = new Set(Array.from(toolbarMenuTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
+  const approved = ids.filter(id => !group2.has(id) && !group3.has(id) && !group4.has(id) && !group5.has(id) && !group6.has(id) && !group7.has(id));
   const side = approved.filter(id => drawings[id][1] === 20);
   const top = approved.filter(id => drawings[id][1] < 20);
   const tiles = document.getElementById("tiles");
@@ -1040,6 +1653,14 @@
   const group2Tiles = document.getElementById("g2-tiles");
   const group3Panels = document.getElementById("group-3-panels");
   const group3Tiles = document.getElementById("g3-tiles");
+  const group4Panels = document.getElementById("group-4-panels");
+  const group4Tiles = document.getElementById("g4-tiles");
+  const group5Panels = document.getElementById("group-5-panels");
+  const group5Tiles = document.getElementById("g5-tiles");
+  const group6Panels = document.getElementById("group-6-panels");
+  const group6Tiles = document.getElementById("g6-tiles");
+  const group7Panels = document.getElementById("group-7-panels");
+  const group7Tiles = document.getElementById("g7-tiles");
   let layout = "wrapped";
   const themes = {light:["Light mode","#ffffff"], dark:["Dark mode","#2c2c2c"]};
   const modeSymbols = {
@@ -1119,7 +1740,7 @@
     panel.append(heading,body);
     panels.append(panel);
 
-    for (const [template, container] of [[sceneTemplate, group2Panels], [styleTemplate, group3Panels]]) {
+    for (const [template, container] of [[sceneTemplate, group2Panels], [styleTemplate, group3Panels], [imageTemplate, group4Panels], [menuTemplate, group5Panels], [shapeMenuTemplate, group6Panels], [toolbarMenuTemplate, group7Panels]]) {
       const appPanel = element("article","panel");
       appPanel.dataset.theme = theme;
       appPanel.append(heading.cloneNode(true));
@@ -1133,7 +1754,7 @@
           button.classList.add("sample");
           button.title = drawings[id][0] + " · inspect pixels";
           button.setAttribute("aria-label", "Inspect " + drawings[id][0] + ", " + theme + " " + state);
-          if (id === "dropdown-arrow") button.append(create(id));
+          if (id === "dropdown-arrow" || id === "submenu-arrow") button.append(create(id));
           else button.prepend(create(id));
         }
         appPanel.append(scene);
@@ -1150,7 +1771,7 @@
     const caption = element("figcaption");
     caption.append(element("span","tile-name",drawings[id][0]),element("span","tile-size"));
     tile.append(well,caption);
-    (group3.has(id) ? group3Tiles : group2.has(id) ? group2Tiles : tiles).append(tile);
+    (group7.has(id) ? group7Tiles : group6.has(id) ? group6Tiles : group5.has(id) ? group5Tiles : group4.has(id) ? group4Tiles : group3.has(id) ? group3Tiles : group2.has(id) ? group2Tiles : tiles).append(tile);
   }
   for (const id of ["rectangle","circle","triangle"]) {
     const item = element("div","geo");
@@ -1191,6 +1812,16 @@
   connectAtlas(panels, tiles, "theme-switch", "state-switch");
   connectAtlas(group2Panels, group2Tiles, "g2-theme", "g2-state");
   connectAtlas(group3Panels, group3Tiles, "g3-theme", "g3-state");
+  connectAtlas(group4Panels, group4Tiles, "g4-theme", "g4-state");
+  connectAtlas(group5Panels, group5Tiles, "g5-theme", "g5-state");
+  connectAtlas(group6Panels, group6Tiles, "g6-theme", "g6-state");
+  connectAtlas(group7Panels, group7Tiles, "g7-theme", "g7-state");
+  const fillColour = document.getElementById("fill-colour");
+  function updateFillColour() {
+    document.getElementById("group-4").style.setProperty("--icon-live", fillColour.value);
+  }
+  fillColour.addEventListener("input", updateFillColour);
+  updateFillColour();
   const colourInput = document.getElementById("text-colour");
   function updateTextColour() {
     for (const button of group3Panels.querySelectorAll('[data-icon="text-style"]')) {

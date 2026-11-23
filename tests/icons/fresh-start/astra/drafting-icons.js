@@ -90,7 +90,9 @@
       p.disc(5.1, 13.65, 1.8);
     }],
     undo: ["Undo", 18, p => {
-      p.stroke("M @3.5 @6.5 H 10.5 C 16.2 @6.5 16.2 @14.5 10.5 @14.5 H 8");
+      const top = p.fit(6.5), bottom = p.fit(14.5);
+      const radius = (bottom-top)/2, tangent = p.fit(14.8)-radius;
+      p.stroke(`M @3.5 ${top} H ${tangent} a ${radius} ${radius} 0 0 1 0 ${2*radius} H 8`);
       p.stroke("M 6.7 3.3 L @3.5 @6.5 L 6.7 9.7", 1.06, "round");
     }],
     redo: ["Redo", 18, p => {
@@ -237,15 +239,11 @@
       p.strokeCircle(lo+r, lo+r, r, 1.06);
     }],
     group: ["Group", 16, p => {
-      // The same two corners and centre dash on every side.
-      const lo = p.fit(1.5), hi = p.fit(14.5), tip = p.edge(4);
-      const start = p.edge(6), end = 16-start;
-      p.stroke(`M ${lo} ${tip} V ${lo} H ${tip} M ${16-tip} ${lo} H ${hi} V ${tip}
-        M ${lo} ${16-tip} V ${hi} H ${tip} M ${16-tip} ${hi} H ${hi} V ${16-tip}
-        M ${start} ${lo} H ${end} M ${start} ${hi} H ${end}
-        M ${lo} ${start} V ${end} M ${hi} ${start} V ${end}`);
-      p.box(4.5, 4.5, 7.5, 7.5);
-      p.ring(10, 10, 1.9);
+      const lo = p.fit(1.5), hi = p.fit(14.5), end = p.edge(5);
+      p.stroke(`M ${lo} ${end} V ${lo} H ${end} M ${16-end} ${lo} H ${hi} V ${end}
+        M ${lo} ${16-end} V ${hi} H ${end} M ${16-end} ${hi} H ${hi} V ${16-end}`);
+      p.box(3.5, 3.5, 6.5, 6.5);
+      p.ring(10, 10, 2.4);
     }],
     mirror: ["Mirror left – right", 16, p => {
       const x = p.fit(8);
@@ -388,9 +386,462 @@
         M ${hi} ${16-end} V ${hi} H ${16-end}`);
       p.box(1.5, 8.5, 7.5, 14.5);
       p.stroke("M @7.5 @8.5 L @11.5 @4.5", 1.08);
-      p.stroke("M @8.5 @4.5 H @11.5 V @7.5");
-    }]
+      const tipX = p.fit(11.5), tipY = p.fit(4.5);
+      const wing = Math.round(2.6*p.scale)/p.scale;
+      // Ease the extra ink where the two-pixel shaft meets the corner.
+      const headWeight = p.baseWidth*p.scale >= 2 ? 0.78 : 1;
+      p.stroke(`M ${tipX-wing} ${tipY} H ${tipX} V ${tipY+wing}`, headWeight);
+    }],
+
+    // Group 4. Image / PDF controls, text alignment and number fields.
+    crop: ["Crop", 16, p => {
+      const end = p.edge(1);
+      p.stroke(`M @4.5 ${end} V @11.5 H ${16-end} M ${end} @4.5 H @11.5 V ${16-end}`);
+    }],
+    "cut-out": ["Cut out", 16, p => {
+      const left = p.fit(2), right = p.fit(6.5), r = (right-left)/2;
+      const cx = left+r, cy = p.fit(14.5)-r;
+      const x = cx+r/Math.SQRT2, y = cy-r/Math.SQRT2;
+      const rise = y-2;
+      p.stroke(`M ${x} ${y} l ${rise} ${-rise} M ${16-x} ${y} l ${-rise} ${-rise}`, 1.08);
+      p.strokeCircle(cx, cy, r, 1.06);
+      p.strokeCircle(16-cx, cy, r, 1.06);
+    }],
+    background: ["Background (see-through)", 16, p => {
+      const cell = Math.round(4*p.scale), pen = Math.round(p.baseWidth*p.scale);
+      const inside = Math.floor((p.pixels-3*cell)/2);
+      const lo = (inside-pen/2)/p.scale, hi = (inside+3*cell+pen/2)/p.scale;
+      p.box(lo, lo, hi, hi);
+      for (const [col,row] of [[0,0],[2,0],[1,1],[0,2],[2,2]]) {
+        const x = inside+col*cell, y = inside+row*cell;
+        p.block(x/p.scale, y/p.scale, (x+cell)/p.scale, (y+cell)/p.scale);
+      }
+    }],
+    "line-colours": ["Line colours", 16, p => {
+      // Translate the two rising segments by whole pixels; both climb at 2:1.
+      const x = p.edge(1.5), y = p.fit(12.5), unit = Math.round(2*p.scale)/p.scale;
+      const rise = Math.round(3*p.scale)/p.scale, peak = Math.round(4*p.scale)/p.scale;
+      p.stroke(`M ${x} ${y} l ${rise} ${-2*rise} l ${unit} ${2*unit}
+        l ${peak} ${-2*peak} l ${peak} ${2*peak}`, 1.06, "round");
+    }],
+    "fill-areas": ["Fill areas", 16, p => {
+      const face = roundedSquare(p.fit(2.5), p.fit(13.5));
+      p.ink("live", () => p.fill(face));
+      p.stroke(face);
+    }],
+    "text-left": ["Align text left", 16, p => textRows(p, "left")],
+    "text-centre": ["Centre text", 16, p => textRows(p, "centre")],
+    "text-right": ["Align text right", 16, p => textRows(p, "right")],
+    "text-top": ["Text at the top", 16, p => framedText(p, "top")],
+    "text-middle": ["Text in the middle", 16, p => framedText(p, "middle")],
+    "text-bottom": ["Text at the bottom", 16, p => framedText(p, "bottom")],
+    "free-crop": ["Crop to a free shape", 16, p => {
+      const x = p.fit(2.5), y = p.fit(7.5);
+      p.stroke(`M ${x} ${y} l 4 -4 L @12.5 6.5 V 9.5 l -4 4 L 4.5 11.5 Z`);
+      const half = Math.round(p.scale)/p.scale+p.baseWidth/2;
+      p.block(x-half, y-half, x+half, y+half);
+    }],
+    "show-all": ["Show everything again", 16, p => {
+      const c = p.fit(8), r = Math.round(6*p.scale)/p.scale;
+      const arm = (Math.round(2.5*p.scale)+p.baseWidth*p.scale/2)/p.scale;
+      p.stroke(roundedSquare(c-r, c+r));
+      p.stroke(`M ${c-arm} ${c} H ${c+arm} M ${c} ${c-arm} V ${c+arm}`);
+    }],
+    "black-white": ["Black and white", 13, p => {
+      const c = 6.5, r = c-p.fit(1.5);
+      p.fill(`M ${c} ${c-r} a ${r} ${r} 0 0 1 0 ${2*r} Z`);
+      p.strokeCircle(c, c, r, 1.06);
+    }],
+    "line-thickness": ["Line thickness", 13, p => p.block(1, 5, 12, 8)],
+    trash: ["Clear", 16, p => {
+      const pitch = Math.round(2.75*p.scale)/p.scale;
+      const left = p.fit(8-1.5*pitch), right = left+3*pitch;
+      const a = left+pitch, b = right-pitch, overhang = Math.round(1.5*p.scale)/p.scale;
+      p.stroke(`M ${left-overhang-p.baseWidth/2} @4.5 H ${right+overhang+p.baseWidth/2}
+        M ${a} @4.5 V @2 H ${b} V @4.5 M ${left} @4.5 V @13.5 H ${right} V @4.5
+        M ${a} ${p.edge(7)} V ${p.edge(12)} M ${b} ${p.edge(7)} V ${p.edge(12)}`);
+    }],
+    gap: ["Close gaps", 13, p => {
+      const y = p.fit(6.5), half = Math.round(2.5*p.scale)/p.scale+p.baseWidth/2;
+      p.stroke(`M 0 ${y} H @4.5 M @8.5 ${y} H 13 M @4.5 ${y-half} V ${y+half}
+        M @8.5 ${y-half} V ${y+half}`);
+    }],
+    "resize-by-factor": ["Resize by a factor", 16, p => {
+      p.box(1.5, 6.5, 9.5, 14.5);
+      greyFace(p, "M @1.5 @9.5 H @6.5 V @14.5 H @1.5 Z");
+      p.stroke("M 10.5 1 l 4 4 M 14.5 1 l -4 4");
+    }],
+    "plan-scale": ["Plan scale", 16, p => {
+      const pitch = Math.round(3*p.scale)/p.scale;
+      const left = p.fit(8-2*pitch), right = left+4*pitch;
+      p.box(left, 3.5, right, 7.5);
+      for (let i = 1; i < 4; i++) {
+        const x = left+i*pitch;
+        const end = i === 2 ? p.fit(7.5) : p.edge(5.5);
+        p.stroke(`M ${x} @3.5 V ${end}`);
+      }
+      p.stroke(`M ${left} ${p.edge(10)} V ${p.edge(14)} M ${right} ${p.edge(10)} V ${p.edge(14)}
+        M ${left} @12.5 H ${right}`);
+    }],
+
+    // Group 5. Menu companions and the hatch spacing field.
+    "align-centres": ["Align centres", 16, p => alignBars(p, "centre", false)],
+    "align-right": ["Align right edges", 16, p => alignBars(p, "end", false)],
+    "align-top": ["Align top edges", 16, p => alignBars(p, "start", true)],
+    "align-middles": ["Align middles", 16, p => alignBars(p, "centre", true)],
+    "align-bottom": ["Align bottom edges", 16, p => alignBars(p, "end", true)],
+    "distribute-across": ["Same gaps, left to right", 16, p => distributeBars(p, false)],
+    "distribute-down": ["Same gaps, top to bottom", 16, p => distributeBars(p, true)],
+    "minus-front": ["Minus front", 16, p => combineShapes(p, "minus")],
+    intersect: ["Intersect", 16, p => combineShapes(p, "intersect")],
+    exclude: ["Exclude", 16, p => combineShapes(p, "exclude")],
+    divide: ["Divide", 16, p => combineShapes(p, "divide")],
+    "join-lines": ["Join lines", 16, p => {
+      const x = p.fit(8), y = p.fit(6.5);
+      const reach = Math.round(3*p.scale)/p.scale;
+      const halfNode = Math.max(1, Math.round(p.scale))/p.scale + p.baseWidth/2;
+      p.stroke(`M 2 12 L ${x-reach} ${y} H ${x+reach} l 4 -4`, 1, "round");
+      p.block(x-halfNode, y-halfNode, x+halfNode, y+halfNode);
+      dashRun(p, p.edge(3), p.edge(13), p.fit(14.5), false);
+    }],
+    "cloud-small": ["Revision cloud: small bumps", 16, p => {
+      // Four shallow lobes across and two down. The corner lobes turn
+      // continuously onto the sides; the medium cloud has three wider crowns.
+      p.stroke("M 2.6 5.1 C 2.6 3.25 4.45 2.75 5.25 4.5 C 5.75 2.65 7.45 2.55 8 4.4 C 8.55 2.55 10.25 2.65 10.75 4.5 C 11.55 2.75 13.4 3.25 13.4 5.1 C 15.15 5.15 15.15 7.35 13.6 8 C 15.15 8.65 15.15 10.85 13.4 10.9 C 13.4 12.75 11.55 13.25 10.75 11.5 C 10.25 13.35 8.55 13.45 8 11.6 C 7.45 13.45 5.75 13.35 5.25 11.5 C 4.45 13.25 2.6 12.75 2.6 10.9 C .85 10.85 .85 8.65 2.4 8 C .85 7.35 .85 5.15 2.6 5.1 Z", 1.06, "round");
+    }],
+    "cloud-medium": ["Revision cloud: medium bumps", 16, p => {
+      // The toolbar cloud at four fifths of its size, with the menu pen.
+      p.stroke("M 3.12 4.96 C 3.12 2.84 5.68 2.56 6.4 4.44 C 6.84 2.24 9.16 2.24 9.6 4.44 C 10.32 2.56 12.88 2.84 12.88 4.96 C 15.04 4.96 15.16 7.48 13.36 8 C 15.16 8.52 15.04 11.04 12.88 11.04 C 12.88 13.16 10.32 13.44 9.6 11.56 C 9.16 13.76 6.84 13.76 6.4 11.56 C 5.68 13.44 3.12 13.16 3.12 11.04 C .96 11.04 .84 8.52 2.64 8 C .84 7.48 .96 4.96 3.12 4.96 Z", 1.06, "round");
+    }],
+    "cloud-large": ["Revision cloud: large bumps", 16, p => scallopedCloud(p, 2, 1, 4.1, 5.25)],
+    "shadow-none": ["Shadow: none", 16, p => shadowSquare(p, "none")],
+    "shadow-soft": ["Shadow: soft", 16, p => shadowSquare(p, "soft")],
+    "shadow-hard": ["Shadow: hard", 16, p => shadowSquare(p, "hard")],
+    "shadow-glow": ["Shadow: glow", 16, p => shadowSquare(p, "glow")],
+    "hatch-spacing": ["Hatch spacing", 13, p => {
+      const left = p.fit(1.5), right = 13-left, y = p.fit(6.5);
+      const arm = Math.max(1, Math.round(2.5*p.scale))/p.scale;
+      p.stroke(`M ${left} ${y} H ${right} M ${left+arm} ${y-arm} L ${left} ${y} l ${arm} ${arm}
+        M ${right-arm} ${y-arm} L ${right} ${y} l ${-arm} ${arm}`, 1, "round");
+    }],
+
+    // Group 6. Arrowhead, shape and conveyor menus, drawn at 16 CSS pixels.
+    "head-filled": ["Arrowhead: filled", 16, p => {
+      const y = p.fit(8), tip = p.fit(13.5), base = p.edge(9);
+      p.stroke(`M @2.5 ${y} H ${base + p.baseWidth / 2}`);
+      p.fill(`M ${base} ${y-2.6} L ${tip} ${y} L ${base} ${y+2.6} Z`);
+    }],
+    "head-open": ["Arrowhead: open", 16, p => arrowEnd(p, "end")],
+    "head-dot": ["Arrowhead: dot", 16, p => {
+      const y = p.fit(8), r = p.fit(2.5), x = p.edge(14) - r;
+      p.stroke(`M @2.5 ${y} H ${x}`);
+      p.disc(x, y, r);
+    }],
+    "circle-16": ["Circle (small)", 16, p => p.ring(8, 8, 5.5)],
+    "oval-16": ["Oval (small)", 16, p => {
+      const rx = 8 - p.fit(1.5), ry = 8 - p.fit(3.5);
+      p.stroke(`M ${8-rx} 8 a ${rx} ${ry} 0 1 0 ${2*rx} 0 a ${rx} ${ry} 0 1 0 ${-2*rx} 0 Z`, 1.06);
+    }],
+    "rectangle-16": ["Rectangle (small)", 16, p => p.box(2.5, 4.5, 13.5, 11.5)],
+    "rounded-16": ["Rounded rectangle (small)", 16, p => {
+      const l = p.fit(2.5), t = p.fit(4.5), r = 2, arc = `a ${r} ${r} 0 0 1`;
+      p.stroke(`M ${l+r} ${t} H ${16-l-r} ${arc} ${r} ${r} V ${16-t-r} ${arc} ${-r} ${r}
+        H ${l+r} ${arc} ${-r} ${-r} V ${t+r} ${arc} ${r} ${-r} Z`);
+    }],
+    "triangle-16": ["Triangle (small)", 16, p => p.stroke("M 8 2.5 L 14 @13.5 H 2 Z", 1, "round")],
+    "right-triangle-16": ["Right-angled triangle (small)", 16, p => p.stroke("M @2.5 @2.5 V @13.5 H @13.5 Z", 1, "round")],
+    "diamond-16": ["Diamond (small)", 16, p => {
+      // Put all four 45-degree sides through pixel centres at each size.
+      const r = Math.round(6.4*p.scale)/p.scale;
+      p.stroke(`M 8 ${8-r} L ${8+r} 8 L 8 ${8+r} L ${8-r} 8 Z`);
+    }],
+    "pentagon-16": ["Pentagon (small)", 16, p => p.stroke("M 8 1.8 L 14.4 6.5 L 12 @13.5 H 4 L 1.6 6.5 Z")],
+    "hexagon-16": ["Hexagon (small)", 16, p => p.stroke("M 5 @2.5 H 11 L 14.5 8 L 11 @13.5 H 5 L 1.5 8 Z")],
+    "octagon-16": ["Octagon (small)", 16, p => p.stroke("M @5.5 @1.5 H @10.5 L @14.5 @5.5 V @10.5 L @10.5 @14.5 H @5.5 L @1.5 @10.5 V @5.5 Z")],
+    "belt-16": ["Conveyor: belt", 16, p => {
+      conveyorFrame(p, 5.5);
+      p.fill("M 7 6.6 L 10 8 L 7 9.4 Z");
+    }],
+    "screw-16": ["Conveyor: screw", 16, p => {
+      const top = p.fit(5.5), left = p.fit(6.5), right = p.fit(14.5);
+      const driveLeft = p.fit(1.2), driveRight = p.fit(5.2);
+      const radius = (driveRight-driveLeft)/2, cx = driveLeft+radius;
+      p.block(driveRight-p.baseWidth/2, 7, left, 9);
+      p.strokeCircle(cx, 8, radius, 1.06);
+      p.box(6.5, 5.5, 14.5, 10.5);
+      const pitch = Math.round((right-left)*p.scale/2) / p.scale;
+      for (const offset of [-pitch/2, pitch/2]) {
+        const mid = (left+right)/2 + offset;
+        p.stroke(`M ${mid-0.25*pitch} ${16-top} L ${mid+0.25*pitch} ${top}`);
+      }
+    }],
+    "conveyor-plan": ["Conveyor: plan view", 16, p => conveyorFrame(p, 4.5)],
+    "conveyor-side": ["Conveyor: side view", 16, p => {
+      const t = p.fit(4.9), r = 8-t, x = p.fit(1.5)+r;
+      p.stroke(`M ${x} ${t} H ${16-x} a ${r} ${r} 0 0 1 0 ${2*r} H ${x} a ${r} ${r} 0 0 1 0 ${-2*r} Z`);
+      p.disc(x, 8, 1.15);
+      p.disc(16-x, 8, 1.15);
+    }],
+    "arrows-off": ["Conveyor arrows: off", 16, p => conveyorArrows(p, "off")],
+    "arrows-one-way": ["Conveyor arrows: one way", 16, p => conveyorArrows(p, "right")],
+    "arrows-reverse": ["Conveyor arrows: reverse", 16, p => conveyorArrows(p, "left")],
+    "arrows-both": ["Conveyor arrows: both ways", 16, p => conveyorArrows(p, "both")],
+
+    // Group 7. Toolbar tools, Construction menu and Array panel.
+    "callout-on-line": ["Callout on a line", 20, p => {
+      const elbow = p.fit(8.5), rail = p.fit(11.5);
+      p.stroke(`M ${elbow-5} ${rail+5} L ${elbow} ${rail} H ${p.edge(18)}`, 1);
+      p.stroke("M 11.7 5.9 L @13.5 4.3 V 8.8", 1, "round");
+      p.block(2, 15, 5, 18);
+    }],
+    "callout-note": ["Note", 20, p => {
+      const x = p.fit(3.5), y = p.fit(16.5), rail = p.fit(11.5);
+      p.stroke(`M ${p.edge(18)} ${rail} H ${x+y-rail} L ${x} ${y} M ${x} ${y-4} V ${y} H ${x+4}`);
+      const pitch = Math.round(3*p.scale)/p.scale;
+      p.stroke(`M ${p.edge(10)} ${rail-2*pitch} H ${p.edge(18)} M ${p.edge(10)} ${rail-pitch} H ${p.edge(15)}`);
+    }],
+    "height-section": ["Height mark: section", 20, p => {
+      const x = p.fit(15.5), y = p.fit(4.5), arm = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${p.edge(2)} @16.5 H ${p.edge(18)} M ${x-arm} ${y} H ${x+arm} M ${x} ${y-arm} V ${y+arm}`);
+      const triangle = "M 3.5 @8.5 H 11.5 L 7.5 @16.5 Z";
+      p.clear(triangle);
+      p.stroke(triangle, 1, "round");
+    }],
+    "height-top-view": ["Height mark: top view", 20, p => {
+      const x = p.fit(6.5), y = p.fit(10), r = Math.round(5*p.scale)/p.scale;
+      const arc = `a ${r} ${r} 0 0 1`;
+      p.fill(`M ${x} ${y} v ${-r} ${arc} ${r} ${r} Z M ${x} ${y} v ${r} ${arc} ${-r} ${-r} Z`);
+      p.strokeCircle(x, y, r, 1.06);
+      const plus = p.fit(16.5), arm = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${plus-arm} ${y} H ${plus+arm} M ${plus} ${y-arm} V ${y+arm}`);
+    }],
+    "construction-line-16": ["Construction line (small)", 16, p => {
+      p.ink("red", () => p.stroke("M 1.6 12.8 L 14.4 3.2", 1.07));
+      p.disc(4.8, 10.4, 1.65);
+    }],
+    "construction-cross": ["Construction cross", 16, p => {
+      const c = p.fit(8), arm = c-p.edge(1.5);
+      p.ink("red", () => p.stroke(`M ${c-arm} ${c} H ${c+arm} M ${c} ${c-arm} V ${c+arm}`));
+      p.disc(c, c, 1.65);
+    }],
+    "snap-point-16": ["Snap point (small)", 16, p => {
+      const x = p.fit(10.5), y = p.fit(5.5), r = Math.round(3*p.scale)/p.scale;
+      const arm = r + p.baseWidth/2 + 1/p.scale;
+      const gap = p.baseWidth;
+      p.stroke(`M ${p.edge(1)} ${y} H ${x-arm-gap} M ${x} ${y+arm+gap} V ${p.edge(15)}`);
+      p.ink("pink", () => {
+        p.strokeCircle(x, y, r, 1.04);
+        p.stroke(`M ${x-arm} ${y} H ${x+arm} M ${x} ${y-arm} V ${y+arm}`);
+      });
+    }],
+    oval: ["Oval", 20, p => {
+      const rx = 10-p.fit(2.5), ry = 10-p.fit(4.5);
+      p.stroke(`M ${10-rx} 10 a ${rx} ${ry} 0 1 0 ${2*rx} 0 a ${rx} ${ry} 0 1 0 ${-2*rx} 0 Z`, 1.06);
+    }],
+    "rounded-rectangle": ["Rounded rectangle", 20, p => {
+      const l = p.fit(3.5), t = p.fit(5.5), r = 2.5, arc = `a ${r} ${r} 0 0 1`;
+      p.stroke(`M ${l+r} ${t} H ${20-l-r} ${arc} ${r} ${r} V ${20-t-r} ${arc} ${-r} ${r}
+        H ${l+r} ${arc} ${-r} ${-r} V ${t+r} ${arc} ${r} ${-r} Z`);
+    }],
+    "right-triangle": ["Right-angled triangle", 20, p => p.stroke("M @3.5 @3.5 V @16.5 H @16.5 Z", 1, "round")],
+    diamond: ["Diamond", 20, p => {
+      const r = Math.round(7.8*p.scale)/p.scale;
+      p.stroke(`M 10 ${10-r} L ${10+r} 10 L 10 ${10+r} L ${10-r} 10 Z`);
+    }],
+    pentagon: ["Pentagon", 20, p => p.stroke("M 10 2.5 L 17.6 8 L 14.7 @16.5 H 5.3 L 2.4 8 Z")],
+    hexagon: ["Hexagon", 20, p => p.stroke("M 6.25 @3.5 H 13.75 L 17.5 10 L 13.75 @16.5 H 6.25 L 2.5 10 Z")],
+    octagon: ["Octagon", 20, p => p.stroke("M @6.75 @2.5 H @13.25 L @17.5 @6.75 V @13.25 L @13.25 @17.5 H @6.75 L @2.5 @13.25 V @6.75 Z")],
+    "go-right": ["Direction: right", 16, p => arrayDirection(p, false, false)],
+    "go-up": ["Direction: up", 16, p => arrayDirection(p, true, true)],
+    "turn-ccw": ["Counter-clockwise", 16, p => arrayTurn(p, false)],
+    "go-left": ["Direction: left", 16, p => arrayDirection(p, false, true)],
+    "go-down": ["Direction: down", 16, p => arrayDirection(p, true, false)],
+    "turn-cw": ["Clockwise", 16, p => arrayTurn(p, true)],
+    "colour-picker": ["Pick a colour", 16, p => {
+      // The rubber grip is solid. A single collar separates it from the open glass tube.
+      p.fill("M 7.5 5.5 L 11 2 H 13 L 14 3 V 5 L 10.5 8.5 Z");
+      p.stroke("M 7.5 5.5 L 3 10 V 12 L 2 13 V 14 H 3 L 4 13 H 6 L 10.5 8.5", 1);
+      p.stroke("M 6.25 4.25 L 11.75 9.75", 1.06);
+    }],
+    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)]
   };
+
+  function arrayDirection(p, vertical, reverse) {
+    const axis = p.fit(8), tip = p.fit(13.5), wing = Math.round(3.5*p.scale)/p.scale;
+    const point = (along, across) => {
+      const pos = reverse ? 16-along : along;
+      return vertical ? `${across} ${pos}` : `${pos} ${across}`;
+    };
+    p.stroke(`M ${point(p.edge(2), axis)} L ${point(tip, axis)}`);
+    p.stroke(`M ${point(tip-wing, axis-wing)} L ${point(tip, axis)} L ${point(tip-wing, axis+wing)}`, 1.04);
+  }
+
+  function arrayTurn(p, clockwise) {
+    // An odd-width pivot has its centre halfway through a physical pixel.
+    const side = Math.round(2*p.scale)/p.scale;
+    const left = p.edge(6), top = p.edge(9);
+    const x = clockwise ? left+side/2 : 16-left-side/2, y = top+side/2;
+    const r = y-p.fit(5), dir = clockwise ? 1 : -1, end = x+dir*r;
+    p.stroke(`M ${x-dir*r} ${y} A ${r} ${r} 0 0 ${clockwise ? 1 : 0} ${end} ${y}`, 1.06);
+    const wing = Math.round(2.8*p.scale)/p.scale;
+    p.fill(`M ${end-wing} ${y} H ${end+wing} L ${end} ${y+wing} Z`);
+    p.block(x-side/2, top, x+side/2, top+side);
+  }
+
+  function conveyorFrame(p, top) {
+    p.box(1.5, top, 14.5, 16-top);
+    const end = p.edge(top-1.5);
+    p.stroke(`M @4.5 ${end} V ${16-end} M @11.5 ${end} V ${16-end}`);
+  }
+
+  function conveyorArrows(p, mode) {
+    const axis = p.fit(8), halfDot = p.baseWidth/2;
+    const pitch = Math.round(3*p.scale)/p.scale;
+    function dot(x) {
+      p.block(x-halfDot, axis-halfDot, x+halfDot, axis+halfDot);
+    }
+    function head(base, tip) {
+      p.fill(`M ${base} ${axis-3.2} L ${tip} ${axis} L ${base} ${axis+3.2} Z`);
+    }
+    if (mode === "both") {
+      head(axis-pitch, axis-2*pitch);
+      dot(axis);
+      head(axis+pitch, axis+2*pitch);
+    } else {
+      for (const step of [-2, -1, 1, 2]) dot(axis+step*pitch);
+      if (mode === "off") dot(axis);
+      else {
+        const half = (mode === "right" ? 1 : -1)*pitch/2;
+        head(axis-half, axis+half);
+      }
+    }
+  }
+
+  function rectPath(left, top, right, bottom) {
+    return `M ${left} ${top} H ${right} V ${bottom} H ${left} Z`;
+  }
+
+  function alignBars(p, align, vertical) {
+    const start = p.fit(4.5), centre = p.fit(8);
+    for (const [end, top, bottom] of [[14.5, 3.5, 6.5], [10.5, 9.5, 12.5]]) {
+      let a = start, b = p.fit(end);
+      if (align === "end") [a, b] = [16-b, 16-a];
+      if (align === "centre") {
+        const half = Math.round((b-a)*p.scale/2)/p.scale;
+        a = centre-half;
+        b = centre+half;
+      }
+      const lo = p.fit(top), hi = p.fit(bottom);
+      greyFace(p, vertical ? rectPath(lo, a, hi, b) : rectPath(a, lo, b, hi));
+    }
+    const rail = {start:p.fit(1.5), end:p.fit(14.5), centre}[align];
+    const a = p.edge(1), b = 16-a;
+    p.stroke(vertical ? `M ${a} ${rail} H ${b}` : `M ${rail} ${a} V ${b}`);
+  }
+
+  function distributeBars(p, horizontal) {
+    const span = Math.max(Math.round(2*p.scale), Math.round(p.baseWidth*p.scale)+1);
+    const pitch = Math.max(Math.round(5*p.scale), span + 1 + Math.round(p.baseWidth*p.scale));
+    const first = p.fit(8-span/(2*p.scale))-pitch/p.scale;
+    const lo = p.fit(3.5), hi = 16-lo;
+    for (let i = 0; i < 3; i++) {
+      const a = first+i*pitch/p.scale, b = a+span/p.scale;
+      greyFace(p, horizontal ? rectPath(lo, a, hi, b) : rectPath(a, lo, b, hi));
+    }
+  }
+
+  // The two end dashes mirror each other. The middle dash absorbs rounding.
+  function dashRun(p, start, end, rail, vertical) {
+    const span = Math.round((end-start)*p.scale);
+    const gap = Math.max(1, Math.round(span/7));
+    const cap = Math.max(1, Math.round((span-2*gap)/3));
+    for (const [a, b] of [[0, cap], [cap+gap, span-cap-gap], [span-cap, span]]) {
+      if (a >= b) continue;
+      const lo = start+a/p.scale, hi = start+b/p.scale;
+      p.stroke(vertical ? `M ${rail} ${lo} V ${hi}` : `M ${lo} ${rail} H ${hi}`);
+    }
+  }
+
+  function combineShapes(p, mode) {
+    const a = p.fit(2.5), b = p.fit(6.5), c = 16-b, d = 16-a;
+    const back = `M ${a} ${a} H ${c} V ${b} H ${b} V ${c} H ${a} Z`;
+    const front = `M ${c} ${b} H ${d} V ${d} H ${b} V ${c} H ${c} Z`;
+    if (mode === "minus" || mode === "exclude") greyFace(p, back);
+    if (mode === "exclude") greyFace(p, front);
+    if (mode === "minus" || mode === "intersect") {
+      const squares = mode === "minus" ? [[b, d]] : [[a, c], [b, d]];
+      for (const [lo, hi] of squares) {
+        for (const rail of [lo, hi]) {
+          dashRun(p, lo-p.baseWidth/2, hi+p.baseWidth/2, rail, false);
+          dashRun(p, lo-p.baseWidth/2, hi+p.baseWidth/2, rail, true);
+        }
+      }
+    }
+    if (mode === "divide") {
+      p.stroke(rectPath(a, a, c, c));
+      p.stroke(rectPath(b, b, d, d));
+    }
+    if (mode === "intersect" || mode === "divide") greyFace(p, rectPath(b, b, c, c));
+  }
+
+  function scallopedCloud(p, across, down, left, top) {
+    let path = `M ${left} ${top}`;
+    // Each cubic bows out along the edge normal. Opposite edges mirror.
+    function edge(count, dx, dy, depth) {
+      const x = dx/count, y = dy/count;
+      const nx = Math.sign(dy)*depth*4/3, ny = -Math.sign(dx)*depth*4/3;
+      for (let i = 0; i < count; i++) {
+        path += ` c ${nx} ${ny} ${x+nx} ${y+ny} ${x} ${y}`;
+      }
+    }
+    edge(across, 16-2*left, 0, top-2.8);
+    edge(down, 0, 16-2*top, left-1.4);
+    edge(across, 2*left-16, 0, top-2.8);
+    edge(down, 0, 2*top-16, left-1.4);
+    p.stroke(path+" Z", 1.06, "round");
+  }
+
+  function shadowSquare(p, style) {
+    const offset = style === "soft" || style === "hard";
+    const centered = p.fit(3.5), side = 16-2*centered;
+    const lo = offset ? p.fit(2.5) : centered;
+    const face = roundedSquare(lo, lo+side);
+    if (style !== "none") {
+      const rear = style === "glow" ? roundedSquare(2.5, 13.5) : roundedSquare(p.edge(5), p.edge(14));
+      p.ink("shade", () => {
+        if (style === "hard") p.fill(rear);
+        else p.softFill(rear, 0.9);
+      });
+      p.clear(face);
+    }
+    p.stroke(face);
+  }
+
+  function roundedSquare(lo, hi) {
+    const r = 2;
+    const corner = `a ${r} ${r} 0 0 1`;
+    return `M ${lo+r} ${lo} H ${hi-r} ${corner} ${r} ${r} V ${hi-r} ${corner} ${-r} ${r}
+      H ${lo+r} ${corner} ${-r} ${-r} V ${lo+r} ${corner} ${r} ${-r} Z`;
+  }
+
+  function textRows(p, align) {
+    const pitch = Math.round(3*p.scale)/p.scale, top = p.fit(8-1.5*pitch);
+    const left = p.edge(2), right = 16-left, inset = p.edge(2);
+    const offset = {left:0, centre:inset, right:2*inset}[align];
+    for (let i = 0; i < 4; i++) {
+      const a = left+(i%2)*offset, b = right-(i%2)*(2*inset-offset);
+      p.stroke(`M ${a} ${top+i*pitch} H ${b}`);
+    }
+  }
+
+  function framedText(p, align) {
+    const lo = p.fit(1.5), hi = 16-lo, left = p.edge(4);
+    const middle = p.fit(6.75), pitch = 2*(8-middle);
+    const first = lo+Math.round(2*p.scale)/p.scale;
+    const top = {top:first, middle, bottom:16-first-pitch}[align];
+    p.stroke(roundedSquare(lo, hi));
+    p.stroke(`M ${left} ${top} H ${16-left} M ${left} ${top+pitch} H ${16-left}`);
+  }
 
   function greyFace(p, outline, join = "miter") {
     p.ink("tone", () => p.fill(outline));
@@ -524,6 +975,18 @@
         ctx.stroke(path(data));
       },
       fill(data) { ctx.fill(path(data)); },
+      softFill(data, radius) {
+        ctx.save();
+        ctx.filter = `blur(${radius*scale*samples}px)`;
+        ctx.fill(path(data));
+        ctx.restore();
+      },
+      clear(data) {
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fill(path(data));
+        ctx.restore();
+      },
       block(left, top, right, bottom) {
         ctx.fillRect(edge(left), edge(top), edge(right) - edge(left), edge(bottom) - edge(top));
       },

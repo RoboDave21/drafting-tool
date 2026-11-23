@@ -373,3 +373,10 @@ nothing else in this file.
 - Own choices: a locked plan with another locked object gets "unlock first", no button; a changed selection makes the button a new start; Shape ▸, text height, Delete, text editing left as they are (questions).
 - Tested: his steps with real input from file:// and the test server, before (it turned) and after; the import flow; 61 ways in the Lock check, only Rotate by reference moved a locked object; pixel test `notice` at 100 / 125 / 150 %, light and dark: no problems. Not tested: the desktop app; render test (no drawing change).
 - Open: four Lock questions (questions-for-david.md).
+
+**Round 123b, 2026-11-23: his answers on Lock.**
+- Agreed: his answers to round 123's four questions: all four stay as they are.
+- Changed: docs only (features/modify.md, questions-for-david.md): Delete and Ctrl+X, editing a locked text, `Shape ▸` and the text height keep working on a locked object; the greyed controls of a mixed selection stay greyed.
+- Own choices: none.
+- Tested: nothing (no code changed).
+- Open: none.

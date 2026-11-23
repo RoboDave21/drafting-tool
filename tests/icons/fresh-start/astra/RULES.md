@@ -1,6 +1,6 @@
 # Drawing rules for the selected drafting icons
 
-The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 64 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. The [Group 3 report](REPORT-group-3.html) compares the 44 approved drawings before and after the 20 style bar additions. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
+The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 146 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. The [Group 3 report](REPORT-group-3.html) compares the 44 approved drawings before and after the 20 style bar additions. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
 
 ## 1. Choose the square and the pen
 
@@ -58,7 +58,7 @@ For exact reproduction, the renderer uses phase `(W % 2) / 2`. For a coordinate 
 | Vertical or horizontal segment | Fit **x** on a vertical and **y** on a horizontal. A corner shared by two perpendicular rails uses both fitted coordinates. A free end may keep its original length. If a flat end must land exactly between screen pixels, fit its longitudinal coordinate to a whole-pixel **edge**. |
 | Box, node or parallel pair | Fit all four rail positions. If equal gaps matter, fit one rail and add the same whole-screen-pixel pitch repeatedly. Grid and Pipe do this. Rounding three independent coordinates can leave the middle one off centre. |
 | Curve leaving a rail | Fit the normal coordinate of the endpoint **and of its adjacent control point** to the same rail. Their common x gives a vertical tangent. A common y gives a horizontal tangent. Keep the other control coordinate free to set the length of the turn. |
-| Curve with two different tangents | Fit each end independently. Bent line starts with a shared fitted x on its endpoint and first control, then finishes with a shared fitted y on its second control and endpoint. Undo fits the top and bottom heights of its cubic. Its control-point x values stay free to set its reach. |
+| Curve with two different tangents | Fit each end independently. Bent line starts with a shared fitted x on its endpoint and first control, then finishes with a shared fitted y on its second control and endpoint. |
 | Sloping edge, freehand bend, ornamental lobe or free end | Keep raw coordinates unless the point is also an anchor on a fitted rail. An arrow shaft may start freely and end exactly at its fitted head. Snapping both coordinates of every point can alter the slope or create a kink. |
 | Radius, spacing, relative path delta, angle or SVG arc flag | Compute these as lengths, differences or angles. Use `@` on absolute positions only. To make concentric bends, fit one outer rail, choose the spacing in whole screen pixels, and derive the remaining radii from one centre. |
 
@@ -81,7 +81,7 @@ The numbers below are **centreline positions measured from the top or left of th
 | Freehand line | The top of its first wave is at y **7.5 / 9.375 / 11.25** and the trough at **12.5 / 15.625 / 18.75**. Both fit at 100%. Both are free at the other two scales to preserve the gesture. |
 | Move the view | The four fingertip tops are at y **4.7, 3, 3.7, 5.5** drawing units. Multiply by 1, 1.25 or 1.5. Only the last fits at 100%. All four are off phase at the two higher scales. The middle finger is exactly between rows at 100%. The palm bottom is **17.5 / 21.875 / 26.25**. The thumb’s outer x is about 2.30 units and its upper y about 9.40 units. These organic extrema were left free. The upright finger sides are fitted. |
 | Revision cloud | At 100%, the three top lobes reach y **3.98, 3.49, 3.98**. The lower lobes mirror these about y = 10. The side lobes reach x **1.73** and **18.27**. Multiply these positions by the display ratio at the other scales. The extrema are generally off phase, some very close to the target. The symmetric rhythm of the lobes was chosen by eye. |
-| Undo | The top and bottom rails fit. The rightmost x of the cubic is **14.775 / 18.879 / 22.163**. It is off phase at all three scales. The original drawing fixed the return heights and left its sideways bulge free. For a new structural return, also fit the outer bulge. |
+| Undo | The bend is a semicircle tangent to the fitted top and bottom rails. Half their separation gives the radius. Its rightmost centreline lands at **14.5 / 18.5 / 22** screen pixels. |
 | Redo | The circular sweep is free. Its leftmost x is about **3.09 / 3.94 / 4.63**. Its top y is **3.75 / 4.79 / 5.62** and its bottom y is **15.15 / 19.35 / 22.72**. These are off phase. The opening and the fitted arrowhead set the silhouette. The 18-unit icon uses a 23-pixel image at 125%. |
 | Construction line dot | The solid disc has centre (5.1,13.65) and radius 1.8 units. Its edges are at x **3.3, 6.9** and y **11.85, 15.45**, multiplied by the display ratio. Its position on the diagonal was chosen by eye. |
 
@@ -141,6 +141,16 @@ Count rows and columns from zero. Their sum selects one of seven ink opacities, 
 - **Live text colour.** Set `--icon-live` on each Text style button. Fill the swatch with `p.ink("live", …)`, then stroke the same outline in the button ink. Centre both legs of the A and both ends of its crossbar about the swatch midpoint. Verify a live change with two different buttons on screen. Require the chosen RGB value inside the swatch and identical pixels in the letter and border before and after the change.
 - **Menu companions.** Start with the dimensions of the approved sibling. The four arrow-end choices share a shaft and the same open head at each enabled end. The two mirror directions exchange axes, including their dash lengths and triangle clearances. The three-sheet order commands share the same stack. Give the two-sheet commands matching square sizes and offsets. Change the grey sheet to identify the action.
 - **Modify guides.** Fit the solid boundary first. On Cut, count the blank pixels between that boundary and the first dash as well as between later dashes. On Extend, place the arrow tip against the inside edge of the target. For Resize, pull the head inward until the selection frame and head have at least one clear pixel between them. Check these details with the two-pixel pen at 150%.
+
+- **Framed checkerboard.** Choose one whole-pixel cell size for all three rows and columns. Wrap the frame around that exact span so each of the five ink squares matches the four clear squares.
+- **Rounded frames.** For a small 16-unit frame, use a circular quarter-turn with a 2-unit radius measured at the stroke centreline. Use the same path for the fill and outline.
+- **Framed text alignment.** Fit the middle pair as a reflection across the frame centre. Keep its line length and pitch for all three positions, and reflect the top pair to place the bottom pair.
+
+- **Soft shadows.** Blur only the rear shape. Scale the blur radius with the drawing and let the fade reach the surface colour before the edge of the tile. Clear the foreground square through the shade, then stroke its rounded outline. Centre a glow on the square and offset a cast shadow toward the lower right.
+
+- **Conveyor direction menus.** Centre five square dots on one fitted row with a three-unit pitch rounded to whole screen pixels. Replace the middle dot with a filled head for one-way movement and reflect it for reverse. For both ways, keep the middle dot and put matching outward heads on either side.
+
+- **Array arrows.** For the four straight arrows, turn or reflect one fitted shaft and head. For the turning pair, fit the edges of the square pivot first. Centre the semicircle on that square and reflect the whole drawing to reverse the turn.
 
 ## 7. Add one icon and check it
 

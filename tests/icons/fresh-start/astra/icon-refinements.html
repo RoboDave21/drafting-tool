@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon refinements</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 "Segoe UI",sans-serif;background:#f5f6f4;color:#1e1e1e;margin:0}main{max-width:1056px;margin:auto;padding:24px}
+h1{font-size:26px;margin:0}header p{margin:4px 0 22px;color:#48545c}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}section{padding:16px;background:#fff;border:1px solid #d6dcda;border-radius:6px}
+h2{font-size:16px;margin:0 0 10px}.options{display:flex;gap:12px;flex-wrap:wrap}.option{flex:1}.option span{font-size:12px;color:#48545c}.icons{display:flex;align-items:center;gap:8px;height:70px}
+</style><main><header><h1>Icon refinements</h1><p>Each drawing appears at working size and with its screen pixels enlarged 3×.</p></header>
+<article><section><h2>Undo</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-undo"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="undo"></div></div></div></section><section><h2>Group</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-group"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="group"></div></div></div></section><section><h2>Resize</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-resize"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="resize"></div></div></div></section><section><h2>Plan scale</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-plan-scale"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="plan-scale"></div></div></div></section><section><h2>Small revision cloud</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-cloud-small"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="cloud-small"></div></div><div class="option"><span>Medium</span><div class="icons" data-id="cloud-medium"></div></div></div></section><section><h2>Small Screw conveyor</h2><div class="options"><div class="option"><span>Kept</span><div class="icons" data-id="screw-16"></div></div><div class="option"><span>Alternative</span><div class="icons" data-id="proposal-screw-16"></div></div></div></section><section><h2>Pick a colour</h2><div class="options"><div class="option"><span>Previous</span><div class="icons" data-id="original-colour-picker"></div></div><div class="option"><span>Updated</span><div class="icons" data-id="colour-picker"></div></div></div></section></article></main>
+<script src="drafting-icons.js"></script>
+<script>
+(() => {
+  const {drawings, create} = DraftIcons;
+  drawings["original-undo"] = ["Undo", 18, p => {
+      p.stroke("M @3.5 @6.5 H 10.5 C 16.2 @6.5 16.2 @14.5 10.5 @14.5 H 8");
+      p.stroke("M 6.7 3.3 L @3.5 @6.5 L 6.7 9.7", 1.06, "round");
+    }];
+  drawings["original-group"] = ["Group", 16, p => {
+      // The same two corners and centre dash on every side.
+      const lo = p.fit(1.5), hi = p.fit(14.5), tip = p.edge(4);
+      const start = p.edge(6), end = 16-start;
+      p.stroke(`M ${lo} ${tip} V ${lo} H ${tip} M ${16-tip} ${lo} H ${hi} V ${tip}
+        M ${lo} ${16-tip} V ${hi} H ${tip} M ${16-tip} ${hi} H ${hi} V ${16-tip}
+        M ${start} ${lo} H ${end} M ${start} ${hi} H ${end}
+        M ${lo} ${start} V ${end} M ${hi} ${start} V ${end}`);
+      p.box(4.5, 4.5, 7.5, 7.5);
+      p.ring(10, 10, 1.9);
+    }];
+  drawings["original-resize"] = ["Resize", 16, p => {
+      const lo = p.fit(1.5), hi = p.fit(14.5);
+      const end = p.edge(4), inner = p.edge(6);
+      // The corner pieces and gaps echo the selection frame on Group.
+      p.stroke(`M ${lo} ${end} V ${lo} H ${end} M ${inner} ${lo} H ${16-inner}
+        M ${16-end} ${lo} H ${hi} V ${end} M ${hi} ${inner} V ${16-inner}
+        M ${hi} ${16-end} V ${hi} H ${16-end}`);
+      p.box(1.5, 8.5, 7.5, 14.5);
+      p.stroke("M @7.5 @8.5 L @11.5 @4.5", 1.08);
+      p.stroke("M @8.5 @4.5 H @11.5 V @7.5");
+    }];
+  drawings["original-plan-scale"] = ["Plan scale", 16, p => {
+      const pitch = Math.round(3*p.scale)/p.scale;
+      const left = p.fit(8-2*pitch), right = left+4*pitch;
+      p.box(left, 3.5, right, 7.5);
+      for (let i = 1; i < 4; i++) {
+        const x = left+i*pitch;
+        p.stroke(`M ${x} @3.5 V @7.5`);
+      }
+      p.stroke(`M ${left} ${p.edge(10)} V ${p.edge(14)} M ${right} ${p.edge(10)} V ${p.edge(14)}
+        M ${left} @12.5 H ${right}`);
+    }];
+  function scallopedCloud(p, across, down, left, top) {
+    let path = `M ${left} ${top}`;
+    // Each cubic bows out along the edge normal. Opposite edges mirror.
+    function edge(count, dx, dy, depth) {
+      const x = dx/count, y = dy/count;
+      const nx = Math.sign(dy)*depth*4/3, ny = -Math.sign(dx)*depth*4/3;
+      for (let i = 0; i < count; i++) {
+        path += ` c ${nx} ${ny} ${x+nx} ${y+ny} ${x} ${y}`;
+      }
+    }
+    edge(across, 16-2*left, 0, top-2.8);
+    edge(down, 0, 16-2*top, left-1.4);
+    edge(across, 2*left-16, 0, top-2.8);
+    edge(down, 0, 2*top-16, left-1.4);
+    p.stroke(path+" Z", 1.06, "round");
+  }
+
+  drawings["original-cloud-small"] = ["Small revision cloud", 16, p => scallopedCloud(p, 4, 3, 2.85, 4.45)];
+  drawings["proposal-screw-16"] = ["Small Screw conveyor", 16, p => {
+      const top = p.fit(5.5), left = p.fit(7.5), right = p.fit(14.5);
+      const driveLeft = p.fit(0.9), driveRight = p.fit(4.9);
+      const radius = (driveRight-driveLeft)/2, cx = driveLeft+radius;
+      p.stroke(`M ${driveRight} ${p.fit(8)} H ${left}`);
+      p.strokeCircle(cx, 8, radius, 1.06);
+      p.box(7.5, 5.5, 14.5, 10.5);
+      const pitch = Math.round((right-left)*p.scale/2) / p.scale;
+      for (const offset of [-pitch/2, pitch/2]) {
+        const mid = (left+right)/2 + offset;
+        p.stroke(`M ${mid-0.25*pitch} ${16-top} L ${mid+0.25*pitch} ${top}`);
+      }
+    }];
+  drawings["original-colour-picker"] = ["Pick a colour", 16, p => {
+      // The collar is one shared edge between the bulb and the glass tube.
+      p.stroke("M 7.75 4.25 L 9.25 2.75 A 2.83 2.83 0 0 1 13.25 6.75 L 11.75 8.25");
+      p.stroke("M 8.25 4.75 L 4.5 8.5 L 4.25 11.75 L 7.5 11.5 L 11.25 7.75 M 4.25 11.75 L 2.5 13.5");
+      p.stroke("M 6.75 3.25 L 12.75 9.25");
+    }];
+  for (const well of document.querySelectorAll(".icons")) {
+    well.append(create(well.dataset.id),create(well.dataset.id,{zoom:3}));
+  }
+})();
+</script></html>
