@@ -123,7 +123,7 @@
         const ctl = c && (c.matches('.fld, button, .seg, .togs, .sw') ? c : c.querySelector('.fld, button, .seg, .togs, .sw'));
         rec.ctl = ctl ? box(ctl, ctl.matches('.seg') ? 0 : 0) : null; rec.ctlName = ctl ? name(ctl) : '';
       }
-      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile') && !e.matches('.chev, #tabbar *')) { rec.items = A.items(e); rec.row = e.matches(ROWS); try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } // what ui-room.js works out for the box (report.json: room.pred) } // round 129: the even room
+      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile') && !e.matches('.chev, #tabbar *')) { rec.items = A.items(e); rec.row = e.matches(ROWS); try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
       rec.parentKey = e.parentElement ? name(e.parentElement) + '@' + Math.round(e.parentElement.getBoundingClientRect().top) : '';
       LIST.push(rec); rec.el = e;
     };
