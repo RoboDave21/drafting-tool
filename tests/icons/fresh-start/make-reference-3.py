@@ -160,7 +160,7 @@ G7 = ('More tools of the left toolbar, construction, Array, the rest', [
  ('construction-line-16', 'Construction line (small)', 16, 'Construction menu', 'red, ink',
   '<path stroke="%s" d="M1.5 13.5L13.5 4.5"/><circle cx="6" cy="10.125" r="1.75" %s/>' % (RED, FI)),
  ('construction-cross', 'Construction cross', 16, 'Construction menu', 'red, ink',
-  '<path stroke="%s" d="M1.5 8H14.5M8 1.5V14.5"/><rect x="6.5" y="6.5" width="3" height="3" %s/>' % (RED, FI)),
+  '<path stroke="%s" d="M1.5 8H14.5M8 1.5V14.5"/><circle cx="8" cy="8" r="1.75" %s/>' % (RED, FI)),
  ('snap-point-16', 'Snap point (small)', 16, 'Construction menu', 'ink, pink',
   '<path d="M1.5 5.5H5.5M10.5 10.5V14.5"/><circle stroke="%s" cx="10.5" cy="5.5" r="3"/><path stroke="%s" d="M10.5 1.5V9.5M6.5 5.5H14.5"/>' % (PINK, PINK)),
  ('oval', 'Oval', 20, 'left toolbar', 'ink', '<ellipse cx="10" cy="10" rx="7.5" ry="5.5"/>'),

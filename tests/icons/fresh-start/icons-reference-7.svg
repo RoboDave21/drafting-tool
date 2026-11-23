@@ -21,7 +21,7 @@
 <text x="1305" y="232" font-size="19" text-anchor="middle" fill="#000000">129. Construction line (small)</text>
 <text x="1305" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Construction menu</text>
 <text x="1305" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">red, ink</text>
-<svg id="construction-cross" data-roles="red, ink" overflow="visible" x="1531" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke="#dc2626" d="M1.5 8H14.5M8 1.5V14.5"/><rect x="6.5" y="6.5" width="3" height="3" fill="#1e1e1e" stroke="none"/></svg>
+<svg id="construction-cross" data-roles="red, ink" overflow="visible" x="1531" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke="#dc2626" d="M1.5 8H14.5M8 1.5V14.5"/><circle cx="8" cy="8" r="1.75" fill="#1e1e1e" stroke="none"/></svg>
 <text x="1595" y="232" font-size="19" text-anchor="middle" fill="#000000">130. Construction cross</text>
 <text x="1595" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Construction menu</text>
 <text x="1595" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">red, ink</text>
