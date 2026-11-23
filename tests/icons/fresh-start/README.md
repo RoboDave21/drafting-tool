@@ -63,3 +63,8 @@ brought into the app in one round.
     states (528 comparisons) and built a report page of pictures, as the tasks asked. Tasks 5 to 8 rewritten the same day:
     no proof of earlier icons (the master chat compares), a look at the new icons at the three scalings on the light
     button, dark and active once at 100 % for icons with a second colour, no report page.
+  - Sheet 4 corrected (2026-11-23, his look at Astra's group 4: "the radius isn't right" on Fill areas and the three text
+    frames): the sheet gave five frames (Fill areas, Text at the top / in the middle / at the bottom, Show everything
+    again) a corner radius of 1, taken from the app's cut corner pixel. With a one-pixel pen that is no curve: Astra's
+    corner pixel came out half grey (160 of 255 at 100 %). Now radius 2 on the sheet; he tells Astra to redraw the five.
+    The lock's body on sheet 2 has the same radius 1 (not changed, he has not named it).

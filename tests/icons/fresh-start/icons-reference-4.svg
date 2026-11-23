@@ -17,7 +17,7 @@
 <text x="1015" y="232" font-size="19" text-anchor="middle" fill="#000000">68. Line colours</text>
 <text x="1015" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
 <text x="1015" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="fill-areas" data-roles="ink, live" overflow="visible" x="1241" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2.5" y="2.5" width="11" height="11" rx="1" fill="#2563eb"/></svg>
+<svg id="fill-areas" data-roles="ink, live" overflow="visible" x="1241" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2.5" y="2.5" width="11" height="11" rx="2" fill="#2563eb"/></svg>
 <text x="1305" y="232" font-size="19" text-anchor="middle" fill="#000000">69. Fill areas</text>
 <text x="1305" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
 <text x="1305" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, live</text>
@@ -33,15 +33,15 @@
 <text x="435" y="562" font-size="19" text-anchor="middle" fill="#000000">72. Align text right</text>
 <text x="435" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
 <text x="435" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="text-top" data-roles="ink" overflow="visible" x="661" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 4.5H12M4 6.5H12"/></svg>
+<svg id="text-top" data-roles="ink" overflow="visible" x="661" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M4 4.5H12M4 6.5H12"/></svg>
 <text x="725" y="562" font-size="19" text-anchor="middle" fill="#000000">73. Text at the top</text>
 <text x="725" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
 <text x="725" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="text-middle" data-roles="ink" overflow="visible" x="951" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 7H12M4 9H12"/></svg>
+<svg id="text-middle" data-roles="ink" overflow="visible" x="951" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M4 7H12M4 9H12"/></svg>
 <text x="1015" y="562" font-size="19" text-anchor="middle" fill="#000000">74. Text in the middle</text>
 <text x="1015" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
 <text x="1015" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="text-bottom" data-roles="ink" overflow="visible" x="1241" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 9.5H12M4 11.5H12"/></svg>
+<svg id="text-bottom" data-roles="ink" overflow="visible" x="1241" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="2"/><path d="M4 9.5H12M4 11.5H12"/></svg>
 <text x="1305" y="562" font-size="19" text-anchor="middle" fill="#000000">75. Text at the bottom</text>
 <text x="1305" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
 <text x="1305" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
@@ -49,7 +49,7 @@
 <text x="1595" y="562" font-size="19" text-anchor="middle" fill="#000000">76. Crop to a free shape</text>
 <text x="1595" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
 <text x="1595" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="show-all" data-roles="ink" overflow="visible" x="81" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 8H11M8 5V11"/></svg>
+<svg id="show-all" data-roles="ink" overflow="visible" x="81" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8H11M8 5V11"/></svg>
 <text x="145" y="892" font-size="19" text-anchor="middle" fill="#000000">77. Show everything again</text>
 <text x="145" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
 <text x="145" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
