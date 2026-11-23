@@ -349,8 +349,8 @@
       nameOff: name == null ? null : name - mid, sign: signInk && { top: signInk[0] - sq[1], bottom: sq[3] - signInk[1] }, plusOff: plusInk == null ? null : plusInk - mid, signPlusOff: sign == null || plusInk == null ? null : sign - plusInk, tabTop: +(tr[1] - Math.round(tr[1])).toFixed(2) }];
   };
   // round 126c (his report: the +'s hover fill did not look in the right place): with the mouse on the +, on the screen image:
-  // its hover fill (scanned from a point near its top left, away from the sign) against the tab row's top and bottom, and the
-  // + sign's ink inside the fill (free screen px on each side)
+  // its hover fill (scanned from a point in its free top left, between the round corner and the sign) against the tab before it
+  // (round 126d, his screenshot: the open tab's card) and the tab row's top and bottom, and the + sign's ink inside the fill
   A.plusFill = async function (dataUrl) {
     const img = new Image(); img.src = dataUrl; await img.decode();
     const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
@@ -360,14 +360,14 @@
     const far = (a, b, k) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) > k;
     const p = document.getElementById('tabNew');
     if (!p || !p.matches(':hover')) return [{ kind: 'plus fill', name: '#tabNew', missing: true }];
-    const r = p.getBoundingClientRect(), X0 = Math.round((r.left + 12) * d), Y0 = Math.round((r.top + 8) * d), fc = px(X0, Y0);
+    const r = p.getBoundingClientRect(), X0 = Math.round((r.left + 11) * d), Y0 = Math.round((r.top + 11) * d), fc = px(X0, Y0);
     const same = (X, y) => X >= 0 && y >= 0 && X < W && y < H && !far(px(X, y), fc, 2);
-    const run = (X, y, dx, dy) => { while (same(X + dx, y + dy)) { X += dx; y += dy; } return dx ? X : y; };
-    const f = [run(X0, Y0, -1, 0), run(X0, Y0, 0, -1), run(X0, Y0, 1, 0) + 1, run(X0, Y0, 0, 1) + 1];
+    const B = [Math.round(r.left * d), Math.round(r.top * d), Math.round(r.right * d), Math.round(r.bottom * d)], first = (g, a, b, s) => { for (let i = a; i !== b; i += s) if (g(i)) return i; return null; };
+    const f = [first((X) => same(X, Y0), B[0], B[2], 1), first((y) => same(X0, y), B[1], B[3], 1), first((X) => same(X, Y0), B[2] - 1, B[0], -1) + 1, first((y) => same(X0, y), B[3] - 1, B[1], -1) + 1]; // from the box's edges inwards: the sign cannot stop it
     let a = [1e9, 1e9, -1, -1];
     for (let y = f[1]; y < f[3]; y++) for (let X = f[0]; X < f[2]; X++) if (far(px(X, y), fc, 60)) { a[0] = Math.min(a[0], X); a[1] = Math.min(a[1], y); a[2] = Math.max(a[2], X + 1); a[3] = Math.max(a[3], y + 1); }
     const bar = document.getElementById('tabbar').getBoundingClientRect(), row = [Math.round((bar.bottom - 32) * d), Math.round(bar.bottom * d)];
-    return [{ kind: 'plus fill', name: '#tabNew', inRow: { top: f[1] - row[0], bottom: row[1] - f[3] },
+    return [{ kind: 'plus fill', name: '#tabNew', inRow: { left: f[0] - Math.round(r.left * d), top: f[1] - row[0], bottom: row[1] - f[3] },
       sign: a[2] < 0 ? null : { left: a[0] - f[0], right: f[2] - a[2], top: a[1] - f[1], bottom: f[3] - a[3] } }];
   };
 })();

@@ -52,8 +52,8 @@
 #tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
 #tabbar.dragging .tab.moving { z-index: 2; transition: none; }
 #tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
-#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 var(--g2, 2px) calc(2 * var(--hair, 1px)) var(--g6, 6px); /* the sign in the middle of its hover fill (the same sides as the fill) and one screen px up, on the tab's middle (150 %: menus.css) */ border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
-#tabNew::after { content: ""; position: absolute; z-index: -1; inset: var(--g2, 2px) var(--g2, 2px) var(--g2, 2px) var(--g6, 6px); border-radius: 6px; } /* the hover fill: as much above as below, its middle on the tab's middle */
+#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 32px; height: 32px; padding: 0 0 calc(2 * var(--hair, 1px)); /* the sign in the middle of its hover fill and one screen px up, on the tab's middle (150 %: menus.css) */ border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
+#tabNew::after { content: ""; position: absolute; z-index: -1; inset: 4px; border-radius: 6px; } /* the hover fill: 24 x 24, 4 px from the tab before it (the open tab's card), the row's top and its bottom (his report) */
 #tabNew:hover::after { background: var(--tab-hover); }
 #topbar, #stylebar, #statusbar {
   display: flex; align-items: center; gap: 6px;

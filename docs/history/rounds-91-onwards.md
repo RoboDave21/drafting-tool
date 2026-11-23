@@ -443,3 +443,10 @@ nothing else in this file.
 - Own choices: the fill moved, not the + (the + stays on the tab's middle): as far from the row's top as its bottom, and the + with the same space on all four sides (10 / 12 / 15 screen px at 100 / 125 / 150 %; it was 11 left, 9 right, 10 above, 9 below at 100 %).
 - Tested: measured before / after (sheet in the round folder); the old state fails the new check; the full pixel run (the bars changed): no tab row problem; the colour picker problems did not repeat alone; Settings "On" and the Array panel's tabs 1.5 px right at 125 % light also on the commit before (not this round); the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
 - Open: none.
+
+**Round 126d, 2026-11-23: Tabs: the +'s hover square as far from the tab beside it as from the bar below.**
+- Agreed: his screenshot and words: the +'s grey hover square sat closer to the white bar below than to the open tab's white card on its left (126c had centred the + in the old square, not what he meant).
+- Changed: css/bars.css (`#tabNew` 32 px wide, its fill `inset: 4px`); tests/pixels (`AUD.plusFill` also checks the gap to the tab before it; the fill found from the button's edges inwards).
+- Own choices: a 24 x 24 square (the size of the icon buttons) 4 px from the tab beside it, the row's top and its bottom (4 / 5 / 6 screen px at 100 / 125 / 150 %, was 6 left / 2 below at 100 %), the + in its middle; the + 4 px narrower.
+- Tested: measured before / after with the open tab beside the + (sheet in the round folder); the old state fails the extended check; the full pixel run (the bars changed): no tab row problem, the other 34 the same as before this change; the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
+- Open: none.
