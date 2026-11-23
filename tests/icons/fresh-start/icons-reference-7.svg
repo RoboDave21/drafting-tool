@@ -81,7 +81,7 @@
 <text x="435" y="1222" font-size="19" text-anchor="middle" fill="#000000">144. Clockwise</text>
 <text x="435" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
 <text x="435" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="colour-picker" data-roles="ink" overflow="visible" x="661" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M10.5 1.5L14.5 5.5L12.5 7.5L8.5 3.5Z"/><path d="M9.5 6.5L3.5 12.5L4.5 13.5L10.5 7.5"/><path d="M4 13L2.5 14.5"/></svg>
+<svg id="colour-picker" data-roles="ink" overflow="visible" x="661" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M8.000 4.464L9.414 3.050A2.5 2.5 0 0 1 12.950 6.586L11.536 8.000"/><path d="M8.707 5.172L5.172 8.707L4.818 11.182L7.293 10.828L10.828 7.293M4.818 11.182L3.050 12.950"/><path d="M7.293 3.757L12.243 8.707"/></svg>
 <text x="725" y="1222" font-size="19" text-anchor="middle" fill="#000000">145. Pick a colour</text>
 <text x="725" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, colour window</text>
 <text x="725" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>

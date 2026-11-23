@@ -1,6 +1,6 @@
 # master chat, 2026-11-23: the app's remaining 102 icons as clean vector shapes (no pixel grid in them), five sheets
 # python make-reference-3.py <folder>  ->  icons-reference-3.svg ... icons-reference-7.svg
-import io, sys, os
+import io, sys, os, math
 OUT = sys.argv[1]
 INK, GREY, RED, GREEN, PINK, WHITE, LIVE = '#1e1e1e', '#b3b3b3', '#dc2626', '#16a34a', '#c026d3', '#ffffff', '#2563eb'
 S = 'fill="none" stroke="%s" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"' % INK
@@ -17,6 +17,16 @@ def cloud(x0, x1, y0, y1, nx, ny):
     for i in range(1, nx + 1): d += 'A%g %g 0 0 1 %g %g' % (rx, rx, x1 - 2 * rx * i, y1)
     for i in range(1, ny + 1): d += 'A%g %g 0 0 1 %g %g' % (ry, ry, x0, y1 - 2 * ry * i)
     return '<path %s d="%sZ"/>' % (RJ, d)
+
+def eyedropper():
+    # drawn upright about the middle of a 16 box (rubber cap on top, a collar, the glass tube, a thin nozzle), then turned 45 degrees
+    c = math.cos(math.pi / 4)
+    def t(x, y): return '%.3f %.3f' % (8 + (x - 8) * c - (y - 8) * c, 8 + (x - 8) * c + (y - 8) * c)
+    cap = 'M%sL%sA2.5 2.5 0 0 1 %sL%s' % (t(5.5, 5.5), t(5.5, 3.5), t(10.5, 3.5), t(10.5, 5.5))
+    collar = 'M%sL%s' % (t(4.5, 5.5), t(11.5, 5.5))
+    tube = 'M%sL%sL%sL%sL%sM%sL%s' % (t(6.5, 5.5), t(6.5, 10.5), t(8, 12.5), t(9.5, 10.5), t(9.5, 5.5), t(8, 12.5), t(8, 15))
+    return '<path d="%s"/><path d="%s"/><path d="%s"/>' % (cap, tube, collar)
+
 
 def blur(i, sd): return '<defs><filter id="%s" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="%s"/></filter></defs>' % (i, sd)
 
@@ -178,7 +188,7 @@ G7 = ('More tools of the left toolbar, construction, Array, the rest', [
  ('go-down', 'Direction: down', 16, 'Array panel', 'ink', '<path d="M8 2.5V13.5"/><path d="M4.5 10L8 13.5L11.5 10"/>'),
  ('turn-cw', 'Clockwise', 16, 'Array panel', 'ink',
   '<path d="M2 10A5 5 0 0 1 12 10"/><path d="M9 10H15L12 13Z" %s/><rect x="6" y="9" width="2" height="2" %s/>' % (FI, FI)),
- ('colour-picker', 'Pick a colour', 16, 'colour window', 'ink', '<path d="M10.5 1.5L14.5 5.5L12.5 7.5L8.5 3.5Z"/><path d="M9.5 6.5L3.5 12.5L4.5 13.5L10.5 7.5"/><path d="M4 13L2.5 14.5"/>'),
+ ('colour-picker', 'Pick a colour', 16, 'colour window', 'ink', eyedropper()),
  ('submenu-arrow', 'Open a submenu', 14, 'right-click menu', 'ink', '<path d="M5.5 3.5L9 7L5.5 10.5"/>'),
 ])
 
