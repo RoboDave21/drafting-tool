@@ -1,6 +1,6 @@
 # Drawing rules for the selected drafting icons
 
-The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 44 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
+The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 64 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. The [Group 3 report](REPORT-group-3.html) compares the 44 approved drawings before and after the 20 style bar additions. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
 
 ## 1. Choose the square and the pen
 
@@ -104,7 +104,7 @@ The small round joins on angular outlines, arrowheads, ticks and the gear teeth 
 - **Dashed lines.** Use actual gaps in the drawing. For a short straight dash, start with at least two screen pixels of length and one clear pixel of gap at 100%. Check the gap on the rendered diagonal as well as along the path. Use one centre and radius for a curved dash and both pipe walls. Keep equal end gaps by trimming equal angles.
 - **Soft fills and overlaps.** Fill the same closed, fitted path that defines the outline, then stroke it in the normal ink. Draw an overlapping dot after its line. This gives the foreground part ownership of the overlap on the fine sampling grid.
 
-Each drawing starts in the button’s `currentColor`. Call `p.ink(name, () => { … })` to colour any group of ordinary pen operations. It supports `"red"`, `"green"`, `"tone"`, `"pink"`, `"shade"` and `"ink"`. Scopes nest and the previous ink returns after the callback. Set the four accent colours and the numeric mode switch on the button or an ancestor. An unset accent inherits the button ink.
+Each drawing starts in the button’s `currentColor`. Call `p.ink(name, () => { … })` to colour any group of ordinary pen operations. It supports `"red"`, `"green"`, `"tone"`, `"pink"`, `"shade"`, `"live"` and `"ink"`. Scopes nest and the previous ink returns after the callback. Set the theme accent colours and the numeric mode switch on the button or an ancestor. An unset accent inherits the button ink.
 
 | Theme | Button ink | `--icon-red` | `--icon-green` | `--icon-tone` | `--icon-pink` | `--icon-dark` | Bar / active |
 |---|---|---|---|---|---|---:|---|
@@ -134,6 +134,13 @@ The sampling canvas labels the button ink in black and up to three distinct acce
 | 150% | 20 | 1 | 3 | 2 |
 
 Count rows and columns from zero. Their sum selects one of seven ink opacities, starting at the top left. Use **0.18, 0.25, 0.34, 0.45, 0.59, 0.77, 1** in light mode and **0.14, 0.27, 0.41, 0.55, 0.70, 0.85, 1** in dark mode. Every cell has 100% geometric coverage. Its paint carries the specified opacity, including on the blue active surface. Gaps have zero coverage. The `opacityGrid` function returns the pixel arrays directly. The same cached symbol serves both themes and the loupe.
+
+### Style bar samples and menu families
+
+- **Sample thickness.** The solid, dashed and dotted lines depict a two-unit-wide line. Give all three the same row and height. Round twice the image scale to a whole number of screen pixels. This gives heights of 2, 3 and 3. Make each dot a square of that size. Repeat one dash width and one clear gap across each pattern. Centre the whole run, allowing a one-pixel difference between margins when its width or height has the opposite parity to the image.
+- **Live text colour.** Set `--icon-live` on each Text style button. Fill the swatch with `p.ink("live", …)`, then stroke the same outline in the button ink. Centre both legs of the A and both ends of its crossbar about the swatch midpoint. Verify a live change with two different buttons on screen. Require the chosen RGB value inside the swatch and identical pixels in the letter and border before and after the change.
+- **Menu companions.** Start with the dimensions of the approved sibling. The four arrow-end choices share a shaft and the same open head at each enabled end. The two mirror directions exchange axes, including their dash lengths and triangle clearances. The three-sheet order commands share the same stack. Give the two-sheet commands matching square sizes and offsets. Change the grey sheet to identify the action.
+- **Modify guides.** Fit the solid boundary first. On Cut, count the blank pixels between that boundary and the first dash as well as between later dashes. On Extend, place the arrow tip against the inside edge of the target. For Resize, pull the head inward until the selection frame and head have at least one clear pixel between them. Check these details with the two-pixel pen at 150%.
 
 ## 7. Add one icon and check it
 

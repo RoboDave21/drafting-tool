@@ -57,3 +57,9 @@ brought into the app in one round.
     pixel for pixel at 100 / 125 / 150 %. Astra is least sure of Group at 100 % (its small circle). Not yet looked at by
     him. Sheet 7 changed after his look: the construction cross with a round dot, the section height mark with the plus
     raised (round 122), the colour picker as an eyedropper.
+  - Astra's task 4 (2026-11-23): group 3, the 20 of sheet 3, added (64 icons now; `astra/REPORT-group-3.html`). The
+    master chat's comparison: the 44 before unchanged pixel for pixel at 100 / 125 / 150 %. Astra is least satisfied with
+    Resize at 150 %. The run cost him 35 % of a 5-hour limit: Astra proved every earlier icon in both themes and button
+    states (528 comparisons) and built a report page of pictures, as the tasks asked. Tasks 5 to 8 rewritten the same day:
+    no proof of earlier icons (the master chat compares), a look at the new icons at the three scalings on the light
+    button, dark and active once at 100 % for icons with a second colour, no report page.

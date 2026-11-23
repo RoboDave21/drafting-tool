@@ -285,8 +285,137 @@
         p.strokeCircle(x, y, r, 1.04);
         p.stroke(`M ${x-reach+halfPen} ${y} H ${x+reach-halfPen} M ${x} ${y-reach+halfPen} V ${y+reach-halfPen}`);
       });
+    }],
+
+    // Group 3. The line samples describe an object's style, so their height
+    // follows the sample size independently of the drawing pen.
+    "no-line": ["No line", 18, p => {
+      const r = 9 - p.fit(3.5), d = r / Math.SQRT2;
+      p.stroke(`M ${9-d} ${9+d} L ${9+d} ${9-d}`, 1.08);
+      p.strokeCircle(9, 9, r, 1.06);
+    }],
+    "line-solid": ["Line style: solid", 16, p => lineSample(p, 1)],
+    "line-dashed": ["Line style: dashed", 16, p => lineSample(p, 3)],
+    "line-dotted": ["Line style: dotted", 16, p => lineSample(p, 4)],
+    "arrowheads-none": ["No arrowheads", 16, p => arrowEnd(p)],
+    "arrowhead-start": ["Arrowhead at the start", 16, p => arrowEnd(p, "start")],
+    "arrowhead-end": ["Arrowhead at the end", 16, p => arrowEnd(p, "end")],
+    "text-style": ["Text style", 16, p => {
+      const top = p.fit(1.5), foot = p.edge(10);
+      const leg = p.edge(4.5), cross = p.fit(7);
+      const halfBar = leg * (cross - top) / (foot - top);
+      p.stroke(`M ${8-leg} ${foot} L 8 ${top} L ${8+leg} ${foot}
+        M ${8-halfBar} ${cross} H ${8+halfBar}`, 1, "round");
+      const swatch = "M @2.5 @12.5 H @13.5 V @15.5 H @2.5 Z";
+      p.ink("live", () => p.fill(swatch));
+      p.stroke(swatch);
+    }],
+    "dropdown-arrow": ["Open a list", 14, p => {
+      const half = Math.round(3 * p.scale) / p.scale;
+      p.stroke(`M ${7-half} ${7-half/2} l ${half} ${half} l ${half} ${-half}`, 1.04, "round");
+    }],
+    "to-back": ["Send to the back", 16, p => {
+      greyFace(p, "M @1.5 @1.5 H @8.5 V @8.5 H @1.5 Z");
+      p.node(4.5, 4.5, 11.5, 11.5);
+      p.node(7.5, 7.5, 14.5, 14.5);
+    }],
+    backward: ["One step back", 16, p => {
+      greyFace(p, "M @2.5 @2.5 H @9.5 V @9.5 H @2.5 Z");
+      p.node(6.5, 6.5, 13.5, 13.5);
+    }],
+    forward: ["One step forward", 16, p => {
+      p.node(2.5, 2.5, 9.5, 9.5);
+      greyFace(p, "M @6.5 @6.5 H @13.5 V @13.5 H @6.5 Z");
+    }],
+    "mirror-top-bottom": ["Mirror top – bottom", 16, p => {
+      const y = p.fit(8);
+      p.stroke(`M ${p.edge(1)} ${y} H ${p.edge(4)} M ${p.edge(6)} ${y} H ${p.edge(10)} M ${p.edge(12)} ${y} H ${p.edge(15)}`);
+      const near = Math.round(2*p.scale)/p.scale, far = Math.round(6*p.scale)/p.scale;
+      const triangle = side => `M @4.5 ${y+side*near} H @12.5 V ${y+side*far} Z`;
+      greyFace(p, triangle(-1), "round");
+      p.stroke(triangle(1), 1, "round");
+    }],
+    ungroup: ["Ungroup", 16, p => {
+      const lo = p.fit(1.5), hi = p.fit(14.5), tip = p.edge(4);
+      const start = p.edge(5.5), end = p.edge(7.5);
+      p.stroke(`M ${16-tip} ${lo} H ${hi} V ${tip}
+        M ${tip} ${hi} H ${lo} V ${16-tip}
+        M ${16-end} ${lo} H ${16-start} M ${hi} ${start} V ${end}
+        M ${start} ${hi} H ${end} M ${lo} ${16-end} V ${16-start}`);
+      p.box(1.5, 1.5, 6.5, 6.5);
+      p.ring(11.5, 11.5, 3);
+    }],
+    combine: ["Combine (unite)", 16, p => {
+      greyFace(p, "M @2.5 @2.5 H @9.5 V @6.5 H @13.5 V @13.5 H @6.5 V @9.5 H @2.5 Z");
+    }],
+    array: ["Array", 16, p => {
+      greyFace(p, "M @2.5 @2.5 H @6.5 V @6.5 H @2.5 Z");
+      p.box(9.5, 2.5, 13.5, 6.5);
+      p.box(2.5, 9.5, 6.5, 13.5);
+      p.box(9.5, 9.5, 13.5, 13.5);
+    }],
+    cut: ["Cut", 16, p => {
+      p.stroke(`M @5.5 ${p.edge(1)} V ${p.edge(15)} M ${p.edge(1)} @10.5 H @5.5`);
+      const centre = p.fit(10.5), y = p.fit(4.5), arm = Math.round(2*p.scale)/p.scale;
+      p.stroke(`M ${centre-arm} ${y-arm} l ${2*arm} ${2*arm}
+        M ${centre-arm} ${y+arm} l ${2*arm} ${-2*arm}`);
+      const end = p.edge(15), dash = Math.round(2*p.scale)/p.scale;
+      const wallEdge = p.fit(5.5) + p.baseWidth/2;
+      const spacePixels = Math.round((end - wallEdge - 3*dash)*p.scale);
+      const pitch = dash + Math.max(1, Math.floor(spacePixels/3))/p.scale;
+      for (let i = 0; i < 3; i++) p.stroke(`M ${end-i*pitch-dash} @10.5 h ${dash}`);
+    }],
+    extend: ["Extend", 16, p => {
+      const y = p.fit(8.5), tip = p.fit(14.5) - p.baseWidth/2;
+      p.stroke(`M @14.5 ${p.edge(1)} V ${p.edge(15)} M ${p.edge(1)} ${y} H ${p.edge(4)}
+        M ${p.edge(6)} ${y} H ${p.edge(8)} M ${p.edge(10)} ${y} H ${tip}`);
+      p.stroke(`M ${tip-3.1} ${y-3.1} L ${tip} ${y} l -3.1 3.1`, 1.04, "round");
+    }],
+    offset: ["Offset", 16, p => {
+      const end = p.edge(14), corner = p.fit(5.5);
+      p.stroke(`M @2.5 ${end} V @2.5 H ${end}
+        M ${corner} ${p.edge(8)} V ${corner} H ${p.edge(8)}`);
+      for (const [a,b] of [[9,11], [12,14]]) {
+        p.stroke(`M ${p.edge(a)} ${corner} H ${p.edge(b)} M ${corner} ${p.edge(a)} V ${p.edge(b)}`);
+      }
+    }],
+    resize: ["Resize", 16, p => {
+      const lo = p.fit(1.5), hi = p.fit(14.5);
+      const end = p.edge(4), inner = p.edge(6);
+      // The corner pieces and gaps echo the selection frame on Group.
+      p.stroke(`M ${lo} ${end} V ${lo} H ${end} M ${inner} ${lo} H ${16-inner}
+        M ${16-end} ${lo} H ${hi} V ${end} M ${hi} ${inner} V ${16-inner}
+        M ${hi} ${16-end} V ${hi} H ${16-end}`);
+      p.box(1.5, 8.5, 7.5, 14.5);
+      p.stroke("M @7.5 @8.5 L @11.5 @4.5", 1.08);
+      p.stroke("M @8.5 @4.5 H @11.5 V @7.5");
     }]
   };
+
+  function greyFace(p, outline, join = "miter") {
+    p.ink("tone", () => p.fill(outline));
+    p.stroke(outline, 1, join);
+  }
+
+  function arrowEnd(p, which) {
+    const y = p.fit(8), left = p.fit(2.5), right = p.fit(13.5);
+    p.stroke(`M ${left} ${y} H ${right}`);
+    if (which === "start") p.stroke(`M ${left+3.1} ${y-3.1} L ${left} ${y} l 3.1 3.1`, 1.04, "round");
+    if (which === "end") p.stroke(`M ${right-3.1} ${y-3.1} L ${right} ${y} l -3.1 3.1`, 1.04, "round");
+  }
+
+  function lineSample(p, count) {
+    const height = Math.max(1, Math.round(2*p.scale));
+    const top = Math.floor((p.pixels-height)/2);
+    const width = count === 4 ? height : Math.round((count === 3 ? 4 : 14)*p.scale);
+    const gap = Math.floor((p.pixels-count*width) / Math.max(1, count-1));
+    const pitch = width + Math.min(height, gap);
+    const start = Math.floor((p.pixels - width - (count-1)*pitch)/2);
+    for (let i = 0; i < count; i++) {
+      const left = start + i*pitch;
+      p.block(left/p.scale, top/p.scale, (left+width)/p.scale, (top+height)/p.scale);
+    }
+  }
 
   function opacityGrid(pixels) {
     // Below seven pixels the grid cannot fit four cells and three gaps.
@@ -328,7 +457,8 @@
   const channelLabels = ["#000000", "#ff0000", "#00ff00", "#0000ff"];
   const cssPaint = {ink:"currentColor", red:"var(--icon-red, currentColor)",
     green:"var(--icon-green, currentColor)", tone:"var(--icon-tone, currentColor)",
-    pink:"var(--icon-pink, currentColor)", shade:"color-mix(in srgb, currentColor 45%, transparent)"};
+    pink:"var(--icon-pink, currentColor)", live:"var(--icon-live, currentColor)",
+    shade:"color-mix(in srgb, currentColor 45%, transparent)"};
   const svgNS = "http://www.w3.org/2000/svg";
   const prefix = "draft-ink-" + Math.random().toString(36).slice(2) + "-";
   const masks = new Map();

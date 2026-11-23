@@ -22,20 +22,24 @@ ones are explained below.
 - Hatch spacing is 13 x 13 and sits inside a number field.
 
 **What to do**
-1. **Every icon you have delivered so far stays exactly as it is now.** Save the pixel values of all of them first, at
-   100 %, 125 % and 150 %, and show me the before-and-after comparison at the end: all the same.
+1. **Do not change any icon you have delivered so far.** You do not have to prove it: after every task I compare each
+   earlier icon pixel for pixel with my own tool. No before-and-after tables, please.
 2. **Draw the 20 your way,** by your `RULES.md`. You are free to change a shape if it then looks better at all three
    scalings; it only has to stay recognisable as the same tool and fit the family. Icons that belong together (a row of
    a menu, a small twin of a tool) have to look like one set.
 3. **Add them** to `drafting-icons.js` (the ids from the sheet) and to `icons.html`, as a part of their own
    ("Group 5"), at true size in a setting like the app's, light and dark, normal and active, and enlarged like the others.
-4. **Extend `RULES.md`** where this sheet needed a rule it did not have yet.
+4. **Extend `RULES.md`** only where this sheet needed a rule it did not have yet, in a few lines.
 
 **What I want back, in this folder**
 - `icons.html`, `drafting-icons.js` and `RULES.md`, updated (same names).
-- A short report: the comparison of the earlier icons, the icons whose shape you changed and why, and which of these
-  20 you are least satisfied with.
+- No report page. In the chat, a few lines: the icons whose shape you changed and why, and which of these 20 you
+  are least satisfied with.
 
-**Before you answer, check your own work** as before: render the page at device pixel ratio 1, 1.5 and 1.25, in light
-and in dark mode, normal and active, and look at the actual screen pixels of all 20. If you cannot render it, say so
-clearly.
+**Keep the checking small.** The tasks before used a large part of my usage limit, most of it for proof I do not need.
+- The check that matters: look at the actual screen pixels of the 20 new icons at device pixel ratio 1, 1.25 and 1.5,
+  on the light, normal button.
+- Dark mode and the active button change only the colours, not the pixels: one look at 100 % is enough, and only for
+  the icons with a second colour (`grey`, `shade`, `red`, `pink`, `live`).
+- No checks of earlier icons, no comparison tables, no proof sheets, no embedded screenshots.
+If you cannot render the page, say so clearly.
