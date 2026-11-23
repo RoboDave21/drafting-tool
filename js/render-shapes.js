@@ -602,19 +602,14 @@
     c.restore();
   }
 
-  // A height mark (round 114, height.js DT.heightGeom), its lines and symbol in the line colour: a section mark the level
-  // line (its extension to the point half as wide) and the open triangle; a top view mark the leader and the shoulder as
+  // A height mark (round 114, height.js DT.heightGeom), its lines and symbol in the line colour: a section mark its line (the
+  // line form only, round 122c) and the open triangle; a top view mark the leader and the shoulder as
   // one line, then the target (white inside with the Fill over it; the top-right and bottom-left quarters filled).
   function drawHeight(c, s, G, minW) {
     const w = setStroke(c, { stroke: s.stroke, strokeOpacity: s.strokeOpacity, strokeWidth: s.strokeWidth, dash: 'solid' }, minW);
     const fill = s.fill && s.fill !== 'none' ? s.fill : null, fo = s.fillOpacity == null ? 1 : s.fillOpacity;
     const inside = function () { c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.fill(); if (fill) { c.globalAlpha = fo; c.fillStyle = fill; c.fill(); } }; // white paper, the Fill over it
     c.lineCap = 'butt'; c.lineJoin = 'miter';
-    if (G.ext) {
-      c.lineWidth = Math.max(w / 2, minW || 0);
-      c.beginPath(); c.moveTo(G.ext[0].x, G.ext[0].y); c.lineTo(G.ext[1].x, G.ext[1].y); c.stroke();
-      c.lineWidth = w;
-    }
     if (G.bar || G.lead) {
       c.beginPath();
       if (G.bar) { c.moveTo(G.bar[1].x, G.bar[1].y); c.lineTo(G.bar[0].x, G.bar[0].y); }

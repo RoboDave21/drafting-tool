@@ -6,10 +6,10 @@
  *   form: 'click' (placed with a click: one piece, the symbol on the point, moved only as a whole) | 'line' (placed by
  *     pressing and dragging: two ends joined by a thin line). Decided when it is placed (round 122); missing (drawings
  *     before round 122): the form it shows (DT.heightForm), set by DT.migrateShape.
- *   hsec (section): an open triangle pointing down, its tip on a short level line, the text to the side away from the
- *     point and raised above the triangle (DIN 1356-1, round 122). x1, y1 = the point; the mark sits at x2 on the same
- *     level (y2 is kept equal to y1: it moves only sideways); the line form is joined to the point by a thin extension of
- *     the level line.
+ *   hsec (section): an open triangle pointing down, its tip on the point, the text to the side away from the point and
+ *     raised above the triangle (DIN 1356-1, round 122). x1, y1 = the point; the mark sits at x2 on the same level (y2 is
+ *     kept equal to y1: it moves only sideways). The click form has no line (it stands on what was clicked); the line form
+ *     one line of the full width from the point, under the triangle, to a little past the text (round 122c).
  *   htop (top view): a target, a circle with the top-right and bottom-left quarters filled, its centre on the point
  *     x1, y1; the click form has the text beside it, the line form a leader from the target to x2, y2, then a short
  *     shoulder under the text.
@@ -49,19 +49,18 @@
   // ---------- geometry ----------
   // In the callout's form (callout.js DT.callGeom): tip (the point), land (where the mark or the text sits), dir, f, cap,
   // lines, align, box (the mark: symbol and text), bg (the background, Fill), bar (the level line or the shoulder), lead,
-  // head 0; plus height: true, form, tri (the triangle: tip, top left, top right), ext (the extension of the level line to
-  // the point, or null), target ({ c, r }).
+  // head 0; plus height: true, form, tri (the triangle: tip, top left, top right), target ({ c, r }).
   DT.heightGeom = function (s) {
     const cap = s.textH || DT.TEXT_H, f = cap / DT.CAP, pad = 0.25 * f;
     const tip = { x: s.x1, y: s.y1 }, dir = s.x2 >= s.x1 ? 1 : -1;
     const t = String(s.text || '').replace(/\s*\n\s*/g, ' '), tw = Math.max(DT.callTextW(s, t), 0.5 * f);
     const form = DT.heightForm(s);
-    const G = { kind: s.kind, height: true, form: form, tip: tip, dir: dir, f: f, cap: cap, head: 0, lines: [], lead: null, ext: null };
+    const G = { kind: s.kind, height: true, form: form, tip: tip, dir: dir, f: f, cap: cap, head: 0, lines: [], lead: null };
     if (s.kind === 'hsec') {
       const land = { x: s.x2, y: s.y1 }, th = 1.25 * cap, hs = th / Math.sqrt(3), g = 0.3 * cap; // equilateral, 1.25 text heights high
       // round 122b (his report: the point stuck out under the line, worse with thicker lines): a sharp 60 degree corner of a
-      // line sw wide reaches sw past its point, so the triangle sits sw higher: its drawn point ends in the middle of the level
-      // line; its top edge reaches 1.5 sw above the path, its corners 0.87 sw beside it
+      // line sw wide reaches sw past its point, so the triangle sits sw higher: its drawn point ends on the point (the middle
+      // of its line); its top edge reaches 1.5 sw above the path, its corners 0.87 sw beside it
       const sw = s.strokeWidth || 0, ty = land.y - sw, y = land.y;
       const tx = land.x + dir * (hs + 0.87 * sw + g), base = ty - th - sw / 2 - g; // round 122 (DIN, his pick B1 / B2): the height beyond the corner, raised above the triangle
       if (form === 'click') G.tip = land; // one piece: its point is the triangle's tip
@@ -69,12 +68,13 @@
       G.tri = [{ x: land.x, y: ty }, { x: land.x - hs, y: ty - th }, { x: land.x + hs, y: ty - th }];
       G.align = dir > 0 ? 'left' : 'right';
       G.lines.push({ text: t, x: tx, y: base, w: tw });
-      const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap); // the level line: a little behind the triangle, past the text
-      G.bar = [{ x: back, y: y }, { x: end, y: y }];
-      if (form === 'line' && (tip.x - back) * dir < -1e-9) G.ext = [{ x: back, y: y }, tip]; // the line form: the line goes on to the point
-      const x0 = Math.min(back, end), x1 = Math.max(back, end), top = base - cap;
-      G.box = { x: Math.min(land.x - hs - sw, tx, tx + dir * tw), y: top, w: 0, h: y - top };
-      G.box.w = Math.max(land.x + hs + sw, tx, tx + dir * tw) - G.box.x;
+      // round 122c (his wish): the click form is the triangle and its height alone, standing on what was clicked; the line form
+      // has one line of the full width from the point (at least a little behind the triangle) to a little past the text
+      const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap);
+      G.bar = form === 'line' ? [{ x: (tip.x - back) * dir < 0 ? tip.x : back, y: y }, { x: end, y: y }] : null;
+      const sx0 = Math.min(land.x - hs - sw, tx, tx + dir * tw), sx1 = Math.max(land.x + hs + sw, tx, tx + dir * tw);
+      const x0 = G.bar ? Math.min(G.bar[0].x, end) : sx0, x1 = G.bar ? Math.max(G.bar[0].x, end) : sx1, top = base - cap;
+      G.box = { x: sx0, y: top, w: sx1 - sx0, h: y - top };
       G.bg = { x: x0 - pad, y: top - pad, w: x1 - x0 + 2 * pad, h: y - top + 2 * pad };
       return G;
     }
@@ -107,7 +107,6 @@
     const e = (s.strokeWidth || 0) / 2, b = G.bg;
     let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
     const add = function (p, k) { x0 = Math.min(x0, p.x - k); y0 = Math.min(y0, p.y - k); x1 = Math.max(x1, p.x + k); y1 = Math.max(y1, p.y + k); };
-    if (G.ext) add(G.ext[1], e);
     if (G.target) add(G.target.c, G.target.r + e);
     if (G.bar) { add(G.bar[0], e); add(G.bar[1], e); }
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
@@ -116,7 +115,7 @@
     const G = DT.heightGeom(s), sw = (s.strokeWidth || 0) / 2, b = G.bg;
     if (G.target && Math.hypot(p.x - G.target.c.x, p.y - G.target.c.y) <= G.target.r + tol + sw) return true;
     if (p.x >= b.x - tol && p.x <= b.x + b.w + tol && p.y >= b.y - tol && p.y <= b.y + b.h + tol) return true;
-    for (const q of [G.bar, G.ext, G.lead]) if (q && DT.distSeg(p, q[0], q[1]) <= tol + sw) return true;
+    for (const q of [G.bar, G.lead]) if (q && DT.distSeg(p, q[0], q[1]) <= tol + sw) return true;
     return false;
   };
   // round 122: which end a press moves ('p1' the point, 'p2' the mark; null: the whole mark). The click form is one piece
@@ -138,7 +137,6 @@
     P(G.tip, G.target ? 'center' : 'end');
     if ((G.kind === 'hsec' && G.form === 'line') || G.lead) P(G.land, 'end');
     if (G.bar) { segs.push([G.bar[0], G.bar[1]]); P(G.bar[1], 'end'); if (G.kind === 'hsec') P(G.bar[0], 'end'); }
-    if (G.ext) segs.push([G.ext[0], G.ext[1]]);
     if (G.lead) segs.push([G.lead[0], G.lead[1]]);
     if (G.target) {
       const n = 32, c = G.target.c, r = G.target.r;

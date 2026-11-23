@@ -22,8 +22,5 @@ New questions go here.
   page also look right on the 4K screen at 150 %? Are the shapes on the five sheets `icons-reference-3.png` to `-7.png`
   right (the 18 of sheet 2 are: "Yes they look right")? After the 4K look and Astra's last group: one build round brings
   Astra's method and its icons into the app.
-- **Round 122, the thick level line of a dragged section mark:** dragging the thin helping line moves the whole mark with
-  its point (as agreed); the session gave the thick level line under the triangle the same rule (it moves both), and only
-  the triangle and the height slide the mark along its line. Is that right, or should the thick line slide the mark too?
 - **Round 119, the opacity icon:** does the fade of Set L's 4 x 4 squares (the last part of
   `tests/icons/round-119/black-level.html`) look even now?

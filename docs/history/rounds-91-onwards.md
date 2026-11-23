@@ -338,3 +338,10 @@ nothing else in this file.
 - Own choices: one row of five 64 px tiles like the polygon panel (no sixth tile); the point ends in the middle of the level line; the height's gaps from the triangle's drawn edges.
 - Tested: the panel and marks at widths 0.35 and 1.2 mm, 100 / 150 % (pictures); his steps again from file:// with real input; render test (only the two section marks: --update); pixel test call at 100 / 125 / 150 %, light and dark. Not tested: the desktop app.
 - Open: the thick level line (questions-for-david.md).
+
+**Round 122c, 2026-11-23: a clicked section mark without a line; a dragged one with one even line.**
+- Agreed: his wish: the one-piece section mark is only the triangle with its height; only a dragged one has a horizontal line, the same thickness throughout.
+- Changed: js/height.js (no `ext`; the line form's bar from the point to past the text, the click form none), render-shapes.js; render reference; docs; the round 122 question on the thick level line dropped (one line now).
+- Own choices: the dragged mark's line runs on 0.3 text heights past the height (as the old level line); the toolbar icon keeps its line as the surface the mark stands on.
+- Tested: his steps with real input from file:// and the test server (headless Edge), all passed; render test (the section marks and a 4 px wider export: --update); pictures at 100 / 150 %. Not tested: the desktop app; no pixel test (no control changed).
+- Open: none.
