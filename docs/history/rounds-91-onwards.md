@@ -464,3 +464,10 @@ nothing else in this file.
 - Own choices: Hatch and Shadow stay (7 / 8, 9 / 9, 10 / 11 free px: already the odd pixel on the right; 5 / 5 would put it on the left); the menu arrow's half-covered edge columns not counted as ink, as in the pixel test; the stricter test (the old state now fails for both buttons).
 - Tested: measured before / after (free screen px left / right: 6 / 8, 7 / 9, 8 / 11 became 7 / 7, 8 / 8, 10 / 10 at 100 / 125 / 150 %, light, dark, hovered; widths, icons on whole pixels, nothing beside them moved; sheet in the round folder); the full pixel run (the bars' styling): neither button, the other 34 the same as round 126d; the icon test in full: all the same; the mouse test (Align left, Unite by real clicks) on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu tests (nothing of theirs changed).
 - Open: the Image / PDF row's `Fill` button measures 0.5 / 1 / 1.5 screen px right of the middle: move it? (questions-for-david.md)
+
+**Release 1.0.9, 2026-11-23: rounds 126c, 126d, 128 and 128b for the installed app.**
+- Agreed: his "Release 1.0.9", right after round 128b.
+- Changed: electron/package.json and package-lock.json 1.0.8 to 1.0.9; tag v1.0.9; the release build made tool files only (electron/ unchanged since 1.0.4).
+- Own choices: done by the master chat itself.
+- Tested: the release build passed, 2 files (3.2 MB); the published package (every one of its 71 files equal to the project but for line ends) opened from file:// without errors. Not tested: the rounds' own tests again (each ran in its round, nothing changed since); the update in an installed app (his try on the work PC).
+- Open: none.
