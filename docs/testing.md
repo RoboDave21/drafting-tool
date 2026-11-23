@@ -253,6 +253,8 @@ window frame, the test app, small updates).
   inside the profile in its round folder, deleted before reporting.
 - **The report** to David ends with the question "Should I clean up?". Yes deletes that round's folder and the round folders
   of earlier rounds under `drafting-tool-rounds`; the before and after pictures have been shown by then.
+- **What stays:** `KEEP.txt` in `drafting-tool-rounds` lists the folders kept at every clean-up (his own screenshots, the
+  master chat's scripts). Read it first; delete folder by folder, and no folder a chat is still working in.
 - **Never touched:** his drawings, the project folder, any other folder under `Temp\claude`, the folders of other sessions.
 - **If the disk is full:** stop and say so.
 

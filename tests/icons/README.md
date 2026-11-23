@@ -45,9 +45,9 @@ proposal at the time, and most of them failed when he looked at them. The bindin
 | `archive/round-109b/` | The working files of rounds 109b to 109d: the pixel maps of E (`emap.js`, `maps.txt`), the builders of F and G (`part-f.js`, `part-g.js`, `build.js`, `gen.js`), the screenshot and zoom scripts (`shoot.js`, `zoom.py`), measured boxes and the enlarged renders. They were written for one session; read them as notes, they may not run as they are. |
 
 Not in the repository (his screenshots are never committed): his true-100 % Figma and Excel screenshots of 2026-11-11
-(2K screen), in `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-115\refs\` and, untracked, in
-`tests/icons/figma & Excel/`; and his earlier Figma screenshots (`7.png`, `8.png`, `9.webp`), which stay in
-`C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-109b\figma\`. They were measured as about
+(2K screen), untracked, in `tests/icons/figma & Excel/`; and his earlier Figma screenshots (`7.png`, `8.png`, `9.webp`),
+which stay in `C:\Users\David Grbic\AppData\Local\Temp\claude\drafting-tool-rounds\round-109b\figma\` (kept at every
+clean-up: `KEEP.txt` there). They were measured as about
 125, 156 and 188 % effective (browser zoom), not 100 / 125 / 150 %.
 
 ## The story so far, in short
