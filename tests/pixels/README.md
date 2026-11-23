@@ -56,7 +56,9 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
     rows) or with a pale line beside it, over 4 screen px or more (his report: pale "shadows" beside the hand's fingers).
   - **the tab row** (round 126, `bars` only, `AUD.tabRow`): with the mouse on the open tab's `×` (its tooltip hidden), its hover
     square as far from the tab's top as from its right edge, the bottom the same or 1 screen px more (125 %); the name's ink in
-    the middle of the tab (more than 0.5 px: check, more than 1: PROBLEM); the × sign within 1 px of the `+`. The tab itself is
+    the middle of the tab (more than 0.5 px: check, more than 1: PROBLEM); the × sign within 1 px of the `+`; the × sign's
+    ink as many screen px from its square's top as from its bottom (an odd pixel below), the `+`'s ink on the tab's middle
+    (within 0.5 px). The tab itself is
     not in the general up / down check: the open tab's fill runs on into the top bar, so its painted box reached 2 px too low.
   - **inside the window** (round 84): every opened menu, panel or dialog lies inside the window (a PROBLEM names the side it
     reaches past and by how many px; caught: the Dimension panel low in the toolbar reaching below the window).

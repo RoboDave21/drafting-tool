@@ -46,13 +46,13 @@
 #tabbar .dirty .dot { display: block; }
 /* the x's 20 px square: the same gap to the tab's top, right and bottom edge, 6 px (--g6: whole screen pixels, 6 / 7 / 9; at 125 %
    top and right 7, the bottom takes the odd pixel: 8) */
-#tabbar .x { flex: none; align-self: flex-start; width: 20px; height: 20px; margin-top: var(--g6, 6px); padding: 0; border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
+#tabbar .x { flex: none; align-self: flex-start; width: 20px; height: 20px; margin-top: var(--g6, 6px); padding: 0 0 calc(2 * var(--hair, 1px)); /* the sign one screen px up: as many free pixels above its ink as below, the odd one below */ border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
 #tabbar .x:hover { background: var(--btn-hover); color: var(--text-strong); }
 /* round 90b: a tab dragged along the row (tabs.js); the others slide aside, the dividers and hover fills wait until it is dropped */
 #tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
 #tabbar.dragging .tab.moving { z-index: 2; transition: none; }
 #tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
-#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 0 0 6px; border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
+#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 0 calc(2 * var(--hair, 1px)) 6px; /* the sign one screen px up, on the tab's middle (150 %: menus.css) */ border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
 #tabNew::after { content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px 6px; border-radius: 6px; }
 #tabNew:hover::after { background: var(--tab-hover); }
 #topbar, #stylebar, #statusbar {

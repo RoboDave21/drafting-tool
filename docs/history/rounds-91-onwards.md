@@ -422,3 +422,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself (a copy, no code written); the project's copy of Astra's file now differs from Astra's folder in `cut-out`, noted in open-items.md.
 - Tested: every icon's pixels before and after at 100 / 125 / 150 % (only `rotate-by-reference` changed); the icon test in full (the icon file changed); the pixel test for the bars (the icon sits there). Not: the full pixel run, render and Text menu tests (nothing of theirs changed).
 - Open: none.
+
+**Round 126b, 2026-11-23: Tabs: the × sign and the + on the tab's middle.**
+- Agreed: his answer "Yes, move them" to round 126's question: the × sign in the middle of its square, the + on the tab's middle, at 100 / 125 / 150 %.
+- Changed: css/bars.css (`.x` and `#tabNew` a bottom padding in `--hair`), css/menus.css (the + at 150 %); tests/pixels (the tab row check also checks the × sign in its square and the + against the tab).
+- Own choices: the × up 1 screen px at all three scalings (125 % too: 9 above / 8 below became 8 / 9, the odd pixel below); the + half a pixel low in its own hover fill (the fill's middle is half a pixel above the tab's): the tab row wins, the fill unchanged.
+- Tested: measured before / after (sheet in the round folder; the signs' pixels unchanged, only higher; the square, the name and the fill unchanged); the old state fails the extended check; the full pixel run (the bars changed): the round 126 nine plus colour picker problems that did not repeat on a second run; the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
+- Open: none.

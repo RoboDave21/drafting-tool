@@ -281,6 +281,7 @@ canvas.hpic { display: block; flex: none; }
 /* a tab's name, in the middle of the tab's height at 100 %, lands 1.5 / 1 screen px high at 125 / 150 %: lower there */
 :root[data-px="125"] #tabbar .name { position: relative; top: calc(2 * var(--hair, 1px)); }
 :root[data-px="150"] #tabbar .name { position: relative; top: var(--hair, 1px); }
+:root[data-px="150"] #tabNew { padding-bottom: calc(4 * var(--hair, 1px)); } /* the + two screen px up at 150 %, on the tab's middle */
 
 /* ---------- round 87: prefers-reduced-motion: reduce turns every animation and transition off (section "motion" in style.css) ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -12,11 +12,6 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
-- **Round 126, the × and the + in the tab row:** the name and the ×'s square now sit in the middle of the tab. The × sign
-  inside its square sits 1 screen px low at 100 and 150 % (at 100 %: 8 px above it, 6 below), and the `+` 1 px below the
-  tab's middle (2 at 150 %); both were left as they are, as agreed. Should both move up by 1 screen px, so the name, the ×
-  and the + share exactly one middle?
-
 - **Round 110, the Array panel's fields in mm:** in a drawing in mm, `Diameter` and the centre's `X` / `Y` do not fit 6
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size

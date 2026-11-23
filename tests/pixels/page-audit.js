@@ -321,7 +321,8 @@
   // round 126 (his report: the tab's name sat low, the x's square nearer the right edge than the top): with the mouse on the
   // active tab's x, on the screen image: the x's hover square (scanned from a point a quarter inside it, away from the sign and
   // the round corners) against the tab's painted fill (its foot runs into the top bar: the bottom is the tab row's end); the
-  // ink of the name against the tab's middle, the x sign's against the +'s (screen px, + = low)
+  // ink of the name against the tab's middle, the x sign's against the +'s (screen px, + = low); round 126b: the x sign's free
+  // pixels above and below it inside its square, the +'s middle against the tab's
   A.tabRow = async function (dataUrl) {
     const img = new Image(); img.src = dataUrl; await img.decode();
     const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
@@ -340,11 +341,11 @@
     const card = [run(X0, sq[1] - 1, 0, -1, fc), run(sq[2], Y0, 1, 0, fc) + 1, Math.round(R(document.getElementById('tabbar'))[3])];
     const ink = (r, bg) => { let y0 = 1e9, y1 = -1;
       for (let y = Math.ceil(r[1]); y < Math.floor(r[3]); y++) for (let X = Math.ceil(r[0]); X < Math.floor(r[2]); X++) if (far(px(X, y), bg, 60)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
-      return y1 < 0 ? null : (y0 + y1) / 2; };
+      return y1 < 0 ? null : [y0, y1]; }, im = (a) => a && (a[0] + a[1]) / 2;
     const tr = R(t), nr = R(t.querySelector('.name')), pr = R(plus), mid = (card[0] + card[2]) / 2;
-    const name = ink([nr[0], card[0] + 1, nr[2], card[2] - 1], fc), sign = ink([sq[0] + 1, sq[1] + 1, sq[2] - 1, sq[3] - 1], hc);
-    const plusInk = ink(pr, px(Math.floor(pr[2]) - 2, Math.floor(pr[1]) + 1));
+    const name = im(ink([nr[0], card[0] + 1, nr[2], card[2] - 1], fc)), signInk = ink([sq[0] + 1, sq[1] + 1, sq[2] - 1, sq[3] - 1], hc), sign = im(signInk);
+    const plusInk = im(ink(pr, px(Math.floor(pr[2]) - 2, Math.floor(pr[1]) + 1)));
     return [{ kind: 'tab row', name: '#tabbar the active tab', size: [sq[2] - sq[0], sq[3] - sq[1]], gaps: { top: sq[1] - card[0], right: card[1] - sq[2], bottom: card[2] - sq[3] },
-      nameOff: name == null ? null : name - mid, signPlusOff: sign == null || plusInk == null ? null : sign - plusInk, tabTop: +(tr[1] - Math.round(tr[1])).toFixed(2) }];
+      nameOff: name == null ? null : name - mid, sign: signInk && { top: signInk[0] - sq[1], bottom: sq[3] - signInk[1] }, plusOff: plusInk == null ? null : plusInk - mid, signPlusOff: sign == null || plusInk == null ? null : sign - plusInk, tabTop: +(tr[1] - Math.round(tr[1])).toFixed(2) }];
   };
 })();

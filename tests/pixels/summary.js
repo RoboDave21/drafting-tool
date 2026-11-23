@@ -55,6 +55,9 @@ module.exports = function (R) {
       if (bad) put('tab row: the x\'s square not evenly inside the tab (top / right / bottom, screen px)', 'problem', who, sc, g.top + ' / ' + g.right + ' / ' + g.bottom);
       if (r.nameOff == null || Math.abs(r.nameOff) > 0.5) put('tab row: the name not in the middle of the tab, up / down (+ = low)', r.nameOff == null || Math.abs(r.nameOff) > 1 ? 'problem' : 'check', who, sc, r.nameOff);
       if (r.signPlusOff == null || Math.abs(r.signPlusOff) > 1) put('tab row: the x sign not on one line with the + (+ = lower)', 'problem', who, sc, r.signPlusOff);
+      // round 126b (his answer: move them): the x sign as far from its square's top as from its bottom (an odd pixel below), the + on the tab's middle
+      if (!r.sign || r.sign.bottom - r.sign.top < 0 || r.sign.bottom - r.sign.top > 1) put('tab row: the x sign not in the middle of its square (free screen px above / below)', 'problem', who, sc, r.sign ? r.sign.top + ' / ' + r.sign.bottom : '-');
+      if (r.plusOff == null || Math.abs(r.plusOff) > 0.5) put('tab row: the + not on the middle of the tab, up / down (screen px, + = low)', 'problem', who, sc, r.plusOff);
       return;
     }
     if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: every square of the drawing scaled)', 'problem', who, sc, r.where); return; } // round 119
