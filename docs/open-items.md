@@ -11,7 +11,7 @@ Round 106 (the Settings window): his try in Edge and in the app (released in 1.0
 the app (1.0.4) or "Drafting Tool (test)": moving the window by the space right of `+`, snapping, the buttons' colours, many tabs. Round 110 (X / Y / W / H for
 `-12345.6 mm`, directions 0 to 359.9, typing only what is shown): his try on his work PC (2K at 100 %); his answer on the Array panel's fields
 ([questions-for-david.md](questions-for-david.md)). Rounds 63 to 67 and every older question were answered in the feedback conversation of 2026-11-07 (round 72; the
-round 63 to 67 questions are under their history entries). Rounds 113 / 113b (Copy style's pointer at once, everywhere; the cross with a sign for Rotate by reference, Resize, Measure): his try at 100 / 150 %. Round 114 (height marks): his try, and whether the proportions (triangle, target, gaps) look right to him. Round 122 / 122b (height marks: the DIN look, a clicked mark one piece, a dragged one two ends joined by a line, the Callout panel's five kinds in one switch, the triangle's point inside the line; 122c: a clicked section mark without a line, a dragged one with one even line): his try. Round 121 (the icons plain at 125 / 150 %): looked at on the 4K screen, not accepted (below, item 0); in the installed app only after a release. A round he has not tried yet is listed here.
+round 63 to 67 questions are under their history entries). Rounds 113 / 113b (Copy style's pointer at once, everywhere; the cross with a sign for Rotate by reference, Resize, Measure): his try at 100 / 150 %. Round 114 (height marks): his try, and whether the proportions (triangle, target, gaps) look right to him. Round 122 / 122b (height marks: the DIN look, a clicked mark one piece, a dragged one two ends joined by a line, the Callout panel's five kinds in one switch, the triangle's point inside the line; 122c: a clicked section mark without a line, a dragged one with one even line): his try. Round 121 (the icons plain at 125 / 150 %): looked at on the 4K screen, not accepted (below, item 0); in the installed app since 1.0.5. A round he has not tried yet is listed here.
 
 ## Never tested by the AI
 
@@ -86,7 +86,7 @@ feature next pushes it over, or in the next docs round.
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Done and released (1.0.4, 2026-11-10): the desktop app (Electron)
+## Done and released (1.0.4, 2026-11-10; 1.0.5, 2026-11-23): the desktop app (Electron)
 
 His IT department blocked the old Windows helper (`Setup.cmd`, removed in round 108) on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
@@ -102,6 +102,8 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   Greenshot), the last 10 drawings on Open, the last drawings reopened at the start (on by default), the window's place,
   Ctrl+T / W / Shift+T; the old helper removed; "Drafting Tool (test)" on his PC. Released in 1.0.4 (an installer): every PC gets
   the `.dtool` link with it.
+- **1.0.5 (2026-11-23):** rounds 115 to 122c for the installed app, as a small update (tool files only, no installer). His
+  try of the update on his work PC is open: start the installed app, "Version 1.0.5 is ready. Restart to use it."
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 

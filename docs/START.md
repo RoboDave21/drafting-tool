@@ -57,7 +57,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** the rule (Set K's, icon colour 85 %:
   [design/icons.md](design/icons.md)) and the icon rounds since 2026-11-11: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).
-- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released as 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10; the next release only when David says "Release it"
+- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released: 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10, 1.0.5 (tool files only, rounds 115 to 122c) on 2026-11-23; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.

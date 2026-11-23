@@ -345,3 +345,10 @@ nothing else in this file.
 - Own choices: the dragged mark's line runs on 0.3 text heights past the height (as the old level line); the toolbar icon keeps its line as the surface the mark stands on.
 - Tested: his steps with real input from file:// and the test server (headless Edge), all passed; render test (the section marks and a 4 px wider export: --update); pictures at 100 / 150 %. Not tested: the desktop app; no pixel test (no control changed).
 - Open: none.
+
+**Release 1.0.5, 2026-11-23: rounds 115 to 122c for the installed app.**
+- Agreed: his wish for a new version, to try the update function on his work PC.
+- Changed: electron/package.json and package-lock.json 1.0.4 to 1.0.5; tag v1.0.5; the release build made tool files only (electron/ unchanged since 1.0.4).
+- Own choices: done by the master chat itself; everything on main went in, also the icons of rounds 117 to 121 (121 not accepted by him; Astra's icons are not in the app yet).
+- Tested: render test; the package packed as the release build does and the published one (size, SHA-512, every file equal to the project but for line ends) opened from file:// without errors; the release build passed, 2 files (3.2 MB), not marked "latest". Not tested: the update in an installed app (his try on the work PC).
+- Open: none.
