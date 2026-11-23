@@ -415,3 +415,10 @@ nothing else in this file.
 - Own choices: at 125 % top and right 7 screen px, the bottom 8; the cause was round 52's measure (the open tab's box ran 2 px into the top bar), so the tab now has its own check; the × sign and the + left as they are (a question).
 - Tested: the full pixel run (the bars changed; its 125 % dark flood ran again clean; 9 problems as in the last commit: Array mm fields, conveyor width, pipe table's Remove), the tab row with the mouse on the test server and file:// (close, switch, drag, unsaved, 20 tabs); pictures before / after at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
 - Open: the × sign and the + 1 px low (questions-for-david.md).
+
+**Round 127, 2026-11-23: Astra's redrawn Rotate by reference icon, only this one.**
+- Agreed: his words "only this Icon no other. because I've also changed another icon" (Astra's folder also holds a changed `cut-out`).
+- Changed: tests/icons/fresh-start/astra/drafting-icons.js and icons.html (the project's copy plus this one drawing), js/drafting-icons.js (the same bytes); icons-decisions.md, the fresh-start README.
+- Own choices: done by the master chat itself (a copy, no code written); the project's copy of Astra's file now differs from Astra's folder in `cut-out`, noted in open-items.md.
+- Tested: every icon's pixels before and after at 100 / 125 / 150 % (only `rotate-by-reference` changed); the icon test in full (the icon file changed); the pixel test for the bars (the icon sits there). Not: the full pixel run, render and Text menu tests (nothing of theirs changed).
+- Open: none.

@@ -63,7 +63,8 @@ feature next pushes it over, or in the next docs round.
 
 0. **The icons: ChatGPT Astra's (his pick, 2026-11-23), in the app since round 124** (released in 1.0.7): every icon is
    Astra's drawing, drawn by Astra's method, the same pixels as `tests/icons/fresh-start/astra/icons.html`
-   ([design/icons.md](design/icons.md)). Open: his try in Edge, above all on the 4K screen at 150 % (he has seen Astra's
+   ([design/icons.md](design/icons.md)). Astra's own folder holds one more change, a redrawn `cut-out`: kept out of the
+   project on his word (round 127), until he says so. Open: his try in Edge, above all on the 4K screen at 150 % (he has seen Astra's
    icons only on the 2K screen at 100 %); the release only on his word. The icon editor (`tools/icon-editor/`) and the older
    icon test pages under `tests/icons/` used the old icon code, which is gone: they no longer show the app's icons (not
    repaired; a question for him whether they are still wanted).

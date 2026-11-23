@@ -77,3 +77,7 @@ brought into the app in one round.
   - Text style redrawn by Astra (2026-11-23, after round 124, on his wish): a taller `A` with one clear pixel between
     its feet and the colour bar. The master chat's comparison: `text-style` is the only icon whose pixels changed at
     100 / 125 / 150 %, the other 145 are the same; `RULES.md` unchanged. Round 125 takes it into the app.
+  - Rotate by reference redrawn by Astra (2026-11-23, on his wish; round 127): the arrow's head now sits on the circle,
+    turned along it. His word: "only this Icon no other", so the project's copy takes only this drawing. **The project's
+    copy now differs from Astra's folder in one icon:** Astra also changed `cut-out` (the scissors), which stays out
+    until he says so. The master chat's comparison: `rotate-by-reference` is the only icon whose pixels changed here.

@@ -59,7 +59,7 @@ every new icon here.
 | 39 | Extend | `extend` (16) | `extend` | style bar |
 | 40 | Offset | `offset` (16) | `offset` | style bar |
 | 41 | Resize | `resize` (16) | `realsize` | style bar, Resize menu (2 places) |
-| 42 | Rotate by reference | `rotate-by-reference` (16) | `rotref` | style bar |
+| 42 | Rotate by reference (Astra's redraw of 2026-11-23: the arrowhead on the circle, turned along it) | `rotate-by-reference` (16) | `rotref` | style bar |
 | 43 | Crop | `crop` (16) | `crop` | style bar, Crop panel (2 places) |
 | 44 | Cut out | `cut-out` (16) | `bgcut` | style bar |
 | 45 | Background (see-through) | `background` (16) | `bg` | style bar |

@@ -713,9 +713,17 @@
     }],
     "rotate-by-reference": ["Rotate by reference", 16, p => {
       const left = p.fit(2.5), right = p.fit(13.5), cx = (left+right)/2;
-      const bottom = p.fit(12.5), r = cx-left, cy = bottom-r, tip = p.fit(4.5);
-      p.stroke(`M ${left} ${cy} A ${r} ${r} 0 1 1 ${cx} ${bottom} H ${tip}`, 1.06);
-      p.stroke(`M ${tip+3} ${bottom-3} L ${tip} ${bottom} l 3 3`, 1.04, "round");
+      const r = cx-left, cy = p.fit(12.5)-r;
+      const turn = Math.PI/6;
+      const tipX = cx-r*Math.sin(turn), tipY = cy+r*Math.cos(turn);
+      p.stroke(`M ${left} ${cy} A ${r} ${r} 0 1 1 ${tipX} ${tipY}`, 1.06);
+      const arm = 3.7, halfAngle = 51*Math.PI/180;
+      const halfSpan = arm*Math.sin(halfAngle), depth = arm*Math.cos(halfAngle);
+      // Tilt the V so the endpoints lie equally far inside and outside the circle.
+      const chord = Math.sqrt(r*r-halfSpan*halfSpan);
+      const axis = turn-Math.asin(depth/(r+chord));
+      const wing = angle => `${tipX+arm*Math.cos(angle)} ${tipY+arm*Math.sin(angle)}`;
+      p.stroke(`M ${wing(axis-halfAngle)} L ${tipX} ${tipY} L ${wing(axis+halfAngle)}`, 1.04, "round");
       p.block(cx-1, cy-1, cx+1, cy+1);
     }],
     "screw-conveyor": ["Screw conveyor", 20, p => {
