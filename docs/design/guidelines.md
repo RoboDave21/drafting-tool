@@ -35,6 +35,8 @@ soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its ow
   each other, Auto is the first choice of the same switch (`Width`: a pill `A` before the samples, its tip says Auto) or
   the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives greyed ([fields.md](fields.md)); a
   menu with no switch of sizes keeps an on / off tile (the hatch's `Auto`).
+- **Even room** (his rule, round 129): the thing at a box's edge has as much free room to that edge as above and below
+  itself; the box is sized around its content. The section "Even room" below.
 - **Number fields:** [fields.md](fields.md), the home of the field rule.
 - **Buttons never change place** with the selection (row "Style bar layout").
 - **Flat like Figma:** fills instead of frames, colour tokens for light and dark (the colour rule below).
@@ -52,6 +54,33 @@ soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its ow
 ## Sharp at every scaling
 
 The rule, its one home: [sharp.md](sharp.md).
+
+## Even room
+
+His rule (2026-11-23): "instead of artificially trying to move them in the middle, it should have a uniform padding around
+the icon itself ... So essentially you have the same border around all of the icons. That is the most important."
+- **The rule:** in every grey box that holds something (a button, a number field, a menu button) the thing at the left
+  edge (an icon, a word, a field's letter or value) has as much free room to that edge as it has above and below itself;
+  the thing at the right edge the same. The two sides may differ (an icon on the left, a word on the right: "it still would
+  look uniform"). Where the room above and below differ by a pixel, the side gets the smaller one.
+- **The menu arrow** takes no room of its own (his words: "3 equally sized spaces"): right of it the room of the box's left
+  side, and the same between it and the thing before it (an icon or a word). A field's list button (the text height) is
+  its arrow. **A flat thing alone** (a line sample, a dash pattern, an arrowhead: at most 0.6 as high as wide) has much
+  room above and below; like the arrow it takes the room of the opposite side: it stays in the middle.
+- **Measured** in screen pixels at 100 / 125 / 150 %, as the pixel test counts ink (half-covered edge pixels do not count):
+  an icon its visible drawing, a word from the top of its capitals to its base line (every word of one size counts the
+  same, a lower-case unit like `m` too). A field's value counts as a `0` (its digits are all as wide), so its room never
+  changes with the value.
+- **The box changes, the content is not nudged:** the box is as wide as its content and its rooms, in whole screen pixels;
+  never narrower than high (the rest evenly on both sides, an odd pixel on the right); it never changes its width with its
+  state (a dropdown holds all its choices in one cell, only the chosen one shown: the unit button, the dialogs'
+  dropdowns). A field keeps its width ([fields.md](fields.md): it shows its longest value in full); its padding gives the
+  rooms. A word is placed (by less than half a pixel) where its edges are clear, so the measure is the same in light and
+  dark.
+- **How:** js/ui-room.js works it out from what is drawn (an icon's squares; a word drawn on a canvas at its real size and
+  fraction of a pixel, in the interface font with its letter forms) before `snapIcons` puts the boxes on whole pixels
+  ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar and the style bar). A new box there follows the rule
+  by itself. The pixel test measures it on every box of every screen ([testing.md](../testing.md)).
 
 ## Tooltips
 

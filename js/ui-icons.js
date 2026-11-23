@@ -25,6 +25,26 @@
     set: function (v) { this._drawing = v; }
   });
 
+  // Round 129 (his report: at 150 % the No fill sign sat a little to the bottom right of its colour square): Astra's
+  // no-line drawn by her own method, its centre half a screen pixel up and left where its picture is an odd number of screen
+  // pixels in a square of an even number (150 %: 27 in 30; its ink, 19 pixels wide, could not be in the middle), the same
+  // pixels as hers everywhere else (100 / 125 %). Its drawing is moved, not changed: the pen gets the same strokes, the
+  // centre and the fitted radius shifted. The icon test draws it the same way in Astra's own file (tests/app-icons/run.js).
+  const centredNone = function (D) {
+    const draw = D.drawings['no-line'][2];
+    D.drawings['no-line-centred'] = ['No line', D.drawings['no-line'][1], function (p) {
+      const k = p.pixels % 2 && Math.round(20 * (window.devicePixelRatio || 1)) % 2 === 0 ? -0.5 / p.scale : 0; // css px (the squares are 20 px)
+      if (!k) return draw(p);
+      const q = Object.create(p);
+      q.fit = function (v) { return p.fit(v + k) - k; };
+      q.stroke = function (d) { return p.stroke.apply(p, [d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, function (n) { return String(+n + k); })].concat(Array.prototype.slice.call(arguments, 1))); };
+      q.strokeCircle = function (x, y) { return p.strokeCircle.apply(p, [x + k, y + k].concat(Array.prototype.slice.call(arguments, 2))); };
+      return draw(q);
+    }];
+  };
+  centredNone(D);
+  U.centredNone = centredNone; // (the icon test)
+
   // An icon in a box of 'size' CSS px (a menu's 20, a picture tile's 22): the drawing at its own size in the middle (a margin
   // round it). The same element as DraftIcons.create makes; its display comes from css/bars.css (draft-pixel-icon).
   const svg = function (id, size) {
@@ -49,7 +69,7 @@
     // the top bar
     undo: 'undo', redo: 'redo', snap: 'snap', grid: 'grid', axes: 'axes', origin: 'zero-point', measure: 'measure', gear: 'settings',
     // the style bar
-    none: 'no-line', opacity: 'opacity', hatch: 'hatch', solid: 'line-solid', dash: 'line-dashed', dot: 'line-dotted',
+    none: 'no-line-centred', opacity: 'opacity', hatch: 'hatch', solid: 'line-solid', dash: 'line-dashed', dot: 'line-dotted',
     endNone: 'arrowheads-none', endStart: 'arrowhead-start', endEnd: 'arrowhead-end', endBoth: 'arrowheads-both',
     textA: 'text-style', textH: 'dropdown-arrow', shadow: 'shadow', brush: 'copy-style', angle: 'angle', pin: 'lock',
     link: 'keep-proportions', radius: 'corner-radius', toBack: 'to-back', backward: 'backward', forward: 'forward', toFront: 'to-front',

@@ -42,7 +42,8 @@ and 150 %, light and dark (proved by the icon test, [testing.md](../testing.md))
   picture tile's 22). `ICON` and `TOOL_ICON` name the drawing of each of the app's icons by Astra's id. js/ui-icons.js lets
   Astra's element take its drawing from that markup (the property its `create()` sets), nothing else.
 - **On whole screen pixels:** ui-pixels.js `snapIcons` places each icon's **picture** (its N x N svg, not its box) on whole
-  screen pixels: in its button in the middle, up and down always, left and right when the icon is all the button shows (at
+  screen pixels: in its button in the middle, up and down always, left and right when the icon is all the button shows and
+  the box is not sized by the even room ([guidelines.md](guidelines.md)) (at
   most 4 px from where it is); in a picture tile on the nearest whole pixels. The help window's mice and lens:
   `iconOnPixels` (help.js). Within 0.02 screen px counts as on its pixels (the browser's 1/64 px step; a crisp square less
   than half a pixel off fills the same pixel).

@@ -26,7 +26,7 @@ every new icon here.
 | 6 | Zero point | `zero-point` (16) | `origin` | top bar |
 | 7 | Measure | `measure` (16) | `measure` | top bar |
 | 8 | Settings | `settings` (16) | `gear` | top bar |
-| 9 | No line | `no-line` (18) | `none` | style bar (2 places) |
+| 9 | No line | `no-line` (18); in the app `no-line-centred` (js/ui-icons.js, round 129): at 150 % her drawing moved half a screen pixel up and left (27 px in the 30 px square, so it sits in the middle), the same pixels at 100 / 125 % | `none` | style bar (2 places) |
 | 10 | Opacity | `opacity` (13) | `opacity` | style bar, Fill menu, Hatch menu (5 places) |
 | 11 | Hatch | `hatch` (16) | `hatch` | style bar |
 | 12 | Line style: solid | `line-solid` (16) | `solid` | style bar |

@@ -43,7 +43,7 @@
       // is); in a picture tile (column: the icon over its word) on the whole pixels nearest to where it is
       if (icon) {
         const pe = g.parentElement, p = pe.getBoundingClientRect();
-        const col = getComputedStyle(pe).flexDirection === 'column', alone = !pe.textContent.trim() && pe.children.length === 1;
+        const col = getComputedStyle(pe).flexDirection === 'column', alone = !pe.textContent.trim() && pe.children.length === 1 && !pe.dataset.room; // round 129: a box sized by ui-room.js keeps its icon where its rule put it
         const place = function (b, w, half, mid) {
           const t = Math.round((mid - half) * dpr) / dpr - b;
           return Math.abs(t) <= 4 ? t : w;
@@ -157,6 +157,7 @@
     const dpr = window.devicePixelRatio || 1;
     fitToolbar(dpr);
     evenPills(dpr);
+    U.evenRoom(dpr); // round 129: every box sized around its content (ui-room.js)
     const boxes = Array.from(document.querySelectorAll(BOX_SEL)).filter(function (g) {
       return !g.closest('.sw') && (g.dataset.ax != null || getComputedStyle(g).position === 'static');
     });

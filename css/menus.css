@@ -158,30 +158,23 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #textFmtBtns button:nth-child(3) { padding-bottom: 1.5px; }
 /* text menu button (round 27d, his wish: cleaner): the icon Text style, its bar in the text colour (ui-refresh.js sets --tc on
    #textColorA; the icon fills its bar with --icon-live), and the menu arrow */
-#btnTextColor { padding: 2px 7px 2px 6px; } /* round 47: was 7 / 6, the A sat 1.5 px right of the middle */
 #textColorA { display: flex; }
 #textColorA { --icon-live: var(--tc, #111827); }
 #btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; background: transparent; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
-#btnOrigin { padding: 2px 5px; }
-#btnUnit { width: 58px; justify-content: space-between; padding: 3px 8px; } /* round 47: was 9 left, 7 right: the gaps 2 px uneven */ /* as wide as the dropdown it replaced (round 29d) */
 #gArrange .btns + .btns, #gModify .btns + .btns { margin-left: 8px; } /* order, mirror, group / align / combine: 12 px apart (4 gap + 8), no line (round 27c) */
 #mousePos { min-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- snapping, grid, arrange menus ---------- */
 button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
-/* round 47: buttons whose icon drawing starts 1-2 px inside its 16 px square, measured on screen images: the gap on the left
-   2-3 px wider than on the right; 1 px moved from the left to the right */
-#btnPin, #btnSnap, #btnGrid, #btnAxes { padding-left: 6px; padding-right: 8px; }
-#btnHatch, #btnShadow { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5 (Shadow since round 54 the icon only): measured 7 / 8, 9 / 9, 10 / 11 free screen px at 100 / 125 / 150 % */
-#btnAlign, #btnCombine { padding-left: 5px; padding-right: 5px; } /* round 128b: Astra's Unite and Align left reach 1 px further out than Hatch's drawing, so 4 / 6 left them 1 screen px left (1.5 at 150 %); 5 / 5 puts icon and arrow in the middle, the odd pixel on the right */
-#btnRealSize { padding-left: 5px; padding-right: 5px; } /* round 59: Resize as an icon menu button in Modify; its icon fills its 16 px square, so 5 / 5 centres it (4 / 6 left it 1 px left, measured) */
-#btnBrush { width: 24px; min-width: 0; padding: 0; justify-content: center; } /* round 54: Copy style the icon only, a square 24 x 24 button like Lock */
+/* round 129 (his rule: the room at a button's sides as above and below its content): the width and the side padding of the
+   buttons and fields of the bars are worked out by js/ui-room.js from what they show, in whole screen pixels; the paddings
+   here are only where they start */
 
 button.menuBtn { display: inline-flex; align-items: center; }
-button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: var(--text-3); margin: 4px 0 0 3px; }
-button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e): the arrow a little apart from the word */
+button.menuBtn::after { content: ""; border: 4px solid transparent; border-top-color: var(--text-3); margin: 4px 0 0 var(--ag, 3px); } /* --ag: the space before the arrow (ui-room.js, round 129) */
+button.selBtn::after { margin-left: var(--ag, 10px); } /* the dialog dropdowns (round 29e): the arrow a little apart from the word */
 #alignPop .btns { margin-bottom: 6px; }
 #alignPop .btns:last-child { margin-bottom: 0; }
 .menu { display: flex; flex-direction: column; gap: 1px; width: 270px; }

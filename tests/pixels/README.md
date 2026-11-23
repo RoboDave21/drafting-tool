@@ -47,7 +47,15 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
     on the input, else `100` for % / px / counts and `20.00` for the rest) fitting without scrolling (docs/design/fields.md);
   - **the letter of a field on its own** (round 52b): W, H, X, Y, the words, and units with capitals or %, against the
     field's middle up / down;
-  - **square**: icon-only buttons 1 px from square.
+  - **square**: icon-only buttons 1 px from square (not a box of the even room).
+  - **even room** (round 129, his rule: docs/design/guidelines.md, "Even room"): in every button, field, pill and tile, the
+    content found item by item (icons, words, a field's value counted as a 0, the menu arrow; `AUD.items`), each item's ink,
+    then the free room from the painted edge to the thing at each side against that thing's room above and below (a word
+    from the top of its capitals to its base line), and for a menu arrow the space before and after it against the left
+    side's room. More than 1 screen px a PROBLEM, 1 px a check (a letter's soft edge counts in one mode and not the other).
+    A square box (never narrower than high) may have more room evenly on both sides; a flat thing alone is checked by the
+    left / right check instead; rows as wide as their menu only on the left. It replaces the left / right "in the middle"
+    check for the boxes it measures. `room.pred` in the report: what ui-room.js worked out.
   - **blurry lines** (round 87b): every icon of the screen, from its drawing as written, drawn 1:1 on its grid: a straight
     1 px line (horizontal or vertical, stroked) on a whole number is a PROBLEM (it is smeared over two pixels);
   - **line width samples** (round 87b): every `.wline` against its pill in screen pixels, exactly in the middle (only the

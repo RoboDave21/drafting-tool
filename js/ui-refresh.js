@@ -192,7 +192,8 @@
     $('btnRedo').disabled = !DT.canRedo();
     $('zoomLabel').textContent = Math.round((DT.view.zoom / (96 / 25.4)) * 100) + '%';
     $('btnScale').textContent = 'Scale 1:' + scaleText();
-    $('btnUnit').textContent = DT.doc.unit;
+    const ub = $('btnUnit'); // round 129: every unit in one cell, only the drawing's shown, so the button keeps its width (like the dialogs' dropdowns)
+    if (ub.dataset.u !== DT.doc.unit) { ub.dataset.u = DT.doc.unit; ub.innerHTML = '<span class="selLbls">' + ['mm', 'cm', 'm'].map(function (u) { return '<span' + (u === DT.doc.unit ? '' : ' class="off"') + '>' + u + '</span>'; }).join('') + '</span>'; }
     mark($('unitBtns'), DT.doc.unit);
     if (DT.tabs) DT.tabs.render();
     document.title = DT.fileName + (DT.dirty ? ' * ' : ' ') + '– Drafting Tool';

@@ -471,3 +471,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself.
 - Tested: the release build passed, 2 files (3.2 MB); the published package (every one of its 71 files equal to the project but for line ends) opened from file:// without errors. Not tested: the rounds' own tests again (each ran in its round, nothing changed since); the update in an installed app (his try on the work PC).
 - Open: none.
+
+**Round 129, 2026-11-23: Even room in the bars' buttons and fields; the No fill sign in the middle at 150 %.**
+- Agreed: his rule (the brief): the thing at a box's left and right edge as much free room to it as above and below; the menu arrow three equal spaces; the box sized, the content not nudged; the No fill sign in the middle at 150 %.
+- Changed: js/ui-room.js (new, `U.evenRoom`, `ROOM_SEL`: top bar, style bar) from ui-pixels.js `snapNow`; css/menus.css (per-button paddings gone, `--ag` before the arrow), bars.css (Width `A` a square pill); the unit button's units in one cell (ui-refresh.js); ui-icons.js `no-line-centred`; tests/pixels (`AUD.items`, the even room check), tests/app-icons.
+- Own choices: a flat thing alone (line sample, dash, arrowhead) stays centred like the arrow; a field keeps its width, its value counts as a 0; a word is placed by under half a pixel where its edges are clear.
+- Tested: bars before: 57 PROBLEMs of the new check, now none in the top and style bar (1 px checks: a letter's soft edge, value fields); full pixel run (shared styling): the other 28 problems are the old ones, Settings' "On" did not repeat; icon test all the same; mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu tests (not theirs).
+- Open: none.

@@ -19,7 +19,7 @@ module.exports = function (R) {
   const items = {}; // category -> key -> { level, values: {scale theme: v} }
   const put = (cat, level, key, sc, v) => {
     const kn = KNOWN.find((k) => k[0].test(key));
-    if (kn && level === 'problem' && cat.indexOf('not in the middle') >= 0) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
+    if (kn && level === 'problem' && (cat.indexOf('not in the middle') >= 0 || (cat.indexOf('free room') === 0 && /widthBtns/.test(key)))) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
     const c = (items[cat] = items[cat] || {}), it = (c[key] = c[key] || { level: 'check', v: {} });
     if (level === 'problem') it.level = 'problem';
     it.v[sc] = v;
@@ -77,6 +77,18 @@ module.exports = function (R) {
       return;
     }
     if (r.edge && !r.framed) { const s = ['l', 't', 'r', 'b'].filter((k) => r.edge[k]); if (s.length) put('soft edge (a line between two colours)', 'problem', who + ' (' + s.join(',') + ')', sc, Math.max(...s.map((k) => r.edge[k]))); }
+    // round 129 (his rule, 2026-11-23): the free room from a box's edge to the thing next to it the same as that thing's room
+    // above and below (the smaller one); the menu arrow: the room of the left side before it and after it (three equal spaces)
+    if (r.room) {
+      const q = r.room, bad = [], txt = [];
+      if (q.l) { txt.push('left ' + q.l.room + '/' + q.l.want); bad.push(q.l.room - q.l.want); }
+      if (q.r) { txt.push('right ' + q.r.room + '/' + q.r.want); bad.push(q.r.room - q.r.want); }
+      if (q.arrow && q.arrow.want != null) { txt.push('arrow ' + q.arrow.gap + '+' + q.arrow.right + '/' + q.arrow.want); bad.push(q.arrow.gap - q.arrow.want, q.arrow.right - q.arrow.want); }
+      // never narrower than high (his rule 5): a square box whose content needs less keeps the rest evenly on both sides
+      const square = q.wh && q.wh[0] === q.wh[1] && q.l && q.r && q.l.room >= q.l.want && q.r.room >= q.r.want && Math.abs(q.l.room - q.r.room) <= 1;
+      const m = square ? 0 : Math.max(0, ...bad.map(Math.abs));
+      if (m) put('free room at a side not the same as above / below the thing there (screen px: room / wanted; arrow: before + after / wanted)', m > 1 ? 'problem' : 'check', who, sc, txt.join(' '));
+    }
     if (r.greyed) return;
     // a picture tile (an icon over its word, taller than 34 px): its ink depends on the drawing, so up to 1.5 px is a check
     const tile = r.p && (r.p[3] - r.p[1]) > 34 * r.scale && r.kind === 'option';
@@ -84,12 +96,12 @@ module.exports = function (R) {
     // a tab: not here (round 126): the active tab's fill runs on into the top bar, so its painted box reached 2 px too low and
     // its name was pushed 2 px down; the tab row check above measures it against the tab's real edges
     if (r.kind !== 'tab') off('text or icon not in the middle, up / down (+ = low)', r.vOff);
-    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
+    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && !r.room && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
     off('value in a field not in the middle, up / down', r.vOffValue);
     if (r.kTxt && !/[gjpqy]/.test(r.kTxt)) off('letter in a field not in the middle, up / down (+ = low)', r.vOffKey); // round 52b (a word with g, p or y, like Angle: its ink reaches below the line, so it is not measured)
     if (r.uTxt && /[A-Z0-9%]/.test(r.uTxt)) off('unit in a field not in the middle, up / down (+ = low)', r.vOffUnit);
     (r.iconSharp || []).forEach((s) => { if (s && s.vOff != null && r.kind !== 'option') off('icon not in the middle of its button, up / down', s.vOff); });
-    if (r.iconOnly && r.kind === 'button' && r.p && !/toolbar/.test(r.name) && Math.abs((r.p[2] - r.p[0]) - (r.p[3] - r.p[1])) === 1) put('icon button 1 px from square', 'check', who, sc, (r.p[2] - r.p[0]) + ' x ' + (r.p[3] - r.p[1]));
+    if (r.iconOnly && r.kind === 'button' && r.p && !r.room && !/toolbar/.test(r.name) && Math.abs((r.p[2] - r.p[0]) - (r.p[3] - r.p[1])) === 1) put('icon button 1 px from square', 'check', who, sc, (r.p[2] - r.p[0]) + ' x ' + (r.p[3] - r.p[1]));
   });
   let problems = 0, checks = 0;
   Object.keys(items).forEach((cat) => {

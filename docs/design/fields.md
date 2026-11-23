@@ -11,7 +11,9 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
 - **One soft box** (`label.fld`, css "number fields like in Figma"): the field fill `--field`, no frame (a faint frame on hover,
   blue while typing), 5 px corners, **24 px high**. Inside from the left: the letter, word or small icon (`.k`, 13 px, `--text-4`;
   an icon on the 13 px grid), the value (13 px, `--text`, equal-width digits), the unit (`.u`, 12 px, `--text-4`; `%` is `.u.pc`,
-  13 px). Letter, value and unit on one base line (`align-items: baseline`); 7 px inside on both sides, 5 px between the parts.
+  13 px). Letter, value and unit on one base line (`align-items: baseline`); at the sides the letter (or the value) and the unit
+  have as much room to the field's edge as above and below them (the even room, [guidelines.md](guidelines.md); ui-room.js
+  sets the field's padding in whole screen pixels: about 5 px at 100 %), 5 px between the parts.
 - **The unit is inside the field**, always on the right, never a word after the field (the bar, menus and panels). Lengths show the
   drawing's unit (`.unitLen`: m, cm or mm), line widths and text sizes `mm` (on paper), angles `°`, opacities `%`, factors `×`.
   Dialogs (scale, calibration, Resize, Export) keep their own row look (a label, the field `input.num`, a muted word after it): they

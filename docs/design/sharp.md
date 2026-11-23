@@ -13,8 +13,11 @@ and icon that is not on whole *screen* pixels on its own, so things land a pixel
 scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only at 100 %.
 
 **The rules** (every new tool, icon, field, menu, panel, dialog):
-1. **Heights and widths of controls are multiples of 4 CSS px.** Fields, buttons, switch tracks, on / off tiles, size lists:
-   **24 px high** (his choice). Icon buttons **24 × 24** (`.btns button`, Lock); picture tiles
+1. **Heights of controls are multiples of 4 CSS px.** Fields, buttons, switch tracks, on / off tiles, size lists:
+   **24 px high** (his choice). **Widths:** a box that holds something is as wide as its content and its even room
+   ([guidelines.md](guidelines.md), "Even room", his rule of round 129, which wins over the old "widths in multiples of
+   4"), in whole screen pixels at each scaling (js/ui-room.js); fields keep their widths ([fields.md](fields.md)). Icon
+   buttons at least **24 × 24** (`.btns button`, Lock: never narrower than high); picture tiles
    (icon over word) may be taller. The left toolbar's buttons 36 px wide and at most 36 px high (ui-pixels.js
    `fitToolbar` makes them lower on a short window, down to about 24 px, in whole screen pixels, with as many free pixels above the 20 px icon as
    below it). The tabs 32 px, the tab row 8 + 32.
@@ -28,12 +31,14 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    never `1px` (a box-shadow is not rounded). A 1 px high element is
    `height: var(--hair)`. The gap around a switch pill is the option's transparent border `var(--g2)`, the same on all four
    sides at every scaling; so are the 2 px between the buttons of a set (`.btns`).
-4. **Every box sits on whole screen pixels**: ui-pixels.js `snapIcons` moves each field, button, switch option, group word and
+4. **Every box sits on whole screen pixels**: ui-pixels.js `snapIcons` sizes the boxes by the even room first (ui-room.js
+   `evenRoom`), then moves each field, button, switch option, group word and
    menu label of the bars, open menus and open dialogs (`BOX_SEL`), then the colour squares, then the icons. A new control
    uses the existing classes or is added to `BOX_SEL`.
 5. **Icons are drawn in screen pixels** by Astra's method ([icons.md](icons.md)): each icon a picture of N x N screen
    pixels for the scaling, drawn again when it changes. `snapIcons` centres the icon's **picture** in its button on whole
-   screen pixels: up and down always, left and right when the icon is all the button shows.
+   screen pixels: up and down always, left and right when the icon is all the button shows (not in a box sized by the even
+   room: there its room places it).
 6. **Text sits in the middle of its control.** Inter's digits and capitals sit high in their line, and each scaling rounds the
    line differently. Word buttons: `line-height: 22px; padding-top: .5px`; switch words in menus 1 screen px lower; fields
    `padding-top: .5px`; nudges that differ per scaling at the end of `css/menus.css` (`:root[data-px="125"]` …). Letter, value and unit of a field stay on one baseline. Measure, never guess: the amounts in

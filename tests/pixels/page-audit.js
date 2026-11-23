@@ -21,6 +21,79 @@
     return s;
   };
   let LIST = [];
+  // Round 129 (his rule: the thing at a box's left edge has as much free room to that edge as above and below itself, the same
+  // at the right edge; the small menu arrow the room of the left side, before it and after it): the content of a box in order,
+  // in screen px: icons (their pictures), words (with the height of their capitals and their base line from the font), a
+  // field's value, pictures, line samples, the menu arrow (the ::after of .menuBtn; the field's list button .chev).
+  const capCache = {};
+  // the interface font with equal-width digits, as the fields draw them (a canvas knows no font-variant-numeric)
+  try { const ff = new FontFace('AudT', 'url(lib/InterVariable.woff2)', { weight: '100 900', featureSettings: '"cv05", "cv08", "tnum"' }); ff.load().then((f) => document.fonts.add(f)); } catch (e) {}
+  const capPx = (font, px) => { // the rows of a capital H drawn at this size, as the ink is counted (at least 40 % of full)
+    const k = font + '|' + px; if (capCache[k] != null) return capCache[k];
+    const c = document.createElement('canvas'); c.width = c.height = Math.ceil(px * 2) + 8; const x = c.getContext('2d', { willReadFrequently: true });
+    x.font = font.replace('SIZE', px + 'px'); x.fillStyle = '#000'; x.textBaseline = 'alphabetic'; const by = Math.ceil(px * 1.5); x.fillText('H', 2, by);
+    const D = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
+    for (let y = 0; y < c.height; y++) { let m = 0; for (let X = 0; X < c.width; X++) m = Math.max(m, D[(y * c.width + X) * 4 + 3]); if (m >= 102) n++; }
+    return (capCache[k] = n);
+  };
+  const metric = {};
+  const fontMetric = (fam, wt) => { // ascent and descent per px of font size (a text node's box is their sum)
+    const k = fam + wt; if (metric[k]) return metric[k];
+    const x = document.createElement('canvas').getContext('2d'); x.font = wt + ' 100px ' + fam; const m = x.measureText('H');
+    return (metric[k] = [m.fontBoundingBoxAscent / 100, m.fontBoundingBoxDescent / 100]);
+  };
+  const usedCache = {};
+  const usedSize = (cs) => { // the font size as drawn (body has font-size-adjust): the digits' width on the page against the canvas
+    const k = cs.fontFamily + cs.fontWeight + cs.fontSize + cs.fontSizeAdjust + cs.fontStyle; if (usedCache[k]) return usedCache[k];
+    const sp = document.createElement('span'); sp.textContent = '0123456789'; sp.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    ['fontFamily', 'fontWeight', 'fontSize', 'fontSizeAdjust', 'fontStyle'].forEach((p) => { sp.style[p] = cs[p]; }); document.body.appendChild(sp);
+    const rg = document.createRange(); rg.selectNodeContents(sp.firstChild); const w = rg.getBoundingClientRect().width; sp.remove();
+    const x = document.createElement('canvas').getContext('2d'); x.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return (usedCache[k] = parseFloat(cs.fontSize) * w / x.measureText('0123456789').width);
+  };
+  A.items = function (box) {
+    const d = devicePixelRatio, out = [];
+    const add = (t, r, o) => { if (r && r.width > 0 && r.height > 0) out.push(Object.assign({ t, x0: r.left * d, x1: r.right * d, y0: r.top * d, y1: r.bottom * d }, o || {})); };
+    const walk = (n, arrow) => {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) {
+          if (!c.textContent.trim()) continue;
+          const pe = c.parentElement, cs = getComputedStyle(pe); if (cs.visibility === 'hidden' || !vis(pe)) continue;
+          const rg = document.createRange(); rg.selectNodeContents(c); const rs = Array.from(rg.getClientRects()).filter((q) => q.width > 0); if (!rs.length) continue;
+          const r = { left: Math.min(...rs.map((q) => q.left)), right: Math.max(...rs.map((q) => q.right)), top: Math.min(...rs.map((q) => q.top)), bottom: Math.max(...rs.map((q) => q.bottom)) };
+          r.width = r.right - r.left; r.height = r.bottom - r.top;
+          const fam = cs.fontFamily, wt = cs.fontWeight, fm = fontMetric(fam, wt), used = usedSize(cs);
+          add(arrow ? 'arrow' : 'text', r, { txt: c.textContent.trim(), lines: new Set(rs.map((q) => Math.round(q.top))).size, base: Math.round(rs[0].top * d) + Math.round(rs[0].height * d * fm[0] / (fm[0] + fm[1])),
+            capH: capPx(cs.fontStyle + ' ' + wt + ' SIZE ' + fam, used * d) });
+          continue;
+        }
+        if (c.nodeType !== 1 || !vis(c)) continue;
+        if (c.localName === 'draft-pixel-icon') { if (c.firstElementChild) add(arrow ? 'arrow' : 'icon', c.firstElementChild.getBoundingClientRect(), { id: c.dataset.icon }); continue; }
+        if (c.localName === 'canvas') { add('pic', c.getBoundingClientRect()); continue; }
+        if (c.classList.contains('wline')) { add('flat', c.getBoundingClientRect()); continue; }
+        if (c.localName === 'input') { if (c.value) { const cs = getComputedStyle(c), f = cs.fontStyle + ' ' + cs.fontWeight + ' SIZE ' + cs.fontFamily; add('value', c.getBoundingClientRect(), { txt: c.value, capH: capPx(f, usedSize(cs) * d), font: f.replace('SIZE', usedSize(cs) * d + 'px') }); } continue; }
+        if (c.localName === 'kbd' || c.classList.contains('sDot') || c.classList.contains('dot')) continue;
+        if (c.classList.contains('selLbls')) { // a dropdown's choices in one cell: the shown one, and how much wider the widest is
+          const n0 = out.length; walk(c, arrow);
+          const rr = Array.from(c.children).map((sp) => { const rg = document.createRange(); rg.selectNodeContents(sp); return rg.getBoundingClientRect().right; });
+          if (out.length > n0) out[out.length - 1].extra = Math.max(0, Math.round((Math.max(...rr) - out[out.length - 1].x1 / d) * d));
+          continue;
+        }
+        walk(c, arrow || c.classList.contains('chev'));
+      }
+    };
+    walk(box, false);
+    if (box.matches('.menuBtn')) { // the menu arrow: a border triangle (8 x 4 CSS px) at the end of the content box
+      const cs = getComputedStyle(box), a = getComputedStyle(box, '::after'), r = box.getBoundingClientRect(), w = parseFloat(a.borderLeftWidth) + parseFloat(a.borderRightWidth);
+      let end = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft); // it follows the content (and the flex gap)
+      box.childNodes.forEach((c) => { const q = c.nodeType === 3 ? (() => { const rg = document.createRange(); rg.selectNodeContents(c); return rg.getBoundingClientRect(); })() : c.nodeType === 1 ? c.getBoundingClientRect() : null; if (q && q.width) end = Math.max(end, q.right); });
+      const x0 = cs.justifyContent === 'space-between' ? r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - w : end + (/flex/.test(cs.display) && box.childNodes.length ? parseFloat(cs.columnGap) || 0 : 0) + (parseFloat(a.marginLeft) || 0);
+      out.push({ t: 'arrow', x0: x0 * d, x1: (x0 + w) * d, y0: r.top * d, y1: r.bottom * d });
+    }
+    out.sort((p, q) => p.x0 - q.x0);
+    return out;
+  };
+  const ROWS = '.menu button, .sizeList button, #setCats button'; // rows as wide as their menu: only their left side
   // kinds: field, track, option, tile, square, button, label, tab
   A.collect = function (rootSels) {
     const dpr = devicePixelRatio;
@@ -50,6 +123,7 @@
         const ctl = c && (c.matches('.fld, button, .seg, .togs, .sw') ? c : c.querySelector('.fld, button, .seg, .togs, .sw'));
         rec.ctl = ctl ? box(ctl, ctl.matches('.seg') ? 0 : 0) : null; rec.ctlName = ctl ? name(ctl) : '';
       }
+      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile') && !e.matches('.chev, #tabbar *')) { rec.items = A.items(e); rec.row = e.matches(ROWS); try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } // what ui-room.js works out for the box (report.json: room.pred) } // round 129: the even room
       rec.parentKey = e.parentElement ? name(e.parentElement) + '@' + Math.round(e.parentElement.getBoundingClientRect().top) : '';
       LIST.push(rec); rec.el = e;
     };
@@ -164,6 +238,42 @@
             thr = thr0;
             if (e.kind === 'field' && e.inp) { const v = ink(Math.round(e.inp[0]), Math.round(e.inp[2]), P.t + 1, P.b - 1); if (v && !/[gjpqy]/.test(e.el ? '' : '')) res.vOffValue = +((v.y0 - P.t) - (P.b - v.y1)).toFixed(2) / 2; }
           }
+        }
+        // round 129: the even room (his rule): each item's ink inside its own span (to half-way to its neighbours), then the free
+        // room from the box's painted edge to the thing at that edge against the room above and below that thing
+        if (e.items && e.items.length) {
+          const its = e.items, own2 = (x0, x1) => { let m = 0; for (let y = P.t + 1; y < P.b - 1; y++) for (let x = x0; x < x1; x++) { const q = at(x, y); if (q >= 0) m = Math.max(m, Math.abs(L(D, q) - lf)); } return Math.max(18, 0.4 * m); };
+          const inkOf = its.map((it, k) => {
+            const a = Math.max(P.l + 1, Math.floor(k ? Math.max(it.x0 - 1, (its[k - 1].x1 + it.x0) / 2) : it.x0 - 2)), b = Math.min(P.r - 1, Math.ceil(k < its.length - 1 ? Math.min(it.x1 + 1, (it.x1 + its[k + 1].x0) / 2) : it.x1 + 2));
+            if (b <= a) return null;
+            const t0 = thr; thr = own2(a, b); const v = ink(a, b, P.t + 1, P.b - 1); thr = t0; return v;
+          });
+          const vr = (k) => { // free room above and below the k-th item: an icon its ink; a word from the top of its capitals to its base line
+            const it = its[k], v = inkOf[k]; if (!v) return null;
+            if (it.t !== 'text' && it.t !== 'value') return [v.y0 - P.t, P.b - v.y1];
+            const s = it.txt || '', base = /[A-Za-z0-9]/.test(s) ? (/[gjpqy,;]/.test(s) ? v.base : v.y1) : Math.round(it.base || v.y1);
+            const top = it.capH ? base - it.capH : v.y0; // the top of the capitals of its size (rule 4: every word of one size counts the same)
+            return [top - P.t, P.b - base];
+          };
+          const room = {}, l = its.length - 1;
+          // a flat thing alone (a line sample, a dash pattern, an arrowhead: at most 0.6 as high as wide) has much room above
+          // and below; like the menu arrow it takes the room of the opposite side: it is centred (the left / right check above)
+          const flat = (k) => its[k].t === 'flat' || (its[k].t === 'icon' && inkOf[k] && (inkOf[k].y1 - inkOf[k].y0) <= 0.6 * (inkOf[k].x1 - inkOf[k].x0));
+          if (its.length === 1 && flat(0)) its.length = 0;
+          const lead = !its.length || its[0].t === 'arrow' || its[0].t === 'flat' ? null : 0;
+          // a field's value counts as a 0 (its digits are all as wide; ui-room.js places it so): another first digit is
+          // measured where a 0 would start (the difference of their left edges, drawn on a canvas)
+          let d0 = 0;
+          if (lead != null && its[lead].t === 'value' && its[lead].font && its[lead].txt[0] !== '0') {
+            const x = document.createElement('canvas').getContext('2d'); x.font = its[lead].font.replace(/Inter,/, 'AudT,');
+            d0 = Math.round(x.measureText('0').actualBoundingBoxLeft - x.measureText(its[lead].txt[0]).actualBoundingBoxLeft);
+          }
+          if (lead != null && inkOf[lead] && !(its[lead].lines > 1)) { const q = vr(lead); if (q) room.l = { room: inkOf[lead].x0 - P.l - d0, want: Math.min(q[0], q[1]), vr: q, what: its[lead].t + (d0 ? ' (as a 0: ' + d0 + ')' : '') }; }
+          if (!e.row && its.length) {
+            if (its[l].t === 'arrow' && l > 0 && inkOf[l] && inkOf[l - 1]) room.arrow = { gap: inkOf[l].x0 - inkOf[l - 1].x1 - (its[l - 1].extra || 0), right: P.r - inkOf[l].x1, want: room.l ? room.l.want : null };
+            else if (its[l].t !== 'flat' && its[l].t !== 'arrow' && inkOf[l] && !(its[l].lines > 1)) { const q = vr(l); if (q) room.r = { room: P.r - inkOf[l].x1, want: Math.min(q[0], q[1]), vr: q, what: its[l].t }; }
+          }
+          if (room.l || room.r || room.arrow) { res.room = room; room.wh = [P.r - P.l, P.b - P.t]; room.its = its.map((it, k) => [it.t, +it.x0.toFixed(2), +it.x1.toFixed(2), inkOf[k] ? [inkOf[k].x0, inkOf[k].y0, inkOf[k].x1, inkOf[k].y1] : null]); room.P = [P.l, P.t, P.r, P.b]; room.pred = e.pred; }
         }
         // where each icon's ink sits in its button (vOff / hOff, as for text); round 124: no measure of sharpness (Astra's drawings
         // decide their own soft pixels; tests/app-icons/run.js compares them with Astra's)
