@@ -33,8 +33,14 @@ brought into the app in one round.
   - The magnet, measured at 100 %: in the 1px file the bottom of the U lies on one row of screen pixels (96 of 100), in the main
     file between two rows (45 and 54). The 1px shape drawn with the main pen gives the same picture (97; no pixel differs
     by more than 4 of 100) and a full 2 px line at 150 %.
-  - `astra/task-2.md`: what he sends Astra next (2026-11-23; a copy lies in his Astra folder `coding/icons_astra`): the
-    colours come back as on the reference sheet (red and green in Axes, the red construction line, the grey T; his word:
-    "I want the colors to stay"), the magnet with the sharp bottom, no other icon changes by a pixel, and its rules in
-    writing (`RULES.md`) for the app's other icons (about 160). What comes back replaces the files here.
-
+  - Its second delivery (2026-11-23, on `astra/task-2.md`): the colours back as on the reference sheet (red and green in
+    Axes, the red construction line, the grey T; his word: "I want the colors to stay"), the magnet with the sharp bottom,
+    `astra/RULES.md` (its rules for drawing more icons) and `astra/REPORT.html`. He: "The icons look good". Measured by the
+    master chat: the other 22 icons are the same pixel for pixel at 100 / 125 / 150 %, only those four changed; the 1px
+    files are unchanged. The page he first picked is in git (84e63a8).
+  - Next (`astra/task-3.md`; the files also lie in his Astra folder `coding/icons_astra`): a first group of 18 of the
+    app's other icons (about 120 drawings: `tools/icon-editor/app-icons.js` lists 146), chosen as Astra asked, the smallest
+    and the busiest among them: [icons-reference-2.svg](icons-reference-2.svg) and its picture (drawn fresh as ideal
+    outlines, `make-reference-2.py <svg file>`; each icon names the colours of its parts), and
+    [app-screenshot.png](app-screenshot.png), the app at 100 % with the Align menu open (the pixel test's picture, an
+    empty test drawing).

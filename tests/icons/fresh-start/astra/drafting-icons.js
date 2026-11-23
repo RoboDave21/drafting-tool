@@ -70,7 +70,9 @@
       p.fill("M 8.5 8 L 12 10 L 8.5 12 Z");
     }],
     text: ["Text", 20, p => {
-      p.stroke("M @3.5 @3.5 H @16.5 V @6.5 H @11.5 V @16.5 H @8.5 V @6.5 H @3.5 Z");
+      const outline = "M @3.5 @3.5 H @16.5 V @6.5 H @11.5 V @16.5 H @8.5 V @6.5 H @3.5 Z";
+      p.ink("tone", () => p.fill(outline));
+      p.stroke(outline);
     }],
     callout: ["Callout", 20, p => {
       p.stroke("M 9.45 10.6 L 5 15.3", 1.06);
@@ -84,7 +86,7 @@
       p.stroke(`M 6 ${y-3.2} L @2.5 ${y} L 6 ${y+3.2} M 14 ${y-3.2} L @17.5 ${y} L 14 ${y+3.2}`, 1, "round");
     }],
     "construction-line": ["Construction line", 20, p => {
-      p.stroke("M 1.8 16.1 L 18.2 3.9", 1.07);
+      p.ink("red", () => p.stroke("M 1.8 16.1 L 18.2 3.9", 1.07));
       p.disc(5.1, 13.65, 1.8);
     }],
     undo: ["Undo", 18, p => {
@@ -96,7 +98,14 @@
       p.stroke("M @14.5 3.3 V @7.5 H 10.3");
     }],
     snap: ["Snap (magnet)", 16, p => {
-      p.stroke("M @3.5 @2.5 V 8.5 C @3.5 14.6 @12.5 14.6 @12.5 8.5 V @2.5 H @9.5 V 8.5 C @9.5 10.8 @6.5 10.8 @6.5 8.5 V @2.5 Z");
+      // Concentric semicircles. The integer tangency height puts both
+      // bottom stroke centres on the proper grid for this pen's width.
+      const tangentY = Math.round(8.5 * p.scale) / p.scale;
+      const outer = 8 - p.fit(3.5);
+      const inner = 8 - p.fit(6.5);
+      p.stroke(`M @3.5 @2.5 V ${tangentY}
+        A ${outer} ${outer} 0 0 0 @12.5 ${tangentY} V @2.5 H @9.5 V ${tangentY}
+        A ${inner} ${inner} 0 0 1 @6.5 ${tangentY} V @2.5 Z`);
       p.stroke("M @3.5 @5.5 H @6.5 M @9.5 @5.5 H @12.5");
     }],
     grid: ["Grid", 16, p => {
@@ -110,8 +119,15 @@
       }
     }],
     axes: ["Axes", 16, p => {
-      p.stroke("M @3.5 @2.5 V @12.5 H @13.5");
-      p.stroke("M 1.3 4.9 L @3.5 @2.5 L 5.7 4.9 M 11.1 10.3 L @13.5 @12.5 L 11.1 14.7", 1.04, "round");
+      p.ink("green", () => {
+        p.stroke("M @3.5 @2.5 V @12.5");
+        p.stroke("M 1.3 4.9 L @3.5 @2.5 L 5.7 4.9", 1.04, "round");
+      });
+      p.ink("red", () => {
+        const leftEdge = p.fit(3.5) - p.baseWidth / 2;
+        p.stroke(`M ${leftEdge} @12.5 H @13.5`);
+        p.stroke("M 11.1 10.3 L @13.5 @12.5 L 11.1 14.7", 1.04, "round");
+      });
     }],
     "zero-point": ["Zero point", 16, p => {
       const c = p.fit(8);
@@ -140,6 +156,11 @@
   };
 
   const samples = 16;
+  // Temporary channel labels on the sampling canvas. The SVG supplies the
+  // visible colours from CSS at each use, including after a theme change.
+  const channelLabels = {ink:"#000000", red:"#ff0000", green:"#00ff00", tone:"#0000ff"};
+  const paints = ["currentColor", "var(--icon-red, currentColor)",
+    "var(--icon-green, currentColor)", "var(--icon-tone, currentColor)"];
   const svgNS = "http://www.w3.org/2000/svg";
   const prefix = "draft-ink-" + Math.random().toString(36).slice(2) + "-";
   const masks = new Map();
@@ -151,6 +172,7 @@
   function makePen(ctx, size, pixels) {
     const scale = pixels / size;
     const width = Math.max(1, Math.round(scale));
+    let hasAccent = false;
     // Mirror the right and lower halves so paired rails stay equidistant.
     function align(value, phase) {
       const position = value > size / 2 ? size - value : value;
@@ -174,7 +196,19 @@
       ctx.stroke();
     }
     return {
-      scale, fit, box, strokeCircle,
+      scale, fit, box, strokeCircle, baseWidth: width / scale,
+      get hasAccent() { return hasAccent; },
+      ink(name, drawPart) {
+        if (!Object.hasOwn(channelLabels, name)) throw new RangeError("Unknown icon ink: " + name);
+        if (name !== "ink") hasAccent = true;
+        ctx.save();
+        try {
+          ctx.strokeStyle = ctx.fillStyle = channelLabels[name];
+          drawPart();
+        } finally {
+          ctx.restore();
+        }
+      },
       stroke(data, weight = 1, join = "miter") {
         ctx.lineWidth = width * weight / scale;
         ctx.lineJoin = join;
@@ -204,6 +238,23 @@
     };
   }
 
+  function pixelPaint(total, red, green, tone) {
+    // Only the visible shares survive overpainting at the sampling resolution.
+    // Mix their colours inside the pixel, then apply the silhouette opacity once.
+    const shares = [Math.max(0, 255 * total - red - green - tone), red, green, tone];
+    let paint = "currentColor";
+    let previous = 0;
+    for (let i = 0; i < shares.length; i++) {
+      const share = shares[i];
+      if (!share) continue;
+      paint = previous
+        ? `color-mix(in srgb, ${paint} ${(100 * previous / (previous + share)).toFixed(4)}%, ${paints[i]})`
+        : paints[i];
+      previous += share;
+    }
+    return paint;
+  }
+
   // Average the covered area of each physical pixel. A gentle contrast
   // adjustment keeps fine edges distinct. Pixels outside the ink stay clear.
   function rasterize(id, pixels) {
@@ -212,21 +263,33 @@
     canvas.width = canvas.height = pixels * samples;
     const ctx = canvas.getContext("2d", {willReadFrequently: true});
     ctx.scale(canvas.width / size, canvas.height / size);
-    draw(makePen(ctx, size, pixels));
+    const pen = makePen(ctx, size, pixels);
+    draw(pen);
     const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const alpha = new Uint8Array(pixels * pixels);
+    const paint = pen.hasAccent ? new Array(alpha.length) : null;
     for (let y = 0; y < pixels; y++) {
       for (let x = 0; x < pixels; x++) {
         let sum = 0;
+        let red = 0, green = 0, tone = 0;
         for (let sy = 0; sy < samples; sy++) {
           let i = ((y * samples + sy) * canvas.width + x * samples) * 4 + 3;
-          for (let sx = 0; sx < samples; sx++, i += 4) sum += rgba[i];
+          for (let sx = 0; sx < samples; sx++, i += 4) {
+            const coverage = rgba[i];
+            sum += coverage;
+            if (paint) {
+              red += rgba[i-3] * coverage;
+              green += rgba[i-2] * coverage;
+              tone += rgba[i-1] * coverage;
+            }
+          }
         }
         const a = sum / (255 * samples * samples);
         alpha[y * pixels + x] = Math.round(255 * (a + 0.36 * a * (1 - a) * (2 * a - 1)));
+        if (paint) paint[y * pixels + x] = pixelPaint(sum, red, green, tone);
       }
     }
-    return alpha;
+    return {alpha, paint};
   }
 
   function svgElement(name) { return document.createElementNS(svgNS, name); }
@@ -241,27 +304,31 @@
       definitions = svgElement("defs");
       host.append(definitions);
     }
-    const alpha = rasterize(id, pixels);
+    const {alpha, paint} = rasterize(id, pixels);
     // Store consecutive screen pixels as horizontal runs with the same ink.
     // The loupe and the toolbar reference this very same group of squares.
     const rows = new Map();
     for (let y = 0; y < pixels; y++) {
       for (let x = 0; x < pixels;) {
         const start = x;
+        const fill = paint ? paint[y * pixels + x] : "currentColor";
         const opacity = alpha[y * pixels + x++];
-        while (x < pixels && alpha[y * pixels + x] === opacity) x++;
+        while (x < pixels && alpha[y * pixels + x] === opacity &&
+          (!paint || paint[y * pixels + x] === fill)) x++;
         if (!opacity) continue;
-        if (!rows.has(opacity)) rows.set(opacity, []);
-        rows.get(opacity).push(`M${start} ${y}h${x-start}v1H${start}z`);
+        const style = paint ? opacity + "/" + fill : opacity;
+        if (!rows.has(style)) rows.set(style, {opacity, fill, chunks:[]});
+        rows.get(style).chunks.push(`M${start} ${y}h${x-start}v1H${start}z`);
       }
     }
     const group = svgElement("g");
     group.id = prefix + key;
     group.setAttribute("shape-rendering", "crispEdges");
-    for (const [opacity, chunks] of rows) {
+    for (const {opacity, fill, chunks} of rows.values()) {
       const path = svgElement("path");
       path.setAttribute("d", chunks.join(""));
       path.setAttribute("fill-opacity", String(opacity / 255));
+      if (fill !== "currentColor") path.setAttribute("fill", fill);
       group.append(path);
     }
     definitions.append(group);

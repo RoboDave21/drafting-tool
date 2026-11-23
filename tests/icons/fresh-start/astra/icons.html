@@ -50,6 +50,8 @@
   .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   [data-theme=light]{--bar:#fff;--fg:#1e1e1e;--active:#d6e4fc;--edge:#dce0e1;--secondary:#535e65;--minor:#647079;--head:#fdfdfc}
   [data-theme=dark]{--bar:#2c2c2c;--fg:#f2f2f2;--active:#2f4b75;--edge:#474747;--secondary:#c0c5c9;--minor:#b1b8bf;--head:#303030}
+  [data-theme=light]{--icon-red:#dc2626;--icon-green:#16a34a;--icon-tone:#b3b3b3}
+  [data-theme=dark]{--icon-red:#f87171;--icon-green:#4ade80;--icon-tone:#808080}
   .panel{border-radius:7px;overflow:hidden;background:var(--bar);color:var(--fg);border:1px solid var(--edge);min-width:0}
   .panel-title{background:var(--head);height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 19px;border-bottom:1px solid var(--edge)}
   .panel-title h3{display:flex;align-items:center;gap:9px;letter-spacing:-.025em;font-size:15px;font-weight:620}
@@ -163,6 +165,9 @@
 &lt;/script&gt;</code></pre>
           <p>Centre the icon with <code>display:grid; place-items:center; padding:0</code> on the button. Use 36 × 36 CSS pixels for side buttons and a height of 24 for top buttons. Set button <code>color</code> to <code>#1e1e1e</code> or <code>#f2f2f2</code>. Set the matching bar background to <code>#ffffff</code> or <code>#2c2c2c</code>, and the active background to <code>#d6e4fc</code> or <code>#2f4b75</code>. Keep the icon at its supplied size.</p>
           <p>To add a named drawing, copy an entry in <code>drawings</code>. A box takes its left, top, right and bottom coordinates. A ring takes its centre and radius. Paths accept SVG path text from a vector editor. Put <code>@</code> before a coordinate to fit it to a screen-pixel stroke centre.</p>
+          <p>Parts normally use the button’s text colour. Wrap an accent in <code>p.ink("red", () =&gt; p.stroke(path))</code>. The other accent names are <code>green</code> and <code>tone</code>. Set the three colours on the toolbar or its theme container.</p>
+          <pre><code>[data-theme=light] { --icon-red:#dc2626; --icon-green:#16a34a; --icon-tone:#b3b3b3; }
+[data-theme=dark]  { --icon-red:#f87171; --icon-green:#4ade80; --icon-tone:#808080; }</code></pre>
           <pre><code>"new-box": ["New box", 20, p =&gt; {
   p.box(3.5, 5.5, 16.5, 14.5);
 }]</code></pre>
@@ -173,7 +178,8 @@
           <li><b>Pipe.</b> Shortened the ends and used three centreline dashes. Both walls and the middle dash follow circles with the same centre, so the clearances stay equal through the bend.</li>
           <li><b>Callout and Measure.</b> Gave the numeral a larger ring, widened the ruler and lengthened its short tick.</li>
           <li><b>Settings.</b> Used six broad teeth in place of eight narrow ones to keep the gaps open at 16 px.</li>
-          <li><b>Text, Axes and Construction line.</b> Used one ink throughout. The T has an open centre, and the two axis arrows meet at one corner.</li>
+          <li><b>Snap.</b> Both sides of the U turn through half-circles. Their lowest points are fitted for the pen width at each display scale.</li>
+          <li><b>Text, Axes and Construction line.</b> The T has a soft grey fill. The horizontal axis is red and the vertical axis is green. The construction line is red and its dot follows the button colour.</li>
         </ul><p>The other outlines retain their motifs, with small adjustments to line position, weight and spacing.</p></details>
         <details><summary>Rendering checks and limitations</summary>
           <p>All 26 tools were rendered from this local file in Chrome, Edge and Electron at 100%, 150% and 125%, on both normal and active backgrounds in both colour modes. The checks used emulated display ratios on Windows. The Chrome and Edge captures included 2560 × 1440 at 100% and 3840 × 2160 at 150%.</p>
@@ -257,7 +263,9 @@
       p.fill("M 8.5 8 L 12 10 L 8.5 12 Z");
     }],
     text: ["Text", 20, p => {
-      p.stroke("M @3.5 @3.5 H @16.5 V @6.5 H @11.5 V @16.5 H @8.5 V @6.5 H @3.5 Z");
+      const outline = "M @3.5 @3.5 H @16.5 V @6.5 H @11.5 V @16.5 H @8.5 V @6.5 H @3.5 Z";
+      p.ink("tone", () => p.fill(outline));
+      p.stroke(outline);
     }],
     callout: ["Callout", 20, p => {
       p.stroke("M 9.45 10.6 L 5 15.3", 1.06);
@@ -271,7 +279,7 @@
       p.stroke(`M 6 ${y-3.2} L @2.5 ${y} L 6 ${y+3.2} M 14 ${y-3.2} L @17.5 ${y} L 14 ${y+3.2}`, 1, "round");
     }],
     "construction-line": ["Construction line", 20, p => {
-      p.stroke("M 1.8 16.1 L 18.2 3.9", 1.07);
+      p.ink("red", () => p.stroke("M 1.8 16.1 L 18.2 3.9", 1.07));
       p.disc(5.1, 13.65, 1.8);
     }],
     undo: ["Undo", 18, p => {
@@ -283,7 +291,14 @@
       p.stroke("M @14.5 3.3 V @7.5 H 10.3");
     }],
     snap: ["Snap (magnet)", 16, p => {
-      p.stroke("M @3.5 @2.5 V 8.5 C @3.5 14.6 @12.5 14.6 @12.5 8.5 V @2.5 H @9.5 V 8.5 C @9.5 10.8 @6.5 10.8 @6.5 8.5 V @2.5 Z");
+      // Concentric semicircles. The integer tangency height puts both
+      // bottom stroke centres on the proper grid for this pen's width.
+      const tangentY = Math.round(8.5 * p.scale) / p.scale;
+      const outer = 8 - p.fit(3.5);
+      const inner = 8 - p.fit(6.5);
+      p.stroke(`M @3.5 @2.5 V ${tangentY}
+        A ${outer} ${outer} 0 0 0 @12.5 ${tangentY} V @2.5 H @9.5 V ${tangentY}
+        A ${inner} ${inner} 0 0 1 @6.5 ${tangentY} V @2.5 Z`);
       p.stroke("M @3.5 @5.5 H @6.5 M @9.5 @5.5 H @12.5");
     }],
     grid: ["Grid", 16, p => {
@@ -297,8 +312,15 @@
       }
     }],
     axes: ["Axes", 16, p => {
-      p.stroke("M @3.5 @2.5 V @12.5 H @13.5");
-      p.stroke("M 1.3 4.9 L @3.5 @2.5 L 5.7 4.9 M 11.1 10.3 L @13.5 @12.5 L 11.1 14.7", 1.04, "round");
+      p.ink("green", () => {
+        p.stroke("M @3.5 @2.5 V @12.5");
+        p.stroke("M 1.3 4.9 L @3.5 @2.5 L 5.7 4.9", 1.04, "round");
+      });
+      p.ink("red", () => {
+        const leftEdge = p.fit(3.5) - p.baseWidth / 2;
+        p.stroke(`M ${leftEdge} @12.5 H @13.5`);
+        p.stroke("M 11.1 10.3 L @13.5 @12.5 L 11.1 14.7", 1.04, "round");
+      });
     }],
     "zero-point": ["Zero point", 16, p => {
       const c = p.fit(8);
@@ -327,6 +349,11 @@
   };
 
   const samples = 16;
+  // Temporary channel labels on the sampling canvas. The SVG supplies the
+  // visible colours from CSS at each use, including after a theme change.
+  const channelLabels = {ink:"#000000", red:"#ff0000", green:"#00ff00", tone:"#0000ff"};
+  const paints = ["currentColor", "var(--icon-red, currentColor)",
+    "var(--icon-green, currentColor)", "var(--icon-tone, currentColor)"];
   const svgNS = "http://www.w3.org/2000/svg";
   const prefix = "draft-ink-" + Math.random().toString(36).slice(2) + "-";
   const masks = new Map();
@@ -338,6 +365,7 @@
   function makePen(ctx, size, pixels) {
     const scale = pixels / size;
     const width = Math.max(1, Math.round(scale));
+    let hasAccent = false;
     // Mirror the right and lower halves so paired rails stay equidistant.
     function align(value, phase) {
       const position = value > size / 2 ? size - value : value;
@@ -361,7 +389,19 @@
       ctx.stroke();
     }
     return {
-      scale, fit, box, strokeCircle,
+      scale, fit, box, strokeCircle, baseWidth: width / scale,
+      get hasAccent() { return hasAccent; },
+      ink(name, drawPart) {
+        if (!Object.hasOwn(channelLabels, name)) throw new RangeError("Unknown icon ink: " + name);
+        if (name !== "ink") hasAccent = true;
+        ctx.save();
+        try {
+          ctx.strokeStyle = ctx.fillStyle = channelLabels[name];
+          drawPart();
+        } finally {
+          ctx.restore();
+        }
+      },
       stroke(data, weight = 1, join = "miter") {
         ctx.lineWidth = width * weight / scale;
         ctx.lineJoin = join;
@@ -391,6 +431,23 @@
     };
   }
 
+  function pixelPaint(total, red, green, tone) {
+    // Only the visible shares survive overpainting at the sampling resolution.
+    // Mix their colours inside the pixel, then apply the silhouette opacity once.
+    const shares = [Math.max(0, 255 * total - red - green - tone), red, green, tone];
+    let paint = "currentColor";
+    let previous = 0;
+    for (let i = 0; i < shares.length; i++) {
+      const share = shares[i];
+      if (!share) continue;
+      paint = previous
+        ? `color-mix(in srgb, ${paint} ${(100 * previous / (previous + share)).toFixed(4)}%, ${paints[i]})`
+        : paints[i];
+      previous += share;
+    }
+    return paint;
+  }
+
   // Average the covered area of each physical pixel. A gentle contrast
   // adjustment keeps fine edges distinct. Pixels outside the ink stay clear.
   function rasterize(id, pixels) {
@@ -399,21 +456,33 @@
     canvas.width = canvas.height = pixels * samples;
     const ctx = canvas.getContext("2d", {willReadFrequently: true});
     ctx.scale(canvas.width / size, canvas.height / size);
-    draw(makePen(ctx, size, pixels));
+    const pen = makePen(ctx, size, pixels);
+    draw(pen);
     const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const alpha = new Uint8Array(pixels * pixels);
+    const paint = pen.hasAccent ? new Array(alpha.length) : null;
     for (let y = 0; y < pixels; y++) {
       for (let x = 0; x < pixels; x++) {
         let sum = 0;
+        let red = 0, green = 0, tone = 0;
         for (let sy = 0; sy < samples; sy++) {
           let i = ((y * samples + sy) * canvas.width + x * samples) * 4 + 3;
-          for (let sx = 0; sx < samples; sx++, i += 4) sum += rgba[i];
+          for (let sx = 0; sx < samples; sx++, i += 4) {
+            const coverage = rgba[i];
+            sum += coverage;
+            if (paint) {
+              red += rgba[i-3] * coverage;
+              green += rgba[i-2] * coverage;
+              tone += rgba[i-1] * coverage;
+            }
+          }
         }
         const a = sum / (255 * samples * samples);
         alpha[y * pixels + x] = Math.round(255 * (a + 0.36 * a * (1 - a) * (2 * a - 1)));
+        if (paint) paint[y * pixels + x] = pixelPaint(sum, red, green, tone);
       }
     }
-    return alpha;
+    return {alpha, paint};
   }
 
   function svgElement(name) { return document.createElementNS(svgNS, name); }
@@ -428,27 +497,31 @@
       definitions = svgElement("defs");
       host.append(definitions);
     }
-    const alpha = rasterize(id, pixels);
+    const {alpha, paint} = rasterize(id, pixels);
     // Store consecutive screen pixels as horizontal runs with the same ink.
     // The loupe and the toolbar reference this very same group of squares.
     const rows = new Map();
     for (let y = 0; y < pixels; y++) {
       for (let x = 0; x < pixels;) {
         const start = x;
+        const fill = paint ? paint[y * pixels + x] : "currentColor";
         const opacity = alpha[y * pixels + x++];
-        while (x < pixels && alpha[y * pixels + x] === opacity) x++;
+        while (x < pixels && alpha[y * pixels + x] === opacity &&
+          (!paint || paint[y * pixels + x] === fill)) x++;
         if (!opacity) continue;
-        if (!rows.has(opacity)) rows.set(opacity, []);
-        rows.get(opacity).push(`M${start} ${y}h${x-start}v1H${start}z`);
+        const style = paint ? opacity + "/" + fill : opacity;
+        if (!rows.has(style)) rows.set(style, {opacity, fill, chunks:[]});
+        rows.get(style).chunks.push(`M${start} ${y}h${x-start}v1H${start}z`);
       }
     }
     const group = svgElement("g");
     group.id = prefix + key;
     group.setAttribute("shape-rendering", "crispEdges");
-    for (const [opacity, chunks] of rows) {
+    for (const {opacity, fill, chunks} of rows.values()) {
       const path = svgElement("path");
       path.setAttribute("d", chunks.join(""));
       path.setAttribute("fill-opacity", String(opacity / 255));
+      if (fill !== "currentColor") path.setAttribute("fill", fill);
       group.append(path);
     }
     definitions.append(group);
