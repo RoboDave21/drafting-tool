@@ -51,7 +51,7 @@
       return r;
     };
   };
-  repeatable('startRotRef', 'Rotate by reference');
+  repeatable('startRotRef', 'Rotate by reference', true); // round 123: never "Turn it anyway" (a locked plan asks again)
   repeatable('startScaleFactor', 'Resize by a factor', true); // round 60
   repeatable('startRealSize', 'Resize with two points', true); // never "also locked" (a plan's scale question)
   repeatable('startBrush', 'Copy style');

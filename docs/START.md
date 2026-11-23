@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
 
 ## Current state (2026-11-23)
 
-- Rounds 1 to 122 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 123 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** the rule (Set K's, icon colour 85 %:
   [design/icons.md](design/icons.md)) and the icon rounds since 2026-11-11: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).

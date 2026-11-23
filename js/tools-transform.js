@@ -47,10 +47,24 @@
   // point: the direction turning point -> reference point turns to the direction turning point -> mouse. Guides from the
   // turning point like the line tool's (round 44): straight on (no turn), 90°, horizontal, vertical; every other snap point
   // still counts (not the selection itself: it moves). Shift: the turn in 15° steps, Alt: free, a typed angle (anticlockwise,
-  // like the line tool's angle box; Enter places it). Click 3 places it as one undo step; Esc puts everything back. Also for
-  // locked objects (a locked plan or picture stays locked), several objects and groups.
-  DT.startRotRef = function () {
+  // like the line tool's angle box; Enter places it). Click 3 places it as one undo step; Esc puts everything back. Several
+  // objects and groups. Round 123 (agreed with him: a locked plan must never turn by accident): locked objects in the
+  // selection stay where they are, as when moving; with only locked plans or images selected nothing starts, a notice offers
+  // `Turn it anyway` (anyway = true: they turn and stay locked); other locked objects only: unlock them first.
+  let rotAll = false; // the selection's locked plans and images turn too (the notice's button)
+  DT.startRotRef = function (anyway) {
     if (!DT.sel.size) return DT.toast('Select what you want to rotate first.');
+    const sel = DT.selected(), locked = sel.filter(function (s) { return s.locked; });
+    if (!anyway && locked.length === sel.length) {
+      if (!locked.every(DT.isPic)) return DT.toast('The selection contains locked objects. Unlock them first.');
+      const names = Array.from(new Set(locked.map(DT.picName))), one = locked.length === 1;
+      const what = one ? 'the locked ' + names[0] + ' is' : 'locked ' + names.map(function (n) { return n === 'image' ? 'images' : n + 's'; }).join(' and ') + ' are';
+      const ids = sel.map(function (s) { return s.id; }).join();
+      return DT.toast('Only ' + what + ' selected.', 10000, { label: one ? 'Turn it anyway' : 'Turn them anyway', run: function () {
+        if (DT.selected().map(function (s) { return s.id; }).join() === ids) DT.startRotRef(true); else DT.startRotRef(); // the selection changed meanwhile: as a new start
+      } });
+    }
+    rotAll = !!anyway;
     DT.setTool('rotref');
     DT.toast('Click the turning point, then the point that should turn (for example the end of a wall).', 6000);
   };
@@ -59,7 +73,7 @@
   function rotBegin(r) { // the reference point is placed: from now on the selection turns with the mouse
     const a = S.rotJob.a;
     if (Math.hypot(r.x - a.x, r.y - a.y) * DT.view.zoom < 2) return; // the same point again: wait for another one
-    const sel = DT.selected();
+    const sel = DT.selected().filter(function (s) { return rotAll || !s.locked; }); // round 123: locked ones stay, unless Turn it anyway
     Object.assign(S.rotJob, { r: { x: r.x, y: r.y }, base: Math.atan2(r.y - a.y, r.x - a.x), origs: sel.map(DT.clone), ids: new Set(sel.map(function (x) { return x.id; })),
       doc: DT.doc, md: 0, mq: { x: r.x, y: r.y }, sp: DT.toScreen(r), deg: 0 });
     DT.overlay.real = null;

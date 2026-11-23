@@ -73,6 +73,10 @@ ui-tips.js ([architecture.md](../architecture.md), row "Tooltips"); the text in 
   in an open menu or panel: 4 px beside it, level with the control, right or else left; none without room. At least 4 px
   from the window's edges; in an open dialog.
 - Pixel test: `tip` (one line, key caps), `tipLong` (five lines).
+- **A notice with a button** (round 123, `DT.toast(msg, ms, act)`, ui-dialogs.js): the dark message at the bottom of the
+  drawing with one word button beside the text (24 px, white text on 16 % white, 26 % on hover); 4 + 24 + 4 px high, the
+  text 12 px from the left, the button 4 px from the edge, 12 px between; placed on whole screen pixels, the same in light
+  and dark; it stays while the mouse is on it. Pixel test: `notice`.
 
 ## Motion
 

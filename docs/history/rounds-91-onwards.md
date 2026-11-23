@@ -366,3 +366,10 @@ nothing else in this file.
 - Own choices: a new 1.0.6 rather than replacing 1.0.5 (published releases stay); everything on main went in.
 - Tested: the release run passed, 2 files (3.2 MB); the published package downloaded: size and SHA-512 equal tool.json, its 73 files equal the project (line ends aside), and the round 122d mouse test passed on it from file://. Not tested: the update in an installed app (his work PC).
 - Open: none.
+
+**Round 123, 2026-11-23: Lock: Rotate by reference asks before it turns a locked plan; the Lock check.**
+- Agreed: his report (a locked plan clicked by mistake turned): mixed selections turn only unlocked objects; a locked plan or image alone only after the notice's `Turn it anyway` (it stays locked); other locked objects: unlock first; then every way of changing checked.
+- Changed: tools-transform.js (`DT.startRotRef(anyway)`, `rotBegin`), ui-dialogs.js (`DT.toast(msg, ms, act)`: a button), menus.css `#toast.act`, ui-keys.js (Space never repeats `anyway`); pixel screen `notice`.
+- Own choices: a locked plan with another locked object gets "unlock first", no button; a changed selection makes the button a new start; Shape ▸, text height, Delete, text editing left as they are (questions).
+- Tested: his steps with real input from file:// and the test server, before (it turned) and after; the import flow; 61 ways in the Lock check, only Rotate by reference moved a locked object; pixel test `notice` at 100 / 125 / 150 %, light and dark: no problems. Not tested: the desktop app; render test (no drawing change).
+- Open: four Lock questions (questions-for-david.md).

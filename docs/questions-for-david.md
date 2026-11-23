@@ -12,6 +12,12 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
+- **Round 123, Lock (matters of taste, unchanged today, like PowerPoint):** (1) Delete and Ctrl+X remove a locked object,
+  also inside a mixed selection: keep, or leave locked ones in place? (2) A double-click on a locked text or label edits
+  its words: keep? (3) Right-click `Shape ▸` changes a locked rectangle's form (say to an oval), and the Text menu's height
+  changes a locked text's size: keep as style changes? (4) As soon as a locked object is in a selection, its frame
+  handles, Resize, Mirror and the Size fields are greyed or missing, while moving, aligning and Rotate by reference now
+  just leave the locked ones: keep, or let those skip the locked ones too?
 - **Round 110, the Array panel's fields in mm:** in a drawing in mm, `Diameter` and the centre's `X` / `Y` do not fit 6
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size

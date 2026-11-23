@@ -29,7 +29,7 @@ and `ctxSub` (the right-click menu and its submenu), `ctxConv` and `ctxConvSub` 
 (the colour picker); `arrRect arrPolar` (the Array panel); the dialogs `dlgScale dlgPlanScale dlgCalib dlgSnapName
 dlgPipes dlgRestore dlgPalReset dlgStyleReset dlgCloseTab dlgExport dlgHelp`, `helpFind` (the Keyboard shortcuts window
 with `cut` searched), `setGeneral setUpdates setAdvanced setAbout setUpdatesWeb` (the Settings window per category; Updates and Advanced
-through a stand-in for the app's bridge, an update ready; `setUpdatesWeb` as in Edge, greyed) and `dlgSetImport dlgSetReset`, `selList` (a dialog's dropdown), `tip` and `tipLong` (a tooltip: Save with its key caps, Cut over five lines; round 83). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
+through a stand-in for the app's bridge, an update ready; `setUpdatesWeb` as in Edge, greyed) and `dlgSetImport dlgSetReset`, `selList` (a dialog's dropdown), `tip` and `tipLong` (a tooltip: Save with its key caps, Cut over five lines; round 83), `notice` (a notice with a button: a locked picture alone and Rotate by reference; round 123). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
 a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM; every opened menu, panel or dialog must lie
 inside the window (round 84). Details: `tests/pixels/README.md`.
 

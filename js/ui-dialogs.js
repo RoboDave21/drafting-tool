@@ -243,13 +243,31 @@
     return done;
   }
 
+  // The message at the bottom of the drawing. act (round 123): a notice with one button { label, run } beside the text, e.g.
+  // `Turn it anyway`; it stays while the mouse is on it and is placed on whole screen pixels (24 px button, 32 px high).
   let toastTimer = 0;
-  DT.toast = function (msg, ms) {
+  function toastHide() { $('toast').style.display = 'none'; }
+  DT.toast = function (msg, ms, act) {
     const t = $('toast');
     t.textContent = msg;
-    t.style.display = 'block';
+    t.classList.toggle('act', !!act);
+    t.style.left = t.style.top = t.style.transform = '';
+    t.onmouseenter = t.onmouseleave = null;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.style.display = 'none'; }, ms || 4000);
+    toastTimer = setTimeout(toastHide, ms || 4000);
+    if (!act) { t.style.display = 'block'; return; }
+    const b = document.createElement('button');
+    b.textContent = act.label;
+    b.onclick = function () { clearTimeout(toastTimer); toastHide(); act.run(); };
+    t.appendChild(b);
+    t.style.display = 'flex';
+    t.style.left = '0px'; t.style.transform = 'none'; // measured at full width (no wrapping), then centred
+    const st = t.parentNode, dpr = window.devicePixelRatio || 1, px = function (v) { return Math.round(v * dpr) / dpr; };
+    const sr = st.getBoundingClientRect(), r = t.getBoundingClientRect(); // whole screen pixels, so text and button stay sharp
+    t.style.left = px(sr.left + (sr.width - r.width) / 2) - sr.left + 'px';
+    t.style.top = px(sr.top + sr.height - 16 - r.height) - sr.top + 'px';
+    t.onmouseenter = function () { clearTimeout(toastTimer); };
+    t.onmouseleave = function () { clearTimeout(toastTimer); toastTimer = setTimeout(toastHide, 4000); };
   };
 
   // for the other ui files

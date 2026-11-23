@@ -27,12 +27,12 @@ const DLG = ['dlgScale', 'dlgPlanScale', 'dlgCalib', 'dlgPdfPage', 'dlgSnapName'
 // bridge, with an update ready, so the blue dot shows on the gear and on the word Updates)
 const SET = { setGeneral: 'general', setUpdates: 'updates', setAdvanced: 'advanced', setAbout: 'about', setUpdatesWeb: 'updates', // setUpdatesWeb: as in Edge (greyed)
   setFiles: 'files', setFilesWeb: 'files' }; // round 108: Files in the app and as in Edge (greyed)
-const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, ...Object.keys(SET), 'helpFind', 'selList', 'tip', 'tipLong', 'recent']; // tip, tipLong: round 83 (a tooltip: Save with its key caps, Cut over five lines); hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
+const ALL = ['bars', ...Object.keys(CLICK), ...Object.keys(HOVER), 'crop', 'ctx', 'ctxSub', 'ctxConv', 'ctxConvSub', 'ctxPic', 'pickHex', 'pickRgb', 'pickLch', 'arrRect', 'arrPolar', ...DLG, ...Object.keys(SET), 'helpFind', 'selList', 'tip', 'tipLong', 'recent', 'notice']; // notice: round 123 (a notice with a button); tip, tipLong: round 83 (a tooltip: Save with its key caps, Cut over five lines); hatchList (round 53) gone in round 63: the patterns are tiles in the hatch menu
 // Round 52b (his wish: anything new must be checked without anyone remembering it): what each screen measures. After a run of
 // all screens, every menu, panel and dialog of the page (.pop, dialog) that none of them covers is a PROBLEM: add a screen.
 const ROOTS = (n) => n === 'bars' ? ['#topbar', '#stylebar', '#toolbar', '#tabbar'] : CLICK[n] ? ['#' + CLICK[n][1]] : HOVER[n] ? ['#' + HOVER[n]]
   : n === 'crop' ? ['#cropPop'] : n === 'ctx' || n === 'ctxConv' || n === 'ctxPic' ? ['#ctxPop'] : n === 'ctxSub' || n === 'ctxConvSub' ? ['#ctxSub'] : n.startsWith('pick') ? ['.pop.cpick']
-  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : SET[n] ? ['dialog#dlgSettings'] : n === 'selList' ? ['.pop.selPop'] : n === 'recent' ? ['#recentPop'] : n === 'tip' || n === 'tipLong' ? ['#tip'] : [];
+  : n === 'arrRect' || n === 'arrPolar' ? ['#arrayPop'] : DLG.includes(n) ? ['dialog#' + n] : n === 'helpFind' ? ['dialog#dlgHelp'] : SET[n] ? ['dialog#dlgSettings'] : n === 'selList' ? ['.pop.selPop'] : n === 'recent' ? ['#recentPop'] : n === 'tip' || n === 'tipLong' ? ['#tip'] : n === 'notice' ? ['#toast'] : [];
 const SCENES = (process.argv[4] || process.env.DTSC || ALL.join(',')).split(',');
 
 async function ready(b) {
@@ -65,7 +65,7 @@ async function drawRect(b) {
 
 async function scene(b, name) {
   await mouse(b, 900, 700); await sleep(250);
-  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.doc.shapes = DT.doc.shapes.filter(s => s.type !== "conv"); DT.sel = new Set([window.__rect]); DT.commit(); 1');
+  await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.doc.shapes = DT.doc.shapes.filter(s => s.type !== "conv"); delete DT.byId(window.__pic).locked; document.getElementById("toast").style.display = "none"; DT.sel = new Set([window.__rect]); DT.commit(); 1');
   await b.evalJs('(function(){ if (window.__picPos) { Object.assign(DT.byId(window.__pic), window.__picPos); window.__picPos = null; DT.commit(); } return 1; })()'); // ctxPic moved it into view
   await frames(b);
   let roots = [];
@@ -158,6 +158,14 @@ async function scene(b, name) {
     const r = await rectOf(b, name === 'tip' ? '#btnSave' : '#btnCut');
     await mouse(b, r[0] + r[2] / 2, r[1] + r[3] / 2); await sleep(800);
     roots = ['#tip'];
+  }
+  if (name === 'notice') { // round 123: a notice with a button, opened as he would: a locked picture alone, Rotate by reference
+    await b.evalJs('(function(){ DT.byId(window.__pic).locked = true; DT.sel = new Set([window.__pic]); DT.commit(); return 1; })()'); await frames(b);
+    const r = await rectOf(b, '#btnRotRef');
+    await b.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, button: 'left', buttons: 1, clickCount: 1 });
+    await b.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, button: 'left', buttons: 0, clickCount: 1 });
+    await mouse(b, 900, 300); await sleep(300);
+    roots = ['#toast'];
   }
   await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
   await frames(b); await sleep(250); await frames(b);

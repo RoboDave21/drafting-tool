@@ -40,6 +40,11 @@
   background: #1f2937; color: #fff; padding: 7px 14px; border-radius: 6px; max-width: 80%;
   box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
+/* round 123: a notice with one button (DT.toast's act, e.g. `Turn it anyway`): 4 + 24 + 4 px high, the text 12 px from the
+   left, the button 4 px from the edge; placed on whole screen pixels by ui-dialogs.js. The same dark look in both modes. */
+#toast.act { bottom: auto; align-items: center; gap: 12px; padding: 4px 4px 4px 12px; line-height: 24px; white-space: nowrap; max-width: none; }
+#toast.act button { color: #fff; background: rgba(255,255,255,.16); line-height: 22px; padding: .5px 8px 0; }
+#toast.act button:hover { background: rgba(255,255,255,.26); }
 
 /* ---------- dialogs ---------- */
 dialog { border: 0; border-radius: 8px; padding: 18px 20px; background: var(--pop); color: var(--text); box-shadow: var(--dlg-shadow); min-width: 320px; user-select: text; }

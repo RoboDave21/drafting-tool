@@ -67,7 +67,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-fields.js` | The bar number fields ([design/fields.md](design/fields.md)). |
 | `js/ui-panels.js` | The toolbar's hover panels, `panelTool`. |
 | `js/ui-pictures.js` | The Image / PDF menus. |
-| `js/ui-dialogs.js` | Dialogs (`openDialog`, Cancel and Enter), `DT.toast`. |
+| `js/ui-dialogs.js` | Dialogs (`openDialog`, Cancel and Enter), `DT.toast` (round 123: an optional button `act`). |
 | `js/ui-refresh.js` | `refresh()` (`DT.ui.refresh()`): every control follows the selection and the tool; the bottom bar; `DT.ui`. |
 | `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills`. |
 | `js/ui-keys.js` | `TOOL_KEYS`, keydown / keyup, Space = repeat (`REPEAT_TOOLS`), the leave question, ⌀ / ∅ → Ø. |
