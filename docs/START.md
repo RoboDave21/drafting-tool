@@ -57,7 +57,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** ChatGPT Astra's drawings and method (his pick,
   round 124: [design/icons.md](design/icons.md)); the icon rounds: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).
-- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released: 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10, 1.0.5 (tool files only, rounds 115 to 122c) and 1.0.6 (tool files only, round 122d) on 2026-11-23; the next release only when David says "Release it"
+- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released: 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10, 1.0.5 (tool files only, rounds 115 to 122c), 1.0.6 (tool files only, round 122d) and 1.0.7 (tool files only, rounds 123 and 124) on 2026-11-23; the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.

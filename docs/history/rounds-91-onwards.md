@@ -387,3 +387,10 @@ nothing else in this file.
 - Own choices: the black is the button's text colour in full, as on Astra's page (the 85 % colour went); Align's icon 1 px left of its button's middle is Astra's drawing, marked known in the pixel test, not re-fitted; a picture within 0.02 px of a whole pixel counts as on it.
 - Tested: the icon test at 100 / 125 / 150 %, light and dark (every drawing normal / hovered / active / greyed, 3,132 places, all 146 seen): all the same; full pixel run: the 32 old problems; mouse and keys on the test server and file://. Not: render / Text menu tests (no drawing or text change), the desktop test app.
 - Open: his look in Edge, above all on the 4K screen at 150 %; the icon editor and old icon pages no longer show the app's icons (questions-for-david.md).
+
+**Release 1.0.7, 2026-11-23: rounds 123 and 124 for the installed app.**
+- Agreed: his wish for a new release, to update the app on his work PC (asked right after round 124, before his look in Edge).
+- Changed: electron/package.json and package-lock.json 1.0.6 to 1.0.7; tag v1.0.7; the release build made tool files only (electron/ unchanged since 1.0.4).
+- Own choices: done by the master chat itself; before it, round 124's icon test run once more in full by the master chat.
+- Tested: the icon test (all the same); the package packed as the release build does and the published one (size, every file equal to the project but for line ends) opened from file:// without errors; the release build passed, 2 files (3.2 MB), not marked "latest". Not tested: the update in an installed app (his try on the work PC).
+- Open: none.
