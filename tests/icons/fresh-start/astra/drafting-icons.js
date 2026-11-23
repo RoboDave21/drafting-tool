@@ -1,6 +1,6 @@
 /* Drafting icons. Load as a classic script, then append DraftIcons.create("circle")
    inside a labelled button. Icons inherit the surrounding CSS color.
-   Coordinates are in the icon's own 20, 18 or 16 unit square. */
+   Coordinates are in each icon's native CSS square. */
 (() => {
   "use strict";
 
@@ -152,15 +152,183 @@
       }
       p.stroke("M " + vertices.map(point => point.join(" ")).join(" L ") + " Z", 1, "round");
       p.ring(8, 8, 2.15);
+    }],
+
+    // Group 2. Opacity draws directly into whole screen pixels.
+    opacity: ["Opacity", 13, p => opacityGrid(p.pixels)],
+    angle: ["Angle", 13, p => {
+      const x = p.fit(1.5), y = p.fit(10.5);
+      const r = Math.round(5.5 * p.scale) / p.scale;
+      const diag = r / Math.SQRT2;
+      p.stroke(`M ${p.edge(12)} ${y} H ${x} l 8 -8`, 1, "round");
+      p.stroke(`M ${x+r} ${y} A ${r} ${r} 0 0 0 ${x+diag} ${y-diag}`);
+    }],
+    "corner-radius": ["Corner radius", 13, p => {
+      const rail = p.fit(2.5), tangent = p.fit(7.5), r = tangent - rail;
+      p.stroke(`M ${rail} ${p.edge(12)} V ${tangent} A ${r} ${r} 0 0 1 ${tangent} ${rail} H ${p.edge(12)}`);
+    }],
+    "middle-click": ["Middle-click", 12, p => {
+      // Fit one centre for the wheel and both sides of the shell.
+      const centre = p.fit(6);
+      const r = Math.round(3 * p.scale) / p.scale;
+      const left = centre - r, right = centre + r;
+      const upper = p.fit(.5) + r, lower = p.fit(11.5) - r;
+      p.stroke(`M ${left} ${upper} A ${r} ${r} 0 0 1 ${right} ${upper}
+        V ${lower} A ${r} ${r} 0 0 1 ${left} ${lower} Z`);
+      p.block(centre - p.baseWidth/2, 3, centre + p.baseWidth/2, 6);
+    }],
+    hatch: ["Hatch", 16, p => {
+      const lo = p.fit(2.5), hi = p.fit(13.5);
+      // Whole-pixel translations give all three diagonals the same pixel profile.
+      const spanPixels = Math.round((hi - lo) * p.scale);
+      const pitch = Math.round(spanPixels / 2) / p.scale;
+      p.stroke(`M ${lo} ${hi-pitch} L ${hi-pitch} ${lo} M ${lo} ${hi} L ${hi} ${lo}
+        M ${lo+pitch} ${hi} L ${hi} ${lo+pitch}`);
+      p.box(2.5, 2.5, 13.5, 13.5);
+    }],
+    shadow: ["Shadow", 16, p => {
+      p.ink("shade", () => p.block(5, 5, 15, 15));
+      p.node(2.5, 2.5, 11.5, 11.5);
+    }],
+    "copy-style": ["Copy style", 16, p => {
+      const bristles = "M @2.5 @9.5 H @13.5 V @14.5 L 10.75 12.6 L 8 14.5 L 5.25 12.6 L @2.5 @14.5 Z";
+      p.ink("tone", () => p.fill(bristles));
+      p.stroke(bristles, 1, "round");
+      p.node(2.5, 6.5, 13.5, 9.5);
+      const left = p.fit(6.5), right = p.fit(9.5), r = (right-left)/2;
+      const bend = p.fit(1.5) + r;
+      p.stroke(`M ${left} @6.5 V ${bend} A ${r} ${r} 0 0 1 ${right} ${bend} V @6.5`);
+    }],
+    "to-front": ["Bring to the front", 16, p => {
+      p.node(1.5, 1.5, 8.5, 8.5);
+      p.node(4.5, 4.5, 11.5, 11.5);
+      const face = "M @7.5 @7.5 H @14.5 V @14.5 H @7.5 Z";
+      p.ink("tone", () => p.fill(face));
+      p.stroke(face);
+    }],
+    "align-left": ["Align left edges", 16, p => {
+      p.stroke(`M @1.5 ${p.edge(1)} V ${p.edge(15)}`);
+      for (const bar of ["M @4.5 @3.5 H @14.5 V @6.5 H @4.5 Z",
+                         "M @4.5 @9.5 H @10.5 V @12.5 H @4.5 Z"]) {
+        p.ink("tone", () => p.fill(bar));
+        p.stroke(bar);
+      }
+    }],
+    "arrowheads-both": ["Arrowheads at both ends", 16, p => {
+      const y = p.fit(8), left = p.fit(2.5), right = p.fit(13.5);
+      p.stroke(`M ${left} ${y} H ${right}`);
+      p.stroke(`M ${left+3.1} ${y-3.1} L ${left} ${y} l 3.1 3.1
+        M ${right-3.1} ${y-3.1} L ${right} ${y} l -3.1 3.1`, 1.04, "round");
+    }],
+    lock: ["Lock", 16, p => {
+      const left = p.fit(5.5), right = p.fit(10.5), r = (right-left)/2;
+      const tangent = p.fit(1.5) + r;
+      p.stroke(`M ${left} @7.5 V ${tangent} A ${r} ${r} 0 0 1 ${right} ${tangent} V @7.5`);
+      p.stroke("M @3.5 @7.5 H @12.5 V @14.5 H @3.5 Z", 1, "round");
+    }],
+    "keep-proportions": ["Keep the proportions", 16, p => {
+      p.stroke("M 7.35 5.25 L 9.5 3.1 A 2.4 2.4 0 0 1 12.9 6.5 L 10.75 8.65 M 8.65 10.75 L 6.5 12.9 A 2.4 2.4 0 0 1 3.1 9.5 L 5.25 7.35", 1.06);
+      p.stroke("M 5.8 10.2 L 10.2 5.8", 1.06);
+    }],
+    search: ["Search", 16, p => {
+      const lo = p.fit(2.5), hi = p.fit(11.5);
+      const r = (hi-lo)/2, joint = lo+r+r/Math.SQRT2;
+      p.stroke(`M ${joint} ${joint} L 14 14`, 1.06);
+      p.strokeCircle(lo+r, lo+r, r, 1.06);
+    }],
+    group: ["Group", 16, p => {
+      // The same two corners and centre dash on every side.
+      const lo = p.fit(1.5), hi = p.fit(14.5), tip = p.edge(4);
+      const start = p.edge(6), end = 16-start;
+      p.stroke(`M ${lo} ${tip} V ${lo} H ${tip} M ${16-tip} ${lo} H ${hi} V ${tip}
+        M ${lo} ${16-tip} V ${hi} H ${tip} M ${16-tip} ${hi} H ${hi} V ${16-tip}
+        M ${start} ${lo} H ${end} M ${start} ${hi} H ${end}
+        M ${lo} ${start} V ${end} M ${hi} ${start} V ${end}`);
+      p.box(4.5, 4.5, 7.5, 7.5);
+      p.ring(10, 10, 1.9);
+    }],
+    mirror: ["Mirror left – right", 16, p => {
+      const x = p.fit(8);
+      p.stroke(`M ${x} ${p.edge(1)} V ${p.edge(4)} M ${x} ${p.edge(6)} V ${p.edge(10)} M ${x} ${p.edge(12)} V ${p.edge(15)}`);
+      const near = Math.round(2*p.scale)/p.scale, far = Math.round(6*p.scale)/p.scale;
+      const triangle = side => `M ${x+side*near} @4.5 V @12.5 H ${x+side*far} Z`;
+      p.ink("tone", () => p.fill(triangle(-1)));
+      p.stroke(triangle(-1), 1, "round");
+      p.stroke(triangle(1), 1, "round");
+    }],
+    "rotate-by-reference": ["Rotate by reference", 16, p => {
+      const left = p.fit(2.5), right = p.fit(13.5), cx = (left+right)/2;
+      const bottom = p.fit(12.5), r = cx-left, cy = bottom-r, tip = p.fit(4.5);
+      p.stroke(`M ${left} ${cy} A ${r} ${r} 0 1 1 ${cx} ${bottom} H ${tip}`, 1.06);
+      p.stroke(`M ${tip+3} ${bottom-3} L ${tip} ${bottom} l 3 3`, 1.04, "round");
+      p.block(cx-1, cy-1, cx+1, cy+1);
+    }],
+    "screw-conveyor": ["Screw conveyor", 20, p => {
+      const top = p.fit(7.5), r = (p.fit(12.5)-top)/2, cx = p.fit(1.5)+r;
+      p.block(cx+r, 9, 8, 11);
+      p.strokeCircle(cx, top+r, r, 1.06);
+      p.box(7.5, 6.5, 18.5, 13.5);
+      const start = p.fit(7.5), end = p.fit(18.5), pitch = (end-start)/2;
+      for (let i = 0; i < 2; i++) {
+        const x = start + (i + .25) * pitch;
+        p.stroke(`M ${x} @13.5 L ${x+pitch*.55} @6.5`);
+      }
+    }],
+    "snap-point": ["Snap point", 20, p => {
+      const x = p.fit(13.5), y = p.fit(7.5), r = Math.round(3.5*p.scale)/p.scale;
+      const reach = r + p.baseWidth + 1/p.scale;
+      const halfPen = p.baseWidth/2;
+      const gap = Math.max(1, Math.round(p.scale))/p.scale;
+      p.stroke(`M ${p.edge(1)} ${y} H ${x-reach+halfPen-gap}
+        M ${x} ${y+reach-halfPen+gap} V ${p.edge(19)}`);
+      p.ink("pink", () => {
+        p.strokeCircle(x, y, r, 1.04);
+        p.stroke(`M ${x-reach+halfPen} ${y} H ${x+reach-halfPen} M ${x} ${y-reach+halfPen} V ${y+reach-halfPen}`);
+      });
     }]
   };
+
+  function opacityGrid(pixels) {
+    // Below seven pixels the grid cannot fit four cells and three gaps.
+    // Sample its smallest complete arrangement at the available resolution.
+    if (pixels < 7) {
+      const grid = opacityGrid(7);
+      const at = n => Math.floor((n+.5)*7/pixels);
+      const sample = (_, i) => at(Math.floor(i/pixels))*7 + at(i%pixels);
+      const indices = Array.from({length:pixels*pixels}, sample);
+      return {alpha:Uint8Array.from(indices, i => grid.alpha[i]), paint:indices.map(i => grid.paint[i])};
+    }
+    const side = Math.max(1, Math.round(2*pixels/13));
+    // Leave at least one pixel between cells, including at intermediate ratios.
+    const cell = Math.min(side, Math.max(1, Math.floor((pixels-3)/4)));
+    const gap = Math.max(1, Math.min(Math.round((pixels-2-4*cell)/3), Math.floor((pixels-4*cell)/3)));
+    const origin = Math.floor((pixels-4*cell-3*gap)/2);
+    const alpha = new Uint8Array(pixels*pixels);
+    const paint = new Array(alpha.length);
+    const light = [18,25,34,45,59,77,100];
+    const dark = [14,27,41,55,70,85,100];
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        const level = row + col;
+        const percent = `calc(${light[level]}% + ${dark[level]-light[level]}% * var(--icon-dark, 0))`;
+        const fill = level === 6 ? "currentColor" : `color-mix(in srgb, currentColor ${percent}, transparent)`;
+        for (let y = 0; y < cell; y++) {
+          const first = (origin+row*(cell+gap)+y)*pixels + origin+col*(cell+gap);
+          alpha.fill(255, first, first+cell);
+          paint.fill(fill, first, first+cell);
+        }
+      }
+    }
+    return {alpha, paint};
+  }
 
   const samples = 16;
   // Temporary channel labels on the sampling canvas. The SVG supplies the
   // visible colours from CSS at each use, including after a theme change.
-  const channelLabels = {ink:"#000000", red:"#ff0000", green:"#00ff00", tone:"#0000ff"};
-  const paints = ["currentColor", "var(--icon-red, currentColor)",
-    "var(--icon-green, currentColor)", "var(--icon-tone, currentColor)"];
+  const channelLabels = ["#000000", "#ff0000", "#00ff00", "#0000ff"];
+  const cssPaint = {ink:"currentColor", red:"var(--icon-red, currentColor)",
+    green:"var(--icon-green, currentColor)", tone:"var(--icon-tone, currentColor)",
+    pink:"var(--icon-pink, currentColor)", shade:"color-mix(in srgb, currentColor 45%, transparent)"};
   const svgNS = "http://www.w3.org/2000/svg";
   const prefix = "draft-ink-" + Math.random().toString(36).slice(2) + "-";
   const masks = new Map();
@@ -173,6 +341,7 @@
     const scale = pixels / size;
     const width = Math.max(1, Math.round(scale));
     let hasAccent = false;
+    const channels = ["ink", null, null, null];
     // Mirror the right and lower halves so paired rails stay equidistant.
     function align(value, phase) {
       const position = value > size / 2 ? size - value : value;
@@ -196,14 +365,22 @@
       ctx.stroke();
     }
     return {
-      scale, fit, box, strokeCircle, baseWidth: width / scale,
+      pixels, scale, fit, edge, box, strokeCircle, baseWidth: width / scale,
+      channels,
       get hasAccent() { return hasAccent; },
       ink(name, drawPart) {
-        if (!Object.hasOwn(channelLabels, name)) throw new RangeError("Unknown icon ink: " + name);
+        if (!Object.hasOwn(cssPaint, name)) throw new RangeError("Unknown icon ink: " + name);
+        let channel = channels.indexOf(name);
+        if (channel < 0) {
+          const preferred = {red:1, green:2, tone:3}[name];
+          channel = preferred && !channels[preferred] ? preferred : channels.indexOf(null);
+          if (channel < 0) throw new RangeError("A sampled icon supports three accent inks");
+          channels[channel] = name;
+        }
         if (name !== "ink") hasAccent = true;
         ctx.save();
         try {
-          ctx.strokeStyle = ctx.fillStyle = channelLabels[name];
+          ctx.strokeStyle = ctx.fillStyle = channelLabels[channel];
           drawPart();
         } finally {
           ctx.restore();
@@ -238,7 +415,7 @@
     };
   }
 
-  function pixelPaint(total, red, green, tone) {
+  function pixelPaint(total, red, green, tone, channels) {
     // Only the visible shares survive overpainting at the sampling resolution.
     // Mix their colours inside the pixel, then apply the silhouette opacity once.
     const shares = [Math.max(0, 255 * total - red - green - tone), red, green, tone];
@@ -247,9 +424,10 @@
     for (let i = 0; i < shares.length; i++) {
       const share = shares[i];
       if (!share) continue;
+      const colour = cssPaint[channels[i]];
       paint = previous
-        ? `color-mix(in srgb, ${paint} ${(100 * previous / (previous + share)).toFixed(4)}%, ${paints[i]})`
-        : paints[i];
+        ? `color-mix(in srgb, ${paint} ${(100 * previous / (previous + share)).toFixed(4)}%, ${colour})`
+        : colour;
       previous += share;
     }
     return paint;
@@ -264,7 +442,8 @@
     const ctx = canvas.getContext("2d", {willReadFrequently: true});
     ctx.scale(canvas.width / size, canvas.height / size);
     const pen = makePen(ctx, size, pixels);
-    draw(pen);
+    const grid = draw(pen);
+    if (grid?.alpha instanceof Uint8Array && grid.paint) return grid;
     const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     const alpha = new Uint8Array(pixels * pixels);
     const paint = pen.hasAccent ? new Array(alpha.length) : null;
@@ -286,7 +465,7 @@
         }
         const a = sum / (255 * samples * samples);
         alpha[y * pixels + x] = Math.round(255 * (a + 0.36 * a * (1 - a) * (2 * a - 1)));
-        if (paint) paint[y * pixels + x] = pixelPaint(sum, red, green, tone);
+        if (paint) paint[y * pixels + x] = pixelPaint(sum, red, green, tone, pen.channels);
       }
     }
     return {alpha, paint};

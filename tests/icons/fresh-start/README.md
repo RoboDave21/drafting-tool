@@ -52,3 +52,8 @@ brought into the app in one round.
     sheet: `astra/task-4.md` (sheet 3) to `astra/task-8.md` (sheet 7), sent one after the other. New colour roles: `live`
     (the colour the user chose: text colour, fill colour) and `soft shade` (the blurred shadows). All of it also lies in
     his Astra folder. He looks over the five sheets while Astra works.
+  - Group 2 delivered (2026-11-23, task 3): 44 icons in `astra/drafting-icons.js` and `astra/icons.html`, its report
+    `astra/REPORT-group-2.html`, `astra/RULES.md` extended. Measured by the master chat: the 26 picked icons are the same
+    pixel for pixel at 100 / 125 / 150 %. Astra is least sure of Group at 100 % (its small circle). Not yet looked at by
+    him. Sheet 7 changed after his look: the construction cross with a round dot, the section height mark with the plus
+    raised (round 122), the colour picker as an eyedropper.

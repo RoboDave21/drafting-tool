@@ -1,6 +1,6 @@
 # Drawing rules for the selected drafting icons
 
-The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 26 named drawings and their renderer together to reproduce the approved pixels. The RGB crops in REPORT.html are the comparison targets. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
+The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 44 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
 
 ## 1. Choose the square and the pen
 
@@ -17,6 +17,7 @@ For an icon of size `S` on a display with pixel ratio `D`, calculate these value
 
 | CSS square | Screen pixels at 100% | At 125% | At 150% |
 |---:|---:|---:|---:|
+| 12 | 12 | 15 | 18 |
 | 13 | 13 | 16 | 20 |
 | 14 | 14 | 18 | 21 |
 | 16 | 16 | 20 | 24 |
@@ -96,25 +97,43 @@ The small round joins on angular outlines, arrowheads, ticks and the gear teeth 
 
 ## 6. Small parts and secondary colours
 
-- **13 and 14 CSS pixels.** Start at the intended size with the one-pixel base pen. Leave room for a fully clear pixel between independent parts at 100%. Keep a clear centre in each important hole at all three scales. Give the main silhouette priority. If two ticks merge, shorten or remove the less informative tick before thinning the whole drawing.
+- **12 CSS pixels in text.** Keep the 12-unit layout box inline and vertically centred beside the words. For Middle-click, fit one centre for the shell and wheel. Place the side rails an equal whole number of screen pixels from that centre and use that distance as the cap radius. The wheel uses the base pen width. Give it at least one clear pixel above and below. For any centred detail, measure both side gaps in a rendered cross-section. When a one-pixel detail cannot sit centrally in an even-width shell, adjust the shell by one pixel and use a common centre. Require equal left and right clearance.
+- **13 and 14 CSS pixels.** Start at the intended size with the one-pixel base pen. Leave room for a fully clear pixel between independent parts at 100%. Keep a clear centre in each important hole at all three scales. Give the main silhouette priority. If two ticks merge, shorten or remove the less informative tick before thinning the whole drawing. Centre a 13-unit drawing vertically in the 24-high field. In the proof, 5 CSS pixels separate its box from the first digit. Angle keeps the diagonal at 45° and strikes the small arc from its vertex. Corner radius uses one circular quarter turn tangent to both fitted rails.
 - **Solid arrowheads.** Draw a closed triangular fill. Place its tip on the shaft or movement axis. As a starting size, use a 3–4 unit base and about 3 units of length at 16–20 CSS pixels. At 13–14, start with a 3-unit base and inspect the tip. Require a solid core pixel and keep the tip distinct from nearby walls. Open arrowheads use the stroke table.
 - **Dots and nodes.** Use `p.disc(x,y,r)` for a solid dot, `p.ring` for a hole and `p.node` for a hollow square handle. Start a small standalone dot with a diameter of about 3 drawing units, then check for a core pixel. Keep a line’s dot centred on the line. The supplied node clears its interior through all prior inks before stroking the square. The button background shows through.
 - **Dashed lines.** Use actual gaps in the drawing. For a short straight dash, start with at least two screen pixels of length and one clear pixel of gap at 100%. Check the gap on the rendered diagonal as well as along the path. Use one centre and radius for a curved dash and both pipe walls. Keep equal end gaps by trimming equal angles.
 - **Soft fills and overlaps.** Fill the same closed, fitted path that defines the outline, then stroke it in the normal ink. Draw an overlapping dot after its line. This gives the foreground part ownership of the overlap on the fine sampling grid.
 
-Each drawing starts in the button’s `currentColor`. Call `p.ink(name, () => { … })` to colour any group of ordinary pen operations. It supports `"red"`, `"green"`, `"tone"` and `"ink"`. Scopes nest and the previous ink returns after the callback. The app sets opaque CSS colours on a button or an ancestor. An unset accent inherits the button ink.
+Each drawing starts in the button’s `currentColor`. Call `p.ink(name, () => { … })` to colour any group of ordinary pen operations. It supports `"red"`, `"green"`, `"tone"`, `"pink"`, `"shade"` and `"ink"`. Scopes nest and the previous ink returns after the callback. Set the four accent colours and the numeric mode switch on the button or an ancestor. An unset accent inherits the button ink.
 
-| Theme | Button ink | `--icon-red` | `--icon-green` | `--icon-tone` | Bar / active |
-|---|---|---|---|---|---|
-| Light | #1e1e1e | #dc2626 | #16a34a | #b3b3b3 | #ffffff / #d6e4fc |
-| Dark | #f2f2f2 | #f87171 | #4ade80 | #808080 | #2c2c2c / #2f4b75 |
+| Theme | Button ink | `--icon-red` | `--icon-green` | `--icon-tone` | `--icon-pink` | `--icon-dark` | Bar / active |
+|---|---|---|---|---|---|---:|---|
+| Light | #1e1e1e | #dc2626 | #16a34a | #b3b3b3 | #c026d3 | 0 | #ffffff / #d6e4fc |
+| Dark | #f2f2f2 | #f87171 | #4ade80 | #808080 | #e879f9 | 1 | #2c2c2c / #2f4b75 |
 
 ```js
 p.ink("red", () => p.stroke("M 1.8 16.1 L 18.2 3.9", 1.07));
 p.disc(5.1, 13.65, 1.8);
 ```
 
-The renderer uses black, red, green and blue as temporary labels for the four inks on the sampling canvas. It sums alpha-weighted label channels to determine which inks remain visible inside each screen pixel. A mixed pixel uses their area-weighted CSS colours in sRGB, with one silhouette opacity. This preserves line coverage where two colours meet and lets a live button override its palette. A red and a green line can look different in darkness because their specified colours have different brightness. Their geometry uses the same pen as a foreground line of the same kind.
+The sampling canvas labels the button ink in black and up to three distinct accent inks per drawing in red, green and blue. These labels are assigned to the requested CSS paints. The renderer sums alpha-weighted label channels to determine which inks remain visible inside each screen pixel. A mixed pixel uses their area-weighted CSS colours in sRGB, with one silhouette opacity. This preserves line coverage where two colours meet and lets a live button override its palette. A red and a green line can look different in darkness because their specified colours have different brightness. Their geometry uses the same pen as a foreground line of the same kind.
+
+### Layered shapes, patterns and Opacity
+
+- **Grey.** Use `tone` for the selected or resulting object. Fill and stroke the same path. Leave enough interior area for at least one fully grey pixel. Mirror uses the grey triangle on the left. Both triangles share distances measured from the fitted axis.
+- **Cover.** Use a transparent hole. Draw the rear parts first. For a covered rectangle, `p.node(left, top, right, bottom)` clears every earlier ink within the fitted rectangle, then draws its border. Shadow and the middle sheet of Bring to the front use it this way. On an active button, the hole reveals the actual highlight. A grey foreground object can cover earlier marks with its opaque fill.
+- **Shade.** Draw the rear block with `p.ink("shade", …)` and `p.block`. Its flat interior uses the current button ink at exactly 45% over the surface. The edge contrast formula applies to shape coverage. Applying it to the 45% itself would change the requested shade.
+- **Pink.** Draw the ring and its two crosshair arms in `pink`. Keep the centre and ring extrema on the pen grid. Derive the ends of the black or white guides from the ends of the pink arms. Leave one, one and two clear screen pixels between the two inks at the three test scales.
+- **Repeated marks.** Fit the frame first, then divide the available span. For Hatch, anchor the middle diagonal to the bottom-left and top-right frame corners. Set both neighbouring lines at the same whole-screen-pixel horizontal offset from it, then trim them at the frame. This gives every 45° line the same alignment with the pixel grid. For repeated sloping marks, compare the cross-sections through their interiors at corresponding points, away from caps and joins. Equal pen widths alone can produce different-looking stripes when one lands halfway between pixels. Screw conveyor uses two flights and a circular drive. Check that an open band remains between strokes with the two-pixel pen at 150%. For a dashed selection frame, reflect the same corner and centre dashes on all four sides. Fit flat dash ends with `p.edge`.
+- **Opacity.** Work directly in physical pixels. For the 13-unit square use these dimensions on both axes. The margins, cells and gaps add up to the physical image width.
+
+| Display | Image width | Margin on each side | Each of 4 cells | Each of 3 gaps |
+|---|---:|---:|---:|---:|
+| 100% | 13 | 1 | 2 | 1 |
+| 125% | 16 | 1 | 2 | 2 |
+| 150% | 20 | 1 | 3 | 2 |
+
+Count rows and columns from zero. Their sum selects one of seven ink opacities, starting at the top left. Use **0.18, 0.25, 0.34, 0.45, 0.59, 0.77, 1** in light mode and **0.14, 0.27, 0.41, 0.55, 0.70, 0.85, 1** in dark mode. Every cell has 100% geometric coverage. Its paint carries the specified opacity, including on the blue active surface. Gaps have zero coverage. The `opacityGrid` function returns the pixel arrays directly. The same cached symbol serves both themes and the loupe.
 
 ## 7. Add one icon and check it
 
