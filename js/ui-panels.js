@@ -466,8 +466,8 @@
   showConvBtn();
 
   // ---------- callouts (round 64): a number in a circle, a number on a line, a note with an arrow ----------
-  // A hover panel (round 49 rules): Style as three picture tiles and Height as two (round 122: what can be placed first), then
-  // set apart Arrow (the arrowhead of a note; greyed for numbers, which
+  // A hover panel (round 49 rules): one switch of five picture tiles, the three callouts and the two height marks (round 122b:
+  // one of five, his wish), then set apart Arrow (the arrowhead of a note; greyed for numbers, which
   // have a dot). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
   // style for the next one is kept in the drawing (round 77; DT.callStyle, core.js DT.toolChoices); the button shows it.
   const callPop = $('callPop'), callBtn = document.querySelector('#toolbar [data-tool=call]');
@@ -479,12 +479,9 @@
   const CALL_ICONS = { circle: 'call', line: 'callLine', note: 'callNote', hsec: 'hsec', htop: 'htop' };
   [['circle', 'Number', 'A position number in a circle: click the object (a dot goes there), then where the number goes. It is the next free number of this drawing.'],
     ['line', 'On a line', 'A position number over a short line: click the object (a dot goes there), then where the line starts. The next free number of this drawing.'],
-    ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.']].forEach(function (k) {
+    ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.'],
+    ['hsec', 'Section'], ['htop', 'Top view']].forEach(function (k) { // round 114: the height marks, the same switch (round 122b)
     addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
-  });
-  // round 114: the height marks, the same panel (the annotations together); a click places one on the point, a drag beside it
-  [['hsec', 'Section'], ['htop', 'Top view']].forEach(function (k) {
-    addBtn($('callHeightBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
   });
   [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
@@ -528,7 +525,6 @@
     const cs = selCalls(), kind = cs.length ? cs[0].kind : DT.callStyle.kind;
     const notes = cs.filter(function (x) { return x.kind === 'note'; }), headOn = cs.length ? notes.length > 0 : kind === 'note';
     mark($('callKindBtns'), kind);
-    mark($('callHeightBtns'), kind); // round 114
     rowOff($('callHeadRow'), !headOn, 'Only for notes (a number has a dot, a height mark none).');
     $('callHeadBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !headOn; });
     mark($('callHeadBtns'), notes.length ? notes[0].arrowType || 'filled' : DT.toolStyle('call').arrowType || 'filled');

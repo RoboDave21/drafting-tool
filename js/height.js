@@ -59,18 +59,22 @@
     const G = { kind: s.kind, height: true, form: form, tip: tip, dir: dir, f: f, cap: cap, head: 0, lines: [], lead: null, ext: null };
     if (s.kind === 'hsec') {
       const land = { x: s.x2, y: s.y1 }, th = 1.25 * cap, hs = th / Math.sqrt(3), g = 0.3 * cap; // equilateral, 1.25 text heights high
-      const tx = land.x + dir * (hs + g), y = land.y, base = y - th - g; // round 122 (DIN, his pick B1 / B2): the height beyond the corner, raised above the triangle
+      // round 122b (his report: the point stuck out under the line, worse with thicker lines): a sharp 60 degree corner of a
+      // line sw wide reaches sw past its point, so the triangle sits sw higher: its drawn point ends in the middle of the level
+      // line; its top edge reaches 1.5 sw above the path, its corners 0.87 sw beside it
+      const sw = s.strokeWidth || 0, ty = land.y - sw, y = land.y;
+      const tx = land.x + dir * (hs + 0.87 * sw + g), base = ty - th - sw / 2 - g; // round 122 (DIN, his pick B1 / B2): the height beyond the corner, raised above the triangle
       if (form === 'click') G.tip = land; // one piece: its point is the triangle's tip
       G.land = land;
-      G.tri = [land, { x: land.x - hs, y: y - th }, { x: land.x + hs, y: y - th }];
+      G.tri = [{ x: land.x, y: ty }, { x: land.x - hs, y: ty - th }, { x: land.x + hs, y: ty - th }];
       G.align = dir > 0 ? 'left' : 'right';
       G.lines.push({ text: t, x: tx, y: base, w: tw });
       const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap); // the level line: a little behind the triangle, past the text
       G.bar = [{ x: back, y: y }, { x: end, y: y }];
       if (form === 'line' && (tip.x - back) * dir < -1e-9) G.ext = [{ x: back, y: y }, tip]; // the line form: the line goes on to the point
       const x0 = Math.min(back, end), x1 = Math.max(back, end), top = base - cap;
-      G.box = { x: Math.min(land.x - hs, tx, tx + dir * tw), y: top, w: 0, h: y - top };
-      G.box.w = Math.max(land.x + hs, tx, tx + dir * tw) - G.box.x;
+      G.box = { x: Math.min(land.x - hs - sw, tx, tx + dir * tw), y: top, w: 0, h: y - top };
+      G.box.w = Math.max(land.x + hs + sw, tx, tx + dir * tw) - G.box.x;
       G.bg = { x: x0 - pad, y: top - pad, w: x1 - x0 + 2 * pad, h: y - top + 2 * pad };
       return G;
     }

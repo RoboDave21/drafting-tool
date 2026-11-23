@@ -331,3 +331,10 @@ nothing else in this file.
 - Own choices: the thick level line moves both, like the helping line (asked); a drag ending near the point gives the click form; the row words stay Style / Height.
 - Tested: his steps with real mouse and keys on the test server and from file:// (headless Edge): both kinds, both forms, every part dragged, Section / Top view, copy and paste, duplicate, mirror, Lock, Undo, save and open, an old drawing; render test (only the two section marks changed: --update); pixel test call at 100 / 125 / 150 %, light and dark. Not tested: the Text menu test (no text styling changed), the desktop app.
 - Open: the thick level line (questions-for-david.md).
+
+**Round 122b, 2026-11-23: one switch for the five kinds; the triangle's point inside its line.**
+- Agreed: his report on round 122: two rows (Style, Height) looked as if a number and a height mark could both be chosen; one grey track, one of five. The triangle's point stuck out under the level line, worse with thicker lines.
+- Changed: index.html, css/panels.css, js/ui-panels.js (one switch `#callKindBtns`, `#callHeightBtns` gone); js/height.js, render-shapes.js (the triangle one line width higher); render reference.
+- Own choices: one row of five 64 px tiles like the polygon panel (no sixth tile); the point ends in the middle of the level line; the height's gaps from the triangle's drawn edges.
+- Tested: the panel and marks at widths 0.35 and 1.2 mm, 100 / 150 % (pictures); his steps again from file:// with real input; render test (only the two section marks: --update); pixel test call at 100 / 125 / 150 %, light and dark. Not tested: the desktop app.
+- Open: the thick level line (questions-for-david.md).

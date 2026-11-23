@@ -148,10 +148,10 @@
 #convPop .fld:has(#convWIn) { width: 112px; } /* round 54: the word Other, 4 digits and mm (at 98 px "1500" did not fit) */
 #convPop .fld:has(#convHIn) { width: 76px; }
 #convMore button { font-size: 12px; padding: .5px 8px 0; line-height: 22px; }
-/* callouts (round 64): Style and Arrow as picture tiles in rows like the conveyor panel; round 114: Height (the height marks) too */
-#callPop { width: 264px; }
+/* callouts (round 64): picture tiles; round 122b: the five kinds in one switch, Arrow in a row below */
 #callPop .prow { grid-template-columns: 40px auto; }
-#callKindBtns button, #callHeadBtns button, #callHeightBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
+#callKindBtns button, #callHeadBtns button { flex-direction: column; height: auto; padding: calc(0px + var(--tn, 0px)) 4px calc(5px - var(--tn, 0px)); min-width: 0; font-size: 11px; gap: 0; }
+#callKindBtns button { min-width: 64px; } /* round 122b: the five kinds in one switch (one of five, his wish), each tile 64 px like the polygon forms; the panel as wide as the switch */
 /* arrowheads: filled, open, dot next to the arrow tool (round 27) */
 #headBtns button, #dimHeadBtns button { flex-direction: column; height: auto; padding: calc(1px + var(--tn, 0px)) 6px calc(6px - var(--tn, 0px)); min-width: 52px; font-size: 11px; gap: 1px; }
 /* shadow menu (round 18; rows like the Image / PDF menus since round 37) */

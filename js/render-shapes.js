@@ -622,8 +622,9 @@
       c.stroke();
     }
     const a = c.globalAlpha;
-    if (G.tri) {
-      c.beginPath(); c.moveTo(G.tri[0].x, G.tri[0].y); c.lineTo(G.tri[1].x, G.tri[1].y); c.lineTo(G.tri[2].x, G.tri[2].y); c.closePath();
+    if (G.tri) { // round 122b: drawn wider than its width (a hairline on the screen), it sits higher by the difference: its point stays in the line
+      const up = Math.max(0, w - (s.strokeWidth || 0));
+      c.beginPath(); c.moveTo(G.tri[0].x, G.tri[0].y - up); c.lineTo(G.tri[1].x, G.tri[1].y - up); c.lineTo(G.tri[2].x, G.tri[2].y - up); c.closePath();
       inside();
       c.globalAlpha = a; c.stroke();
     }
