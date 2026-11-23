@@ -33,5 +33,8 @@ brought into the app in one round.
   - The magnet, measured at 100 %: in the 1px file the bottom of the U lies on one row of screen pixels (96 of 100), in the main
     file between two rows (45 and 54). The 1px shape drawn with the main pen gives the same picture (97; no pixel differs
     by more than 4 of 100) and a full 2 px line at 150 %.
-  - `astra/questions.md`: what the master chat asks Astra before the app's other icons (about 160) are drawn its way.
+  - `astra/task-2.md`: what he sends Astra next (2026-11-23; a copy lies in his Astra folder `coding/icons_astra`): the
+    colours come back as on the reference sheet (red and green in Axes, the red construction line, the grey T; his word:
+    "I want the colors to stay"), the magnet with the sharp bottom, no other icon changes by a pixel, and its rules in
+    writing (`RULES.md`) for the app's other icons (about 160). What comes back replaces the files here.
 
