@@ -144,13 +144,15 @@
     return h ? { x: x, which: 'turn', side: h.side } : null;
   }
   // Round 64: a selected callout: the dot (or arrowhead) moves the tip, the text (or its handle) moves the text end, the
-  // leader follows; the handle beside a note's text sets its width. Dragging the leader moves all of it.
+  // leader follows; the handle beside a note's text sets its width. Dragging the leader moves all of it. Returns the end a
+  // press at p moves ('p2' the text end; a height mark: DT.heightEndAt, round 122) or null (the whole).
   DT.callTextAt = function (s, p) {
     const G = DT.callGeom(s), t = 3 / DT.view.zoom;
-    if (G.height) return DT.heightTextAt(s, p, t); // round 114: the text of a height mark (its symbol moves it whole)
-    if (G.circle) return Math.hypot(p.x - G.circle.c.x, p.y - G.circle.c.y) <= G.circle.r + t;
+    if (G.height) return DT.heightEndAt(s, p, t); // round 122: a height mark's parts (height.js)
+    const on = function (b) { return b ? 'p2' : null; };
+    if (G.circle) return on(Math.hypot(p.x - G.circle.c.x, p.y - G.circle.c.y) <= G.circle.r + t);
     const b = G.bg;
-    return p.x >= b.x - t && p.x <= b.x + b.w + t && p.y >= b.y - t && p.y <= b.y + b.h + t;
+    return on(p.x >= b.x - t && p.x <= b.x + b.w + t && p.y >= b.y - t && p.y <= b.y + b.h + t);
   };
   function callDrag(s, which, wp, sp) {
     if (which === 'cw') return { mode: 'callw', s: s, sp: sp, moved: false };
@@ -204,7 +206,8 @@
         }
         return;
       }
-      if (s.type === 'call' && !s.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey) && DT.callTextAt(s, wp)) { S.drag = callDrag(s, 'p2', wp, sp); return; } // round 64: its text moves that end
+      const ce = s.type === 'call' && !s.locked && !e.shiftKey && !(e.ctrlKey || e.metaKey) && DT.callTextAt(s, wp);
+      if (ce) { S.drag = callDrag(s, ce, wp, sp); return; } // round 64: its text moves that end (round 122: a height mark's part its end)
       const rd = radiusDotAt(sp); // a corner dot of the rectangle (round 28): rounds all four corners (Shift held: whole units)
       if (rd) {
         const o = DT.clone(s);

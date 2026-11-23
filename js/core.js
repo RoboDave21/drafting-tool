@@ -436,6 +436,7 @@
   DT.migrateShape = function (s) {
     if (s.role != null && !(s.type === 'plan' && s.role === 'object')) delete s.role; // round 81: only a PDF page as an Object has a role
     if (s.text != null) s.text = DT.fixDia(s.text); // round 67: ⌀ and ∅ become Ø (see DT.fixDia)
+    if (DT.isHeight && DT.isHeight(s) && s.form !== 'click' && s.form !== 'line') s.form = DT.heightForm(s); // round 122: the form it shows
     if (s.name != null) s.name = DT.fixDia(s.name);
     if (s.pipe && s.pipe.dn != null) s.pipe.dn = DT.fixDia(s.pipe.dn);
     if (s.fontSize != null || ((s.type === 'box' || s.type === 'text' || s.type === 'dim') && s.textH == null)) {

@@ -70,10 +70,11 @@
     return out(1, path('M' + p.x0 + ' ' + p.y0 + 'H' + p.x1 + 'V' + p.y1 + 'H' + p.x0 + 'Z', crisp) +
       path(p.fb.map(function (x) { return P([[x, p.y1], [x + h / 3, p.y0]]); }).join(''), K.SOFT) + boxes([p.sh]) + ring(p.mx, p.my, p.r, p.w));
   }
-  // height mark, section: an open triangle (sides 2 : 1 through pixel centres) on a level line, a plus beside it
-  const HSEC = [{ cx: 7.5, ty: 6.5, dx: 4, lx: [2, 18], ly: 14.5, px: 15.5, py: 10.5, a: 2.5 },
-    { cx: 9.5, ty: 8.5, dx: 5, lx: [2, 23], ly: 18.5, px: 19.5, py: 13.5, a: 3.5 },
-    { cx: 11.5, ty: 9.5, dx: 6, lx: [3, 27], ly: 21.5, px: 23.5, py: 15.5, a: 3.5 }];
+  // height mark, section: an open triangle (sides 2 : 1 through pixel centres) on a level line, a plus beyond its corner and
+  // raised above it (round 122, the DIN look): one free pixel to the triangle each way
+  const HSEC = [{ cx: 7.5, ty: 8.5, dx: 4, lx: [2, 18], ly: 16.5, px: 15.5, py: 4.5, a: 2.5 },
+    { cx: 9.5, ty: 11.5, dx: 5, lx: [2, 23], ly: 21.5, px: 19.5, py: 6.5, a: 3.5 },
+    { cx: 11.5, ty: 12.5, dx: 6, lx: [3, 27], ly: 24.5, px: 22.5, py: 7.5, a: 3.5 }];
   const plus = function (p) { return path('M' + p.px + ' ' + (p.py - p.a) + 'V' + (p.py + p.a) + 'M' + (p.px - p.a) + ' ' + p.py + 'H' + (p.px + p.a), crisp); };
   function hsec(d, p) {
     p = T(HSEC, d, p);

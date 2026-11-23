@@ -466,7 +466,8 @@
   showConvBtn();
 
   // ---------- callouts (round 64): a number in a circle, a number on a line, a note with an arrow ----------
-  // A hover panel (round 49 rules): Style as three picture tiles, Arrow (the arrowhead of a note; greyed for numbers, which
+  // A hover panel (round 49 rules): Style as three picture tiles and Height as two (round 122: what can be placed first), then
+  // set apart Arrow (the arrowhead of a note; greyed for numbers, which
   // have a dot). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
   // style for the next one is kept in the drawing (round 77; DT.callStyle, core.js DT.toolChoices); the button shows it.
   const callPop = $('callPop'), callBtn = document.querySelector('#toolbar [data-tool=call]');

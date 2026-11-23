@@ -3,12 +3,16 @@
  * height.js - height marks (round 114): two more kinds of the callout tool (callout.js), the level of a floor or a part
  * written beside a symbol, as on civil drawings (finished level).
  *   { id, type: 'call', kind: 'hsec' | 'htop', x1, y1, x2, y2, text, ... the callout's style keys }
- *   hsec (section): an open triangle pointing down, its tip on a short level line, the text beside it above the line.
- *     x1, y1 = the clicked point; the mark sits at x2 on the same level (y2 is kept equal to y1: it moves only sideways),
- *     joined to the point by a thin extension of the level line when it was dragged away.
- *   htop (top view): a target, a circle with the top-right and bottom-left quarters filled, its centre on the clicked
- *     point x1, y1; the text beside it. Dragged away: a leader from the target to x2, y2, then a short shoulder under
- *     the text.
+ *   form: 'click' (placed with a click: one piece, the symbol on the point, moved only as a whole) | 'line' (placed by
+ *     pressing and dragging: two ends joined by a thin line). Decided when it is placed (round 122); missing (drawings
+ *     before round 122): the form it shows (DT.heightForm), set by DT.migrateShape.
+ *   hsec (section): an open triangle pointing down, its tip on a short level line, the text to the side away from the
+ *     point and raised above the triangle (DIN 1356-1, round 122). x1, y1 = the point; the mark sits at x2 on the same
+ *     level (y2 is kept equal to y1: it moves only sideways); the line form is joined to the point by a thin extension of
+ *     the level line.
+ *   htop (top view): a target, a circle with the top-right and bottom-left quarters filled, its centre on the point
+ *     x1, y1; the click form has the text beside it, the line form a leader from the target to x2, y2, then a short
+ *     shoulder under the text.
  * The height is only text: typed right after placing (DT.heightText writes it +2.75 / ±0.00 / -1.20), then free text.
  * The geometry comes in the callout's form (DT.callGeom calls DT.heightGeom), so the callout's selection, moving, text
  * editing, Text menu and style work for it; render-shapes.js draws it (drawHeight), snap.js snaps through DT.callSnap.
@@ -20,6 +24,15 @@
   DT.HEIGHT_KINDS = ['hsec', 'htop'];
   DT.isHeightKind = function (k) { return k === 'hsec' || k === 'htop'; };
   DT.isHeight = function (s) { return !!s && s.type === 'call' && DT.isHeightKind(s.kind); };
+  // round 122: its form, 'click' (one piece) or 'line' (two ends joined by a line); a mark without one (saved before round
+  // 122) has the form it shows: a section mark whose level line does not reach its point, a top view mark whose text end
+  // lies outside its target, are the line form
+  DT.heightForm = function (s) {
+    if (s.form === 'click' || s.form === 'line') return s.form;
+    const cap = s.textH || DT.TEXT_H;
+    if (s.kind === 'hsec') return Math.abs(s.x2 - s.x1) > (1.25 * cap) / Math.sqrt(3) + 0.4 * cap + 1e-9 ? 'line' : 'click';
+    return Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.7 * cap + 1e-9 ? 'line' : 'click';
+  };
 
   // ---------- the typed height ----------
   // A number typed after placing (metres; a comma or a point; a sign, ± or a trailing m allowed) becomes the height with
@@ -36,34 +49,36 @@
   // ---------- geometry ----------
   // In the callout's form (callout.js DT.callGeom): tip (the point), land (where the mark or the text sits), dir, f, cap,
   // lines, align, box (the mark: symbol and text), bg (the background, Fill), bar (the level line or the shoulder), lead,
-  // head 0; plus height: true, tri (the triangle: tip, top left, top right), ext (the extension of the level line to the
-  // point, or null), target ({ c, r }).
+  // head 0; plus height: true, form, tri (the triangle: tip, top left, top right), ext (the extension of the level line to
+  // the point, or null), target ({ c, r }).
   DT.heightGeom = function (s) {
     const cap = s.textH || DT.TEXT_H, f = cap / DT.CAP, pad = 0.25 * f;
     const tip = { x: s.x1, y: s.y1 }, dir = s.x2 >= s.x1 ? 1 : -1;
     const t = String(s.text || '').replace(/\s*\n\s*/g, ' '), tw = Math.max(DT.callTextW(s, t), 0.5 * f);
-    const G = { kind: s.kind, height: true, tip: tip, dir: dir, f: f, cap: cap, head: 0, lines: [], lead: null, ext: null };
+    const form = DT.heightForm(s);
+    const G = { kind: s.kind, height: true, form: form, tip: tip, dir: dir, f: f, cap: cap, head: 0, lines: [], lead: null, ext: null };
     if (s.kind === 'hsec') {
-      const land = { x: s.x2, y: s.y1 }, th = 1.25 * cap, hs = th / Math.sqrt(3), g = 0.25 * cap; // equilateral, as high as the text with its gap
-      const tx = land.x + dir * (hs + 0.3 * cap), y = land.y;
+      const land = { x: s.x2, y: s.y1 }, th = 1.25 * cap, hs = th / Math.sqrt(3), g = 0.3 * cap; // equilateral, 1.25 text heights high
+      const tx = land.x + dir * (hs + g), y = land.y, base = y - th - g; // round 122 (DIN, his pick B1 / B2): the height beyond the corner, raised above the triangle
+      if (form === 'click') G.tip = land; // one piece: its point is the triangle's tip
       G.land = land;
       G.tri = [land, { x: land.x - hs, y: y - th }, { x: land.x + hs, y: y - th }];
       G.align = dir > 0 ? 'left' : 'right';
-      G.lines.push({ text: t, x: tx, y: y - g, w: tw });
-      const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap); // the level line: a little behind the triangle, under the text
+      G.lines.push({ text: t, x: tx, y: base, w: tw });
+      const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap); // the level line: a little behind the triangle, past the text
       G.bar = [{ x: back, y: y }, { x: end, y: y }];
-      if ((tip.x - back) * dir < -1e-9) G.ext = [{ x: back, y: y }, tip]; // dragged away: the line goes on to the point
-      const x0 = Math.min(back, end), x1 = Math.max(back, end);
-      G.box = { x: Math.min(land.x - hs, tx, tx + dir * tw), y: y - th, w: 0, h: th };
+      if (form === 'line' && (tip.x - back) * dir < -1e-9) G.ext = [{ x: back, y: y }, tip]; // the line form: the line goes on to the point
+      const x0 = Math.min(back, end), x1 = Math.max(back, end), top = base - cap;
+      G.box = { x: Math.min(land.x - hs, tx, tx + dir * tw), y: top, w: 0, h: y - top };
       G.box.w = Math.max(land.x + hs, tx, tx + dir * tw) - G.box.x;
-      G.bg = { x: x0 - pad, y: y - th - pad, w: x1 - x0 + 2 * pad, h: th + 2 * pad };
+      G.bg = { x: x0 - pad, y: top - pad, w: x1 - x0 + 2 * pad, h: y - top + 2 * pad };
       return G;
     }
     // htop: the target on the point; the text beside it, or on a shoulder at the end of a leader
     const r = 0.7 * cap, land = { x: s.x2, y: s.y2 }, d = Math.hypot(land.x - tip.x, land.y - tip.y);
     G.target = { c: tip, r: r };
     G.land = land;
-    if (d <= r + 1e-9) { // no leader: the text right beside the target, in its middle
+    if (form === 'click' || d <= r + 1e-9) { // the click form (or the text end inside the target): the text right beside the target, in its middle
       const tx = tip.x + dir * (r + 0.4 * cap), base = tip.y + cap / 2;
       G.align = dir > 0 ? 'left' : 'right';
       G.lines.push({ text: t, x: tx, y: base, w: tw });
@@ -100,17 +115,24 @@
     for (const q of [G.bar, G.ext, G.lead]) if (q && DT.distSeg(p, q[0], q[1]) <= tol + sw) return true;
     return false;
   };
-  // where a press moves the text end (the rest moves it whole): the text, for a section mark its triangle too
-  DT.heightTextAt = function (s, p, t) {
-    const G = DT.heightGeom(s), l = G.lines[0], x0 = G.align === 'left' ? l.x : G.align === 'right' ? l.x - l.w : l.x - l.w / 2;
-    return p.x >= x0 - t && p.x <= x0 + l.w + t && p.y >= l.y - G.f - t && p.y <= l.y + 0.25 * G.f + t;
+  // round 122: which end a press moves ('p1' the point, 'p2' the mark; null: the whole mark). The click form is one piece
+  // (null everywhere). The line form: the height, for a section mark its triangle too, the mark (a section mark sideways);
+  // a top view mark's target its point; the lines the whole mark.
+  DT.heightEndAt = function (s, p, t) {
+    const G = DT.heightGeom(s);
+    if (G.form === 'click') return null;
+    const l = G.lines[0], x0 = G.align === 'left' ? l.x : G.align === 'right' ? l.x - l.w : l.x - l.w / 2;
+    if (p.x >= x0 - t && p.x <= x0 + l.w + t && p.y >= l.y - G.f - t && p.y <= l.y + 0.25 * G.f + t) return 'p2';
+    if (G.tri) { const a = G.tri[1], b = G.tri[2]; if (p.x >= a.x - t && p.x <= b.x + t && p.y >= a.y - t && p.y <= G.land.y - t) return 'p2'; }
+    if (G.target && Math.hypot(p.x - G.target.c.x, p.y - G.target.c.y) <= G.target.r + t) return 'p1';
+    return null;
   };
   // snap points: the point (an end of the level line, the target's centre), the mark's tip or the leader's end, the far
   // ends of the lines; the lines and the target's circle as pieces
   DT.heightSnap = function (s, P, segs) {
     const G = DT.heightGeom(s);
     P(G.tip, G.target ? 'center' : 'end');
-    if (G.kind === 'hsec' || G.lead) P(G.land, 'end');
+    if ((G.kind === 'hsec' && G.form === 'line') || G.lead) P(G.land, 'end');
     if (G.bar) { segs.push([G.bar[0], G.bar[1]]); P(G.bar[1], 'end'); if (G.kind === 'hsec') P(G.bar[0], 'end'); }
     if (G.ext) segs.push([G.ext[0], G.ext[1]]);
     if (G.lead) segs.push([G.lead[0], G.lead[1]]);
@@ -125,16 +147,23 @@
   DT.heightInfo = function (s) {
     const t = String(s.text || '').replace(/\s*\n\s*/g, ' ');
     return (s.kind === 'hsec' ? 'Height mark, section' : 'Height mark, top view') + (t ? ' "' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '"' : '')
-      + '. Double-click to change the text; drag the point or the text to move that end' + (s.kind === 'hsec' ? ' (the mark moves sideways only).' : '.');
+      + (DT.heightForm(s) === 'click' ? '. Double-click to change the text; drag it to move it.'
+        : s.kind === 'hsec' ? '. Double-click to change the text; drag the dot to move the point, the triangle or the height to slide the mark, the line to move both.'
+          : '. Double-click to change the text; drag the target to move the point, the height to move the text end, the line to move both.');
   };
 
   // ---------- placing (tools.js hands the mouse over while the Callout tool places a height mark) ----------
-  // A click places it on the point; a press and drag places the mark where the button comes up (a section mark only
-  // sideways). Then its text opens for the height; the undo step comes when the text is finished (an empty one goes).
+  // A click places it on the point (the click form); a press and drag places the mark where the button comes up (a section
+  // mark only sideways; the line form), unless it comes up so near the point that no line would show (then the click form
+  // on the point). Then its text opens for the height; the undo step comes when the text is finished (an empty one goes).
   function T() { return DT.toolsShared; }
   function markPoint(e, a, wp) {
     const t = T(), b = e.shiftKey ? t.snapAngle(a, wp) : t.snapDraw(e, wp);
     return DT.callStyle.kind === 'hsec' ? { x: b.x, y: a.y } : b;
+  }
+  function place(s, d, b) { // the mark's text end at b, its form from how it was placed (round 122)
+    s.x2 = b.x; s.y2 = b.y; s.form = 'line';
+    if (b === d.a || DT.heightForm({ kind: s.kind, textH: s.textH, x1: s.x1, y1: s.y1, x2: b.x, y2: b.y }) === 'click') { s.x2 = d.a.x; s.y2 = d.a.y; s.form = 'click'; }
   }
   DT.heightTool = {
     down: function (e, sp, sw) {
@@ -142,21 +171,19 @@
       S.callA = sw;
       DT.sel = new Set();
       DT.draft = T().withShadow(DT.makeCall(sw, sw, DT.style));
+      DT.draft.form = 'click';
       S.drag = { mode: 'heightpt', sp: sp, a: sw };
       DT.refresh();
     },
     move: function (e, sp, wp) {
       const d = T().S.drag;
-      if (!DT.draft || !T().isDrag(d, sp, 5)) { if (DT.draft) { DT.draft.x2 = d.a.x; DT.draft.y2 = d.a.y; } DT.requestRender(); return; }
-      const b = markPoint(e, d.a, wp);
-      DT.draft.x2 = b.x; DT.draft.y2 = b.y;
+      if (DT.draft) place(DT.draft, d, T().isDrag(d, sp, 5) ? markPoint(e, d.a, wp) : d.a);
       DT.requestRender();
     },
     up: function (e, sp, wp, d) {
       const S = T().S, s = DT.draft;
       if (!s) return;
-      const b = T().isDrag(d, sp, 5) ? markPoint(e, d.a, wp) : d.a;
-      s.x2 = b.x; s.y2 = b.y;
+      place(s, d, T().isDrag(d, sp, 5) ? markPoint(e, d.a, wp) : d.a);
       s.id = DT.newId();
       DT.doc.shapes.push(s);
       S.callA = null; DT.draft = null; DT.overlay.snap = null; DT.overlay.label = null;

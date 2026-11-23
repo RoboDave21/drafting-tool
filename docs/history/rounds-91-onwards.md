@@ -324,3 +324,10 @@ nothing else in this file.
 - Own choices: the first set is the 26 icons of the left toolbar and the top bar; the shapes drawn fresh as ideal outlines after his look at a first picture taken from the app (sharp corners, a chain line in the pipe, a round dot, a real arrow); the prompt names goal, sizes, colours, screens and the freedom to change a shape.
 - Tested: nothing to test (no code); not tested: nothing.
 - Open: which AI's page looks right on his screens (questions-for-david.md).
+
+**Round 122, 2026-11-23: height marks, the DIN look, moving that makes sense, the Callout menu's order.**
+- Agreed: his wish and pick B1 / B2: the section mark's height raised above the triangle; a clicked mark one piece, a dragged one two ends joined by a line, never switched by dragging; the panel's kinds first, the settings below.
+- Changed: js/height.js (`form`, `DT.heightForm`, `DT.heightEndAt`), tools.js, render-marks.js, core.js (migrateShape), ui-icons-bars.js (the icon), index.html (panel order), ui-bars.js, ui-panels.js; render test drawing and reference.
+- Own choices: the thick level line moves both, like the helping line (asked); a drag ending near the point gives the click form; the row words stay Style / Height.
+- Tested: his steps with real mouse and keys on the test server and from file:// (headless Edge): both kinds, both forms, every part dragged, Section / Top view, copy and paste, duplicate, mirror, Lock, Undo, save and open, an old drawing; render test (only the two section marks changed: --update); pixel test call at 100 / 125 / 150 %, light and dark. Not tested: the Text menu test (no text styling changed), the desktop app.
+- Open: the thick level line (questions-for-david.md).

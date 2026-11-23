@@ -36,6 +36,7 @@
     }
     if (s.type === 'call') { // round 64: the tip, the text end (the circle's centre, the landing), a note's width beside its text
       const G = DT.callGeom(s), a = DT.toScreen(G.tip), b = DT.toScreen(G.land);
+      if (G.form === 'click') return out; // round 122: a height mark placed with a click is one piece (no ends to drag)
       out.push({ id: 'p1', x: a.x, y: a.y });
       if (!G.circle) out.push({ id: 'p2', x: b.x, y: b.y }); // a circle is its own handle (a dot in its middle would hide the number)
       if (G.grip) { const g = DT.toScreen(G.grip); out.push({ id: 'cw', x: g.x, y: g.y }); }

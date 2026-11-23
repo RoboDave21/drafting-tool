@@ -119,7 +119,9 @@ conv:  { id, type:"conv", x1, y1, x2, y2, // a conveyor: start and end of its ce
   text, // the label ("Conveyor 1", "Screw 1"; kept when the label is off)
   stroke, strokeWidth, autoW, dash, fill, fillOpacity, textH, textColor, bold, italic, underline } // + shadow, hatch
 call:  { id, type:"call", kind: 'circle'|'line'|'note'|'hsec'|'htop', // a callout; hsec / htop a height mark for a section
-    // or a top view (round 114): x1, y1 the point, x2, y2 the mark (hsec: y2 = y1), text the height as typed, no arrowType
+    // or a top view (round 114): x1, y1 the point, x2, y2 the mark (hsec: y2 = y1), text the height as typed, no arrowType;
+    // form (round 122, height marks only): 'click' one piece | 'line' two ends joined by a line; missing (older files): the
+    // form it shows (DT.heightForm), stored by DT.migrateShape
   x1, y1, // the tip on the object (a dot; a note: the arrowhead's tip)
   x2, y2, // circle: its centre; line, note: the landing (the end of the line under the text)
   w, // note: wrap width, mm on paper (missing = DT.CALL_W 40)
