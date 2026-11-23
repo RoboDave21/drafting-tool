@@ -36,7 +36,7 @@ every new icon here.
 | 16 | Arrowhead at the start | `arrowhead-start` (16) | `endStart` | style bar |
 | 17 | Arrowhead at the end | `arrowhead-end` (16) | `endEnd` | style bar |
 | 18 | Arrowheads at both ends | `arrowheads-both` (16) | `endBoth` | style bar |
-| 19 | Text style | `text-style` (16) | `textA` | style bar |
+| 19 | Text style (Astra's redraw of 2026-11-23: a taller `A`, a pixel free above the colour bar) | `text-style` (16) | `textA` | style bar |
 | 20 | Open a list | `dropdown-arrow` (14) | `textH` | style bar |
 | 21 | Shadow | `shadow` (16) | `shadow` | style bar |
 | 22 | Copy style | `copy-style` (16) | `brush` | style bar |

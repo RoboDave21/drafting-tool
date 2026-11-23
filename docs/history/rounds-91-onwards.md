@@ -394,3 +394,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself; before it, round 124's icon test run once more in full by the master chat.
 - Tested: the icon test (all the same); the package packed as the release build does and the published one (size, every file equal to the project but for line ends) opened from file:// without errors; the release build passed, 2 files (3.2 MB), not marked "latest". Not tested: the update in an installed app (his try on the work PC).
 - Open: none.
+
+**Round 125, 2026-11-23: Astra's redrawn Text style icon; angle fields show their longest value in full.**
+- Agreed: his report (Text style redrawn by Astra; `356.5` did not fit the angle field); during the round his rule: 3 digits, the point and one decimal in full, a second decimal may scroll.
+- Changed: js/drafting-icons.js (Astra's new file, copied unchanged); css/bars.css (Position angle 72 to 80 px); index.html (`data-fit="359.9"` on geoA, hatchAngle, arrFill); fields.md.
+- Own choices: the hatch Angle / Scale (84 px) and the Array's Angle (108 px) already fit `359.9` and stay; a construction line's second decimal scrolls, as his rule allows.
+- Tested: icon test (the copy changed), full pixel run (the bars changed), mouse and keys on the test server and file:// (356.5 typed, a construction line, hatch and Array angles); pictures before / after at 100 / 125 / 150 %. Not: render and Text menu tests (no drawing or text change).
+- Open: none (his question about free shapes and the angle is with the master chat).

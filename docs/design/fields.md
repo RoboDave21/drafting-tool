@@ -25,8 +25,8 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
   | a value and its unit (line width, grid spacing, a height in mm) | 4 digits and a point: `20.00 mm`, `99.5 mm` | 76 px |
   | the same with an icon (corner radius, the menus' mm fields: PDF lines, hatch line width) | `20.00 mm` | 96 px |
   | the same with the list button (text height) | `14.15 mm` | 96 px |
-  | an angle with its icon (Position) | 3 digits and the point: `359. °` (a direction, 0 to 359.9) | 72 px |
-  | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `359. °` / `12.50 ×` | 84 px |
+  | an angle with its icon (Position) | 3 digits, the point and one decimal: `359.9 °` (a direction, 0 to 359.9) | 80 px |
+  | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `359.9 °` / `12.50 ×` | 84 px |
   | `%` (all opacity fields, Tolerance, Turns black) and Close gaps (px) | `100 %` | 76 px |
   | a letter, a length (Size W / H, Position X / Y) | a minus, 6 digits and the point: `-12345.6 mm` | 116 px |
   | a word and a value (the Array panel: Columns, Rows, Count, Angle, X, Y) | 6 digits (lengths), `1000` (counts) | 108 px (Diameter 136, the centre's X / Y 104) |
@@ -35,8 +35,9 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
   Measured in Inter 13 px: a digit 7.6 px, the point 3.6 px, `mm` (12 px) 19.4 px. A field whose longest value is not one of these
   gives it on its input as `data-fit="…"` (for example `data-fit="-12345.6"` on W, H, X, Y, `data-fit="999."` on the corner radius; `data-fit="12"` on Close gaps); the pixel
   test reads it, a length field with `mm` (the widest unit), from the field's exact width. His rule for the longest value (round 110b):
-  the digits he names and the point, never one digit more (6 digits: `-12345.6`, not `-123456.7`); a longer value (`359.9`
-  in the angle field, `-123456.7`) hides its last digit until the field is clicked. Measured on screen images at 100 / 125 /
+  the digits he names and the point, never one digit more (6 digits: `-12345.6`, not `-123456.7`); every angle field shows
+  3 digits, the point and one decimal in full (`359.9`, his rule of round 125); a longer value (`-123456.7`, a second decimal
+  such as a construction line's `179.99` or the hatch's `359.99`) hides its last digit until the field is clicked. Measured on screen images at 100 / 125 /
   150 %: the last pixel of `-12345.6 mm` has 2 to 4 screen px free.
 - **Sharp at every scaling**: the rule in [sharp.md](sharp.md); a field uses the classes `.fld`, `.k`, `.u` (so `snapIcons` handles it).
 - **Auto shows greyed** (round 75): a field whose value Auto gives (Width, the text height) shows that value with the faded
@@ -129,7 +130,7 @@ Width in CSS px.
 | `textHIn` | style bar, Text | text height | 96 | the list behind its arrow starts with `Auto · n mm` (round 75: 1.4 m in the plant, the height it gives here); the wheel walks the sizes (0.7, 1.0, 1.2, 1.4, 1.8, 2.5, 3.5, 5, 7, 10, 14, 20, 24 mm; 24 since round 90), Up / Down 0.1 mm, Shift 1 mm; shown with up to 2 decimals (`14.15 mm` fits, measured); with Auto on the height Auto gives, greyed; a typed or stepped height turns Auto off; the only text-height field |
 | `geoW`, `geoH`, `geoX`, `geoY` | Size, Position | distance | 116 | `data-fit="-12345.6"`; W / H read-only while a shape is drawn (they show the typed size) |
 | `geoR` | Size | distance | 88 | the corner radius, never below 0; `data-fit="999."`; its stepper stops at `DT.maxCornerR` |
-| `geoA` | Position | angle | 72 | `data-fit="359."`; a direction, 0 to 359.9, the wheel and keys go round; counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
+| `geoA` | Position | angle | 80 | `data-fit="359.9"`; a direction, 0 to 359.9, the wheel and keys go round; counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
 | `gridSize` | top bar | distance | 76 | |
 | `picOpacity` | Image / PDF | % | 76 | |
 | `keyTol` | Background menu | % | 76 | Tolerance, 0 to 60, Shift 5 |
@@ -137,7 +138,7 @@ Width in CSS px.
 | `planLineIn` | Lines menu | list | 96 | PDF lines: steps through `DT.PLAN_LINES`, takes any typed value from 0.02 to 1 mm |
 | `inFillOpacity` | Fill menu | % | 76 | |
 | `inGapIn` | Fill menu | count (px) | 76 | Close gaps 0 to 12, `data-fit="12"` |
-| `hatchAngle` | Hatch menu | angle | 84 | a direction, 0 to 359.99 shown (`data-fit="359."`), the wheel and keys go round; counter-clockwise, 2 decimals shown; stored -180 to 180 |
+| `hatchAngle` | Hatch menu | angle | 84 | a direction, 0 to 359.99 shown (`data-fit="359.9"`: the second decimal scrolls), the wheel and keys go round; counter-clockwise, 2 decimals shown; stored -180 to 180 |
 | `hatchScale` | Hatch menu | factor | 84 | 0.05 to 200; as wide as the Angle above it |
 | `hatchOpacity` | Hatch menu | % | 76 | |
 | `hatchWidth` | Hatch menu | line width | 96 | 0.01 to 20; with `Auto` on it shows the Auto width, a typed or stepped one turns Auto off; round 76: up to 3 decimals below 1 mm when needed (`0.025`), 2 from 1 mm (`DT.hatchWidthRound`) |
@@ -145,7 +146,7 @@ Width in CSS px.
 | `convHIn` | conveyor panel | real mm | 76 | side view only, else greyed |
 | `arrCols`, `arrRows`, `arrCount` | Array panel | count | 108 | Shift 10 |
 | `arrDx`, `arrDy` | Array panel | distance | 108 | spacing or gap; a direction button beside each |
-| `arrFill` | Array panel | angle | 108 | 1 to 360, an amount (the direction button beside it: counter-clockwise by default) |
+| `arrFill` | Array panel | angle | 108 | `data-fit="359.9"`; 1 to 360, an amount (the direction button beside it: counter-clockwise by default) |
 | `arrDiam` | Array panel | distance | 136 | |
 | `arrCx`, `arrCy` | Array panel | distance | 104 | |
 | colour picker R, G, B | colour picker | colour value | 76 | gaps 6 px |

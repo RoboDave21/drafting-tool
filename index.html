@@ -109,7 +109,7 @@
   <div class="grp" id="gPos"><label>Position</label>
     <label class="fld" title="Bottom left corner (a line: its first point). To move by 30: click again, then type +30 after the value"><span class="k">X</span><input type="text" id="geoX" data-fit="-12345.6"><span class="u unitLen">m</span></label>
     <label class="fld" title="Y goes up. To move by 30: click again, then type +30 after the value"><span class="k">Y</span><input type="text" id="geoY" data-fit="-12345.6"><span class="u unitLen">m</span></label>
-    <label class="fld" title="Angle, counter-clockwise (0° to the right), 0 to 359.9. To turn further: click again, then type +15 after the value"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s" data-fit="359."><span class="u">&deg;</span></label>
+    <label class="fld" title="Angle, counter-clockwise (0° to the right), 0 to 359.9. To turn further: click again, then type +15 after the value"><span class="k" id="geoALabel"></span><input type="text" id="geoA" class="s" data-fit="359.9"><span class="u">&deg;</span></label>
     <button id="btnPin" title="No longer moved, resized or turned by accident. To unlock: click it, then Lock again"></button>
   </div>
   <div class="grp" id="gGeo"><label>Size</label>
@@ -308,7 +308,7 @@
     <!-- round 63: the six patterns as picture tiles right in the menu (was a dropdown): one click picks one, Off removes the hatch -->
     <div class="prow top" id="hatchPatRow"><span class="plbl">Pattern</span><div class="seg tiles" id="hatchPatBtns"></div></div>
     <div class="prow" id="hatchAngRow" data-tip="Added to the pattern's own angle (ANSI 31 at 0° = lines at 45°). To turn it further: click again, then type +15 after the value.">
-      <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle" data-fit="359."><span class="u">&deg;</span></label>
+      <span class="plbl">Angle</span><label class="fld"><span class="k angk"></span><input type="text" id="hatchAngle" data-fit="359.9"><span class="u">&deg;</span></label>
     </div>
     <div class="prow" id="hatchScRow" data-tip="1 = the standard size in reality (ANSI: lines 110 mm apart), so it follows the drawing scale; 2 = twice as wide.">
       <span class="plbl">Scale</span><label class="fld"><span class="k sck"></span><input type="text" id="hatchScale"><span class="u">&times;</span></label>
@@ -435,7 +435,7 @@
   <div id="arrPolar">
     <div class="arrRow">
       <label class="fld" title=""><span class="k">Count</span><input type="text" id="arrCount" class="s"></label>
-      <label class="fld" title="360 = a full circle; less: an arc with a copy at both ends"><span class="k">Angle</span><input type="text" id="arrFill" class="s"><span class="u">&deg;</span></label>
+      <label class="fld" title="360 = a full circle; less: an arc with a copy at both ends"><span class="k">Angle</span><input type="text" id="arrFill" data-fit="359.9" class="s"><span class="u">&deg;</span></label>
       <button type="button" id="arrDirA" class="dir"></button>
     </div>
     <div class="arrRow">
