@@ -299,8 +299,10 @@
     "arrowhead-start": ["Arrowhead at the start", 16, p => arrowEnd(p, "start")],
     "arrowhead-end": ["Arrowhead at the end", 16, p => arrowEnd(p, "end")],
     "text-style": ["Text style", 16, p => {
-      const top = p.fit(1.5), foot = p.edge(10);
-      const leg = p.edge(4.5), cross = p.fit(7);
+      const top = p.fit(0.85), leg = 4;
+      // Leave a clear pixel between the angled feet and the swatch border.
+      const foot = p.fit(12.5) - p.baseWidth/2 - 1.25/p.scale;
+      const cross = p.fit(top + (foot-top)*0.65);
       const halfBar = leg * (cross - top) / (foot - top);
       p.stroke(`M ${8-leg} ${foot} L 8 ${top} L ${8+leg} ${foot}
         M ${8-halfBar} ${cross} H ${8+halfBar}`, 1, "round");

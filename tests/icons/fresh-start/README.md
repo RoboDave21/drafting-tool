@@ -74,3 +74,6 @@ brought into the app in one round.
     Astra at the end (`astra/icon-refinements.html` shows them before and after, with Plan scale, the small revision
     cloud, the colour picker and an alternative screw conveyor it did not take). Groups 4 to 7 (82 icons) came without
     a saved state in between, so they have no comparison. The page he first picked: commit 84e63a8.
+  - Text style redrawn by Astra (2026-11-23, after round 124, on his wish): a taller `A` with one clear pixel between
+    its feet and the colour bar. The master chat's comparison: `text-style` is the only icon whose pixels changed at
+    100 / 125 / 150 %, the other 145 are the same; `RULES.md` unchanged. Round 125 takes it into the app.
