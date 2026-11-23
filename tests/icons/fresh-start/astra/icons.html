@@ -764,7 +764,7 @@
     "arrowhead-start": ["Arrowhead at the start", 16, p => arrowEnd(p, "start")],
     "arrowhead-end": ["Arrowhead at the end", 16, p => arrowEnd(p, "end")],
     "text-style": ["Text style", 16, p => {
-      const top = p.fit(0.85), leg = 4;
+      const top = p.fit(0.85), leg = 8-p.fit(2.5);
       // Leave a clear pixel between the angled feet and the swatch border.
       const foot = p.fit(12.5) - p.baseWidth/2 - 1.25/p.scale;
       const cross = p.fit(top + (foot-top)*0.65);
@@ -810,9 +810,7 @@
       p.box(1.5, 1.5, 6.5, 6.5);
       p.ring(11.5, 11.5, 3);
     }],
-    combine: ["Combine (unite)", 16, p => {
-      greyFace(p, "M @2.5 @2.5 H @9.5 V @6.5 H @13.5 V @13.5 H @6.5 V @9.5 H @2.5 Z");
-    }],
+    combine: ["Combine (unite)", 16, p => combineShapes(p, "unite")],
     array: ["Array", 16, p => {
       greyFace(p, "M @2.5 @2.5 H @6.5 V @6.5 H @2.5 Z");
       p.box(9.5, 2.5, 13.5, 6.5);
@@ -1230,7 +1228,12 @@
   }
 
   function combineShapes(p, mode) {
-    const a = p.fit(2.5), b = p.fit(6.5), c = 16-b, d = 16-a;
+    // Leave four clear pixels inside the shared square at native size.
+    const a = p.fit(1.5), b = p.fit(5.5), c = 16-b, d = 16-a;
+    if (mode === "unite") {
+      greyFace(p, `M ${a} ${a} H ${c} V ${b} H ${d} V ${d} H ${b} V ${c} H ${a} Z`);
+      return;
+    }
     const back = `M ${a} ${a} H ${c} V ${b} H ${b} V ${c} H ${a} Z`;
     const front = `M ${c} ${b} H ${d} V ${d} H ${b} V ${c} H ${c} Z`;
     if (mode === "minus" || mode === "exclude") greyFace(p, back);

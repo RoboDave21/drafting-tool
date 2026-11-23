@@ -12,6 +12,11 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
+- **Round 128, the Combine button in the style bar:** Astra's new Unite icon is 1 px wider on each side. In the Combine
+  button the icon and its small menu arrow together now sit 1 screen px left of the button's middle at 100 and 125 % (1.5
+  at 150 %); before it was half a pixel. The Align button beside it sits the same 1 px left at 100 and 125 %. Should the
+  Combine button's content move right so it sits in the middle (and the Align button's with it), or stay as it is?
+
 - **Round 110, the Array panel's fields in mm:** in a drawing in mm, `Diameter` and the centre's `X` / `Y` do not fit 6
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size

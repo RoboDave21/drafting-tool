@@ -81,3 +81,8 @@ brought into the app in one round.
     turned along it. His word: "only this Icon no other", so the project's copy takes only this drawing. **The project's
     copy now differs from Astra's folder in one icon:** Astra also changed `cut-out` (the scissors), which stays out
     until he says so. The master chat's comparison: `rotate-by-reference` is the only icon whose pixels changed here.
+  - Unite, Minus front, Intersect, Exclude, Divide and Text style redrawn by Astra (2026-11-23, on his wish; round
+    128): the two squares of the five Combine icons one pixel bigger on every side, four clear pixels inside the shared
+    square (one function, `combineShapes`, draws all five); a wider `A` for Text style. His word: "Start it, without
+    Cut out", so the project's copy is Astra's file with the old `cut-out` drawing kept: still the one icon in which
+    it differs from Astra's folder. The master chat's comparison: these six are the only icons whose pixels changed.

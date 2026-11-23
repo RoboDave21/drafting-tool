@@ -36,7 +36,7 @@ every new icon here.
 | 16 | Arrowhead at the start | `arrowhead-start` (16) | `endStart` | style bar |
 | 17 | Arrowhead at the end | `arrowhead-end` (16) | `endEnd` | style bar |
 | 18 | Arrowheads at both ends | `arrowheads-both` (16) | `endBoth` | style bar |
-| 19 | Text style (Astra's redraw of 2026-11-23: a taller `A`, a pixel free above the colour bar) | `text-style` (16) | `textA` | style bar |
+| 19 | Text style (Astra's redraws of 2026-11-23: a taller and wider `A`, a pixel free above the colour bar) | `text-style` (16) | `textA` | style bar |
 | 20 | Open a list | `dropdown-arrow` (14) | `textH` | style bar |
 | 21 | Shadow | `shadow` (16) | `shadow` | style bar |
 | 22 | Copy style | `copy-style` (16) | `brush` | style bar |
@@ -53,7 +53,7 @@ every new icon here.
 | 33 | Group | `group` (16) | `group` | style bar |
 | 34 | Ungroup | `ungroup` (16) | `ungroup` | style bar |
 | 35 | Align left edges | `align-left` (16) | `left` | style bar, Align menu (2 places) |
-| 36 | Combine (unite) | `combine` (16) | `unite` | style bar, Combine menu (2 places) |
+| 36 | Combine (unite) (Astra's redraw of 2026-11-23, with 87 to 90: both squares 1 px bigger on every side, four clear pixels inside the shared square) | `combine` (16) | `unite` | style bar, Combine menu (2 places) |
 | 37 | Array | `array` (16) | `array` | style bar |
 | 38 | Cut | `cut` (16) | `cut` | style bar |
 | 39 | Extend | `extend` (16) | `extend` | style bar |

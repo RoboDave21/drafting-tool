@@ -450,3 +450,10 @@ nothing else in this file.
 - Own choices: a 24 x 24 square (the size of the icon buttons) 4 px from the tab beside it, the row's top and its bottom (4 / 5 / 6 screen px at 100 / 125 / 150 %, was 6 left / 2 below at 100 %), the + in its middle; the + 4 px narrower.
 - Tested: measured before / after with the open tab beside the + (sheet in the round folder); the old state fails the extended check; the full pixel run (the bars changed): no tab row problem, the other 34 the same as before this change; the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
 - Open: none.
+
+**Round 128, 2026-11-23: Astra's redrawn Unite, Minus front, Intersect, Exclude, Divide and Text style icons.**
+- Agreed: his wish (he changed them in Astra's folder) and his "Start it, without Cut out": these six into the app, no other icon.
+- Changed: tests/icons/fresh-start/astra/ (drafting-icons.js, icons.html: Astra's new files with the old `cut-out` drawing kept) and js/drafting-icons.js (the same bytes); fresh-start/README.md.
+- Own choices: done by the master chat itself (a copy of drawings, no new code), after the tab chat had committed round 126d; the five Combine icons come together (one function draws them).
+- Tested: every icon's pixels before and after at 100 / 125 / 150 % (only these six changed; against Astra's folder only `cut-out` differs); the icon test in full (the file changed); the pixel test for the bars, the Combine and Text menus and the right-click menus: one new point, the Combine button (below). Not: the full pixel run, the render and Text menu tests (nothing of theirs changed).
+- Open: the new Unite is 1 px wider on each side, so in the Combine button the icon with its menu arrow sits 1 screen px left of the middle (1.5 at 150 %; was half a pixel): move it right? (questions-for-david.md)
