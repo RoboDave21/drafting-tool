@@ -174,7 +174,8 @@ button.ico { display: flex; align-items: center; gap: 4px; padding: 2px 7px; }
 /* round 47: buttons whose icon drawing starts 1-2 px inside its 16 px square, measured on screen images: the gap on the left
    2-3 px wider than on the right; 1 px moved from the left to the right */
 #btnPin, #btnSnap, #btnGrid, #btnAxes { padding-left: 6px; padding-right: 8px; }
-#btnAlign, #btnCombine, #btnHatch, #btnShadow { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5; the Hatch button (round 53) the same; Shadow since round 54 (the icon only) */
+#btnHatch, #btnShadow { padding-left: 4px; padding-right: 6px; } /* icon + menu arrow, were 5 / 5 (Shadow since round 54 the icon only): measured 7 / 8, 9 / 9, 10 / 11 free screen px at 100 / 125 / 150 % */
+#btnAlign, #btnCombine { padding-left: 5px; padding-right: 5px; } /* round 128b: Astra's Unite and Align left reach 1 px further out than Hatch's drawing, so 4 / 6 left them 1 screen px left (1.5 at 150 %); 5 / 5 puts icon and arrow in the middle, the odd pixel on the right */
 #btnRealSize { padding-left: 5px; padding-right: 5px; } /* round 59: Resize as an icon menu button in Modify; its icon fills its 16 px square, so 5 / 5 centres it (4 / 6 left it 1 px left, measured) */
 #btnBrush { width: 24px; min-width: 0; padding: 0; justify-content: center; } /* round 54: Copy style the icon only, a square 24 x 24 button like Lock */
 

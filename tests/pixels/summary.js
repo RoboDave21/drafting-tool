@@ -5,7 +5,6 @@
 // Add one only after looking at it zoomed at 100 / 125 / 150 %, light and dark; say why.
 const KNOWN = [
   [/#btnBrush|tintModeBtns button "The lines keep|textPop span "Align"|textAlignRow span "Align"|convPop span "Type"|hatchAngRow span "Angle"|#setPane button "Light"/, 'a word with g, p or y: its ink box reaches below the line'],
-  [/#btnAlign/, 'the drawing of Align left (round 124): its edge line at 1.5 of 16 units, so its ink sits left in its square; the square is where the old icon was (the drawing is not re-fitted)'],
   [/#btnTextColor/, 'the bar under the A is the text colour (dark on dark in dark mode is not seen as ink)'],
   [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],

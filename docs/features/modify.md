@@ -25,7 +25,7 @@ Related: Join lines and Continue line in [drawing-tools.md](drawing-tools.md) (r
 
 **Arrange:** four order buttons (very back, one back, one forward, very front), mirror left-right and top-bottom, Lock,
 Group, Ungroup, the Align menu (6 alignments, 2 distributions), the Combine menu (unite, minus front, intersect, exclude,
-divide, Join lines), Array (Shift+A: rectangular or polar copies with a live preview; `Edit array…` later). Combine and
+divide, Join lines; both buttons an icon and a small menu arrow, together in the middle of the button: css/menus.css 5 / 5 px, the same free screen px on both sides at 100 / 125 / 150 %, an odd one on the right; Hatch and Shadow 4 / 6 for their narrower drawings), Array (Shift+A: rectangular or polar copies with a live preview; `Edit array…` later). Combine and
 Join lines take the style of the object selected first; while the mouse rests on any one-click change (the list: row "Live
 preview on hover") the drawing shows the real result as a live preview.
 
