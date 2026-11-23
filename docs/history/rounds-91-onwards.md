@@ -429,3 +429,10 @@ nothing else in this file.
 - Own choices: the × up 1 screen px at all three scalings (125 % too: 9 above / 8 below became 8 / 9, the odd pixel below); the + half a pixel low in its own hover fill (the fill's middle is half a pixel above the tab's): the tab row wins, the fill unchanged.
 - Tested: measured before / after (sheet in the round folder; the signs' pixels unchanged, only higher; the square, the name and the fill unchanged); the old state fails the extended check; the full pixel run (the bars changed): the round 126 nine plus colour picker problems that did not repeat on a second run; the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
 - Open: none.
+
+**Release 1.0.8, 2026-11-23: rounds 125 to 127 for the installed app.**
+- Agreed: his "Push and make new release", right after round 126b.
+- Changed: electron/package.json and package-lock.json 1.0.7 to 1.0.8; tag v1.0.8; the release build made tool files only (electron/ unchanged since 1.0.4).
+- Own choices: done by the master chat itself.
+- Tested: the release build passed, 2 files (3.2 MB); the published package (every one of its 71 files equal to the project but for line ends) opened from file:// without errors. Not tested: the rounds' own tests again (each ran in its round, nothing changed since); the update in an installed app (his try on the work PC).
+- Open: none.

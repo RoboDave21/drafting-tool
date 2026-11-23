@@ -77,7 +77,7 @@ feature next pushes it over, or in the next docs round.
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Done and released (1.0.4, 2026-11-10; 1.0.5 to 1.0.7, 2026-11-23): the desktop app (Electron)
+## Done and released (1.0.4, 2026-11-10; 1.0.5 to 1.0.8, 2026-11-23): the desktop app (Electron)
 
 His IT department blocked the old Windows helper (`Setup.cmd`, removed in round 108) on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
@@ -95,8 +95,9 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   the `.dtool` link with it.
 - **1.0.5 (2026-11-23):** rounds 115 to 122c for the installed app, as a small update (tool files only, no installer). **1.0.6
   (2026-11-23):** round 122d, the same kind. **1.0.7 (2026-11-23):** rounds 123 (Lock) and 124 (Astra's icons), the same kind,
-  on his word before his look in Edge. His try of the update on his work PC is open: start the installed app, "Version
-  1.0.7 is ready. Restart to use it." (it takes the newest, 1.0.7, directly)
+  on his word before his look in Edge. **1.0.8 (2026-11-23):** rounds 125 to 127 (the angle field, the tabs, Astra's redrawn
+  Text style and Rotate by reference), the same kind. His try of the update on his work PC is open: start the installed
+  app, "Version 1.0.8 is ready. Restart to use it." (it takes the newest, 1.0.8, directly)
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 
