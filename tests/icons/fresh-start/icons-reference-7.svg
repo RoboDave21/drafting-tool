@@ -9,7 +9,7 @@
 <text x="435" y="232" font-size="19" text-anchor="middle" fill="#000000">126. Note</text>
 <text x="435" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
 <text x="435" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
-<svg id="height-section" data-roles="ink, cover" overflow="visible" x="645" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2 14.5H18"/><path d="M15.5 8V13M13 10.5H18"/><path stroke-linejoin="round" d="M3.5 6.5H11.5L7.5 14.5Z" fill="#ffffff"/></svg>
+<svg id="height-section" data-roles="ink, cover" overflow="visible" x="645" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2 16.5H18"/><path d="M15 2.5V7.5M12.5 5H17.5"/><path stroke-linejoin="round" d="M3.5 8.5H11.5L7.5 16.5Z" fill="#ffffff"/></svg>
 <text x="725" y="232" font-size="19" text-anchor="middle" fill="#000000">127. Height mark: section</text>
 <text x="725" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
 <text x="725" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, cover</text>

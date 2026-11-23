@@ -154,7 +154,7 @@ G7 = ('More tools of the left toolbar, construction, Array, the rest', [
   '<path d="M4.5 15.5L8.5 11.5H18"/><path %s d="M12.5 5.5L13.5 4.5V8.5"/><rect x="2" y="15" width="3" height="3" %s/>' % (R, FI)),
  ('callout-note', 'Note', 20, 'left toolbar, Callout menu', 'ink', '<path d="M18 12.5H8.5L3.5 17.5"/><path d="M3.5 13.5V17.5H7.5"/><path d="M10 6.5H18M10 9.5H15"/>'),
  ('height-section', 'Height mark: section', 20, 'left toolbar, Callout menu', 'ink, cover',
-  '<path d="M2 14.5H18"/>' + PLUS + '<path %s d="M3.5 6.5H11.5L7.5 14.5Z" %s/>' % (RJ, C)),
+  '<path d="M2 16.5H18"/><path d="M15 2.5V7.5M12.5 5H17.5"/><path %s d="M3.5 8.5H11.5L7.5 16.5Z" %s/>' % (RJ, C)),
  ('height-top-view', 'Height mark: top view', 20, 'left toolbar, Callout menu', 'ink',
   '<path d="M7 10V4.5A5.5 5.5 0 0 1 12.5 10ZM7 10V15.5A5.5 5.5 0 0 1 1.5 10Z" %s/><circle cx="7" cy="10" r="5.5"/><path d="M15.5 7.5V12.5M13 10H18"/>' % FI),
  ('construction-line-16', 'Construction line (small)', 16, 'Construction menu', 'red, ink',
