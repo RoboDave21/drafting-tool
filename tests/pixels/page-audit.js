@@ -348,4 +348,26 @@
     return [{ kind: 'tab row', name: '#tabbar the active tab', size: [sq[2] - sq[0], sq[3] - sq[1]], gaps: { top: sq[1] - card[0], right: card[1] - sq[2], bottom: card[2] - sq[3] },
       nameOff: name == null ? null : name - mid, sign: signInk && { top: signInk[0] - sq[1], bottom: sq[3] - signInk[1] }, plusOff: plusInk == null ? null : plusInk - mid, signPlusOff: sign == null || plusInk == null ? null : sign - plusInk, tabTop: +(tr[1] - Math.round(tr[1])).toFixed(2) }];
   };
+  // round 126c (his report: the +'s hover fill did not look in the right place): with the mouse on the +, on the screen image:
+  // its hover fill (scanned from a point near its top left, away from the sign) against the tab row's top and bottom, and the
+  // + sign's ink inside the fill (free screen px on each side)
+  A.plusFill = async function (dataUrl) {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+    const D = cx.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, d = devicePixelRatio;
+    const px = (x, y) => { const p = (y * W + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
+    const far = (a, b, k) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) > k;
+    const p = document.getElementById('tabNew');
+    if (!p || !p.matches(':hover')) return [{ kind: 'plus fill', name: '#tabNew', missing: true }];
+    const r = p.getBoundingClientRect(), X0 = Math.round((r.left + 12) * d), Y0 = Math.round((r.top + 8) * d), fc = px(X0, Y0);
+    const same = (X, y) => X >= 0 && y >= 0 && X < W && y < H && !far(px(X, y), fc, 2);
+    const run = (X, y, dx, dy) => { while (same(X + dx, y + dy)) { X += dx; y += dy; } return dx ? X : y; };
+    const f = [run(X0, Y0, -1, 0), run(X0, Y0, 0, -1), run(X0, Y0, 1, 0) + 1, run(X0, Y0, 0, 1) + 1];
+    let a = [1e9, 1e9, -1, -1];
+    for (let y = f[1]; y < f[3]; y++) for (let X = f[0]; X < f[2]; X++) if (far(px(X, y), fc, 60)) { a[0] = Math.min(a[0], X); a[1] = Math.min(a[1], y); a[2] = Math.max(a[2], X + 1); a[3] = Math.max(a[3], y + 1); }
+    const bar = document.getElementById('tabbar').getBoundingClientRect(), row = [Math.round((bar.bottom - 32) * d), Math.round(bar.bottom * d)];
+    return [{ kind: 'plus fill', name: '#tabNew', inRow: { top: f[1] - row[0], bottom: row[1] - f[3] },
+      sign: a[2] < 0 ? null : { left: a[0] - f[0], right: f[2] - a[2], top: a[1] - f[1], bottom: f[3] - a[3] } }];
+  };
 })();

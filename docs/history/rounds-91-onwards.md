@@ -436,3 +436,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself.
 - Tested: the release build passed, 2 files (3.2 MB); the published package (every one of its 71 files equal to the project but for line ends) opened from file:// without errors. Not tested: the rounds' own tests again (each ran in its round, nothing changed since); the update in an installed app (his try on the work PC).
 - Open: none.
+
+**Round 126c, 2026-11-23: Tabs: the + in the middle of its hover fill.**
+- Agreed: his report after 126b: the +'s hover fill did not look in the right place, the space below the + not the same as on its left.
+- Changed: css/bars.css (`#tabNew` padding and its `::after` fill in `--g2` / `--g6`); tests/pixels (`AUD.plusFill`: the mouse on the +, its fill and the sign inside it).
+- Own choices: the fill moved, not the + (the + stays on the tab's middle): as far from the row's top as its bottom, and the + with the same space on all four sides (10 / 12 / 15 screen px at 100 / 125 / 150 %; it was 11 left, 9 right, 10 above, 9 below at 100 %).
+- Tested: measured before / after (sheet in the round folder); the old state fails the new check; the full pixel run (the bars changed): no tab row problem; the colour picker problems did not repeat alone; Settings "On" and the Array panel's tabs 1.5 px right at 125 % light also on the commit before (not this round); the mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
+- Open: none.

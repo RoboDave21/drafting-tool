@@ -197,6 +197,10 @@ async function scene(b, name) {
     await mouse(b, x[0] + x[2] / 2 - 30, x[1] + x[3] / 2); await mouse(b, x[0] + x[2] / 2, x[1] + x[3] / 2); await frames(b); await sleep(150); await frames(b);
     const shot3 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     tabRow = JSON.parse(await b.evalJs('AUD.tabRow(' + JSON.stringify('data:image/png;base64,' + shot3.data) + ').then(JSON.stringify)'));
+    const p = await rectOf(b, '#tabNew'); // round 126c (his report: the +'s hover fill looked off): the mouse on the +
+    await mouse(b, p[0] + p[2] / 2 + 3, p[1] + p[3] + 40); await mouse(b, p[0] + p[2] / 2 + 3, p[1] + p[3] / 2); await frames(b); await sleep(150); await frames(b);
+    const shot4 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    tabRow = tabRow.concat(JSON.parse(await b.evalJs('AUD.plusFill(' + JSON.stringify('data:image/png;base64,' + shot4.data) + ').then(JSON.stringify)')));
     await mouse(b, 900, 700); await b.evalJs('document.getElementById("tip").style.visibility = ""; 1');
   }
   return { list, res, rings, tracks, fields: fields.concat(outside, blurry, marks, tabRow), png: shot.data, png2: shot2.data };

@@ -52,8 +52,8 @@
 #tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }
 #tabbar.dragging .tab.moving { z-index: 2; transition: none; }
 #tabbar.dragging .tab:not(.active)::after, #tabbar.dragging #tabNew::before, #tabbar.dragging .tab:not(.active):hover::before { display: none; }
-#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 0 calc(2 * var(--hair, 1px)) 6px; /* the sign one screen px up, on the tab's middle (150 %: menus.css) */ border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
-#tabNew::after { content: ""; position: absolute; z-index: -1; inset: 2px 2px 3px 6px; border-radius: 6px; }
+#tabNew { position: sticky; right: 0; z-index: 3; flex: none; width: 36px; height: 32px; padding: 0 var(--g2, 2px) calc(2 * var(--hair, 1px)) var(--g6, 6px); /* the sign in the middle of its hover fill (the same sides as the fill) and one screen px up, on the tab's middle (150 %: menus.css) */ border: 0; background: var(--app); /* covers the tabs that scroll under it */ font-size: 18px; line-height: 1; color: var(--text-2); }
+#tabNew::after { content: ""; position: absolute; z-index: -1; inset: var(--g2, 2px) var(--g2, 2px) var(--g2, 2px) var(--g6, 6px); border-radius: 6px; } /* the hover fill: as much above as below, its middle on the tab's middle */
 #tabNew:hover::after { background: var(--tab-hover); }
 #topbar, #stylebar, #statusbar {
   display: flex; align-items: center; gap: 6px;

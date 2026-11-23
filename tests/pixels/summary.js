@@ -60,6 +60,15 @@ module.exports = function (R) {
       if (r.plusOff == null || Math.abs(r.plusOff) > 0.5) put('tab row: the + not on the middle of the tab, up / down (screen px, + = low)', 'problem', who, sc, r.plusOff);
       return;
     }
+    // round 126c (his report): the +'s hover fill as far from the tab row's top as from its bottom, the + sign evenly inside it
+    // (at most 1 screen px between opposite sides: the sign's faint edge pixels)
+    if (r.kind === 'plus fill') {
+      if (r.missing || !r.sign) { put('tab row: the hover fill of the + could not be measured (the mouse on it)', 'problem', who, sc, '-'); return; }
+      if (r.inRow.top !== r.inRow.bottom) put('tab row: the hover fill of the + not in the middle of the tab row (free screen px above / below)', 'problem', who, sc, r.inRow.top + ' / ' + r.inRow.bottom);
+      const s = r.sign;
+      if (Math.abs(s.left - s.right) > 1 || Math.abs(s.top - s.bottom) > 1) put('tab row: the + not in the middle of its hover fill (free screen px left / right / above / below)', 'problem', who, sc, [s.left, s.right, s.top, s.bottom].join(' / '));
+      return;
+    }
     if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: every square of the drawing scaled)', 'problem', who, sc, r.where); return; } // round 119
     if (r.kind === 'icon off its pixels') { put('icon picture not on whole screen pixels (screen px off, left / top)', 'problem', who, sc, r.where); return; } // round 124
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
