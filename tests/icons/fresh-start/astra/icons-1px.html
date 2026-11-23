@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-pixel drafting icons · Icon workshop</title>
+<style>
+  :root{color-scheme:light;--ink:#17212a;--muted:#53606a;--rule:#d7dddf;--blue:#254ac4;--paper:#f6f7f5;--mono:"IBM Plex Mono",Consolas,monospace;--sans:Inter,"Segoe UI",Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans)}
+  button,select{font:inherit;color:inherit}
+  button,a,select{-webkit-tap-highlight-color:transparent}
+  button{cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:2px solid #568bff;outline-offset:2px;z-index:1}
+  .wrap{width:min(1536px,100%);padding:0 clamp(18px,3.4vw,52px);margin:auto}
+  .mast{background:#fff;border-bottom:1px solid var(--rule)}
+  .mast .wrap{min-height:64px;display:flex;align-items:center;gap:32px}
+  .wordmark{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:16px;font-weight:650;letter-spacing:-.045em;white-space:nowrap}
+  .mark{width:29px;height:29px;display:block}
+  nav{display:flex;align-items:center;gap:28px;margin-left:auto}
+  nav a{font-size:13px;text-decoration:none;font-weight:550;color:var(--muted)}
+  nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+  .download{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:8px 15px;background:var(--ink);color:white;border:1px solid var(--ink);border-radius:5px;font-weight:600;font-size:13px}
+  .download:hover{background:#344654}
+  .download svg{width:14px;height:14px}
+  .hero{display:grid;grid-template-columns:1fr minmax(390px,.9fr);gap:30px;align-items:center;padding:36px 0 34px;border-bottom:1px solid var(--rule)}
+  h1,h2,h3,h4,p,figure{margin:0}
+  h1{font-size:clamp(44px,4.4vw,69px);line-height:1.03;letter-spacing:-.071em;font-weight:620}
+  .lead{font-size:clamp(15px,1.24vw,19px);line-height:1.45;color:var(--muted);max-width:480px;margin-top:12px}
+  .specs{display:flex;align-items:center;flex-wrap:wrap;gap:11px;margin-top:22px;font:12px/1.2 var(--mono);color:#3e4a54}
+  .specs>span+span{border-left:1px solid #b6c0c5;padding-left:11px}
+  .display{display:inline-flex;gap:7px;align-items:center}
+  .display:before{content:"";width:6px;height:6px;border-radius:50%;background:#287066}
+  .blueprint{position:relative;color:#f6f8ff;border:1px solid #2d4dac;border-radius:7px;overflow:hidden;background-color:#304fab;background-image:linear-gradient(90deg,#ffffff0c 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px),linear-gradient(#ffffff0d 1px,transparent 1px);background-size:12px 12px,12px 12px,60px 60px,60px 60px;padding:12px 18px 14px}
+  .blueprint figcaption{font:11px/1.4 var(--mono);color:#f1f5ff;display:flex;justify-content:space-between;gap:8px}
+  .geometry{display:flex;justify-content:space-around;align-items:center;gap:5px;margin-top:10px}
+  .geo{display:grid;justify-items:center;gap:5px;font:10px/1.2 var(--mono);color:#eff4ff}
+  .trace{position:relative;width:82px;height:76px;display:grid;place-items:center;background:linear-gradient(90deg,transparent calc(50% - .5px),#b8d0ff50 50%,transparent calc(50% + .5px)),linear-gradient(transparent calc(50% - .5px),#b8d0ff50 50%,transparent calc(50% + .5px))}
+  .trace:before,.trace:after{content:"";position:absolute;width:4px;height:4px;border:0 solid #c2d4ff9e}
+  .trace:before{left:3px;top:2px;border-width:1px 0 0 1px}
+  .trace:after{right:3px;bottom:2px;border-width:0 1px 1px 0}
+  section{scroll-margin-top:16px}
+  .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:27px 0 15px}
+  h2{font-size:clamp(23px,2vw,32px);font-weight:620;letter-spacing:-.055em;line-height:1.2}
+  .section-head p,.guide-intro{margin-top:4px;color:var(--muted);font-size:13px}
+  .switch{display:inline-flex;background:#e9edeb;padding:3px;border:1px solid #d6dcda;border-radius:6px;flex:none;gap:2px}
+  .switch button{background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 10px;font-size:12px;line-height:17px;color:#4d5862}
+  .switch button[aria-pressed=true]{background:#fff;color:#1c2c38;border-color:#d0d8d6;box-shadow:0 1px 2px #1d342011}
+  .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  [data-theme=light]{--bar:#fff;--fg:#1e1e1e;--active:#d6e4fc;--edge:#dce0e1;--secondary:#535e65;--minor:#647079;--head:#fdfdfc}
+  [data-theme=dark]{--bar:#2c2c2c;--fg:#f2f2f2;--active:#2f4b75;--edge:#474747;--secondary:#c0c5c9;--minor:#b1b8bf;--head:#303030}
+  .panel{border-radius:7px;overflow:hidden;background:var(--bar);color:var(--fg);border:1px solid var(--edge);min-width:0}
+  .panel-title{background:var(--head);height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 19px;border-bottom:1px solid var(--edge)}
+  .panel-title h3{display:flex;align-items:center;gap:9px;letter-spacing:-.025em;font-size:15px;font-weight:620}
+  .panel-title svg{width:17px;height:17px}
+  .swatch{display:flex;align-items:center;gap:6px;color:var(--minor);font:10px/1 var(--mono)}
+  .swatch i{display:inline-block;width:10px;height:10px;border:1px solid var(--minor);border-radius:2px}
+  .panel-body{padding:13px 18px 16px}
+  .bar-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .bar-head h4{font-size:13px;font-weight:650}
+  .unit{font:10px/1.4 var(--mono);color:var(--minor)}
+  .top-block{padding-bottom:12px;border-bottom:1px solid var(--edge);margin-bottom:12px}
+  .top-states{margin-top:8px;display:grid;row-gap:3px}
+  .top-state{display:flex;align-items:center}
+  .state-name,.column-key{font:10px/1.2 var(--mono);color:var(--minor)}
+  .state-name{min-width:53px}
+  .topbar{display:flex;align-items:center}
+  .tool{padding:0;border:0;box-shadow:none;display:grid;place-items:center;flex:none;background:var(--bar);color:var(--fg);border-radius:3px;position:relative}
+  .tool[data-state=active]{background:var(--active)}
+  .tool:hover{outline:1px solid var(--minor);outline-offset:-1px}
+  .tool[data-bar=top]{width:30px;height:24px}
+  .tool[data-bar=side]{width:36px;height:36px}
+  .topbar .tool:nth-child(3){margin-left:6px}
+  .rail-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+  .rails{display:grid;grid-template-columns:36px 36px minmax(0,1fr);column-gap:2px;align-items:start}
+  .column-key{text-align:center;font-size:9px;padding-bottom:5px}
+  .vbar,.names{display:flex;flex-direction:column}
+  .names>span{height:36px;display:flex;align-items:center;color:var(--secondary);font-size:11px;line-height:1.18;padding-left:4px}
+  .rail-layout.single{grid-template-columns:1fr}
+  .rail-layout.single .rails{grid-template-columns:46px 46px minmax(0,1fr)}
+  .rail-layout.single .tool{align-self:center}
+  #atlas{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .atlas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(159px,1fr));gap:10px}
+  .tile{min-width:0;border:1px solid #d4dbdc;border-radius:5px;overflow:hidden;background:#fff;scroll-margin:20px}
+  .tile:focus{outline:2px solid var(--blue);outline-offset:2px}
+  .well{display:grid;place-items:center;height:140px;position:relative;color:var(--fg);background:var(--bar)}
+  .atlas-grid[data-state=active] .well{background:var(--active)}
+  .tile figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:4px;border-top:1px solid var(--rule);padding:8px 9px}
+  .tile-name{font-size:12px;font-weight:560}
+  .tile-size{font:10px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
+  #guide{border-top:1px solid var(--rule);margin:36px 0 48px}
+  .notes{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(30px,5vw,80px);align-items:start}
+  .steps{margin:0;padding-left:20px;max-width:76ch}
+  .steps li{padding:0 0 10px 5px;font-size:14px;line-height:1.54}
+  .steps li::marker{color:var(--blue);font:12px var(--mono)}
+  details{border-top:1px solid var(--rule);font-size:13px}
+  details:last-child{border-bottom:1px solid var(--rule)}
+  summary{font-weight:620;font-size:14px;padding:12px 0;cursor:pointer}
+  details p{margin:0 0 10px}
+  details ul{margin:0 0 14px;padding-left:20px}
+  details li{margin-bottom:5px}
+  code{font-family:var(--mono);font-size:.92em}
+  pre{font:12px/1.5 var(--mono);padding:12px;background:#e9edeb;border-radius:4px;overflow:auto}
+  .text-link{color:var(--blue);font-weight:600}
+  @media(min-width:1550px){.names>span{font-size:12px}}
+  @media(max-width:1100px) and (min-width:861px){.panel-body{padding-left:12px;padding-right:12px}.rail-layout{column-gap:3px}.rails{column-gap:0}.names>span{font-size:10px;overflow-wrap:anywhere;padding-left:3px}}
+  @media(max-width:860px){.panels{grid-template-columns:1fr}.hero{grid-template-columns:1fr minmax(305px,.9fr);gap:18px}.blueprint{padding:10px}.mast .wrap{gap:16px}nav{gap:16px}.atlas-grid{grid-template-columns:repeat(auto-fill,minmax(143px,1fr))}.notes{grid-template-columns:1fr}.names>span{font-size:12px}}
+  @media(max-width:640px){.mast .wrap{min-height:54px;justify-content:space-between}.mast nav{display:none}.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.blueprint{max-width:100%}.trace{height:62px}.geometry{margin-top:2px}.section-head{flex-wrap:wrap;gap:10px}.specs{margin-top:14px}.panel-body{padding:12px}.rail-layout{grid-template-columns:1fr}.rails{grid-template-columns:42px 42px minmax(0,1fr)}.rails .tool{align-self:center}.rails+.rails{margin-top:6px;padding-top:6px;border-top:1px solid var(--edge)}.atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.names>span{font-size:12px}.wordmark{gap:7px}.topbar .tool:nth-child(3){margin-left:2px}.tool[data-bar=top]{width:26px}.state-name{min-width:43px}.swatch{font-size:9px}.tile figcaption{flex-wrap:wrap}}
+  @media print{.mast,.hero,#specimens,#atlas,.controls,.section-head button,#guide .notes>aside{display:none}body{background:white;color:black}.wrap{width:auto;padding:0}.notes{display:block}#guide{border:0;margin:0}.section-head{margin-top:0}.steps li{font-size:12pt}h2{font-size:22pt}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <a class="wordmark" href="#top"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#254ac4"/><g fill="none" stroke="white" stroke-width="1.3" stroke-linejoin="round"><path d="M5 22 13 7h4l8 15H5Z"/><path d="m11 19 4-7 4 7ZM7.2 18h3m-1.3-3.7h2.7"/></g></svg>Icon workshop</a>
+    <nav aria-label="On this page"><a href="#specimens">Specimens</a><a href="#atlas">Pixel atlas</a><a href="#guide">Drawing guide</a></nav>
+    <button type="button" class="download" id="download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Get icon code</button>
+  </div>
+</header>
+<main class="wrap" id="top">
+  <header class="hero">
+    <div><h1>One-pixel icons</h1>
+      <p class="lead">26 drafting tools with one physical pixel of stroke width at every display scale.</p>
+      <div class="specs"><span>16 / 18 / 20 CSS px</span><span class="display" id="display-ratio"></span></div>
+    </div>
+    <figure class="blueprint"><figcaption><span>Geometry comparison</span><span>3× detail</span></figcaption><div class="geometry" id="geometry"></div></figure>
+  </header>
+  <section id="specimens" aria-labelledby="specimen-title">
+    <div class="section-head"><div><h2 id="specimen-title">Toolbar specimens</h2><p>Shown at working size. Select a tool to inspect its pixels.</p></div>
+      <div class="switch" id="layout-switch" role="group" aria-label="Vertical toolbar layout"><button type="button" data-value="wrapped" aria-pressed="true">Grouped rails</button><button type="button" data-value="single" aria-pressed="false">Single rail</button></div>
+    </div>
+    <div class="panels" id="panels"></div>
+  </section>
+  <section id="atlas" aria-labelledby="atlas-title">
+    <div class="section-head"><div><h2 id="atlas-title">Pixel atlas</h2><p>Each screen pixel is enlarged to a 6 × 6 block. Labels give the original screen-pixel dimensions.</p></div>
+      <div class="controls">
+        <div class="switch" id="theme-switch" role="group" aria-label="Atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+        <div class="switch" id="state-switch" role="group" aria-label="Atlas button background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+      </div>
+    </div>
+    <div class="atlas-grid" id="tiles" data-theme="light" data-state="normal"></div>
+  </section>
+  <section id="guide" aria-labelledby="guide-title">
+    <div class="section-head"><div><h2 id="guide-title">Drawing guide</h2><p>How to add a tool to the family.</p></div></div>
+    <div class="notes">
+      <ol class="steps">
+        <li><strong>Start at working size.</strong> Draw in a 20-unit square for a side tool, 18 for a history command, or 16 for a top-bar utility. Keep a little air around the mark. Centre it by eye beside Rectangle and Circle.</li>
+        <li><strong>Fit the straight edges.</strong> The pen stays one screen pixel wide at 100%, 125% and 150%. Run level and upright strokes through pixel centres so each fills one row or column. Fit opposite sides together. For a pipe, use the same spacing on both sides of its centreline.</li>
+        <li><strong>Let bends stay round.</strong> Draw a straight and its bend in one continuous stroke. Start the curve in the direction the straight line is travelling. The pen samples a 16 × 16 patch inside each screen pixel and shades it by the area covered. As a bend crosses from one row of pixels to the next, the two rows share the ink.</li>
+        <li><strong>Give details room.</strong> Aim for at least one clear screen pixel inside a small hole and between neighbouring strokes at 100%. Widen a gap or shorten a tick if it closes. Use the surrounding button colour for open spaces.</li>
+        <li><strong>Test it in place.</strong> Add the drawing with its name and size to the icon file. Compare it at true size on all four backgrounds, first at 100%, then at 150% and 125%. Use the atlas to locate stray ink or an uneven rail. Make the final decision at working size.</li>
+      </ol>
+      <aside>
+        <details id="developer-note"><summary>Use the icons in an app</summary>
+          <p>Use <strong>Get icon code</strong> to save <code>drafting-icons-1px.js</code> beside the app. Load it once as an ordinary script. Give the button an accessible name and place the icon inside it.</p>
+          <pre><code>&lt;button id="rectangle" aria-label="Rectangle"&gt;&lt;/button&gt;
+&lt;script src="drafting-icons-1px.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const tool = document.getElementById("rectangle");
+  tool.append(DraftIconsOnePixel.create("rectangle"));
+&lt;/script&gt;</code></pre>
+          <p>Centre the icon with <code>display:grid; place-items:center; padding:0</code> on the button. Use 36 × 36 CSS pixels for side buttons and a height of 24 for top buttons. Set button <code>color</code> to <code>#1e1e1e</code> or <code>#f2f2f2</code>. Set the matching bar background to <code>#ffffff</code> or <code>#2c2c2c</code>, and the active background to <code>#d6e4fc</code> or <code>#2f4b75</code>. Keep the icon at its supplied size.</p>
+          <p>To add a named drawing, copy an entry in <code>drawings</code>. A box takes its left, top, right and bottom coordinates. A ring takes its centre and radius. Paths accept SVG path text from a vector editor. Put <code>@</code> before a coordinate to fit it to a screen-pixel stroke centre.</p>
+          <pre><code>"new-box": ["New box", 20, p =&gt; {
+  p.box(3.5, 5.5, 16.5, 14.5);
+}]</code></pre>
+        </details>
+        <details><summary>Changes to the reference shapes</summary><ul id="changes">
+          <li><b>Select and Edit points.</b> Opened the cursor tails slightly so the angled stems read at 100%.</li>
+          <li><b>Revision cloud.</b> Rounded the lobes and made their inward tips shallower to keep the outline open at 20 px.</li>
+          <li><b>Pipe.</b> Shortened the ends and used three centreline dashes. Both walls and the middle dash follow circles with the same centre, so the clearances stay equal through the bend.</li>
+          <li><b>Undo, Snap and Freehand line.</b> The return arrow and magnet use half-circles that meet their straight sections smoothly. Both turns of the freehand stroke sit on pixel centres.</li>
+          <li><b>Callout and Measure.</b> Gave the numeral a larger ring, widened the ruler and lengthened its short tick.</li>
+          <li><b>Settings.</b> Used six broad teeth in place of eight narrow ones to keep the gaps open at 16 px.</li>
+          <li><b>Text, Axes and Construction line.</b> Used one ink throughout. The T has an open centre, and the two axis arrows meet at one corner.</li>
+        </ul><p>The other outlines retain their motifs, with small adjustments to line position, weight and spacing.</p></details>
+        <details><summary>Rendering checks and limitations</summary>
+          <p>All 26 tools were rendered from this local file in Chrome, Edge and Electron at 100%, 150% and 125%, on both normal and active backgrounds in both colour modes. The checks used emulated display ratios on Windows. The Chrome and Edge captures included 2560 × 1440 at 100% and 3840 × 2160 at 150%.</p>
+          <p>In the 4K capture at 150%, Rectangle had one solid pixel across each side. Circle used the same amount of ink per unit of outline to within 1%. Pipe had four clear pixels on each side of its centreline. The straight-to-curve joins on Pipe, Undo and Snap were also checked against a one-pixel outline at all three scales.</p>
+          <p><strong>Move the view and Measure</strong> are the tightest drawings. At 100% the gaps between the fingers are only a few pixels wide, and the ruler’s middle tick reads as a small notch. At 150%, a 20 CSS pixel icon occupies 30 screen pixels. Its one-pixel outline therefore looks finer relative to the shape.</p>
+        </details>
+      </aside>
+    </div>
+  </section>
+</main>
+<script id="icon-code">
+/* One-screen-pixel drafting icons. Load as a classic script, then append DraftIconsOnePixel.create("circle")
+   inside a labelled button. Icons inherit the surrounding CSS color.
+   Coordinates are in the icon's own 20, 18 or 16 unit square. */
+(() => {
+  "use strict";
+
+  // @ on a path coordinate fits a stroke centre to the screen's pixel grid.
+  // Plain numbers keep the angle or curve the designer drew.
+  const drawings = {
+    select: ["Select", 20, p => {
+      p.stroke("M @5.5 2.5 L 15 11.7 H 10.6 L 13 16.3 L 10.4 17.6 L 8.1 13 L @5.5 15.6 Z", "round");
+    }],
+    "edit-points": ["Edit points", 20, p => {
+      p.stroke("M 4 16 C 4 9.5 9.5 4 16 4");
+      p.node(2.5, 14.5, 5.5, 17.5);
+      p.node(14.5, 2.5, 17.5, 5.5);
+      p.fill("M 9.4 9 L 17.2 13.9 L 13.7 14.6 L 15.6 17.9 L 13.9 18.8 L 12.1 15.4 L 9.4 17.7 Z");
+    }],
+    "move-view": ["Move the view", 20, p => {
+      p.stroke("M @5.5 10.7 V 6.2 Q @5.5 4.7 7 4.7 T @8.5 6.2 V 4.6 Q @8.5 3 10 3 T @11.5 4.6 V 5.2 Q @11.5 3.7 13 3.7 T @14.5 5.2 V 7 Q @14.5 5.5 16 5.5 T @17.5 7 V 11.8 C @17.5 15.5 15.4 17.5 12 17.5 Q 8.6 17.5 6.5 15.4 L 2.8 11.8 Q 1.8 10.7 2.8 9.8 Q 3.8 8.9 4.8 10 Z", "round");
+      p.stroke("M @8.5 6 V 9.5 M @11.5 5 V 9.5 M @14.5 7 V 10", "round");
+    }],
+    rectangle: ["Rectangle", 20, p => p.box(3.5, 5.5, 16.5, 14.5)],
+    circle: ["Circle", 20, p => p.ring(10, 10, 7.1)],
+    triangle: ["Triangle", 20, p => {
+      p.stroke("M 10 3.1 L @17.5 @16.5 H @2.5 Z", "round");
+    }],
+    "revision-cloud": ["Revision cloud", 20, p => {
+      p.stroke("M 3.9 6.2 C 3.9 3.55 7.1 3.2 8 5.55 C 8.55 2.8 11.45 2.8 12 5.55 C 12.9 3.2 16.1 3.55 16.1 6.2 C 18.8 6.2 18.95 9.35 16.7 10 C 18.95 10.65 18.8 13.8 16.1 13.8 C 16.1 16.45 12.9 16.8 12 14.45 C 11.45 17.2 8.55 17.2 8 14.45 C 7.1 16.8 3.9 16.45 3.9 13.8 C 1.2 13.8 1.05 10.65 3.3 10 C 1.05 9.35 1.2 6.2 3.9 6.2 Z", "round");
+    }],
+    line: ["Line", 20, p => p.stroke("M 3.5 16.5 L 16.5 3.5")],
+    polyline: ["Polyline", 20, p => {
+      p.stroke("M 2.5 16.5 L 6.5 6.5 L 12.5 13.5 L 17.5 3");
+      p.node(4.5, 4.5, 8.5, 8.5);
+      p.node(10.5, 11.5, 14.5, 15.5);
+    }],
+    arrow: ["Arrow", 20, p => {
+      p.stroke("M 3.5 16.5 L @16.5 @3.5");
+      p.stroke("M @10.5 @3.5 H @16.5 V @9.5");
+    }],
+    "bent-line": ["Bent line", 20, p => p.stroke("M @3.5 16.5 C @3.5 8.5 8.5 @3.5 16.5 @3.5")],
+    "freehand-line": ["Freehand line", 20, p => p.stroke("M 3.5 16 C 4.5 11 5.5 @7.5 7.5 @7.5 S 10.5 @12.5 12.5 @12.5 S 15.5 9 16.5 4")],
+    pipe: ["Pipe", 20, p => {
+      // Fit one wall, then use the same whole-pixel spacing twice.
+      const outer = p.fit(2.5);
+      const spacing = Math.round(3.5 * p.scale) / p.scale;
+      const middle = outer + spacing;
+      const inner = middle + spacing;
+      const bend = p.fit(12.5);
+      const end = p.fit(16.5);
+      const outerRadius = bend - outer;
+      const innerRadius = bend - inner;
+      p.stroke(`M ${end} ${outer} H ${bend}
+        A ${outerRadius} ${outerRadius} 0 0 0 ${outer} ${bend}
+        V ${end} H ${inner} V ${bend}
+        A ${innerRadius} ${innerRadius} 0 0 1 ${bend} ${inner} H ${end} Z`);
+
+      // The curved dash shares the walls' centre, with an 18° gap at each end.
+      const radius = bend - middle;
+      const gapAngle = Math.PI / 10;
+      const a = bend - radius * Math.sin(gapAngle);
+      const b = bend - radius * Math.cos(gapAngle);
+      p.stroke(`M 18.5 ${middle} H ${bend}
+        M ${a} ${b} A ${radius} ${radius} 0 0 0 ${b} ${a}
+        M ${middle} ${bend} V 18.5`);
+    }],
+    "belt-conveyor": ["Belt conveyor", 20, p => {
+      p.box(2.5, 6.5, 17.5, 13.5);
+      p.stroke("M @5.5 5 V 15 M @14.5 5 V 15");
+      p.fill("M 8.5 8 L 12 10 L 8.5 12 Z");
+    }],
+    text: ["Text", 20, p => {
+      p.stroke("M @3.5 @3.5 H @16.5 V @6.5 H @11.5 V @16.5 H @8.5 V @6.5 H @3.5 Z");
+    }],
+    callout: ["Callout", 20, p => {
+      p.stroke("M 9.45 10.6 L 5 15.3");
+      p.ring(12.5, 7.5, 4.8);
+      p.stroke("M 11 6.5 L @12.5 5.3 V 10", "round");
+      p.block(3, 14, 6, 17);
+    }],
+    dimension: ["Dimension", 20, p => {
+      const y = p.fit(10);
+      p.stroke(`M @2.5 ${y-5} V ${y+5} M @17.5 ${y-5} V ${y+5} M @2.5 ${y} H @17.5`);
+      p.stroke(`M 6 ${y-3.2} L @2.5 ${y} L 6 ${y+3.2} M 14 ${y-3.2} L @17.5 ${y} L 14 ${y+3.2}`, "round");
+    }],
+    "construction-line": ["Construction line", 20, p => {
+      p.stroke("M 1.8 16.1 L 18.2 3.9");
+      p.disc(5.1, 13.65, 1.8);
+    }],
+    undo: ["Undo", 18, p => {
+      const top = p.fit(6.5);
+      const bottom = p.fit(14.5);
+      const radius = (bottom - top) / 2;
+      const tangentX = p.fit(14.7) - radius;
+      p.stroke(`M @3.5 ${top} H ${tangentX} A ${radius} ${radius} 0 0 1 ${tangentX} ${bottom} H 8`);
+      p.stroke("M 6.7 3.3 L @3.5 @6.5 L 6.7 9.7", "round");
+    }],
+    redo: ["Redo", 18, p => {
+      p.stroke("M 13.6 12.5 A 5.7 5.7 0 1 1 12.9 5.5 L @14.5 @7.5");
+      p.stroke("M @14.5 3.3 V @7.5 H 10.3");
+    }],
+    snap: ["Snap (magnet)", 16, p => {
+      // The two semicircles meet the vertical legs at the same height.
+      const tangentY = Math.round(8.5 * p.scale) / p.scale;
+      const outer = 8 - p.fit(3.5);
+      const inner = 8 - p.fit(6.5);
+      p.stroke(`M @3.5 @2.5 V ${tangentY}
+        A ${outer} ${outer} 0 0 0 @12.5 ${tangentY} V @2.5 H @9.5 V ${tangentY}
+        A ${inner} ${inner} 0 0 1 @6.5 ${tangentY} V @2.5 Z`);
+      p.stroke("M @3.5 @5.5 H @6.5 M @9.5 @5.5 H @12.5");
+    }],
+    grid: ["Grid", 16, p => {
+      const pitch = Math.round(4 * p.scale) / p.scale;
+      const start = p.fit(8 - 1.5 * pitch);
+      const end = start + 3 * pitch;
+      p.stroke(`M ${start} ${start} H ${end} V ${end} H ${start} Z`);
+      for (let i = 1; i <= 2; i++) {
+        const at = start + i * pitch;
+        p.stroke(`M ${at} ${start} V ${end} M ${start} ${at} H ${end}`);
+      }
+    }],
+    axes: ["Axes", 16, p => {
+      p.stroke("M @3.5 @2.5 V @12.5 H @13.5");
+      p.stroke("M 1.3 4.9 L @3.5 @2.5 L 5.7 4.9 M 11.1 10.3 L @13.5 @12.5 L 11.1 14.7", "round");
+    }],
+    "zero-point": ["Zero point", 16, p => {
+      const c = p.fit(8);
+      const r = Math.max(1, Math.round(3.5 * p.scale)) / p.scale;
+      const low = Math.round((c - 6.8) * p.scale) / p.scale;
+      const high = 2 * c - low;
+      p.stroke(`M ${c} ${low} V ${c-r} M ${c} ${c+r} V ${high} M ${low} ${c} H ${c-r} M ${c+r} ${c} H ${high}`);
+      p.strokeCircle(c, c, r);
+    }],
+    measure: ["Measure", 16, p => {
+      p.stroke("M 1.25 10.75 L 10.75 1.25 L 14.75 5.25 L 5.25 14.75 Z", "round");
+      p.stroke("M 4 8 L 6 10 M 6.5 5.5 L 7.85 6.85 M 9 3 L 11 5");
+    }],
+    settings: ["Settings", 16, p => {
+      // Six broad teeth leave room around the central hole.
+      const vertices = [];
+      for (let tooth = 0; tooth < 6; tooth++) {
+        for (const [offset, radius] of [[-23, 4.9], [-15, 6.9], [15, 6.9], [23, 4.9]]) {
+          const angle = (tooth * 60 + offset - 90) * Math.PI / 180;
+          vertices.push([8 + radius * Math.cos(angle), 8 + radius * Math.sin(angle)]);
+        }
+      }
+      p.stroke("M " + vertices.map(point => point.join(" ")).join(" L ") + " Z", "round");
+      p.ring(8, 8, 2.15);
+    }]
+  };
+
+  const samples = 16;
+  const svgNS = "http://www.w3.org/2000/svg";
+  const prefix = "draft-ink-" + Math.random().toString(36).slice(2) + "-";
+  const masks = new Map();
+  const active = new Set();
+  let definitions;
+  let watchedRatio;
+  let media;
+
+  function makePen(ctx, size, pixels) {
+    const scale = pixels / size;
+    // Coordinates use drawing units. This pen always spans one physical pixel.
+    ctx.lineWidth = 1 / scale;
+    // Mirror the right and lower halves so paired rails stay equidistant.
+    function align(value, phase) {
+      const position = value > size / 2 ? size - value : value;
+      const aligned = Math.round(position * scale - phase) + phase;
+      return (value > size / 2 ? pixels - aligned : aligned) / scale;
+    }
+    const fit = value => align(value, 0.5);
+    const edge = value => align(value, 0);
+    function path(data) {
+      return new Path2D(data.replace(/@(-?[\d.]+)/g, (_, n) => String(fit(Number(n)))));
+    }
+    function box(left, top, right, bottom) {
+      ctx.lineJoin = "miter";
+      ctx.strokeRect(fit(left), fit(top), fit(right) - fit(left), fit(bottom) - fit(top));
+    }
+    function strokeCircle(x, y, radius) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    return {
+      scale, fit, box, strokeCircle,
+      stroke(data, join = "miter") {
+        ctx.lineJoin = join;
+        ctx.lineCap = "butt";
+        ctx.miterLimit = 2.5;
+        ctx.stroke(path(data));
+      },
+      fill(data) { ctx.fill(path(data)); },
+      block(left, top, right, bottom) {
+        ctx.fillRect(edge(left), edge(top), edge(right) - edge(left), edge(bottom) - edge(top));
+      },
+      node(left, top, right, bottom) {
+        ctx.clearRect(fit(left), fit(top), fit(right) - fit(left), fit(bottom) - fit(top));
+        box(left, top, right, bottom);
+      },
+      disc(x, y, radius) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fill();
+      },
+      ring(x, y, radius) {
+        const left = fit(x - radius);
+        const right = fit(x + radius);
+        const r = (right - left) / 2;
+        strokeCircle(left + r, fit(y - radius) + r, r);
+      }
+    };
+  }
+
+  // Each output pixel receives its share of the stroke area. The same
+  // coverage rule applies to a straight, a bend and the point where they meet.
+  function rasterize(id, pixels) {
+    const [, size, draw] = drawings[id];
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = pixels * samples;
+    const ctx = canvas.getContext("2d", {willReadFrequently: true});
+    ctx.scale(canvas.width / size, canvas.height / size);
+    draw(makePen(ctx, size, pixels));
+    const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const alpha = new Uint8Array(pixels * pixels);
+    for (let y = 0; y < pixels; y++) {
+      for (let x = 0; x < pixels; x++) {
+        let sum = 0;
+        for (let sy = 0; sy < samples; sy++) {
+          let i = ((y * samples + sy) * canvas.width + x * samples) * 4 + 3;
+          for (let sx = 0; sx < samples; sx++, i += 4) sum += rgba[i];
+        }
+        alpha[y * pixels + x] = Math.round(sum / (samples * samples));
+      }
+    }
+    return alpha;
+  }
+
+  function svgElement(name) { return document.createElementNS(svgNS, name); }
+  function getSymbol(id, pixels) {
+    const key = id + "-" + pixels;
+    if (masks.has(key)) return masks.get(key);
+    if (!definitions) {
+      const host = svgElement("svg");
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+      document.documentElement.append(host);
+      definitions = svgElement("defs");
+      host.append(definitions);
+    }
+    const alpha = rasterize(id, pixels);
+    // Store consecutive screen pixels as horizontal runs with the same ink.
+    // The loupe and the toolbar reference this very same group of squares.
+    const rows = new Map();
+    for (let y = 0; y < pixels; y++) {
+      for (let x = 0; x < pixels;) {
+        const start = x;
+        const opacity = alpha[y * pixels + x++];
+        while (x < pixels && alpha[y * pixels + x] === opacity) x++;
+        if (!opacity) continue;
+        if (!rows.has(opacity)) rows.set(opacity, []);
+        rows.get(opacity).push(`M${start} ${y}h${x-start}v1H${start}z`);
+      }
+    }
+    const group = svgElement("g");
+    group.id = prefix + key;
+    group.setAttribute("shape-rendering", "crispEdges");
+    for (const [opacity, chunks] of rows) {
+      const path = svgElement("path");
+      path.setAttribute("d", chunks.join(""));
+      path.setAttribute("fill-opacity", String(opacity / 255));
+      group.append(path);
+    }
+    definitions.append(group);
+    masks.set(key, group.id);
+    return group.id;
+  }
+
+  function paint(icon) {
+    const {id, zoom, svg, use} = icon;
+    const size = drawings[id][1];
+    const ratio = window.devicePixelRatio || 1;
+    const pixels = Math.max(1, Math.round(size * ratio));
+    // At native size each square gets exactly one physical pixel. The outer
+    // box keeps the requested layout size (18 CSS px is 22.5 pixels at 125%).
+    const length = pixels * zoom / ratio;
+    svg.style.width = svg.style.height = length + "px";
+    svg.style.left = svg.style.top = (size * zoom - length) / 2 + "px";
+    svg.setAttribute("viewBox", `0 0 ${pixels} ${pixels}`);
+    use.setAttribute("href", "#" + getSymbol(id, pixels));
+  }
+
+  function refresh() {
+    const ratio = window.devicePixelRatio || 1;
+    if (ratio === watchedRatio) return;
+    watchedRatio = ratio;
+    if (media) media.removeEventListener("change", refresh);
+    media = matchMedia(`(resolution: ${ratio}dppx)`);
+    media.addEventListener("change", refresh);
+    for (const icon of active) paint(icon);
+    window.dispatchEvent(new Event("draft-one-pixel-scalechange"));
+  }
+
+  // A custom element tracks insertion and removal, including reused toolbar
+  // buttons. Disconnected icons therefore do not accumulate in the live set.
+  const tag = "draft-one-pixel-icon";
+  class DraftPixelIcon extends HTMLElement {
+    connectedCallback() {
+      if (!this.drawing) return;
+      active.add(this.drawing);
+      paint(this.drawing);
+    }
+    disconnectedCallback() { active.delete(this.drawing); }
+  }
+  customElements.define(tag, DraftPixelIcon);
+
+  function create(id, {zoom = 1} = {}) {
+    if (!Object.hasOwn(drawings, id)) throw new RangeError("Unknown drafting icon: " + id);
+    if (!Number.isInteger(zoom) || zoom < 1) throw new RangeError("Use a positive integer magnification.");
+    const size = drawings[id][1] * zoom;
+    const element = document.createElement(tag);
+    element.setAttribute("aria-hidden", "true");
+    element.style.cssText = `position:relative;display:inline-block;vertical-align:middle;flex:none;width:${size}px;height:${size}px;line-height:0;pointer-events:none`;
+    const svg = svgElement("svg");
+    svg.style.cssText = "position:absolute;display:block;overflow:visible;fill:currentColor";
+    const use = svgElement("use");
+    svg.append(use);
+    element.append(svg);
+    element.drawing = {id, zoom, svg, use};
+    return element;
+  }
+
+  refresh();
+  window.addEventListener("resize", refresh);
+  // Embedded hosts can change the display ratio without a media or resize
+  // notification. One idle check covers the entire set; repaint only on change.
+  window.setInterval(() => { if (active.size && !document.hidden) refresh(); }, 1000);
+  window.DraftIconsOnePixel = {drawings, create};
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const {drawings, create} = DraftIconsOnePixel;
+  const ids = Object.keys(drawings);
+  const side = ids.filter(id => drawings[id][1] === 20);
+  const top = ids.filter(id => drawings[id][1] < 20);
+  const tiles = document.getElementById("tiles");
+  const panels = document.getElementById("panels");
+  let layout = "wrapped";
+  const themes = {light:["Light mode","#ffffff"], dark:["Dark mode","#2c2c2c"]};
+  const modeSymbols = {
+    light:'<circle cx="10" cy="10" r="3.6"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3M3.5 3.5l2 2m9 9 2 2M3.5 16.5l2-2m9-9 2-2"/>',
+    dark:'<path d="M16.9 12.1a7.2 7.2 0 0 1-9-9 7.3 7.3 0 1 0 9 9Z"/>'
+  };
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function setSwitch(id, value) {
+    for (const button of document.getElementById(id).querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.value === value));
+    }
+  }
+  function switchEvents(id, apply) {
+    document.getElementById(id).addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (button) { setSwitch(id, button.dataset.value); apply(button.dataset.value); }
+    });
+  }
+  function tool(id, bar, state, theme) {
+    const button = element("button","tool");
+    button.type = "button";
+    Object.assign(button.dataset, {icon:id,bar,state});
+    button.title = drawings[id][0] + " · inspect pixels";
+    button.setAttribute("aria-label", "Inspect " + drawings[id][0] + ", " + theme + " " + state);
+    button.append(create(id));
+    return button;
+  }
+  function barHead(title, size) {
+    const head = element("div","bar-head");
+    head.append(element("h4","",title),element("span","unit",size));
+    return head;
+  }
+  function rails(theme, group) {
+    const block = element("div","rails");
+    block.append(element("span","column-key","Normal"),element("span","column-key","Active"),element("span"));
+    for (const state of ["normal","active"]) {
+      const rail = element("div","vbar");
+      for (const id of group) rail.append(tool(id,"side",state,theme));
+      block.append(rail);
+    }
+    const names = element("div","names");
+    for (const id of group) names.append(element("span","",drawings[id][0]));
+    block.append(names);
+    return block;
+  }
+  function fillRails(container, theme) {
+    container.classList.toggle("single",layout === "single");
+    const groups = layout === "single" ? [side] : [side.slice(0,6),side.slice(6,12),side.slice(12)];
+    container.replaceChildren(...groups.map(group => rails(theme, group)));
+  }
+  for (const [theme,[name,bg]] of Object.entries(themes)) {
+    const panel = element("article","panel");
+    panel.dataset.theme = theme;
+    const heading = element("div","panel-title");
+    heading.innerHTML = '<h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">' + modeSymbols[theme] + '</svg>' + name + '</h3><span class="swatch"><i style="background:'+bg+'"></i>'+bg+'</span>';
+    const body = element("div","panel-body");
+    const topBlock = element("div","top-block");
+    topBlock.append(barHead("Top bar","18 / 16 px"));
+    const states = element("div","top-states");
+    for (const state of ["normal","active"]) {
+      const row = element("div","top-state");
+      const bar = element("div","topbar");
+      for (const id of top) bar.append(tool(id,"top",state,theme));
+      row.append(element("span","state-name",state === "normal" ? "Normal" : "Active"),bar);
+      states.append(row);
+    }
+    topBlock.append(states);
+    const groups = element("div","rail-layout");
+    fillRails(groups,theme);
+    body.append(topBlock,barHead("Vertical toolbar","20 px"),groups);
+    panel.append(heading,body);
+    panels.append(panel);
+  }
+  for (const id of ids) {
+    const tile = element("figure","tile");
+    tile.id = "pixel-" + id;
+    tile.tabIndex = -1;
+    const well = element("div","well");
+    well.append(create(id,{zoom:6}));
+    const caption = element("figcaption");
+    caption.append(element("span","tile-name",drawings[id][0]),element("span","tile-size"));
+    tile.append(well,caption);
+    tiles.append(tile);
+  }
+  for (const id of ["rectangle","circle","triangle"]) {
+    const item = element("div","geo");
+    const trace = element("div","trace");
+    trace.append(create(id,{zoom:3}));
+    item.append(trace,element("span","",drawings[id][0]));
+    document.getElementById("geometry").append(item);
+  }
+  function showScale() {
+    const ratio = window.devicePixelRatio || 1;
+    document.getElementById("display-ratio").textContent = Math.round(ratio*100) + "% display";
+    for (const id of ids) {
+      const n = Math.round(drawings[id][1]*ratio);
+      document.querySelector("#pixel-"+id+" .tile-size").textContent = n + " × " + n;
+    }
+  }
+  showScale();
+  window.addEventListener("draft-one-pixel-scalechange",showScale);
+  switchEvents("layout-switch",value => {
+    layout = value;
+    for (const panel of panels.children) fillRails(panel.querySelector(".rail-layout"),panel.dataset.theme);
+  });
+  switchEvents("theme-switch",value => tiles.dataset.theme = value);
+  switchEvents("state-switch",value => tiles.dataset.state = value);
+  panels.addEventListener("click",event => {
+    const button = event.target.closest(".tool");
+    if (!button) return;
+    tiles.dataset.theme = button.closest(".panel").dataset.theme;
+    tiles.dataset.state = button.dataset.state;
+    setSwitch("theme-switch",tiles.dataset.theme);
+    setSwitch("state-switch",tiles.dataset.state);
+    const tile = document.getElementById("pixel-"+button.dataset.icon);
+    tile.focus({preventScroll:true});
+    tile.scrollIntoView({block:"center"});
+  });
+  document.getElementById("download").addEventListener("click",() => {
+    const source = document.getElementById("icon-code").textContent.trim() + "\n";
+    const url = URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+    const link = element("a");
+    link.href = url;
+    link.download = "drafting-icons-1px.js";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -22,4 +22,16 @@ brought into the app in one round.
 - [opus/](opus/icons.html): Opus 5.5 (high), 2026-11-22, started on his wish in an empty folder with only the three files
   (its log checked: it read and wrote nothing outside that folder). Its page `opus/icons.html`, its method `opus/method.md`,
   the icons `opus/icons.js`, what it changed and where it is least satisfied `opus/changes.md`. Not judged by the master chat.
+- [astra/](astra/icons.html): ChatGPT Astra, brought back by David on 2026-11-23. **His pick on the 2K screen at 100 %:**
+  every icon of `astra/icons.html` looks best, but for the magnet (Snap), which is sharper around its bottom in
+  `astra/icons-1px.html`. Not yet looked at on the 4K screen at 150 %.
+  - The method (all of it is in `astra/drafting-icons.js`, nothing hidden): each icon is a vector drawing in its box of
+    20, 18 or 16 units; a pen of whole screen pixels (1 at 100 % and 125 %, 2 at 150 %); coordinates marked `@` are moved
+    onto the screen's pixel grid, mirrored about the middle; each screen pixel takes the share of ink measured on 16 x 16
+    points inside it, then a small contrast step; slants and curves get a weight of up to 1.08; the result is shown as
+    squares of one screen pixel each in the button's own colour, and drawn again when the scaling changes.
+  - The magnet, measured at 100 %: in the 1px file the bottom of the U lies on one row of screen pixels (96 of 100), in the main
+    file between two rows (45 and 54). The 1px shape drawn with the main pen gives the same picture (97; no pixel differs
+    by more than 4 of 100) and a full 2 px line at 150 %.
+  - `astra/questions.md`: what the master chat asks Astra before the app's other icons (about 160) are drawn its way.
 
