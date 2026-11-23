@@ -33,7 +33,7 @@ preview on hover") the drawing shows the real result as a live preview.
 shapes become free shapes with exactly their look on their first change; **middle grips**: a small bar in the middle of each
 straight piece of a selected open polyline or pipe moves that piece sideways, the neighbours keep their angle (Shift:
 AutoCAD's way, both ends move); a click on a grip, then a typed distance and Enter. **Free shapes:** like freehand lines (handles on
-the straight frame, no angle field), plus a label when closed and arrowheads when open. **Combined shapes:** any outline with
+the straight frame, no angle field: his decision, 2026-11-23), plus a label when closed and arrowheads when open. **Combined shapes:** any outline with
 holes; line, fill, hatch, width, dash; no label.
 
 ## Decisions

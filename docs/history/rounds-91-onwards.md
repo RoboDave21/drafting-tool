@@ -401,3 +401,10 @@ nothing else in this file.
 - Own choices: the hatch Angle / Scale (84 px) and the Array's Angle (108 px) already fit `359.9` and stay; a construction line's second decimal scrolls, as his rule allows.
 - Tested: icon test (the copy changed), full pixel run (the bars changed), mouse and keys on the test server and file:// (356.5 typed, a construction line, hatch and Array angles); pictures before / after at 100 / 125 / 150 %. Not: render and Text menu tests (no drawing or text change).
 - Open: none (his question about free shapes and the angle is with the master chat).
+
+**Round 125b, 2026-11-23: his answer on free shapes and the angle.**
+- Agreed: his question whether a free shape showing no angle is on purpose; offered: the angle field shows how far it was turned and typing turns it; his answer: "Leave as is".
+- Changed: docs/features/modify.md (free shapes: no angle field, his decision); no code.
+- Own choices: none.
+- Tested: nothing to test (notes only).
+- Open: none.
