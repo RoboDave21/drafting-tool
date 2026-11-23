@@ -17,9 +17,10 @@ New questions go here.
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
 - **The icons, a fresh start:** his pick (2K screen, 100 %, 2026-11-23) is ChatGPT Astra's page
-  `tests/icons/fresh-start/astra/icons.html`, now with the app's colours and the sharp magnet ("The icons look good"). Still
-  open: does that page also look right on the 4K screen at 150 %? Are the 18 shapes on
-  `tests/icons/fresh-start/icons-reference-2.png` right (then he sends Astra `astra/task-3.md`)? After the 4K look: one build
-  round brings Astra's method and its icons into the app.
+  `tests/icons/fresh-start/astra/icons.html`, with the app's colours and the sharp magnet. Astra now draws the app's other
+  120 icons in six groups (`astra/task-3.md` to `task-8.md`, sheets `icons-reference-2` to `-7`). Still open: does Astra's
+  page also look right on the 4K screen at 150 %? Are the shapes on the five sheets `icons-reference-3.png` to `-7.png`
+  right (the 18 of sheet 2 are: "Yes they look right")? After the 4K look and Astra's last group: one build round brings
+  Astra's method and its icons into the app.
 - **Round 119, the opacity icon:** does the fade of Set L's 4 x 4 squares (the last part of
   `tests/icons/round-119/black-level.html`) look even now?

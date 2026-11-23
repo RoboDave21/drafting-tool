@@ -44,3 +44,11 @@ brought into the app in one round.
     outlines, `make-reference-2.py <svg file>`; each icon names the colours of its parts), and
     [app-screenshot.png](app-screenshot.png), the app at 100 % with the Align menu open (the pixel test's picture, an
     empty test drawing).
+  - The rest (2026-11-23, his wish: everything prepared so that he only sends one task number after the other): the
+    app's remaining 102 icons on five sheets, `icons-reference-3.svg` to `icons-reference-7.svg` with their pictures
+    (`make-reference-3.py <folder>` writes all five; numbered 45 to 146), grouped by where they belong: 3 the style bar,
+    4 the Image / PDF bar, the Text menu, small menus and fields, 5 the menus Align, Combine, Revision cloud, Shadow,
+    6 the menus Arrowheads, Shapes, Conveyor, 7 more toolbar tools, construction, Array and the rest. One task per
+    sheet: `astra/task-4.md` (sheet 3) to `astra/task-8.md` (sheet 7), sent one after the other. New colour roles: `live`
+    (the colour the user chose: text colour, fill colour) and `soft shade` (the blurred shadows). All of it also lies in
+    his Astra folder. He looks over the five sheets while Astra works.

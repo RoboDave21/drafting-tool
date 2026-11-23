@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1430" viewBox="0 0 1740 1430" font-family="Segoe UI, Arial, sans-serif">
+<!-- Sheet 4: The Image / PDF bar, the Text menu, small menus and fields. 19 icons as plain vector shapes. Each icon is its own nested <svg> with its own box (viewBox 0 0 N N, in CSS pixels), shown here 8 times enlarged. The shapes are ideal outlines: not fitted to any pixel grid. data-roles names the colours of its parts. -->
+<rect width="1740" height="1430" fill="#ffffff"/>
+<svg id="crop" data-roles="ink" overflow="visible" x="81" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M4.5 1.5V11.5H14.5M1.5 4.5H11.5V14.5"/></svg>
+<text x="145" y="232" font-size="19" text-anchor="middle" fill="#000000">65. Crop</text>
+<text x="145" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
+<text x="145" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="cut-out" data-roles="ink" overflow="visible" x="371" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><circle cx="4.5" cy="12.5" r="2.25"/><circle cx="11.5" cy="12.5" r="2.25"/><path d="M5.5 10.5L13.5 2.5M10.5 10.5L2.5 2.5"/></svg>
+<text x="435" y="232" font-size="19" text-anchor="middle" fill="#000000">66. Cut out</text>
+<text x="435" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
+<text x="435" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="background" data-roles="ink" overflow="visible" x="661" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><rect x="2" y="2" width="4" height="4" fill="#1e1e1e" stroke="none"/><rect x="10" y="2" width="4" height="4" fill="#1e1e1e" stroke="none"/><rect x="6" y="6" width="4" height="4" fill="#1e1e1e" stroke="none"/><rect x="2" y="10" width="4" height="4" fill="#1e1e1e" stroke="none"/><rect x="10" y="10" width="4" height="4" fill="#1e1e1e" stroke="none"/></svg>
+<text x="725" y="232" font-size="19" text-anchor="middle" fill="#000000">67. Background (see-through)</text>
+<text x="725" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
+<text x="725" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="line-colours" data-roles="ink" overflow="visible" x="951" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke-linejoin="round" d="M1.5 12.5L4.5 6.5L6.5 10.5L10.5 2.5L14.5 10.5"/></svg>
+<text x="1015" y="232" font-size="19" text-anchor="middle" fill="#000000">68. Line colours</text>
+<text x="1015" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
+<text x="1015" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="fill-areas" data-roles="ink, live" overflow="visible" x="1241" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2.5" y="2.5" width="11" height="11" rx="1" fill="#2563eb"/></svg>
+<text x="1305" y="232" font-size="19" text-anchor="middle" fill="#000000">69. Fill areas</text>
+<text x="1305" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Image / PDF bar</text>
+<text x="1305" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, live</text>
+<svg id="text-left" data-roles="ink" overflow="visible" x="1531" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 3.5H13.5M2.5 6.5H9.5M2.5 9.5H13.5M2.5 12.5H9.5"/></svg>
+<text x="1595" y="232" font-size="19" text-anchor="middle" fill="#000000">70. Align text left</text>
+<text x="1595" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="1595" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="text-centre" data-roles="ink" overflow="visible" x="81" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 3.5H13.5M4.5 6.5H11.5M2.5 9.5H13.5M4.5 12.5H11.5"/></svg>
+<text x="145" y="562" font-size="19" text-anchor="middle" fill="#000000">71. Centre text</text>
+<text x="145" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="145" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="text-right" data-roles="ink" overflow="visible" x="371" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 3.5H13.5M6.5 6.5H13.5M2.5 9.5H13.5M6.5 12.5H13.5"/></svg>
+<text x="435" y="562" font-size="19" text-anchor="middle" fill="#000000">72. Align text right</text>
+<text x="435" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="435" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="text-top" data-roles="ink" overflow="visible" x="661" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 4.5H12M4 6.5H12"/></svg>
+<text x="725" y="562" font-size="19" text-anchor="middle" fill="#000000">73. Text at the top</text>
+<text x="725" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="725" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="text-middle" data-roles="ink" overflow="visible" x="951" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 7H12M4 9H12"/></svg>
+<text x="1015" y="562" font-size="19" text-anchor="middle" fill="#000000">74. Text in the middle</text>
+<text x="1015" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="1015" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="text-bottom" data-roles="ink" overflow="visible" x="1241" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4 9.5H12M4 11.5H12"/></svg>
+<text x="1305" y="562" font-size="19" text-anchor="middle" fill="#000000">75. Text at the bottom</text>
+<text x="1305" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Text menu</text>
+<text x="1305" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="free-crop" data-roles="ink" overflow="visible" x="1531" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 7.5L6.5 3.5L12.5 6.5V9.5L8.5 13.5L4.5 11.5Z"/><rect x="1" y="6" width="3" height="3" fill="#1e1e1e" stroke="none"/></svg>
+<text x="1595" y="562" font-size="19" text-anchor="middle" fill="#000000">76. Crop to a free shape</text>
+<text x="1595" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
+<text x="1595" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="show-all" data-roles="ink" overflow="visible" x="81" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 8H11M8 5V11"/></svg>
+<text x="145" y="892" font-size="19" text-anchor="middle" fill="#000000">77. Show everything again</text>
+<text x="145" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
+<text x="145" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="black-white" data-roles="ink" overflow="visible" x="383" y="718" width="104" height="104" viewBox="0 0 13 13" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M6.5 1.5A5 5 0 0 1 6.5 11.5Z" fill="#1e1e1e" stroke="none"/><circle cx="6.5" cy="6.5" r="5"/></svg>
+<text x="435" y="892" font-size="19" text-anchor="middle" fill="#000000">78. Black and white</text>
+<text x="435" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">13 x 13 px, number field</text>
+<text x="435" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="line-thickness" data-roles="ink" overflow="visible" x="673" y="718" width="104" height="104" viewBox="0 0 13 13" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1" y="5" width="11" height="3" fill="#1e1e1e" stroke="none"/></svg>
+<text x="725" y="892" font-size="19" text-anchor="middle" fill="#000000">79. Line thickness</text>
+<text x="725" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">13 x 13 px, number field</text>
+<text x="725" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="trash" data-roles="ink" overflow="visible" x="951" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 4.5H13.5M6.5 4.5V2.5H9.5V4.5M4.5 4.5V13.5H11.5V4.5M6.5 7V12M9.5 7V12"/></svg>
+<text x="1015" y="892" font-size="19" text-anchor="middle" fill="#000000">80. Clear</text>
+<text x="1015" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
+<text x="1015" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="gap" data-roles="ink" overflow="visible" x="1253" y="718" width="104" height="104" viewBox="0 0 13 13" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M0.5 6.5H4.5M8.5 6.5H12.5M4.5 3.5V9.5M8.5 3.5V9.5"/></svg>
+<text x="1305" y="892" font-size="19" text-anchor="middle" fill="#000000">81. Close gaps</text>
+<text x="1305" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">13 x 13 px, number field</text>
+<text x="1305" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="resize-by-factor" data-roles="ink, grey" overflow="visible" x="1531" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="9.5" width="5" height="5" fill="#b3b3b3"/><path d="M1.5 9.5V6.5H9.5V14.5H6.5"/><path d="M10.5 0.5L14.5 4.5M14.5 0.5L10.5 4.5"/></svg>
+<text x="1595" y="892" font-size="19" text-anchor="middle" fill="#000000">82. Resize by a factor</text>
+<text x="1595" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
+<text x="1595" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="plan-scale" data-roles="ink" overflow="visible" x="81" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5V8.5M7.5 5.5V8.5M10.5 5.5V8.5M1.5 11.5V14.5M13.5 11.5V14.5M1.5 13.5H13.5"/></svg>
+<text x="145" y="1222" font-size="19" text-anchor="middle" fill="#000000">83. Plan scale</text>
+<text x="145" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu</text>
+<text x="145" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<text x="20" y="1360" font-size="16" fill="#6e6e6e">Sheet 4: The Image / PDF bar, the Text menu, small menus and fields. Each icon is a plain vector shape in its own box, shown 8 times enlarged. Under each: its size, where the app shows it, the colours of its parts.</text>
+<text x="20" y="1386" font-size="14" fill="#6e6e6e">ink: the button colour. grey: the soft grey fill. cover: filled with the background behind the icon, hiding what lies under it. shade: ink at 45 %. soft shade: the same, blurred. red, pink: the app's colours. live: the colour the user has chosen (shown here in blue).</text>
+</svg>

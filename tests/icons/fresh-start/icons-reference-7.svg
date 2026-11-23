@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1430" viewBox="0 0 1740 1430" font-family="Segoe UI, Arial, sans-serif">
+<!-- Sheet 7: More tools of the left toolbar, construction, Array, the rest. 22 icons as plain vector shapes. Each icon is its own nested <svg> with its own box (viewBox 0 0 N N, in CSS pixels), shown here 8 times enlarged. The shapes are ideal outlines: not fitted to any pixel grid. data-roles names the colours of its parts. -->
+<rect width="1740" height="1430" fill="#ffffff"/>
+<svg id="callout-on-line" data-roles="ink" overflow="visible" x="65" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M4.5 15.5L8.5 11.5H18"/><path stroke-linecap="round" stroke-linejoin="round" d="M12.5 5.5L13.5 4.5V8.5"/><rect x="2" y="15" width="3" height="3" fill="#1e1e1e" stroke="none"/></svg>
+<text x="145" y="232" font-size="19" text-anchor="middle" fill="#000000">125. Callout on a line</text>
+<text x="145" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
+<text x="145" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="callout-note" data-roles="ink" overflow="visible" x="355" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M18 12.5H8.5L3.5 17.5"/><path d="M3.5 13.5V17.5H7.5"/><path d="M10 6.5H18M10 9.5H15"/></svg>
+<text x="435" y="232" font-size="19" text-anchor="middle" fill="#000000">126. Note</text>
+<text x="435" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
+<text x="435" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="height-section" data-roles="ink, cover" overflow="visible" x="645" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2 14.5H18"/><path d="M15.5 8V13M13 10.5H18"/><path stroke-linejoin="round" d="M3.5 6.5H11.5L7.5 14.5Z" fill="#ffffff"/></svg>
+<text x="725" y="232" font-size="19" text-anchor="middle" fill="#000000">127. Height mark: section</text>
+<text x="725" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
+<text x="725" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, cover</text>
+<svg id="height-top-view" data-roles="ink" overflow="visible" x="935" y="30" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M7 10V4.5A5.5 5.5 0 0 1 12.5 10ZM7 10V15.5A5.5 5.5 0 0 1 1.5 10Z" fill="#1e1e1e" stroke="none"/><circle cx="7" cy="10" r="5.5"/><path d="M15.5 7.5V12.5M13 10H18"/></svg>
+<text x="1015" y="232" font-size="19" text-anchor="middle" fill="#000000">128. Height mark: top view</text>
+<text x="1015" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar, Callout menu</text>
+<text x="1015" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="construction-line-16" data-roles="red, ink" overflow="visible" x="1241" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke="#dc2626" d="M1.5 13.5L13.5 4.5"/><circle cx="6" cy="10.125" r="1.75" fill="#1e1e1e" stroke="none"/></svg>
+<text x="1305" y="232" font-size="19" text-anchor="middle" fill="#000000">129. Construction line (small)</text>
+<text x="1305" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Construction menu</text>
+<text x="1305" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">red, ink</text>
+<svg id="construction-cross" data-roles="red, ink" overflow="visible" x="1531" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke="#dc2626" d="M1.5 8H14.5M8 1.5V14.5"/><rect x="6.5" y="6.5" width="3" height="3" fill="#1e1e1e" stroke="none"/></svg>
+<text x="1595" y="232" font-size="19" text-anchor="middle" fill="#000000">130. Construction cross</text>
+<text x="1595" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Construction menu</text>
+<text x="1595" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">red, ink</text>
+<svg id="snap-point-16" data-roles="ink, pink" overflow="visible" x="81" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M1.5 5.5H5.5M10.5 10.5V14.5"/><circle stroke="#c026d3" cx="10.5" cy="5.5" r="3"/><path stroke="#c026d3" d="M10.5 1.5V9.5M6.5 5.5H14.5"/></svg>
+<text x="145" y="562" font-size="19" text-anchor="middle" fill="#000000">131. Snap point (small)</text>
+<text x="145" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Construction menu</text>
+<text x="145" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, pink</text>
+<svg id="oval" data-roles="ink" overflow="visible" x="355" y="360" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><ellipse cx="10" cy="10" rx="7.5" ry="5.5"/></svg>
+<text x="435" y="562" font-size="19" text-anchor="middle" fill="#000000">132. Oval</text>
+<text x="435" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="435" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="rounded-rectangle" data-roles="ink" overflow="visible" x="645" y="360" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="5.5" width="13" height="9" rx="3.5"/></svg>
+<text x="725" y="562" font-size="19" text-anchor="middle" fill="#000000">133. Rounded rectangle</text>
+<text x="725" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="725" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="right-triangle" data-roles="ink" overflow="visible" x="935" y="360" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M3.5 3.5V16.5H16.5Z"/></svg>
+<text x="1015" y="562" font-size="19" text-anchor="middle" fill="#000000">134. Right-angled triangle</text>
+<text x="1015" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="1015" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="diamond" data-roles="ink" overflow="visible" x="1225" y="360" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M10 2.5L17.5 10L10 17.5L2.5 10Z"/></svg>
+<text x="1305" y="562" font-size="19" text-anchor="middle" fill="#000000">135. Diamond</text>
+<text x="1305" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="1305" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="pentagon" data-roles="ink" overflow="visible" x="1515" y="360" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M10 2.5L17.5 8L14.5 16.5H5.5L2.5 8Z"/></svg>
+<text x="1595" y="562" font-size="19" text-anchor="middle" fill="#000000">136. Pentagon</text>
+<text x="1595" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="1595" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="hexagon" data-roles="ink" overflow="visible" x="65" y="690" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M6.5 3.5H13.5L17.5 10L13.5 16.5H6.5L2.5 10Z"/></svg>
+<text x="145" y="892" font-size="19" text-anchor="middle" fill="#000000">137. Hexagon</text>
+<text x="145" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="145" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="octagon" data-roles="ink" overflow="visible" x="355" y="690" width="160" height="160" viewBox="0 0 20 20" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M6.5 2.5H13.5L17.5 6.5V13.5L13.5 17.5H6.5L2.5 13.5V6.5Z"/></svg>
+<text x="435" y="892" font-size="19" text-anchor="middle" fill="#000000">138. Octagon</text>
+<text x="435" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">20 x 20 px, left toolbar</text>
+<text x="435" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="go-right" data-roles="ink" overflow="visible" x="661" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 8H13.5"/><path d="M10 4.5L13.5 8L10 11.5"/></svg>
+<text x="725" y="892" font-size="19" text-anchor="middle" fill="#000000">139. Direction: right</text>
+<text x="725" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="725" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="go-up" data-roles="ink" overflow="visible" x="951" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M8 13.5V2.5"/><path d="M4.5 6L8 2.5L11.5 6"/></svg>
+<text x="1015" y="892" font-size="19" text-anchor="middle" fill="#000000">140. Direction: up</text>
+<text x="1015" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="1015" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="turn-ccw" data-roles="ink" overflow="visible" x="1241" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M14 10A5 5 0 0 0 4 10"/><path d="M7 10H1L4 13Z" fill="#1e1e1e" stroke="none"/><rect x="8" y="9" width="2" height="2" fill="#1e1e1e" stroke="none"/></svg>
+<text x="1305" y="892" font-size="19" text-anchor="middle" fill="#000000">141. Counter-clockwise</text>
+<text x="1305" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="1305" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="go-left" data-roles="ink" overflow="visible" x="1531" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M13.5 8H2.5"/><path d="M6 4.5L2.5 8L6 11.5"/></svg>
+<text x="1595" y="892" font-size="19" text-anchor="middle" fill="#000000">142. Direction: left</text>
+<text x="1595" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="1595" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="go-down" data-roles="ink" overflow="visible" x="81" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M8 2.5V13.5"/><path d="M4.5 10L8 13.5L11.5 10"/></svg>
+<text x="145" y="1222" font-size="19" text-anchor="middle" fill="#000000">143. Direction: down</text>
+<text x="145" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="145" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="turn-cw" data-roles="ink" overflow="visible" x="371" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2 10A5 5 0 0 1 12 10"/><path d="M9 10H15L12 13Z" fill="#1e1e1e" stroke="none"/><rect x="6" y="9" width="2" height="2" fill="#1e1e1e" stroke="none"/></svg>
+<text x="435" y="1222" font-size="19" text-anchor="middle" fill="#000000">144. Clockwise</text>
+<text x="435" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Array panel</text>
+<text x="435" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="colour-picker" data-roles="ink" overflow="visible" x="661" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M10.5 1.5L14.5 5.5L12.5 7.5L8.5 3.5Z"/><path d="M9.5 6.5L3.5 12.5L4.5 13.5L10.5 7.5"/><path d="M4 13L2.5 14.5"/></svg>
+<text x="725" y="1222" font-size="19" text-anchor="middle" fill="#000000">145. Pick a colour</text>
+<text x="725" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, colour window</text>
+<text x="725" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="submenu-arrow" data-roles="ink" overflow="visible" x="959" y="1044" width="112" height="112" viewBox="0 0 14 14" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M5.5 3.5L9 7L5.5 10.5"/></svg>
+<text x="1015" y="1222" font-size="19" text-anchor="middle" fill="#000000">146. Open a submenu</text>
+<text x="1015" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">14 x 14 px, right-click menu</text>
+<text x="1015" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<text x="20" y="1360" font-size="16" fill="#6e6e6e">Sheet 7: More tools of the left toolbar, construction, Array, the rest. Each icon is a plain vector shape in its own box, shown 8 times enlarged. Under each: its size, where the app shows it, the colours of its parts.</text>
+<text x="20" y="1386" font-size="14" fill="#6e6e6e">ink: the button colour. grey: the soft grey fill. cover: filled with the background behind the icon, hiding what lies under it. shade: ink at 45 %. soft shade: the same, blurred. red, pink: the app's colours. live: the colour the user has chosen (shown here in blue).</text>
+</svg>

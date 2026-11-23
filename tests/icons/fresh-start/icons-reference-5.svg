@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1430" viewBox="0 0 1740 1430" font-family="Segoe UI, Arial, sans-serif">
+<!-- Sheet 5: The menus Align, Combine, Revision cloud, Shadow. 20 icons as plain vector shapes. Each icon is its own nested <svg> with its own box (viewBox 0 0 N N, in CSS pixels), shown here 8 times enlarged. The shapes are ideal outlines: not fitted to any pixel grid. data-roles names the colours of its parts. -->
+<rect width="1740" height="1430" fill="#ffffff"/>
+<svg id="align-centres" data-roles="ink, grey" overflow="visible" x="81" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="3.5" width="10" height="3" fill="#b3b3b3"/><rect x="5.5" y="9.5" width="6" height="3" fill="#b3b3b3"/><path d="M8.5 1.5V14.5"/></svg>
+<text x="145" y="232" font-size="19" text-anchor="middle" fill="#000000">84. Align centres</text>
+<text x="145" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="145" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="align-right" data-roles="ink, grey" overflow="visible" x="371" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2.5" y="3.5" width="9" height="3" fill="#b3b3b3"/><rect x="6.5" y="9.5" width="5" height="3" fill="#b3b3b3"/><path d="M13.5 1.5V14.5"/></svg>
+<text x="435" y="232" font-size="19" text-anchor="middle" fill="#000000">85. Align right edges</text>
+<text x="435" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="435" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="align-top" data-roles="ink, grey" overflow="visible" x="661" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="4.5" width="3" height="9" fill="#b3b3b3"/><rect x="9.5" y="4.5" width="3" height="5" fill="#b3b3b3"/><path d="M1.5 2.5H14.5"/></svg>
+<text x="725" y="232" font-size="19" text-anchor="middle" fill="#000000">86. Align top edges</text>
+<text x="725" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="725" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="align-middles" data-roles="ink, grey" overflow="visible" x="951" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="3.5" width="3" height="10" fill="#b3b3b3"/><rect x="9.5" y="5.5" width="3" height="6" fill="#b3b3b3"/><path d="M1.5 8.5H14.5"/></svg>
+<text x="1015" y="232" font-size="19" text-anchor="middle" fill="#000000">87. Align middles</text>
+<text x="1015" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="1015" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="align-bottom" data-roles="ink, grey" overflow="visible" x="1241" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="2.5" width="3" height="9" fill="#b3b3b3"/><rect x="9.5" y="6.5" width="3" height="5" fill="#b3b3b3"/><path d="M1.5 13.5H14.5"/></svg>
+<text x="1305" y="232" font-size="19" text-anchor="middle" fill="#000000">88. Align bottom edges</text>
+<text x="1305" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="1305" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="distribute-across" data-roles="ink, grey" overflow="visible" x="1531" y="46" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="1.5" y="3.5" width="2" height="9" fill="#b3b3b3"/><rect x="6.5" y="3.5" width="2" height="9" fill="#b3b3b3"/><rect x="11.5" y="3.5" width="2" height="9" fill="#b3b3b3"/></svg>
+<text x="1595" y="232" font-size="19" text-anchor="middle" fill="#000000">89. Same gaps, left to right</text>
+<text x="1595" y="256" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="1595" y="278" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="distribute-down" data-roles="ink, grey" overflow="visible" x="81" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="1.5" width="9" height="2" fill="#b3b3b3"/><rect x="3.5" y="6.5" width="9" height="2" fill="#b3b3b3"/><rect x="3.5" y="11.5" width="9" height="2" fill="#b3b3b3"/></svg>
+<text x="145" y="562" font-size="19" text-anchor="middle" fill="#000000">90. Same gaps, top to bottom</text>
+<text x="145" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Align menu</text>
+<text x="145" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="minus-front" data-roles="ink, grey" overflow="visible" x="371" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 2.5H9.5V6.5H6.5V9.5H2.5Z" fill="#b3b3b3"/><path stroke-dasharray="2 1" d="M6 6.5H14M6 13.5H14M6.5 6V14M13.5 6V14"/></svg>
+<text x="435" y="562" font-size="19" text-anchor="middle" fill="#000000">91. Minus front</text>
+<text x="435" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Combine menu</text>
+<text x="435" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="intersect" data-roles="ink, grey" overflow="visible" x="661" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke-dasharray="2 1" d="M2 2.5H10M2 9.5H10M2.5 2V10M9.5 2V10M6 6.5H14M6 13.5H14M6.5 6V14M13.5 6V14"/><rect x="6.5" y="6.5" width="3" height="3" fill="#b3b3b3"/></svg>
+<text x="725" y="562" font-size="19" text-anchor="middle" fill="#000000">92. Intersect</text>
+<text x="725" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Combine menu</text>
+<text x="725" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="exclude" data-roles="ink, grey" overflow="visible" x="951" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 2.5H9.5V6.5H6.5V9.5H2.5ZM9.5 6.5H13.5V13.5H6.5V9.5H9.5Z" fill="#b3b3b3"/></svg>
+<text x="1015" y="562" font-size="19" text-anchor="middle" fill="#000000">93. Exclude</text>
+<text x="1015" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Combine menu</text>
+<text x="1015" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="divide" data-roles="ink, grey" overflow="visible" x="1241" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="2.5" y="2.5" width="7" height="7"/><rect x="6.5" y="6.5" width="7" height="7"/><rect x="6.5" y="6.5" width="3" height="3" fill="#b3b3b3"/></svg>
+<text x="1305" y="562" font-size="19" text-anchor="middle" fill="#000000">94. Divide</text>
+<text x="1305" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Combine menu</text>
+<text x="1305" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, grey</text>
+<svg id="join-lines" data-roles="ink" overflow="visible" x="1531" y="376" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M2.5 12.5L5.5 6.5H10.5L14.5 2.5"/><rect x="7" y="5" width="3" height="3" fill="#1e1e1e" stroke="none"/><path stroke-dasharray="2 1" d="M3 14.5H14"/></svg>
+<text x="1595" y="562" font-size="19" text-anchor="middle" fill="#000000">95. Join lines</text>
+<text x="1595" y="586" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Combine menu</text>
+<text x="1595" y="608" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="cloud-small" data-roles="ink" overflow="visible" x="81" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke-linejoin="round" d="M3 5A1 1 0 0 1 5 5A1 1 0 0 1 7 5A1 1 0 0 1 9 5A1 1 0 0 1 11 5A1 1 0 0 1 13 5A1 1 0 0 1 13 7A1 1 0 0 1 13 9A1 1 0 0 1 13 11A1 1 0 0 1 11 11A1 1 0 0 1 9 11A1 1 0 0 1 7 11A1 1 0 0 1 5 11A1 1 0 0 1 3 11A1 1 0 0 1 3 9A1 1 0 0 1 3 7A1 1 0 0 1 3 5Z"/></svg>
+<text x="145" y="892" font-size="19" text-anchor="middle" fill="#000000">96. Revision cloud: small bumps</text>
+<text x="145" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Cloud menu</text>
+<text x="145" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="cloud-medium" data-roles="ink" overflow="visible" x="371" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke-linejoin="round" d="M3.5 5A1.5 1.5 0 0 1 6.5 5A1.5 1.5 0 0 1 9.5 5A1.5 1.5 0 0 1 12.5 5A1.5 1.5 0 0 1 12.5 8A1.5 1.5 0 0 1 12.5 11A1.5 1.5 0 0 1 9.5 11A1.5 1.5 0 0 1 6.5 11A1.5 1.5 0 0 1 3.5 11A1.5 1.5 0 0 1 3.5 8A1.5 1.5 0 0 1 3.5 5Z"/></svg>
+<text x="435" y="892" font-size="19" text-anchor="middle" fill="#000000">97. Revision cloud: medium bumps</text>
+<text x="435" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, menu, right-click menu</text>
+<text x="435" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="cloud-large" data-roles="ink" overflow="visible" x="661" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path stroke-linejoin="round" d="M4 5.5A2 2 0 0 1 8 5.5A2 2 0 0 1 12 5.5A2.5 2.5 0 0 1 12 10.5A2 2 0 0 1 8 10.5A2 2 0 0 1 4 10.5A2.5 2.5 0 0 1 4 5.5Z"/></svg>
+<text x="725" y="892" font-size="19" text-anchor="middle" fill="#000000">98. Revision cloud: large bumps</text>
+<text x="725" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Cloud menu</text>
+<text x="725" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="shadow-none" data-roles="ink" overflow="visible" x="951" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="none"/></svg>
+<text x="1015" y="892" font-size="19" text-anchor="middle" fill="#000000">99. Shadow: none</text>
+<text x="1015" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Shadow menu</text>
+<text x="1015" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<svg id="shadow-soft" data-roles="ink, cover, soft shade" overflow="visible" x="1241" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><defs><filter id="b1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="5" y="5" width="10" height="10" rx="1" fill="#1e1e1e" fill-opacity="0.55" stroke="none" filter="url(#b1)"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="#ffffff"/></svg>
+<text x="1305" y="892" font-size="19" text-anchor="middle" fill="#000000">100. Shadow: soft</text>
+<text x="1305" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Shadow menu</text>
+<text x="1305" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, cover, soft shade</text>
+<svg id="shadow-hard" data-roles="ink, cover, shade" overflow="visible" x="1531" y="706" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><rect x="5" y="5" width="10" height="10" rx="1" fill="#1e1e1e" fill-opacity="0.45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" rx="1" fill="#ffffff"/></svg>
+<text x="1595" y="892" font-size="19" text-anchor="middle" fill="#000000">101. Shadow: hard</text>
+<text x="1595" y="916" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Shadow menu</text>
+<text x="1595" y="938" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, cover, shade</text>
+<svg id="shadow-glow" data-roles="ink, cover, soft shade" overflow="visible" x="81" y="1036" width="128" height="128" viewBox="0 0 16 16" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><defs><filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter></defs><rect x="2" y="2" width="12" height="12" rx="1.5" fill="#1e1e1e" fill-opacity="0.95" stroke="none" filter="url(#b2)"/><rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="#ffffff"/></svg>
+<text x="145" y="1222" font-size="19" text-anchor="middle" fill="#000000">102. Shadow: glow</text>
+<text x="145" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">16 x 16 px, Shadow menu</text>
+<text x="145" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink, cover, soft shade</text>
+<svg id="hatch-spacing" data-roles="ink" overflow="visible" x="383" y="1048" width="104" height="104" viewBox="0 0 13 13" fill="none" stroke="#1e1e1e" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M1.5 6.5H11.5"/><path d="M4 4L1.5 6.5L4 9M9 4L11.5 6.5L9 9"/></svg>
+<text x="435" y="1222" font-size="19" text-anchor="middle" fill="#000000">103. Hatch spacing</text>
+<text x="435" y="1246" font-size="15" text-anchor="middle" fill="#6e6e6e">13 x 13 px, number field</text>
+<text x="435" y="1268" font-size="15" text-anchor="middle" fill="#6e6e6e">ink</text>
+<text x="20" y="1360" font-size="16" fill="#6e6e6e">Sheet 5: The menus Align, Combine, Revision cloud, Shadow. Each icon is a plain vector shape in its own box, shown 8 times enlarged. Under each: its size, where the app shows it, the colours of its parts.</text>
+<text x="20" y="1386" font-size="14" fill="#6e6e6e">ink: the button colour. grey: the soft grey fill. cover: filled with the background behind the icon, hiding what lies under it. shade: ink at 45 %. soft shade: the same, blurred. red, pink: the app's colours. live: the colour the user has chosen (shown here in blue).</text>
+</svg>
