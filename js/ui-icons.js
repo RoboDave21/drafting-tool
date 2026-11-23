@@ -1,195 +1,93 @@
 'use strict';
 /*
- * ui-icons.js - the icons of the interface: svg() (an icon drawn on its grid, shown 1:1), the 16 px icons (ICON), the
- * left toolbar's 20 px icons (TOOL_ICON), cloudIcon. Every icon follows docs/design/icons.md; the icons drawn by its rule
- * come as { px: name } from ui-icons-px.js (Set K's), ui-icons-bars.js (the other icons of the bars, round 118a) and
- * ui-icons-menus.js (the icons of menus, panels and dialogs, round 118b).
+ * ui-icons.js - the icons of the interface (docs/design/icons.md): every icon is a drawing of ChatGPT Astra's, drawn by
+ * Astra's own method (js/drafting-icons.js, a copy of tests/icons/fresh-start/astra/drafting-icons.js, unchanged: its
+ * element <draft-pixel-icon> draws the icon in screen pixels for the scaling and again when the scaling changes).
+ * svg(id, size) is the icon's markup for a box of 'size' CSS px (the drawing's own size centred in it); ICON and TOOL_ICON
+ * name the drawing of each of the app's icons; onPixels(el, dpr) puts an icon's picture on whole screen pixels.
  */
 (function () {
-  const DT = window.DT, U = DT.uiShared;
+  const DT = window.DT, U = DT.uiShared, D = window.DraftIcons;
 
-  // An icon drawn on a grid of 'grid' px (16 unless given), shown 1:1 at 'size' px: a bigger size only adds a margin
-  // around it, so its 1 px lines stay on the screen's pixels (round 26c: scaled icons looked blurry)
-  // An icon drawn by the icon rule ({ px: name }) is drawn for the screen's scaling instead (ui-icons-px.js).
-  const svg = function (inner, size, grid) {
-    if (inner && inner.px) return U.pxSvg(inner.px, size);
-    size = size || 20; grid = grid || 16;
-    const o = (grid - size) / 2;
-    // round 119 (one black level): a curved part (a path with arcs or curves, a ring) is a soft line, drawn in the stronger
-    // tone (class isoft, css/menus.css); a part that already has a class keeps it
-    inner = String(inner).replace(/<(path|circle|ellipse)\b(?![^>]*\bclass=)([^>]*)>/g, function (m, tag, rest) {
-      return tag !== 'path' || /\bd="[^"]*[AaCcQqSsTt]/.test(rest) ? '<' + tag + ' class="isoft"' + rest + '>' : m;
-    });
-    return '<svg width="' + size + '" height="' + size + '" viewBox="' + o + ' ' + o + ' ' + size + ' ' + size + '" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  // The app's icons are written as markup (innerHTML); Astra's element takes its drawing from a property its create() sets.
+  // This gives every <draft-pixel-icon data-icon="…"> that property from its own markup, so Astra's element draws it when it
+  // is shown, exactly as one made by DraftIcons.create (zoom 1).
+  const proto = customElements.get('draft-pixel-icon').prototype;
+  Object.defineProperty(proto, 'drawing', {
+    configurable: true,
+    get: function () {
+      if (!this._drawing && this.dataset.icon && this.firstElementChild) {
+        const s = this.firstElementChild;
+        this._drawing = { id: this.dataset.icon, zoom: 1, svg: s, use: s.firstElementChild };
+      }
+      return this._drawing;
+    },
+    set: function (v) { this._drawing = v; }
+  });
+
+  // An icon in a box of 'size' CSS px (a menu's 20, a picture tile's 22): the drawing at its own size in the middle (a margin
+  // round it). The same element as DraftIcons.create makes; its display comes from css/bars.css (draft-pixel-icon).
+  const svg = function (id, size) {
+    const d = D.drawings[id];
+    if (!d) { console.error('No icon ' + id); return ''; }
+    const s = d[1], m = size ? (size - s) / 2 : 0;
+    return '<draft-pixel-icon aria-hidden="true" data-icon="' + id + '" style="position:relative;width:' + s + 'px;height:' + s +
+      'px;line-height:0;pointer-events:none' + (m ? ';margin:' + m + 'px' : '') + '"><svg style="position:absolute;display:block;overflow:visible;fill:currentColor"><use/></svg></draft-pixel-icon>';
   };
 
-  // a revision cloud drawn by the same code as the shape (DT.cloudArcs), w x h around the middle c of the icon (16 px grid: 8)
-  function cloudIcon(w, h, bump, c) {
-    c = c || 8;
-    const A = DT.cloudArcs({ w: w, h: h, bump: bump }), at = function (a, t) { return (c + a.cx + a.r * Math.cos(t)).toFixed(2) + ' ' + (c + a.cy + a.r * Math.sin(t)).toFixed(2); };
-    return '<path d="M' + at(A[0], A[0].a0) + A.map(function (a) { return 'A' + a.r.toFixed(2) + ' ' + a.r.toFixed(2) + ' 0 0 1 ' + at(a, a.a1); }).join('') + 'z"/>';
+  // The picture of an icon (its svg: N x N screen pixels) on whole screen pixels, as near to where it is as possible (the help
+  // window's mice and lens; the bars' icons: ui-pixels.js placeOnPixels, which also centres them)
+  function onPixels(el, dpr) {
+    el.style.left = el.style.top = '';
+    const r = el.firstElementChild.getBoundingClientRect();
+    el.style.left = (Math.round(r.left * dpr) / dpr - r.left).toFixed(5) + 'px';
+    el.style.top = (Math.round(r.top * dpr) / dpr - r.top).toFixed(5) + 'px';
   }
-  // Icons (round 26c, his report: thick, blurry lines next to Figma's sharp ones): drawn on a 16 px grid with 1 px
-  // lines, like Figma's. Straight lines lie on half pixels (x.5), filled parts on whole pixels, so they fall exactly on
-  // the screen's pixels; svg() shows them at 1:1 (a bigger button only adds a margin, it never scales them).
-  // The selected or resulting object has a grey inside (itone, like Figma's icons: a sharp outline and a soft fill, round 26d),
-  // the others are only an outline.
-  const PX = function (name) { return { px: name }; }; // drawn by ui-icons-px.js for the screen's scaling
-  const ICON = {
-    select: '<path d="M3.5 2.5V12.5L6 10.2L7.9 14.2L9.6 13.4L7.7 9.5H11.5Z"/>',
-    // Edit points (round 20): a curve with its points, and the pointer
-    node: '<path d="M3 13C3 7.5 7.5 3 13 3"/><rect x="1.5" y="11.5" width="3" height="3" class="ifill"/><rect x="11.5" y="1.5" width="3" height="3" class="ifill"/>' +
-      '<path d="M8 8l6.5 4.3-2.8.6 1.6 2.9-1.3.7-1.6-2.9-2.3 2z" fill="currentColor" stroke="none"/>',
-    rect: '<rect x="2.5" y="4.5" width="11" height="7"/>',
-    // round 118b: the 16 px twins of the toolbar's rounded rectangle, circle, oval and cloud (ui-icons-menus.js: the same drawings)
-    round: PX('round16'), ellipse: PX('circle16'), circle: PX('circle16'), oval: PX('oval16'),
-    triangle: '<path d="M8 2.5l6 11H2z"/>',
-    diamond: '<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',
-    // round 34: the other forms of the polygon button; straight edges on half pixels
-    rtriangle: '<path d="M2.5 2.5V13.5H13.5Z"/>',
-    pentagon: '<path d="M8 1.5L14.5 6.5 12 13.5H4L1.5 6.5Z"/>',
-    hexagon: '<path d="M5 2.5H11L14.5 8 11 13.5H5L1.5 8Z"/>',
-    octagon: '<path d="M5.5 1.5H10.5L14.5 5.5V10.5L10.5 14.5H5.5L1.5 10.5V5.5Z"/>',
-    cloud: PX('cloud16'),
-    shadow: '<rect x="5" y="5" width="10" height="10" fill="currentColor" fill-opacity=".45" stroke="none"/><rect x="2.5" y="2.5" width="9" height="9" class="ifill"/>',
-    // round 53: a square with lines at 45° (ANSI 31), every line through the centres of the pixels it crosses, ending on the frame
-    hatch: '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 5.5l3-3M2.5 9.5l7-7M2.5 13.5l11-11M6.5 13.5l7-7M10.5 13.5l3-3"/>',
-    line: '<path d="M2.5 13.5l11-11"/>',
-    // polyline (round 21): straight pieces through clicked points
-    pline: '<path d="M1.5 13.5l4-8 5 6 4-9"/><rect x="4.5" y="4.5" width="2" height="2" class="ifill"/><rect x="9.5" y="10.5" width="2" height="2" class="ifill"/>',
-    join: PX('join'),
-    arrow: '<path d="M2.5 13.5l11-11M13.5 2.5h-5M13.5 2.5v5"/>',
-    arc: '<path d="M2.5 13.5C2.5 7 7 2.5 13.5 2.5"/>',
-    text: '<path d="M2.5 2.5H13.5V5.5H9.5V13.5H6.5V5.5H2.5Z" class="itone"/>', // round 34: a plain block T
-    free: '<path d="M2 12c1.8-5 3.6-7 5.4-4.4s2.7 3.6 4.5 0S13.7 2.5 14.5 2.5"/>',
-    dim: '<path d="M1.5 4.5v8M14.5 4.5v8M1.5 8.5h13M1.5 8.5l2.5-2M1.5 8.5l2.5 2M14.5 8.5l-2.5-2M14.5 8.5l-2.5 2"/>',
-    measure: '<path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M7 6l1 1M9.5 3.5l1.5 1.5"/>',
-    undo: PX('undo'), redo: PX('redo'), snap: PX('magnet'), // Set K
-    // round 118a: the bars' own icons by the icon rule (ui-icons-bars.js)
-    solid: PX('solid'), dash: PX('dash'), dot: PX('dot'), textA: PX('textA'), link: PX('link'), angle: PX('angle'), radius: PX('radius'), fillsq: PX('fillsq'),
-    grid: PX('grid'),
-    group: PX('group'),
-    array: '<rect x="2.5" y="2.5" width="4" height="4" class="itone"/><rect x="9.5" y="2.5" width="4" height="4"/><rect x="2.5" y="9.5" width="4" height="4"/><rect x="9.5" y="9.5" width="4" height="4"/>', // round 22: the original grey, the copies outlined
-    ungroup: PX('ungroup'),
-    // align the selection (a line and the shapes as grey bars)
-    left: '<rect x="4.5" y="3.5" width="9" height="3" class="itone"/><rect x="4.5" y="9.5" width="5" height="3" class="itone"/><path d="M2.5 1.5v13"/>',
-    center: '<rect x="3.5" y="3.5" width="10" height="3" class="itone"/><rect x="5.5" y="9.5" width="6" height="3" class="itone"/><path d="M8.5 1.5v13"/>',
-    right: '<rect x="2.5" y="3.5" width="9" height="3" class="itone"/><rect x="6.5" y="9.5" width="5" height="3" class="itone"/><path d="M13.5 1.5v13"/>',
-    top: '<rect x="3.5" y="4.5" width="3" height="9" class="itone"/><rect x="9.5" y="4.5" width="3" height="5" class="itone"/><path d="M1.5 2.5h13"/>',
-    middle: '<rect x="3.5" y="3.5" width="3" height="10" class="itone"/><rect x="9.5" y="5.5" width="3" height="6" class="itone"/><path d="M1.5 8.5h13"/>',
-    bottom: '<rect x="3.5" y="2.5" width="3" height="9" class="itone"/><rect x="9.5" y="6.5" width="3" height="5" class="itone"/><path d="M1.5 13.5h13"/>',
-    distx: '<rect x="1.5" y="3.5" width="2" height="9" class="itone"/><rect x="6.5" y="3.5" width="2" height="9" class="itone"/><rect x="11.5" y="3.5" width="2" height="9" class="itone"/>',
-    disty: '<rect x="3.5" y="1.5" width="9" height="2" class="itone"/><rect x="3.5" y="6.5" width="9" height="2" class="itone"/><rect x="3.5" y="11.5" width="9" height="2" class="itone"/>',
-    // combine: the result grey, what is taken away dashed
-    unite: '<path d="M2.5 2.5h7v4h4v7h-7v-4h-4z" class="itone"/>',
-    minus: PX('minus'), intersect: PX('intersect'), // round 118b: the dashes of whole pixels
-    exclude: '<path d="M2.5 2.5h7v4h-3v3h-4zM9.5 6.5h4v7h-7v-4h3z" class="itone"/>',
-    divide: '<path d="M2.5 2.5h7v7h-7zM6.5 6.5h7v7h-7z"/><path d="M6.5 6.5h3v3h-3z" class="itone"/>',
-    bgcut: PX('bgcut'),
-    crop: '<path d="M4.5 1.5v10h10M1.5 4.5h10v10"/>',
-    freecrop: PX('freecrop'), // round 35: an outline of points
-    picker: PX('picker'), // round 35: an eyedropper (round 118b: every line at 45 degrees)
-    // round 35b: the Background (a checkerboard: see-through), Lines (a line drawing) and Fill menus, Show everything again
-    bg: PX('bg'),
-    lines: PX('lines'), // round 35b: a line drawing
-    uncrop: PX('uncrop'), // a frame and a plus in its middle (round 118b: bevelled corners, the plus centred)
-    realsize: PX('realsize'),
-    scalef: '<path d="M1.5 9.5h5v5h-5z" class="itone"/><path d="M1.5 9.5V6.5h8v8h-3"/><path d="M10.5 0.5l4 4M14.5 0.5l-4 4"/>', // round 60: a small square, the bigger one around the same corner, a times sign
-    rotref: PX('rotref'), // Set K: a turning arrow round a dot
-    axes: '<path d="M3.5 12.5h10M13.5 12.5l-2-2M13.5 12.5l-2 2" class="ired"/><path d="M3.5 12.5v-10M3.5 2.5l-2 2M3.5 2.5l2 2" class="igreen"/>',
-    origin: PX('origin'),
-    planScale: '<rect x="1.5" y="5.5" width="12" height="3"/><path d="M4.5 5.5v3M7.5 5.5v3M10.5 5.5v3M1.5 11.5v3M13.5 11.5v3M1.5 13.5h12"/>',
-    // text alignment (lines of text)
-    alignL: '<path d="M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7"/>',
-    alignC: '<path d="M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7"/>',
-    alignR: '<path d="M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7"/>',
-    // round 87b (his report: the middle one looked blurry, its lines lay on whole numbers, between two pixels): the two lines
-    // on half pixels, two free rows between them, so the middle pair sits exactly in the middle of the 12 free rows; top and
-    // bottom the same pair, two rows from the frame
-    alignT: PX('alignT'), alignM: PX('alignM'), alignB: PX('alignB'), // round 118b: the frame's corners bevelled
-    // drawing order: the grey square is the selection, the white ones are the others
-    toFront: '<rect x="1.5" y="1.5" width="7" height="7" class="ifill"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="itone"/>',
-    forward: '<rect x="2.5" y="2.5" width="8" height="8" class="ifill"/><rect x="6.5" y="6.5" width="7" height="7" class="itone"/>',
-    backward: '<rect x="2.5" y="2.5" width="7" height="7" class="itone"/><rect x="5.5" y="5.5" width="8" height="8" class="ifill"/>',
-    toBack: '<rect x="1.5" y="1.5" width="7" height="7" class="itone"/><rect x="4.5" y="4.5" width="7" height="7" class="ifill"/><rect x="7.5" y="7.5" width="7" height="7" class="ifill"/>',
-    // mirror: the dashed axis, the shape (grey) and its mirror image (outline)
-    mirrorH: PX('mirrorH'),
-    mirrorV: PX('mirrorV'),
-    colors: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/>',
-    pin: PX('lock'),
-    white: '<rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M1.5 14.5l13-13M6 14.5l8.5-8.5M10.5 14.5l4-4"/>',
-    // construction lines (round 19): endless lines through the clicked point (red since round 19b)
-    xline: PX('xline16'), xcross: PX('xcross'), // round 118b: the toolbar's construction line on 16 px; the cross's dot of whole pixels
-    // snap point (round 23): a cross in a small circle on the corner of a shape
-    snappt: PX('snappt16'), // round 118b: the toolbar's snap point on 16 px
-    // Settings: a gear of eight teeth round a hole (round 118a: redrawn by the icon rule, ui-icons-bars.js)
-    gear: PX('gear'),
-    trash: PX('trash'), // round 118b: straight sides
-    bw: PX('bw'), // the field icon of Turns black (13 px)
-    // round 39: Cut (the piece that goes dashed, crossed out), Extend (the growth dashed up to the edge), Offset (a corner and its
-    // parallel copy, dashed). Round 39b (his wish: sharp at this size): the dashes square-ended on whole pixels (2 on, 1 off), the
-    // diagonals through pixel centres, Offset straight (an arc cannot be sharp at 16 px)
-    cut: '<path d="M5.5 1.5v13M1.5 10.5h4"/><path d="M7 10.5h8" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M8.5 2.5l4 4M12.5 2.5l-4 4"/>',
-    extend: '<path d="M14.5 1.5v13M1.5 8.5h3"/><path d="M6 8.5h6" stroke-dasharray="2 1" stroke-linecap="butt"/><path d="M10.5 5.5l3 3-3 3"/>',
-    // round 90 (his report: in the dashed copy the corner was no real corner, one line ran over the other; the corners and ends
-    // of the solid line were grey): square ends and a sharp corner on whole pixels, both lines 2 .. 13 (centred); the dashed
-    // copy starts with a corner piece (2 px each way from the corner pixel), then 2 on, 1 off, ending on a dash at 13
-    offset: '<g stroke-linecap="butt" stroke-linejoin="miter"><path d="M2.5 14V2.5H14"/><path d="M5.5 8V5.5H8M5.5 9v2M5.5 12v2M9 5.5h2M12 5.5h2"/></g>',
-    // Copy style (round 30): a paint roller, its roller grey (the style it carries), the frame and the handle below it
-    // round 54: a "format brush" (a head bar on top, a bent handle, a small tip), which still read as a roller (his report)
-    // round 54b (his pick, "B · Flat brush", like Office's Format Painter): a flat brush standing upright: a narrow handle on top,
-    // a white metal band, the grey bristles (the style it carries) with two V notches at the bottom (three tufts, 45° on
-    // pixel centres, so they stay crisp); 9 px wide and 13 px high, symmetric about the middle (8)
-    brush: PX('brush')
-  };
-  // The left toolbar's own icons (round 26c): on a 20 px grid, as large as before, with the same 1 px lines
-  const TOOL_ICON = {
-    select: PX('select'),
-    node: '<path d="M4 16C4 9.5 9.5 4 16 4"/><rect x="2.5" y="14.5" width="3" height="3" class="ifill"/><rect x="14.5" y="2.5" width="3" height="3" class="ifill"/>' +
-      '<path d="M9.5 9l7.5 5-3.2.7 1.9 3.4-1.5.8-1.9-3.4-2.8 2.3z" fill="currentColor" stroke="none" data-fx="-0.5"/>',
-    pan: PX('hand'), // Set K: an open hand
-    rect: '<rect x="3.5" y="5.5" width="13" height="9"/>',
-    round: PX('round'),
-    ellipse: '<circle cx="10" cy="10" r="7"/>',
-    // the button shows the way chosen last (Circle from the centre, or Oval); Set K
-    circle: PX('circle'), oval: PX('oval'),
-    triangle: '<path d="M10 3.5l7.5 13h-15z"/>',
-    diamond: '<path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/>',
-    // round 34: the polygon button's other forms; straight edges on half pixels
-    rtriangle: '<path d="M3.5 3.5V16.5H16.5Z"/>',
-    pentagon: '<path d="M10 2.5L17.5 8 14.5 16.5H5.5L2.5 8Z"/>',
-    hexagon: '<path d="M6.5 3.5H13.5L17.5 10 13.5 16.5H6.5L2.5 10Z"/>',
-    octagon: '<path d="M6.5 2.5H13.5L17.5 6.5V13.5L13.5 17.5H6.5L2.5 13.5V6.5Z"/>',
-    cloud: PX('cloud'), // Set K: three bumps across, two down
-    line: '<path d="M3.5 16.5l13-13"/>',
-    pipe: PX('pipe'), // Set K: an elbow with a dash-dot centre line
-    // a belt conveyor seen from above and a screw conveyor, the motor on the left (round 118a: by the icon rule, ui-icons-bars.js)
-    conv: PX('conv'),
-    convScrew: PX('screw'),
-    pline: '<path d="M2.5 16.5l4-10 6 7 5-10.5"/><rect x="4.5" y="4.5" width="4" height="4" class="ifill"/><rect x="10.5" y="11.5" width="4" height="4" class="ifill"/>', // round 87b: the corner squares' edges on half pixels (on whole numbers they were smeared over two pixels)
-    arrow: '<path d="M3.5 16.5l13-13M16.5 3.5h-6M16.5 3.5v6"/>',
-    arc: '<path d="M3.5 16.5C3.5 8.5 8.5 3.5 16.5 3.5"/>',
-    free: PX('free'), // Set K: a soft wave
-    text: '<path d="M3.5 3.5H16.5V6.5H11.5V16.5H8.5V6.5H3.5Z" class="itone"/>',
-    // round 64: callouts. A number in a circle (a 1 in it) with its leader to a dot; a number over a short line; a note: two
-    // text lines over a line, the leader to an open arrowhead. Lines on half pixels, the leaders at 45° through pixel centres.
-    call: PX('callout'), // Set K
-    callLine: '<path d="M8 11.5H18M13.5 4.5v4M12.5 5.5l1-1M8.5 11.5l-4 4"/><rect x="2" y="15" width="3" height="3" fill="currentColor" stroke="none"/>',
-    callNote: '<path d="M8 12.5H18M10 6.5H18M10 9.5H15M8.5 12.5l-5 5M3.5 17.5h4M3.5 17.5v-4"/>', // round 34 (his wish: a clearer T): a plain block capital T
-    // round 114: height marks. Section: an open triangle (white inside, sides at 2:1) pointing down onto a level line, a
-    // plus beside it; top view: a target (two opposite quarters filled, their edges on whole pixels), a plus beside it.
-    hsec: PX('hsec'),
-    htop: PX('htop'),
-    dim: PX('dim'),
-    measure: '<path d="M2.5 14l11.5-11.5 3.5 3.5L6 17.5z"/><path d="M5.5 11l2 2M8.5 8l1.5 1.5M11.5 5l2 2"/>',
-    xline: PX('xline'),
-    snappt: PX('snappt'), // Set K
-    bgcut: '<circle cx="5.5" cy="15" r="2.5"/><circle cx="14.5" cy="15" r="2.5"/><path d="M7 13L15 2.5M13 13L5 2.5"/>'
-  };
 
-  // The opacity icon of every opacity field (Set K: a rounded frame of dots fading towards the lower right), for scaling d
-  const opacityIcon = function (d) { return U.pxSvg('opacity', 13, d); };
+  // The drawing of each icon of the app: its id in Astra's set (tests/icons/fresh-start/icons-reference*.svg name them)
+  const ICON = {
+    // the top bar
+    undo: 'undo', redo: 'redo', snap: 'snap', grid: 'grid', axes: 'axes', origin: 'zero-point', measure: 'measure', gear: 'settings',
+    // the style bar
+    none: 'no-line', opacity: 'opacity', hatch: 'hatch', solid: 'line-solid', dash: 'line-dashed', dot: 'line-dotted',
+    endNone: 'arrowheads-none', endStart: 'arrowhead-start', endEnd: 'arrowhead-end', endBoth: 'arrowheads-both',
+    textA: 'text-style', textH: 'dropdown-arrow', shadow: 'shadow', brush: 'copy-style', angle: 'angle', pin: 'lock',
+    link: 'keep-proportions', radius: 'corner-radius', toBack: 'to-back', backward: 'backward', forward: 'forward', toFront: 'to-front',
+    mirrorH: 'mirror', mirrorV: 'mirror-top-bottom', group: 'group', ungroup: 'ungroup', left: 'align-left', unite: 'combine',
+    array: 'array', cut: 'cut', extend: 'extend', offset: 'offset', realsize: 'resize', rotref: 'rotate-by-reference',
+    // the Image / PDF bar and its menus
+    crop: 'crop', freecrop: 'free-crop', uncrop: 'show-all', bgcut: 'cut-out', bg: 'background', lines: 'line-colours', fillsq: 'fill-areas',
+    bw: 'black-white', lineW: 'line-thickness', gap: 'gap', trash: 'trash', picker: 'colour-picker',
+    // the Text menu
+    alignL: 'text-left', alignC: 'text-centre', alignR: 'text-right', alignT: 'text-top', alignM: 'text-middle', alignB: 'text-bottom',
+    // Resize, Align, Combine
+    scalef: 'resize-by-factor', planScale: 'plan-scale',
+    center: 'align-centres', right: 'align-right', top: 'align-top', middle: 'align-middles', bottom: 'align-bottom',
+    distx: 'distribute-across', disty: 'distribute-down',
+    minus: 'minus-front', intersect: 'intersect', exclude: 'exclude', divide: 'divide', join: 'join-lines',
+    // the panels of the toolbar, the Shadow and Hatch menus
+    bumpS: 'cloud-small', cloud: 'cloud-medium', bumpL: 'cloud-large',
+    shNone: 'shadow-none', shSoft: 'shadow-soft', shHard: 'shadow-hard', shGlow: 'shadow-glow', hatchSc: 'hatch-spacing',
+    headFilled: 'head-filled', headOpen: 'head-open', headDot: 'head-dot',
+    ellipse: 'circle-16', circle: 'circle-16', oval: 'oval-16', rect: 'rectangle-16', round: 'rounded-16', triangle: 'triangle-16',
+    rtriangle: 'right-triangle-16', diamond: 'diamond-16', pentagon: 'pentagon-16', hexagon: 'hexagon-16', octagon: 'octagon-16',
+    convBelt: 'belt-16', convScrew: 'screw-16', convPlan: 'conveyor-plan', convSide: 'conveyor-side',
+    convOff: 'arrows-off', convOne: 'arrows-one-way', convRev: 'arrows-reverse', convBoth: 'arrows-both',
+    xline: 'construction-line-16', xcross: 'construction-cross', snappt: 'snap-point-16',
+    // the Array panel, the Keyboard shortcuts window, the right-click menu
+    dirRight: 'go-right', dirLeft: 'go-left', dirUp: 'go-up', dirDown: 'go-down', turnCcw: 'turn-ccw', turnCw: 'turn-cw',
+    lens: 'search', mouse: 'middle-click', sub: 'submenu-arrow'
+  };
+  // the left toolbar (20 px)
+  const TOOL_ICON = {
+    select: 'select', node: 'edit-points', pan: 'move-view', rect: 'rectangle', round: 'rounded-rectangle',
+    ellipse: 'circle', circle: 'circle', oval: 'oval', triangle: 'triangle', rtriangle: 'right-triangle', diamond: 'diamond',
+    pentagon: 'pentagon', hexagon: 'hexagon', octagon: 'octagon', cloud: 'revision-cloud', line: 'line', pline: 'polyline',
+    arrow: 'arrow', arc: 'bent-line', free: 'freehand-line', pipe: 'pipe', conv: 'belt-conveyor', convScrew: 'screw-conveyor',
+    text: 'text', call: 'callout', callLine: 'callout-on-line', callNote: 'callout-note', hsec: 'height-section',
+    htop: 'height-top-view', dim: 'dimension', xline: 'construction-line', snappt: 'snap-point'
+  };
 
   // for the other ui files
-  Object.assign(U, { ICON: ICON, TOOL_ICON: TOOL_ICON, cloudIcon: cloudIcon, svg: svg, opacityIcon: opacityIcon });
+  Object.assign(U, { ICON: ICON, TOOL_ICON: TOOL_ICON, svg: svg, iconOnPixels: onPixels });
 })();

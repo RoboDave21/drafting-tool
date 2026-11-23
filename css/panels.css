@@ -26,7 +26,7 @@
 }
 .cpEye:hover:not(:disabled) { background: var(--btn-hover); }
 .cpEye.active, .cpEye.active:hover { background: var(--sel-bg); } /* while it picks */
-.cpEye svg { display: block; }
+.cpEye draft-pixel-icon { display: block; }
 .cpHue {
   position: relative; flex: 1; height: 24px; cursor: pointer; touch-action: none; outline: none; border-radius: 6px;
 }
@@ -164,8 +164,8 @@
 .ctxMenu button { height: 28px; padding: 0 10px; border-radius: 4px; justify-content: space-between; gap: 24px; }
 .ctxMenu button .ck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: inherit; }
 .ctxMenu button .kb { color: var(--text-4); font-size: 12px; }
-.ctxMenu button .kb:has(svg) { display: flex; margin-right: -4px; } /* round 52b: the submenu arrow in the middle of its row (inline it sat on the text's base line, 2 px high) and as far from the right edge as the word from the left (its drawing leaves 4 px free at the right) */
-.ctxMenu button .kb svg { display: block; }
+.ctxMenu button .kb:has(draft-pixel-icon) { display: flex; margin-right: -4px; } /* round 52b: the submenu arrow in the middle of its row (inline it sat on the text's base line, 2 px high) and as far from the right edge as the word from the left (its drawing leaves 4 px free at the right) */
+.ctxMenu button .kb draft-pixel-icon { display: block; }
 .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { background: var(--hover-bg); }
 .ctxMenu button.active { background: var(--sel-bg); }
 /* array panel (round 22) */
@@ -183,7 +183,7 @@
 .arrRow .check { display: flex; align-items: center; gap: 5px; margin-left: 8px; font-size: 13px; }
 .arrLbl { font-size: 12px; color: var(--text-2); width: 40px; flex: none; } /* round 54: 40 px, so the centre's Y starts the second column */
 button.dir { flex: none; width: 24px; min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; margin-right: 12px; } /* round 54: 12 (was 6), so the second column starts at 152 px */
-button.dir svg { display: block; }
+button.dir draft-pixel-icon { display: block; }
 #arrInfo { min-height: 16px; }
 #arrInfo.bad { color: var(--danger); }
 .arrActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }

@@ -29,16 +29,9 @@
   --seg-hover: rgba(0, 0, 0, .045); --slider-track: #d9d9d9; --slider-thumb-line: rgba(0, 0, 0, .3);
   --danger: #b91c1c;
   --sw-line: rgba(0, 0, 0, .13); /* edge of the none square and the see-through square (round 45: was .18) */
-  --sw-ring: rgba(0, 0, 0, .2);  /* thin ring around the text colour bar under A */
-  --icon-fill: #ffffff;    /* inside of icons (the box in front of a shadow ...) */
-  --icon-tone: #b3b3b3;    /* the grey inside of the selected / resulting object in an icon (Figma #b2b2b2) */
-  --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3;
-  --icon-crisp: 0.85;      /* the softer icon colour: a crisp line (fully on its pixels) is this much of its colour over the surface behind it (css/menus.css) */
-  --icon-curve: 1;         /* round 119, one black level: a soft line (class isoft: bends, rings) this much, so its typical pixel is as dark (measured: 0.845 of a crisp one's); round 119b: through its tone curve, js/ui-icons-px.js ISOFT_TONE */
-  /* the opacity icon's seven steps, faint to full (round 119): equal steps in what is seen; small squares look darker than their
-     number, so the light ones rise slowly in light mode (measured: today's even numbers gave ten of sixteen squares dark) */
-  --ok0: 0.18; --ok1: 0.25; --ok2: 0.34; --ok3: 0.45; --ok4: 0.59; --ok5: 0.77;
-  --icon-bg: var(--bar);   /* the surface behind an icon (css/menus.css names the others) */
+  /* the icons' colours (docs/design/icons.md; js/drafting-icons.js reads them): an icon is drawn in its button's text colour,
+     its grey, red, green and pink parts in these; --icon-dark switches the Opacity icon's seven steps to dark mode */
+  --icon-tone: #b3b3b3; --icon-red: #dc2626; --icon-green: #16a34a; --icon-pink: #c026d3; --icon-dark: 0;
   --off: .4;               /* greyed groups and rows */
   --off-word: .5;          /* the word of a greyed group (LINE, PICTURE / PLAN): a little stronger, it is small */
   --dis: .4;               /* disabled buttons */
@@ -62,7 +55,6 @@
   --text-2: #d0d0d0;
   --text-3: #c4c4c4;
   --text-4: #bdbdbd;
-  --ok0: 0.14; --ok1: 0.27; --ok2: 0.41; --ok3: 0.55; --ok4: 0.70; --ok5: 0.85; /* the opacity icon in dark mode: light on dark, the steps nearly even in the number */
   --line: #404040;
   --line-soft: #383838;
   --accent: #2563eb; --accent-hover: #1d4ed8; --on-accent: #ffffff;
@@ -74,10 +66,7 @@
   --seg-hover: rgba(255, 255, 255, .06); --slider-track: #555555; --slider-thumb-line: rgba(255, 255, 255, .25);
   --danger: #ffa3a3;
   --sw-line: rgba(255, 255, 255, .2);
-  --sw-ring: rgba(255, 255, 255, .35);
-  --icon-fill: #3b3b3b;
-  --icon-tone: #808080;    /* Figma #808080 */
-  --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9;
+  --icon-tone: #808080; --icon-red: #f87171; --icon-green: #4ade80; --icon-pink: #e879f9; --icon-dark: 1;
   --off: .5;
   --off-word: .6;
   --dis: .5;

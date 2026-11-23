@@ -411,17 +411,8 @@
       el.dispatchEvent(new Event('change'));
     } }, STEPS[id]));
   });
-  const ICON_DIR = { // 16 px grid with 1 px lines, like the icons in ui.js (round 26c)
-    right: '<path d="M2.5 8.5h11M10 5l3.5 3.5L10 12"/>', left: '<path d="M13.5 8.5h-11M6 5L2.5 8.5 6 12"/>',
-    up: '<path d="M8.5 13.5v-11M5 6l3.5-3.5L12 6"/>', down: '<path d="M8.5 2.5v11M5 10l3.5 3.5L12 10"/>',
-    // round 22b (his feedback "looks a bit weird"): a half round over a centre dot, a filled head at its end; round 118b: by
-    // the icon rule (ui-icons-menus.js turnCw / turnCcw)
-    cw: { px: 'turnCw' }, ccw: { px: 'turnCcw' }
-  };
-  const icon = function (k) {
-    if (ICON_DIR[k].px) return DT.uiShared.pxSvg(ICON_DIR[k].px, 16);
-    return '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">' + ICON_DIR[k] + '</svg>';
-  };
+  const ICON_DIR = { right: 'dirRight', left: 'dirLeft', up: 'dirUp', down: 'dirDown', cw: 'turnCw', ccw: 'turnCcw' }; // the panel's arrows (16 px)
+  const icon = function (k) { const U = DT.uiShared; return U.svg(U.ICON[ICON_DIR[k]], 16); };
   function setDir(id, k, title) { // only when it changes: a new icon under the mouse between press and release would lose the click
     const b = $(id);
     if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = icon(k); }

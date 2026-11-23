@@ -10,13 +10,13 @@ the rule "Which tests to run" and of the clean-up rule; the START.md map says pe
 | anything at all | the change itself in a browser with real mouse and keys, on the test server and from `file://`; save and open when data is involved |
 | **nothing visible** (only behaviour, data, saving, opening behind the UI) | **no pixel test** |
 | **a control, menu, panel or dialog** (its text, a field, an icon of one control) | the pixel test **only for the screens that changed**: `node tests/pixels/audit.js 1,1.25,1.5 light,dark <screens>` (screen names below); a new menu, panel or dialog is added to the test first; a review against [design/guidelines.md](design/guidelines.md): soft look, greyed not hidden, pills even in their track, 24 px controls, multiples of 4 px |
-| **a new icon or mouse pointer** | the rules in [design/icons.md](design/icons.md) (a pointer: [design/pointers.md](design/pointers.md); 1 px lines on the pixel grid, drawn at the size it is shown, compared enlarged next to its neighbours at 100 / 125 / 150 %, light and dark); the pixel test for its screen |
+| **an icon** (a new or changed drawing, the icon code, where an icon is shown) | the **icon test** `node tests/app-icons/run.js` (below); a mouse pointer: [design/pointers.md](design/pointers.md); the pixel test for its screen |
 | **a new or changed number field** | [design/fields.md](design/fields.md) and its inventory; the pixel test for its screen (it measures every field) |
 | **text styling or the Text menu** (also a new kind of object with text, or the text colour row) | the **Text menu test**: `node tests/text-menu/run.js` (about 1 minute; a new kind of object: add it to the script) |
 | **drawing, rendering, the file format, export** | the **render test**: `node tests/render/run.js` (about 10 seconds; one object of every kind at 1:100 and 1:400 as a drawing from before round 75, and at 1:100 with every object in Auto at Auto sizes 0.28 m / 0.04 m (round 75: annotations as at 1:500, the same mm), rendered, saved, reopened and compared pixel by pixel, the PDF rendered back against the PNG; an agreed rendering change: look at the diff pictures, then `--update`; a new kind of object: add it to `tests/render/drawing.js`); a format change gets its conversion in `DT.migrate` and a test with an old file |
 | **code moved or restructured** (files split, functions moved, no behaviour change) | the render test, the **full** pixel test and the Text menu test must all pass **unchanged** (no `--update`, no new reference); `node --check` on every changed `.js`; the app opened from `file://` and from the test server without errors |
 | **handles or marks on the canvas** (selection handles, middle grips) | the **handle test**: `node tests/pixels/handles.js` (about 2 minutes; every handle mark of nine selections measured at 100 / 125 / 150 %, light and dark, and the side handles of a rectangle grabbed with the mouse; round 85) |
-| **the bars or shared styling** (CSS tokens, spacing, fonts, icons in general, `snapIcons`, `evenPills`, the soft menu look) | the **full run**: `node tests/pixels/audit.js` (about 15 minutes) |
+| **the bars or shared styling** (CSS tokens, spacing, fonts, icons in general, `snapIcons`, `evenPills`, the soft menu look) | the **full run**: `node tests/pixels/audit.js` (about 15 minutes); icons in general also the icon test |
 
 Exceptions are judged sensibly (a change whose reach is unclear gets the larger test). The report to David and the history
 entry say which tests ran and why, and which did not. The first example (round 62): palettes per drawing changed behaviour
@@ -43,10 +43,10 @@ dialog is checked at all three, light and dark, before it is handed over.
 2. **A new menu, panel or dialog**: add it to the test (above). Forgotten, the test says so by itself.
 3. **Run** the changed screens, or the full run when the bars or shared styling changed. It must end with **No problems**: no
    soft edge, nothing more than 1 screen px off its middle, the gap around every chosen switch pill and the chosen colour
-   square's ring and gap the same on all four sides, icon sharpness about the same at every scaling (median about 0.72; the icons drawn by the icon rule instead on whole
-   pixels and even, at least 0.55), every icon in its two tones (its soft lines `--icon-curve`, the rest `--icon-crisp` of its colour over the background behind it), every icon drawn at its own size and its marks centred (round 119: the snap point, zero point, construction cross and line),
+   square's ring and gap the same on all four sides, every icon's picture on whole screen pixels and drawn at its own
+   size (its pixels against Astra's: the icon test),
    every pill of every track (painted magenta in a second image `…-pills.png`) the same distance from the track's edge on all
-   four sides and from each other, no icon with a straight 1 px line on a whole number (round 87b), every line width
+   four sides and from each other, every line width
    sample exactly in the middle of its pill (round 87b; the thinnest, the 1 px hairline, at 100 % excepted: 0.25 mm since round 90), the letter of every field in the middle up / down, every number field a multiple of 4 px
    and wide enough for its longest standard value (`data-fit`, [design/fields.md](design/fields.md)).
 4. **Look at the "check" items** on the screen images it saved (the path is printed; zoom in about 6 times, nearest
@@ -79,6 +79,18 @@ the animations: no timing in the tests, nothing to wait for, measured identical)
 still picture was checked once in round 87 with motion on (`DTMOTION=1` keeps the motion in a test browser): the same
 screens opened with the mouse, with motion (waited for) and with reduced motion, identical pixel for pixel. A test of the
 motion itself sets `DTMOTION=1` and samples the page while it moves (a menu's `getAnimations()`, the `.pillGhost` of a track).
+
+## The icon test (round 124)
+
+`node tests/app-icons/run.js` (about 10 minutes; `file://` by default, `set DTURL=…` for the test server; `node
+tests/app-icons/run.js 1.25 dark bars,text` for some scalings, modes and screens). It proves that every icon is Astra's
+drawing, drawn by Astra's method ([design/icons.md](design/icons.md)): `js/drafting-icons.js` byte for byte the same as
+`tests/icons/fresh-start/astra/drafting-icons.js`; a sheet of all 146 drawings made by the app's own markup on the
+surfaces of a button (normal, hovered, active, greyed), screen pixels against the same sheet made by Astra's file in a
+second Edge with the same colours; then every screen of the pixel test (and the toolbar's other forms, the Array panel's
+other arrows): every shown icon on whole screen pixels (within 0.02), N x N screen pixels, the same squares as Astra's file
+draws, and its screen pixels against Astra's squares put in its place. At 100 / 125 / 150 %, light and dark. It ends with
+**All the same** (and how many drawings it saw in a place: all 146) or lists every difference, with screen images.
 
 ## The Text menu test
 

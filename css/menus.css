@@ -74,7 +74,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #dlgHelp h3 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
 #helpFindF { width: 200px; }
 #helpFindF .k { display: flex; align-self: center; min-width: 16px; }
-#helpFindF .k svg { display: block; }
+#helpFindF .k draft-pixel-icon { display: block; }
 #helpFindF input::placeholder { color: var(--text-4); opacity: 1; }
 #helpCats { flex: none; margin-bottom: 4px; }
 #helpList { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-content: start; }
@@ -89,7 +89,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #helpList kbd { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 20px; min-width: 20px; padding: 0 6px; border-radius: 4px;
   background: var(--btn); color: var(--text); font: inherit; font-size: 12px; font-weight: 550; line-height: 20px; white-space: nowrap; }
 #helpList kbd.m { font-weight: 450; color: var(--text-2); padding-left: 5px; }
-#helpList kbd.m svg { flex: none; display: block; --icon-ink: var(--text-3); }
+#helpList kbd.m draft-pixel-icon { flex: none; display: block; color: var(--text-3); }
 #helpList .hW { color: var(--text-3); font-size: 12px; }
 #helpList mark { background: var(--sel-bg); color: inherit; border-radius: 2px; }
 #helpList .hNone { grid-column: 1 / -1; padding: 24px 0; color: var(--text-3); text-align: center; }
@@ -156,11 +156,11 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
    125 / 150 % (the 37.5 x 32.5 px tile at 125 % cannot be split evenly) */
 #textFmtBtns button:nth-child(2) { padding-right: 2px; }
 #textFmtBtns button:nth-child(3) { padding-bottom: 1.5px; }
-/* text menu button (round 27d, his wish: cleaner): an A drawn like the other icons, centred over a bar in the text colour
-   (ui.js sets --tc on #textColorA; a thin ring keeps white and black visible in both modes), and the menu arrow */
+/* text menu button (round 27d, his wish: cleaner): the icon Text style, its bar in the text colour (ui-refresh.js sets --tc on
+   #textColorA; the icon fills its bar with --icon-live), and the menu arrow */
 #btnTextColor { padding: 2px 7px 2px 6px; } /* round 47: was 7 / 6, the A sat 1.5 px right of the middle */
 #textColorA { display: flex; }
-#textColorA .tcBar { fill: var(--tc, #111827); stroke: var(--sw-ring); }
+#textColorA { --icon-live: var(--tc, #111827); }
 #btnLock { padding: 0 3px; min-width: 0; display: flex; align-items: center; background: transparent; }
 #btnLock:hover { background: var(--btn-hover); }
 #btnLock.active { background: var(--sel-bg); }
@@ -189,7 +189,7 @@ button.selBtn::after { margin-left: 10px; } /* the dialog dropdowns (round 29e):
 .menu button:disabled:hover { background: transparent; }
 .menu button b { font-weight: 600; }
 .menu button span { display: block; font-size: 11px; color: var(--text-3); }
-.menu svg { flex: none; }
+.menu draft-pixel-icon { flex: none; }
 
 /* ---------- scale question of a plan ---------- */
 #dlgScale p, #dlgPlanScale p { max-width: 360px; }
@@ -266,66 +266,6 @@ canvas.hpic { display: block; flex: none; }
 #tip .tPlus { color: var(--text-3); font-size: 11px; }
 
 /* ---------- a window whose drawings moved to another window ---------- */
-
-/* icons (round 26): the inside of an icon and its coloured strokes follow the mode (ui.js ICON) */
-svg .ifill { fill: var(--icon-fill); }
-svg .itone { fill: var(--icon-tone); }
-svg .ired { stroke: var(--icon-red); }
-svg .igreen { stroke: var(--icon-green); }
-svg .ipink { stroke: var(--icon-pink); }
-svg .fsq { fill: var(--fsq, none); } /* round 118a: the Fill button shows the fill colour inside its square */
-svg .ok0 { fill-opacity: var(--ok0); } svg .ok1 { fill-opacity: var(--ok1); } svg .ok2 { fill-opacity: var(--ok2); } svg .ok3 { fill-opacity: var(--ok3); } svg .ok4 { fill-opacity: var(--ok4); } svg .ok5 { fill-opacity: var(--ok5); } /* round 119: the opacity icon's steps (style.css) */
-/* the softer icon colour (round 117, docs/design/icons.md): every icon is drawn at --icon-crisp of its colour (currentColor,
-   or --icon-ink) over the surface behind it (--icon-bg), as Excel does, its soft lines at --icon-curve; text keeps its colour,
-   the coloured parts, the grey and the white inside keep theirs (their own fill / stroke). The numbers: style.css. Each surface under icons
-   names its background here; the pixel test compares every icon's colour with the real background behind it. */
-svg { color: color-mix(in srgb, var(--icon-ink, currentColor) calc(var(--icon-curve) * 100%), var(--icon-bg)); }
-/* round 119 (one black level, docs/design/icons.md): the svg holds the stronger tone of the soft lines (class isoft); every
-   other part (a crisp line, a detail, every part of an icon of straight lines only) is mixed down to --icon-crisp. A mix of a
-   mix in srgb multiplies, so a part is exactly --icon-crisp of its colour over --icon-bg. */
-svg :is(path, circle, ellipse, rect, line, polyline, polygon):not(.isoft, .isoft *) { color: color-mix(in srgb, currentColor calc(var(--icon-crisp) / var(--icon-curve) * 100%), var(--icon-bg)); }
-/* round 119b: the soft lines through their tone curve (js/ui-icons-px.js ISOFT_TONE): at 100 % the faint edge pixels fainter,
-   the pixels that carry the line full, one curve per mode; round 121: at every other scaling the plain tone (in proportion,
-   never darker than a crisp line) */
-:root[data-px="100"]:not([data-theme="dark"]) svg .isoft { filter: url(#isoftL); }
-:root[data-px="100"][data-theme="dark"] svg .isoft { filter: url(#isoftD); }
-:root:not([data-px="100"]) svg .isoft { filter: url(#isoftP); }
-/* (the same selectors as the backgrounds they name, in the same order) */
-button, kbd { --icon-bg: var(--btn); }
-button:hover { --icon-bg: var(--btn-hover); }
-button:disabled:hover { --icon-bg: var(--btn); }
-button.primary { --icon-bg: var(--accent); }
-button.primary:hover { --icon-bg: var(--accent-hover); }
-button.active { --icon-bg: var(--sel-bg); }
-.fld { --icon-bg: var(--field); }
-.fld .chev { --icon-bg: inherit; }
-.fld .chev:hover, .fld .chev.active { --icon-bg: var(--btn-hover); }
-.sizeList button, .sizeList button:disabled { --icon-bg: inherit; }
-.sizeList button:hover { --icon-bg: var(--hover-bg); }
-.sizeList button.active { --icon-bg: var(--sel-bg); }
-.seg > button, .seg > button:hover:not(:disabled), .seg > button:disabled:hover { --icon-bg: var(--seg-track); } /* a switch option's hover: a faint shade over the track */
-.seg > button.active, .seg > button.active:hover { --icon-bg: var(--seg-on); }
-.sw button.none, .sw button.none:hover, .sw button.none.active { --icon-bg: inherit; }
-#toolbar button { --icon-bg: inherit; }
-#toolbar button:hover:not(:disabled) { --icon-bg: var(--btn); }
-#toolbar button.active { --icon-bg: var(--sel-bg); }
-#setCats button { --icon-bg: inherit; }
-#setCats button:hover { --icon-bg: var(--hover-bg); }
-#setCats button.active { --icon-bg: var(--sel-bg); }
-.togs > button { --icon-bg: var(--seg-track); }
-.togs > button:hover:not(:disabled) { --icon-bg: var(--btn-hover); }
-.togs > button.active, .togs > button.active:hover { --icon-bg: var(--sel-bg); }
-#btnLock { --icon-bg: inherit; }
-#btnLock:hover { --icon-bg: var(--btn-hover); }
-#btnLock.active { --icon-bg: var(--sel-bg); }
-.menu button, .menu button:disabled:hover, #recentPop .menu button.off:hover { --icon-bg: inherit; }
-.menu button:hover:not(:disabled), .ctxMenu button:hover:not(:disabled), .ctxMenu button.hasSub.open { --icon-bg: var(--hover-bg); }
-.ctxMenu button.active { --icon-bg: var(--sel-bg); }
-#cropBtns button.active { --icon-bg: var(--sel-bg); }
-.cpEye { --icon-bg: var(--seg-track); }
-.cpEye:hover:not(:disabled) { --icon-bg: var(--btn-hover); }
-.cpEye.active, .cpEye.active:hover { --icon-bg: var(--sel-bg); }
-.cpWas, .cpWas:hover { --icon-bg: inherit; }
 
 /* ---------- round 52: text nudges that depend on the screen scaling (measured on screen images; index.html sets data-px) ----------
    The same text lands differently at 100 / 125 / 150 % (each line is rounded to screen pixels), so a few labels need a

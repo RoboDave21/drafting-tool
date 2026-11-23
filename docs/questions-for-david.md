@@ -16,9 +16,7 @@ New questions go here.
   digits (`123456 mm`; the centre's `-12345.6` neither); in m and cm they do. Widening them moves the panel's second column
   4 px to the right (or the Diameter field past the arrow button above it). Should they get wider like Position and Size
   (the centre's X / Y can be negative), or stay as they are?
-- **The icons, a fresh start:** his pick (2K screen, 100 %, 2026-11-23) is ChatGPT Astra. Astra has drawn all 146 icons
-  (`tests/icons/fresh-start/astra/icons.html`); at the end it redrew Undo, Group and Resize (`astra/icon-refinements.html`).
-  Still open: his look at the whole page, also on the 4K screen at 150 %; does he take the redrawn Undo (one of the 26 he
-  picked)? After that: one build round brings Astra's method and its icons into the app.
-- **Round 119, the opacity icon:** does the fade of Set L's 4 x 4 squares (the last part of
-  `tests/icons/round-119/black-level.html`) look even now?
+- **Round 124, Astra's icons in the app:** do they look right in the app in Edge, on the 2K screen at 100 % and on the 4K
+  screen at 150 % (light and dark, a menu open)? The black is the text colour in full, as on Astra's page (the softer 85 %
+  colour of the earlier rule went with it): right? The icon editor and the old icon test pages no longer show the app's
+  icons: still wanted (then they need a round), or can they go?

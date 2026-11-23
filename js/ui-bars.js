@@ -97,7 +97,7 @@
   for (const t of TOOLS) {
     if (!t) { toolbar.appendChild(document.createElement('hr')); continue; }
     const b = document.createElement('button');
-    b.dataset.tool = t[0]; b.title = t[1]; b.innerHTML = TOOL_ICON[t[0]] ? svg(TOOL_ICON[t[0]], 20, 20) : svg(ICON[t[0]]);
+    b.dataset.tool = t[0]; b.title = t[1]; b.innerHTML = svg(TOOL_ICON[t[0]], 20);
     b.onclick = function () { DT.setTool(b.dataset.tool); }; // the Rectangle and polygon buttons change their tool (round 34)
     toolbar.appendChild(b);
   }
@@ -127,20 +127,19 @@
   }
   sizeWidthSamples();
   window.addEventListener('dt-scale', sizeWidthSamples);
-  // round 118a: the samples drawn on whole pixels for each scaling (the dashed one: three dashes at every scaling, ui-icons-bars.js)
   ['solid', 'dash', 'dot'].forEach(function (d) {
     addBtn($('dashBtns'), svg(ICON[d], 16), d, d, function () { apply({ dash: d }); });
   });
   // Ends (round 33: four buttons, the arrowhead at the start new; it mirrors the one at the end)
-  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11"/>', 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
-  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowhead at the start', 'start', function () { apply({ arrowStart: true, arrowEnd: false }); });
-  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3"/>', 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
-  addBtn($('endBtns'), svg('<path d="M2.5 8.5h11M13.5 8.5l-3-3M13.5 8.5l-3 3M2.5 8.5l3-3M2.5 8.5l3 3"/>', 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
+  addBtn($('endBtns'), svg(ICON.endNone, 16), 'No arrowheads', 'none', function () { apply({ arrowStart: false, arrowEnd: false }); });
+  addBtn($('endBtns'), svg(ICON.endStart, 16), 'Arrowhead at the start', 'start', function () { apply({ arrowStart: true, arrowEnd: false }); });
+  addBtn($('endBtns'), svg(ICON.endEnd, 16), 'Arrowhead at the end', 'end', function () { apply({ arrowStart: false, arrowEnd: true }); });
+  addBtn($('endBtns'), svg(ICON.endBoth, 16), 'Arrowheads at both ends', 'both', function () { apply({ arrowStart: true, arrowEnd: true }); });
   // keep proportions: a chain link, so it is not mistaken for the padlock of Lock next to it (round 17c)
   // icons inside the corner radius and angle fields, as in Figma
   $('geoRLabel').innerHTML = svg(ICON.radius, 13);
-  // opacity: the icon of every opacity field (ui-icons-px.js; snapIcons draws it again on another screen)
-  document.querySelectorAll('.opk').forEach(function (k) { k.innerHTML = U.opacityIcon(); });
+  // opacity: the icon of every opacity field
+  document.querySelectorAll('.opk').forEach(function (k) { k.innerHTML = svg(ICON.opacity, 13); });
   $('geoALabel').innerHTML = svg(ICON.angle, 13);
   $('btnLock').innerHTML = svg(ICON.link, 16);
 
@@ -177,7 +176,7 @@
   buildSwatches($('textSw'), 'textColor', false, function () { textPop.classList.remove('open'); });
   popup($('btnTextColor'), textPop);
   // round 27d: an A on the 16 px grid with 1 px lines, centred (axis x = 8) over a bar of the text colour
-  $('textColorA').innerHTML = svg(ICON.textA, 16); // round 118a: drawn by the icon rule (ui-icons-bars.js)
+  $('textColorA').innerHTML = svg(ICON.textA, 16); // its bar the text colour (--icon-live: css/menus.css)
 
   // ---------- arrange: group, align, combine ----------
   [['btnToFront', 'toFront', 'order', true], ['btnForward', 'forward', 'orderStep', true], ['btnBackward', 'backward', 'orderStep', false],
@@ -263,8 +262,7 @@
   // size) in mm on paper. Changes the selection, or the next shapes when nothing is selected. Not for plans.
   const SHADOWS = [['', 'None', 'No shadow'], ['soft', 'Soft', 'A soft shadow to the bottom right'],
     ['hard', 'Hard', 'A sharp copy of the outline to the bottom right'], ['glow', 'Glow', 'A soft glow all around']];
-  // 16 px grid, drawn by the icon rule (ui-icons-menus.js, round 118b); the shadow is grey and soft on purpose (it is a shadow)
-  const SHADOW_ICON = { '': { px: 'shNone' }, soft: { px: 'shSoft' }, hard: { px: 'shHard' }, glow: { px: 'shGlow' } };
+  const SHADOW_ICON = { '': ICON.shNone, soft: ICON.shSoft, hard: ICON.shHard, glow: ICON.shGlow };
   $('btnShadow').innerHTML = svg(ICON.shadow, 16); // round 54 (his wish): the icon only, the tip says it
   SHADOWS.forEach(function (k) {
     addBtn($('shadowKindBtns'), svg(SHADOW_ICON[k[0]], 20) + '<span>' + k[1] + '</span>', '', k[0], function () { apply({ shadow: k[0] }); });
@@ -302,8 +300,8 @@
   // the icons inside the fields (13 px grid like the other field icons): the angle as in the Position group, the scale as
   // a double arrow, the line width as a short bar
   document.querySelector('.angk').innerHTML = svg(ICON.angle, 13);
-  document.querySelector('.sck').innerHTML = svg('<path d="M1.5 6.5h10M1.5 6.5l2.5-2.5M1.5 6.5l2.5 2.5M11.5 6.5l-2.5-2.5M11.5 6.5l-2.5 2.5"/>', 13, 13);
-  document.querySelector('.hwk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
+  document.querySelector('.sck').innerHTML = svg(ICON.hatchSc, 13);
+  document.querySelector('.hwk').innerHTML = svg(ICON.lineW, 13);
   function hatchables() { return DT.selected().filter(DT.canHatch); }
   // the small pictures: drawn by hatch.js in screen pixels, in the text colour of their tile (light and dark; the chosen one darker)
   function hatchPic(k) { const c = document.createElement('canvas'); c.className = 'hpic'; c.dataset.k = k; return c; }
@@ -385,7 +383,7 @@
   }
 
   // common text heights: a small list of our own under the chevron (the browser's own dropdown did not fit the look)
-  $('btnTextH').innerHTML = svg('<path d="M4 5.5l3 3 3-3"/>', 14, 14);
+  $('btnTextH').innerHTML = svg(ICON.textH, 14);
   // round 75: Auto at the top (1.4 m high in the plant; round 89: the drawing's own size), showing the height it gives in this drawing (ui-refresh.js)
   addBtn($('textHBtns'), 'Auto', 'The same height in the plant at every scale (Scale: Auto sizes)', 'auto', function () {
     $('textHPop').classList.remove('open');

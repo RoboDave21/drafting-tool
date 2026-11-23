@@ -61,22 +61,12 @@ feature next pushes it over, or in the next docs round.
 
 **Next:**
 
-0. **The icons: the rule is decided (2026-11-11); every icon of the app is drawn by it (rounds 117, 118a, 118b), one
-   black level and centred marks (round 119; his answer: setting 2 most even), the rounded lines sharp again through a
-   tone curve (round 119b; his pick of the seven ways on `tests/icons/round-119b/sharpness.html`, 2026-11-20: number 5, the
-   one in the app).** The
-   rule: [design/icons.md](design/icons.md). The order, each round on his go: **(a)** done (round 117); **(b)** done:
-   every other icon reworked by the rule, each part shown to him before and after (the bars: round 118a,
-   `tests/icons/round-118a/before-after.html`; menus, panels and dialogs: round 118b,
-   `tests/icons/round-118b/before-after.html`); **(c)** done (round 120): the icon editor, `tools/icon-editor/index.html`
-   (its README), every icon of the app and of the test sets, his pixels at 100 % beside the vector, one file
-   `drafting-tool-icons.json`; **next (d)** when he hands the file back: his pixels into the app at exactly 100 % (`iconmap.js`
-   into `js/`), the vector at 125 / 150 % redrawn where the file's verdict says the shape has changed. The research and the sets:
-   [tests/icons/README.md](../tests/icons/README.md). **Stopped on 2026-11-22:** his look at round 121 on the 4K screen (150 %): the
-   hand is right, but the circle and the pipe's bend look jagged, the bend thicker than its straights, the hand's bottom
-   flat; row 3 (thicker) looks as if every line had a shadow. He wants no more rounds here: two other AIs build their own
-   icons and method from zero, with `tests/icons/fresh-start/prompt.md` and its vector sheet only (no history, no verdicts).
-   No icon round, (d) included, before he has judged what they bring back.
+0. **The icons: ChatGPT Astra's (his pick, 2026-11-23), in the app since round 124** (not released): every icon is
+   Astra's drawing, drawn by Astra's method, the same pixels as `tests/icons/fresh-start/astra/icons.html`
+   ([design/icons.md](design/icons.md)). Open: his try in Edge, above all on the 4K screen at 150 % (he has seen Astra's
+   icons only on the 2K screen at 100 %); the release only on his word. The icon editor (`tools/icon-editor/`) and the older
+   icon test pages under `tests/icons/` used the old icon code, which is gone: they no longer show the app's icons (not
+   repaired; a question for him whether they are still wanted).
 1. **Plan A step 2: the template library.** First agree with him in plain language how the panel looks and works (ask
    whether he wants categories). Baseline: select anything → "Add to library" → name → stored in real mm (paper units ×
    `mmPerUnit`) with a thumbnail; a panel lists templates (thumbnails, names, search), inserts one at real size into any

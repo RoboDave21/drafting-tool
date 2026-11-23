@@ -7,7 +7,7 @@
 (function () {
   const DT = window.DT, U = DT.uiShared;
   // from the ui files before this one
-  const $ = U.$, ICON = U.ICON, TOOL_ICON = U.TOOL_ICON, addBtn = U.addBtn, apply = U.apply, cloudIcon = U.cloudIcon,
+  const $ = U.$, ICON = U.ICON, TOOL_ICON = U.TOOL_ICON, addBtn = U.addBtn, apply = U.apply, 
     hoverPanel = U.hoverPanel, mark = U.mark, rowOff = U.rowOff, setVal = U.setVal, stepper = U.stepper, svg = U.svg,
     typed = U.typed;
   // from the ui files after this one, looked up when called
@@ -97,9 +97,9 @@
     });
   });
   // round 66: the dimensions' arrowheads, the same three as the Arrow tool's and the callout notes'
-  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
-    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', ICON.headFilled],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', ICON.headOpen],
+    ['dot', 'Dot', 'A round dot on the end point', ICON.headDot]].forEach(function (d) {
     addBtn($('dimHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       panelTool('dim', DT.selected().some(function (x) { return x.type === 'dim'; }));
       apply({ arrowType: d[0] });
@@ -125,7 +125,7 @@
   hoverPanel(cloudBtn, cloudPop, function (on) { cloudHover = on; refreshCloudPop(); });
   [['Small', 'Small bumps'], ['Medium', 'Medium bumps'], ['Large', 'Large bumps']].forEach(function (d, i) {
     const b = DT.BUMPS[i];
-    addBtn($('bumpBtns'), svg({ px: ['bumpS', 'cloud16', 'bumpL'][i] }, 22) + '<span>' + d[0] + '</span>', '', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
+    addBtn($('bumpBtns'), svg([ICON.bumpS, ICON.cloud, ICON.bumpL][i], 22) + '<span>' + d[0] + '</span>', '', b, function () { panelTool('cloud', cloudsOf(DT.selected()).length); apply({ bump: b }); });
   });
   function cloudsOf(sel) { return sel.filter(function (x) { return x.type === 'box' && x.kind === 'cloud'; }); }
   function refreshCloudPop() {
@@ -144,9 +144,9 @@
   const arrowPop = $('arrowPop'), arrowBtn = document.querySelector('#toolbar [data-tool=arrow]');
   let arrowHover = false;
   hoverPanel(arrowBtn, arrowPop, function (on) { arrowHover = on; refreshArrowPop(); });
-  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
-    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', ICON.headFilled],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', ICON.headOpen],
+    ['dot', 'Dot', 'A round dot on the end point', ICON.headDot]].forEach(function (d) {
     addBtn($('headBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () { panelTool('arrow', headLines(DT.selected()).length); apply({ arrowType: d[0] }); });
   });
   function headLines(sel) { return sel.filter(function (x) { return x.type === 'line' || (x.type === 'poly' && !x.closed && !x.pipe); }); }
@@ -181,7 +181,7 @@
   function showEllBtn() {
     if (ellShown === DT.ellipseMode) return;
     ellShown = DT.ellipseMode;
-    ellBtn.innerHTML = svg(TOOL_ICON[ellShown], 20, 20);
+    ellBtn.innerHTML = svg(TOOL_ICON[ellShown], 20);
     ellBtn.dataset.shows = ellShown; // round 83: its tip shows the key of the form it shows (help.js)
     ellBtn.title = ellShown === 'circle' ? 'Circle from the centre' : 'Oval, corner to corner';
     if (ellHover) refreshEllPop();
@@ -232,7 +232,7 @@
     if (shapeShown[id] === t) return;
     shapeShown[id] = t;
     P.btn.dataset.tool = t;
-    P.btn.innerHTML = svg(TOOL_ICON[t], 20, 20);
+    P.btn.innerHTML = svg(TOOL_ICON[t], 20);
     P.btn.title = SHAPE_NAMES[t];
     if (P.hover) refreshShapePop(id);
   }
@@ -410,13 +410,8 @@
     showConvBtn();
     DT.commit();
   }
-  const CONV_ICON = { // the panel's pictures, 16 px grid; belt and plan straight lines on half pixels, the others by the icon rule (round 118b)
-    belt: '<rect x="1.5" y="5.5" width="13" height="5"/><path d="M4.5 4.5v7M11.5 4.5v7"/>',
-    screw: { px: 'screw16' }, // the toolbar's screw conveyor on 16 px (the motor on the left, round 84)
-    plan: '<rect x="1.5" y="4.5" width="13" height="7"/><path d="M4.5 3.5v9M11.5 3.5v9"/>',
-    side: { px: 'convSide' }, off: { px: 'convOff' }, one: { px: 'convOne' }, rev: { px: 'convRev' },
-    both: { px: 'convBoth' } // round 57: the two heads point apart, as the chevrons of Both on the conveyor
-  };
+  const CONV_ICON = { belt: ICON.convBelt, screw: ICON.convScrew, plan: ICON.convPlan, side: ICON.convSide, off: ICON.convOff, one: ICON.convOne,
+    rev: ICON.convRev, both: ICON.convBoth }; // the panel's pictures (16 px)
   [['belt', 'Belt', 'Belt conveyor: the belt with a drum at each end'], ['screw', 'Screw', 'Screw conveyor: the trough with its flights and a motor at one end']].forEach(function (k) {
     addBtn($('convKindBtns'), svg(CONV_ICON[k[0]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickConv({ kind: k[0] }); });
   });
@@ -460,7 +455,7 @@
     const k = DT.convStyle.kind;
     if (convShown === k) return;
     convShown = k;
-    convBtn.innerHTML = svg(TOOL_ICON[k === 'screw' ? 'convScrew' : 'conv'], 20, 20);
+    convBtn.innerHTML = svg(TOOL_ICON[k === 'screw' ? 'convScrew' : 'conv'], 20);
     convBtn.title = (k === 'screw' ? 'Screw conveyor' : 'Belt conveyor') + ': click the start, then the end';
   }
   showConvBtn();
@@ -481,11 +476,11 @@
     ['line', 'On a line', 'A position number over a short line: click the object (a dot goes there), then where the line starts. The next free number of this drawing.'],
     ['note', 'Note', 'A note with an arrow: click where the arrow points, then where the text goes. The text wraps at its width (the handle beside it); the line under it spans the text.'],
     ['hsec', 'Section'], ['htop', 'Top view']].forEach(function (k) { // round 114: the height marks, the same switch (round 122b)
-    addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22, 20) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
+    addBtn($('callKindBtns'), svg(TOOL_ICON[CALL_ICONS[k[0]]], 22) + '<span>' + k[1] + '</span>', '', k[0], function () { pickCall(k[0]); });
   });
-  [['filled', 'Filled', 'A filled triangle', { px: 'headFilled' }],
-    ['open', 'Open', 'An open V, like a hand-drawn arrow', { px: 'headOpen' }],
-    ['dot', 'Dot', 'A round dot on the end point', { px: 'headDot' }]].forEach(function (d) {
+  [['filled', 'Filled', 'A filled triangle', ICON.headFilled],
+    ['open', 'Open', 'An open V, like a hand-drawn arrow', ICON.headOpen],
+    ['dot', 'Dot', 'A round dot on the end point', ICON.headDot]].forEach(function (d) {
     addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
       const notes = selCalls().filter(function (x) { return x.kind === 'note'; });
       panelTool('call', notes.length);
@@ -514,7 +509,7 @@
     const k = DT.callStyle.kind;
     if (callShown === k) return;
     callShown = k;
-    callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20, 20);
+    callBtn.innerHTML = svg(TOOL_ICON[CALL_ICONS[k]], 20);
     callBtn.title = DT.isHeightKind(k) ? CALL_NAMES[k] + ': click the point (or drag from it to where the mark goes), then type the height'
       : CALL_NAMES[k] + ': click the object, then where the ' + (k === 'note' ? 'note' : 'number') + ' goes';
   }
@@ -582,7 +577,7 @@
     if (helperShown === t) return;
     helperShown = t;
     xlineBtn.dataset.tool = t;
-    xlineBtn.innerHTML = svg(TOOL_ICON[t], 20, 20);
+    xlineBtn.innerHTML = svg(TOOL_ICON[t], 20);
     xlineBtn.title = t === 'snappt' ? 'Snap point: everything snaps to it' : 'Construction line';
     if (xlineHover) refreshXlinePop();
   }

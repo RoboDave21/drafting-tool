@@ -30,18 +30,15 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
 4. **Every box sits on whole screen pixels**: ui-pixels.js `snapIcons` moves each field, button, switch option, group word and
    menu label of the bars, open menus and open dialogs (`BOX_SEL`), then the colour squares, then the icons. A new control
    uses the existing classes or is added to `BOX_SEL`.
-5. **Icons are drawn in screen pixels**: ui-pixels.js `pixelIcon` redraws every icon of the bars, toolbar, open menus and
-   dialogs for the scaling: line centres on pixel centres, filled edges on pixel edges, symmetric about the icon's middle,
-   lines **1 screen pixel** wide (his choice for 150 %: thin and crisp; 2 px looked bold); at 100 % nothing changes. New
-   icons follow [icons.md](icons.md) (sharp at 100 %, whole numbers for the redraw). `snapIcons`
-   centres the icon's **drawing** (not its square) in its button on whole screen pixels: up and down always, left and right
-   when the icon is all the button shows.
+5. **Icons are drawn in screen pixels** by Astra's method ([icons.md](icons.md)): each icon a picture of N x N screen
+   pixels for the scaling, drawn again when it changes. `snapIcons` centres the icon's **picture** in its button on whole
+   screen pixels: up and down always, left and right when the icon is all the button shows.
 6. **Text sits in the middle of its control.** Inter's digits and capitals sit high in their line, and each scaling rounds the
    line differently. Word buttons: `line-height: 22px; padding-top: .5px`; switch words in menus 1 screen px lower; fields
    `padding-top: .5px`; nudges that differ per scaling at the end of `css/menus.css` (`:root[data-px="125"]` …). Letter, value and unit of a field stay on one baseline. Measure, never guess: the amounts in
    the CSS were measured on screen images.
 7. **What cannot be whole stays visible as at most half a screen pixel**, never more: a 1 px line in an even box (the 0.1 mm
-   width sample at 100 %, his choice: [icons.md](icons.md), "Width samples"; the Ends icons' line), text widths (placed in fractions of a pixel from side to side), the colour squares' 2 px
+   width sample at 100 %, his choice: "Width samples" below; the Ends icons' line), text widths (placed in fractions of a pixel from side to side), the colour squares' 2 px
    gaps at 125 % (alternately 2 and 3 screen px), the colour picker's 12 px bars in their 24 px rows at 125 %, the handles
    that follow a value. Windows smooths text, never as crisp as an icon (measured: 0.52 to 0.68 of a field's ink in full pixels, at
    every scaling).
@@ -66,3 +63,11 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
 **How to check:** [testing.md](../testing.md), "Sharp at every scaling" and "Which tests to run" (`tests/pixels/`, screen
 images at 100 / 125 / 150 %, light and dark). The test opens every menu,
 panel and dialog and says by itself when one is not covered.
+
+## Width samples
+
+The samples of the Width switch are bars (`.wline`, 16 px wide), which the browser centres on whole pixels. Their
+thickness is set in screen pixels (round 87b, ui-bars.js `sizeWidthSamples`): a pill is an even number of screen pixels
+high (20 / 24 / 30), so each sample is the nearest even thickness to 1 / 2 / 4 / 6 / 8 CSS px, each thicker than the one
+before (100 %: 1, 2, 4, 6, 8; 125 %: 2, 4, 6, 8, 10; 150 %: 2, 4, 6, 10, 12 screen px), and sits exactly in the middle;
+his choice (2026-11-08): the thinnest (the 0.25 mm sample) stays a 1 px hairline at 100 % (half a pixel low).

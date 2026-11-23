@@ -101,9 +101,9 @@
     setVal($('bwLevelIn'), String(Math.round(DT.bwLevelOf(o) * 100)));
   }
   // the icons inside the fields of these menus (13 px grid like the other field icons)
-  document.querySelector('.bwk').innerHTML = svg(ICON.bw, 13); // round 118b: by the icon rule (ui-icons-menus.js)
-  document.querySelector('.plk').innerHTML = svg('<rect x="1" y="5" width="11" height="3" fill="currentColor" stroke="none"/>', 13, 13);
-  document.querySelector('.gapk').innerHTML = svg('<path d="M.5 6.5h4M8.5 6.5h4M4.5 3.5v6M8.5 3.5v6"/>', 13, 13);
+  document.querySelector('.bwk').innerHTML = svg(ICON.bw, 13);
+  document.querySelector('.plk').innerHTML = svg(ICON.lineW, 13);
+  document.querySelector('.gapk').innerHTML = svg(ICON.gap, 13);
   $('btnLines').innerHTML = svg(ICON.lines, 16) + 'Lines'; // round 35b: was "Colours"
   popup($('btnLines'), $('picColorPop'));
   for (const c of COLORS) addBtn($('linesModeBtns'), c[1], c[2], c[0], function () { apply({ colors: c[0] }); });
@@ -169,8 +169,8 @@
     // the buttons show what is on: Background and Lines blue, Fill with its colour in the icon
     $('btnBg').classList.toggle('active', images.some(function (x) { return x.whiteKey || DT.keyColorOf(x); }));
     $('btnFill').classList.toggle('active', !!fill);
-    if (!$('btnFill').querySelector('svg')) $('btnFill').innerHTML = svg(ICON.fillsq, 16) + 'Fill'; // round 118a: the inside is --fsq (css .fsq)
-    $('btnFill').style.setProperty('--fsq', fill || 'none');
+    if (!$('btnFill').querySelector('draft-pixel-icon')) $('btnFill').innerHTML = svg(ICON.fillsq, 16) + 'Fill';
+    $('btnFill').style.setProperty('--icon-live', fill || 'transparent'); // the icon's inside: the fill colour
     if (!s) { $('bgPop').classList.remove('open'); $('fillPop').classList.remove('open'); return; }
     mark($('bgBtns'), DT.tool === 'keypick' ? 'pick' : bgMode(s));
     const noKey = 'Only for a see-through colour: choose Auto or Pick colour… in Mode above.';

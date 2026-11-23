@@ -157,22 +157,12 @@
         ['Another bend for one corner', ['*Right-click a pipe corner'], '', 'pipe']]]] }
   ];
 
-  // Round 65b (his report: the wheel did not look centred on the mouse): the mouse is drawn in screen pixels for the
-  // scaling, 12 x 12 CSS px (12 / 15 / 18 screen px), the wheel a 1 px line exactly on its middle pixel; round 118b: by the
-  // icon rule (ui-icons-menus.js mouse: the outline's straight sides softened evenly, its round ends tuned). placeMice puts
-  // each one (and the search field's lens) on whole screen pixels.
-  function mouseSvg(d) { return DT.uiShared.pxSvg('mouse', 12, d); }
-  let MOUSE = mouseSvg(window.devicePixelRatio || 1);
+  // The mouse in the key caps (Middle-click, 12 px) and the search field's lens: placeMice puts each one's picture on whole
+  // screen pixels.
+  const MOUSE = DT.uiShared.svg(DT.uiShared.ICON.mouse, 12);
   function placeMice() {
-    const d = window.devicePixelRatio || 1, ms = Array.from(dlg.querySelectorAll('#helpList kbd.m svg, #helpLens svg')); // round 118b: the lens too
-    ms.forEach(function (g) { g.style.left = g.style.top = ''; });
-    const rs = ms.map(function (g) { return g.getBoundingClientRect(); });
-    ms.forEach(function (g, i) {
-      const r = rs[i];
-      g.style.position = 'relative';
-      g.style.left = (Math.round(r.left * d) / d - r.left).toFixed(5) + 'px';
-      g.style.top = (Math.round(r.top * d) / d - r.top).toFixed(5) + 'px';
-    });
+    const d = window.devicePixelRatio || 1;
+    dlg.querySelectorAll('#helpList kbd.m draft-pixel-icon, #helpLens draft-pixel-icon').forEach(function (g) { DT.uiShared.iconOnPixels(g, d); });
   }
   // the window on whole screen pixels (round 65b): its width (960), padding and the rows above the switch are whole
   // numbers of CSS px that are multiples of 4, so with the window's corner on a whole screen pixel the switch track lands
@@ -187,8 +177,9 @@
     placeMice();
   }
   window.addEventListener('resize', placeDlg);
-  window.addEventListener('dt-scale', function () { MOUSE = mouseSvg(window.devicePixelRatio || 1); if (dlg.open) { render(); placeDlg(); } });
-  const LENS = DT.uiShared.pxSvg('lens', 16); // round 118b: by the icon rule (ui-icons-menus.js)
+  window.addEventListener('dt-scale', function () { if (dlg.open) { render(); placeDlg(); } });
+  window.addEventListener('draft-icons-scalechange', function () { if (dlg.open) placeMice(); }); // the icons drawn again for the scaling
+  const LENS = DT.uiShared.svg(DT.uiShared.ICON.lens, 16);
   const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
 
   // the text with every searched word marked
@@ -304,7 +295,6 @@
     try { const c = localStorage.getItem('dt.helpCat'); cat = CATS.some(function (x) { return x.id === c; }) ? c : 'general'; } catch (e) { /* storage not available */ } // Settings: Import / Reset
     find.value = '';
     dlg.showModal();
-    MOUSE = mouseSvg(window.devicePixelRatio || 1);
     fitHeight();
     render();
     placeDlg();

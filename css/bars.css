@@ -87,6 +87,9 @@ input[type=text]:focus { border-color: var(--accent-line); outline: none; }
 input:disabled { color: var(--text); opacity: var(--fld-dis); }
 input[type=checkbox], input[type=range] { accent-color: var(--accent); }
 /* keyboard focus (round 26): one ring in the accent colour; clicks never show it (buttons lose the focus after a click) */
+/* an icon (js/ui-icons.js, js/drafting-icons.js): in a row of text it stands on the base line like an image; a button, field or
+   menu that holds it as a block says so below */
+draft-pixel-icon { display: inline-block; vertical-align: baseline; flex: none; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* ---------- style bar groups ---------- */
@@ -113,8 +116,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .fld:has(input:disabled):hover { border-color: transparent; }
 /* letter, number and unit sit on one text line (baseline); icons and the size button are centred */
 .fld .k { min-width: 12px; color: var(--text-4); font-size: 13px; line-height: 22px; text-align: left; } /* round 52b (his report: W, H, X, Y not in the middle of the field at 100 %; his offer: the value's size): 13 px like the value (was 12), so letter and value have the same top and bottom at 100 / 125 / 150 % (at 12 px the letter was a screen pixel shorter and sat 1 px low at 100 / 150 %) */ /* round 47: the letter at the left (was centred in its 12 px: H, X, Y sat 2-3 px further in than the unit on the right; the values still line up) */
-.fld .k:has(svg) { align-self: center; display: flex; justify-content: center; }
-.fld .k svg { display: block; }
+.fld .k:has(draft-pixel-icon) { align-self: center; display: flex; justify-content: center; }
+.fld .k draft-pixel-icon { display: block; }
 .fld .u { color: var(--text-4); font-size: 12px; line-height: 22px; }
 .fld .u.pc { font-size: 13px; } /* round 52b: the % as high as the digits beside it, like the letters (at 12 px it sat 1 px low at 100 / 150 %); mm, m and ° stay 12 px */
 .fld input[type=text] {
@@ -146,7 +149,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #stylebar input[type=range] { margin: 0; } /* the browser's own margin made the gaps around sliders uneven (round 18b) */
 .btns { display: flex; gap: var(--g2, 2px); } /* round 54: 2 px in whole screen pixels (2 / 3 / 3), so the buttons of a set are evenly apart at 125 % too (2 px there alternated 2 and 3 screen px) */
 .btns button { padding: 0 3px; min-width: 24px; display: flex; align-items: center; justify-content: center; }
-.btns svg { display: block; }
+.btns draft-pixel-icon { display: block; }
 /* Switches (round 37, his approved mock-up): one choice of a few, on a soft grey track (6 px corners), the options as plain
    text in the secondary colour, the chosen one raised: a pill in the panel colour with a hairline edge and darker text; no
    shadow (round 37b, his question: it made the pill look lower than the middle). Corners in proportion (round 37b, his
@@ -166,7 +169,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .seg > button:hover:not(:disabled) { background-color: var(--seg-hover); color: var(--text); }
 .seg > button.active, .seg > button.active:hover { background-color: var(--seg-on); box-shadow: inset 0 0 0 var(--hair, 1px) var(--seg-on-line); color: var(--text); }
 .seg > button:disabled:hover { background-color: transparent; }
-.seg svg { display: block; flex: none; } /* round 119: a picture tile (icon over its word) squeezed its picture 0.3 px (21.7 of 22 px tall: the whole drawing scaled, the cross and its dot off) */
+.seg draft-pixel-icon { display: block; flex: none; } /* round 119: a picture tile (icon over its word) squeezed its picture 0.3 px (21.7 of 22 px tall: the whole drawing scaled, the cross and its dot off) */
 .seg.tiles > button { flex: 1 1 0; }
 /* round 52 (measured on screen images): the words of the switches in menus sat 1 screen px high at 100 / 125 / 150 %:
    1 screen px lower (--hair: exactly one screen pixel) */
@@ -201,7 +204,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   border: 1px solid oklch(from var(--c, transparent) min(l, .9) c h);
 }
 :root[data-theme="dark"] .sw button, :root[data-theme="dark"] .sw button:hover { border-color: oklch(from var(--c, transparent) max(l, .45) calc(c * clamp(0, (l - .4) * 20, 1)) h); }
-.sw button svg { display: block; flex: none; } /* round 45c: the ⊘ keeps its 18 px inside the chosen none square (it shrank with the 3 px border) */
+.sw button draft-pixel-icon { display: block; flex: none; } /* round 45c: the ⊘ keeps its 18 px inside the chosen none square (it shrank with the 3 px border) */
 .sw button.active, .sw button.active:hover, :root[data-theme="dark"] .sw button.active {
   border: 3px solid var(--pop); outline: 2px solid var(--accent-line); outline-offset: -2px; /* the ring in the interface blue like everything active (his wish); the bar / menu colour = the gap */
   box-shadow: inset 0 0 0 var(--hair, 1px) var(--sw-in-edge, transparent);

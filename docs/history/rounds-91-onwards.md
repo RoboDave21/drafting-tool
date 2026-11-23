@@ -380,3 +380,10 @@ nothing else in this file.
 - Own choices: none.
 - Tested: nothing (no code changed).
 - Open: none.
+
+**Round 124, 2026-11-23: Icons: every icon is Astra's drawing, drawn by Astra's method.**
+- Agreed: his pick of ChatGPT Astra's icons; all 146 in their 184 places, Astra's method unchanged, the app's colours, a test against Astra's pixels, the rule in the docs Astra's; not released.
+- Changed: js/drafting-icons.js (Astra's file copied unchanged), js/ui-icons.js (`svg(id, size)`, `ICON` / `TOOL_ICON` by Astra's id, `iconOnPixels`), ui-pixels.js places pictures; ui-icons-px/-bars/-menus.js and the old icon CSS gone; new tests/app-icons/run.js; the pixel test's icon checks.
+- Own choices: the black is the button's text colour in full, as on Astra's page (the 85 % colour went); Align's icon 1 px left of its button's middle is Astra's drawing, marked known in the pixel test, not re-fitted; a picture within 0.02 px of a whole pixel counts as on it.
+- Tested: the icon test at 100 / 125 / 150 %, light and dark (every drawing normal / hovered / active / greyed, 3,132 places, all 146 seen): all the same; full pixel run: the 32 old problems; mouse and keys on the test server and file://. Not: render / Text menu tests (no drawing or text change), the desktop test app.
+- Open: his look in Edge, above all on the 4K screen at 150 %; the icon editor and old icon pages no longer show the app's icons (questions-for-david.md).

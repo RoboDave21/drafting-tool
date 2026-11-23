@@ -1,49 +1,166 @@
-# Icons: the decisions
+# Icons: every icon
 
-Part of the handover notes: start at [START.md](../START.md). The rule for icons and how to make a new one:
-[icons.md](icons.md); this file holds every single icon and why it is drawn the way it is. Add every new icon here.
+Part of the handover notes: start at [START.md](../START.md). The rule and how an icon gets into the app:
+[icons.md](icons.md). This file holds every icon the app shows: Astra's drawing (its id in `js/drafting-icons.js` and its
+size), the app's name for it (`ICON` / `TOOL_ICON` in js/ui-icons.js; `tool` = `TOOL_ICON`) and where it is shown. Add
+every new icon here.
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
-| Icons (round 26c, his report: thick lines, blurry next to Figma's sharp icons; round 26d: the solid black inside "stands out way too much") | All icons (ui-icons.js `ICON`) on a 16 px grid with 1 px lines, like Figma's; the left toolbar its own set on a 20 px grid (`TOOL_ICON`). Clearer meaning (his report: the in-between grey of the Arrange icons, mirror triangles hard to tell apart): order buttons (the marked square in front of / behind the white ones), mirror (the marked shape, the dashed axis, its outlined image), align and distribute (a line and marked bars), combine (the result marked, what is taken away dashed), array (the original marked, the copies outlined). Shadows in the Shadow menu stay a see-through grey (they are shadows). `snapIcons` (ui-pixels.js) moves each icon of the bars and open menus onto whole screen pixels with `position: relative` (a `transform` was drawn blurred), after every change of the bars or a menu (a MutationObserver) and on resize; it keeps the move the browser really made (`data-ax / data-ay`), leaves an element alone within 0.02 screen px of a whole pixel and drops its own mutation records, so nothing jitters (measured: no element moved again in 20 forced runs). |
-| Icons in screen pixels (round 52, his wish: every icon sharp at 100 / 125 / 150 %; his choice of the mock-ups: 1 screen px lines at 150 %, not 2) | ui-pixels.js `pixelIcon(svg, dpr)` (called by `snapIcons` for every icon of the top bar, style bar, toolbar, open menus and open dialogs whose `_hd` is not the current scaling): keeps the original markup (`_src`, viewBox, stroke width), sets the viewBox to screen pixels, stroke width 1, and maps every coordinate through `axisMap` per axis: whole grid numbers (edges of filled parts) to whole screen pixels, half numbers (line centres) to pixel centres, both symmetric about the icon's middle, in proportion between them (slanted lines, curve points); rect / circle / ellipse by their edges, arcs' radii by the chord ratio of their mapped ends, `stroke-width` other than 1 floored to screen px, dash patterns rounded to whole screen px. Only icons shown 1:1; at 100 % the original. `_bb` (the drawing's box) feeds `placeOnPixels`, which centres the drawing in its button on whole screen pixels (vertically always, horizontally when the icon is alone; at most 3 px). Measured: the share of each icon's ink in full pixels, median 0.72 / 0.73 / 0.72 at 100 / 125 / 150 % (before: 0.73 / 0.50 / 0.63). A change of the scaling (another screen) redraws from `_src`. |
-| Softer icon colour and Set K in the app (round 117, his decision of 2026-11-11 after Sets K and L) | Every icon at 85 % of its colour over the surface behind it, like Excel (since round 119 the crisp lines; the soft lines at the full colour: `--icon-crisp`, `--icon-curve`), the surfaces as `--icon-bg` beside their backgrounds (a mix with transparent would darken the pixels where two parts of an icon overlap). Set K's 14 icons drawn per scaling by js/ui-icons-px.js, unchanged from the models; icons of straight lines only keep their drawing and get only the softer colour. |
-| Toolbar icons (round 34, his wishes; round 117 Set K; round 118a the rule) | Move view an open hand, the cloud (three bumps across, two down), the circle (a ring, no centre dot; the Circle / Oval panel's 16 px tile the same drawing) and the oval: Set K's drawings ("The rule's icons in the app"). Select (round 118a): an arrow pointer, left edge upright, right edge and notch at 45°, the tail at 2 : 1, every corner on a pixel centre (its slants were irregular, so the line stepped unevenly). Text a plain block capital T (`TOOL_ICON.text`: bar 13 × 3, stem 3 wide, outline on half pixels, `itone` inside; a solid black T was as heavy as the black he rejected, the old thin T with a foot was not clear); `ICON.text` the same on 16 px; polygon icons for both grids (`rtriangle`, `pentagon`, `hexagon`, `octagon`, straight edges on half pixels). |
-| Resize by a factor icon (round 60, the AI's design) | `ICON.scalef` (16 px grid, shown in the 20 px row of the Resize menu): a small square 5 × 5 with the grey `itone` inside at the lower left (`M1.5 9.5h5v5h-5z`), a bigger square 8 × 8 around the same lower left corner, outline only (`M1.5 9.5V6.5h8v8h-3`), and a times sign 5 × 5 at the top right (`M10.5 0.5l4 4M14.5 0.5l-4 4`, the diagonals through pixel centres and an odd size so the crossing is one pixel; a 4 × 4 one read as a blob at 100 %, a 3 × 3 one as a dot at 150 %), one pixel apart from the big square. Icon sharpness 0.72 / 0.71 / 0.72. |
-| Rotate by reference icon (round 59, the brief: "a turning arrow around a point"; round 90, his report: the dot not in the middle of the arrow; round 117 Set K) | `ICON.rotref`: Set K's drawing, an arc of radius 5.35 round the icon's middle (1 px line), a crisp chevron whose tip lies on pixel centres, a 2 × 2 dot in the middle; drawn for each scaling, so dot and arc stay centred on each other. |
-| Text Vertical icons (round 87b; round 90, his report: the lines too far apart, not clear at a glance which is top, middle or bottom; round 118b the rule) | `ICON.alignT` / `alignM` / `alignB` (16 px grid): a frame 13 × 14 (`rect x 1.5 y 1.5`, rx 1.5: 13 free rows inside, an odd number) and two lines 7 px long one free row apart: top on 3.5 / 5.5 (one free row under the frame), middle on 7.5 / 9.5 (four free rows above and below), bottom on 11.5 / 13.5. The three pairs do not overlap. Found by a search over every frame and line position mapped through pixelIcon's `axisMap`: this layout keeps the middle pair exactly in the middle and the top and bottom pairs mirrored at 100 / 125 / 150 %; the lines are 1 free row apart at 100 / 125 %, 2 at 150 % (before: 2, 2 and 4 in a 12-row frame, and the top pair reached lower than the middle pair's first line). Round 118b: drawn for each scaling with the same positions (on the grid as `pixelIcon` put them), the frame's corners a bevel of 1 / 2 / 2 px instead of a radius. |
-| Offset icon (round 39b; round 90, his report: in the dashed line the corner was no real corner, one line ran over the other) | `ICON.offset` (16 px grid), square ends and a sharp corner (`stroke-linecap butt`, `stroke-linejoin miter`): the solid corner `M2.5 14V2.5H14` and the dashed copy, a corner piece `M5.5 8V5.5H8` (two pixels each way from the corner pixel), then dashes of 2 with gaps of 1, `M5.5 9v2M5.5 12v2M9 5.5h2M12 5.5h2`; both end on pixel 13, so the icon is centred. Before, the dashed copy was two separate dashed lines (its corner a vertical dash, a gap, then the horizontal) and the round ends and corner of the solid line were grey. |
-| Modify icons (round 39b, his wish: sharp at 16 px) | Cut a line ending on an edge, its removed part dashed and crossed out (the × 4 × 4 px, its diagonals through pixel centres); Extend a line, its growth dashed with an arrow up to an edge; Offset a corner and its dashed parallel copy inside it (two arcs cannot be sharp at 16 px). Dashes square-ended, 2 px on and 1 off, on whole pixels (round caps had smeared them). At 100 % every line is one dark pixel wide. |
-| Hatch icon (round 53) | `ICON.hatch` (16 px grid): an 11 × 11 square on half pixels (2.5 to 13.5) with five lines at 45° (ANSI 31), `M2.5 5.5l3-3M2.5 9.5l7-7M2.5 13.5l11-11M6.5 13.5l7-7M10.5 13.5l3-3`: every line is x + y = a whole number, so it runs through the centres of the pixels it crosses, and each ends on the frame; symmetric about the middle. Outline only. The field icons of the Hatch menu (13 px grid): the angle of the Position group, a double arrow for Scale, the bar of the `PDF lines` field for Line width. The pattern pictures of the menu are canvases (`DT.hatchPreview`). |
-| Pipe icon (round 31; round 84 mirrored, David; round 102 his report: the bend blurry, the centre line not in the middle; round 117 Set K) | `TOOL_ICON.pipe`: Set K's elbow, coming in from the right and bending down; vertical and horizontal walls placed separately (100 %: 2.7 / 10.3 and 2.75 / 10.25), outer radius 9.6; a dash-dot centre line at 85 % with a round dot exactly in the middle of the bend, one clear pixel each side of it on the 45° diagonal. Shown only on the toolbar button. Round 119 (his report at 125 %: the bend paler than the straights): the centre line's straight dashes crisp, its two curved pieces soft lines of their own 1.1 px wide (they were 0.63 of the dashes' darkness, now 0.75 to 0.8). |
-| Freehand icon (round 102, his report: the end looked blurry; round 117 Set K) | `TOOL_ICON.free`: Set K's soft wave (the approved B wave), square ends, line 1.1 px. His note: it may need small changes, which he makes himself in the icon editor. `ICON.free` (16 px) is shown nowhere and stays as it is. |
-| Opacity icon (round 27b, his wish "like Figma"; round 102, his report: the dots too small to see; round 117 Set K; round 119 his pick Set L, the gradient even) | The opacity fields (`.opk`: Line and Fill in the style bar, the Image / PDF bar, the Fill inside menu of a picture and the Hatch menu; all showed Set K's rounded frame of dots before): Set L's 4 × 4 squares, no frame, faint at the top left, full at the bottom right, whole screen pixels (squares 2 / 3 / 3 px, 3 / 4 / 5 apart at 100 / 125 / 150 %). The seven steps (`ok0` .. `ok6`, css `--ok0` .. `--ok5` per light and dark): equal steps in what is seen, i.e. in the square root of the contrast in light, the faintest 7 L* off the field (his report: most squares looked dark, the fade small; the even numbers 0.14 to 1 gave ten of sixteen squares in the dark half, the faintest barely visible). Light 0.18, 0.25, 0.34, 0.45, 0.59, 0.77, 1; dark nearly even in the number, 0.14 to 1. The svg stays 13 CSS px. |
-| Callout icons (round 64; round 117 Set K for the number in a circle) | `TOOL_ICON.call`: Set K's ring (radius 4.3 round 12.5 / 7.5) with a crisp 1 of whole pixels inside, a 45° leader through pixel centres to a filled square at the lower left; `TOOL_ICON.callLine`: a line 10 px long on 11.5, a small 1 above it, the leader at 45° to the dot; `TOOL_ICON.callNote`: two text lines (8 and 5 px) over a line, the 45° leader to an open arrowhead (a horizontal and a vertical arm of 4 px) at the lower left. Outline only. The toolbar button shows the style used last (ui-panels.js `showCallBtn`); the panel's tiles show the same icons (20 px grid in a 22 px svg); the `Arrow` row of the panel uses the arrowhead panel's three icons. |
-| Height mark icons (round 114; round 118a the rule) | `hsec` (20 px grid): an open triangle (`ifill`) pointing down onto a level line, its sides at 2 : 1 through pixel centres at every scaling (Δx 4 / 5 / 6 over twice that), a plus 5 × 5 (7 × 7 at 125 / 150 %) beyond the triangle's corner and raised above it (round 122, the DIN look of the mark: one free pixel to the triangle each way, the level line on the bottom row; it stays in the icon as the surface the mark stands on, also after round 122c took it from the clicked mark; confirmed by David, 2026-11-23: "Keep the line"), plus and level line crisp. `htop`: a target, a ring round a pixel corner (radius 5.4 / 6.6 / 8.5, tuned), the top-right and bottom-left quarters filled with their straight edges on whole pixels, the same plus. The callout panel's `Section` and `Top view` tiles and the toolbar button when a height mark was used last. A first draft with a `1` beside the plus read as `▽+|` and was dropped. The pointer is the drawing tools' crosshair (no new one). |
-| Conveyor icons (round 50; round 57 the `Both` tile; round 118a the toolbar's by the rule) | The toolbar button shows the type used last (ui-panels.js `showConvBtn`). `conv` (20 px grid): a belt seen from above (15 × 7 on half pixels, 18 × 8 / 23 × 11 at 125 / 150 %), a drum line near each end one pixel beyond the belt, a small arrowhead of whole pixels in 45° steps (columns 4, 2 high; 5, 3, 1; 6, 4, 2). `screw`: the trough, three flights at 1 : 3 through pixel centres (they were 2 : 7, uneven), a short shaft of whole pixels, the motor a ring on the left (radius 2.7 / 3.0 / 4.2, tuned); round 84 (David): the motor on the left. The panel's tiles (ui-panels.js `CONV_ICON`, 16 px grid): belt and plan (outline with drum lines) straight; the screw the toolbar's drawing on 16 px (round 118b); side two 2 × 2 px drums in a belt loop of two tuned half rounds (radius 2.3 / 3.25 / 3.7); the four arrow choices a dotted centre line of single pixels 3 apart and filled heads with a crisp base on whole pixels and 45° sides through pixel corners (7 / 9 / 11 px high), `Reverse` the mirror of `One way`, `Both` the two heads pointing apart with a short line between them, as the chevrons of Both on the drawing (the dots were 1 on 2 off on half pixels, the heads at 3 : 4). Open chevrons on these tiles were tried in round 57 and dropped (the icon sharpness fell from 0.65 to 0.62), so the filled heads stayed. The right-click submenu `Arrows ▸` has no icons (a 45° chevron cannot sit exactly in the middle of a 16 px row). |
-| Settings gear (round 106 a placeholder; round 118a redesigned by the rule, the master chat's brief: "a clear gear by the rule") | `gear` (16 px grid): a gear of eight teeth round a hole. The upright and level teeth have their sides and tips on pixel centres (3 / 4 / 5 px wide), the diagonal ones run at 45° through pixel centres (sides k / √2 from the axis, tips m / √2 out, so their corners are pixel centres), the body between the teeth is an arc, the hole a ring (radius 2.1 / 2.8 / 3.1, tuned), at 100 / 125 / 150 %. Its blue dot of a ready update is CSS (`#btnSettings.upd::after`, 6 px, `--accent-line`), not part of the icon. |
-| The bars' icons by the rule (round 118a, his "Let's do the icon runs") | js/ui-icons-bars.js, every icon drawn for 100 / 125 / 150 %. Kept: the icons of straight lines only (rectangle, text, the callout on a line and note, axes, measure, hatch, the four Ends, the text height arrow, shadow, the four order buttons, Align, Combine, Array, Cut, Extend, Offset, Crop) and the approved ones (edit points, line, arrow, bent line, polyline, the polygons). Reworked: the rows below and Select, the conveyors, the height marks, Copy style and Settings above. Checked enlarged in the real button at 100 / 125 / 150 %, light and dark, normal and active; `tests/icons/round-118a/before-after.html` shows each before and after. |
-| Grid (round 118a, his wish of round 109) | `grid`: three equal cells each way at every scaling, cells of 3 / 4 / 5 screen px between 1 px lines on pixel centres (they were 3 / 2 / 3 px at 100 %). |
-| Style samples (round 118a; the dashed one his wish of round 109) | `solid`, `dash`, `dot` (the Style switch): filled whole pixels, 2 / 2 / 3 px thick at 100 / 125 / 150 %. Dashed: three dashes at every scaling, starting and ending with a dash (4 on 2 off over 16 px; 5 / 2; 6 / 3); it showed two dashes and a stub at 100 %. Dotted: four square dots (2 / 2 / 3 px). Solid and dotted are drawn the same way so the three stay as thick as each other (at 150 % they lay half a pixel off, soft). |
-| Zero point and construction line (round 118a) | `origin`: a ring round a pixel centre (radius 3.35 / 4.2 / 5.2, tuned; it was a 5 px ring), four crisp arms up to it. `xline` (toolbar): the red line at 3 : 4 through a pixel centre every 4 px (it was 13 : 17), a round dot of whole pixels on it (4 / 5 / 6 px: corners cut; an even one centred on a pixel corner 0.1 px from the line). The Helpers panel's Line tile is the same drawing on 16 px (round 118b). |
-| Dimension (round 118a) | `dim` (toolbar): two extension lines, the dimension line, open heads at 45° through pixel centres (3 / 4 / 5 px; they were 3 : 2.5). |
-| Field icons of the style bar (round 118a) | `angle` (the angle field, also the Hatch menu's angle: the same drawing): a base, an arm at 45° through pixel centres (it was 8 : 7), an arc between them (radius 5.4 / 6.6 / 7.5, tuned). `radius` (the corner radius field): a corner, both straights 0.1 px off the pixel centre at 100 % (on it at 125 / 150 %), the bend tuned (radius 4 / 5 / 6). 13 CSS px like the opacity icon. |
-| Text colour A (round 118a) | `textA`: the A's legs at 2 : 1 through pixel centres at every scaling (apex on the middle pixel edge), the crossbar between them, the colour bar (`tcBar`, the text colour) square with its frame on half pixels. |
-| Lock and Keep proportions (round 118a) | `lock` (padlock, the `Lock` button): the body with bevelled corners, crisp; the shackle a half round on two legs softened evenly and mirrored (legs 5.7 / 10.3 at 100 %, tuned). `link` (the chain link after `H`): two halves, each a half round (radius 2.0 / 2.3 / 3.0, tuned) on short legs at 45°, the bar between them at 45° through pixel centres. |
-| Mirror, Group, Ungroup, Resize (round 118a) | Dashes of whole pixels instead of 1.5 px patterns with round ends. `mirrorH` / `mirrorV`: the axis 3 on 2 off (5 / 2 at 150 %) as long as it reaches 2 px beyond the triangles, the grey shape and its outlined image right triangles with 2 : 1 sides through pixel centres (mirror V's was 9 : 4); mirror V is mirror H turned. `group`: a dashed frame with a corner piece at each corner (2 2 2 at 100 %), the square, a ring (radius 2.2 / 2.9 / 3.3, tuned). `ungroup`: the square, a ring (2.9 / 3.6 / 4.2), two dashed brackets (dash, gap, corner). `realsize`: the small square, the dashed big one with corner pieces, the 45° arrow. |
-| Image / PDF bar (round 118a) | `freecrop`: a closed outline of 45° and 2 : 1 sides through pixel centres, a square dot of whole pixels on its first point (3 / 5 / 5 px). `bgcut` (scissors): two rings (radius 2.3 / 2.9 / 3.8, tuned) and two blades at 45° through pixel centres crossing in the middle. `bg`: a frame with bevelled corners and a checkerboard of 3 × 3 cells of whole pixels (4 / 5 / 6 px). `lines`: a line drawing with pieces at 1 : 2 through pixel centres. `fillsq` (the Fill button): a square with bevelled corners, its inside the fill colour (`--fsq`). |
-| The icons of menus, panels and dialogs by the rule (round 118b, his "Let's do the icon runs") | js/ui-icons-menus.js, every icon drawn for 100 / 125 / 150 %. Kept, straight only: the Align menu, Unite, Exclude, Divide, By a factor, Plan scale, the rectangle crop, Align left / centre / right, the field icons Scale, Line width, PDF lines and Close gaps, the rectangle, Belt, Plan, the Array panel's four arrows, the right-click submenu arrow; approved: the polygons. Reworked: the rows below. The 16 px twins are the toolbar's drawings with their own values (125 %: mostly the toolbar's 100 %): circle radius 5.35 / 6.6 / 8.35 (no centre dot, like the toolbar's; the right-click menu's Circle / oval the same), oval 6.35 × 4.35 / 7.6 × 5.4 / 9.4 × 6.4, rounded rectangle radius 3.2 / 3.5 / 3.8 with its sides 0.25 / 0.1 / 0.25 px inside the pixel centre (at 125 % the toolbar's quarter pixel left a pale spot in the panel's tile), cloud cusps 9.2 × 6 / 12 × 8.2 / 14 × 9.6, snap point ring 2.95 / 3.35 / 3.8, screw motor ring 2.3 / 2.7 / 2.8, construction line at 3 : 4 with a round dot (4 / 4 / 5 px); all tuned. Checked enlarged in the real tile, row or button at 100 / 150 / 125 %, light and dark, normal and chosen; `tests/icons/round-118b/before-after.html` shows each before and after. |
-| Combine menu and Crop panel (round 118b) | `minus`, `intersect`: the dashed squares of whole pixels with a corner piece at each corner (2 1 2 1 2 / 2 1 3 1 2 / 3 1 4 1 3 px), the grey parts on the grid; they were 1.5 px dashes with round ends. `join`: the left line at 1 : 2, the right at 45°, both through pixel centres, meeting in a dot of whole pixels (3 / 3 / 5 px), the dashed line under them 2 on 1 off (3 on 1 off at 125 / 150 %). `uncrop` (Show everything again): the frame with bevelled corners an odd number of pixels wide (13 / 17 / 19), so the plus sits exactly in its middle at every scaling (at 125 % it was a pixel longer on one side). |
-| Shadow menu (round 118b) | The white square's corners a one-pixel bevel (they had radius 1), the square of None the same; the hard shadow whole pixels with its corners cut; the soft shadow and the glow stay soft (his wish), their blur scaled with the screen (1.1 / 1.4 / 1.65). |
-| Arrowhead tiles (round 118b; the Arrow, Dimension and Callout panels share them) | `headFilled`: a filled head with its base on whole pixels and its sides at 2 : 1 through pixel corners (5 / 7 / 9 px high), `headOpen`: a 45° chevron through pixel centres, `headDot`: a round dot of whole pixels (5 / 7 / 7 px); the line on the middle pixel row. A 45° filled head was tried first: too small to tell from the open one at 100 %. |
-| Cloud panel (round 118b) | The three bump tiles are the toolbar's cloud drawing: Small five bumps across and three down, Medium the cloud's own three bumps across and two down (the same drawing as the right-click menu's cloud), Large two by one; the cusps tuned (Small 10.6 × 7.2 / 13 × 9.2 / 16.6 × 10.6, Large 8 × 5 / 10 × 6 / 12 × 7.2). They were six by four, four by two and two by one bumps of the cloud as drawn. |
-| Helpers panel and bin (round 118b) | `xcross`: the red cross through a pixel centre, both arms the same length (they were 7.5 and 6.5 px), a dot of whole pixels on the crossing (3 / 5 / 5 px; it was a 3.5 px soft circle). `trash` (also Clear areas of Fill inside): straight sides (they leaned 1 : 13), so every line is crisp. |
-| Array panel turn arrows (round 118b) | `turnCw` / `turnCcw` (its mirror): a half round tuned round a 2 × 2 dot on a pixel corner (radius 4.9 / 6.3 / 7.6), a filled head under its end with a crisp base and 45° sides (6 / 7 / 8 px wide; it was 4 px at 2 : 3). |
-| Colour picker, colour squares, Turns black, the search lens (round 118b) | `picker` (the eyedropper): every line at 45° through pixel centres, a 1 px nib at the tube's end (the tip was at 1 : 2). `none` (the none sign of the colour squares, 18 px): a tuned ring (radius 5.35 / 6.85 / 8.3), the slash at 45° through pixel centres ending on it. `bw` (Turns black, 13 px): a tuned ring (4.75 / 6.15 / 7.4), the right half filled, the straight edge a crisp line. `lens` (the search field of Keyboard shortcuts): a rounded square with its sides a quarter pixel inside, the corners tuned (radius 3.4 / 3.5 / 4.8), the handle at 45° through pixel centres. |
-| Mouse icon in the key caps (round 65b, his report: the wheel did not look centred on the mouse; round 118b the rule) | `mouse` (ui-icons-menus.js; help.js `mouseSvg(d)`): drawn for each scaling in screen pixels, 12 × 12 CSS px; the outline as wide as an odd number of screen pixels (7 / 9 / 11 at 100 / 125 / 150 %) with its straight sides a quarter pixel inside, mirrored, and round ends (by the rule: it was drawn crisp with soft ends), the wheel a crisp 1 px column on the middle pixel, 2 / 3 / 3 px long near the top; `placeMice` puts each icon on whole screen pixels. On an 11 px grid redrawn by `pixelIcon` the outline had come out 8 and 10 px wide at 125 / 150 %, so the wheel sat half a pixel left. |
-| Copy style icon (round 54b, his pick "B · Flat brush", like Office's Format Painter, after the round 30 roller and the round 54 brush still read as a roller; round 118a the rule) | `ICON.brush` (16 px grid, drawn per scaling): a flat brush standing upright, 9 px wide and 13 px high (11 / 13 wide at 125 / 150 %), symmetric about its middle: a narrow handle on top, `ifill`, its top bevelled by one pixel (it had rounded corners); a white metal band, `ifill`; the bristles in `itone` (grey: the style it carries) with two V notches at 45° at the bottom, so three tufts (every corner on a pixel centre; five slanted frays were grey smudges at 100 %). Chosen from eleven variants drawn in the real button at 100 / 125 / 150 %, light and dark, enlarged ten times. `#btnBrush` is the icon only (24 × 24, like Lock; `aria-label` and the tip keep its name) and `#btnShadow` an icon menu button like Align (39 px); both lost their word (his wish). The pointer: [pointers.md](pointers.md). |
-| One black level (round 119, his report at 125 %: straight icons blacker than rounded ones) | Two tones instead of one: the soft lines at the full icon colour, the crisp lines at 85 % (measured: a soft line's typical darkest pixel is 0.845 of a crisp one's at every scaling, so the two meet; his steer: rather bring the rounded icons up than make icons pale). Four other settings on `tests/icons/round-119/black-level.html` for his eye; a different pick changes only `--icon-crisp`. Retuned inside an icon (straights against bends 8 points or more apart): the lock's shackle at 125 / 150 % (legs 7.35 / 8.3), the corner radius at 125 / 150 % (straights crisp, the bend soft), the mouse in the key caps at 100 % (sides 2.75 / 8.25), the conveyor side view at 150 % (radius 3.6, crisp tone), the panels' rounded rectangle at 125 % (the toolbar's 100 % values again: the pale spot of round 118b came from the squeezed tile), the pipe's centre line. |
-| Sharp rounded icons (round 119b, his report: since round 119 the hand, cloud and pipe blurry, in light mode above all; his idea: only the core pixels stronger, "let me choose the best") | A tone curve for the soft lines (`ISOFT_TONE`, [icons.md](icons.md) "Soft lines sharp: the tone curve"): the faint edge pixels at half, the core full, so a rounded line is as black as a straight one and reads no wider than before round 119. Seven ways on `tests/icons/round-119b/sharpness.html` for his eye; his pick (2026-11-20): number 5, the one in the app. Dropped by measuring: a thinner line (paler, darkest pixel 0.68), a curve capped at the crisp black (no sharper than his idea), the steepest curve in both modes (nothing gained in dark). The pipe's and hand's walls on whole pixels are number 6, not in the app (it changes Set K's approved drawings). |
-| Plain at 125 / 150 % (round 121, his report on the 4K screen at 150 %: pale "shadows" beside the hand's fingers, the freehand line thin and jagged; agreed: 100 % stays exactly as it is) | The 100 % tricks are 100 % only ([icons.md](icons.md), "At 125 and 150 %"). Changed at 125 / 150 % (the second and third table rows): `hand` walls 6.5 / 7.5 at a pitch of 4 / 5, fingertip tops on pixel centres (`tips`), palm bottom 21.5 / 26.5, the seams on the outline's pixels at full strength; `pipe` walls 3.5 / 13.5 and 3.5 / 15.5; `round` 4.5 / 7.5 and 5.5 / 8.5; `round16` 3.5 / 5.5 and 4.5 / 6.5; `circle` radius 9.5 at 150 %; `magnet` legs 4.5 / 7.5 and 5.5 / 9.5, arc bottoms 15.5 / 18.5 (125 %: inner 11.5); `undo` shaft on its head's row (7.5 / 8.5), bottom 17.5 / 20.5; `rotref` radius 6.5 / 7.5; `lock` legs 7.5 / 8.5 (top 3.5); `link` radius 3 / √2 and 4 / √2 (legs through pixel centres); `convSide` radius 3.5 (the soft tone again); `mouse` 3.5 / 11.5 / 0.5 / 14.5 and 3.5 / 13.5 / 0.5 / 17.5; `lens` 3.5 / 14.5 and 3.5 / 16.5; `none` radius 6.5 / 8; the Edit points pointer moved half a pixel (`data-fx`). The plain 100 % values for whole scalings (`PLAIN`, `pxKit.plain`): hand, pipe, round, magnet, undo, rotref, lock, radius, round16, convSide, mouse, lens. Left as at 100 %: the diamond, ruler and Auto chevron's 45° lines between pixel centres, the Turns black edge, round line caps, the cloud's cusps (drawn so at 100 %). Row 3 of `tests/icons/round-121/scalings.html` (every line 1.4 px at 150 %): his choice. |
+| Whose icons (his pick of 2026-11-23, after six icon rounds he did not accept; round 124) | ChatGPT Astra's drawings and Astra's method, unchanged: the app shows the same pixels as Astra's page (`tests/icons/fresh-start/astra/icons.html`), which he approved on his 2K screen at 100 % ("Yes all look good and can go into the app"). Not yet looked at by him on the 4K screen at 150 %. |
+| Which drawing for which icon (round 124) | One drawing per icon of the app, 146 in 184 places, paired by the reference sheets Astra drew from (`tests/icons/fresh-start/icons-reference*.svg`, each icon's id is Astra's id); every pair checked by eye beside the icon it replaced. No icon without a partner, none shared by two. |
+| The black (round 124) | The button's own text colour in full, as on Astra's page (the softer 85 % icon colour of the earlier rule is gone with it). Greyed, hovered and active as the button shows them. |
+| Colours (round 124, the brief: "colours stay the app's") | Red and green of Axes, the red construction line, the grey of the marked object and the pink of the snap point are the app's tokens (`--icon-red`, `--icon-green`, `--icon-tone`, `--icon-pink`, the same values as Astra's page); the bar of Text style and the inside of Fill areas show the colour the user chose (`--icon-live`; Fill areas see-through when there is no fill). |
+
+## Every icon
+
+| # | Astra's name | Astra's id (size) | The app's name | Where |
+|---|---|---|---|---|
+| 1 | Undo | `undo` (18) | `undo` | top bar |
+| 2 | Redo | `redo` (18) | `redo` | top bar |
+| 3 | Snap (magnet) | `snap` (16) | `snap` | top bar |
+| 4 | Grid | `grid` (16) | `grid` | top bar |
+| 5 | Axes | `axes` (16) | `axes` | top bar |
+| 6 | Zero point | `zero-point` (16) | `origin` | top bar |
+| 7 | Measure | `measure` (16) | `measure` | top bar |
+| 8 | Settings | `settings` (16) | `gear` | top bar |
+| 9 | No line | `no-line` (18) | `none` | style bar (2 places) |
+| 10 | Opacity | `opacity` (13) | `opacity` | style bar, Fill menu, Hatch menu (5 places) |
+| 11 | Hatch | `hatch` (16) | `hatch` | style bar |
+| 12 | Line style: solid | `line-solid` (16) | `solid` | style bar |
+| 13 | Line style: dashed | `line-dashed` (16) | `dash` | style bar |
+| 14 | Line style: dotted | `line-dotted` (16) | `dot` | style bar |
+| 15 | No arrowheads | `arrowheads-none` (16) | `endNone` | style bar |
+| 16 | Arrowhead at the start | `arrowhead-start` (16) | `endStart` | style bar |
+| 17 | Arrowhead at the end | `arrowhead-end` (16) | `endEnd` | style bar |
+| 18 | Arrowheads at both ends | `arrowheads-both` (16) | `endBoth` | style bar |
+| 19 | Text style | `text-style` (16) | `textA` | style bar |
+| 20 | Open a list | `dropdown-arrow` (14) | `textH` | style bar |
+| 21 | Shadow | `shadow` (16) | `shadow` | style bar |
+| 22 | Copy style | `copy-style` (16) | `brush` | style bar |
+| 23 | Angle | `angle` (13) | `angle` | style bar, Hatch menu (2 places) |
+| 24 | Lock | `lock` (16) | `pin` | style bar |
+| 25 | Keep the proportions | `keep-proportions` (16) | `link` | style bar |
+| 26 | Corner radius | `corner-radius` (13) | `radius` | style bar |
+| 27 | Send to the back | `to-back` (16) | `toBack` | style bar |
+| 28 | One step back | `backward` (16) | `backward` | style bar |
+| 29 | One step forward | `forward` (16) | `forward` | style bar |
+| 30 | Bring to the front | `to-front` (16) | `toFront` | style bar |
+| 31 | Mirror left – right | `mirror` (16) | `mirrorH` | style bar |
+| 32 | Mirror top – bottom | `mirror-top-bottom` (16) | `mirrorV` | style bar |
+| 33 | Group | `group` (16) | `group` | style bar |
+| 34 | Ungroup | `ungroup` (16) | `ungroup` | style bar |
+| 35 | Align left edges | `align-left` (16) | `left` | style bar, Align menu (2 places) |
+| 36 | Combine (unite) | `combine` (16) | `unite` | style bar, Combine menu (2 places) |
+| 37 | Array | `array` (16) | `array` | style bar |
+| 38 | Cut | `cut` (16) | `cut` | style bar |
+| 39 | Extend | `extend` (16) | `extend` | style bar |
+| 40 | Offset | `offset` (16) | `offset` | style bar |
+| 41 | Resize | `resize` (16) | `realsize` | style bar, Resize menu (2 places) |
+| 42 | Rotate by reference | `rotate-by-reference` (16) | `rotref` | style bar |
+| 43 | Crop | `crop` (16) | `crop` | style bar, Crop panel (2 places) |
+| 44 | Cut out | `cut-out` (16) | `bgcut` | style bar |
+| 45 | Background (see-through) | `background` (16) | `bg` | style bar |
+| 46 | Line colours | `line-colours` (16) | `lines` | style bar |
+| 47 | Fill areas | `fill-areas` (16) | `fillsq` | style bar |
+| 48 | Select | `select` (20) | `tool select` | left toolbar |
+| 49 | Edit points | `edit-points` (20) | `tool node` | left toolbar |
+| 50 | Move the view | `move-view` (20) | `tool pan` | left toolbar |
+| 51 | Rectangle | `rectangle` (20) | `tool rect` | left toolbar |
+| 52 | Circle | `circle` (20) | `tool ellipse`, `tool circle` | left toolbar |
+| 53 | Triangle | `triangle` (20) | `tool triangle` | left toolbar |
+| 54 | Revision cloud | `revision-cloud` (20) | `tool cloud` | left toolbar |
+| 55 | Line | `line` (20) | `tool line` | left toolbar |
+| 56 | Polyline | `polyline` (20) | `tool pline` | left toolbar |
+| 57 | Arrow | `arrow` (20) | `tool arrow` | left toolbar |
+| 58 | Bent line | `bent-line` (20) | `tool arc` | left toolbar |
+| 59 | Freehand line | `freehand-line` (20) | `tool free` | left toolbar |
+| 60 | Pipe | `pipe` (20) | `tool pipe` | left toolbar |
+| 61 | Belt conveyor | `belt-conveyor` (20) | `tool conv` | left toolbar |
+| 62 | Text | `text` (20) | `tool text` | left toolbar |
+| 63 | Callout | `callout` (20) | `tool call` | left toolbar, Callout panel (2 places) |
+| 64 | Dimension | `dimension` (20) | `tool dim` | left toolbar |
+| 65 | Construction line | `construction-line` (20) | `tool xline` | left toolbar |
+| 66 | Align text left | `text-left` (16) | `alignL` | Text menu |
+| 67 | Centre text | `text-centre` (16) | `alignC` | Text menu |
+| 68 | Align text right | `text-right` (16) | `alignR` | Text menu |
+| 69 | Text at the top | `text-top` (16) | `alignT` | Text menu |
+| 70 | Text in the middle | `text-middle` (16) | `alignM` | Text menu |
+| 71 | Text at the bottom | `text-bottom` (16) | `alignB` | Text menu |
+| 72 | Crop to a free shape | `free-crop` (16) | `freecrop` | Crop panel |
+| 73 | Show everything again | `show-all` (16) | `uncrop` | Crop panel |
+| 74 | Black and white | `black-white` (13) | `bw` | Lines menu |
+| 75 | Line thickness | `line-thickness` (13) | `lineW` | Lines menu, Hatch menu (2 places) |
+| 76 | Clear | `trash` (16) | `trash` | Fill menu, Helpers panel (2 places) |
+| 77 | Close gaps | `gap` (13) | `gap` | Fill menu |
+| 78 | Resize by a factor | `resize-by-factor` (16) | `scalef` | Resize menu |
+| 79 | Plan scale | `plan-scale` (16) | `planScale` | Resize menu |
+| 80 | Align centres | `align-centres` (16) | `center` | Align menu |
+| 81 | Align right edges | `align-right` (16) | `right` | Align menu |
+| 82 | Align top edges | `align-top` (16) | `top` | Align menu |
+| 83 | Align middles | `align-middles` (16) | `middle` | Align menu |
+| 84 | Align bottom edges | `align-bottom` (16) | `bottom` | Align menu |
+| 85 | Same gaps, left to right | `distribute-across` (16) | `distx` | Align menu |
+| 86 | Same gaps, top to bottom | `distribute-down` (16) | `disty` | Align menu |
+| 87 | Minus front | `minus-front` (16) | `minus` | Combine menu |
+| 88 | Intersect | `intersect` (16) | `intersect` | Combine menu |
+| 89 | Exclude | `exclude` (16) | `exclude` | Combine menu |
+| 90 | Divide | `divide` (16) | `divide` | Combine menu |
+| 91 | Join lines | `join-lines` (16) | `join` | Combine menu |
+| 92 | Revision cloud: small bumps | `cloud-small` (16) | `bumpS` | Cloud panel |
+| 93 | Revision cloud: medium bumps | `cloud-medium` (16) | `cloud` | Cloud panel, right-click submenu (2 places) |
+| 94 | Revision cloud: large bumps | `cloud-large` (16) | `bumpL` | Cloud panel |
+| 95 | Shadow: none | `shadow-none` (16) | `shNone` | Shadow menu |
+| 96 | Shadow: soft | `shadow-soft` (16) | `shSoft` | Shadow menu |
+| 97 | Shadow: hard | `shadow-hard` (16) | `shHard` | Shadow menu |
+| 98 | Shadow: glow | `shadow-glow` (16) | `shGlow` | Shadow menu |
+| 99 | Hatch spacing | `hatch-spacing` (13) | `hatchSc` | Hatch menu |
+| 100 | Arrowhead: filled | `head-filled` (16) | `headFilled` | Arrow panel, Dimension panel, Callout panel (3 places) |
+| 101 | Arrowhead: open | `head-open` (16) | `headOpen` | Arrow panel, Dimension panel, Callout panel (3 places) |
+| 102 | Arrowhead: dot | `head-dot` (16) | `headDot` | Arrow panel, Dimension panel, Callout panel (3 places) |
+| 103 | Circle (small) | `circle-16` (16) | `ellipse`, `circle` | Circle / oval panel, right-click submenu (2 places) |
+| 104 | Oval (small) | `oval-16` (16) | `oval` | Circle / oval panel |
+| 105 | Rectangle (small) | `rectangle-16` (16) | `rect` | Rectangle panel, right-click submenu (2 places) |
+| 106 | Rounded rectangle (small) | `rounded-16` (16) | `round` | Rectangle panel, right-click submenu (2 places) |
+| 107 | Triangle (small) | `triangle-16` (16) | `triangle` | Polygon panel, right-click submenu (2 places) |
+| 108 | Right-angled triangle (small) | `right-triangle-16` (16) | `rtriangle` | Polygon panel, right-click submenu (2 places) |
+| 109 | Diamond (small) | `diamond-16` (16) | `diamond` | Polygon panel, right-click submenu (2 places) |
+| 110 | Pentagon (small) | `pentagon-16` (16) | `pentagon` | Polygon panel, right-click submenu (2 places) |
+| 111 | Hexagon (small) | `hexagon-16` (16) | `hexagon` | Polygon panel, right-click submenu (2 places) |
+| 112 | Octagon (small) | `octagon-16` (16) | `octagon` | Polygon panel, right-click submenu (2 places) |
+| 113 | Conveyor: belt | `belt-16` (16) | `convBelt` | Conveyor panel |
+| 114 | Conveyor: screw | `screw-16` (16) | `convScrew` | Conveyor panel |
+| 115 | Conveyor: plan view | `conveyor-plan` (16) | `convPlan` | Conveyor panel |
+| 116 | Conveyor: side view | `conveyor-side` (16) | `convSide` | Conveyor panel |
+| 117 | Conveyor arrows: off | `arrows-off` (16) | `convOff` | Conveyor panel |
+| 118 | Conveyor arrows: one way | `arrows-one-way` (16) | `convOne` | Conveyor panel |
+| 119 | Conveyor arrows: reverse | `arrows-reverse` (16) | `convRev` | Conveyor panel |
+| 120 | Conveyor arrows: both ways | `arrows-both` (16) | `convBoth` | Conveyor panel |
+| 121 | Callout on a line | `callout-on-line` (20) | `tool callLine` | Callout panel, left toolbar (2 places) |
+| 122 | Note | `callout-note` (20) | `tool callNote` | Callout panel, left toolbar (2 places) |
+| 123 | Height mark: section | `height-section` (20) | `tool hsec` | Callout panel, left toolbar (2 places) |
+| 124 | Height mark: top view | `height-top-view` (20) | `tool htop` | Callout panel, left toolbar (2 places) |
+| 125 | Construction line (small) | `construction-line-16` (16) | `xline` | Helpers panel |
+| 126 | Construction cross | `construction-cross` (16) | `xcross` | Helpers panel |
+| 127 | Snap point (small) | `snap-point-16` (16) | `snappt` | Helpers panel |
+| 128 | Search | `search` (16) | `lens` | Keyboard shortcuts |
+| 129 | Oval | `oval` (20) | `tool oval` | left toolbar |
+| 130 | Rounded rectangle | `rounded-rectangle` (20) | `tool round` | left toolbar |
+| 131 | Right-angled triangle | `right-triangle` (20) | `tool rtriangle` | left toolbar |
+| 132 | Diamond | `diamond` (20) | `tool diamond` | left toolbar |
+| 133 | Pentagon | `pentagon` (20) | `tool pentagon` | left toolbar |
+| 134 | Hexagon | `hexagon` (20) | `tool hexagon` | left toolbar |
+| 135 | Octagon | `octagon` (20) | `tool octagon` | left toolbar |
+| 136 | Screw conveyor | `screw-conveyor` (20) | `tool convScrew` | left toolbar |
+| 137 | Snap point | `snap-point` (20) | `tool snappt` | left toolbar |
+| 138 | Direction: right | `go-right` (16) | `dirRight` | Array panel |
+| 139 | Direction: up | `go-up` (16) | `dirUp` | Array panel |
+| 140 | Counter-clockwise | `turn-ccw` (16) | `turnCcw` | Array panel |
+| 141 | Direction: left | `go-left` (16) | `dirLeft` | Array panel |
+| 142 | Direction: down | `go-down` (16) | `dirDown` | Array panel |
+| 143 | Clockwise | `turn-cw` (16) | `turnCw` | Array panel |
+| 144 | Pick a colour | `colour-picker` (16) | `picker` | colour picker |
+| 145 | Middle-click | `middle-click` (12) | `mouse` | Keyboard shortcuts (5 places) |
+| 146 | Open a submenu | `submenu-arrow` (14) | `sub` | right-click menu (2 places) |

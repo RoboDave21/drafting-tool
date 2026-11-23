@@ -2,9 +2,8 @@
 // AUD.analyze(png) measures them on one screen image of the page: the fill and the background around each control, how
 // soft each edge is (a line between the two colours), where the ink (text, icon) sits inside (vOff / hOff: + = low / right,
 // in screen pixels, half the difference of the free space on both sides), how much of each icon's ink lies in full pixels
-// (iconSharp; for the icons drawn by the icon rule, data-px, instead: on whole pixels and how even the line is), and where a
-// menu label sits against the middle of its control. AUD.iconColours: every icon's colour against its tone over its background;
-// AUD.marks: every icon at its own size, the marks of the snap point, zero point and construction helpers centred (round 119).
+// (iconSharp: where each icon's ink sits), and where a menu label sits against the middle of its control. AUD.iconPlace: every
+// icon's picture on whole screen pixels and at its own size (round 124; its pixels against Astra's: tests/app-icons/run.js).
 (function () {
   const A = window.AUD = {};
   const vis = (e) => {
@@ -35,14 +34,15 @@
       const inp = e.querySelector('input[type=text]');
       // round 52b: the letter (or icon) and the unit of a field, measured on their own
       const kEl = kind === 'field' ? e.querySelector(':scope > .k') : null, uEl = kind === 'field' ? e.querySelector(':scope > .u') : null;
-      const kb = kEl && vis(kEl) && !kEl.querySelector('svg') && kEl.textContent.trim() ? box(kEl) : null, ub = uEl && vis(uEl) && uEl.textContent.trim() ? box(uEl) : null;
-      const svgs = Array.from(e.querySelectorAll('svg')).filter(vis), icons = svgs.map((s) => box(s)), iconPx = svgs.map((s) => s.dataset.px || '');
-      // round 119: the opacity icon's faint squares are lighter than the ink threshold: its drawing's box counts as its ink
-      const geo = svgs.filter((s) => s.dataset.px === 'opacity' && s.querySelector('g')).map((s) => box(s.querySelector('g')));
+      const kb = kEl && vis(kEl) && !kEl.querySelector('draft-pixel-icon') && kEl.textContent.trim() ? box(kEl) : null, ub = uEl && vis(uEl) && uEl.textContent.trim() ? box(uEl) : null;
+      // the icons: their pictures (js/drafting-icons.js, N x N screen px)
+      const svgs = Array.from(e.querySelectorAll('draft-pixel-icon > svg')).filter(vis), icons = svgs.map((s) => box(s));
+      // round 119: the opacity icon's faint squares are lighter than the ink threshold: its picture's box counts as its ink
+      const geo = svgs.filter((s) => s.parentElement.dataset.icon === 'opacity').map((s) => box(s));
       const txt = (e.innerText || '').trim(), ecs = getComputedStyle(e);
       const framed = kind === 'square' && parseFloat(ecs.borderTopWidth) > 0 && ecs.borderTopColor !== 'rgba(0, 0, 0, 0)' && ecs.borderTopColor !== ecs.backgroundColor; // a frame line by design
       const rec = Object.assign({ i: LIST.length, kind, name: name(e), b: box(e, o && o.inset), r: (rad(e) - ((o && o.inset) || 0)) * dpr, greyed, txt,
-        framed, inp: inp && vis(inp) ? box(inp) : null, icons, iconPx, geo, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
+        framed, inp: inp && vis(inp) ? box(inp) : null, icons, geo, kb, ub, kTxt: kb ? kEl.textContent.trim() : '', uTxt: ub ? uEl.textContent.trim() : '', cssH: e.getBoundingClientRect().height }, o || {});
       // the control a label belongs to (a menu row's label, a group word)
       if (kind === 'label' && e.closest('.prow.top')) return; // a label beside the first row of a colour grid (by design)
       if (kind === 'label') {
@@ -165,24 +165,13 @@
             if (e.kind === 'field' && e.inp) { const v = ink(Math.round(e.inp[0]), Math.round(e.inp[2]), P.t + 1, P.b - 1); if (v && !/[gjpqy]/.test(e.el ? '' : '')) res.vOffValue = +((v.y0 - P.t) - (P.b - v.y1)).toFixed(2) / 2; }
           }
         }
-        // icon sharpness: share of the ink that sits in full pixels. Round 117: an icon drawn by the icon rule (soft bends, data-px)
-        // is judged by what the rule asks instead: its drawing on whole screen pixels, and an even line, measured as the darkest
-        // pixel next to each pixel of its ink (relative to the icon's darkest), the 10th percentile (low: pale spots in the line)
-        res.iconSharp = e.icons.map((ib, ii) => {
+        // where each icon's ink sits in its button (vOff / hOff, as for text); round 124: no measure of sharpness (Astra's drawings
+        // decide their own soft pixels; tests/app-icons/run.js compares them with Astra's)
+        res.iconSharp = e.icons.map((ib) => {
           const x0 = Math.floor(ib[0]), y0 = Math.floor(ib[1]), x1 = Math.ceil(ib[2]), y1 = Math.ceil(ib[3]);
-          let ext = null, ed = 0;
-          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = col(x, y); if (c && dist(c, fill) > ed) { ed = dist(c, fill); ext = c; } }
-          if (!ext || ed < 30) return null;
-          let mass = 0, crisp = 0, part = 0, n = 0;
-          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = col(x, y); if (!c) continue; const v = Math.max(0, Math.min(1, blend(c, fill, ext))); if (v < 0.08) continue; mass += v; n++; if (v >= 0.8) crisp += v; else if (v > 0.2) part++; }
-          const ib2 = ink(x0, x1, y0, y1), px = e.iconPx[ii];
-          let even = null;
-          if (px && ['opacity', 'textA', 'brush', 'shSoft', 'shHard', 'shGlow'].indexOf(px) < 0) { // (fills, not lines: the opacity dots fade on purpose, the A's bar is the text colour, the brush's bristles a grey tone, the Shadow menu's shadows grey and soft)
-            const V = (x, y) => { const c = col(x, y); return c ? Math.max(0, Math.min(1, blend(c, fill, ext))) : 0; }, near = [];
-            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (V(x, y) >= 0.2) { let m = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) m = Math.max(m, V(x + i, y + j)); near.push(m); }
-            near.sort((a, b) => a - b); even = near.length ? +near[Math.floor(near.length * 0.1)].toFixed(2) : null;
-          }
-          return { px, even, whole: Math.abs(ib[0] - Math.round(ib[0])) < 0.02 && Math.abs(ib[1] - Math.round(ib[1])) < 0.02, sharp: +(crisp / mass).toFixed(2), part, n, vOff: ib2 ? +(((ib2.y0 - P.t) - (P.b - ib2.y1)) / 2).toFixed(2) : null, hOff: ib2 && e.kind !== 'field' ? +(((ib2.x0 - P.l) - (P.r - ib2.x1)) / 2).toFixed(2) : null };
+          const ib2 = ink(x0, x1, y0, y1);
+          if (!ib2) return null;
+          return { vOff: +(((ib2.y0 - P.t) - (P.b - ib2.y1)) / 2).toFixed(2), hOff: e.kind !== 'field' ? +(((ib2.x0 - P.l) - (P.r - ib2.x1)) / 2).toFixed(2) : null };
         });
       }
       res.parentKey = e.parentKey; res.ctlName = e.ctlName;
@@ -212,103 +201,18 @@
     });
     return res;
   };
-  // Round 119 (his report at 125 %: the construction cross's dot off its crossing, the snap point's ring not cut into four
-  // equal quarters; the cause: a picture tile squeezed its picture 0.3 px, so the whole drawing was scaled). Every shown icon
-  // is drawn at its own size ('icon squeezed' otherwise), and the marks are measured on the screen image: a ring with a cross
-  // (snap point, zero point) and the cross with its dot are mirror images of themselves about the cross's column and row
-  // (the snap point's grey arms lie on them; the share of ink that differs from its mirror pixel, at most 0.12); the dot of
-  // the construction line lies on its red line (the distance of the dot's middle from the line through the red pixels, at
-  // most 0.35 screen px).
-  // Round 121 (his report on a 4K screen at 150 %: pale "shadow" lines beside the hand's fingers; the walls lay between pixels,
-  // a softening made for 100 %). At 125 and 150 % every straight line of an icon lies on its own pixels: on the screen image,
-  // a horizontal or vertical run of at least 4 screen px shared by two pixel columns (or rows) with nothing beside them, its
-  // two shares steady along the run, is a line between two pixels (both pale) or a line with a pale one beside it. The ink is
-  // measured against the icon's own background (the commonest colour round it) relative to its darkest pixel.
-  A.offPixels = async function (dataUrl, rootSels) {
-    const k = document.documentElement.dataset.px; if (k !== '125' && k !== '150') return [];
-    const img = new Image(); img.src = dataUrl; await img.decode();
-    const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
-    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
-    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
-      if (seen.has(g) || !vis(g) || g.dataset.px === 'opacity') return; seen.add(g);
-      const r = g.getBoundingClientRect(), x0 = Math.max(0, Math.floor(r.left * d) - 2), y0 = Math.max(0, Math.floor(r.top * d) - 2), x1 = Math.min(W, Math.ceil(r.right * d) + 2), y1 = Math.min(H, Math.ceil(r.bottom * d) + 2);
-      const w = x1 - x0, h = y1 - y0; if (w < 6 || h < 6) return;
-      const px = (x, y) => { const p = ((y0 + y) * W + x0 + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
-      const count = new Map(); let bg = null, best = 0;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = px(x, y).join(','), n = (count.get(q) || 0) + 1; count.set(q, n); if (n > best) { best = n; bg = q; } }
-      bg = bg.split(',').map(Number);
-      const ink = new Float32Array(w * h); let mx = 0;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = px(x, y), v = Math.max(Math.abs(q[0] - bg[0]), Math.abs(q[1] - bg[1]), Math.abs(q[2] - bg[2])); ink[y * w + x] = v; if (v > mx) mx = v; }
-      if (mx < 30) return;
-      const found = [];
-      const scan = (vert) => {
-        const n1 = vert ? w : h, n2 = vert ? h : w, I = (a, b) => (a < 0 || a >= n1) ? 0 : ink[vert ? b * w + a : a * w + b] / mx;
-        for (let a = 0; a < n1 - 1; a++) {
-          let run = [];
-          const flush = () => {
-            if (run.length >= 4) { const rg = (i) => Math.max(...run.map((q) => q[i])) - Math.min(...run.map((q) => q[i])); if (rg(1) <= 0.15 && rg(2) <= 0.15) found.push((vert ? 'upright line at x ' : 'level line at y ') + (a + 1 - (vert ? x0 - Math.floor(r.left * d) + 2 : y0 - Math.floor(r.top * d) + 2)) + ', ' + run.length + ' px: ' + run[0][1].toFixed(2) + ' / ' + run[0][2].toFixed(2)); }
-            run = [];
-          };
-          for (let b = 0; b < n2; b++) {
-            const p = I(a, b), q = I(a + 1, b), lo = Math.min(p, q);
-            if (lo >= 0.08 && lo < 0.85 && p + q >= 0.6 && p + q <= 1.6 && I(a - 1, b) < 0.08 && I(a + 2, b) < 0.08) run.push([b, p, q]); else flush();
-          }
-          flush();
-        }
-      };
-      scan(true); scan(false);
-      if (found.length) { const host = g.closest('button, label, [data-title], .k, kbd') || g; res.push({ kind: 'icon line off its pixels', name: name(host) + (g.dataset.px ? ' (' + g.dataset.px + ')' : ''), where: found.slice(0, 3).join('; ') }); }
-    }));
-    return res;
-  };
-  const MARKS = { snappt: 'ring', snappt16: 'ring', origin: 'ring', xcross: 'ring', xline: 'dotLine', xline16: 'dotLine' };
-  A.marks = async function (dataUrl, rootSels) {
-    const img = new Image(); img.src = dataUrl; await img.decode();
-    const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, W, H).data, d = devicePixelRatio;
-    const col = (x, y) => { const p = (y * W + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
-    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
-    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
-      if (seen.has(g) || !vis(g)) return; seen.add(g);
-      const r = g.getBoundingClientRect(), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
-      const host = g.closest('button, label, [data-title], .k, kbd') || g;
-      if (w && h && (Math.abs(r.width - w) > 0.02 || Math.abs(r.height - h) > 0.02)) res.push({ kind: 'icon squeezed', name: name(host) + (g.dataset.px ? ' (' + g.dataset.px + ')' : ''), where: 'shown ' + r.width.toFixed(2) + ' x ' + r.height.toFixed(2) + ' of ' + w + ' x ' + h });
-      const how = MARKS[g.dataset.px]; if (!how) return;
-      const x0 = Math.max(0, Math.floor(r.left * d)), y0 = Math.max(0, Math.floor(r.top * d)), x1 = Math.min(W, Math.ceil(r.right * d)), y1 = Math.min(H, Math.ceil(r.bottom * d));
-      const bg = col(x0, y0); // the corner of the icon's square: its background
-      const ink = (c) => Math.max(Math.abs(c[0] - bg[0]), Math.abs(c[1] - bg[1]), Math.abs(c[2] - bg[2])) / 255;
-      const V = (x, y) => (x < x0 || y < y0 || x >= x1 || y >= y1 ? 0 : ink(col(x, y)));
-      if (how === 'ring') {
-        let bc = -1, bcn = -1, br = -1, brn = -1;
-        for (let x = x0; x < x1; x++) { let n = 0; for (let y = y0; y < y1; y++) n += V(x, y) > 0.3 ? 1 : 0; if (n > bcn) { bcn = n; bc = x; } }
-        for (let y = y0; y < y1; y++) { let n = 0; for (let x = x0; x < x1; x++) n += V(x, y) > 0.3 ? 1 : 0; if (n > brn) { brn = n; br = y; } }
-        let sx = 0, dx = 0, sy = 0, dy = 0;
-        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-          const v = V(x, y); if (v < 0.04) continue;
-          if (y !== br) { sx += v; dx += Math.abs(v - V(2 * bc - x, y)); }
-          if (x !== bc) { sy += v; dy += Math.abs(v - V(x, 2 * br - y)); }
-        }
-        const ax = sx ? dx / sx : 0, ay = sy ? dy / sy : 0;
-        if (ax > 0.12 || ay > 0.12) res.push({ kind: 'mark off', name: name(host) + ' (' + g.dataset.px + ')', where: 'not a mirror image of itself about its cross: left / right ' + ax.toFixed(2) + ', up / down ' + ay.toFixed(2) });
-        res.push({ kind: 'mark', name: name(host) + ' (' + g.dataset.px + ')', ax: +ax.toFixed(3), ay: +ay.toFixed(3) });
-      } else {
-        // the red line (stroke much redder than grey) and the dot (ink that is not red)
-        const red = [], dot = [];
-        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-          const c = col(x, y), v = ink(c); if (v < 0.1) continue;
-          const rr = (c[0] - Math.max(c[1], c[2])) - (bg[0] - Math.max(bg[1], bg[2]));
-          if (rr > 40) red.push([x + 0.5, y + 0.5, rr]); else if (v > 0.3) dot.push([x + 0.5, y + 0.5, v]);
-        }
-        if (red.length < 4 || !dot.length) return;
-        const cen = (a) => { const s = a.reduce((t, p) => t + p[2], 0); return [a.reduce((t, p) => t + p[0] * p[2], 0) / s, a.reduce((t, p) => t + p[1] * p[2], 0) / s]; };
-        const dc = cen(dot), far = red.filter((p) => Math.hypot(p[0] - dc[0], p[1] - dc[1]) > 3 * d);
-        const rc = cen(far); let sxx = 0, sxy = 0, syy = 0;
-        far.forEach((p) => { const a = p[0] - rc[0], b = p[1] - rc[1]; sxx += p[2] * a * a; sxy += p[2] * a * b; syy += p[2] * b * b; });
-        const th = 0.5 * Math.atan2(2 * sxy, sxx - syy), dist = Math.abs(-(dc[0] - rc[0]) * Math.sin(th) + (dc[1] - rc[1]) * Math.cos(th));
-        if (dist > 0.35) res.push({ kind: 'mark off', name: name(host) + ' (' + g.dataset.px + ')', where: 'the dot ' + dist.toFixed(2) + ' screen px off its line' });
-        res.push({ kind: 'mark', name: name(host) + ' (' + g.dataset.px + ')', dist: +dist.toFixed(3) });
-      }
+  // Round 124 (Astra's icons, js/drafting-icons.js): every shown icon's picture lies on whole screen pixels (within 0.02, the
+  // browser's 1/64 px step) and is drawn at its own size, N x N screen pixels (one square of its drawing = one screen pixel;
+  // squeezed or stretched by its layout, every square would be scaled). Its pixels against Astra's: tests/app-icons/run.js.
+  A.iconPlace = function (rootSels) {
+    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set(), d = devicePixelRatio;
+    roots.forEach((root) => root.querySelectorAll('draft-pixel-icon').forEach((e) => {
+      const g = e.firstElementChild; if (seen.has(e) || !g || !vis(g)) return; seen.add(e);
+      const r = g.getBoundingClientRect(), n = +(g.getAttribute('viewBox') || '0 0 0').split(' ')[2], host = e.closest('button, label, [data-title], .k, kbd') || e;
+      const who = name(host) + ' (' + e.dataset.icon + ')';
+      if (Math.abs(r.width * d - n) > 0.02 || Math.abs(r.height * d - n) > 0.02) res.push({ kind: 'icon squeezed', name: who, where: 'shown ' + (r.width * d).toFixed(2) + ' x ' + (r.height * d).toFixed(2) + ' screen px of ' + n });
+      const fx = r.left * d - Math.round(r.left * d), fy = r.top * d - Math.round(r.top * d);
+      if (Math.abs(fx) > 0.02 || Math.abs(fy) > 0.02) res.push({ kind: 'icon off its pixels', name: who, where: fx.toFixed(2) + ', ' + fy.toFixed(2) });
     }));
     return res;
   };
@@ -402,9 +306,6 @@
     }));
     return res;
   };
-  // Round 87b (his report: the "Text in the middle" icon looked blurry; its two lines lay on whole numbers): every icon of the
-  // open scene, from its drawing as written (before the redraw for 125 / 150 %), drawn 1:1 on its grid: a straight 1 px line
-  // (horizontal or vertical, stroked) must lie on a half pixel (x.5), else it is smeared over two pixels at every scaling.
   // Round 87b: every line width sample (.wline) against its pill (the button's padding box), in screen pixels as painted
   // (box edges rounded to whole screen pixels): how far its middle is from the pill's middle
   A.samples = function (rootSels) {
@@ -414,79 +315,6 @@
       const r = btn.getBoundingClientRect(), cs = getComputedStyle(btn), q = s.getBoundingClientRect(), R = (v) => Math.round(v * d);
       const pt = R(r.top + parseFloat(cs.borderTopWidth)), pb = R(r.bottom - parseFloat(cs.borderBottomWidth));
       res.push({ kind: 'sample', name: name(btn), vOff: ((R(q.top) - pt) - (pb - R(q.bottom))) / 2, h: R(q.bottom) - R(q.top), pill: pb - pt });
-    }));
-    return res;
-  };
-  // Round 117 (the softer icon colour): every shown icon's colour is a share of its own colour (the colour of the element it
-  // sits in, or --icon-ink) over the colour really behind it (the backgrounds from the icon upwards laid over each other); a
-  // surface whose --icon-bg (css/menus.css) does not name its background shows here. Round 119 (one black level): the svg's
-  // colour, used by its soft lines (class isoft), is --icon-curve of it; every other part --icon-crisp (css/style.css).
-  A.iconColours = function (rootSels) {
-    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
-    const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return Array.from(cx.getImageData(0, 0, 1, 1).data).slice(0, 3); };
-    const root = getComputedStyle(document.documentElement), crisp = parseFloat(root.getPropertyValue('--icon-crisp')), curve = parseFloat(root.getPropertyValue('--icon-curve'));
-    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
-      if (seen.has(g) || !vis(g)) return; seen.add(g);
-      const list = [];
-      for (let p = g.parentElement; p; p = p.parentElement) {
-        const m = getComputedStyle(p).backgroundColor.match(/[\d.]+/g).map(Number), a = m.length > 3 ? m[3] : 1;
-        if (a > 0) list.push([m[0], m[1], m[2], a]); if (a >= 1) break;
-      }
-      let bg = [255, 255, 255];
-      for (let i = list.length - 1; i >= 0; i--) { const c = list[i]; bg = bg.map((v, k) => v * (1 - c[3]) + c[k] * c[3]); }
-      const own = getComputedStyle(g).getPropertyValue('--icon-ink').trim(), ink = rgb(own || getComputedStyle(g.parentElement).color);
-      const host = g.closest('button, label, [data-title], .k, kbd') || g;
-      const check = (el, share, what) => {
-        const now = rgb(getComputedStyle(el).color), want = ink.map((v, k) => share * v + (1 - share) * bg[k]), dev = Math.max(...now.map((v, k) => Math.abs(v - want[k])));
-        if (dev > 2.5) res.push({ kind: 'icon colour', name: name(host) + ' (' + what + ')', where: 'is ' + now.join(',') + ', wants ' + want.map(Math.round).join(',') });
-      };
-      check(g, curve, 'soft lines');
-      const part = Array.from(g.querySelectorAll('path, circle, ellipse, rect, line, polyline, polygon')).find((e) => !e.closest('.isoft'));
-      if (part) check(part, crisp, 'crisp lines');
-    }));
-    return res;
-  };
-  A.blurry = function (rootSels) {
-    const roots = [].concat(...rootSels.map((s) => Array.from(document.querySelectorAll(s)))).filter(vis), res = [], seen = new Set();
-    const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    roots.forEach((root) => root.querySelectorAll('svg').forEach((g) => {
-      if (seen.has(g) || !vis(g)) return; seen.add(g);
-      const vb = (g._vb || g.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(g.getAttribute('width')), h = parseFloat(g.getAttribute('height'));
-      if (vb.length !== 4 || w !== vb[2] || h !== vb[3]) return; // no grid, or scaled anyway
-      tmp.innerHTML = g._src != null ? g._src : g.innerHTML;
-      const rootSw = parseFloat(g._sw != null ? g._sw : g.getAttribute('stroke-width') || 1), rootStroke = g.getAttribute('stroke');
-      const bad = new Set();
-      tmp.querySelectorAll('path, line, rect').forEach((e) => {
-        const up = (a, dflt) => { for (let p = e; p && p !== tmp; p = p.parentElement) if (p.getAttribute(a) != null) return p.getAttribute(a); return dflt; };
-        const st = up('stroke', rootStroke);
-        if (!st || st === 'none') return;
-        const sw = parseFloat(up('stroke-width', rootSw));
-        if (Math.abs(sw - 1) > 0.01) return; // 2 px lines lie on whole numbers
-        const whole = (v) => Math.abs(v - Math.round(v)) < 0.01;
-        if (e.nodeName === 'line') {
-          const x1 = +e.getAttribute('x1'), y1 = +e.getAttribute('y1'), x2 = +e.getAttribute('x2'), y2 = +e.getAttribute('y2');
-          if (y1 === y2 && whole(y1)) bad.add('y ' + y1); if (x1 === x2 && whole(x1)) bad.add('x ' + x1);
-          return;
-        }
-        if (e.nodeName === 'rect') { const x = +e.getAttribute('x'), y = +e.getAttribute('y'); if (whole(x)) bad.add('x ' + x); if (whole(y)) bad.add('y ' + y); return; }
-        const tok = (e.getAttribute('d') || '').match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g) || [];
-        let i = 0, c = '', x = 0, y = 0, sx = 0, sy = 0;
-        const num = () => parseFloat(tok[i++]);
-        while (i < tok.length) {
-          if (/[a-zA-Z]/.test(tok[i])) c = tok[i++];
-          const C = c.toUpperCase(), rel = c !== C;
-          if (C === 'M' || C === 'L') { let X = num(), Y = num(); if (rel) { X += x; Y += y; } if (C === 'L') { if (Y === y && whole(Y)) bad.add('y ' + Y); if (X === x && whole(X)) bad.add('x ' + X); } else { sx = X; sy = Y; c = rel ? 'l' : 'L'; } x = X; y = Y; }
-          else if (C === 'H') { let X = num(); if (rel) X += x; if (whole(y)) bad.add('y ' + y); x = X; }
-          else if (C === 'V') { let Y = num(); if (rel) Y += y; if (whole(x)) bad.add('x ' + x); y = Y; }
-          else if (C === 'Z') { x = sx; y = sy; }
-          else { // curves and arcs: skip their numbers, keep the end point
-            const n = { C: 6, S: 4, Q: 4, T: 2, A: 7 }[C] || 1, v = []; for (let k = 0; k < n; k++) v.push(num());
-            if (v.length >= 2) { const X = v[v.length - 2], Y = v[v.length - 1]; x = rel ? x + X : X; y = rel ? y + Y : Y; }
-          }
-        }
-      });
-      if (bad.size) { const host = g.closest('button, label, [data-title], .k') || g; res.push({ kind: 'blurry line', name: name(host), where: Array.from(bad).join(', ') }); }
     }));
     return res;
   };

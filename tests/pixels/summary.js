@@ -5,6 +5,7 @@
 // Add one only after looking at it zoomed at 100 / 125 / 150 %, light and dark; say why.
 const KNOWN = [
   [/#btnBrush|tintModeBtns button "The lines keep|textPop span "Align"|textAlignRow span "Align"|convPop span "Type"|hatchAngRow span "Angle"|#setPane button "Light"/, 'a word with g, p or y: its ink box reaches below the line'],
+  [/#btnAlign/, 'the drawing of Align left (round 124): its edge line at 1.5 of 16 units, so its ink sits left in its square; the square is where the old icon was (the drawing is not re-fitted)'],
   [/#btnTextColor/, 'the bar under the A is the text colour (dark on dark in dark mode is not seen as ink)'],
   [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],
@@ -46,12 +47,8 @@ module.exports = function (R) {
     // round 87b (his report): a line width sample sits exactly in the middle of its pill (its thickness has the pill's parity,
     // ui-bars.js sizeWidthSamples); only the 1 px hairline (the thinnest, 0.25 mm since round 90) at 100 % is half a pixel off, his choice
     if (r.kind === 'sample') { if (Math.abs(r.vOff) > 0.01 && !(r.scale === 1 && /"0\.25 mm"/.test(r.name))) put('line width sample not exactly in the middle of its pill, up / down (screen px, + = low)', 'problem', who, sc, r.vOff); return; }
-    if (r.kind === 'icon colour') { put('icon colour not its tone (--icon-crisp / --icon-curve) of its colour over the background behind it (a surface missing in css/menus.css --icon-bg)', 'problem', who, sc, r.where); return; } // round 117
-    if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: the whole drawing scaled, soft and off)', 'problem', who, sc, r.where); return; } // round 119
-    if (r.kind === 'mark off') { put('mark not centred (a ring with a cross not a mirror image of itself, a dot off its line)', 'problem', who, sc, r.where); return; } // round 119
-    if (r.kind === 'mark') return; // round 119: the measured values, for report.json
-    if (r.kind === 'icon line off its pixels') { put('icon with a straight line between two pixels or a pale line beside it (125 / 150 %: every straight line on its own pixels)', 'problem', who, sc, r.where); return; } // round 121
-    if (r.kind === 'blurry line') { put('icon with a straight 1 px line on a whole number (smeared over two pixels; lines go on x.5)', 'problem', who, sc, r.where); return; } // round 87b
+    if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: every square of the drawing scaled)', 'problem', who, sc, r.where); return; } // round 119
+    if (r.kind === 'icon off its pixels') { put('icon picture not on whole screen pixels (screen px off, left / top)', 'problem', who, sc, r.where); return; } // round 124
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
       const m4 = (v) => Math.abs(v / 4 - Math.round(v / 4)) < 0.01;
       if (!m4(r.w) || !m4(r.h)) put('number field not a multiple of 4 px (width x height, CSS px)', 'problem', who, sc, r.w + ' x ' + r.h);
@@ -71,25 +68,6 @@ module.exports = function (R) {
     (r.iconSharp || []).forEach((s) => { if (s && s.vOff != null && r.kind !== 'option') off('icon not in the middle of its button, up / down', s.vOff); });
     if (r.iconOnly && r.kind === 'button' && r.p && !/toolbar/.test(r.name) && Math.abs((r.p[2] - r.p[0]) - (r.p[3] - r.p[1])) === 1) put('icon button 1 px from square', 'check', who, sc, (r.p[2] - r.p[0]) + ' x ' + (r.p[3] - r.p[1]));
   });
-  // icon sharpness per scaling: the share of each icon's ink in full pixels (1 = every pixel fully drawn)
-  const sharp = {};
-  // round 117: the icons drawn by the icon rule (soft bends) are not in this median; for them: on whole pixels, an even line
-  const even = {};
-  R.forEach((r) => (r.iconSharp || []).forEach((s) => {
-    if (!s) return;
-    if (!s.px) { (sharp[scaleName(r)] = sharp[scaleName(r)] || []).push(s.sharp); return; }
-    (even[scaleName(r)] = even[scaleName(r)] || []).push(s.even);
-    if (!s.whole) put('icon drawn by the icon rule not on whole screen pixels', 'problem', r.scene + ': ' + r.name + ' [' + s.px + ']', scaleName(r), 'off');
-    if (!r.greyed && s.even != null && s.even < 0.55) put('icon drawn by the icon rule uneven (pale spots: darkest pixel next to its ink, 10th percentile)', 'problem', r.scene + ': ' + r.name + ' [' + s.px + ']', scaleName(r), s.even);
-  }));
-  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
-  console.log('Icon sharpness (median share of ink in full pixels; should be about the same at every scaling, 100 %: about 0.72):');
-  Object.keys(sharp).sort().forEach((k) => {
-    const m = med(sharp[k]); console.log('   ' + k.padEnd(14) + m.toFixed(2) + '  (' + sharp[k].length + ' icons)');
-    if (m < 0.65) put('icons soft', 'problem', 'median ' + m.toFixed(2), k, m);
-  });
-  console.log('Icons drawn by the icon rule, evenness (10th percentile of the darkest pixel next to their ink; about 0.7, at least 0.55):');
-  Object.keys(even).sort().forEach((k) => { const v = even[k].filter((x) => x != null); console.log('   ' + k.padEnd(14) + (v.length ? med(v).toFixed(2) + ', lowest ' + Math.min(...v).toFixed(2) : '-') + '  (' + even[k].length + ' icons)'); });
   let problems = 0, checks = 0;
   Object.keys(items).forEach((cat) => {
     const list = Object.entries(items[cat]);

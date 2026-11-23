@@ -283,7 +283,7 @@
         } else if (hit && DT.closedLine(hit)) ctxItem(box, 'Continue line', '', false, null); // round 80: a closed line has no end (greyed, not hidden)
         // round 31: a pipe's corner gets its own bend; lines and open polylines become pipes
         const corner = hit && hit.pipe ? DT.pipeCornerAt(hit, DT.fromScreen(sp), 8 / DT.view.zoom) : -1;
-        if (corner > 0) ctxItem(box, 'Bend at this corner', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, function (btn) { bendSub(btn, hit, corner); });
+        if (corner > 0) ctxItem(box, 'Bend at this corner', svg(ICON.sub, 14), true, null, function (btn) { bendSub(btn, hit, corner); });
         const toPipe = sel.filter(pipeable);
         if (hit && pipeable(hit) && toPipe.length) {
           const makePipes = function () {
@@ -307,12 +307,12 @@
         if (hit && ((DT.reversible(hit) && rev.length) || DT.isConv(hit) || DT.closedLine(hit))) DT.preview.attach(ctxItem(box, 'Reverse direction', '', (rev.length + cflip.length) > 0 && !rev.concat(convs).some(locked), reverse), reverse, 'reverse');
         if (hit && DT.isConv(hit) && convs.length) { // round 57: the arrows (submenu) and the label of the selected conveyors
           const cl = !convs.some(locked);
-          ctxItem(box, 'Arrows', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), cl, null, function (btn) { convArrowSub(btn, convs); });
+          ctxItem(box, 'Arrows', svg(ICON.sub, 14), cl, null, function (btn) { convArrowSub(btn, convs); });
           labelItem(DT.isConv, function (x) { return x.conv.label && !!x.text; }, DT.setConv, 'convLabel');
         }
         if (hit && DT.isPipe(hit) && sel.some(DT.isPipe)) labelItem(DT.isPipe, function (x) { return !!x.pipe.label; }, DT.setPipe, 'pipeLabel'); // round 82: pipes too
         if (sel.filter(DT.joinable).length > 1) DT.preview.attach(ctxItem(box, 'Join lines', 'J', !sel.some(function (x) { return x.locked; }), function () { DT.joinLines(); }), 'joinLines');
-        if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg('<path d="M5.5 3.5L9 7l-3.5 3.5"/>', 14, 14), true, null, shapeSub);
+        if (sel.some(function (x) { return x.type === 'box'; })) ctxItem(box, 'Shape', svg(ICON.sub, 14), true, null, shapeSub);
         // round 63 (his wish): one click takes the fill or the hatch off; shown when a selected object has one (like Join lines,
         // Shape), on all selected objects that have it (the others stay as they are), one undo step; as choosing no fill / Off
         // in the bar (the tool that draws each kind remembers it), also on locked objects (style changes work on them)

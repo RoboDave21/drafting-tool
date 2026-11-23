@@ -13,7 +13,6 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.resolve(__dirname, '..', '..');
 const URL = process.env.DTURL || 'file:///' + path.join(ROOT, 'index.html').replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:');
 const OUT = process.env.DTOUT || path.join(os.tmpdir(), 'dtool-pixels', new Date().toISOString().replace(/[:.]/g, '-'));
-fs.mkdirSync(OUT, { recursive: true });
 const PAGE = fs.readFileSync(path.join(__dirname, 'page-audit.js'), 'utf8');
 const scales = (process.argv[2] || '1,1.25,1.5').split(',').map(Number);
 const themes = (process.argv[3] || 'light,dark').split(',');
@@ -63,7 +62,9 @@ async function drawRect(b) {
     window.__pic = s.id; DT.sel = new Set([window.__rect]); DT.commit(); return 1; })()`);
 }
 
-async function scene(b, name) {
+// opens a screen as he would (the bars, a menu, a panel, a dialog …) and returns the selectors of what it shows (the icon
+// test, tests/app-icons/run.js, opens the same screens)
+async function open(b, name) {
   await mouse(b, 900, 700); await sleep(250);
   await b.evalJs('DT.ui.closeHoverPanels(); DT.ui.closePops(); if (DT.colorPicker.isOpen()) DT.colorPicker.close(false); document.querySelectorAll("dialog[open]").forEach(d => d.close()); if (DT.array.active()) DT.array.cancel(); DT.doc.shapes = DT.doc.shapes.filter(s => s.type !== "conv"); delete DT.byId(window.__pic).locked; document.getElementById("toast").style.display = "none"; DT.sel = new Set([window.__rect]); DT.commit(); 1');
   await b.evalJs('(function(){ if (window.__picPos) { Object.assign(DT.byId(window.__pic), window.__picPos); window.__picPos = null; DT.commit(); } return 1; })()'); // ctxPic moved it into view
@@ -168,14 +169,18 @@ async function scene(b, name) {
     roots = ['#toast'];
   }
   await b.evalJs('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1'); // no focus ring
+  return roots;
+}
+
+async function scene(b, name) {
+  const roots = await open(b, name);
   await frames(b); await sleep(250); await frames(b);
   const list = JSON.parse(await b.evalJs('JSON.stringify(AUD.collect(' + JSON.stringify(roots) + '))'));
   const shot = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
   const url = JSON.stringify('data:image/png;base64,' + shot.data);
   const res = JSON.parse(await b.evalJs('AUD.analyze(' + url + ').then(JSON.stringify)'));
   const rings = JSON.parse(await b.evalJs('AUD.rings(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'));
-  const marks = JSON.parse(await b.evalJs('AUD.marks(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)')) // round 119
-    .concat(JSON.parse(await b.evalJs('AUD.offPixels(' + url + ', ' + JSON.stringify(roots) + ').then(JSON.stringify)'))); // round 121
+  const marks = JSON.parse(await b.evalJs('JSON.stringify(AUD.iconPlace(' + JSON.stringify(roots) + '))')); // round 124: every icon on whole pixels, at its own size
   // round 52b: every pill of every track at once, measured from the track's edges (page-audit.js AUD.tracks)
   await b.evalJs('AUD.pillsOn(true)'); await frames(b); await sleep(120); await frames(b);
   const shot2 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -184,11 +189,13 @@ async function scene(b, name) {
   const fields = JSON.parse(await b.evalJs('JSON.stringify(AUD.fields(' + JSON.stringify(roots) + '))')); // round 54
   // round 84 (a hover panel low in the toolbar reached below the window): every opened menu, panel or dialog inside the window
   const outside = JSON.parse(await b.evalJs('JSON.stringify(' + JSON.stringify(roots) + '.map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null || e && getComputedStyle(e).position === "fixed").map(e => { const r = e.getBoundingClientRect(); return { kind: "outside the window", name: (e.nodeName === "DIALOG" ? "dialog#" : "#") + e.id, l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom }; }).filter(o => o.l < -0.5 || o.t < -0.5 || o.r < -0.5 || o.b < -0.5))'));
-  const blurry = JSON.parse(await b.evalJs('JSON.stringify(AUD.blurry(' + JSON.stringify(roots) + ').concat(AUD.samples(' + JSON.stringify(roots) + '), AUD.iconColours(' + JSON.stringify(roots) + ')))')); // round 87b; round 117 the icon colours
+  const blurry = JSON.parse(await b.evalJs('JSON.stringify(AUD.samples(' + JSON.stringify(roots) + '))')); // round 87b: the line width samples
   return { list, res, rings, tracks, fields: fields.concat(outside, blurry, marks), png: shot.data, png2: shot2.data };
 }
 
-(async () => {
+module.exports = { open, ready, drawRect, frames, mouse, ALL, URL };
+if (require.main === module) (async () => {
+  fs.mkdirSync(OUT, { recursive: true });
   let port = +(process.env.DTPORT || 9633);
   const report = [];
   for (const sc of scales) {

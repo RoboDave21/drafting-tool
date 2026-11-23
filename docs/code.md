@@ -57,10 +57,8 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/colorpick.js` | `DT.colorPicker`, the own colour picker and the colour maths. |
 | `js/ui.js` | `DT.uiShared`, `$`, `apply(patch)` (all styling), `addBtn`, `rowOff`, `mark`. |
 | `js/ui-motion.js`, `js/ui-tips.js` | `DT.motion` (the sliding pill, measuring at rest) and `DT.tips` (the tooltips): [architecture.md](architecture.md). |
-| `js/ui-icons-px.js` | The icons drawn by the icon rule (Set K's, copied from `tests/icons/set-k/`), drawn for each scaling in screen px: `pxSvg(name, size)`, `drawPx` (called by `pixelIcon`), `pxKit` (the helpers, `axisMap`: the grid `pixelIcon` also uses, `fn(name)`: a drawing for its smaller twin), `ISOFT_TONE` (the soft lines' tone curve, the filters `#isoftL` / `#isoftD` it adds to the page) ([design/icons.md](design/icons.md), "The rule's icons in the app", "Soft lines sharp: the tone curve"). |
-| `js/ui-icons-bars.js` | The other icons of the bars drawn by the icon rule (round 118a), one table row per scaling, added with `pxAdd` ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
-| `js/ui-icons-menus.js` | The icons of menus, panels and dialogs drawn by the icon rule (round 118b), one table row per scaling, the 16 px twins of toolbar icons as the toolbar's drawings with their own values, added with `pxAdd` ([design/icons.md](design/icons.md), "The rule's icons in the app"). |
-| `js/ui-icons.js` | `svg()`, the icons `ICON` (16 px) and `TOOL_ICON` (20 px; an entry `{ px: name }` is drawn by ui-icons-px.js), `opacityIcon(d)`. |
+| `js/drafting-icons.js` | ChatGPT Astra's icons and renderer, a byte-for-byte copy of `tests/icons/fresh-start/astra/drafting-icons.js` (never edited here: [design/icons.md](design/icons.md)): `DraftIcons.drawings`, `DraftIcons.create`, the element `<draft-pixel-icon>`. |
+| `js/ui-icons.js` | `svg(id, size)` (an icon's markup), `ICON` and `TOOL_ICON` (the app's icons by Astra's id), `iconOnPixels(el, dpr)`; lets Astra's element take its drawing from the markup. |
 | `js/ui-colours.js` | The colour rows: the palettes, Edit colour… / Reset, the own colour. |
 | `js/ui-popups.js` | Click menus (`popup`, `closePops`), hover panels (`hoverPanel`), the right-click menu (`contextMenu`, `menu`). |
 | `js/ui-bars.js` | The toolbar (`TOOLS`, `HINTS`), the style bar and its menus, the top bar (not the gear: settings.js). |
@@ -69,7 +67,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-pictures.js` | The Image / PDF menus. |
 | `js/ui-dialogs.js` | Dialogs (`openDialog`, Cancel and Enter), `DT.toast` (round 123: an optional button `act`). |
 | `js/ui-refresh.js` | `refresh()` (`DT.ui.refresh()`): every control follows the selection and the tool; the bottom bar; `DT.ui`. |
-| `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels`, `pixelIcon`, `fitToolbar`, `evenPills`. |
+| `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels` (icons by their picture), `fitToolbar`, `evenPills`. |
 | `js/ui-keys.js` | `TOOL_KEYS`, keydown / keyup, Space = repeat (`REPEAT_TOOLS`), the leave question, ⌀ / ∅ → Ø. |
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |
 | `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Files, Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
@@ -83,7 +81,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `css/bars.css` | Bars, buttons, number fields, switches `.seg`, colour squares. |
 | `css/panels.css` | Colour picker, hover panels, right-click menu, Array panel. |
 | `css/menus.css` | Dialogs, menus, tooltips; at its end the nudges per scaling and reduced motion. |
-| `tests/pixels/`, `tests/text-menu/`, `tests/render/` | The pixel, Text menu and render tests (`cdp.js` starts the headless Edge for all three): [testing.md](testing.md). |
+| `tests/pixels/`, `tests/text-menu/`, `tests/render/`, `tests/app-icons/` | The pixel, Text menu, render and icon tests (`cdp.js` starts the headless Edge for all; the icon test opens the pixel test's screens, `audit.js` `open`): [testing.md](testing.md). |
 | `tools/icon-editor/` | The icon editor, a helper page (not the app): `index.html`, `editor.js`, `editor.css`; `iconmap.js` (`iconFromMap(map)`, the renderer of his pixel maps); `app-icons.js` (every icon the app shows, made by `collect.js`). Its README. |
 | `tests/budgets.js` | The size budgets: `node tests/budgets.js` lists every file over its budget ([testing.md](testing.md), "Size budgets"). |
 | `tests/test-app.js` | Sets up "Drafting Tool (test)" on this PC: [testing.md](testing.md), "The test app". |
