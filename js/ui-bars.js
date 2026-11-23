@@ -36,7 +36,7 @@
     pan: 'Drag to move the view.',
     text: 'Click where the text should go.',
     call: 'Callout: click the object (the dot or the arrow goes there), then where the number or the note goes, or drag from one to the other. Guides: horizontal, vertical, straight on, 90°; Shift: 15° steps, Alt: no snapping. Then type: Enter keeps the number; in a note Enter is a new line, Esc or a click outside finishes it. Style: rest the mouse on the Callout button.',
-    height: 'Height mark: click the point (a section mark: the tip of its triangle goes there; a top view mark: the centre of its target), or press there and drag to place the mark beside it, joined by a thin line (a section mark only sideways, on the same level). A clicked mark stays one piece; a dragged one keeps its line. Then type the height in metres (2.75 becomes +2.75, 0 becomes ±0.00) and press Enter; Esc drops it. Alt: no snapping. The kind: rest the mouse on the Callout button.',
+    height: 'Height mark: click the point, or press there and drag for a mark with a line. Type the height, Enter. Esc drops it.', // round 122d: short (his wish)
     line: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     arrow: 'Click the start and then the end, or drag from one to the other. Hold Shift for 15° steps.',
     pline: 'Click point after point. Enter, double-click or right-click: finish. Backspace: last point back. Click the first point: closed shape. Shift: 15° steps, Alt: no snapping.',

@@ -149,9 +149,9 @@
   DT.heightInfo = function (s) {
     const t = String(s.text || '').replace(/\s*\n\s*/g, ' ');
     return (s.kind === 'hsec' ? 'Height mark, section' : 'Height mark, top view') + (t ? ' "' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '"' : '')
-      + (DT.heightForm(s) === 'click' ? '. Double-click to change the text; drag it to move it.'
-        : s.kind === 'hsec' ? '. Double-click to change the text; drag the dot to move the point, the triangle or the height to slide the mark, the line to move both.'
-          : '. Double-click to change the text; drag the target to move the point, the height to move the text end, the line to move both.');
+      + (DT.heightForm(s) === 'click' ? '. Drag to move it (the dot snaps), double-click to change it.' // round 122d: short (his wish)
+        : s.kind === 'hsec' ? '. The dot moves the point, the height slides the mark, the line moves both.'
+          : '. The target moves the point, the height its end, the line both.');
   };
 
   // ---------- placing (tools.js hands the mouse over while the Callout tool places a height mark) ----------

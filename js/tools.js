@@ -156,6 +156,10 @@
   };
   function callDrag(s, which, wp, sp) {
     if (which === 'cw') return { mode: 'callw', s: s, sp: sp, moved: false };
+    if (which === 'p1' && DT.isHeight(s) && DT.heightForm(s) === 'click') { // round 122d: the dot of a clicked height mark moves it whole, its point snapping
+      const t = DT.callGeom(s).tip;
+      return { mode: 'callend', s: s, which: which, whole: true, sp: sp, moved: false, off: { x: t.x - wp.x, y: t.y - wp.y } };
+    }
     const end = which === 'p1' ? { x: s.x1, y: s.y1 } : { x: s.x2, y: s.y2 };
     return { mode: 'callend', s: s, which: which, sp: sp, moved: false, off: { x: end.x - wp.x, y: end.y - wp.y } };
   }
@@ -654,11 +658,16 @@
     } else if (d.mode === 'callend') { // round 64: one end of a callout; the text end gets the guides from the tip
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 3) d.moved = true;
       if (!d.moved) return;
-      const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
-      let q = { x: wp.x + d.off.x, y: wp.y + d.off.y };
-      q = e.shiftKey ? snapAngle(other, q, [s.id]) : snapPt(e, q, [s.id], d.which === 'p2' ? guideSet(other, piecesAt(other), 'straight on') : null);
-      if (s.kind === 'hsec') { if (d.which === 'p2') q.y = s.y1; else s.y2 = q.y; } // round 114: a section mark stays on its level
-      if (d.which === 'p1') { s.x1 = q.x; s.y1 = q.y; } else { s.x2 = q.x; s.y2 = q.y; }
+      if (d.whole) { // round 122d: a clicked height mark by its dot, the whole mark, its point snapped
+        const q = snapPt(e, { x: wp.x + d.off.x, y: wp.y + d.off.y }, [s.id], null), t = DT.callGeom(s).tip, dx = q.x - t.x, dy = q.y - t.y;
+        s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy;
+      } else {
+        const other = d.which === 'p1' ? { x: s.x2, y: s.y2 } : { x: s.x1, y: s.y1 };
+        let q = { x: wp.x + d.off.x, y: wp.y + d.off.y };
+        q = e.shiftKey ? snapAngle(other, q, [s.id]) : snapPt(e, q, [s.id], d.which === 'p2' ? guideSet(other, piecesAt(other), 'straight on') : null);
+        if (s.kind === 'hsec') { if (d.which === 'p2') q.y = s.y1; else s.y2 = q.y; } // round 114: a section mark stays on its level
+        if (d.which === 'p1') { s.x1 = q.x; s.y1 = q.y; } else { s.x2 = q.x; s.y2 = q.y; }
+      }
     } else if (d.mode === 'callw') { // round 64: the width of a note; its text wraps, its height follows
       if (Math.hypot(sp.x - d.sp.x, sp.y - d.sp.y) > 1) d.moved = true;
       const G = DT.callGeom(s);

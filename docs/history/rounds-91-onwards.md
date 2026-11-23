@@ -352,3 +352,10 @@ nothing else in this file.
 - Own choices: done by the master chat itself; everything on main went in, also the icons of rounds 117 to 121 (121 not accepted by him; Astra's icons are not in the app yet).
 - Tested: render test; the package packed as the release build does and the published one (size, SHA-512, every file equal to the project but for line ends) opened from file:// without errors; the release build passed, 2 files (3.2 MB), not marked "latest". Not tested: the update in an installed app (his try on the work PC).
 - Open: none.
+
+**Round 122d, 2026-11-23: a dot on a clicked height mark's point; shorter bottom bar texts.**
+- Agreed: his wish: the one-piece mark gets a dot at its point to drag it onto a line, snapping; a drag anywhere else still moves it; the bottom bar's text was two lines long.
+- Changed: js/render-marks.js (the `p1` handle of the click form), tools.js (`callDrag` `whole`: the dot moves the whole mark, its point snapped), height.js (`DT.heightInfo`), ui-bars.js (the tool's hint).
+- Own choices: the dot snaps like any end point (no direction guides); the texts cut to one line each at 1400 px, the full details stay in the manual.
+- Tested: real input from file:// and the test server (headless Edge): both kinds, the dot dragged near a drawn line snaps onto it, the height drag moves it whole, Ctrl+Z; the bottom bar one line while placing, selected, and both; render test unchanged. No pixel test (no control changed).
+- Open: none.
