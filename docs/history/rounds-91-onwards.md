@@ -408,3 +408,10 @@ nothing else in this file.
 - Own choices: none.
 - Tested: nothing to test (notes only).
 - Open: none.
+
+**Round 126, 2026-11-23: Tabs: name and × in the middle of the tab card, the ×'s square evenly inside.**
+- Agreed: his report (the name low, the ×'s square nearer the right edge than the top); the master chat's choice he saw: both up, the 20 px square 6 px from top, right and bottom.
+- Changed: css/bars.css (tab padding, `.x` placed by `--g6`), index.html (`--g6`), css/menus.css (name nudges at 125 / 150 %); tests/pixels (tab row check); sharp.md, files-export.md.
+- Own choices: at 125 % top and right 7 screen px, the bottom 8; the cause was round 52's measure (the open tab's box ran 2 px into the top bar), so the tab now has its own check; the × sign and the + left as they are (a question).
+- Tested: the full pixel run (the bars changed; its 125 % dark flood ran again clean; 9 problems as in the last commit: Array mm fields, conveyor width, pipe table's Remove), the tab row with the mouse on the test server and file:// (close, switch, drag, unsaved, 20 tabs); pictures before / after at 100 / 125 / 150 %. Not: render, Text menu, icon tests (nothing of theirs changed).
+- Open: the × sign and the + 1 px low (questions-for-david.md).

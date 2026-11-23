@@ -22,7 +22,8 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    multiples of 4 (top bar 6 + 24 + 6, the style bar's rows 24 with 12 between them: row gap 4 + `.brk` 4 + 4). Borders are
    fine: the browser rounds a border to whole screen pixels.
 3. **Small gaps and hairlines that cannot be a multiple of 4 use screen-pixel units** (set in `index.html`, updated when the
-   scaling changes): `--hair` = exactly 1 screen pixel, `--g2` = 2 CSS px rounded to whole screen pixels (2 / 3 / 3). A 1 px
+   scaling changes): `--hair` = exactly 1 screen pixel, `--g2` = 2 CSS px rounded to whole screen pixels (2 / 3 / 3), `--g6` = 6 CSS px rounded down to whole screen pixels
+   (6 / 7 / 9: the gaps around a tab's `×`). A 1 px
    `box-shadow` line (pill frame, colour picker edges, the squares' inner edge, the wheel's hover ring) is `var(--hair)`,
    never `1px` (a box-shadow is not rounded). A 1 px high element is
    `height: var(--hair)`. The gap around a switch pill is the option's transparent border `var(--g2)`, the same on all four

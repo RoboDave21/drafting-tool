@@ -278,6 +278,9 @@ canvas.hpic { display: block; flex: none; }
 #rectBtns button { padding-top: calc(1.5px + var(--tn, 0px)); padding-bottom: calc(5.5px - var(--tn, 0px)); }
 /* the picture tiles (an icon over its word) sat 1 to 1.5 screen px high at 125 / 150 %: 1 screen px lower there */
 :root[data-px="125"], :root[data-px="150"] { --tn: var(--hair, 1px); }
+/* a tab's name, in the middle of the tab's height at 100 %, lands 1.5 / 1 screen px high at 125 / 150 %: lower there */
+:root[data-px="125"] #tabbar .name { position: relative; top: calc(2 * var(--hair, 1px)); }
+:root[data-px="150"] #tabbar .name { position: relative; top: var(--hair, 1px); }
 
 /* ---------- round 87: prefers-reduced-motion: reduce turns every animation and transition off (section "motion" in style.css) ---------- */
 @media (prefers-reduced-motion: reduce) {

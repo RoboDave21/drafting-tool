@@ -190,7 +190,16 @@ async function scene(b, name) {
   // round 84 (a hover panel low in the toolbar reached below the window): every opened menu, panel or dialog inside the window
   const outside = JSON.parse(await b.evalJs('JSON.stringify(' + JSON.stringify(roots) + '.map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null || e && getComputedStyle(e).position === "fixed").map(e => { const r = e.getBoundingClientRect(); return { kind: "outside the window", name: (e.nodeName === "DIALOG" ? "dialog#" : "#") + e.id, l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom }; }).filter(o => o.l < -0.5 || o.t < -0.5 || o.r < -0.5 || o.b < -0.5))'));
   const blurry = JSON.parse(await b.evalJs('JSON.stringify(AUD.samples(' + JSON.stringify(roots) + '))')); // round 87b: the line width samples
-  return { list, res, rings, tracks, fields: fields.concat(outside, blurry, marks), png: shot.data, png2: shot2.data };
+  let tabRow = [];
+  if (name === 'bars') { // round 126: the mouse on the active tab's x (its tooltip hidden for the picture), its square and the name against the tab
+    const x = await rectOf(b, '#tabbar .tab.active .x');
+    await b.evalJs('document.getElementById("tip").style.visibility = "hidden"; 1');
+    await mouse(b, x[0] + x[2] / 2 - 30, x[1] + x[3] / 2); await mouse(b, x[0] + x[2] / 2, x[1] + x[3] / 2); await frames(b); await sleep(150); await frames(b);
+    const shot3 = await b.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    tabRow = JSON.parse(await b.evalJs('AUD.tabRow(' + JSON.stringify('data:image/png;base64,' + shot3.data) + ').then(JSON.stringify)'));
+    await mouse(b, 900, 700); await b.evalJs('document.getElementById("tip").style.visibility = ""; 1');
+  }
+  return { list, res, rings, tracks, fields: fields.concat(outside, blurry, marks, tabRow), png: shot.data, png2: shot2.data };
 }
 
 module.exports = { open, ready, drawRect, frames, mouse, ALL, URL };

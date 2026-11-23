@@ -47,6 +47,16 @@ module.exports = function (R) {
     // round 87b (his report): a line width sample sits exactly in the middle of its pill (its thickness has the pill's parity,
     // ui-bars.js sizeWidthSamples); only the 1 px hairline (the thinnest, 0.25 mm since round 90) at 100 % is half a pixel off, his choice
     if (r.kind === 'sample') { if (Math.abs(r.vOff) > 0.01 && !(r.scale === 1 && /"0\.25 mm"/.test(r.name))) put('line width sample not exactly in the middle of its pill, up / down (screen px, + = low)', 'problem', who, sc, r.vOff); return; }
+    // round 126 (his report): the x's hover square of the active tab as far from the tab's top as from its right edge, the bottom
+    // the same or (125 %) one more; the name in the middle of the tab's height and the x sign on one line with the +
+    if (r.kind === 'tab row') {
+      if (r.missing) { put('tab row: the active tab\'s x could not be measured (the mouse on it)', 'problem', who, sc, '-'); return; }
+      const g = r.gaps, bad = g.top !== g.right || g.bottom - g.top < 0 || g.bottom - g.top > 1 || r.tabTop;
+      if (bad) put('tab row: the x\'s square not evenly inside the tab (top / right / bottom, screen px)', 'problem', who, sc, g.top + ' / ' + g.right + ' / ' + g.bottom);
+      if (r.nameOff == null || Math.abs(r.nameOff) > 0.5) put('tab row: the name not in the middle of the tab, up / down (+ = low)', r.nameOff == null || Math.abs(r.nameOff) > 1 ? 'problem' : 'check', who, sc, r.nameOff);
+      if (r.signPlusOff == null || Math.abs(r.signPlusOff) > 1) put('tab row: the x sign not on one line with the + (+ = lower)', 'problem', who, sc, r.signPlusOff);
+      return;
+    }
     if (r.kind === 'icon squeezed') { put('icon not drawn at its own size (squeezed or stretched by its layout: every square of the drawing scaled)', 'problem', who, sc, r.where); return; } // round 119
     if (r.kind === 'icon off its pixels') { put('icon picture not on whole screen pixels (screen px off, left / top)', 'problem', who, sc, r.where); return; } // round 124
     if (r.kind === 'field size') { // round 54: the field rule (docs/design/fields.md)
@@ -60,7 +70,9 @@ module.exports = function (R) {
     // a picture tile (an icon over its word, taller than 34 px): its ink depends on the drawing, so up to 1.5 px is a check
     const tile = r.p && (r.p[3] - r.p[1]) > 34 * r.scale && r.kind === 'option';
     const off = (cat, v) => { if (v == null || Math.abs(v) <= 0.5) return; put(cat, Math.abs(v) > (tile ? 1.5 : 1) ? 'problem' : 'check', who + (tile ? ' (picture tile)' : ''), sc, v); };
-    off('text or icon not in the middle, up / down (+ = low)', r.vOff);
+    // a tab: not here (round 126): the active tab's fill runs on into the top bar, so its painted box reached 2 px too low and
+    // its name was pushed 2 px down; the tab row check above measures it against the tab's real edges
+    if (r.kind !== 'tab') off('text or icon not in the middle, up / down (+ = low)', r.vOff);
     if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
     off('value in a field not in the middle, up / down', r.vOffValue);
     if (r.kTxt && !/[gjpqy]/.test(r.kTxt)) off('letter in a field not in the middle, up / down (+ = low)', r.vOffKey); // round 52b (a word with g, p or y, like Angle: its ink reaches below the line, so it is not measured)

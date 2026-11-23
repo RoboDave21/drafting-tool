@@ -318,4 +318,33 @@
     }));
     return res;
   };
+  // round 126 (his report: the tab's name sat low, the x's square nearer the right edge than the top): with the mouse on the
+  // active tab's x, on the screen image: the x's hover square (scanned from a point a quarter inside it, away from the sign and
+  // the round corners) against the tab's painted fill (its foot runs into the top bar: the bottom is the tab row's end); the
+  // ink of the name against the tab's middle, the x sign's against the +'s (screen px, + = low)
+  A.tabRow = async function (dataUrl) {
+    const img = new Image(); img.src = dataUrl; await img.decode();
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+    const D = cx.getImageData(0, 0, img.width, img.height).data, W = img.width, H = img.height, d = devicePixelRatio;
+    const px = (x, y) => { const p = (y * W + x) * 4; return [D[p], D[p + 1], D[p + 2]]; };
+    const far = (a, b, k) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])) > k;
+    const rgb = (e) => getComputedStyle(e).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const t = document.querySelector('#tabbar .tab.active'), x = t && t.querySelector('.x'), plus = document.getElementById('tabNew');
+    if (!t || !x || !x.matches(':hover')) return [{ kind: 'tab row', name: '#tabbar the active tab', missing: true }];
+    const R = (e) => { const r = e.getBoundingClientRect(); return [r.left * d, r.top * d, r.right * d, r.bottom * d]; };
+    const same = (X, y, c) => X >= 0 && y >= 0 && X < W && y < H && !far(px(X, y), c, 2);
+    const run = (X, y, dx, dy, c) => { while (same(X + dx, y + dy, c)) { X += dx; y += dy; } return dx ? X : y; };
+    const xr = R(x), hc = rgb(x), fc = rgb(t), q = (xr[2] - xr[0]) / 4, X0 = Math.round(xr[0] + q), Y0 = Math.round(xr[1] + q);
+    const sq = [run(X0, Y0, -1, 0, hc), run(X0, Y0, 0, -1, hc), run(X0, Y0, 1, 0, hc) + 1, run(X0, Y0, 0, 1, hc) + 1];
+    const card = [run(X0, sq[1] - 1, 0, -1, fc), run(sq[2], Y0, 1, 0, fc) + 1, Math.round(R(document.getElementById('tabbar'))[3])];
+    const ink = (r, bg) => { let y0 = 1e9, y1 = -1;
+      for (let y = Math.ceil(r[1]); y < Math.floor(r[3]); y++) for (let X = Math.ceil(r[0]); X < Math.floor(r[2]); X++) if (far(px(X, y), bg, 60)) { y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+      return y1 < 0 ? null : (y0 + y1) / 2; };
+    const tr = R(t), nr = R(t.querySelector('.name')), pr = R(plus), mid = (card[0] + card[2]) / 2;
+    const name = ink([nr[0], card[0] + 1, nr[2], card[2] - 1], fc), sign = ink([sq[0] + 1, sq[1] + 1, sq[2] - 1, sq[3] - 1], hc);
+    const plusInk = ink(pr, px(Math.floor(pr[2]) - 2, Math.floor(pr[1]) + 1));
+    return [{ kind: 'tab row', name: '#tabbar the active tab', size: [sq[2] - sq[0], sq[3] - sq[1]], gaps: { top: sq[1] - card[0], right: card[1] - sq[2], bottom: card[2] - sq[3] },
+      nameOff: name == null ? null : name - mid, signPlusOff: sign == null || plusInk == null ? null : sign - plusInk, tabTop: +(tr[1] - Math.round(tr[1])).toFixed(2) }];
+  };
 })();

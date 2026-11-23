@@ -31,7 +31,9 @@ dlgPipes dlgRestore dlgPalReset dlgStyleReset dlgCloseTab dlgExport dlgHelp`, `h
 with `cut` searched), `setGeneral setUpdates setAdvanced setAbout setUpdatesWeb` (the Settings window per category; Updates and Advanced
 through a stand-in for the app's bridge, an update ready; `setUpdatesWeb` as in Edge, greyed) and `dlgSetImport dlgSetReset`, `selList` (a dialog's dropdown), `tip` and `tipLong` (a tooltip: Save with its key caps, Cut over five lines; round 83), `notice` (a notice with a button: a locked picture alone and Rotate by reference; round 123). A new menu or panel goes into `CLICK` or `HOVER`, a dialog into `DLG`;
 a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM; every opened menu, panel or dialog must lie
-inside the window (round 84). Details: `tests/pixels/README.md`.
+inside the window (round 84). The `bars` screen also checks the tab row with the mouse on the open tab's `×` (round 126): its
+square as far from the tab's top as from its right edge (the bottom the same or 1 more), the name in the middle of the
+tab, the × sign on one line with the `+`. Details: `tests/pixels/README.md`.
 
 ## Sharp at every scaling: the test pattern
 

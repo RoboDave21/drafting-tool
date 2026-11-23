@@ -22,7 +22,7 @@
 :root[data-frame=app] #tabstrip, :root[data-frame=app] .pop, :root[data-frame=app] dialog { -webkit-app-region: no-drag; }
 #tabbar .tab {
   position: relative; z-index: 0; display: flex; align-items: center; gap: 6px; flex: 0 1 auto; width: 200px; min-width: 70px; height: 32px;
-  padding: calc(4 * var(--hair, 1px)) 4px 0 12px; border-radius: 7px 7px 0 0; /* round 52: the name 2 screen px lower (it sat high) */
+  padding: 0 var(--g6, 6px) 0 12px; border-radius: 7px 7px 0 0; /* the name in the middle of the tab's height; the x's right gap */
   background: var(--tab); color: var(--text-2); cursor: default; white-space: nowrap;
 }
 #tabbar .tab:not(.active)::before { /* the hover fill: a rounded pill inside the tab, like Obsidian */
@@ -44,7 +44,9 @@
 #tabbar .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #tabbar .dot { display: none; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-line); }
 #tabbar .dirty .dot { display: block; }
-#tabbar .x { flex: none; width: 20px; height: 20px; padding: 0; border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
+/* the x's 20 px square: the same gap to the tab's top, right and bottom edge, 6 px (--g6: whole screen pixels, 6 / 7 / 9; at 125 %
+   top and right 7, the bottom takes the odd pixel: 8) */
+#tabbar .x { flex: none; align-self: flex-start; width: 20px; height: 20px; margin-top: var(--g6, 6px); padding: 0; border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }
 #tabbar .x:hover { background: var(--btn-hover); color: var(--text-strong); }
 /* round 90b: a tab dragged along the row (tabs.js); the others slide aside, the dividers and hover fills wait until it is dropped */
 #tabbar.dragging .tab { transition: transform var(--motion-base) var(--motion-ease); }

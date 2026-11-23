@@ -76,7 +76,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/io.js` | New / open / save (the desktop app by path through `dtNative.files`, and the files Windows hands over), import and the scale question, the export, app start at its end (select tool, first fit). |
 | `js/recent.js` | The desktop app: the recent drawings in a hover panel on Open ([features/windows-desktop.md](features/windows-desktop.md)). |
 | `js/backup.js` | Crash backup, the restore question, the desktop app's reopened drawings; starts the backup timer after io.js. |
-| `index.html` | Page layout (bars, toolbar, canvas, text editor, dialogs, menus, panels); loads the CSS and scripts. A `<head>` script sets `data-theme`, the screen-pixel units `--hair` / `--g2` and `data-px` before the first paint. |
+| `index.html` | Page layout (bars, toolbar, canvas, text editor, dialogs, menus, panels); loads the CSS and scripts. A `<head>` script sets `data-theme`, the screen-pixel units `--hair` / `--g2` / `--g6` and `data-px` before the first paint. |
 | `css/style.css` | First of the four (this order; later rules win): colour and motion tokens, fonts, page base. |
 | `css/bars.css` | Bars, buttons, number fields, switches `.seg`, colour squares. |
 | `css/panels.css` | Colour picker, hover panels, right-click menu, Array panel. |

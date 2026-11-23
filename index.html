@@ -24,7 +24,8 @@
   })();
   // Sizes in whole screen pixels (round 52, his wish: sharp and centred at 100 / 125 / 150 %): at 125 % one CSS px is
   // 1.25 screen px, so a 1 px hairline or a 2 px gap would fall between screen pixels. --hair is exactly one screen pixel,
-  // --g2 two CSS px rounded to whole screen pixels (2 / 3 / 3 at 100 / 125 / 150 %). Worked out again when the scaling
+  // --g2 two CSS px rounded to whole screen pixels (2 / 3 / 3 at 100 / 125 / 150 %), --g6 six CSS px rounded down to whole
+  // screen pixels (6 / 7 / 9: the gaps around a tab's x, css/bars.css). Worked out again when the scaling
   // changes (another screen, browser zoom). See docs/design/guidelines.md, "Sharp at every scaling".
   (function () {
     let last = 0;
@@ -34,6 +35,7 @@
       last = k;
       s.setProperty('--hair', (1 / d) + 'px');
       s.setProperty('--g2', (Math.round(2 * d) / d) + 'px');
+      s.setProperty('--g6', (Math.floor(6 * d + 0.001) / d) + 'px');
       document.documentElement.dataset.px = k === 1 ? '100' : k === 1.25 ? '125' : k === 1.5 ? '150' : 'other'; // text nudges per scaling (css)
       matchMedia('(min-resolution: ' + (k - 0.005) + 'dppx) and (max-resolution: ' + (k + 0.005) + 'dppx)').addEventListener('change', set, { once: true }); // fires when the scaling leaves k
       window.dispatchEvent(new Event('dt-scale')); // ui.js places and draws the icons again
