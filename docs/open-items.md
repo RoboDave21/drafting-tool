@@ -86,7 +86,7 @@ feature next pushes it over, or in the next docs round.
 2. **Layers.**
 3. **Version 3:** process flow diagrams with connectors that stay attached to shapes.
 
-## Done and released (1.0.4, 2026-11-10; 1.0.5, 2026-11-23): the desktop app (Electron)
+## Done and released (1.0.4, 2026-11-10; 1.0.5 and 1.0.6, 2026-11-23): the desktop app (Electron)
 
 His IT department blocked the old Windows helper (`Setup.cmd`, removed in round 108) on his work PC; Electron apps such as Obsidian install there per user
 without admin rights ([features/windows-desktop.md](features/windows-desktop.md), row "Desktop app"). Three rounds, agreed:
@@ -102,8 +102,9 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   Greenshot), the last 10 drawings on Open, the last drawings reopened at the start (on by default), the window's place,
   Ctrl+T / W / Shift+T; the old helper removed; "Drafting Tool (test)" on his PC. Released in 1.0.4 (an installer): every PC gets
   the `.dtool` link with it.
-- **1.0.5 (2026-11-23):** rounds 115 to 122c for the installed app, as a small update (tool files only, no installer). His
-  try of the update on his work PC is open: start the installed app, "Version 1.0.5 is ready. Restart to use it."
+- **1.0.5 (2026-11-23):** rounds 115 to 122c for the installed app, as a small update (tool files only, no installer). **1.0.6
+  (2026-11-23):** round 122d, the same kind. His try of the update on his work PC is open: start the installed app, "Version
+  1.0.6 is ready. Restart to use it." (it takes the newest, 1.0.6, directly)
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 

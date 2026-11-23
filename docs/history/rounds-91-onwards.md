@@ -359,3 +359,10 @@ nothing else in this file.
 - Own choices: the dot snaps like any end point (no direction guides); the texts cut to one line each at 1400 px, the full details stay in the manual.
 - Tested: real input from file:// and the test server (headless Edge): both kinds, the dot dragged near a drawn line snaps onto it, the height drag moves it whole, Ctrl+Z; the bottom bar one line while placing, selected, and both; render test unchanged. No pixel test (no control changed).
 - Open: none.
+
+**Release 1.0.6, 2026-11-23: round 122d for the installed app.**
+- Agreed: his "push and create a new release so I can update the app on my work pc".
+- Changed: electron/package.json and package-lock.json 1.0.5 to 1.0.6; tag v1.0.6; the release build made tool files only (electron/ unchanged since 1.0.4), not marked "latest".
+- Own choices: a new 1.0.6 rather than replacing 1.0.5 (published releases stay); everything on main went in.
+- Tested: the release run passed, 2 files (3.2 MB); the published package downloaded: size and SHA-512 equal tool.json, its 73 files equal the project (line ends aside), and the round 122d mouse test passed on it from file://. Not tested: the update in an installed app (his work PC).
+- Open: none.
