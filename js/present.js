@@ -25,11 +25,13 @@
   const DT = window.DT;
   const btn = document.getElementById('btnPresent'), stage = document.getElementById('stage');
   const NAME = 'dt-present', BAR = 32; // the slim bar of the desktop app, CSS px (as high as Windows' buttons drawn in it)
-  // Round 142 (his report: "a slight edge below the controls"): in a window that is not maximised Windows draws its buttons
-  // one screen pixel taller than asked (measured: 32 px at 150 % gives 49 screen px, maximised 48), so the bar is one
-  // screen pixel taller there too, its name kept where it was; such a window has a frame (outer size above the inner one;
-  // the main window's tab row the same: index.html, data-framed)
-  function barPx(dpr) { return Math.round(BAR * dpr) + (win.outerHeight > win.innerHeight ? 1 : 0); }
+  // Rounds 142 / 142b (his report: "a slight edge below the controls", then: "just give it a height that works on every
+  // scaling"): in a window that is not maximised Windows draws its buttons one screen pixel taller than asked (measured:
+  // 32 px at 150 % gives 49 screen px, maximised 48). So the bar is always that taller size, 32 px and one screen pixel
+  // (33 / 41 / 49 at 100 / 125 / 150 %), maximised or not, and runs on under the buttons: the buttons never stick out
+  // below it, and its free height around the capitals (9 / 11 / 13) is even at every scaling, so the name has the same
+  // room above, below and to its left
+  function barPx(dpr) { return Math.round(BAR * dpr) + 1; }
   const barTop = function () { const d = win.devicePixelRatio || 1; return bar ? barPx(d) / d : 0; };
   const app = !!window.dtNative;
   let win = null, doc = null, cv = null, cx = null, bar = null, name = null, theme = null;
@@ -42,12 +44,14 @@
       '@font-face { font-family: "Arimo"; src: url("' + u('ArimoVariable-Italic.woff2') + '") format("woff2"); font-weight: 400 700; font-style: italic; font-display: block; }\n' +
       '@font-face { font-family: "Inter"; src: url("' + u('InterVariable.woff2') + '") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }\n';
   }
-  // the bar: the main window's tab row colours (--app, --text-2), the name 12 px from the left, grabbed to move the window
+  // the bar: the main window's tab row colour (--app) and its open tab's name colour (--text-strong: black in light, white
+  // in dark; round 142b, his words "the text is not black. Why is it in such a gray color?"), the name at the left (placed
+  // by placeName), grabbed to move the window
   // (double-click maximises, as Windows does), ending where Windows' buttons start
   const CSS = 'html, body { height: 100%; margin: 0; overflow: hidden; background: #ffffff; }\n' +
     'canvas { position: fixed; left: 0; display: block; }\n' +
-    '#bar { position: fixed; left: 0; top: 0; display: flex; align-items: center; box-sizing: border-box; width: env(titlebar-area-width, 100vw); height: ' + BAR + 'px;' +
-    ' padding: 0 12px; background: var(--app); color: var(--text-2); font: 12px/16px "Inter", "Segoe UI", Arial, sans-serif; -webkit-app-region: drag; user-select: none; cursor: default; }\n' +
+    '#bar { position: fixed; left: 0; top: 0; display: flex; align-items: flex-start; box-sizing: border-box; width: 100vw; height: ' + BAR + 'px;' +
+    ' padding: 0 calc(100vw - env(titlebar-area-width, 100vw) + 12px) 0 12px; background: var(--app); color: var(--text-strong); font: 12px/16px "Inter", "Segoe UI", Arial, sans-serif; -webkit-app-region: drag; user-select: none; cursor: default; }\n' +
     '#bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n' +
     'html { background: var(--app); }\n';
 
@@ -129,7 +133,7 @@
     if (win.closed) { ended(); return; }
     clearTimeout(timer); timer = 0;
     const top = barTop(), W = win.innerWidth, H = win.innerHeight - top, dpr = win.devicePixelRatio || 1;
-    if (bar && bar.style.height !== top + 'px') { bar.style.height = top + 'px'; bar.style.paddingBottom = (top - BAR) + 'px'; }
+    if (bar && bar.style.height !== top + 'px') { bar.style.height = top + 'px'; placed = ''; } // the name placed again in it
     if (W <= 0 || H <= 0) return;
     const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
@@ -153,10 +157,11 @@
     if (bar) colours();
     if (late) later(16);
   }
-  // Round 141 (his report: "the distance between the top and the left is not the same"): the even room of the bar's name
-  // (docs/design/guidelines.md, "Even room"): its capitals in the middle of the bar's height (the odd screen pixel below,
-  // where Inter's capitals sit by themselves), and its first letter's ink as far from the bar's left edge as the capitals
-  // from its top, in whole screen pixels (the first letter measured on a canvas in the window's font).
+  // Rounds 141 / 142b (his words: "the distance between the top and bottom edge needs to be the same distance, and that
+  // distance then needs to be from the left to the text as well"): the even room of the bar's name (docs/design/
+  // guidelines.md, "Even room"): its capitals in the middle of the bar's real height (where the free height is odd, the odd
+  // screen pixel below), and its first letter's ink as far from the bar's left edge as the capitals from its top, in whole
+  // screen pixels (the first letter measured on a canvas in the window's font; the line's base line put by padding).
   let placed = '';
   function placeName(n, dpr, el) {
     el = el || bar;
@@ -170,7 +175,26 @@
     c.width = 3 * S; c.height = 2 * S;
     const font = (12 * dpr) + 'px "Inter"';
     g.font = font;
-    const cap = Math.round(g.measureText('H').actualBoundingBoxAscent), room = Math.floor((BAR * dpr - cap) / 2); // screen px
+    const px = Math.round(el.getBoundingClientRect().height * dpr) || Math.round(BAR * dpr); // the bar's height, screen px
+    // the capitals' ink: an H drawn on its base line, the rows from 25 % (as the screen's 40 %, the measure of tests/pixels)
+    const up = Math.ceil(g.measureText('H').actualBoundingBoxAscent) + 2;
+    g.fillStyle = '#000'; g.fillText('H', S, S);
+    const hd = g.getImageData(0, 0, c.width, c.height).data, rowMax = new Float32Array(c.height);
+    for (let i = 3; i < hd.length; i += 4) { const y = ((i - 3) >> 2) / c.width | 0; if (hd[i] > rowMax[y]) rowMax[y] = hd[i]; }
+    let hmax = 0; rowMax.forEach(function (v) { if (v > hmax) hmax = v; });
+    let y0 = S - up; while (y0 < S && rowMax[y0] < 0.25 * hmax) y0++;
+    let y1 = S + 2; while (y1 > y0 && rowMax[y1 - 1] < 0.25 * hmax) y1--;
+    const cap = y1 - y0, below = y1 - S, room = Math.floor((px - cap) / 2); // screen px; below: ink under the base line
+    // the base line where the capitals' ink starts at the room: measured in the bar itself (a marker of no size on the name's
+    // line sits on its base line; the browser rounds the font's metrics, so a sum from them can be half a pixel off), the
+    // padding then moved by the difference, so the base line lies on a whole screen pixel
+    const probe = doc.createElement('span'), line = el.firstChild || el;
+    probe.style.cssText = 'display: inline-block; width: 0; height: 0; vertical-align: baseline;';
+    el.style.paddingTop = '0px';
+    line.appendChild(probe);
+    const at = (probe.getBoundingClientRect().top - el.getBoundingClientRect().top) * dpr; // the base line now, screen px
+    probe.remove();
+    el.style.paddingTop = ((room + cap - below - at) / dpr).toFixed(4) + 'px';
     const ch = n.trim().charAt(0) || 'U';
     let best = null;
     [0, 0.25, 0.5, 0.75].forEach(function (fr) {
@@ -191,7 +215,7 @@
     if (t === theme) return;
     theme = t;
     const cs = getComputedStyle(document.documentElement);
-    ['--app', '--text-2'].forEach(function (k) { doc.documentElement.style.setProperty(k, cs.getPropertyValue(k).trim()); });
+    ['--app', '--text-strong'].forEach(function (k) { doc.documentElement.style.setProperty(k, cs.getPropertyValue(k).trim()); });
   }
   function later(ms) { if (!timer) timer = setTimeout(function () { timer = 0; frame(); }, ms); }
 

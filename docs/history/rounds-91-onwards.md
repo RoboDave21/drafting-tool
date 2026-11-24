@@ -590,3 +590,10 @@ nothing else in this file.
 - Own choices: 752 x 600 with one rhythm (24 / 32 / 16 / 4 / 8); the extra pixel above the tabs and below the bar's name; the main window's tab row fixed too (the same cause).
 - Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (28 each); the app from the project (Settings 11; both windows' buttons on screen images at 150 %, maximised and not, light and dark); Settings pixel test, 7 screens: no problems. Not: render, Text menu, icon tests (no drawing, text or icon change); the frame at 100 / 125 % (this PC runs 150 %).
 - Open: none.
+
+**Round 142b, 2026-11-24: the presentation bar's name black and evenly placed; one bar height for every scaling.**
+- Agreed: his words via the master chat: the name stays at the left, not grey but black, the same room above, below and to its left; then to this chat: "just give it a height that works on every scaling".
+- Changed: js/present.js (the bar 32 px and one screen pixel always, under the buttons too; `--text-strong`; `placeName` by an H's ink and the measured base line); index.html (a comment); docs/questions-for-david.md (round 141's question answered).
+- Own choices: the taller size (33 / 41 / 49), as smaller ones would need an installer and keep the flip; `--text-strong`, the open tab's name colour; the base line measured in the bar.
+- Tested: the name measured in Edge at 100 / 125 / 150 %, light and dark, 5 names (12 / 15 / 18 on all three sides); the app at 150 %, maximised and not (bar, buttons, name). Not: a hovered window button maximised (needs the real mouse); the pixel, render, Text menu and icon tests (none of their screens changed).
+- Open: none.

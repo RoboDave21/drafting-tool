@@ -23,7 +23,7 @@
     if (window.dtNative) document.documentElement.dataset.frame = 'app';
     // round 142: in a window that is not maximised Windows draws those buttons one screen pixel taller than the row (its
     // frame's top line), so the row grows by that pixel there (css/bars.css); such a window has a frame: its outer size
-    // is above the inner one (maximised: the same). The presentation window's bar does the same (js/present.js)
+    // is above the inner one (maximised: the same). The presentation window's bar is always the taller size (js/present.js)
     if (window.dtNative) {
       const framed = function () { document.documentElement.toggleAttribute('data-framed', window.outerHeight > window.innerHeight); };
       framed();

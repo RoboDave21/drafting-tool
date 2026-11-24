@@ -20,6 +20,3 @@ New questions go here.
   screen at 150 % (light and dark, a menu open)? The black is the text colour in full, as on Astra's page (the softer 85 %
   colour of the earlier rule went with it): right? The icon editor and the old icon test pages no longer show the app's
   icons: still wanted (then they need a round), or can they go?
-- **Round 141, the name in the presentation window's bar:** your words "it's not horizontally centered" were read as: the
-  name on the bar's middle line, as far from the bar's left edge as from its top (built so). Did you mean instead that the
-  name should stand in the middle of the bar's width, like a centred title?
