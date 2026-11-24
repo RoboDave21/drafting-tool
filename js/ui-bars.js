@@ -426,6 +426,11 @@
   $('btnBrush').onclick = function () { DT.startBrush(); };
 
   // ---------- top bar ----------
+  // the file buttons show Astra's icons (round 132, his wish); their tips keep the name and the key
+  $('btnNew').innerHTML = svg(ICON.newDoc, 16);
+  $('btnOpen').innerHTML = svg(ICON.open, 16);
+  $('btnSave').innerHTML = svg(ICON.save, 16);
+  $('btnSaveAs').innerHTML = svg(ICON.saveAs, 16);
   $('btnNew').onclick = function () { DT.io.newDoc(); };
   $('btnOpen').onclick = function () { DT.io.open(); };
   $('btnSave').onclick = function () { DT.io.save(false); };

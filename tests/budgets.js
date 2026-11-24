@@ -17,7 +17,7 @@ const HARD = 1.5; // a docs hard limit is 1.5 times its soft limit
 // One entry per budget: a folder (every file in it and below) or one file; lines or characters;
 // soft: true for the docs budgets (the value is the soft limit), else the value is a hard limit.
 const BUDGETS = [
-  { dir: 'js', lines: 1200 },
+  { dir: 'js', lines: 1200, except: ['js/drafting-icons.js'] }, // Astra's icon file, a byte-for-byte copy nobody edits or splits (docs/design/icons.md)
   { dir: 'css', lines: 1200 },
   { dir: 'css', chars: 64 * KB }, // CSS lines are long, so the line budget alone does not catch it
   { dir: 'tools', lines: 1200 }, // round 120: the helper pages (the icon editor) like the app's code
@@ -59,7 +59,7 @@ const hardOver = [];
 const splitSoon = [];
 let checked = 0;
 for (const b of BUDGETS) {
-  const files = b.dir ? filesUnder(b.dir) : [b.file];
+  const files = (b.dir ? filesUnder(b.dir) : [b.file]).filter((f) => !(b.except || []).includes(f));
   const limit = b.lines || b.chars;
   const hard = b.soft ? Math.round(limit * HARD) : limit;
   for (const f of files) {

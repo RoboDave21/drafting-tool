@@ -5,7 +5,7 @@
 //   node tests/app-icons/run.js 1.25 dark bars,text      only these scalings, modes and screens (the screens of tests/pixels/audit.js)
 //
 // 1. The app's copy js/drafting-icons.js is Astra's file tests/icons/fresh-start/astra/drafting-icons.js, byte for byte.
-// 2. Every drawing (all 146): drawn by the app (its markup, js/ui-icons.js) on the surfaces of a button (normal, hovered,
+// 2. Every drawing (all 150): drawn by the app (its markup, js/ui-icons.js) on the surfaces of a button (normal, hovered,
 //    active, greyed), and drawn by Astra's own file in a second browser on the same colours; the screen pixels compared.
 // 3. Every place: every screen of the pixel test opened as he would (the bars, every menu, panel and dialog; the toolbar's
 //    other forms; the Array panel's other arrows), and for every icon shown: its picture on whole screen pixels, N x N screen
@@ -186,7 +186,7 @@ const RESET = `(function(){ DT.setTool('rect'); DT.setTool('triangle'); DT.setEl
     } finally { await b.close(); await rb.close(); }
   }
   console.log('\n');
-  console.log('Drawings on the sheet: ' + sheets + ' compared (' + scales.length + ' scalings x ' + themes.length + ' modes x 146 drawings x normal / hovered / active / greyed).');
+  console.log('Drawings on the sheet: ' + sheets + ' compared (' + scales.length + ' scalings x ' + themes.length + ' modes x ' + all.length + ' drawings x normal / hovered / active / greyed).');
   console.log('Icons in their places: ' + places + ' compared; drawings seen in a place: ' + seen.size + ' of ' + all.length +
     (seen.size < all.length ? ' (not reached: ' + all.filter((x) => !seen.has(x)).join(', ') + ')' : ''));
   if (!problems.length) console.log('All the same: every icon is Astra\'s drawing, pixel for pixel.');

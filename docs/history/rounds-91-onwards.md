@@ -513,3 +513,10 @@ nothing else in this file.
 - Own choices: a 20 px cross in the app's own file (Astra's has only 16; js/drafting-icons.js untouched), its arms in the panel's proportion, its dot as the construction line's; the toolbar 6 px narrower (43 px at 100 %).
 - Tested: every tool form (36) at 100 / 125 / 150 %: one size, icon in the middle on whole pixels; mouse test (Cross, Line, Snap point, a cross placed) from file:// and the test server; icon test (new drawing): all the same; full pixel run (the bars): the old problems only, the Callout icon 1 px from the middle at 150 % (a check). Not: render, Text menu tests (not theirs).
 - Open: none.
+
+**Round 132, 2026-11-24: Astra's icons on the file buttons; freehand smoothing 2; larger snap point names.**
+- Agreed: his words: Astra's icons instead of the words New, Open, Save, Save as; freehand smoothing starts at 2, kept per drawing; the snap point names slightly larger.
+- Changed: js/drafting-icons.js and tests/icons/fresh-start/astra/ (only `new`, `open`, `save`, `save-as` and their shared helper `fileDisk`), js/ui-icons.js (`ICON.newDoc` …), js/ui-bars.js, index.html; js/core.js (`smooth` 2 for free); js/render-marks.js (the names 13 px on whole pixels); tests/budgets.js (Astra's icon file, now 1,224 lines, out of the line cap: copied, never split).
+- Own choices: 13 px for the names (the bars' text size; 11 before, not 12 as the docs said), on whole screen pixels; the name while snapping the same size in a 24 px box, 6 px above the name; a drawing saved with 5 keeps 5 (a file cannot tell a chosen 5 from the old standard).
+- Tested: icon test (the copy changed): all the same, 150 drawings; full pixel run (brief): only the 22 old problems (pipe table, colour picker, Array), none in the top bar or tips; render test; mouse and keys on file:// (100 / 125 / 150 %, light and dark) and the test server: buttons, tips, New / Open / Save / Save as, a named snap point, freehand 2, save and open (70 + 43 checks). Text menu test not (no text change).
+- Open: none.

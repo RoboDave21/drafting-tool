@@ -10,7 +10,7 @@ left toolbar's tools in [drawing-tools.md](drawing-tools.md).
 
 ## Features
 
-**Top bar:** `New`, `Open`, `Save`, `Save as`, `Import`, `Export`; the unit menu (`m` / `cm` / `mm`), `Scale 1:N`, `Fit`;
+**Top bar:** `New`, `Open`, `Save`, `Save as` (Astra's icons: a sheet with a +, a folder, a disk, a disk with a pen; their tips give the name and the key; each box sized by the even room, never narrower than high), `Import`, `Export`; the unit menu (`m` / `cm` / `mm`), `Scale 1:N`, `Fit`;
 the `Snap` toggle; the `Grid` toggle with its spacing field (real size, saved in the drawing; the grid runs through the zero
 point); the `Axes` toggle (a red X and a green Y axis through the zero point, screen only) and the cross button "Set zero
 point"; `Measure` (M, round 84: icon and word, blue while measuring, a second click back to Select); the gear

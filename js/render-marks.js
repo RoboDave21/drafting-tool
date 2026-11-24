@@ -272,12 +272,19 @@
     c.lineWidth = 1.5; c.strokeStyle = col;
     c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
   }
+  // A snap point's name (round 132, his wish: legible): 13 px, the size of the interface's values and words (was 11), its size
+  // and its start and base line on whole screen pixels (13 / 16 / 20 screen px at 100 / 125 / 150 %), so it stays as crisp at
+  // every scaling and every position of the point
+  const onPx = function (v) { const d = window.devicePixelRatio || 1; return Math.round(v * d) / d; };
+  const SNAP_NAME_PX = 13;
+  const snapFont = function () { return onPx(SNAP_NAME_PX) + 'px ' + UI_FONT; };
   function snapName(c, p, text, col) {
-    c.font = '11px ' + UI_FONT; c.textBaseline = 'bottom'; c.textAlign = 'left';
+    c.font = snapFont(); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    const x = onPx(p.x + DT.SNAP_R + 4), y = onPx(p.y - 6); // the base line where the 11 px name's was, its descenders 3 px above the point
     c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineJoin = 'round';
-    c.strokeText(text, p.x + DT.SNAP_R + 4, p.y - 3);
+    c.strokeText(text, x, y);
     c.fillStyle = col;
-    c.fillText(text, p.x + DT.SNAP_R + 4, p.y - 3);
+    c.fillText(text, x, y);
     c.lineJoin = 'miter';
   }
   function drawSnapPts(c, list, W, H) {
@@ -326,10 +333,10 @@
     else if (k === 'snap') { // a snap point (round 23): a ring around its mark, and its name
       c.lineWidth = 2; c.arc(p.x, p.y, DT.SNAP_R + 4, 0, Math.PI * 2); c.stroke();
       if (sn.mark.name) { // its name in a small dark box above, clear of the size label at the mouse
-        c.font = '11px ' + UI_FONT;
-        const w = c.measureText(sn.mark.name).width + 12, x = Math.min(p.x + 12, canvas.clientWidth - w - 4), y = Math.max(2, p.y - 34);
-        c.fillStyle = 'rgba(31,41,55,.92)'; c.fillRect(x, y, w, 20);
-        c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(sn.mark.name, x + 6, y + 10);
+        c.font = snapFont(); // the same size as the name beside the point (round 132), in a box 24 px high like a tooltip, on whole screen pixels
+        const w = onPx(c.measureText(sn.mark.name).width + 16), x = onPx(Math.min(p.x + 12, canvas.clientWidth - w - 4)), y = onPx(Math.max(2, p.y - 44)); // its bottom 6 px above the top of the name beside the point
+        c.fillStyle = 'rgba(31,41,55,.92)'; c.fillRect(x, y, w, 24);
+        c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(sn.mark.name, x + 8, y + 17);
       }
       return;
     } else { c.moveTo(p.x - 5, p.y - 5); c.lineTo(p.x + 5, p.y + 5); c.moveTo(p.x + 5, p.y - 5); c.lineTo(p.x - 5, p.y + 5); }

@@ -73,7 +73,8 @@
 
   // The drawing of each icon of the app: its id in Astra's set (tests/icons/fresh-start/icons-reference*.svg name them)
   const ICON = {
-    // the top bar
+    // the top bar (round 132: the file buttons New, Open, Save, Save as)
+    newDoc: 'new', open: 'open', save: 'save', saveAs: 'save-as',
     undo: 'undo', redo: 'redo', snap: 'snap', grid: 'grid', axes: 'axes', origin: 'zero-point', measure: 'measure', gear: 'settings',
     // the style bar
     none: 'no-line-centred', opacity: 'opacity', hatch: 'hatch', solid: 'line-solid', dash: 'line-dashed', dot: 'line-dotted',

@@ -139,11 +139,13 @@
   };
   // textH per tool: round 89 (shared by all tools from round 33c to 88)
   function defaultStyle(t) {
-    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, textH: DT.TEXT_H, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: 5, decimals: null, // strokeOpacity: round 54 (line opacity)
+    return { stroke: '#111827', strokeOpacity: 1, strokeWidth: DT.LINE_W, textH: DT.TEXT_H, dash: 'solid', fill: 'none', fillOpacity: 1, textColor: '#111827', bold: false, italic: false, underline: false, align: '', valign: '', smooth: t === 'free' ? 2 : 5, decimals: null, // strokeOpacity: round 54 (line opacity)
       bump: DT.BUMP, shadow: '', shadowColor: DT.SHADOW_COLOR, shadowDist: DT.SHADOW_DIST, arrowType: 'filled', arrowStart: false, arrowEnd: t === 'arrow',
       autoW: true, textAuto: true, // round 43: pipes start with the Auto line width (round 50: conveyors too); round 75: every tool, and Auto text
       hatch: '', hatchAngle: 0, hatchScale: 1, hatchColor: '', hatchOpacity: 1, hatchWidth: 0.05, hatchAuto: true }; // round 53, 53b, 53d (hatch.js DT.HATCH_STD)
   }
+  // round 132 (his wish): a new freehand line smooths at 2 (was 5); a drawing keeps the smoothing it was saved with, one saved
+  // without it (or without tool styles) opens with 2; only the freehand tool uses smooth
   const STYLE_VERSION = 3; // of DT.doc.toolStyles (round 61; 2 = round 75, Auto text and widths; 3 = round 89, the text height per tool)
   // the memories of a new drawing: every tool's defaults
   DT.newToolStyles = function () {

@@ -10,7 +10,7 @@ every new icon here.
 | Topic | Decision |
 |---|---|
 | Whose icons (his pick of 2026-11-23, after six icon rounds he did not accept; round 124) | ChatGPT Astra's drawings and Astra's method, unchanged: the app shows the same pixels as Astra's page (`tests/icons/fresh-start/astra/icons.html`), which he approved on his 2K screen at 100 % ("Yes all look good and can go into the app"). Not yet looked at by him on the 4K screen at 150 %. |
-| Which drawing for which icon (round 124) | One drawing per icon of the app, 146 in 184 places, paired by the reference sheets Astra drew from (`tests/icons/fresh-start/icons-reference*.svg`, each icon's id is Astra's id); every pair checked by eye beside the icon it replaced. No icon without a partner, none shared by two. |
+| Which drawing for which icon (round 124) | One drawing per icon of the app, 150 in 188 places (the four file buttons since round 132, his wish: Astra drew them, only those four drawings and their shared disk taken from Astra's file), paired by the reference sheets Astra drew from (`tests/icons/fresh-start/icons-reference*.svg`, each icon's id is Astra's id); every pair checked by eye beside the icon it replaced. No icon without a partner, none shared by two. |
 | The black (round 124) | The button's own text colour in full, as on Astra's page (the softer 85 % icon colour of the earlier rule is gone with it). Greyed, hovered and active as the button shows them. |
 | Colours (round 124, the brief: "colours stay the app's") | Red and green of Axes, the red construction line, the grey of the marked object and the pink of the snap point are the app's tokens (`--icon-red`, `--icon-green`, `--icon-tone`, `--icon-pink`, the same values as Astra's page); the bar of Text style and the inside of Fill areas show the colour the user chose (`--icon-live`; Fill areas see-through when there is no fill). |
 
@@ -164,3 +164,7 @@ every new icon here.
 | 144 | Pick a colour | `colour-picker` (16) | `picker` | colour picker |
 | 145 | Middle-click | `middle-click` (12) | `mouse` | Keyboard shortcuts (5 places) |
 | 146 | Open a submenu | `submenu-arrow` (14) | `sub` | right-click menu (2 places) |
+| 147 | New | `new` (16) | `newDoc` | top bar |
+| 148 | Open | `open` (16) | `open` | top bar |
+| 149 | Save | `save` (16) | `save` | top bar |
+| 150 | Save as | `save-as` (16) | `saveAs` | top bar |

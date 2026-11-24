@@ -54,10 +54,10 @@
 <!-- Top bar: file actions, undo/redo, view, scale -->
 <header id="topbar">
   <span class="brand">Drafting Tool</span>
-  <button id="btnNew" title="New drawing in a new tab">New</button>
-  <button id="btnOpen" title="Open a saved drawing in a new tab">Open</button>
-  <button id="btnSave" title="Save drawing">Save</button>
-  <button id="btnSaveAs" title="Save under a new name">Save as</button>
+  <button id="btnNew" class="ico" title="New drawing in a new tab" aria-label="New"></button>
+  <button id="btnOpen" class="ico" title="Open a saved drawing in a new tab" aria-label="Open"></button>
+  <button id="btnSave" class="ico" title="Save drawing" aria-label="Save"></button>
+  <button id="btnSaveAs" class="ico" title="Save under a new name" aria-label="Save as"></button>
   <span class="sep"></span>
   <button id="btnImport" title="A PDF page or an image: in an empty drawing the plan to draw on, otherwise an object. Right-click it: Use as plan / Use as object.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF">Export</button>
@@ -280,9 +280,9 @@
 
 <!-- Freehand options: appear next to the freehand tool -->
 <div id="freePop" class="pop side">
-  <div class="popHead"><span>Smoothing</span><b id="smoothVal">5</b></div>
+  <div class="popHead"><span>Smoothing</span><b id="smoothVal">2</b></div>
   <canvas id="smoothPreview" width="150" height="44" title="Example: grey = as drawn, dark = result"></canvas>
-  <input type="range" id="smoothIn" min="0" max="10" step="1" value="5" title="">
+  <input type="range" id="smoothIn" min="0" max="10" step="1" value="2" title="">
   <div class="popScale"><span>as drawn</span><span>very smooth</span></div>
 </div>
 

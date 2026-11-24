@@ -87,12 +87,12 @@ motion itself sets `DTMOTION=1` and samples the page while it moves (a menu's `g
 `node tests/app-icons/run.js` (about 10 minutes; `file://` by default, `set DTURL=…` for the test server; `node
 tests/app-icons/run.js 1.25 dark bars,text` for some scalings, modes and screens). It proves that every icon is Astra's
 drawing, drawn by Astra's method ([design/icons.md](design/icons.md)): `js/drafting-icons.js` byte for byte the same as
-`tests/icons/fresh-start/astra/drafting-icons.js`; a sheet of all 146 drawings made by the app's own markup on the
+`tests/icons/fresh-start/astra/drafting-icons.js`; a sheet of all 150 drawings made by the app's own markup on the
 surfaces of a button (normal, hovered, active, greyed), screen pixels against the same sheet made by Astra's file in a
 second Edge with the same colours; then every screen of the pixel test (and the toolbar's other forms, the Array panel's
 other arrows): every shown icon on whole screen pixels (within 0.02), N x N screen pixels, the same squares as Astra's file
 draws, and its screen pixels against Astra's squares put in its place. At 100 / 125 / 150 %, light and dark. It ends with
-**All the same** (and how many drawings it saw in a place: all 146) or lists every difference, with screen images.
+**All the same** (and how many drawings it saw in a place: all 150) or lists every difference, with screen images.
 
 ## The Text menu test
 
@@ -217,7 +217,7 @@ split, never a reason to delete content. Plain Node, no browser, under a second;
   `docs/recent-rounds.md`: soft 8 KB (hard = 1.5 times soft). Over the soft limit the script prints "needs a split soon:
   <file>" and still passes; slightly over is fine.
   Over the hard limit it prints "OVER HARD LIMIT" and fails (exit code 1): the round splits the file before committing.
-- **Fixed hard caps:** every file under `js/`, `css/` and `tools/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
+- **Fixed hard caps:** every file under `js/` (except `js/drafting-icons.js`, Astra's file copied unchanged: it cannot be split), `css/` and `tools/` 1,200 lines, under `css/` also 64 KB (CSS lines are long);
   `docs/START.md` 12 KB, `AGENTS.md` 4 KB, `docs/open-items.md` 24 KB, because every session reads them at start. Over
   one: the script fails. 1 KB = 1,000 characters, about 250 tokens. Not checked: `docs/history/`.
 - **Grow by splitting, never by cutting.** When a feature touches a file over its soft limit, the round decides: split

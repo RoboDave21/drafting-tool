@@ -43,7 +43,7 @@ new shape selected; freehand, dimension, callout, measure and construction lines
 **Shapes:** boxes: move, 8 resize handles (also rotated), a rotate handle, a label inside (double-click), corner radius
 dots; text blocks: multi-line, optional background (fill) and border (line); lines: drag the ends; bent lines: a middle dot
 bends them; dimensions: two measured points + a sideways offset, own text with `<>` for the length (lines after it below the
-dimension line), fill = the text background; freehand lines: smoothing 0 to 10 (also afterwards), closed when ending at the
+dimension line), fill = the text background; freehand lines: smoothing 0 to 10 (also afterwards; 2 in a new drawing, his wish: the Freehand tool's memory `smooth` in the drawing's tool styles, so each drawing keeps its own, and one saved without it opens with 2), closed when ending at the
 start (then fillable); several shapes or a group: one frame with 8 handles and a rotate handle. **Bottom bar:** length
 (arcs along the curve), size, the area of closed shapes in unit², a polyline's or pipe's length and segments, the total
 length of several lines, the tool's hint.

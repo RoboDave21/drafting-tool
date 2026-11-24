@@ -680,8 +680,39 @@ const rise = y-2;
       p.stroke("M 7.5 5.5 L 3 10 V 12 L 2 13 V 14 H 3 L 4 13 H 6 L 10.5 8.5", 1);
       p.stroke("M 6.25 4.25 L 11.75 9.75", 1.06);
     }],
-    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)]
+    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)],
+
+    "new": ["New", 16, p => {
+      const centre = p.fit(8), half = Math.round(5*p.scale)/p.scale;
+      const left = centre-half, right = centre+half, top = p.fit(1.5);
+      const fold = Math.round(4*p.scale)/p.scale;
+      p.stroke(`M ${left} ${top} H ${right-fold} L ${right} ${top+fold} V @14.5 H ${left} Z
+        M ${right-fold} ${top} V ${top+fold} H ${right}`);
+      const y = p.fit(10), arm = Math.round(2*p.scale)/p.scale + p.baseWidth/2;
+      p.stroke(`M ${centre-arm} ${y} H ${centre+arm} M ${centre} ${y-arm} V ${y+arm}`);
+    }],
+    open: ["Open", 16, p => {
+      // The sloping front conceals the lower part of the folder's back wall.
+      p.stroke("M @1.5 @13 V @3 H @5.5 L @7.5 @5 H @12.5 V @7.5");
+      p.stroke("M @1.5 @13 L @4 @7.5 H @14.5 L @12 @13 Z", 1, "round");
+    }],
+    save: ["Save", 16, p => fileDisk(p, false)],
+    "save-as": ["Save as", 16, p => fileDisk(p, true)]
   };
+
+  function fileDisk(p, withPencil) {
+    const shell = "V @1.5 H @11.5 L @14.5 @4.5";
+    if (withPencil) {
+      // Stop the disk edges before the pencil so its nib is legible on both themes.
+      p.stroke(`M ${p.edge(6)} @14.5 H @1.5 ${shell} V ${p.edge(6)}`);
+      p.stroke(`M @4.5 @14.5 V @8.5 H ${p.edge(9)}`);
+      p.stroke("M 7.6 14.2 L 8.15 11.55 L 12.4 7.3 L 14.5 9.4 L 10.25 13.65 Z", 1, "round");
+    } else {
+      p.stroke(`M @1.5 @14.5 ${shell} V @14.5 Z`);
+      p.stroke(`M @4.5 @14.5 V @8.5 H @11.5 V @14.5`);
+    }
+    p.stroke("M @4.5 @1.5 V @5.5 H @9.5 V @1.5");
+  }
 
   function arrayDirection(p, vertical, reverse) {
     const axis = p.fit(8), tip = p.fit(13.5), wing = Math.round(3.5*p.scale)/p.scale;
