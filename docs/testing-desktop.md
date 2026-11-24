@@ -63,7 +63,7 @@ client origin from `ClientToScreen` plus CSS × scaling, from a DPI-aware script
 buttons (9 = maximise also brings the snap layouts), 12 = the top resize edge, 1 = the page. Then a double-click as
 `WM_NCLBUTTONDBLCLK` with that answer, the window menu as `WM_NCRBUTTONDOWN` + `WM_RBUTTONUP` (Chromium shows it on the
 button-up; its window has the class `#32768`). `--force-device-scale-factor` mixes a forced page scaling with Windows'
-real one for the frame: test the frame at the screen's own scaling only. A locked screen (LogonUI, `query user` says
+real one for the frame: test the frame at the screen's own scaling only. **Its pixels** (round 142): Windows' buttons are not in the page, so measure them on a screen image of a window the script started (`Graphics.CopyFromScreen` of the window's `DwmGetWindowAttribute` 9 rectangle, the window in front: minimise the other one); `PrintWindow` gave a stale picture (the bar still in the old colours). Maximise and restore it with `ShowWindow` 3 / 9. A locked screen (LogonUI, `query user` says
 disconnected) stops painting: no screen images, no wheel or media events, no cursor.
 
 **The test app** "Drafting Tool (test)" (David's PC; agreed in round 108): a shortcut on the desktop and in the Start menu

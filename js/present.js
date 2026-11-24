@@ -25,6 +25,12 @@
   const DT = window.DT;
   const btn = document.getElementById('btnPresent'), stage = document.getElementById('stage');
   const NAME = 'dt-present', BAR = 32; // the slim bar of the desktop app, CSS px (as high as Windows' buttons drawn in it)
+  // Round 142 (his report: "a slight edge below the controls"): in a window that is not maximised Windows draws its buttons
+  // one screen pixel taller than asked (measured: 32 px at 150 % gives 49 screen px, maximised 48), so the bar is one
+  // screen pixel taller there too, its name kept where it was; such a window has a frame (outer size above the inner one;
+  // the main window's tab row the same: index.html, data-framed)
+  function barPx(dpr) { return Math.round(BAR * dpr) + (win.outerHeight > win.innerHeight ? 1 : 0); }
+  const barTop = function () { const d = win.devicePixelRatio || 1; return bar ? barPx(d) / d : 0; };
   const app = !!window.dtNative;
   let win = null, doc = null, cv = null, cx = null, bar = null, name = null, theme = null;
   let timer = 0, last = 0, cost = 0, title = null, tab = null, still = ''; // tab: the drawing's tab (tabs.js); still: what was drawn while it is not active
@@ -122,7 +128,8 @@
     if (!win) return;
     if (win.closed) { ended(); return; }
     clearTimeout(timer); timer = 0;
-    const top = bar ? BAR : 0, W = win.innerWidth, H = win.innerHeight - top, dpr = win.devicePixelRatio || 1;
+    const top = barTop(), W = win.innerWidth, H = win.innerHeight - top, dpr = win.devicePixelRatio || 1;
+    if (bar && bar.style.height !== top + 'px') { bar.style.height = top + 'px'; bar.style.paddingBottom = (top - BAR) + 'px'; }
     if (W <= 0 || H <= 0) return;
     const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
@@ -194,7 +201,7 @@
     if (!win) return;
     if (win.closed) { ended(); return; }
     // another tab is active: its drawing does not change (only its tab's closing or this window's size matter)
-    if (tab && DT.tabs.has(tab) && tab !== DT.tabs.active() && still === [win.innerWidth, win.innerHeight - (bar ? BAR : 0), win.devicePixelRatio || 1].join()) return;
+    if (tab && DT.tabs.has(tab) && tab !== DT.tabs.active() && still === [win.innerWidth, win.innerHeight - barTop(), win.devicePixelRatio || 1].join()) return;
     // moving: it rests at least P.moveMs and three times as long as it drew (the graphics card's part is not in that time)
     const wait = Math.max(P.moveMs, 3 * cost) - (performance.now() - last);
     if (DT.moving() && wait > 0) { later(wait); return; }

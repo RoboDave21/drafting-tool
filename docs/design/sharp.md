@@ -20,7 +20,7 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    buttons at least **24 × 24** (`.btns button`, Lock: never narrower than high); picture tiles
    (icon over word) may be taller. The left toolbar's buttons all one square, as wide as high (as Select; his wish), whatever they show, and at most 36 px high (ui-pixels.js
    `fitToolbar` makes them lower on a short window, down to about 24 px, in whole screen pixels, with as many free pixels above the 20 px icon as
-   below it). The tabs 32 px, the tab row 8 + 32.
+   below it). The tabs 32 px, the tab row 8 + 32 (the app's window not maximised: one screen pixel more above the tabs, as high as Windows' buttons there; [windows-desktop.md](../features/windows-desktop.md), row "Window without a title bar").
 2. **Bars are a whole number of screen pixels high**, so everything below starts on whole pixels: padding and row gaps in
    multiples of 4 (top bar 6 + 24 + 6, the style bar's rows 24 with 12 between them: row gap 4 + `.brk` 4 + 4). Borders are
    fine: the browser rounds a border to whole screen pixels.

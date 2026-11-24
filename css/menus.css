@@ -96,37 +96,47 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #dlgHelp .actions { align-items: center; margin-top: 12px; }
 #dlgHelp .hHint { margin-right: auto; color: var(--text-3); font-size: 12px; }
 /* the Settings window (settings.js): the categories on the left (the chosen one --sel-bg), the chosen one's rows on the
-   right (a label with a small note under it, its control at the right), Close. Padding and row heights are multiples of
-   4, the pane as high as the tallest category, so the window never changes size. Larger than the rest of the interface
-   (his wish: "in the settings there is no need" for the small text; about 750 px his number, 752 on his word "something
-   different than 750 if it helps": a multiple of 4, so its edges are whole screen pixels at 125 %): text 14 px (notes and section
-   names 13, the title 16), its switches and buttons 28 px high with 13 / 14 px words; every other window keeps 13 / 24. */
-#dlgSettings { width: 752px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; font-size: 14px; }
+   right (a label with a small note under it, its control at the right), Close. Always the same size: 752 x 600 px
+   (settings.js `fitSize`: smaller only where the window is smaller, in multiples of 4; a page that does not fit scrolls
+   inside), so the window never changes size between pages. Larger than the rest of the interface (his wish: "in the
+   settings there is no need" for the small text; about 750 px his number, 752 on his word "something different than 750
+   if it helps"): text 14 px (notes and section names 13, the title 16), its switches and buttons 28 px high with 13 / 14 px
+   words; every other window keeps 13 / 24. Round 142 (his wish: "a bit of white space ... not so crowded"): one rhythm of
+   multiples of 4 on every page: 24 around the window, 24 under the title and above Close, 32 between the list and the page
+   and between a row's words and its control, 16 above and below every row's words (32 between rows, with their line),
+   4 between a label and its note, 32 above a section's name and 16 under it, 8 between the categories. */
+#dlgSettings { width: 752px; height: 600px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 24px; font-size: 14px; }
+#dlgSettings > form { display: flex; flex-direction: column; height: 100%; }
 #dlgSettings button, #dlgSettings .fld, #dlgSettings select, #dlgSettings input[type=text] { height: 28px; }
 #dlgSettings button:not(.selBtn) { line-height: 26px; }
 #dlgSettings .seg > button { font-size: 13px; }
-#dlgSettings h3 { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
-#dlgSettings .sBody { display: flex; gap: 24px; }
-#setCats { flex: none; width: 136px; display: flex; flex-direction: column; gap: 4px; }
-#setCats button { display: flex; align-items: center; gap: 8px; height: 28px; padding: .5px 8px 0; line-height: 26px; background: transparent; border-radius: 6px; text-align: left; }
+#dlgSettings h3 { flex: none; margin: 0 0 24px; font-size: 16px; line-height: 24px; font-weight: 600; }
+#dlgSettings .sBody { flex: 1 1 auto; min-height: 0; display: flex; gap: 32px; }
+#dlgSettings .actions { flex: none; margin-top: 24px; }
+#setCats { flex: none; width: 136px; display: flex; flex-direction: column; gap: 8px; }
+#setCats button { flex: none; display: flex; align-items: center; gap: 8px; height: 28px; padding: .5px 8px 0; line-height: 26px; background: transparent; border-radius: 6px; text-align: left; }
 #setCats button:hover { background: var(--hover-bg); }
 #setCats button.active { background: var(--sel-bg); }
-#setPane { flex: 1 1 auto; min-width: 0; overflow-y: auto; }
-#setPane .sRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
+#setPane { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; }
+#setPane .sRow { display: flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 60px; padding: 16px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
+/* the first row's label on one line with the first category's word (its middle 14 px below the top); a row without a
+   note: its 28 px control from the top, the label in its middle */
+#setPane .sRow:first-child { padding-top: 4px; min-height: 48px; }
+#setPane .sRow:first-child:not(:has(.sNote)) { padding-top: 0; min-height: 44px; }
 #setPane .sRow:first-child, #setPane .sSec + .sRow, #setPane .sBtns, #setPane .sWide + .sRow { border-top: 0; }
-#setPane .sBtns { min-height: 36px; padding-top: 0; }
+#setPane .sBtns { min-height: 44px; padding-top: 0; }
 #setPane .sWide .sCtl:empty { display: none; }
-#setPane .sWide { padding-bottom: 8px; }
-#setPane .sLbl { min-width: 0; line-height: 20px; }
-#setPane .sNote { color: var(--text-3); font-size: 13px; line-height: 16px; }
+#setPane .sLbl { min-width: 0; display: flex; flex-direction: column; gap: 4px; line-height: 20px; }
+#setPane .sLbl > div:empty { display: none; }
+#setPane .sNote { color: var(--text-3); font-size: 13px; line-height: 20px; }
 #setPane .sCtl { flex: none; display: flex; align-items: center; gap: 8px; }
 #setPane .sVal { color: var(--text-2); }
 #setPane .sErr { color: var(--danger); }
 #setPane .sRow.off > * { opacity: var(--off); } /* the browser: what only the app can do, greyed (one fade, like .prow.off), its tip says why */
 #setPane .sRow.off button:disabled { opacity: 1; }
 #setPane .sSec { padding: 16px 0 0; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--text-3); }
-#setPane .sRow:first-child.sSec, #setPane .sSec:first-child { padding-top: 4px; }
-#setPane .sAbout { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; line-height: 20px; }
+#setPane .sSec:first-child { padding-top: 4px; }
+#setPane .sAbout { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; line-height: 20px; }
 #setPane .sAbout .sName { font-size: 16px; line-height: 24px; font-weight: 600; }
 /* a ready update: a small blue dot on the gear and after the word Updates (the colour of the unsaved dot of a tab) */
 #btnSettings { position: relative; }

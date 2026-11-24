@@ -583,3 +583,10 @@ nothing else in this file.
 - Own choices: the name 6 px after the icon (the tab's own gap); 2.4 s for there and back, in step with the clock; the bar's name 11 / 14 / 17 screen px from the left, as from the top.
 - Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (160 of 162 passed; 2 fail at 150 %, the window's picture after a tab switch, the same in the last commit); the app from the project at 150 % (13); full pixel run (the 28 old problems only); icon test (all the same); speed in the app (no slowdown); sheets measured. Not: render and Text menu tests (no drawing or text change).
 - Open: the bar's name in the middle of the bar's width instead of at its left? (questions-for-david.md)
+
+**Round 142, 2026-11-24: a calmer Settings window: taller, more room; Windows' buttons as high as the bars.**
+- Agreed: his brief (Settings about 600 px high on every page, less crowded, by spacing); then his words to this chat: the presentation window's "slight edge below the controls ... so it's all in one line".
+- Changed: css/menus.css (`#dlgSettings`), js/settings.js (`fitSize`); index.html (`data-framed`), css/bars.css (the tab row), js/present.js (`barPx`); electron/ unchanged.
+- Own choices: 752 x 600 with one rhythm (24 / 32 / 16 / 4 / 8); the extra pixel above the tabs and below the bar's name; the main window's tab row fixed too (the same cause).
+- Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (28 each); the app from the project (Settings 11; both windows' buttons on screen images at 150 %, maximised and not, light and dark); Settings pixel test, 7 screens: no problems. Not: render, Text menu, icon tests (no drawing, text or icon change); the frame at 100 / 125 % (this PC runs 150 %).
+- Open: none.

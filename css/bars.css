@@ -16,6 +16,9 @@
 #tabstrip { display: flex; align-items: flex-end; flex: 0 1 auto; min-width: 0; height: 32px; padding-left: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 #tabbar .grab { flex: 1 0 0; height: 32px; }
 :root[data-frame=app] #tabbar { -webkit-app-region: drag; }
+/* round 142: a window that is not maximised (index.html, data-framed): Windows' buttons are one screen pixel taller there
+   (its frame's top line), so the row is too; the extra pixel above the tabs, which keep joining the top bar */
+:root[data-frame=app][data-framed] #tabbar { height: calc(40px + var(--hair)); padding-top: calc(8px + var(--hair)); }
 :root[data-frame=app] #tabbar .grab { flex-basis: 48px; }
 /* the strip (tabs and +, only as wide as they are and only what is visible) and anything opened over the row (menus,
    dialogs) take the mouse themselves; a tab scrolled out of view never blocks the grab areas */

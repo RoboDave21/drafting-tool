@@ -173,12 +173,14 @@
     showCats();
     pane.innerHTML = html(cat); // ui-pixels.js puts its boxes on whole screen pixels by itself (it watches the page)
   }
-  // the pane as high as the tallest category, so the window keeps its size (measured each time it opens: fonts may load)
-  function fitHeight() {
-    pane.style.height = 'auto';
-    let h = 0;
-    CATS.forEach(function (c) { pane.innerHTML = html(c.id); h = Math.max(h, pane.scrollHeight); });
-    pane.style.height = Math.ceil(h / 4) * 4 + 'px';
+  // always the same size, 752 x 600 px (css/menus.css, #dlgSettings; round 142), whatever the page: smaller only where the
+  // window is smaller (16 px free on each side), in multiples of 4, so its edges stay on whole screen pixels; a page that
+  // does not fit then scrolls inside
+  const SIZE = [752, 600];
+  function fitSize() {
+    const fit = function (want, room) { return Math.max(4, Math.min(want, Math.floor((room - 32) / 4) * 4)); };
+    dlg.style.width = fit(SIZE[0], innerWidth) + 'px';
+    dlg.style.height = fit(SIZE[1], innerHeight) + 'px';
   }
 
   function open(which) {
@@ -188,7 +190,7 @@
     else if (N && updWords(upd).ready) cat = 'updates'; // the dot on the gear leads there
     msg = ''; fmsg = { recent: '', gs: '' };
     dlg.showModal();
-    fitHeight();
+    fitSize();
     render();
     place();
     refreshApp();
@@ -203,8 +205,8 @@
     const px = function (v) { return Math.max(0, Math.round(v * d) / d); };
     dlg.style.margin = px((innerHeight - r.height) / 2) + 'px 0 0 ' + px((innerWidth - r.width) / 2) + 'px';
   }
-  window.addEventListener('resize', place);
-  window.addEventListener('dt-scale', function () { if (dlg.open) { fitHeight(); render(); place(); } });
+  window.addEventListener('resize', function () { if (dlg.open) fitSize(); place(); });
+  window.addEventListener('dt-scale', function () { if (dlg.open) { fitSize(); render(); place(); } });
   // the app's settings and update state, again (the state also comes by itself: onChange)
   function refreshApp() {
     if (!N) return Promise.resolve();
