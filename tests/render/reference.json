@@ -3,19 +3,19 @@
   "ppu": 8,
   "drawings": {
     "1-100": {
-      "hash": "91b4127bcd94302e62fd8be32e76b6758e21f7df80a434a251093ba39f058455",
+      "hash": "1a269b3f380e6fb9b7e48e05a3e666fd11b534dd340656dc18a364abf61e4fbe",
       "W": 2825,
       "H": 1478,
       "shapes": 66
     },
     "1-400": {
-      "hash": "4e6ca13f2cdce43f2ab089ee50c998e465c2b36ed03b05011dd11f662090ddf0",
+      "hash": "8d5f6b3fda1e7a3a43c3125e902b223d6847a81cab69c0b25d5e03f816cc1184",
       "W": 2825,
       "H": 1478,
       "shapes": 66
     },
     "auto-1-100-at-500": {
-      "hash": "9eb4f8f34e9dad79081f4eeee122f784ab0c2de4c8f8becab72c22dda301ec44",
+      "hash": "1cc018cd2ff83ae3413287e0bf014793710ad828d9f0a30f7a603a1db8362d0c",
       "W": 2881,
       "H": 1480,
       "shapes": 66

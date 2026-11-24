@@ -527,3 +527,10 @@ nothing else in this file.
 - Own choices: every text on top of a hatch cuts it, other shapes' labels too; the rectangle measured round the letters' ink (at least a capital's top); a free shape's widest part = where a rectangle of the label's proportions fits largest, centred along that arm (a circle put the U's label half outside).
 - Tested: render test (drawing and export changed; new reference after the diff: the hatched Tank, the pentagon's label, the Silo's bottom label), Text menu test (the editor's place moved; 197 passed), mouse and keys file:// 100 / 125 / 150 %, test server 100 / 150 % (19 checks each), before / after sheet, speed. Not: pixel test (no bar changed).
 - Open: none.
+
+**Round 134, 2026-11-24: the section mark's line ends at the triangle; text edited at its own size; labels the same room to every edge.**
+- Agreed: his three reports and the list he agreed: the line from the point to the triangle's outer corner; the typed text exactly the drawn size and place (11 px only when smaller); top / bottom / left / right labels 0.3 font sizes from the letters' ink to each such edge, moved in from round and slanted outlines.
+- Changed: height.js (the bar), render-shapes.js; css/menus.css (`#canvas` font-size-adjust none: the cause), render-marks.js `uiPx`; tools-textedit.js (`put`, `baseOf`, turned with the text); core-text.js `DT.labelAt` (`labelPlace`); open-items.md split: docs/known-limitations.md (its hard limit).
+- Own choices: the line ends at the corner's drawn tip (0.87 line widths past its path corner); a cloud keeps its wider margin, now the same on all sides; a label too large to fit goes to the middle.
+- Tested: render test (new reference after the diff: the Silo label, the -1.20 mark's line), Text menu test (197 passed), mouse and keys 57 checks file:// and test server at 100 / 125 / 150 %, measurements and before / after sheets. Not: pixel test (no bar changed).
+- Open: none (the drawing's text is 5.7 % larger on the screen now, its paper size: his look).

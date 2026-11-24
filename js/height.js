@@ -9,7 +9,7 @@
  *   hsec (section): an open triangle pointing down, its tip on the point, the text to the side away from the point and
  *     raised above the triangle (DIN 1356-1, round 122). x1, y1 = the point; the mark sits at x2 on the same level (y2 is
  *     kept equal to y1: it moves only sideways). The click form has no line (it stands on what was clicked); the line form
- *     one line of the full width from the point, under the triangle, to a little past the text (round 122c).
+ *     one line from the point under the triangle to its outer corner, never under the text (round 134).
  *   htop (top view): a target, a circle with the top-right and bottom-left quarters filled, its centre on the point
  *     x1, y1; the click form has the text beside it, the line form a leader from the target to x2, y2, then a short
  *     shoulder under the text.
@@ -69,11 +69,13 @@
       G.align = dir > 0 ? 'left' : 'right';
       G.lines.push({ text: t, x: tx, y: base, w: tw });
       // round 122c (his wish): the click form is the triangle and its height alone, standing on what was clicked; the line form
-      // has one line of the full width from the point (at least a little behind the triangle) to a little past the text
-      const back = land.x - dir * (hs + 0.4 * cap), end = tx + dir * (tw + 0.3 * cap);
+      // has one line from the point (at least a little behind the triangle) to the triangle's outer corner, where it ends
+      // (round 134, his wish: "until the most right tip of the triangle", never under the text): the corner's drawn tip, a
+      // sharp 60 degree corner reaching 0.87 line widths past its point
+      const back = land.x - dir * (hs + 0.4 * cap), end = land.x + dir * (hs + 0.87 * sw);
       G.bar = form === 'line' ? [{ x: (tip.x - back) * dir < 0 ? tip.x : back, y: y }, { x: end, y: y }] : null;
       const sx0 = Math.min(land.x - hs - sw, tx, tx + dir * tw), sx1 = Math.max(land.x + hs + sw, tx, tx + dir * tw);
-      const x0 = G.bar ? Math.min(G.bar[0].x, end) : sx0, x1 = G.bar ? Math.max(G.bar[0].x, end) : sx1, top = base - cap;
+      const x0 = G.bar ? Math.min(G.bar[0].x, sx0) : sx0, x1 = G.bar ? Math.max(G.bar[0].x, sx1) : sx1, top = base - cap;
       G.box = { x: sx0, y: top, w: sx1 - sx0, h: y - top };
       G.bg = { x: x0 - pad, y: top - pad, w: x1 - x0 + 2 * pad, h: y - top + 2 * pad };
       return G;

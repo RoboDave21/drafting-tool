@@ -614,7 +614,10 @@
     c.lineCap = 'butt'; c.lineJoin = 'miter';
     if (G.bar || G.lead) {
       c.beginPath();
-      if (G.bar) { c.moveTo(G.bar[1].x, G.bar[1].y); c.lineTo(G.bar[0].x, G.bar[0].y); }
+      if (G.bar) { // round 134: a section mark's line ends at the triangle's outer corner, drawn wider on the screen: so does the corner
+        const out = G.tri ? 0.87 * Math.max(0, w - (s.strokeWidth || 0)) * Math.sign(G.bar[1].x - G.bar[0].x) : 0;
+        c.moveTo(G.bar[1].x + out, G.bar[1].y); c.lineTo(G.bar[0].x, G.bar[0].y);
+      }
       if (G.lead) { if (!G.bar) c.moveTo(G.lead[1].x, G.lead[1].y); c.lineTo(G.lead[0].x, G.lead[0].y); }
       c.stroke();
     }

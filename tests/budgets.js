@@ -28,6 +28,7 @@ const BUDGETS = [
   { file: 'docs/architecture.md', chars: 32 * KB, soft: true },
   { file: 'docs/testing.md', chars: 32 * KB, soft: true },
   { file: 'docs/testing-desktop.md', chars: 32 * KB, soft: true },
+  { file: 'docs/known-limitations.md', chars: 32 * KB, soft: true },
   { file: 'docs/recent-rounds.md', chars: 8 * KB, soft: true },
   { file: 'README.md', chars: 20 * KB, soft: true }, // the manual's entry: intro, desktop app, install, the contents
   { dir: 'docs/manual', chars: 40 * KB, soft: true }, // one chapter each; the style chapter is one 24 KB section

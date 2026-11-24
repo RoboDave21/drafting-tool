@@ -212,7 +212,7 @@ split, never a reason to delete content. Plain Node, no browser, under a second;
 
 - **Docs: a soft and a hard limit.** Every file under `docs/features/` and `docs/design/`, `docs/code.md`,
   `docs/data-model.md`, `docs/architecture.md`, this file,
-  `docs/testing-desktop.md`: soft 32 KB, hard 48 KB; `README.md` (the manual's entry): soft 20 KB, hard 30 KB; every file
+  `docs/testing-desktop.md`, `docs/known-limitations.md`: soft 32 KB, hard 48 KB; `README.md` (the manual's entry): soft 20 KB, hard 30 KB; every file
   under `docs/manual/` (one chapter each; the style chapter is one 24 KB section): soft 40 KB, hard 60 KB;
   `docs/recent-rounds.md`: soft 8 KB (hard = 1.5 times soft). Over the soft limit the script prints "needs a split soon:
   <file>" and still passes; slightly over is fine.

@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
 
 ## Current state (2026-11-24)
 
-- Rounds 1 to 133 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 134 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** ChatGPT Astra's drawings and method (his pick,
   round 124: [design/icons.md](design/icons.md)); the icon rounds: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).
@@ -90,3 +90,4 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
 | the top bar, coordinates, dialogs, the right-click menu, Space = repeat, the clipboard, keys, the Keyboard shortcuts window | [features/ui-bars-keys.md](features/ui-bars-keys.md) | a new shortcut: a row in `js/help.js` | the same file |
 | why something was done the way it was | [history/index.md](history/index.md) | | |
 | what waits for his feedback, what is planned | [open-items.md](open-items.md), [questions-for-david.md](questions-for-david.md) | | [open-items.md](open-items.md) |
+| a known limitation (what the tool knowingly does not do) | [known-limitations.md](known-limitations.md) | | the same file |

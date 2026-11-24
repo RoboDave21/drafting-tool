@@ -10,9 +10,9 @@
 #toolbar button.active { background: var(--sel-bg); }
 #toolbar hr { flex: none; align-self: stretch; width: auto; border: 0; border-top: 1px solid var(--line); margin: 4px; } /* round 19b: groups clearly apart (3 px between buttons, 19 px between groups) */
 #stage { flex: 1; position: relative; overflow: hidden; background: var(--app); }
-#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; font-size-adjust: none; } /* round 134: the drawing's text at its own size (the canvas takes this from the page: 0.5 drew it 5.4 % small, unlike the PNG, the PDF and the editor); the interface's labels on it: render-marks.js uiPx */
 #textedit {
-  display: none; position: absolute; transform: translate(-50%, -50%);
+  display: none; position: absolute; transform-origin: 0 0; /* placed on the drawn text's baseline by tools-textedit.js (round 134) */
   min-width: 60px; padding: 2px 4px; border: 1px solid #2563eb; border-radius: 2px; outline: 0;
   background: rgba(255,255,255,.95); color: #000; color-scheme: light; font-family: "Arimo", Arial, sans-serif; font-size-adjust: none; font-feature-settings: normal; line-height: 1.25; /* on the paper: never themed; exactly the drawing's Arimo (round 67) */
   resize: none; overflow: hidden; white-space: pre; text-align: center;

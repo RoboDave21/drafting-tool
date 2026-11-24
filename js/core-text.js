@@ -71,12 +71,135 @@
     cx /= 3 * a; cy /= 3 * a;
     return { x: Math.abs(cx) < e ? 0 : cx, y: Math.abs(cy) < e ? 0 : cy };
   };
+  // Round 134 (his report: "align top and left: the padding on the left is larger than on the top"): a label aligned to an
+  // edge keeps the same free room to it, measured from the letters' ink: the top of the capitals (the first line), the
+  // baseline (the last line), the first and the last letter (of the line reaching furthest). The room is DT.labelPad (0.3
+  // font sizes, a cloud its own). In a form that is not a rectangle the label then moves in, away from the edges it is
+  // aligned to, until its letters have that room to the slanted or round outline too (the nearest such place; top and
+  // bottom centred straight down or up, middle-left and middle-right straight sideways). The middle stays (round 133).
+  // labelAt: where the label's middle goes, { x, y } in its frame (DT.labelBox), for render-shapes.js drawTextBlock with
+  // half = the frame's half width less DT.labelPad, moved by x. Kept per shape until anything it depends on changes.
+  const ictx = document.createElement('canvas').getContext('2d');
+  // the letters' ink of a label's lines, in its font sizes: per line [left, right] from its alignment point, the capitals' top
+  function labelInk(b) {
+    const align = DT.alignOf(b), xs = [];
+    ictx.font = DT.fontCss(b).replace('100px', '1000px'); // large: the ink is measured in whole pixels
+    for (const t of DT.textLines(b)) {
+      if (!/\S/.test(t)) continue;
+      const m = ictx.measureText(t), st = align === 'center' ? -m.width / 2 : align === 'right' ? -m.width : 0;
+      xs.push([(st - m.actualBoundingBoxLeft) / 1000, (st + m.actualBoundingBoxRight) / 1000]);
+    }
+    return { xs: xs, cap: (ictx.measureText('H').actualBoundingBoxAscent || DT.CAP * 1000) / 1000 };
+  }
+  // the outline a label must keep its room to, in its frame; null: the frame itself (rectangles, clouds)
+  function labelOutline(s, lb, f) {
+    if (s.type === 'poly') {
+      const fr = DT.polyFrame(s);
+      return DT.polyFlat(s, 0.02 * f).map(function (r) { return r.map(function (p) { return DT.rot(p.x - fr.x, p.y - fr.y, -(fr.rot || 0)); }); });
+    }
+    if (s.type !== 'box') return null;
+    const w = s.w / 2, h = s.h / 2, out = [];
+    if (s.kind === 'ellipse') {
+      for (let i = 0; i < 128; i++) { const a = (i / 128) * Math.PI * 2; out.push({ x: Math.cos(a) * w, y: Math.sin(a) * h }); }
+      return [out];
+    }
+    if (s.kind === 'round') {
+      const r = DT.cornerR(s);
+      if (!(r > 0)) return null;
+      [[w - r, -h + r, -90], [w - r, h - r, 0], [-w + r, h - r, 90], [-w + r, -h + r, 180]].forEach(function (c) {
+        for (let i = 0; i <= 16; i++) { const a = ((c[2] + (90 * i) / 16) * Math.PI) / 180; out.push({ x: c[0] + r * Math.cos(a), y: c[1] + r * Math.sin(a) }); }
+      });
+      return [out];
+    }
+    return DT.POLY_KINDS.has(s.kind) ? [DT.roundedPoly(s)] : null;
+  }
+  // how far the rectangle r (x0, y0, x1, y1) is inside the outline: the least distance to it, -1 when a corner is outside
+  function roomIn(r, rings) {
+    const C = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
+    for (const c of C) {
+      let inside = false;
+      for (const g of rings) for (let i = 0, j = g.length - 1; i < g.length; j = i++) {
+        const a = g[i], b = g[j];
+        if ((a.y > c[1]) !== (b.y > c[1]) && c[0] < ((b.x - a.x) * (c[1] - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+      }
+      if (!inside) return -1;
+    }
+    let d = Infinity;
+    const toRect = function (p) { const dx = Math.max(r.x0 - p.x, 0, p.x - r.x1), dy = Math.max(r.y0 - p.y, 0, p.y - r.y1); return Math.hypot(dx, dy); };
+    for (const g of rings) for (let i = 0, j = g.length - 1; i < g.length; j = i++) {
+      const a = g[j], b = g[i], ex = b.x - a.x, ey = b.y - a.y, l2 = ex * ex + ey * ey;
+      // a side crossing the rectangle: 0; else the nearest of its ends to the rectangle or of the corners to the side
+      if (segCross(a, b, r)) return 0;
+      d = Math.min(d, toRect(a), toRect(b));
+      for (const c of C) {
+        const t = l2 ? Math.max(0, Math.min(1, ((c[0] - a.x) * ex + (c[1] - a.y) * ey) / l2)) : 0;
+        d = Math.min(d, Math.hypot(a.x + t * ex - c[0], a.y + t * ey - c[1]));
+      }
+    }
+    return d;
+  }
+  function segCross(a, b, r) { // does the side a-b pass through the rectangle (Liang-Barsky)
+    let t0 = 0, t1 = 1;
+    const dx = b.x - a.x, dy = b.y - a.y, P = [-dx, dx, -dy, dy], Q = [a.x - r.x0, r.x1 - a.x, a.y - r.y0, r.y1 - a.y];
+    for (let i = 0; i < 4; i++) {
+      if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+      const t = Q[i] / P[i];
+      if (P[i] < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+  const places = new WeakMap();
   DT.labelAt = function (s) {
-    const lb = DT.labelBox(s);
-    if (DT.valignOf(s) !== 'middle') return { x: 0, y: DT.labelOffset(lb) };
-    const m = DT.labelMid(s);
-    return { x: DT.alignOf(s) === 'center' ? m.x : 0, y: m.y };
+    const v = DT.valignOf(s), al = DT.alignOf(s);
+    if (v === 'middle' && al === 'center') { const m = DT.labelMid(s); return { x: m.x, y: m.y }; } // round 133
+    const key = JSON.stringify([s.w, s.h, s.kind, s.text, s.textH, s.bold, s.italic, al, v, s.radius, s.flipX, s.flipY, s.bump, s.strokeWidth, s.rot, s.contours]);
+    const c = places.get(s);
+    if (c && c.key === key) return c.p;
+    const p = labelPlace(s, v, al);
+    places.set(s, { key: key, p: p });
+    return p;
   };
+  function labelPlace(s, v, al) {
+    const lb = DT.labelBox(s), f = DT.fontMm(lb), pad = DT.labelPad(lb), ink = labelInk(lb), n = DT.textLines(lb).length;
+    const hw = lb.w / 2, hh = lb.h / 2, half = Math.max(0, hw - pad), zh = n * f * 1.25, TM = DT.TEXT_MID * f;
+    if (!ink.xs.length) return { x: 0, y: v === 'middle' ? DT.labelMid(s).y : DT.labelOffset(lb) };
+    const L = Math.min.apply(null, ink.xs.map(function (q) { return q[0]; })) * f, R = Math.max.apply(null, ink.xs.map(function (q) { return q[1]; })) * f;
+    // the alignment point of the lines (x, before moving) and the label's middle (y)
+    const ax = al === 'left' ? -half : al === 'right' ? half : 0;
+    let x = al === 'left' ? -hw + pad - (ax + L) : al === 'right' ? hw - pad - (ax + R) : 0;
+    let y = v === 'top' ? -hh + pad + ink.cap * f + zh / 2 - 0.625 * f - TM : v === 'bottom' ? hh - pad - zh / 2 + 0.625 * f - TM : DT.labelMid(s).y;
+    const rings = labelOutline(s, lb, f);
+    if (!rings) return { x: x, y: y };
+    // the letters' rectangle with the label moved by (ox, oy): capitals' top of the first line to the last baseline
+    const rect = function (ox, oy) {
+      return { x0: x + ax + L + ox, x1: x + ax + R + ox, y0: y - zh / 2 + 0.625 * f + TM - ink.cap * f + oy, y1: y + zh / 2 - 0.625 * f + TM + oy };
+    };
+    const fits = function (ox, oy) { return roomIn(rect(ox, oy), rings) >= pad * (1 - 1e-6); };
+    if (fits(0, 0)) return { x: x, y: y };
+    const sx = al === 'left' ? 1 : al === 'right' ? -1 : 0, sy = v === 'top' ? 1 : v === 'bottom' ? -1 : 0, far = 2 * Math.max(hw, hh);
+    // along one direction (ux, uy): the least distance at which it fits (Infinity: nowhere up to the far side)
+    const along = function (ux, uy) {
+      const N = 48;
+      let lo = 0, hi = -1;
+      for (let i = 1; i <= N; i++) { const t = (far * i) / N; if (fits(ux * t, uy * t)) { hi = t; break; } lo = t; }
+      if (hi < 0) return Infinity;
+      for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (fits(ux * m, uy * m)) hi = m; else lo = m; }
+      return hi;
+    };
+    let best = { t: Infinity, ux: 0, uy: 0 };
+    const tryDir = function (deg) { // deg 0: sideways only, 90: up or down only
+      const a = (deg * Math.PI) / 180, ux = sx * Math.cos(a), uy = sy * Math.sin(a), t = along(ux, uy);
+      if (t < best.t) best = { t: t, ux: ux, uy: uy, deg: deg };
+    };
+    if (!sx || !sy) tryDir(sx ? 0 : 90); // one edge: straight in
+    else { // a corner: the nearest place in the quarter between the two edges
+      for (let d = 0; d <= 90; d += 6) tryDir(d);
+      if (isFinite(best.t)) for (const step of [2, 0.5]) { const b = best.deg; for (let d = b - 3 * step; d <= b + 3 * step; d += step) if (d >= 0 && d <= 90) tryDir(d); }
+    }
+    if (!isFinite(best.t)) { const m = DT.labelMid(s); return { x: m.x - ax - (L + R) / 2, y: m.y }; } // it fits nowhere (too large for the form): its letters in the middle
+    return { x: x + best.ux * best.t, y: y + best.uy * best.t };
+  }
   // size of the bare text lines
   DT.textExtent = function (s) {
     const f = DT.fontMm(s);

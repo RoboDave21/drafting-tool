@@ -277,7 +277,25 @@
   // every scaling and every position of the point
   const onPx = function (v) { const d = window.devicePixelRatio || 1; return Math.round(v * d) / d; };
   const SNAP_NAME_PX = 13;
-  const snapFont = function () { return onPx(SNAP_NAME_PX) + 'px ' + UI_FONT; };
+  // round 134: the canvas draws text at its own size (css/menus.css, font-size-adjust none, so the drawing's text is as large
+  // as on paper); the interface's letters on it are scaled as the bars' (font-size-adjust 0.5): uiPx(n), measured once
+  // Inter has loaded, against a hidden canvas that keeps the page's setting
+  let uiK = 0;
+  const uiPx = function (n) {
+    if (!uiK) {
+      const a = document.createElement('canvas'), m = 'HOxghn 0123456789 Name';
+      a.width = a.height = 1; a.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden';
+      document.body.appendChild(a);
+      const g = a.getContext('2d'), c = canvas.getContext('2d');
+      g.font = '100px ' + UI_FONT; c.save(); c.font = '100px ' + UI_FONT;
+      const k = g.measureText(m).width / c.measureText(m).width;
+      c.restore(); a.remove();
+      if (!(k > 0.5 && k < 1.5)) return n;
+      if (document.fonts && document.fonts.check && document.fonts.check('100px "Inter"')) uiK = k; else return n * k;
+    }
+    return n * uiK;
+  };
+  const snapFont = function () { return uiPx(onPx(SNAP_NAME_PX)) + 'px ' + UI_FONT; };
   function snapName(c, p, text, col) {
     c.font = snapFont(); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     const x = onPx(p.x + DT.SNAP_R + 4), y = onPx(p.y - 6); // the base line where the 11 px name's was, its descenders 3 px above the point
@@ -312,7 +330,7 @@
     for (const g of sn.guides || []) { // round 44: the name of a direction guide ("90°", "straight on" …) at its outer end
       if (!g[4]) continue;
       const a = DT.toScreen({ x: g[0], y: g[1] }), b = DT.toScreen({ x: g[2], y: g[3] }), L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      c.font = '11px ' + UI_FONT; c.textBaseline = 'middle';
+      c.font = uiPx(11) + 'px ' + UI_FONT; c.textBaseline = 'middle';
       const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, w = c.measureText(g[4]).width;
       // beyond the end of the guide, on its outward side; kept inside the canvas
       let x = b.x + ux * 6 + (ux < -0.3 ? -w : Math.abs(ux) <= 0.3 ? -w / 2 : 0), y = b.y + uy * 10;
@@ -455,7 +473,7 @@
       c.moveTo(b.x - nx, b.y - ny); c.lineTo(b.x + nx, b.y + ny);
       c.stroke();
       const text = DT.fmt(Math.hypot(o.measure.b.x - o.measure.a.x, o.measure.b.y - o.measure.a.y));
-      c.font = 'bold 12px ' + UI_FONT;
+      c.font = 'bold ' + uiPx(12) + 'px ' + UI_FONT;
       const w = c.measureText(text).width + 14, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       c.fillStyle = '#dc2626';
       c.fillRect(mx - w / 2, my - 11, w, 22);
@@ -463,7 +481,7 @@
       c.fillText(text, mx, my);
     }
     if (o.label) {
-      c.font = '11px ' + UI_FONT;
+      c.font = uiPx(11) + 'px ' + UI_FONT;
       const w = c.measureText(o.label.text).width + 12;
       const x = Math.min(o.label.x + 14, canvas.clientWidth - w - 4), y = o.label.y + 14;
       c.fillStyle = 'rgba(31,41,55,.92)';
