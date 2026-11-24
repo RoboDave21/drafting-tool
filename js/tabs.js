@@ -128,14 +128,15 @@
   let shown = '';
   function render() {
     if (active) store(active);
-    const key = tabs.map(function (t) { return t.id + (t === active ? '>' : '') + (t.dirty ? '*' : '') + t.fileName; }).join('|');
+    const shownTab = DT.present ? DT.present.tab() : null; // round 140: the drawing in the presentation window (js/present.js)
+    const key = tabs.map(function (t) { return t.id + (t === active ? '>' : '') + (t.dirty ? '*' : '') + (t === shownTab ? '^' : '') + t.fileName; }).join('|');
     if (key === shown) return;
     shown = key;
     strip.textContent = '';
     for (const t of tabs) {
       const el = document.createElement('div');
-      el.className = 'tab' + (t === active ? ' active' : '') + (t.dirty ? ' dirty' : '');
-      el.title = t.fileName + (t.dirty ? ' (not saved)' : '');
+      el.className = 'tab' + (t === active ? ' active' : '') + (t.dirty ? ' dirty' : '') + (t === shownTab ? ' presented' : '');
+      el.title = t.fileName + (t.dirty ? ' (not saved)' : '') + (t === shownTab ? '\nShown in the presentation window' : '');
       const name = document.createElement('span');
       name.className = 'name'; name.textContent = t.fileName;
       const dot = document.createElement('i');
@@ -143,7 +144,9 @@
       const x = document.createElement('button');
       x.className = 'x'; x.title = 'Close this drawing'; x.innerHTML = '&times;';
       x.onclick = function (e) { e.stopPropagation(); close(t); };
-      el.append(name, dot, x);
+      const line = document.createElement('i');
+      line.className = 'pres'; // round 140: the red line under the name of the presented drawing (css/bars.css)
+      el.append(name, dot, x, line);
       el.dataset.id = t.id;
       el.onmousedown = function (e) { if (e.button === 1) e.preventDefault(); };
       el.onmouseup = function (e) { if (e.button === 1) close(t); }; // middle click closes, like in browsers

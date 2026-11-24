@@ -74,8 +74,8 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |
 | `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Files, Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
 | `js/array.js` | Arrays: the Array panel, its preview (`DT.array.list()`), the copies, `Edit array…`. |
-| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row; the desktop app: the closed tabs (Ctrl+Shift+T) and the tab of a file (`withPath`); `has(t)` (a tab still open: the presentation window). |
-| `js/present.js` | The presentation window (round 136): `DT.present`, the window drawn by this page with `DT.drawClean` ([features/windows-desktop.md](features/windows-desktop.md)). |
+| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row; the desktop app: the closed tabs (Ctrl+Shift+T) and the tab of a file (`withPath`); `has(t)` (a tab still open: the presentation window); the presented drawing's tab marked (`.presented`, its red line `.pres`, from `DT.present.tab()`). |
+| `js/present.js` | The presentation window (round 136): `DT.present` (`tab()`: the presented drawing's tab), the window drawn by this page with `DT.drawClean` ([features/windows-desktop.md](features/windows-desktop.md)). |
 | `js/io.js` | New / open / save (the desktop app by path through `dtNative.files`, and the files Windows hands over), import and the scale question, the export, app start at its end (select tool, first fit). |
 | `js/recent.js` | The desktop app: the recent drawings in a hover panel on Open ([features/windows-desktop.md](features/windows-desktop.md)). |
 | `js/backup.js` | Crash backup, the restore question, the desktop app's reopened drawings; starts the backup timer after io.js. |

@@ -11,7 +11,7 @@ Related: the data model (what a `.dtool` holds) is in [data-model.md](../data-mo
 ## Features
 
 - **Tabs:** several drawings in one window, each with its own undo, scale, view, file, tool memories and palettes; an
-  Obsidian-like look, the open tab flows into the top bar; the blue dot = unsaved; × or a middle click closes with Save /
+  Obsidian-like look, the open tab flows into the top bar; the blue dot = unsaved; a red line under the name = shown in the presentation window ([windows-desktop.md](windows-desktop.md), row "Presentation window"); × or a middle click closes with Save /
   Don't save / Cancel; `+` or `New` = a new tab; a tab dragged sideways moves to another place in the row (round 90b).
 - **New, Open** (each in a new tab unless the active one is an untouched `Untitled`), **Save** (Ctrl+S saves again to the same
   file), **Save as**; drag and drop of `.dtool`, PDF or image. In the desktop app through the Windows dialogs and by path,

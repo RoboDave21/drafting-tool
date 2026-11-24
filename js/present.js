@@ -6,11 +6,16 @@
  * helpers. It is live: after every frame of the main window it draws again (render.js calls DT.present.frame), so it
  * follows what is drawn and changed, pan and zoom (the main view's part, fitted into its own window). It belongs to the
  * drawing it was opened for (his rule: "if I switch to another file it shouldn't get automatically presented"): while
- * another tab is active it keeps showing that drawing as its tab left it; closing that tab ends it.
+ * another tab is active it keeps showing that drawing as its tab left it; closing that tab ends it. Round 140 (his words: "it
+ * would be interesting to see on the tabs which window I'm currently sharing" and "when I switch tabs, the sharing button
+ * shouldn't be active"): its drawing's tab carries a red line (tabs.js, css/bars.css); the button is blue only on that tab,
+ * and a click on it on another tab switches this same window (place, size, screen kept: a screen share keeps running) to
+ * that tab's drawing.
  * A normal window he moves and sizes himself (his answer: "a top bar with the windows window controls so I can move it
  * wherever I want ... name the file name"): in the desktop app a slim bar of 32 px (the drawing's name, Windows' own
  * buttons, grabbed like the main window's tab row; electron/main.js, the window name 'dt-present'); in Edge Edge's own
- * window frame with the drawing's name. Esc in it or closing it ends it; the button again brings the open one to the front.
+ * window frame with the drawing's name. Esc in it or closing it ends it; the button again brings the open one to the front
+ * (on another tab: with that tab's drawing).
  * How: an empty page (about:blank) this page opens and draws into itself, so the same code, fonts, pictures and plans
  * serve both windows; nothing is copied or sent.
  * Speed: while the main window moves (pan, zoom, drag) it draws again at most every P.moveMs (150 ms) and rests three
@@ -42,6 +47,11 @@
 
   function open() {
     if (win && !win.closed) { // a second click: the open one to the front (the desktop app does it itself)
+      const a = DT.tabs.active();
+      if (tab !== a) { // round 140: on another tab, the same window shows this tab's drawing from now on
+        tab = a; title = null; still = ''; cost = 0;
+        draw(); mark();
+      }
       if (app && window.dtNative.present) window.dtNative.present.front(); else win.focus();
       return;
     }
@@ -77,7 +87,7 @@
     Promise.all(['', 'bold ', 'italic ', 'italic bold '].map(function (s) { return doc.fonts.load(s + '100px "Arimo"', 'HØ'); }))
       .catch(function () {}).then(function () { if (win) draw(); });
     DT.planSharper = 1;
-    btn.classList.add('active');
+    mark();
     draw();
   }
 
@@ -92,7 +102,12 @@
     clearTimeout(timer); timer = 0;
     DT.planSharper = 1;
     DT.drawClean.free();
-    btn.classList.remove('active');
+    mark();
+  }
+  // round 140: the button blue only on the presented drawing's tab, the red line on that tab (tabs.js)
+  function mark() {
+    btn.classList.toggle('active', !!win && tab === DT.tabs.active());
+    DT.tabs.render();
   }
 
   // The main view's part of the drawing, fitted into this window and centred: { zoom, ox, oy } in its CSS pixels.
@@ -142,6 +157,7 @@
 
   // after every frame of the main window (render.js)
   function frame() {
+    if (btn.classList.contains('active') !== (!!win && tab === DT.tabs.active())) mark(); // a tab switch (round 140)
     if (!win) return;
     if (win.closed) { ended(); return; }
     // another tab is active: its drawing does not change (only its tab's closing or this window's size matter)
@@ -159,5 +175,6 @@
   window.addEventListener('pagehide', function () { if (win && !win.closed) win.close(); });
   // the theme changed in the main window: the bar follows at once
   new MutationObserver(function () { if (win) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const P = DT.present = { frame: frame, open: open, close: close, window: function () { return win; }, moveMs: 150 };
+  const P = DT.present = { frame: frame, open: open, close: close, window: function () { return win; }, moveMs: 150,
+    tab: function () { return win ? tab : null; } }; // tab: the presented drawing's tab (round 140, tabs.js)
 })();

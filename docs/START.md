@@ -53,7 +53,7 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
 
 ## Current state (2026-11-24)
 
-- Rounds 1 to 139 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 140 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** ChatGPT Astra's drawings and method (his pick,
   round 124: [design/icons.md](design/icons.md)); the icon rounds: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).

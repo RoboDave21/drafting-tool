@@ -569,3 +569,10 @@ nothing else in this file.
 - Own choices: the "latest" mark stays on app releases (electron-updater and every older copy read only it; moving it would send every copy 120 MB); no `latest.yml` in tool-files releases; the app path keeps electron-builder's own upload.
 - Tested: workflow dry run of every step, both kinds (assets, count, latest flag, notes, key never printed); release-kind.js against the real list and fake ones; the real updater with electron-updater against a local stand-in, both release shapes, apps 1.0.4 / 1.0.12 / 1.0.13 / 1.0.14 (6 runs); a test installer 1.0.13 installed, started, uninstalled. Not: a real release (only on his word); no pixel test (nothing visible).
 - Open: none.
+
+**Round 140, 2026-11-24: the presented drawing's tab marked red; Present blue only there, a click switches it.**
+- Agreed: his words (a red line under the shared drawing's tab name; the button not blue on other tabs) and the master chat's additions he accepted: the tip "Shown in the presentation window", a click on another tab switches the same window.
+- Changed: js/present.js (`DT.present.tab()`, `mark`), js/tabs.js (`.presented`, `.pres`, the tip), css/bars.css; electron/ unchanged.
+- Own choices: the line 2 px (`--g2`), 4 px above the tab's foot, from 12 px to `--g6` before the ×; the icons' red (`--icon-red`); a switch also brings the window to the front, as a click on its own tab does.
+- Tested: full pixel run (the bars changed: 28 problems, all in the old places: colour picker, pipe table, Array; none in the bars or tab row); mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (20 checks each: open, switch, Present on another tab keeps place and size, tip, Esc, close tab, its close); the app from the project at 150 % (11); the red line measured on 24 screen images. Not: render, icon, Text menu tests (no drawing, icon or text change).
+- Open: none.
