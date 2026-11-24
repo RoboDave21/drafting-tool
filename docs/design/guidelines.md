@@ -61,8 +61,13 @@ His rule (2026-11-23): "instead of artificially trying to move them in the middl
 the icon itself ... So essentially you have the same border around all of the icons. That is the most important."
 - **The rule:** in every grey box that holds something (a button, a number field, a menu button) the thing at the left
   edge (an icon, a word, a field's letter or value) has as much free room to that edge as it has above and below itself;
-  the thing at the right edge the same. The two sides may differ (an icon on the left, a word on the right: "it still would
-  look uniform"). Where the room above and below differ by a pixel, the side gets the smaller one.
+  the thing at the right edge the same. Where the room above and below differ by a pixel, the side gets the smaller one.
+- **An icon at one end, a word at the other** (Lock, Snap, Grid, Axes, Measure, Crop, Cut out): both sides get the word's
+  room, the larger one, so the two sides are the same (his wish 2026-11-24: "the same padding on the left side as it has on
+  the right side between the text and the gray border"). A button with its menu arrow at the end keeps the rule above.
+- **Text style** (`data-room-min="6"`): its A is nearly as tall as the box, so it gets at least 6 px (in whole screen
+  pixels: 6 / 8 / 9 at 100 / 125 / 150 %) at its left, between the A and the arrow and after the arrow (his wish: "2
+  pixels to the padding all around", it had 4). Any box may carry `data-room-min`; the pixel test reads it too.
 - **The menu arrow** takes no room of its own (his words: "3 equally sized spaces"): right of it the room of the box's left
   side, and the same between it and the thing before it (an icon or a word). A field's list button (the text height) is
   its arrow. **A flat thing alone** (a line sample, a dash pattern, an arrowhead: at most 0.6 as high as wide) has much

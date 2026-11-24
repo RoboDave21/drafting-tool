@@ -9,7 +9,7 @@ section of the manual; the [contents](../../README.md#how-to-use-it) say in whic
 
 **Tips.** Rest the mouse on a button for half a second: a small tip below it says what it does, with its keyboard shortcut as key caps (for example `Ctrl` + `S` on Save). Only controls that do not say it themselves have one (icon buttons, shortcuts, `Type +30 to move by 30`, what `Auto` does); plain words, numbers and entries with a description have none. Moving on to the next button shows its tip straight away; a click, a key or moving away hides it. A tip never covers a panel or menu: on a button with a panel the tip stands above or below the button; inside a panel or menu, beside it.
 
-**Buttons and fields.** Every button and field has as much free space at its sides as above and below what it shows, so the space around an icon or a word looks the same all round; a button is just as wide as that (the buttons of the toolbar on the left too, each as wide as its icon needs).
+**Buttons and fields.** Every button and field has as much free space at its sides as above and below what it shows, so the space around an icon or a word looks the same all round; a button with an icon and a word (Lock, Snap, Grid …) has the same space on both sides; the Text style button a little more room around its A; a button is just as wide as that (the buttons of the toolbar on the left too, each as wide as its icon needs).
 
 **Interface font.** The tool's own buttons, menus and fields use **Inter** (the font of Figma's interface, made for screens; I, l and 1 are clearly different). It is stored in the tool's `lib` folder, so it works offline. Text in your drawings is not affected: it uses **Arimo** (see the next paragraph).
 

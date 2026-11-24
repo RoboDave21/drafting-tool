@@ -230,7 +230,13 @@
     // to the base line of the last
     const stack = [first].concat(its.filter(function (q) { return q !== first && q.txt != null && first.txt != null && Math.abs(q.o - first.o) < 1.5 * d && q.y0 > first.y1 - 2; }));
     const lastLine = stack[stack.length - 1];
-    const L = stack.length > 1 ? Math.min(first.y0, H - lastLine.y1) : room(first), field = box.classList.contains('fld') || box.matches(ROWS), arrow = last.t === 'arrow' && its.length > 1;
+    const field = box.classList.contains('fld') || box.matches(ROWS), arrow = last.t === 'arrow' && its.length > 1;
+    let L = stack.length > 1 ? Math.min(first.y0, H - lastLine.y1) : room(first);
+    // a button with an icon at one end and a word at the other: both ends the word's room (the larger), so the two sides are
+    // the same (his wish, round 130: Lock); a box with data-room-min: at least that many px at each side and before its arrow
+    const iconWord = !field && !arrow && its.length > 1 && ((first.t === 'icon' && word(last)) || (word(first) && last.t === 'icon'));
+    if (iconWord) L = Math.max(L, room(last));
+    if (+box.dataset.roomMin) L = Math.max(L, Math.round(+box.dataset.roomMin * d));
     const end = arrow ? its[its.length - 2] : last; // the thing that ends the content (before the arrow)
     const p = { box: box, cs: cs, d: d, W: W, H: H, gap: 0, field: field, arrow: arrow ? (last.after ? 'after' : 'chev') : null };
     // the left side: the first thing L from the edge, its edges clear
@@ -248,7 +254,7 @@
         const a = at(last, p.shift);
         p.gap = e.x1 + L - a.x0; // the arrow starts on a whole pixel, L after the thing before it
         p.right = a.x0 + p.gap + (last.x1 - last.x0) + L; // where the box ends (screen px)
-      } else p.right = e.x1 + (its.length === 1 && first.t === 'icon' ? L : room(last));
+      } else p.right = e.x1 + ((its.length === 1 && first.t === 'icon') || iconWord || +box.dataset.roomMin ? L : room(last));
       return p;
     }
     // a field keeps its width: the unit (and the list button) keep their place at the right end; the unit moves left by G

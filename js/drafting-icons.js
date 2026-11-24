@@ -307,16 +307,25 @@
     "arrowhead-start": ["Arrowhead at the start", 16, p => arrowEnd(p, "start")],
     "arrowhead-end": ["Arrowhead at the end", 16, p => arrowEnd(p, "end")],
     "text-style": ["Text style", 16, p => {
-      const top = p.fit(0.85), leg = 8-p.fit(2.5);
-      // Leave a clear pixel between the angled feet and the swatch border.
-      const foot = p.fit(12.5) - p.baseWidth/2 - 1.25/p.scale;
-      const cross = p.fit(top + (foot-top)*0.65);
-      const halfBar = leg * (cross - top) / (foot - top);
-      p.stroke(`M ${8-leg} ${foot} L 8 ${top} L ${8+leg} ${foot}
-        M ${8-halfBar} ${cross} H ${8+halfBar}`, 1, "round");
-      const swatch = "M @2.5 @12.5 H @13.5 V @15.5 H @2.5 Z";
-      p.ink("live", () => p.fill(swatch));
-      p.stroke(swatch);
+      const pixel = 1/p.scale;
+      // One clear device pixel above and below the drawing.
+      const bottom = 16-pixel, stripTop = bottom-Math.round(5*p.scale)*pixel;
+      const slope = 5.5/10.25; // Half-width divided by rise in the original A.
+      const halfPen = p.baseWidth/2;
+      const capX = halfPen/Math.hypot(1, slope);
+      // Even the lowest corner of a sloping foot clears the strip by one pixel.
+      const foot = stripTop-pixel-capX*slope;
+      const left = p.edge(3), right = 16-left;
+      const leg = Math.min((foot-pixel-halfPen)*slope, 8-left-capX);
+      const top = foot-leg/slope;
+      const centre = 8, cross = p.fit(top+(foot-top)*0.65);
+      const halfBar = (cross-top)*slope;
+      p.stroke(`M ${centre-leg} ${foot} L ${centre} ${top} L ${centre+leg} ${foot}
+        M ${centre-halfBar} ${cross} H ${centre+halfBar}`, 1, "round");
+      p.ink("shade", () => p.block(left, stripTop, right, bottom));
+      if (right-left > 2*pixel && stripTop+2*pixel < bottom) {
+        p.ink("live", () => p.block(left+pixel, stripTop+pixel, right-pixel, bottom-pixel));
+      }
     }],
     "dropdown-arrow": ["Open a list", 14, p => {
       const half = Math.round(3 * p.scale) / p.scale;
@@ -410,7 +419,7 @@
       const left = p.fit(2), right = p.fit(6.5), r = (right-left)/2;
       const cx = left+r, cy = p.fit(14.5)-r;
       const x = cx+r/Math.SQRT2, y = cy-r/Math.SQRT2;
-      const rise = y-2;
+const rise = y-2;
       p.stroke(`M ${x} ${y} l ${rise} ${-rise} M ${16-x} ${y} l ${-rise} ${-rise}`, 1.08);
       p.strokeCircle(cx, cy, r, 1.06);
       p.strokeCircle(16-cx, cy, r, 1.06);

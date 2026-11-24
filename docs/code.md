@@ -67,7 +67,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/ui-pictures.js` | The Image / PDF menus. |
 | `js/ui-dialogs.js` | Dialogs (`openDialog`, Cancel and Enter), `DT.toast` (round 123: an optional button `act`). |
 | `js/ui-refresh.js` | `refresh()` (`DT.ui.refresh()`): every control follows the selection and the tool; the bottom bar; `DT.ui`. |
-| `js/ui-room.js` | The even room (round 129): `U.evenRoom(dpr)` sizes every box of `ROOM_SEL` around its content (icons by their squares, words drawn on a canvas); `U.evenRoom.items` / `measure` for the tests. |
+| `js/ui-room.js` | The even room (round 129): `U.evenRoom(dpr)` sizes every box of `ROOM_SEL` around its content (icons by their squares, words drawn on a canvas); an icon and a word: both sides the word's room; `data-room-min` (CSS px) on a box: at least that room at each side and before its arrow; `U.evenRoom.items` / `measure` for the tests. |
 | `js/ui-pixels.js` | Sharp at every scaling: `snapIcons`, `placeOnPixels` (icons by their picture), `fitToolbar`, `evenPills`. |
 | `js/ui-keys.js` | `TOOL_KEYS`, keydown / keyup, Space = repeat (`REPEAT_TOOLS`), the leave question, ⌀ / ∅ → Ø. |
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |

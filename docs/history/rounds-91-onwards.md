@@ -499,3 +499,10 @@ nothing else in this file.
 - Own choices: the Fill button question counts as answered by his rule (the box is sized around its content, round 129), done by the master chat itself.
 - Tested: nothing (no code, nothing visible changed); `node tests/budgets.js`.
 - Open: none.
+
+**Round 130, 2026-11-24: Astra's new Text style icon; even sides for an icon and a word; more room in Text style.**
+- Agreed: his words to the round-129 chat: Astra's updated Text style into the app; Text style "2 pixels to the padding all around"; Lock "the same padding on the left side as on the right side".
+- Changed: js/drafting-icons.js and tests/icons/fresh-start/astra/ (only Text style from Astra's file); js/ui-room.js (an icon and a word: both sides the word's room; `data-room-min`); index.html (Text style 6); tests/pixels/page-audit.js (checks both).
+- Own choices: the even sides for every button with an icon and a word (Snap, Grid, Axes, Measure, Crop, Cut out too), not just Lock (same 5 / 7 px at 100 %); Text style at least 6 px (6 / 8 / 9 at 100 / 125 / 150 %) at its sides and before its arrow; Astra's changed Cut out stays out.
+- Tested: icon test (the copy changed): all the same; full pixel run (shared sizing): only the old problems plus switch pills unsteady at 125 % light (a second run: none); mouse test (Lock by its icon and its word, Text style by its edge) on the test server and file:// at 100 / 125 / 150 %. Not: render and Text menu tests (no drawing or text change).
+- Open: none.

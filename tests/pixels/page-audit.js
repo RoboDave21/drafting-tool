@@ -129,7 +129,7 @@
         const ctl = c && (c.matches('.fld, button, .seg, .togs, .sw') ? c : c.querySelector('.fld, button, .seg, .togs, .sw'));
         rec.ctl = ctl ? box(ctl, ctl.matches('.seg') ? 0 : 0) : null; rec.ctlName = ctl ? name(ctl) : '';
       }
-      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile' || kind === 'input') && !e.matches('.chev, #tabbar *') && !(kind === 'option' && !e.closest('#stylebar')) && !e.closest('.cpStrip, .cpWas')) { rec.items = A.items(e); rec.row = e.matches(ROWS); rec.rowEnd = rec.row && getComputedStyle(e).justifyContent === 'space-between'; try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
+      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile' || kind === 'input') && !e.matches('.chev, #tabbar *') && !(kind === 'option' && !e.closest('#stylebar')) && !e.closest('.cpStrip, .cpWas')) { rec.items = A.items(e); rec.row = e.matches(ROWS); rec.rowEnd = rec.row && getComputedStyle(e).justifyContent === 'space-between'; rec.roomMin = +e.dataset.roomMin || 0; try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
       rec.parentKey = e.parentElement ? name(e.parentElement) + '@' + Math.round(e.parentElement.getBoundingClientRect().top) : '';
       LIST.push(rec); rec.el = e;
     };
@@ -281,6 +281,7 @@
           const stk = lead == null ? [] : its.map((q, k) => k).filter((k) => k !== lead && its[k].t === 'text' && its[lead].t === 'text' && Math.abs(its[k].x0 - its[lead].x0) < 1.5 * dpr && its[k].y0 > its[lead].y0 + 2 && inkOf[k]);
           if (lead != null && inkOf[lead] && stk.length) { const a = vr(lead), b = vr(stk[stk.length - 1]); if (a && b) room.l = { room: Math.min(inkOf[lead].x0, ...stk.map((k) => inkOf[k].x0)) - P.l, want: Math.min(a[0], b[1]), vr: [a[0], b[1]], what: 'lines' }; }
           else if (lead != null && inkOf[lead] && !(its[lead].lines > 1)) { const q = vr(lead); if (q) room.l = { room: inkOf[lead].x0 - P.l - d0, want: Math.min(q[0], q[1]), vr: q, what: its[lead].t + (d0 ? ' (as a 0: ' + d0 + ')' : '') }; }
+          if (e.roomMin && room.l) room.l.want = Math.max(room.l.want, Math.round(e.roomMin * dpr)); // round 130: at least that much at each side (Text style)
           if (e.rowEnd && its.length > 1 && inkOf[l] && inkOf[l].x0 > (P.l + P.r) / 2) { // a row with a shortcut or a submenu's arrow at its right end
             const q = its[l].t === 'arrow' ? null : vr(l), w = q ? Math.min(q[0], q[1]) : room.l ? room.l.want : null;
             if (w != null) room.r = { room: P.r - inkOf[l].x1, want: w, vr: q, what: its[l].t };
@@ -288,6 +289,9 @@
           if (!e.row && its.length) {
             if (its[l].t === 'arrow' && l > 0 && inkOf[l] && inkOf[l - 1]) room.arrow = { gap: inkOf[l].x0 - inkOf[l - 1].x1 - (its[l - 1].extra || 0), right: P.r - inkOf[l].x1, want: room.l ? room.l.want : null };
             else if (its[l].t !== 'flat' && its[l].t !== 'arrow' && !(its[l].t === 'value' && l) && !(e.kind === 'field' && !l) && inkOf[l] && !(its[l].lines > 1)) { const q = vr(l); if (q) room.r = { room: P.r - inkOf[l].x1, want: Math.min(q[0], q[1]), vr: q, what: its[l].t }; }
+            // round 130 (his wish): a button with an icon at one end and a word at the other: both sides the larger room (the word's)
+            if (e.kind === 'button' && room.l && room.r && l > 0 && ((its[0].t === 'icon' && its[l].t === 'text') || (its[0].t === 'text' && its[l].t === 'icon'))) room.l.want = room.r.want = Math.max(room.l.want, room.r.want);
+            if (e.roomMin && room.l && room.r) room.r.want = Math.max(room.r.want, room.l.want);
           }
           if (room.l || room.r || room.arrow) { res.room = room; room.wh = [P.r - P.l, P.b - P.t]; room.its = its.map((it, k) => [it.t, +it.x0.toFixed(2), +it.x1.toFixed(2), inkOf[k] ? [inkOf[k].x0, inkOf[k].y0, inkOf[k].x1, inkOf[k].y1] : null]); room.P = [P.l, P.t, P.r, P.b]; room.pred = e.pred; }
         }
