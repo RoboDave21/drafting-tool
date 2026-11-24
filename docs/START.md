@@ -53,11 +53,11 @@ Besides: [design/fields.md](design/fields.md) every field, [design/icons-decisio
 
 ## Current state (2026-11-24)
 
-- Rounds 1 to 136 are built and pushed. The rounds that shaped the present and where each lives now:
+- Rounds 1 to 137 are built and pushed. The rounds that shaped the present and where each lives now:
   [recent-rounds.md](recent-rounds.md).
 - Feedback conversation, 2026-11-07 (round 72): every open question answered. **Icons:** ChatGPT Astra's drawings and method (his pick,
   round 124: [design/icons.md](design/icons.md)); the icon rounds: [recent-rounds.md](recent-rounds.md), "Icons"; what is open: [open-items.md](open-items.md).
-- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released: 1.0.4 (full installer, rounds 106 to 114) on 2026-11-10, 1.0.5 (tool files only, rounds 115 to 122c), 1.0.6 (tool files only, round 122d), 1.0.7 (tool files only, rounds 123 and 124), 1.0.8 (tool files only, rounds 125 to 127) 1.0.9 (tool files only, rounds 126c to 128b) on 2026-11-23 1.0.10 (tool files only, rounds 129 to 130) and 1.0.11 (tool files only, round 131) on 2026-11-24; the next release only when David says "Release it"
+- **Done:** the desktop app (Electron) E1 to E3 (rounds 103, 105, 106, 108); released up to 1.0.11 (2026-11-24; each release with its rounds: [open-items.md](open-items.md), "Done and released"); the next release only when David says "Release it"
   ([open-items.md](open-items.md)). **Planned next:** the template library,
   layers, process flow diagrams.
 - What every round changed: [history/index.md](history/index.md); only its newest file is read.

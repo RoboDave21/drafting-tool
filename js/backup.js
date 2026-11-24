@@ -145,7 +145,7 @@
       const rec = all[k];
       await DT.io.loadDoc(docOf(all, k), rec.name, all[k + ':file'] || null, rec.path || null);
       DT.dirty = rec.dirty !== false;
-      if (rec.view) Object.assign(DT.view, rec.view);
+      if (rec.view) { Object.assign(DT.view, rec.view); DT.keepZoom(); } // round 137: within the zoom limits
       if (rec.active) act = DT.tabs.active();
     }
     for (const k of mine) await removeTab(k); // written again under the new tabs by the next tick
@@ -183,7 +183,7 @@
         DT.dirty = rec.dirty !== false;
         if (DT.dirty) unsaved++;
       }
-      if (rec.view) Object.assign(DT.view, rec.view);
+      if (rec.view) { Object.assign(DT.view, rec.view); DT.keepZoom(); } // round 137: within the zoom limits
       if (rec.active) act = DT.tabs.active();
     }
     for (const k of mine) await removeTab(k); // written again under the new tabs by the next tick

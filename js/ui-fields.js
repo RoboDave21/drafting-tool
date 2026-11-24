@@ -40,7 +40,7 @@
   $('zoomIn').onchange = function () {
     const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
     if (isFinite(v)) DT.zoomPct(v); else DT.refresh(); // 0 or below: the smallest zoom
-    this.value = this.dataset.now = DT.zoomText(); // shows what counts (20000 shows the largest zoom)
+    this.value = this.dataset.now = DT.zoomText(); // shows what counts (20000 shows the largest zoom, 9999)
     delete this.dataset.orig; // taken: Esc no longer brings back the zoom from before
   };
 

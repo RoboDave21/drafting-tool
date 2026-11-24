@@ -30,7 +30,7 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
   | an angle with its icon (Position) | 3 digits, the point and one decimal: `359.9 °` (a direction, 0 to 359.9) | 80 px |
   | an angle or factor with its icon in a menu (hatch Angle, Scale; one above the other) | `359.9 °` / `12.50 ×` | 84 px |
   | `%` (all opacity fields, Tolerance, Turns black) and Close gaps (px) | `100 %` | 76 px |
-| the zoom (`%`, top bar) | `10583 %` (the largest zoom) | 92 px |
+| the zoom (`%`, top bar) | `9999 %` (the largest zoom, 4 digits) | 64 px |
   | a letter, a length (Size W / H, Position X / Y) | a minus, 6 digits and the point: `-12345.6 mm` | 116 px |
   | a word and a value (the Array panel: Columns, Rows, Count, Angle, X, Y) | 6 digits (lengths), `1000` (counts) | 108 px (Diameter 136, the centre's X / Y 104) |
   | a word and mm (the conveyor's `Other` width) | `1500 mm` | 112 px |
@@ -81,7 +81,7 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
   | distance in the drawing's unit (W, H, R, X, Y, grid, the Array's X / Y / Diameter / centre) | 0.1 unit | 1 unit (decimals kept) | keys 1, wheel 10 units | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `FINE`, array.js `DIST`) |
   | line width in mm on paper (Width, hatch Line width) | 0.01 mm | 0.1 mm to the next 0.1 | 1 mm | `{ step: 0.01, wheel: 0.1, big: 1, grid: 0.01, min: 0.05, max: 20 }` (hatch width 0.01 to 20) |
   | % (every opacity, Turns black, Tolerance) | 1 % | 5 % to the next multiple of 5 | 25 % (Tolerance 5 %) | `{ step: 1, wheel: 5, big: 25, min: 10, max: 100 }` (Turns black 5 to 95, Tolerance 0 to 60) |
-| the zoom in % (round 135) | 1 % | 10 % to the next multiple of 10 | keys 10 %, wheel 100 % | `{ step: 1, wheel: 10, big: 10, wheelBig: 100, commit: false }`, 0.5 to 10583 % (`DT.ZOOM_PCT`); no undo step |
+| the zoom in % (round 135) | 1 % | 10 % to the next multiple of 10 | keys 10 %, wheel 100 % | `{ step: 1, wheel: 10, big: 10, wheelBig: 100, commit: false }`, 1 to 9999 % (`DT.ZOOM_PCT`); no undo step |
   | count (Columns, Rows, Count; Close gaps in px) | 1 | 1 | 10 (Close gaps 5) | `{ step: 1, min: 1 }`: whole numbers only, a typed 2.6 becomes 3 |
   | angle (Position angle, the Array's Angle, hatch Angle; round 74, his wish, was 1° / 15°) | 0.1° | 1° (decimals kept) | keys 1°, wheel 10° | `{ step: 0.1, big: 1, wheel: 1, wheelBig: 10, keep: true }` (ui-fields.js `ANGLE` with `wrap: true`: a direction goes round at 360; array.js `ANGLE`, an amount, without) |
   | scale factor (hatch Scale) | 0.1 | 0.5 to the next 0.5 | 1 | `{ step: 0.1, wheel: 0.5, big: 1, grid: 0.01 }` |
@@ -136,7 +136,7 @@ Width in CSS px.
 | `geoR` | Size | distance | 88 | the corner radius, never below 0; `data-fit="999."`; its stepper stops at `DT.maxCornerR` |
 | `geoA` | Position | angle | 80 | `data-fit="359.9"`; a direction, 0 to 359.9, the wheel and keys go round; counter-clockwise (round 74): a line its direction, a shape `-rot` shown (the drawing keeps `rot` clockwise on the screen); a construction line 0 to 180 |
 | `gridSize` | top bar | distance | 76 | |
-| `zoomIn` | top bar, after `Fit` | % (zoom) | 92 | `data-fit="10583"`; whole per cent, one decimal below 10 %; zooms around the middle of the view; follows the wheel and Fit; not part of the drawing (no undo) |
+| `zoomIn` | top bar, after `Fit` | % (zoom) | 64 | `data-fit="9999"`; whole per cent, no decimals (round 137); zooms around the middle of the view; follows the wheel and Fit; not part of the drawing (no undo) |
 | `picOpacity` | Image / PDF | % | 76 | |
 | `keyTol` | Background menu | % | 76 | Tolerance, 0 to 60, Shift 5 |
 | `bwLevelIn` | Lines menu | % | 76 | Turns black, 5 to 95 |

@@ -65,7 +65,7 @@
   <button id="btnRedo" class="ico" title="Redo" aria-label="Redo"></button>
   <span class="sep"></span>
   <button id="btnFit" title="Show everything (also a double-click on the mouse wheel)">Fit</button>
-  <label class="fld" title="Zoom, in % of the paper size. Type a value and press Enter. Click into it, then the mouse wheel: 10 % per notch (rough), Up / Down: 1 % per press (fine). Shift: 100 % / 10 %."><input type="text" id="zoomIn" class="pct" data-fit="10583"><span class="u pc">%</span></label>
+  <label class="fld" title="Zoom, in % of the paper size. Type a value and press Enter. Click into it, then the mouse wheel: 10 % per notch (rough), Up / Down: 1 % per press (fine). Shift: 100 % / 10 %."><input type="text" id="zoomIn" class="pct" data-fit="9999"><span class="u pc">%</span></label>
   <span class="sep"></span>
   <button id="btnScale" title="Set the drawing scale or calibrate it from two points">Scale 1:100</button>
   <button id="btnUnit" class="menuBtn" title="Unit for all sizes"></button>
@@ -75,9 +75,11 @@
   <label class="fld" title="Grid spacing"><input type="text" id="gridSize" class="s"><span class="u unitLen" id="gridUnit">m</span></label>
   <button id="btnAxes" class="ico" title="X (red) and Y (green) through the zero point; only on the screen, never exported"></button>
   <button id="btnOrigin" class="ico" title="Set the zero point: click the point that becomes X 0, Y 0" aria-label="Set zero point"></button>
-  <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure) -->
+  <span class="sep"></span>
+  <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure); round 137 (his words): a group of its own -->
   <button id="btnMeasure" class="ico" title="Drag from one point to another; not part of the drawing"></button>
-  <!-- round 136: the presentation window (js/present.js), his place: after Measure -->
+  <span class="sep"></span>
+  <!-- round 136: the presentation window (js/present.js); round 137 (his words): a group of its own after Measure -->
   <button id="btnPresent" class="ico" aria-label="Present"></button>
   <span class="grow"></span>
   <button id="btnSettings" class="ico" title="Settings" aria-label="Settings"></button>

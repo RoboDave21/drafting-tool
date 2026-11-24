@@ -23,7 +23,7 @@
     DT.doc = t.doc; DT.sel = t.sel; DT.setHistory(t.hist);
     DT.fileName = t.fileName; DT.fileHandle = t.fileHandle; DT.filePath = t.filePath; DT.dirty = t.dirty;
     DT.syncIds();
-    if (t.view) Object.assign(DT.view, t.view);
+    if (t.view) { Object.assign(DT.view, t.view); DT.keepZoom(); } // round 137: within the zoom limits
   }
   // finishes what is going on in the active drawing (text editing, a half-done dimension ...)
   function settle() {

@@ -16,7 +16,8 @@
  * - none for touch, none while a mouse button is held (dragging on the canvas, a slider, a selection frame);
  * - below the control, centred on it; above when there is no room below or below would cover an open menu or panel;
  *   a panel button: below or above it, else just past its panel, never over it (round 100); a control inside an open menu or panel: beside
- *   that panel, level with the control, on the side with room (round 100); none when nothing is free; always inside the
+ *   that panel, level with the control, on the side with room (round 100); never over the left toolbar: its buttons' tips
+ *   right of it, level with the button, every other tip that would reach over it moved right of it (round 137); none when nothing is free; always inside the
  *   window; on whole screen pixels, its width a multiple of 4 px
  *   (docs/design/guidelines.md, "Tooltips");
  * - the control's keyboard shortcut as key caps after the text: help.js DT.help.keysFor(el), from the list of the Keyboard
@@ -115,19 +116,33 @@
     if (x + w > W - EDGE) x = Math.floor((W - EDGE - w) * d) / d; // rounded, it still stays inside
     if (x < EDGE) x = Math.ceil(EDGE * d) / d;
     const below = px(r.bottom + GAP), above = px(r.top - GAP - h);
-    const fits = function (xs, ys) { return xs >= EDGE && xs + w <= W - EDGE && ys >= EDGE && ys + h <= H - EDGE && !covers(xs, ys, w, h, null); };
+    // round 137 (his wish: "The tooltips should never cover the left toolbar"): a tip never lies over the left toolbar; one
+    // that would starts 4 px right of it (clear), on whole screen pixels
+    const bar = document.getElementById('toolbar'), T = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null;
+    const clear = T ? Math.ceil((T.right + GAP) * d - 0.001) / d : 0;
+    const onBar = function (xs, ys) { return !!T && xs < T.right && xs + w > T.left && ys < T.bottom && ys + h > T.top; };
+    const off = function (xs, ys) { return onBar(xs, ys) ? Math.max(xs, clear) : xs; };
+    const fits = function (xs, ys) { return xs >= EDGE && xs + w <= W - EDGE && ys >= EDGE && ys + h <= H - EDGE && !covers(xs, ys, w, h, null) && !onBar(xs, ys); };
     const p = PANEL.get(c), q = p && p.classList.contains('open') ? DT.motion.rect(p) : null;
     const box = q ? null : c.closest('.pop.open');
+    const pastTop = q ? px(q.top - GAP - h) : 0, pastBottom = q ? px(q.bottom + GAP) : 0;
+    const past = q ? (r.top - pastTop - h <= pastBottom - r.bottom ? [pastTop, pastBottom] : [pastBottom, pastTop]) : [];
     let y;
-    if (q) {
+    if (T && bar.contains(c)) {
+      // round 137: a button of the left toolbar: its tip right of the toolbar, level with the button (his words: "they
+      // should always stay right of the toolbar"); while its hover panel lies there, just past the panel's nearer edge
+      // (his choice of round 100); none when nothing fits
+      x = clear;
+      y = [px(Math.max(EDGE, Math.min(H - EDGE - h, r.top + r.height / 2 - h / 2)))].concat(past).find(function (v) { return fits(x, v); });
+      if (y === undefined) { tip.classList.remove('show'); return; }
+    } else if (q) {
       // round 100 (his complaint: tips lay over the panels): a button whose own hover panel is open: below or above the
       // button, never beside or over its panel; where the panel reaches past the button (the left toolbar's start 8 px
       // above it; near the window's bottom they are pushed up), just past the panel's nearer edge (his choice); none
       // when nothing fits
-      const pastTop = px(q.top - GAP - h), pastBottom = px(q.bottom + GAP);
-      const ys = [below, above].concat(r.top - pastTop - h <= pastBottom - r.bottom ? [pastTop, pastBottom] : [pastBottom, pastTop]);
-      y = ys.find(function (v) { return fits(x, v); });
+      y = [below, above].concat(past).find(function (v) { return fits(off(x, v), v); });
       if (y === undefined) { tip.classList.remove('show'); return; }
+      x = off(x, y);
     } else if (box) {
       // round 100: a control inside an open menu or panel: beside it, level with the control, on the side with room;
       // never over it or another open one; none when neither side has room
@@ -136,10 +151,12 @@
       if (side === undefined) { tip.classList.remove('show'); return; }
       x = side; y = yb;
     } else {
-      const roomB = below + h <= H - EDGE, roomA = above >= EDGE, coverB = covers(x, below, w, h, c), coverA = covers(x, above, w, h, c);
-      if (roomB && !coverB) y = below;
-      else if (roomA && !coverA) y = above;
-      else if (!coverB && !coverA) y = px(Math.max(EDGE, Math.min(H - EDGE - h, H - r.bottom >= r.top ? below : above))); // a very long tip: the side with more room
+      const xb = off(x, below), xa = off(x, above); // round 137: moved right of the left toolbar where it would cover it
+      const roomB = below + h <= H - EDGE && xb + w <= W - EDGE, roomA = above >= EDGE && xa + w <= W - EDGE;
+      const coverB = covers(xb, below, w, h, c), coverA = covers(xa, above, w, h, c);
+      if (roomB && !coverB) { x = xb; y = below; }
+      else if (roomA && !coverA) { x = xa; y = above; }
+      else if (!coverB && !coverA) { y = px(Math.max(EDGE, Math.min(H - EDGE - h, H - r.bottom >= r.top ? below : above))); x = off(x, y); } // a very long tip: the side with more room
       else { tip.classList.remove('show'); return; }
     }
     tip.style.left = x + 'px'; tip.style.top = y + 'px';

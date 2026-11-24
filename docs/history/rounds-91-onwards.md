@@ -548,3 +548,10 @@ nothing else in this file.
 - Own choices: one page draws both windows (nothing copied); in the app maximised on the other screen when there are two, else 80 % in the middle; on another tab the button stays blue and brings it to the front, closing its tab ends it.
 - Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (36 checks each); headed Edge at 125 % (front, title); the app (21 checks: bar, grab, buttons, light / dark); full pixel run (25 old problems: picker, pipe table, Array), icon test (all the same), render test; speed in the app: 21 fps closed, 24 open (pause 150 ms), 16 without it.
 - Open: none.
+
+**Round 137, 2026-11-24: the top bar's groups and gaps; tooltips clear of the toolbar; a 4-digit zoom field.**
+- Agreed: his three wishes and the master chat's list; on the proposal his words: Measure and Present each a group of their own; then Astra's grey New, Open, Save, Save as and the new Cut out from his Astra file.
+- Changed: index.html, css/bars.css (4 px inside a group, 20 between); ui-tips.js (never over the left toolbar); render.js (`DT.ZOOM_PCT` 1 to 9999, `DT.keepZoom`), tabs.js, backup.js, ui-fields.js; Astra's folder and js/drafting-icons.js.
+- Own choices: the gaps 4 / 20 (whole at every scaling, the style bar's spacing); a toolbar button's tip level with it, past its open panel as before; START.md's release list replaced by a pointer to open-items.md (its hard limit).
+- Tested: mouse and keys from file:// and the test server at 100 / 125 / 150 % (45 checks each), the desktop app from the project (13), full pixel run (the 25 old problems only) and bars / tips again after the icons, icon test (all the same). Not: render and Text menu tests (no drawing or text change).
+- Open: none.

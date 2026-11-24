@@ -61,7 +61,7 @@ every new icon here.
 | 41 | Resize | `resize` (16) | `realsize` | style bar, Resize menu (2 places) |
 | 42 | Rotate by reference (Astra's redraw of 2026-11-23: the arrowhead on the circle, turned along it) | `rotate-by-reference` (16) | `rotref` | style bar |
 | 43 | Crop | `crop` (16) | `crop` | style bar, Crop panel (2 places) |
-| 44 | Cut out | `cut-out` (16) | `bgcut` | style bar |
+| 44 | Cut out (round 137, his Astra file of 2026-11-24 15:02: the scissors' rings lower, the blades crossing on the middle line and reaching equally past the pivot; mirror-equal about the square's middle) | `cut-out` (16) | `bgcut` | style bar |
 | 45 | Background (see-through) | `background` (16) | `bg` | style bar |
 | 46 | Line colours | `line-colours` (16) | `lines` | style bar |
 | 47 | Fill areas | `fill-areas` (16) | `fillsq` | style bar |
@@ -164,8 +164,8 @@ every new icon here.
 | 144 | Pick a colour | `colour-picker` (16) | `picker` | colour picker |
 | 145 | Middle-click | `middle-click` (12) | `mouse` | Keyboard shortcuts (5 places) |
 | 146 | Open a submenu | `submenu-arrow` (14) | `sub` | right-click menu (2 places) |
-| 147 | New | `new` (16) | `newDoc` | top bar |
-| 148 | Open | `open` (16) | `open` | top bar |
-| 149 | Save | `save` (16) | `save` | top bar |
-| 150 | Save as | `save-as` (16) | `saveAs` | top bar |
+| 147 | New (round 137: the sheet with a grey tone inside, from his Astra file of 2026-11-24 13:18) | `new` (16) | `newDoc` | top bar |
+| 148 | Open (round 137: the folder's front a grey face) | `open` (16) | `open` | top bar |
+| 149 | Save (round 137: the shutter a grey face) | `save` (16) | `save` | top bar |
+| 150 | Save as (round 137: the shutter and the pencil grey faces; then his Cut out too, on his word) | `save-as` (16) | `saveAs` | top bar |
 | 151 | Mirror drawing window (round 136: his drawing in Astra, a window above a screen on a stand with a grey face; only this drawing taken from his Astra file of 2026-11-24) | `mirror-window` (16) | `present` | top bar, after Measure |

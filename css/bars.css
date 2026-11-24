@@ -60,10 +60,10 @@
   background: var(--bar); border-bottom: 1px solid var(--line); padding: 5px 8px;
 }
 #stylebar { flex-wrap: wrap; gap: 4px 20px; padding: 6px 10px; background: var(--bar2); } /* 20 px between groups, like the clusters of the top bar (round 27d) */
-#topbar { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; } /* round 52: 6 + 24 + 6 (was 5 + 26 + 5): the bars a whole number of screen pixels high, so the toolbar and the canvas below start on whole pixels; the style bar's rows 24 px with 12 px between them (row gap 4 + the break 4 + 4) */
+#topbar { flex-wrap: wrap; gap: 4px; /* round 137: 4 px between the items of a group */ padding-top: 6px; padding-bottom: 6px; } /* round 52: 6 + 24 + 6 (was 5 + 26 + 5): the bars a whole number of screen pixels high, so the toolbar and the canvas below start on whole pixels; the style bar's rows 24 px with 12 px between them (row gap 4 + the break 4 + 4) */
 #topbar button, #topbar span { white-space: nowrap; }
 #statusbar { border-bottom: 0; border-top: 1px solid var(--line); padding: 3px 8px; color: var(--text-3); font-size: 12px; }
-.sep { width: 0; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space; round 27d: 20 px between clusters (6 + 8 + 6), as between the groups of the style bar */
+.sep { width: 0; height: 20px; margin: 0 6px; } /* round 27c (his wish: simpler): no line, only the space; round 137: 20 px between groups (4 + 6 + 6 + 4), as between the groups of the style bar; 4 and 20 are whole screen px at 100 / 125 / 150 % */
 .grow { flex: 1; }
 .muted { color: var(--text-3); }
 
@@ -135,7 +135,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 #gGeo .fld, #gPos .fld:has(#geoX), #gPos .fld:has(#geoY) { width: 116px; } /* W, H, X, Y: a letter, a minus, 6 digits and the point ("-12345.6") and mm (his rule, round 110b; measured on screen at 100 / 125 / 150 %) */
 #gGeo .fld:has(#geoR) { width: 88px; } /* the corner radius: its icon, 3 digits and the point ("999.") and mm */
 #gPos .fld:has(#geoA) { width: 80px; } /* the angle: its icon, 3 digits, the point and one decimal in full ("359.9", his rule) and the degree sign */
-.fld:has(#zoomIn) { width: 92px; } /* round 135: the zoom, 5 digits ("10583", the largest zoom) and the % */
+.fld:has(#zoomIn) { width: 64px; } /* round 137 (his wish): the zoom, 4 digits ("9999", the largest zoom) and the % */
 .fld:has(#textHIn) { width: 96px; } /* text height: the value, mm and the list button (was 100.4) */
 .fld input:disabled { background: transparent; color: var(--text); opacity: 1; } /* the field itself fades */
 .fld .chev { align-self: center; width: 16px; height: 20px; min-width: 0; padding: 0; margin-right: -3px; border: 0; border-radius: 3px; background: transparent; color: var(--text-4); display: flex; align-items: center; justify-content: center; }

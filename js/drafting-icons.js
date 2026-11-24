@@ -417,9 +417,10 @@
     }],
     "cut-out": ["Cut out", 16, p => {
       const left = p.fit(2), right = p.fit(6.5), r = (right-left)/2;
-      const cx = left+r, cy = p.fit(14.5)-r;
+      const cx = left+r, cy = p.fit(13.5)-r;
       const x = cx+r/Math.SQRT2, y = cy-r/Math.SQRT2;
-const rise = y-2;
+      // The blades cross on the centre axis and extend equally beyond the pivot.
+      const rise = (8-x) + 5.75;
       p.stroke(`M ${x} ${y} l ${rise} ${-rise} M ${16-x} ${y} l ${-rise} ${-rise}`, 1.08);
       p.strokeCircle(cx, cy, r, 1.06);
       p.strokeCircle(16-cx, cy, r, 1.06);
@@ -686,6 +687,7 @@ const rise = y-2;
       const centre = p.fit(8), half = Math.round(5*p.scale)/p.scale;
       const left = centre-half, right = centre+half, top = p.fit(1.5);
       const fold = Math.round(4*p.scale)/p.scale;
+      p.ink("tone", () => p.fill(`M ${left} ${top} H ${right-fold} V ${top+fold} H ${right} V @14.5 H ${left} Z`));
       p.stroke(`M ${left} ${top} H ${right-fold} L ${right} ${top+fold} V @14.5 H ${left} Z
         M ${right-fold} ${top} V ${top+fold} H ${right}`);
       const y = p.fit(10), arm = Math.round(2*p.scale)/p.scale + p.baseWidth/2;
@@ -694,7 +696,7 @@ const rise = y-2;
     open: ["Open", 16, p => {
       // The sloping front conceals the lower part of the folder's back wall.
       p.stroke("M @1.5 @13 V @3 H @5.5 L @7.5 @5 H @12.5 V @7.5");
-      p.stroke("M @1.5 @13 L @4 @7.5 H @14.5 L @12 @13 Z", 1, "round");
+      greyFace(p, "M @1.5 @13 L @4 @7.5 H @14.5 L @12 @13 Z", "round");
     }],
     save: ["Save", 16, p => fileDisk(p, false)],
     "save-as": ["Save as", 16, p => fileDisk(p, true)],
@@ -715,12 +717,12 @@ const rise = y-2;
       // Stop the disk edges before the pencil so its nib is legible on both themes.
       p.stroke(`M ${p.edge(6)} @14.5 H @1.5 ${shell} V ${p.edge(6)}`);
       p.stroke(`M @4.5 @14.5 V @8.5 H ${p.edge(9)}`);
-      p.stroke("M 7.6 14.2 L 8.15 11.55 L 12.4 7.3 L 14.5 9.4 L 10.25 13.65 Z", 1, "round");
+      greyFace(p, "M 7.6 14.2 L 8.15 11.55 L 12.4 7.3 L 14.5 9.4 L 10.25 13.65 Z", "round");
     } else {
       p.stroke(`M @1.5 @14.5 ${shell} V @14.5 Z`);
       p.stroke(`M @4.5 @14.5 V @8.5 H @11.5 V @14.5`);
     }
-    p.stroke("M @4.5 @1.5 V @5.5 H @9.5 V @1.5");
+    greyFace(p, "M @4.5 @1.5 V @5.5 H @9.5 V @1.5 Z");
   }
 
   function arrayDirection(p, vertical, reverse) {

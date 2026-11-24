@@ -93,7 +93,7 @@
   .tile-name{font-size:12px;font-weight:560}
   .tile-size{font:10px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
   #guide{border-top:1px solid var(--rule);margin:36px 0 48px}
-  #group-2,#group-3,#group-4,#group-5,#group-6,#group-7{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
+  #group-2,#group-3,#group-4,#group-5,#group-6,#group-7,#file-commands{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
   #group-5 .app-menu .sample,#group-6 .app-menu .sample{width:22px;height:22px;min-width:22px;padding:0}
   #group-7 .tool-palette{display:grid;grid-template-rows:repeat(4,36px);grid-auto-flow:column;grid-auto-columns:36px;gap:2px}
   #group-7 .tool-palette .sample{width:36px;height:36px;padding:0}
@@ -111,6 +111,10 @@
   [data-theme=dark]{--text-button:#3b3b3b}
   .scene[data-state=normal] [data-icon="text-style"],
   .atlas-grid[data-state=normal] #pixel-text-style .well{background:var(--text-button)}
+  #file-commands .scene[data-state=normal] .sample,
+  #files-tiles[data-state=normal] .well{background:var(--text-button)}
+  #file-commands .cluster{gap:4px}
+  #file-commands .sample{padding:0 7px}
   .sample:hover{outline:1px solid var(--minor);outline-offset:-1px}
   .side-tools .sample{display:flex;width:36px;height:36px;padding:0}
   .style-tools{flex:1;min-width:0}
@@ -130,8 +134,8 @@
   .search draft-pixel-icon{color:var(--fg)}
   .help-line{font-size:12px;color:var(--secondary)}
   .help-line .sample{height:18px;min-width:16px;padding:0 2px}
-  #group-2-atlas,#group-3-atlas,#group-4-atlas,#group-5-atlas,#group-6-atlas,#group-7-atlas{margin-top:24px}
-  #group-2-atlas h3,#group-3-atlas h3,#group-4-atlas h3,#group-5-atlas h3,#group-6-atlas h3,#group-7-atlas h3{font-size:19px;letter-spacing:-.035em}
+  #group-2-atlas,#group-3-atlas,#group-4-atlas,#group-5-atlas,#group-6-atlas,#group-7-atlas,#file-commands-atlas{margin-top:24px}
+  #group-2-atlas h3,#group-3-atlas h3,#group-4-atlas h3,#group-5-atlas h3,#group-6-atlas h3,#group-7-atlas h3,#file-commands-atlas h3{font-size:19px;letter-spacing:-.035em}
   @media(max-width:500px){.scene{padding:10px}.app-strip{gap:8px}.side-tools{padding-right:4px}}
   #group-3 .field{min-width:66px;justify-content:space-between}
   .line-swatch{width:15px;height:15px;border:1px solid var(--minor);border-radius:3px}
@@ -155,22 +159,22 @@
   @media(max-width:1100px) and (min-width:861px){.panel-body{padding-left:12px;padding-right:12px}.rail-layout{column-gap:3px}.rails{column-gap:0}.names>span{font-size:10px;overflow-wrap:anywhere;padding-left:3px}}
   @media(max-width:860px){.panels{grid-template-columns:1fr}.hero{grid-template-columns:1fr minmax(305px,.9fr);gap:18px}.blueprint{padding:10px}.mast .wrap{gap:16px}nav{gap:16px}.atlas-grid{grid-template-columns:repeat(auto-fill,minmax(143px,1fr))}.notes{grid-template-columns:1fr}.names>span{font-size:12px}}
   @media(max-width:640px){.mast .wrap{min-height:54px;justify-content:space-between}.mast nav{display:none}.hero{grid-template-columns:1fr;gap:18px;padding:22px 0}.blueprint{max-width:100%}.trace{height:62px}.geometry{margin-top:2px}.section-head{flex-wrap:wrap;gap:10px}.specs{margin-top:14px}.panel-body{padding:12px}.rail-layout{grid-template-columns:1fr}.rails{grid-template-columns:42px 42px minmax(0,1fr)}.rails .tool{align-self:center}.rails+.rails{margin-top:6px;padding-top:6px;border-top:1px solid var(--edge)}.atlas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.names>span{font-size:12px}.wordmark{gap:7px}.topbar .tool:nth-child(3){margin-left:2px}.tool[data-bar=top]{width:26px}.state-name{min-width:43px}.swatch{font-size:9px}.tile figcaption{flex-wrap:wrap}}
-  @media print{.mast,.hero,#specimens,#atlas,#group-2,#group-3,#group-4,#group-5,#group-6,#group-7,.controls,.section-head button,#guide .notes>aside{display:none}body{background:white;color:black}.wrap{width:auto;padding:0}.notes{display:block}#guide{border:0;margin:0}.section-head{margin-top:0}.steps li{font-size:12pt}h2{font-size:22pt}}
+  @media print{.mast,.hero,#specimens,#atlas,#group-2,#group-3,#group-4,#group-5,#group-6,#group-7,#file-commands,.controls,.section-head button,#guide .notes>aside{display:none}body{background:white;color:black}.wrap{width:auto;padding:0}.notes{display:block}#guide{border:0;margin:0}.section-head{margin-top:0}.steps li{font-size:12pt}h2{font-size:22pt}}
 </style>
 </head>
 <body>
 <header class="mast">
   <div class="wrap">
     <a class="wordmark" href="#top"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#254ac4"/><g fill="none" stroke="white" stroke-width="1.3" stroke-linejoin="round"><path d="M5 22 13 7h4l8 15H5Z"/><path d="m11 19 4-7 4 7ZM7.2 18h3m-1.3-3.7h2.7"/></g></svg>Icon workshop</a>
-    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#group-4">Group 4</a><a href="#group-5">Group 5</a><a href="#group-6">Group 6</a><a href="#group-7">Group 7</a><a href="#atlas">Group 1 atlas</a><a href="#guide">Drawing guide</a></nav>
+    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#group-4">Group 4</a><a href="#group-5">Group 5</a><a href="#group-6">Group 6</a><a href="#group-7">Group 7</a><a href="#file-commands">File and window commands</a><a href="#atlas">Group 1 atlas</a><a href="#guide">Drawing guide</a></nav>
     <button type="button" class="download" id="download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Get icon code</button>
   </div>
 </header>
 <main class="wrap" id="top">
   <header class="hero">
     <div><h1>Drafting icons</h1>
-      <p class="lead">A family of 146 tools for drawing, editing and navigating a 2D workspace.</p>
-      <div class="specs"><span>12–20 CSS px</span><span class="display" id="display-ratio"></span><span><a href="#group-7">Review Group 7 ↓</a></span></div>
+      <p class="lead">A family of 151 tools for drawing, editing and navigating a 2D workspace.</p>
+      <div class="specs"><span>12–20 CSS px</span><span class="display" id="display-ratio"></span><span><a href="#file-commands">Review file and window commands ↓</a></span></div>
     </div>
     <figure class="blueprint"><figcaption><span>Geometry comparison</span><span>3× detail</span></figcaption><div class="geometry" id="geometry"></div></figure>
   </header>
@@ -250,6 +254,18 @@
           <div class="switch" id="g7-state" role="group" aria-label="Group 7 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
         </div>
       </div><div class="atlas-grid" id="g7-tiles" data-theme="light" data-state="normal"></div>
+    </section>
+  </section>
+  <section id="file-commands" aria-labelledby="files-title">
+    <div class="section-head"><div><h2 id="files-title">File and window commands</h2><p>Select any of the five commands to see its pixels enlarged on the same background.</p></div></div>
+    <div class="panels" id="file-commands-panels"></div>
+    <section id="file-commands-atlas" aria-labelledby="files-atlas-title">
+      <div class="section-head"><div><h3 id="files-atlas-title">File and window commands pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="files-theme" role="group" aria-label="File and window commands atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="files-state" role="group" aria-label="File and window commands atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="files-tiles" data-theme="light" data-state="normal"></div>
     </section>
   </section>
   <section id="atlas" aria-labelledby="atlas-title">
@@ -455,6 +471,16 @@
       <div class="app-menu"><span class="app-label">Context menu</span>
         <button class="submenu-row" data-icon="submenu-arrow">Shapes</button>
       </div>
+    </div>
+  </div>
+</template>
+<template id="file-template">
+  <div class="scene">
+    <h4></h4>
+    <div class="cluster">
+      <button data-icon="new">New</button><button data-icon="open">Open</button>
+      <button data-icon="save">Save</button><button data-icon="save-as">Save as</button>
+      <button data-icon="mirror-window">Mirror drawing window</button>
     </div>
   </div>
 </template>
@@ -878,9 +904,10 @@
     }],
     "cut-out": ["Cut out", 16, p => {
       const left = p.fit(2), right = p.fit(6.5), r = (right-left)/2;
-      const cx = left+r, cy = p.fit(14.5)-r;
+      const cx = left+r, cy = p.fit(13.5)-r;
       const x = cx+r/Math.SQRT2, y = cy-r/Math.SQRT2;
-const rise = y-2;
+      // The blades cross on the centre axis and extend equally beyond the pivot.
+      const rise = (8-x) + 5.75;
       p.stroke(`M ${x} ${y} l ${rise} ${-rise} M ${16-x} ${y} l ${-rise} ${-rise}`, 1.08);
       p.strokeCircle(cx, cy, r, 1.06);
       p.strokeCircle(16-cx, cy, r, 1.06);
@@ -1141,8 +1168,49 @@ const rise = y-2;
       p.stroke("M 7.5 5.5 L 3 10 V 12 L 2 13 V 14 H 3 L 4 13 H 6 L 10.5 8.5", 1);
       p.stroke("M 6.25 4.25 L 11.75 9.75", 1.06);
     }],
-    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)]
+    "submenu-arrow": ["Open a submenu", 14, p => p.stroke("M 5.25 3.5 L 8.75 7 L 5.25 10.5", 1.04)],
+
+    "new": ["New", 16, p => {
+      const centre = p.fit(8), half = Math.round(5*p.scale)/p.scale;
+      const left = centre-half, right = centre+half, top = p.fit(1.5);
+      const fold = Math.round(4*p.scale)/p.scale;
+      p.ink("tone", () => p.fill(`M ${left} ${top} H ${right-fold} V ${top+fold} H ${right} V @14.5 H ${left} Z`));
+      p.stroke(`M ${left} ${top} H ${right-fold} L ${right} ${top+fold} V @14.5 H ${left} Z
+        M ${right-fold} ${top} V ${top+fold} H ${right}`);
+      const y = p.fit(10), arm = Math.round(2*p.scale)/p.scale + p.baseWidth/2;
+      p.stroke(`M ${centre-arm} ${y} H ${centre+arm} M ${centre} ${y-arm} V ${y+arm}`);
+    }],
+    open: ["Open", 16, p => {
+      // The sloping front conceals the lower part of the folder's back wall.
+      p.stroke("M @1.5 @13 V @3 H @5.5 L @7.5 @5 H @12.5 V @7.5");
+      greyFace(p, "M @1.5 @13 L @4 @7.5 H @14.5 L @12 @13 Z", "round");
+    }],
+    save: ["Save", 16, p => fileDisk(p, false)],
+    "save-as": ["Save as", 16, p => fileDisk(p, true)],
+    "mirror-window": ["Mirror drawing window", 16, p => {
+      p.box(1.5, 1.5, 10.5, 9.5);
+      p.stroke("M @1.5 @4.5 H @10.5");
+      const centre = p.fit(9.5), halfWidth = Math.round(5*p.scale)/p.scale;
+      const bottom = p.fit(12.5), foot = p.fit(14.5);
+      greyFace(p, rectPath(centre-halfWidth, p.fit(6.5), centre+halfWidth, bottom));
+      const half = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${centre} ${bottom} V ${foot} M ${centre-half} ${foot} H ${centre+half}`);
+    }]
   };
+
+  function fileDisk(p, withPencil) {
+    const shell = "V @1.5 H @11.5 L @14.5 @4.5";
+    if (withPencil) {
+      // Stop the disk edges before the pencil so its nib is legible on both themes.
+      p.stroke(`M ${p.edge(6)} @14.5 H @1.5 ${shell} V ${p.edge(6)}`);
+      p.stroke(`M @4.5 @14.5 V @8.5 H ${p.edge(9)}`);
+      greyFace(p, "M 7.6 14.2 L 8.15 11.55 L 12.4 7.3 L 14.5 9.4 L 10.25 13.65 Z", "round");
+    } else {
+      p.stroke(`M @1.5 @14.5 ${shell} V @14.5 Z`);
+      p.stroke(`M @4.5 @14.5 V @8.5 H @11.5 V @14.5`);
+    }
+    greyFace(p, "M @4.5 @1.5 V @5.5 H @9.5 V @1.5 Z");
+  }
 
   function arrayDirection(p, vertical, reverse) {
     const axis = p.fit(8), tip = p.fit(13.5), wing = Math.round(3.5*p.scale)/p.scale;
@@ -1670,7 +1738,11 @@ const rise = y-2;
   const group6 = new Set(Array.from(shapeMenuTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
   const toolbarMenuTemplate = document.getElementById("toolbar-menu-template");
   const group7 = new Set(Array.from(toolbarMenuTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
-  const approved = ids.filter(id => !group2.has(id) && !group3.has(id) && !group4.has(id) && !group5.has(id) && !group6.has(id) && !group7.has(id));
+  const fileTemplate = document.getElementById("file-template");
+  const fileCommands = new Set(Array.from(fileTemplate.content.querySelectorAll("[data-icon]"), b => b.dataset.icon));
+  const filePanels = document.getElementById("file-commands-panels");
+  const fileTiles = document.getElementById("files-tiles");
+  const approved = ids.filter(id => !group2.has(id) && !group3.has(id) && !group4.has(id) && !group5.has(id) && !group6.has(id) && !group7.has(id) && !fileCommands.has(id));
   const side = approved.filter(id => drawings[id][1] === 20);
   const top = approved.filter(id => drawings[id][1] < 20);
   const tiles = document.getElementById("tiles");
@@ -1766,7 +1838,7 @@ const rise = y-2;
     panel.append(heading,body);
     panels.append(panel);
 
-    for (const [template, container] of [[sceneTemplate, group2Panels], [styleTemplate, group3Panels], [imageTemplate, group4Panels], [menuTemplate, group5Panels], [shapeMenuTemplate, group6Panels], [toolbarMenuTemplate, group7Panels]]) {
+    for (const [template, container] of [[sceneTemplate, group2Panels], [styleTemplate, group3Panels], [imageTemplate, group4Panels], [menuTemplate, group5Panels], [shapeMenuTemplate, group6Panels], [toolbarMenuTemplate, group7Panels], [fileTemplate, filePanels]]) {
       const appPanel = element("article","panel");
       appPanel.dataset.theme = theme;
       appPanel.append(heading.cloneNode(true));
@@ -1797,7 +1869,7 @@ const rise = y-2;
     const caption = element("figcaption");
     caption.append(element("span","tile-name",drawings[id][0]),element("span","tile-size"));
     tile.append(well,caption);
-    (group7.has(id) ? group7Tiles : group6.has(id) ? group6Tiles : group5.has(id) ? group5Tiles : group4.has(id) ? group4Tiles : group3.has(id) ? group3Tiles : group2.has(id) ? group2Tiles : tiles).append(tile);
+    (fileCommands.has(id) ? fileTiles : group7.has(id) ? group7Tiles : group6.has(id) ? group6Tiles : group5.has(id) ? group5Tiles : group4.has(id) ? group4Tiles : group3.has(id) ? group3Tiles : group2.has(id) ? group2Tiles : tiles).append(tile);
   }
   for (const id of ["rectangle","circle","triangle"]) {
     const item = element("div","geo");
@@ -1842,6 +1914,7 @@ const rise = y-2;
   connectAtlas(group5Panels, group5Tiles, "g5-theme", "g5-state");
   connectAtlas(group6Panels, group6Tiles, "g6-theme", "g6-state");
   connectAtlas(group7Panels, group7Tiles, "g7-theme", "g7-state");
+  connectAtlas(filePanels, fileTiles, "files-theme", "files-state");
   const fillColour = document.getElementById("fill-colour");
   function updateFillColour() {
     document.getElementById("group-4").style.setProperty("--icon-live", fillColour.value);
