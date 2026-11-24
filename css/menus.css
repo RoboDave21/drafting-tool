@@ -286,5 +286,5 @@ canvas.hpic { display: block; flex: none; }
 /* ---------- round 87: prefers-reduced-motion: reduce turns every animation and transition off (section "motion" in style.css) ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root { --motion-fast: 0ms; --motion-base: 0ms; }
-  .pop.open, #tip.show, dialog[open], dialog[open]::backdrop, .sw button.picked { animation: none; }
+  .pop.open, #tip.show, dialog[open], dialog[open]::backdrop, .sw button.picked, #tabbar .pres { animation: none; }
 }

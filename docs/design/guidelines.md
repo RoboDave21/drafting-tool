@@ -136,7 +136,7 @@ from the tokens at the top of `css/style.css`.
   menus, submenus, hover panels, the colour picker, dropdown lists and the Array panel fade in and rise 4 px into place; tooltips and dialogs (with their backdrop) only fade in (a tip sits at the mouse; a
   transform would move a dialog's lists); the pill of every switch track slides from the old choice to the new one, whatever
   changed it (a click, a key, Undo, a new selection), also across the rows of the size grids; a dragged tab's neighbours
-  slide aside and the tab glides into its gap when dropped. **Closing is always instant.** Switching from an open hover panel
+  slide aside and the tab glides into its gap when dropped; the one thing that moves without end: the red icon on the presented drawing's tab fades from full to 20 % and back in 2.4 s (ease in and out; [windows-desktop.md](../features/windows-desktop.md), row "Presentation window"), still at full red with reduced motion. **Closing is always instant.** Switching from an open hover panel
   to the next shows it at once (like the tips). A track inside a menu that is fading in shows its pill in place.
 - **What never moves:** the canvas and everything on it (drawing, handles, guides, snap marks, the typed boxes), the layout
   (nothing changes size or place), the change of light / dark (every colour at once), greyed states.

@@ -25,7 +25,7 @@
   // data-ay), a box already within 0.02 screen px of a whole pixel is left alone, and the move is asked a little away from
   // zero (the browser places in 1/64 px steps and rounds towards zero).
   const BOX_SEL = '#topbar > button, #topbar > .fld, #toolbar > button, #stylebar .seg, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open .seg, .pop.open button, .pop.open .fld, .pop.open .plbl, dialog[open] .seg, dialog[open] button, dialog[open] .fld'; // round 52: the switch tracks too (their options inside them come second)
-  const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#topbar draft-pixel-icon, #stylebar draft-pixel-icon, #toolbar draft-pixel-icon, .pop.open draft-pixel-icon, dialog[open] draft-pixel-icon'; // round 129c: the windows' icons too (their fields and buttons are sized by ui-room.js after help.js placed them)
+  const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#tabbar:not(.dragging) .tab > draft-pixel-icon, #topbar draft-pixel-icon, #stylebar draft-pixel-icon, #toolbar draft-pixel-icon, .pop.open draft-pixel-icon, dialog[open] draft-pixel-icon'; // round 129c: the windows' icons too (their fields and buttons are sized by ui-room.js after help.js placed them)
   function placeOnPixels(list, dpr) {
     const plan = [];
     list.forEach(function (g) {
@@ -34,7 +34,7 @@
       if (!r.width && !r.height) return; // not shown
       const ax = +g.dataset.ax || 0, ay = +g.dataset.ay || 0;
       const fx = r.left * dpr - Math.round(r.left * dpr), fy = r.top * dpr - Math.round(r.top * dpr);
-      const icon = g.localName === 'draft-pixel-icon' && g.parentElement && g.parentElement.matches('button, .fld .k');
+      const icon = g.localName === 'draft-pixel-icon' && g.parentElement && g.parentElement.matches('button, .fld .k, #tabbar .tab'); // round 141: the presented tab's icon, in the middle of the tab's height
       if (!icon && Math.abs(fx) < 0.02 && Math.abs(fy) < 0.02) return;
       const bx = r.left - ax, by = r.top - ay;
       let wx = Math.abs(fx) < 0.02 ? ax : Math.round(bx * dpr) / dpr - bx, wy = Math.abs(fy) < 0.02 ? ay : Math.round(by * dpr) / dpr - by;

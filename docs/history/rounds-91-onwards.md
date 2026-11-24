@@ -576,3 +576,10 @@ nothing else in this file.
 - Own choices: the line 2 px (`--g2`), 4 px above the tab's foot, from 12 px to `--g6` before the ×; the icons' red (`--icon-red`); a switch also brings the window to the front, as a click on its own tab does.
 - Tested: full pixel run (the bars changed: 28 problems, all in the old places: colour picker, pipe table, Array; none in the bars or tab row); mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (20 checks each: open, switch, Present on another tab keeps place and size, tip, Esc, close tab, its close); the app from the project at 150 % (11); the red line measured on 24 screen images. Not: render, icon, Text menu tests (no drawing, icon or text change).
 - Open: none.
+
+**Round 141, 2026-11-24: Astra's Present icons; the presented tab's red icon fades in and out.**
+- Agreed: his pick D (the Present icon red before the tab's name, fading full to 20 % and back, 2.4 s) and Astra's new pair for the button and the tab; then his words to this chat: keep this fade, and the bar's name in the presentation window evenly placed.
+- Changed: Astra's folder (`present`, `presenting`, no `mirror-window`) and js/drafting-icons.js; js/tabs.js, css/bars.css (`presFade`), css/menus.css, js/ui-pixels.js, js/ui-icons.js; js/present.js (`placeName`); electron/ unchanged.
+- Own choices: the name 6 px after the icon (the tab's own gap); 2.4 s for there and back, in step with the clock; the bar's name 11 / 14 / 17 screen px from the left, as from the top.
+- Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (160 of 162 passed; 2 fail at 150 %, the window's picture after a tab switch, the same in the last commit); the app from the project at 150 % (13); full pixel run (the 28 old problems only); icon test (all the same); speed in the app (no slowdown); sheets measured. Not: render and Text menu tests (no drawing or text change).
+- Open: none.

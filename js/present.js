@@ -8,7 +8,7 @@
  * drawing it was opened for (his rule: "if I switch to another file it shouldn't get automatically presented"): while
  * another tab is active it keeps showing that drawing as its tab left it; closing that tab ends it. Round 140 (his words: "it
  * would be interesting to see on the tabs which window I'm currently sharing" and "when I switch tabs, the sharing button
- * shouldn't be active"): its drawing's tab carries a red line (tabs.js, css/bars.css); the button is blue only on that tab,
+ * shouldn't be active"): its drawing's tab carries a mark (round 141: Astra's red Presenting icon, fading; tabs.js, css/bars.css); the button is blue only on that tab,
  * and a click on it on another tab switches this same window (place, size, screen kept: a screen share keeps running) to
  * that tab's drawing.
  * A normal window he moves and sizes himself (his answer: "a top bar with the windows window controls so I can move it
@@ -76,7 +76,7 @@
     doc.close();
     cv = doc.querySelector('canvas'); cx = cv.getContext('2d');
     bar = doc.getElementById('bar'); name = bar && bar.firstChild;
-    title = null; theme = null; cost = 0; last = 0; still = '';
+    title = null; theme = null; cost = 0; last = 0; still = ''; placed = '';
     tab = DT.tabs.active();
     win.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.preventDefault(); close(); }
@@ -98,13 +98,13 @@
   }
   function ended() {
     if (!win) return;
-    win = doc = cv = cx = bar = name = tab = null;
+    win = doc = cv = cx = bar = name = tab = null; placed = '';
     clearTimeout(timer); timer = 0;
     DT.planSharper = 1;
     DT.drawClean.free();
     mark();
   }
-  // round 140: the button blue only on the presented drawing's tab, the red line on that tab (tabs.js)
+  // round 140: the button blue only on the presented drawing's tab; that tab marked (round 141: the red Presenting icon, tabs.js)
   function mark() {
     btn.classList.toggle('active', !!win && tab === DT.tabs.active());
     DT.tabs.render();
@@ -142,8 +142,41 @@
     still = on ? '' : [W, H, dpr].join();
     const n = (on ? DT.fileName : tab.fileName) || 'Untitled';
     if (n !== title) { title = n; doc.title = n; if (name) name.textContent = n; }
+    if (name && placed !== n + '|' + dpr) placeName(n, dpr);
     if (bar) colours();
     if (late) later(16);
+  }
+  // Round 141 (his report: "the distance between the top and the left is not the same"): the even room of the bar's name
+  // (docs/design/guidelines.md, "Even room"): its capitals in the middle of the bar's height (the odd screen pixel below,
+  // where Inter's capitals sit by themselves), and its first letter's ink as far from the bar's left edge as the capitals
+  // from its top, in whole screen pixels (the first letter measured on a canvas in the window's font).
+  let placed = '';
+  function placeName(n, dpr, el) {
+    el = el || bar;
+    const f = '12px "Inter"';
+    if (!doc.fonts.check(f, n)) { doc.fonts.load(f, n).then(function () { if (doc && el.isConnected && el.textContent === n) placeName(n, win.devicePixelRatio || 1, el); }); return; }
+    placed = n + '|' + dpr;
+    // the first letter drawn at its screen size on a canvas: where its ink starts (from 25 % here, as the screen's 40 %, the
+    // measure of ui-room.js and tests/pixels), at four fractions of a pixel; the clearest edge is taken (the same in light
+    // and dark), and the name's pen put so that this ink column is the room
+    const S = Math.ceil(16 * dpr), c = doc.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    c.width = 3 * S; c.height = 2 * S;
+    const font = (12 * dpr) + 'px "Inter"';
+    g.font = font;
+    const cap = Math.round(g.measureText('H').actualBoundingBoxAscent), room = Math.floor((BAR * dpr - cap) / 2); // screen px
+    const ch = n.trim().charAt(0) || 'U';
+    let best = null;
+    [0, 0.25, 0.5, 0.75].forEach(function (fr) {
+      g.clearRect(0, 0, c.width, c.height); g.font = font; g.fillStyle = '#000'; g.fillText(ch, S + fr, S + cap);
+      const d = g.getImageData(0, 0, c.width, c.height).data, col = new Float32Array(c.width);
+      for (let i = 3; i < d.length; i += 4) { const x = ((i - 3) >> 2) % c.width; if (d[i] > col[x]) col[x] = d[i]; }
+      let max = 0; col.forEach(function (v) { if (v > max) max = v; });
+      const k = max ? col.findIndex(function (v) { return v >= 0.25 * max; }) : -1;
+      if (k < 1) return;
+      const clear = Math.min(col[k] / max - 0.25, 0.25 - col[k - 1] / max);
+      if (!best || clear > best.clear + 0.05) best = { clear: clear, pen: room - (k - S) + fr };
+    });
+    el.style.paddingLeft = (Math.max(0, best ? best.pen : room - Math.round(dpr)) / dpr).toFixed(4) + 'px';
   }
   // the bar in the main window's light or dark colours (the window buttons follow through electron/main.js)
   function colours() {
@@ -176,5 +209,6 @@
   // the theme changed in the main window: the bar follows at once
   new MutationObserver(function () { if (win) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   const P = DT.present = { frame: frame, open: open, close: close, window: function () { return win; }, moveMs: 150,
-    tab: function () { return win ? tab : null; } }; // tab: the presented drawing's tab (round 140, tabs.js)
+    tab: function () { return win ? tab : null; },
+    placeName: function (el) { if (win && el) placeName(el.textContent, win.devicePixelRatio || 1, el); } }; // (the bar exists only in the app; the tests place Edge's copy of it) // tab: the presented drawing's tab (round 140, tabs.js)
 })();

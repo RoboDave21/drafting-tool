@@ -168,4 +168,5 @@ every new icon here.
 | 148 | Open (round 137: the folder's front a grey face) | `open` (16) | `open` | top bar |
 | 149 | Save (round 137: the shutter a grey face) | `save` (16) | `save` | top bar |
 | 150 | Save as (round 137: the shutter and the pencil grey faces; then his Cut out too, on his word) | `save-as` (16) | `saveAs` | top bar |
-| 151 | Mirror drawing window (round 136: his drawing in Astra, a window above a screen on a stand with a grey face; only this drawing taken from his Astra file of 2026-11-24) | `mirror-window` (16) | `present` | top bar, after Measure |
+| 151 | Present (round 141, his wish "Let's let Astra design that icon again": Astra's screen on a stand, an arrow out of its top right corner; replaces his own `mirror-window` of round 136; from Astra's file of 2026-11-24 17:36) | `present` (16) | `present` | top bar, after Measure |
+| 152 | Presenting (round 141: the same design as Present at 14 units, `presentationScreen` in Astra's file) | `presenting` (14) | `presenting` | the presented drawing's tab, before the name, in `--icon-red`, fading in and out ([windows-desktop.md](../features/windows-desktop.md), row "Presentation window") |

@@ -115,6 +115,15 @@
   #files-tiles[data-state=normal] .well{background:var(--text-button)}
   #file-commands .cluster{gap:4px}
   #file-commands .sample{padding:0 7px}
+  .drawing-tabs{display:flex;align-items:end;margin-top:10px;padding:4px 4px 0;background:var(--head);border-bottom:1px solid var(--edge)}
+  #file-commands .drawing-tabs>*{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;min-width:88px;height:28px;padding:0 8px;font:13px/1 var(--sans);color:var(--fg);border-radius:5px 5px 0 0;background:transparent}
+  #file-commands .scene[data-state=normal] .drawing-tabs>span,
+  #file-commands .scene[data-state=active] .drawing-tabs>.sample{background:var(--bar);font-weight:600}
+  .drawing-tabs draft-pixel-icon,#pixel-presenting .well{color:var(--icon-red)}
+  @media(prefers-reduced-motion:no-preference){
+    .drawing-tabs draft-pixel-icon{animation:presenting-fade 2.6s ease-in-out infinite alternate}
+    @keyframes presenting-fade{from{opacity:1}to{opacity:.4}}
+  }
   .sample:hover{outline:1px solid var(--minor);outline-offset:-1px}
   .side-tools .sample{display:flex;width:36px;height:36px;padding:0}
   .style-tools{flex:1;min-width:0}
@@ -173,7 +182,7 @@
 <main class="wrap" id="top">
   <header class="hero">
     <div><h1>Drafting icons</h1>
-      <p class="lead">A family of 151 tools for drawing, editing and navigating a 2D workspace.</p>
+      <p class="lead">A family of 152 tools for drawing, editing and navigating a 2D workspace.</p>
       <div class="specs"><span>12–20 CSS px</span><span class="display" id="display-ratio"></span><span><a href="#file-commands">Review file and window commands ↓</a></span></div>
     </div>
     <figure class="blueprint"><figcaption><span>Geometry comparison</span><span>3× detail</span></figcaption><div class="geometry" id="geometry"></div></figure>
@@ -257,7 +266,7 @@
     </section>
   </section>
   <section id="file-commands" aria-labelledby="files-title">
-    <div class="section-head"><div><h2 id="files-title">File and window commands</h2><p>Select any of the five commands to see its pixels enlarged on the same background.</p></div></div>
+    <div class="section-head"><div><h2 id="files-title">File and window commands</h2><p>Select a toolbar command or the presenting tab to inspect its pixels.</p></div></div>
     <div class="panels" id="file-commands-panels"></div>
     <section id="file-commands-atlas" aria-labelledby="files-atlas-title">
       <div class="section-head"><div><h3 id="files-atlas-title">File and window commands pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
@@ -480,7 +489,10 @@
     <div class="cluster">
       <button data-icon="new">New</button><button data-icon="open">Open</button>
       <button data-icon="save">Save</button><button data-icon="save-as">Save as</button>
-      <button data-icon="mirror-window">Mirror drawing window</button>
+      <button data-icon="present">Present</button>
+    </div>
+    <div class="drawing-tabs">
+      <button data-icon="presenting">Plant A</button><span>Hall B</span>
     </div>
   </div>
 </template>
@@ -1187,16 +1199,29 @@
     }],
     save: ["Save", 16, p => fileDisk(p, false)],
     "save-as": ["Save as", 16, p => fileDisk(p, true)],
-    "mirror-window": ["Mirror drawing window", 16, p => {
-      p.box(1.5, 1.5, 10.5, 9.5);
-      p.stroke("M @1.5 @4.5 H @10.5");
-      const centre = p.fit(9.5), halfWidth = Math.round(5*p.scale)/p.scale;
-      const bottom = p.fit(12.5), foot = p.fit(14.5);
-      greyFace(p, rectPath(centre-halfWidth, p.fit(6.5), centre+halfWidth, bottom));
-      const half = Math.round(2.5*p.scale)/p.scale;
-      p.stroke(`M ${centre} ${bottom} V ${foot} M ${centre-half} ${foot} H ${centre+half}`);
-    }]
+    present: ["Present", 16, p => presentationScreen(p, 16)],
+    presenting: ["Presenting", 14, p => presentationScreen(p, 14)]
   };
+
+  function presentationScreen(p, size) {
+    const small = size === 14;
+    const centre = p.fit(size/2-0.5);
+    const half = Math.round((size/2-2)*p.scale)/p.scale;
+    const left = centre-half, right = centre+half;
+    const top = p.fit(2.5), bottom = p.fit(size-4.5), foot = p.fit(size-1.5);
+    // The head occupies the missing corner of the bezel. Both cuts end on pixel edges.
+    const headStart = p.edge(right-(small ? 2.75 : 3.5));
+    const wing = right-headStart, headEnd = top+wing;
+    const gap = p.baseWidth+1/p.scale;
+    const shaft = wing+(small ? 1 : 1.5);
+    p.stroke(`M ${headStart-gap} ${top} H ${left} V ${bottom} H ${right} V ${headEnd+gap}`, 1, "round");
+    p.stroke(`M ${right-shaft} ${top+shaft} L ${right} ${top}`, 1.06);
+    p.stroke(`M ${headStart} ${top} H ${right} V ${headEnd}`);
+
+    p.stroke(`M ${centre} ${bottom} V ${foot}`);
+    const footHalf = Math.round((small ? 2.5 : 3.5)*p.scale)/p.scale;
+    p.stroke(`M ${p.edge(centre-footHalf)} ${foot} H ${p.edge(centre+footHalf)}`);
+  }
 
   function fileDisk(p, withPencil) {
     const shell = "V @1.5 H @11.5 L @14.5 @4.5";

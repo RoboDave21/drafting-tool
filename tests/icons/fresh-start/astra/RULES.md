@@ -1,6 +1,6 @@
 # Drawing rules for the selected drafting icons
 
-The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 151 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. The [Group 3 report](REPORT-group-3.html) compares the 44 approved drawings before and after the 20 style bar additions. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
+The reference implementation is `drafting-icons.js`. The matching proof sheet is `icons.html`. Copy the 152 named drawings and their renderer together. The first 26 are the approved Group 1 set. [Group 2 report](REPORT-group-2.html) compares their screen pixels before and after the 18 additions. [Group 1 report](REPORT.html) records the earlier revision. The [Group 3 report](REPORT-group-3.html) compares the 44 approved drawings before and after the 20 style bar additions. Use the same renderer for menu, panel and number-field icons. A drawing supplies geometry in its own square. The renderer decides where the screen pixels go.
 
 ## 1. Choose the square and the pen
 

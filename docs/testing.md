@@ -87,12 +87,12 @@ motion itself sets `DTMOTION=1` and samples the page while it moves (a menu's `g
 `node tests/app-icons/run.js` (about 10 minutes; `file://` by default, `set DTURL=…` for the test server; `node
 tests/app-icons/run.js 1.25 dark bars,text` for some scalings, modes and screens). It proves that every icon is Astra's
 drawing, drawn by Astra's method ([design/icons.md](design/icons.md)): `js/drafting-icons.js` byte for byte the same as
-`tests/icons/fresh-start/astra/drafting-icons.js`; a sheet of all 150 drawings made by the app's own markup on the
+`tests/icons/fresh-start/astra/drafting-icons.js`; a sheet of all 154 drawings (Astra's 152 and the app's own two) made by the app's own markup on the
 surfaces of a button (normal, hovered, active, greyed), screen pixels against the same sheet made by Astra's file in a
 second Edge with the same colours; then every screen of the pixel test (and the toolbar's other forms, the Array panel's
 other arrows): every shown icon on whole screen pixels (within 0.02), N x N screen pixels, the same squares as Astra's file
 draws, and its screen pixels against Astra's squares put in its place. At 100 / 125 / 150 %, light and dark. It ends with
-**All the same** (and how many drawings it saw in a place: all 150) or lists every difference, with screen images.
+**All the same** (and how many drawings it saw in a place: 151 of 154; not `no-line` and `construction-cross-20`, shown only in the app's own forms, nor `presenting`, shown only while a presentation is open) or lists every difference, with screen images.
 
 ## The Text menu test
 

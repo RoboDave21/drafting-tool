@@ -700,16 +700,29 @@
     }],
     save: ["Save", 16, p => fileDisk(p, false)],
     "save-as": ["Save as", 16, p => fileDisk(p, true)],
-    "mirror-window": ["Mirror drawing window", 16, p => {
-      p.box(1.5, 1.5, 10.5, 9.5);
-      p.stroke("M @1.5 @4.5 H @10.5");
-      const centre = p.fit(9.5), halfWidth = Math.round(5*p.scale)/p.scale;
-      const bottom = p.fit(12.5), foot = p.fit(14.5);
-      greyFace(p, rectPath(centre-halfWidth, p.fit(6.5), centre+halfWidth, bottom));
-      const half = Math.round(2.5*p.scale)/p.scale;
-      p.stroke(`M ${centre} ${bottom} V ${foot} M ${centre-half} ${foot} H ${centre+half}`);
-    }]
+    present: ["Present", 16, p => presentationScreen(p, 16)],
+    presenting: ["Presenting", 14, p => presentationScreen(p, 14)]
   };
+
+  function presentationScreen(p, size) {
+    const small = size === 14;
+    const centre = p.fit(size/2-0.5);
+    const half = Math.round((size/2-2)*p.scale)/p.scale;
+    const left = centre-half, right = centre+half;
+    const top = p.fit(2.5), bottom = p.fit(size-4.5), foot = p.fit(size-1.5);
+    // The head occupies the missing corner of the bezel. Both cuts end on pixel edges.
+    const headStart = p.edge(right-(small ? 2.75 : 3.5));
+    const wing = right-headStart, headEnd = top+wing;
+    const gap = p.baseWidth+1/p.scale;
+    const shaft = wing+(small ? 1 : 1.5);
+    p.stroke(`M ${headStart-gap} ${top} H ${left} V ${bottom} H ${right} V ${headEnd+gap}`, 1, "round");
+    p.stroke(`M ${right-shaft} ${top+shaft} L ${right} ${top}`, 1.06);
+    p.stroke(`M ${headStart} ${top} H ${right} V ${headEnd}`);
+
+    p.stroke(`M ${centre} ${bottom} V ${foot}`);
+    const footHalf = Math.round((small ? 2.5 : 3.5)*p.scale)/p.scale;
+    p.stroke(`M ${p.edge(centre-footHalf)} ${foot} H ${p.edge(centre+footHalf)}`);
+  }
 
   function fileDisk(p, withPencil) {
     const shell = "V @1.5 H @11.5 L @14.5 @4.5";

@@ -44,11 +44,12 @@
 #tabbar .name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #tabbar .dot { display: none; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-line); }
 #tabbar .dirty .dot { display: block; }
-/* round 140 (his idea: "a red line underneath the text of the tab"): the drawing shown in the presentation window. A line of
-   2 px (--g2: 2 / 3 / 3 screen px) 4 px above the tab's foot, from the name's left edge (12 px) to --g6 before the x's square,
-   under the name and the unsaved dot; the icons' red (--icon-red), in light and dark */
-#tabbar .pres { display: none; position: absolute; left: 12px; right: calc(2 * var(--g6, 6px) + 20px); bottom: 4px; height: var(--g2, 2px); background: var(--icon-red); pointer-events: none; }
-#tabbar .presented .pres { display: block; }
+/* round 141 (his pick, mockup D): the drawing shown in the presentation window. Astra's Presenting icon (14) where the name
+   starts (12 px), the name after it at the tab's gap (6 px); the icons' red (--icon-red), light and dark; slowly fading from
+   full to 20 % and back, 2.4 s, ease in and out (tabs.js starts it in step with the clock). Reduced motion: full red, still
+   (css/menus.css, the block at the end). ui-pixels.js puts its picture on whole screen pixels, in the middle of the tab's height. */
+#tabbar .pres { flex: none; color: var(--icon-red); animation: presFade 2400ms ease-in-out infinite; }
+@keyframes presFade { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 /* the x's 20 px square: the same gap to the tab's top, right and bottom edge, 6 px (--g6: whole screen pixels, 6 / 7 / 9; at 125 %
    top and right 7, the bottom takes the odd pixel: 8) */
 #tabbar .x { flex: none; align-self: flex-start; width: 20px; height: 20px; margin-top: var(--g6, 6px); padding: 0 0 calc(2 * var(--hair, 1px)); /* the sign one screen px up: as many free pixels above its ink as below, the odd one below */ border: 0; background: none; font-size: 15px; line-height: 1; color: var(--text-3); }

@@ -144,9 +144,12 @@
       const x = document.createElement('button');
       x.className = 'x'; x.title = 'Close this drawing'; x.innerHTML = '&times;';
       x.onclick = function (e) { e.stopPropagation(); close(t); };
-      const line = document.createElement('i');
-      line.className = 'pres'; // round 140: the red line under the name of the presented drawing (css/bars.css)
-      el.append(name, dot, x, line);
+      if (t === shownTab) { // round 141 (his pick, mockup D): Astra's Presenting icon before the name, red, fading in and out (css/bars.css)
+        el.insertAdjacentHTML('beforeend', DT.uiShared.svg(DT.uiShared.ICON.presenting, 14));
+        el.lastElementChild.classList.add('pres');
+        el.lastElementChild.style.animationDelay = -(performance.now() % 2400).toFixed(0) + 'ms'; // in step with the clock: a new tab row continues the fade
+      }
+      el.append(name, dot, x);
       el.dataset.id = t.id;
       el.onmousedown = function (e) { if (e.button === 1) e.preventDefault(); };
       el.onmouseup = function (e) { if (e.button === 1) close(t); }; // middle click closes, like in browsers
