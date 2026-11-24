@@ -6,7 +6,7 @@ It runs in the browser, or as a Windows program (next section). Your drawings ar
 ## The desktop app (Windows)
 
 The same tool as a Windows program; it updates itself. For colleagues:
-1. Get `Drafting-Tool-Setup-<version>.exe` from David (Teams or OneDrive) and double-click it.
+1. Get `Drafting-Tool-Setup-<version>.exe` from David (Teams or OneDrive) and double-click it. (David: every release on GitHub, in `drafting-tool-releases`, has it below its text. Take the newest release, the one at the top with the highest number, even when GitHub's green `Latest` label is on an older one: that label marks the last version that changed the program itself. The installer gives that version at once, with nothing to update afterwards.)
 2. If Windows shows "Windows protected your PC": `More info`, then `Run anyway` (the installer is not signed yet).
 3. It installs into your own user folder, without administrator rights, and starts. `Drafting Tool` is then on the desktop and in the Start menu.
 

@@ -5,8 +5,9 @@
 //   newest package is downloaded quietly, checked, unpacked into %APPDATA%\Drafting Tool\tool\<version>\ and used from
 //   the next start ("Version x.y.z is ready. Restart to use it."). The copy inside the app (resources\web) is the last
 //   fallback; the previous package is kept. A package whose page does not report ready is never used again (main.js).
-// - The app itself (Electron, the electron/ folder): the installer (about 120 MB), only in releases that change it; those
-//   releases are marked "latest" on GitHub, which is all electron-updater looks at. Downloaded quietly, then
+// - The app itself (Electron, the electron/ folder): the installer (about 120 MB). Every release carries one (for new
+//   installs), but only releases that change the app have latest.yml and are marked "latest" on GitHub, which is all
+//   electron-updater looks at; an app installed from a newer release than that is current. Downloaded quietly, then
 //   "Install and restart?"; Later = it installs by itself the next time the app is closed.
 // Both come from the PRIVATE repository RoboDave21/drafting-tool-releases, read with a read-only key that only the GitHub
 // Actions build writes into update-key.js (never in Git, never logged). Without the key nothing is checked.

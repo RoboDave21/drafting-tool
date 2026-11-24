@@ -562,3 +562,10 @@ nothing else in this file.
 - Own choices: 752 px (a multiple of 4: whole screen pixels at 125 %); the category list keeps its 136 px and 28 px rows; the cloud's margin grows by the same 0.1 font size.
 - Tested: rooms measured on 12 forms x 9 alignments (before 0.29 to 0.32, after 0.38 to 0.42, middles identical); render test (new reference after the diff: only the Silo's bottom label); Text menu test (197 passed); mouse and keys file:// and test server at 100 / 125 / 150 % (51 checks each, PNG and PDF export); Settings pixel test, 7 screens: no problems; the desktop app from the project (31 checks). Not: full pixel run (no bar changed).
 - Open: none.
+
+**Round 139, 2026-11-24: a full installer in every release; the small updates stay.**
+- Agreed: his wish ("every newest release also has a installer"; small fast updates stay) and the master chat's four points he agreed: the installer in every release, offered to installed apps only when the app changed; a new install current at once; old copies keep working.
+- Changed: .github/workflows/release.yml (the installer and the key in every build; a tool-files release uploads the `.exe` alone, count 3, not "latest"; notes that say how to install), .github/release-kind.js (output `app`); electron/updater.js (a comment only).
+- Own choices: the "latest" mark stays on app releases (electron-updater and every older copy read only it; moving it would send every copy 120 MB); no `latest.yml` in tool-files releases; the app path keeps electron-builder's own upload.
+- Tested: workflow dry run of every step, both kinds (assets, count, latest flag, notes, key never printed); release-kind.js against the real list and fake ones; the real updater with electron-updater against a local stand-in, both release shapes, apps 1.0.4 / 1.0.12 / 1.0.13 / 1.0.14 (6 runs); a test installer 1.0.13 installed, started, uninstalled. Not: a real release (only on his word); no pixel test (nothing visible).
+- Open: none.

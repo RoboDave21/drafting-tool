@@ -19,12 +19,14 @@ toolpack.js): a new folder the page loads must be added in both. The inline scri
 `electron/package.json` (and the two in `package-lock.json`), commit, push, then `git tag v1.0.4` and
 `git push origin v1.0.4`. Pushing a change of `.github/workflows/` needs a key with the workflow permission. GitHub Actions
 (`.github/workflows/release.yml`, a Windows machine) checks the tag against the version and decides with
-`.github/release-kind.js`: `electron/` changed since the release marked "latest" (version numbers do not count) = installer
-and tool files, otherwise tool files only. It makes a draft in the private `RoboDave21/drafting-tool-releases`, for an
-installer writes the read-only key (secret `RELEASES_READ_TOKEN`) into `electron/update-key.js` inside the build only and
-uploads `Drafting-Tool-Setup-<version>.exe`, its `.blockmap` and `latest.yml`; always `Drafting-Tool-Files-<version>.zip`
-and `tool.json`; then checks the count (5 or 2) and publishes, an installer release as "latest", a tool-files release not
-(`--latest=false`). Every installed copy finds it at its next start. Watch it with `gh run watch`. A failed run publishes
+`.github/release-kind.js` whether the app changed: `electron/` changed since the release marked "latest" (version numbers
+do not count) = an app release (`app=true`), otherwise a tool-files release. It makes a draft in the private
+`RoboDave21/drafting-tool-releases`, writes the read-only key (secret `RELEASES_READ_TOKEN`) into `electron/update-key.js`
+inside the build only and builds the installer for every release. An app release: electron-builder uploads
+`Drafting-Tool-Setup-<version>.exe`, its `.blockmap` and `latest.yml` (`--publish always`); a tool-files release: built with
+`--publish never` and only the `.exe` uploaded (`gh release upload`; never `latest.yml`, which electron-builder writes into
+`dist` either way). Always `Drafting-Tool-Files-<version>.zip` and `tool.json`; then it checks the count (5 or 3) and
+publishes, an app release as "latest", a tool-files release not (`--latest=false`). About 3 minutes either way. Every installed copy finds it at its next start. Watch it with `gh run watch`. A failed run publishes
 nothing (a draft may remain: delete it with `gh release delete`): fix, delete the tag (`git push origin :v1.0.4`), tag
 again. Never publish a package that was not tested; the last published release must be a good one. Keys are never printed,
 logged or committed.
@@ -74,6 +76,17 @@ To create it again (a new PC, or Electron's version in `electron/package.json` c
 `%LOCALAPPDATA%\Programs\drafting-tool-test` and writes the two shortcuts. Removing it: that folder, the two shortcuts
 `Drafting Tool (test).lnk` and `%APPDATA%\Drafting Tool (test)`. Its Greenshot entry (if David adds one) is
 `Drafting Tool (test)`.
+
+**Testing a change of the release workflow without a release** (round 139): a clone of the project in the round folder
+with the change committed there, tags at the two kinds of starting point; run every `run:` step of `release.yml` in bash
+as Actions does (`bash --noprofile --norc -eo pipefail`, in `electron/`, `${{ steps.kind.outputs.* }}` filled in from
+`GITHUB_OUTPUT`) with `gh`, `npm` and `npx` replaced by small scripts that record what is uploaded and published, and
+`release-kind.js`'s `gh release list` answered by a `--require` hook; git, node and toolpack.js stay real. **The
+installer's choice:** in the round copy only, let `get()` in updater.js take `DT_UPDATE_API` too
+(`forceDevUpdateConfig = true`, `autoDownload = false`, `setFeedURL` with `host: '127.0.0.1:<port>'`, `protocol: 'http'`:
+electron-updater then asks `/api/v3/repos/…/releases/latest`), and let the stand-in feed answer that with the release marked
+latest; set the copy's `package.json` version to the installed version to play. The log shows `Found version` or `is not
+available`.
 
 **Testing small updates without publishing:** the unpacked app (`electron.exe .` in the round folder copy, so never an
 installed one) reads a local stand-in for GitHub when `DT_UPDATE_API=http://127.0.0.1:<port>` is set: a small Node server

@@ -1,9 +1,12 @@
-# Publishes a release of the desktop app to the private releases repository (docs/testing.md, "The desktop app").
+# Publishes a release of the desktop app to the private releases repository (docs/testing-desktop.md).
 # Starts when a version tag is pushed: git tag v1.0.3 && git push origin v1.0.3 (only when David says "Release it").
 # The tag must match "version" in electron/package.json. The web app itself needs no build.
-# Every release: the small package of the tool files (Drafting-Tool-Files-<version>.zip and tool.json, about 3 MB).
-# Only when electron/ changed since the last installer (.github/release-kind.js): also the installer (about 120 MB),
-# and the release is marked "latest" (electron-updater looks only at that one).
+# Every release carries the full installer (Drafting-Tool-Setup-<version>.exe, about 120 MB, with this release's tool
+# files inside: installing it gives this version at once) and the small package of the tool files
+# (Drafting-Tool-Files-<version>.zip and tool.json, about 3 MB: installed apps update with it).
+# Only when electron/ changed since the last such release (.github/release-kind.js) the installer is offered to installed
+# apps too: then the release also gets latest.yml and the .blockmap and is marked "latest" (electron-updater looks only at
+# that one). A release with only tool files changed has the installer for new installs alone, no latest.yml, not "latest".
 name: Release the desktop app
 
 on:
@@ -23,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0 # the tag of the last installer, for release-kind.js
+          fetch-depth: 0 # the tag of the last app release, for release-kind.js
 
       - uses: actions/setup-node@v5
         with:
@@ -36,17 +39,15 @@ jobs:
           v=$(node -p "require('./package.json').version")
           if [ "v$v" != "$GITHUB_REF_NAME" ]; then echo "Tag $GITHUB_REF_NAME does not match version $v"; exit 1; fi
 
-      - name: Installer or tool files only
+      - name: The app changed, or only the tool files
         id: kind
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: node ../.github/release-kind.js
 
       - run: npm ci
-        if: steps.kind.outputs.installer == 'true'
 
       - name: The read-only update key, written into this build only
-        if: steps.kind.outputs.installer == 'true'
         env:
           KEY: ${{ secrets.RELEASES_READ_TOKEN }}
         run: node -e "if (!process.env.KEY) { console.log('RELEASES_READ_TOKEN is missing'); process.exit(1); } require('fs').writeFileSync('update-key.js', 'module.exports = ' + JSON.stringify(process.env.KEY) + ';\n');"
@@ -56,14 +57,27 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: |
-          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then what="Installer and tool files"; else what="Tool files (small update, needs the app ${{ steps.kind.outputs.shell }})"; fi
-          gh release create "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft --title "Drafting Tool ${GITHUB_REF_NAME#v}" --notes "$what of the Drafting Tool ${GITHUB_REF_NAME#v}."
+          v=${GITHUB_REF_NAME#v}
+          install="To install the Drafting Tool $v: download Drafting-Tool-Setup-$v.exe below and open it. It is this version at once, nothing to update afterwards."
+          if [ "${{ steps.kind.outputs.app }}" = "true" ]; then
+            how="Installed apps get it as the whole program (about 120 MB): the app itself changed in this version."
+          else
+            how="Installed apps get it as a small update (the tool files, about 3 MB; they need the app ${{ steps.kind.outputs.shell }} or newer). GitHub's \"Latest\" label stays on ${{ steps.kind.outputs.shell }}, the last version that changed the app itself: only from there do installed apps take the whole program."
+          fi
+          gh release create "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft --title "Drafting Tool $v" --notes "$install
+
+          $how"
 
       - name: Build the installer and upload it into the draft
-        if: steps.kind.outputs.installer == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
-        run: npx electron-builder --win nsis --publish always
+        run: |
+          if [ "${{ steps.kind.outputs.app }}" = "true" ]; then
+            npx electron-builder --win nsis --publish always
+          else
+            npx electron-builder --win nsis --publish never
+            gh release upload "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases "dist/Drafting-Tool-Setup-${GITHUB_REF_NAME#v}.exe"
+          fi
 
       - name: Pack the tool files and upload them into the draft
         env:
@@ -76,7 +90,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASES_WRITE_TOKEN }}
         run: |
-          if [ "${{ steps.kind.outputs.installer }}" = "true" ]; then want=5; latest=--latest; else want=2; latest=--latest=false; fi
+          if [ "${{ steps.kind.outputs.app }}" = "true" ]; then want=5; latest=--latest; else want=3; latest=--latest=false; fi
           n=$(gh release view "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --json assets --jq '.assets | length')
           if [ "$n" != "$want" ]; then echo "Expected $want files in the release, found $n"; exit 1; fi
           gh release edit "$GITHUB_REF_NAME" -R RoboDave21/drafting-tool-releases --draft=false $latest
