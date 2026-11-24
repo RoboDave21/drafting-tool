@@ -168,3 +168,4 @@ every new icon here.
 | 148 | Open | `open` (16) | `open` | top bar |
 | 149 | Save | `save` (16) | `save` | top bar |
 | 150 | Save as | `save-as` (16) | `saveAs` | top bar |
+| 151 | Mirror drawing window (round 136: his drawing in Astra, a window above a screen on a stand with a grey face; only this drawing taken from his Astra file of 2026-11-24) | `mirror-window` (16) | `present` | top bar, after Measure |

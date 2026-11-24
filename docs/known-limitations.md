@@ -79,3 +79,7 @@ fixed leaves this file; a new one is added here.
   field; a free shape made from a revision cloud keeps the normal label margin; each free shape's outline is worked out
   again for clicking and snapping on every mouse move (not measured with thousands); copying from AutoCAD itself (its
   Ctrl+C) gives formats the browser cannot read: screenshots only.
+- **The presentation window in Edge** (round 136): a page can open a window only with the browser's frame, so it shows
+  Edge's title bar with the drawing's name and Edge's address bar with `about:blank` (Edge's own rule); F11 makes it full
+  screen. The desktop app's window keeps drawing while another window covers it; an Edge window covered by another was
+  not tested.

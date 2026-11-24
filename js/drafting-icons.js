@@ -697,7 +697,16 @@ const rise = y-2;
       p.stroke("M @1.5 @13 L @4 @7.5 H @14.5 L @12 @13 Z", 1, "round");
     }],
     save: ["Save", 16, p => fileDisk(p, false)],
-    "save-as": ["Save as", 16, p => fileDisk(p, true)]
+    "save-as": ["Save as", 16, p => fileDisk(p, true)],
+    "mirror-window": ["Mirror drawing window", 16, p => {
+      p.box(1.5, 1.5, 10.5, 9.5);
+      p.stroke("M @1.5 @4.5 H @10.5");
+      const centre = p.fit(9.5), halfWidth = Math.round(5*p.scale)/p.scale;
+      const bottom = p.fit(12.5), foot = p.fit(14.5);
+      greyFace(p, rectPath(centre-halfWidth, p.fit(6.5), centre+halfWidth, bottom));
+      const half = Math.round(2.5*p.scale)/p.scale;
+      p.stroke(`M ${centre} ${bottom} V ${foot} M ${centre-half} ${foot} H ${centre+half}`);
+    }]
   };
 
   function fileDisk(p, withPencil) {

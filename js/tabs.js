@@ -248,7 +248,8 @@
 
   DT.tabs = { add: add, close: close, switchTo: switchTo, fresh: fresh, all: all, docs: docs, render: render,
     reopenClosed: reopenClosed, withPath: withPath,
-    active: function () { return active; }, anyDirty: function () { return all().some(function (t) { return t.dirty; }); } };
+    active: function () { return active; }, has: function (t) { return tabs.indexOf(t) >= 0; }, // has: still open (round 136, js/present.js)
+    anyDirty: function () { return all().some(function (t) { return t.dirty; }); } };
 
   // the drawing that is open at the start becomes the first tab
   active = make();

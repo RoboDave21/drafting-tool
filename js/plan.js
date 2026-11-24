@@ -324,7 +324,7 @@
     const base = bases.get(lookKey(s));
     if (!base || !base.canvas) return null;
     const st = document.getElementById('stage'), dpr = window.devicePixelRatio || 1;
-    const m = viewMatrix().multiply(DT.planMatrix(s)), ppm = scaleOf(m);
+    const m = viewMatrix().multiply(DT.planMatrix(s)), ppm = scaleOf(m) * (DT.planSharper || 1); // round 136: as sharp as the presentation window needs
     const step = Math.ceil(Math.log((ppm * SOFT) / base.ppm) / Math.log(STEP) - 1e-9);
     if (step <= 0) return null; // the whole-page picture is sharp enough
     const r = DT.planClip(s), W = st.clientWidth * dpr, H = st.clientHeight * dpr, v = visiblePart(m, r, W, H);

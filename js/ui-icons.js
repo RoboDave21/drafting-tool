@@ -76,6 +76,7 @@
     // the top bar (round 132: the file buttons New, Open, Save, Save as)
     newDoc: 'new', open: 'open', save: 'save', saveAs: 'save-as',
     undo: 'undo', redo: 'redo', snap: 'snap', grid: 'grid', axes: 'axes', origin: 'zero-point', measure: 'measure', gear: 'settings',
+    present: 'mirror-window', // the presentation window, after Measure (round 136; his drawing in Astra)
     // the style bar
     none: 'no-line-centred', opacity: 'opacity', hatch: 'hatch', solid: 'line-solid', dash: 'line-dashed', dot: 'line-dotted',
     endNone: 'arrowheads-none', endStart: 'arrowhead-start', endEnd: 'arrowhead-end', endBoth: 'arrowheads-both',

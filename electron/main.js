@@ -112,10 +112,26 @@ function start() {
     }).then(function (r) { callback(r.response === 0 ? 'tryAgain' : 'deny'); });
   });
 
-  // links to the web open in the normal browser; the window itself never leaves the tool
+  // links to the web open in the normal browser; the window itself never leaves the tool. The one window the page may
+  // open: the presentation window (round 136, js/present.js), an empty page the tool draws into
+  let presentMax = false;
   win.webContents.setWindowOpenHandler(function (d) {
+    if (d.frameName === 'dt-present' && d.url === 'about:blank') {
+      const o = presentOptions();
+      presentMax = o.max;
+      delete o.max;
+      return { action: 'allow', overrideBrowserWindowOptions: o };
+    }
     if (/^https?:/i.test(d.url)) shell.openExternal(d.url);
     return { action: 'deny' };
+  });
+  win.webContents.on('did-create-window', function (child) {
+    presentWin = child;
+    child.on('closed', function () { if (presentWin === child) presentWin = null; });
+    child.setMenu(null);
+    if (presentMax) child.maximize();
+    child.webContents.setWindowOpenHandler(function () { return { action: 'deny' }; });
+    child.webContents.on('will-navigate', function (e) { e.preventDefault(); });
   });
   win.webContents.on('will-navigate', function (e, url) {
     if (tool && url.split(/[?#]/)[0] === pathToFileURL(indexOf(tool)).href) return; // a reload of the tool itself
@@ -135,7 +151,10 @@ function start() {
     if ((lv === 3 || lv === 'error') && /^Uncaught/.test(msg) && mine(typeof source === 'string' ? source : e.sourceId)) fail(msg.slice(0, 300));
   });
 
-  win.on('closed', function () { win = null; });
+  win.on('closed', function () {
+    win = null;
+    BrowserWindow.getAllWindows().forEach(function (w) { if (!w.isDestroyed()) w.close(); }); // the presentation window ends with it
+  });
   tools = updater.candidates();
   load(0);
 }
@@ -175,6 +194,33 @@ ipcMain.on('dt-ready', function (e) {
 ipcMain.on('dt-info', function (e) {
   e.returnValue = { version: tool ? tool.version : app.getVersion(), reopen: prefs.get().reopen, test: TEST };
 });
+// The presentation window (round 136, his wish: "a top bar with the windows window controls so I can move it wherever I
+// want"): a normal window without a Windows title bar; the page draws a slim bar (PRESENT_BAR px: the drawing's name, the
+// place to grab it) and Windows' own buttons sit at its right end in the main window's colours. Where it opens: maximised
+// on another screen than the main window's when there are two or more (there the audience sees it while the drawing goes
+// on in the main window), else 80 % of the main window's screen, in the middle. No title of the program (the page names it
+// after the drawing). It keeps drawing while covered (backgroundThrottling off), so a meeting that shares it sees changes.
+const PRESENT_BAR = 32;
+let presentWin = null;
+// the button again (js/present.js): the open presentation window to the front (minimised: restored)
+ipcMain.on('dt-present-front', function (e) {
+  if (!fromTool(e) || !presentWin || presentWin.isDestroyed()) return;
+  if (presentWin.isMinimized()) presentWin.restore();
+  presentWin.show();
+  presentWin.focus();
+});
+function presentOptions() {
+  const all = screen.getAllDisplays(), here = win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const other = all.filter(function (x) { return x.id !== here.id; })[0], a = (other || here).workArea;
+  const w = other ? a.width : Math.round(a.width * 0.8), h = other ? a.height : Math.round(a.height * 0.8);
+  return {
+    x: a.x + Math.round((a.width - w) / 2), y: a.y + Math.round((a.height - h) / 2), width: w, height: h, max: !!other,
+    minWidth: 320, minHeight: 200, autoHideMenuBar: true, titleBarStyle: 'hidden',
+    titleBarOverlay: Object.assign({}, frameNow || (nativeTheme.shouldUseDarkColors ? FRAME.dark : FRAME.light), { height: PRESENT_BAR }),
+    backgroundColor: '#ffffff', title: ' ', icon: path.join(updater.BUNDLED, 'electron', 'drafting-tool.ico'),
+    webPreferences: { backgroundThrottling: false },
+  };
+}
 // a window place from the last start, on the screen it was on if that is still there (else none: maximised), no larger
 // than that screen's free area and inside it
 function onScreen(b) {
@@ -220,11 +266,17 @@ ipcMain.on('dt-theme', function (e, t, c) {
   if (!fromTool(e)) return;
   if (t === 'light' || t === 'dark' || t === 'system') nativeTheme.themeSource = t;
   const HEX = /^#[0-9a-f]{6}$/i;
-  if (win && !win.isDestroyed() && c && HEX.test(c.color) && HEX.test(c.symbolColor)) win.setTitleBarOverlay(frameColours(c));
+  if (!c || !HEX.test(c.color) || !HEX.test(c.symbolColor)) return;
+  frameNow = { color: c.color, symbolColor: c.symbolColor };
+  if (win && !win.isDestroyed()) win.setTitleBarOverlay(frameColours(c));
+  BrowserWindow.getAllWindows().forEach(function (w) { // the presentation window's buttons too (round 136)
+    if (w !== win && !w.isDestroyed()) w.setTitleBarOverlay(Object.assign({}, frameNow, { height: PRESENT_BAR }));
+  });
 });
 // The window buttons until the page has sent its colours (the tab row's --app and --text in css/style.css), and their
 // height: the tab row's (css/bars.css, #tabbar)
 const FRAME = { light: { color: '#ebebeb', symbolColor: '#1e1e1e' }, dark: { color: '#1e1e1e', symbolColor: '#f2f2f2' } };
+let frameNow = null; // the colours the page sent last (none yet: Windows' light or dark)
 function frameColours(c) { return { color: c.color, symbolColor: c.symbolColor, height: 40 }; }
 updater.onChange(function () {
   if (win && !win.isDestroyed() && tool && tool.ok) win.webContents.send('dt-update', updater.state());

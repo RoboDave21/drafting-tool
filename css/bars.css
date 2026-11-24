@@ -63,7 +63,6 @@
 #topbar { flex-wrap: wrap; row-gap: 4px; padding-top: 6px; padding-bottom: 6px; } /* round 52: 6 + 24 + 6 (was 5 + 26 + 5): the bars a whole number of screen pixels high, so the toolbar and the canvas below start on whole pixels; the style bar's rows 24 px with 12 px between them (row gap 4 + the break 4 + 4) */
 #topbar button, #topbar span { white-space: nowrap; }
 #statusbar { border-bottom: 0; border-top: 1px solid var(--line); padding: 3px 8px; color: var(--text-3); font-size: 12px; }
-.brand { font-weight: 600; margin-right: 6px; }
 .sep { width: 0; height: 20px; margin: 0 4px; } /* round 27c (his wish: simpler): no line, only the space; round 27d: 20 px between clusters (6 + 8 + 6), as between the groups of the style bar */
 .grow { flex: 1; }
 .muted { color: var(--text-3); }

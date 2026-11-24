@@ -67,7 +67,7 @@ The manual is one file per topic. A name in quotes (for example "Arrange") is on
 - [Selecting, sizes, arranging and changing shapes](docs/manual/modify.md): Exact sizes; Position (X and Y); Handles; Mouse pointer; Several shapes at once; Arrange; Array; Resize; Cut, Extend and Offset (like AutoCAD's TRIM, EXTEND and OFFSET); Edit points.
 - [Snapping, measuring and helper lines](docs/manual/snapping.md): Coordinate axes and zero point; Snap: straight lines that stop on an object, and crossings; Snap: lengthen or shorten a line without changing its angle (like AutoCAD's "extension"); Snap: guides while drawing (90°, straight on, horizontal, vertical); Snap; Measure; Construction lines; Snap point.
 - [Plans, PDFs and images](docs/manual/plans-images.md): Images (screenshots); Cut a piece out of a plan; Plans and objects; PDF lines; A second version of a layout; Auto sizes in the plant.
-- [Tabs, saving and export](docs/manual/files-tabs.md): Tabs; Save; Crash backup; Export; Reload (Ctrl+R or F5).
+- [Tabs, saving and export](docs/manual/files-tabs.md): Tabs; Presentation window; Save; Crash backup; Export; Reload (Ctrl+R or F5).
 
 ## Known limits
 

@@ -541,3 +541,10 @@ nothing else in this file.
 - Own choices: one decimal below 10 %, Shift 10 % / 100 %, the field 92 px for `10583`; a kind change takes the new kind's end; a number's stored end in a file before version 7 is dropped (it drew a dot).
 - Tested: full pixel run (the bars): the 22 old problems only, the zoom field one 1 px check at 150 % dark; render test (drawing and format; new reference after the diff: only the two new number callouts); mouse and keys from file:// and the test server at 100 / 125 / 150 % (49 checks each: typing, keys, wheel, scroll-zoom, F, wheel double-click, Fit, limits, Esc; both numbers' ends, memories, a selected one changed, save and open, an older drawing). Not: icon test (no icon moved), Text menu test (no text change).
 - Open: none.
+
+**Round 136, 2026-11-24: a presentation window: the clean drawing, live.**
+- Agreed: his wish and the master chat's list; then his words: a normal window with a slim bar, the name and Windows' buttons (not full screen); `Present` after `Measure`, the words `Drafting Tool` out of the top bar; his own Astra icon; the window stays with the drawing it was opened for.
+- Changed: new js/present.js (`DT.present`); render.js (`drawList`, `DT.drawClean`, a shadow store per window), render-shapes.js (`R.clean`), plan.js (`DT.planSharper`), tabs.js (`has`), index.html, css/bars.css, ui-icons.js; Astra's file (his `mirror-window`); electron/main.js, preload.js (`dtNative.present.front`).
+- Own choices: one page draws both windows (nothing copied); in the app maximised on the other screen when there are two, else 80 % in the middle; on another tab the button stays blue and brings it to the front, closing its tab ends it.
+- Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (36 checks each); headed Edge at 125 % (front, title); the app (21 checks: bar, grab, buttons, light / dark); full pixel run (25 old problems: picker, pipe table, Array), icon test (all the same), render test; speed in the app: 21 fps closed, 24 open (pause 150 ms), 16 without it.
+- Open: none.

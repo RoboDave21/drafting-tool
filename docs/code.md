@@ -31,7 +31,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/height.js` | Height marks, the callout's kinds `hsec` / `htop`: the typed height (`DT.heightText`), layout (`DT.heightGeom`), hit test, snap points, placing (`DT.heightTool`; [features/annotations.md](features/annotations.md)). |
 | `js/hatch.js` | Hatches: the patterns, `DT.canHatch`, `DT.drawHatch` (screen, PNG, PDF), the Hatch menu pictures. |
 | `js/text-islands.js` | The hatch keeps out of text (round 133): `DT.textIslands(s)` (the rectangles round an object's texts, kept until it changes), `DT.hatchIslands` (`begin` / `end` a drawing pass, `cut` in render-shapes.js `hatchIn`); [features/style.md](features/style.md), row "Hatch keeps out of text". |
-| `js/render.js` | The canvas, shadows, moving / still, plans on the screen, ghosts, `render()`, zoom, fit; `R` (below). |
+| `js/render.js` | The canvas, shadows (a store per window), moving / still, plans on the screen, ghosts, `render()`, `drawList` (the objects, both windows), `DT.drawClean` (the presentation window), zoom, fit; `R` (below). |
 | `js/render-shapes.js` | `DT.drawShape` (screen and export) and all it draws. |
 | `js/render-marks.js` | Handles, selection, grid, axes, construction lines, snap marks, export frame, overlay. |
 | `js/snap.js` | Snapping: each shape's snap points and outlines, targets in view, `snapPoint`, `snapMove`, `snapAlong`, grid spacing. |
@@ -74,7 +74,8 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/help.js` | The Keyboard shortcuts window: `CATS` (a new shortcut gets a row). |
 | `js/settings.js` | The Settings window (gear, Ctrl+comma): the theme (`dt.theme`), the app's Files, Updates and Advanced pages through `dtNative`, export / import / reset of the `dt.*` preferences. |
 | `js/array.js` | Arrays: the Array panel, its preview (`DT.array.list()`), the copies, `Edit array…`. |
-| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row; the desktop app: the closed tabs (Ctrl+Shift+T) and the tab of a file (`withPath`). |
+| `js/tabs.js` | One drawing per tab: the global state swapped, the tab row; the desktop app: the closed tabs (Ctrl+Shift+T) and the tab of a file (`withPath`); `has(t)` (a tab still open: the presentation window). |
+| `js/present.js` | The presentation window (round 136): `DT.present`, the window drawn by this page with `DT.drawClean` ([features/windows-desktop.md](features/windows-desktop.md)). |
 | `js/io.js` | New / open / save (the desktop app by path through `dtNative.files`, and the files Windows hands over), import and the scale question, the export, app start at its end (select tool, first fit). |
 | `js/recent.js` | The desktop app: the recent drawings in a hover panel on Open ([features/windows-desktop.md](features/windows-desktop.md)). |
 | `js/backup.js` | Crash backup, the restore question, the desktop app's reopened drawings; starts the backup timer after io.js. |

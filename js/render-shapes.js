@@ -445,7 +445,7 @@
     setStroke(c, s, minW);
     c.stroke();
     c.globalAlpha = 1; // round 54: the centre line and the label are not the line
-    if (R.onScreen) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported
+    if (R.onScreen && !R.clean) { // the centre line (round 31b, his wish): a helper on the screen only, in the colour of snap points, never exported nor presented
       // round 43: it follows the pipe: half as wide as the walls on the screen (1 to 2 px), and its dashes grow with the
       // pipe's diameter on the screen (at least 12 / 3 / 2 / 3 px, at most four times that)
       const px = minW, p0 = G.centre[0], pe = G.centre[G.centre.length - 1];

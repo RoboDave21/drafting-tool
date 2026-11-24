@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld('dtNative', {
   test: !!info.test,
   reopen: info.reopen !== false,
   ready: function () { ipcRenderer.send('dt-ready'); },
+  // the presentation window (round 136, js/present.js) to the front: a page cannot raise another window on Windows
+  present: { front: function () { ipcRenderer.send('dt-present-front'); } },
   settings: {
     get: function () { return ipcRenderer.invoke('dt-settings-get'); },
     set: function (patch) { return ipcRenderer.invoke('dt-settings-set', patch); },

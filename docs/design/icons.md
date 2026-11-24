@@ -13,7 +13,7 @@ its proof page: `tests/icons/fresh-start/astra/icons.html`. The app shows the ve
 and 150 %, light and dark (proved by the icon test, [testing.md](../testing.md)).
 
 - **One file, unchanged:** `js/drafting-icons.js` is a byte-for-byte copy of
-  `tests/icons/fresh-start/astra/drafting-icons.js`: the 150 drawings (`drawings`: id, name, size, the drawing) and the
+  `tests/icons/fresh-start/astra/drafting-icons.js`: the 151 drawings (`drawings`: id, name, size, the drawing) and the
   renderer, the custom element `<draft-pixel-icon>`. Nobody edits the copy: a changed or new icon goes into Astra's file
   first (the master chat's folder), then the file is copied over whole. The icon test fails when the two differ.
 - **A drawing in its own square** of 20 (left toolbar), 18 (Undo, Redo, the none sign), 16 (bars, menus, panels), 14

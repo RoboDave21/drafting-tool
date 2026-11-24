@@ -17,7 +17,8 @@
   // The render state the render files share (round 98): render.js sets it, render-shapes.js reads it.
   const R = DT.renderShared = {
     onScreen: false, // true while render() draws the shapes on the screen (not exports, shadow pictures, previews of Copy style)
-    noHatch: false, hatchView: null, hatchZoom: 0 // the hatch (render-shapes.js hatchIn): none in shadow pictures; on the screen only the part in view
+    noHatch: false, hatchView: null, hatchZoom: 0, // the hatch (render-shapes.js hatchIn): none in shadow pictures; on the screen only the part in view
+    clean: false // round 136: true while DT.drawClean draws the presentation window (no screen helpers)
   };
   // in the files that load after this one (round 98)
   function drawCropBack() { return R.drawCropBack.apply(this, arguments); } // in render-shapes.js
@@ -144,9 +145,11 @@
     freeCanvas(p.canvas);
   };
 
-  // Shadow pictures of the screen, per shape id: { sig, norm, bx, by, step, clip, pic, used }.
-  const shadowCache = new Map();
-  let shadowPx = 0, shadowEnd = 0, shadowLate = false;
+  // Shadow pictures of the screen, per shape id: { sig, norm, bx, by, step, clip, pic, used }, in a store per window
+  // (round 136: the presentation window keeps its own, at its own zoom): { map, px, end (the frame's time for making
+  // pictures), late (one was left for the next frame) }.
+  const shadowStore = function () { return { map: new Map(), px: 0, end: 0, late: false }; };
+  const shadows0 = shadowStore();
   const SHADOW_PX = 4e6, SHADOW_CLIP_PX = 8e6, SHADOW_BUDGET = 64e6;
   // a quick fingerprint of a shape (freehand lines and combined shapes: without all their points)
   function sigOf(s) {
@@ -163,18 +166,18 @@
     delete t.id;
     return sigOf(t) + (DT.editingId === s.id);
   }
-  function dropShadow(id) {
-    const e = shadowCache.get(id);
+  function dropShadow(st, id) {
+    const e = st.map.get(id);
     if (!e) return;
-    shadowPx -= e.pic.px;
+    st.px -= e.pic.px;
     freeCanvas(e.pic.canvas);
-    shadowCache.delete(id);
+    st.map.delete(id);
   }
-  function screenShadow(s, view, need, minW, now) {
+  function screenShadow(st, c, s, view, need, minW, now) {
     const b = DT.aabb(s), pad = DT.shadowPad(s) + inkPad(s);
     if (b.x - pad > view.x + view.w || b.x + b.w + pad < view.x || b.y - pad > view.y + view.h || b.y + b.h + pad < view.y) return;
     const id = s.id || '#draft', sig = sigOf(s);
-    let e = shadowCache.get(id);
+    let e = st.map.get(id);
     if (e && e.sig !== sig) {
       const norm = normOf(s, b);
       if (norm === e.norm) { // only moved: the same picture at the new place
@@ -182,7 +185,7 @@
         e.pic.x += dx; e.pic.y += dy;
         if (e.clip) { e.clip.x += dx; e.clip.y += dy; }
         e.bx = b.x; e.by = b.y; e.sig = sig;
-      } else { dropShadow(id); e = null; }
+      } else { dropShadow(st, id); e = null; }
     }
     const step = Math.pow(2, Math.ceil(Math.log2(need) * 2 - 1e-9) / 2); // in steps of √2, like the plans
     let fits = !!e;
@@ -192,31 +195,32 @@
       fits = e.clip.x <= vx0 && e.clip.y <= vy0 && e.clip.x + e.clip.w >= vx1 && e.clip.y + e.clip.h >= vy1;
     }
     if (!fits || (e.step !== step && !DT.moving())) {
-      if (fits && performance.now() > shadowEnd) shadowLate = true; // enough work for this frame: the old one for now
+      if (fits && performance.now() > st.end) st.late = true; // enough work for this frame: the old one for now
       else {
         const big = (b.w + 2 * pad) * (b.h + 2 * pad) * step * step > SHADOW_PX;
         const clip = big ? { x: view.x - view.w / 4, y: view.y - view.h / 4, w: view.w * 1.5, h: view.h * 1.5 } : null;
         const norm = e ? e.norm : normOf(s, b);
-        dropShadow(id);
+        dropShadow(st, id);
         const pic = shadowPicture(s, step, clip, big ? SHADOW_CLIP_PX : SHADOW_PX, minW, true);
         if (!pic) return;
         e = { sig: sig, norm: norm, bx: b.x, by: b.y, step: step, clip: clip, pic: pic };
-        shadowCache.set(id, e);
-        shadowPx += pic.px;
+        st.map.set(id, e);
+        st.px += pic.px;
       }
     }
     e.used = now;
-    ctx.imageSmoothingQuality = 'low';
-    ctx.drawImage(e.pic.canvas, e.pic.x, e.pic.y, e.pic.w, e.pic.h);
+    c.imageSmoothingQuality = 'low';
+    c.drawImage(e.pic.canvas, e.pic.x, e.pic.y, e.pic.w, e.pic.h);
   }
-  // after a frame: give back the memory of the least recently used shadow pictures over the budget
-  function trimShadows(now) {
-    if (shadowPx <= SHADOW_BUDGET) return;
-    const list = Array.from(shadowCache.entries()).filter(function (x) { return x[1].used !== now; });
+  // after a frame: give back the memory of the least recently used shadow pictures over the budget (budget 0: all)
+  function trimShadows(st, now, budget) {
+    if (budget == null) budget = SHADOW_BUDGET;
+    if (st.px <= budget && budget) return;
+    const list = Array.from(st.map.entries()).filter(function (x) { return budget === 0 || x[1].used !== now; });
     list.sort(function (a, b) { return a[1].used - b[1].used; });
-    for (const x of list) { if (shadowPx <= SHADOW_BUDGET * 0.75) break; dropShadow(x[0]); }
+    for (const x of list) { if (budget && st.px <= budget * 0.75) break; dropShadow(st, x[0]); }
   }
-  DT.shadowCacheInfo = function () { return { count: shadowCache.size, px: shadowPx }; }; // for tests
+  DT.shadowCacheInfo = function () { return { count: shadows0.map.size, px: shadows0.px }; }; // for tests
 
   // ---------- plans ----------
   // Time of the last view change or drag on the canvas. While the user moves (and STILL_MS after),
@@ -373,24 +377,48 @@
       if (DT.axesOn) drawAxes(ctx, W, H);
       ctx.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
     }
-    const minW = 1 / v.zoom, now = performance.now(), view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
-    R.hatchView = view; R.hatchZoom = v.zoom; // round 53: hatches only where they are seen
-    shadowEnd = now + 12; shadowLate = false; // at most about 12 ms per frame for shadows made again after a zoom
     let list = DT.tool === 'array' && DT.array && DT.array.active() ? DT.array.list() : all; // the array panel: with its preview (round 22)
     if (DT.draft) list = list.concat([DT.draft]);
     if (DT.plHide) list = list.filter(function (s) { return s.id !== DT.plHide || s === DT.draft; }); // a line being continued: only its draft (round 21)
+    const now = performance.now();
+    drawList(ctx, list, { v: v, W: W, H: H, dpr: dpr, now: now, st: shadows0, pv: pv, clean: false });
+    if (!pv) drawBrushHover(ctx, v.zoom);
+    if (DT.picEdit) DT.picEdit.drawFill(ctx); // Pick areas (round 42): the area a click would fill or empty, faintly
+    trimShadows(shadows0, now);
+    if (shadows0.late) DT.requestRender();
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (DT.doc.xlines && DT.doc.xlines.length) drawXlines(ctx, W, H, DT.doc.xlines);
+    if (DT.overlay.xline) drawXlines(ctx, W, H, DT.overlay.xline, true);
+    drawSnapPts(ctx, list, W, H);
+    drawPipeMarks(ctx, list); // round 31
+    if (!pv) drawSelection(ctx); // a preview shows the result alone, no handles at the old places
+    drawOverlay(ctx);
+    if (DT.trim) DT.trim.draw(ctx); // Cut, Extend, Offset (round 39): the red piece, the dashed growth or copy
+    if (DT.segType) DT.segType.place(); // round 43: the Distance box of a piece moved with a click on its middle grip
+    if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)
+  }
+
+  // The objects of list (the plans are drawn before) into c, set to the view v { zoom, ox, oy } at dpr: the screen
+  // (render) and the presentation window (DT.drawClean). o: { v, W, H (CSS px), dpr, now, st (the shadow store), pv (the
+  // live preview), clean (the presentation window: no crop backgrounds, no screen helpers) }.
+  function drawList(c, list, o) {
+    const v = o.v, dpr = o.dpr, W = o.W, H = o.H, now = o.now, pv = o.pv;
+    const minW = 1 / v.zoom, view = { x: -v.ox / v.zoom, y: -v.oy / v.zoom, w: W / v.zoom, h: H / v.zoom };
+    R.hatchView = view; R.hatchZoom = v.zoom; // round 53: hatches only where they are seen
+    o.st.end = now + 12; o.st.late = false; // at most about 12 ms per frame for shadows made again after a zoom
     // Shadows are drawn in batches: the shadows of a run of shapes first, then the shapes. The graphics
     // card is much slower when pictures and lines take turns (measured: 600 shapes with shadows 41 ms per
     // frame one by one, 24 ms in one batch, 21 ms without shadows). A shape starts a new run when its
     // shadow would fall on a shape of the run below it, so what lies on top of what is unchanged.
     let batch = [], under = [];
     const flush = function () {
-      for (const s of batch) if (DT.shadowOf(s)) screenShadow(s, view, v.zoom * dpr, minW, now);
+      for (const s of batch) if (DT.shadowOf(s)) screenShadow(o.st, c, s, view, v.zoom * dpr, minW, now);
       for (const s of batch) {
-        if (s.id === DT.cropId && s.type === 'image') drawCropBack(ctx, s);
-        else if (s.id === DT.cropId && s.type === 'plan') drawPlan(ctx, s, W * dpr, H * dpr, true); // a PDF page as an Object (round 81)
+        if (!o.clean && s.id === DT.cropId && s.type === 'image') drawCropBack(c, s);
+        else if (!o.clean && s.id === DT.cropId && s.type === 'plan') drawPlan(c, s, W * dpr, H * dpr, true); // a PDF page as an Object (round 81)
         R.onScreen = true;
-        DT.drawShape(ctx, s, minW);
+        DT.drawShape(c, s, minW);
         R.onScreen = false;
       }
       batch = []; under = [];
@@ -414,28 +442,35 @@
     }
     flush();
     DT.hatchIslands.end();
-    if (!pv) drawBrushHover(ctx, v.zoom);
-    if (DT.picEdit) DT.picEdit.drawFill(ctx); // Pick areas (round 42): the area a click would fill or empty, faintly
-    trimShadows(now);
-    if (shadowLate) DT.requestRender();
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (DT.doc.xlines && DT.doc.xlines.length) drawXlines(ctx, W, H, DT.doc.xlines);
-    if (DT.overlay.xline) drawXlines(ctx, W, H, DT.overlay.xline, true);
-    drawSnapPts(ctx, list, W, H);
-    drawPipeMarks(ctx, list); // round 31
-    if (!pv) drawSelection(ctx); // a preview shows the result alone, no handles at the old places
-    drawOverlay(ctx);
-    if (DT.trim) DT.trim.draw(ctx); // Cut, Extend, Offset (round 39): the red piece, the dashed growth or copy
-    if (DT.segType) DT.segType.place(); // round 43: the Distance box of a piece moved with a click on its middle grip
-    if (DT.placeTypeIn) DT.placeTypeIn(); // the boxes of typed sizes follow the shape being drawn (round 28, tools.js)
   }
+
+  // Round 136: the clean drawing for the presentation window (js/present.js), as an export shows it: white paper, the
+  // plans and every object of the drawing; no grid, axes, construction lines, snap points, pipe centre lines, selection,
+  // marks, previews or drafts; the text being edited as it stands. c: the window's canvas context; W, H its CSS px;
+  // v its view { zoom, ox, oy }. Shadows in their own store (another zoom than the screen's). Returns true when a shadow
+  // picture was left for the next frame.
+  const shadowsClean = shadowStore();
+  DT.drawClean = function (c, W, H, dpr, v) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, W, H);
+    if (!DT.isPlan || !DT.fontsReady) return false;
+    const list = DT.doc.shapes, editing = DT.editingId, now = performance.now();
+    c.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, dpr * v.ox, dpr * v.oy);
+    for (const s of list) if (DT.isPlan(s)) drawPlan(c, s, W * dpr, H * dpr, false);
+    DT.editingId = null; R.clean = true; // the edited text as it stands (the screen shows its editor instead)
+    try { drawList(c, list, { v: v, W: W, H: H, dpr: dpr, now: now, st: shadowsClean, pv: null, clean: true }); }
+    finally { DT.editingId = editing; R.clean = false; }
+    trimShadows(shadowsClean, now);
+    return shadowsClean.late;
+  };
+  DT.drawClean.free = function () { trimShadows(shadowsClean, 0, 0); }; // the window closed: its shadow pictures go
 
   let queued = false;
   DT.requestRender = function () {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; render(); });
+    requestAnimationFrame(function () { queued = false; render(); if (DT.present) DT.present.frame(); }); // round 136: the presentation window follows
   };
 
   // ---------- view ----------

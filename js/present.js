@@ -1,0 +1,163 @@
+'use strict';
+/*
+ * present.js - the presentation window (round 136, his wish: "share my screen in a meeting and nobody knows which
+ * program I'm in"). The button after Measure in the top bar (#btnPresent, his place) opens a second window showing only the
+ * active tab's drawing as an export shows it (render.js DT.drawClean): no bars, tabs, selection, marks, grid, axes or
+ * helpers. It is live: after every frame of the main window it draws again (render.js calls DT.present.frame), so it
+ * follows what is drawn and changed, pan and zoom (the main view's part, fitted into its own window). It belongs to the
+ * drawing it was opened for (his rule: "if I switch to another file it shouldn't get automatically presented"): while
+ * another tab is active it keeps showing that drawing as its tab left it; closing that tab ends it.
+ * A normal window he moves and sizes himself (his answer: "a top bar with the windows window controls so I can move it
+ * wherever I want ... name the file name"): in the desktop app a slim bar of 32 px (the drawing's name, Windows' own
+ * buttons, grabbed like the main window's tab row; electron/main.js, the window name 'dt-present'); in Edge Edge's own
+ * window frame with the drawing's name. Esc in it or closing it ends it; the button again brings the open one to the front.
+ * How: an empty page (about:blank) this page opens and draws into itself, so the same code, fonts, pictures and plans
+ * serve both windows; nothing is copied or sent.
+ * Speed: while the main window moves (pan, zoom, drag) it draws again at most every P.moveMs (150 ms) and rests three
+ * times as long as it drew; once the main window is still it always draws the last state.
+ */
+(function () {
+  const DT = window.DT;
+  const btn = document.getElementById('btnPresent'), stage = document.getElementById('stage');
+  const NAME = 'dt-present', BAR = 32; // the slim bar of the desktop app, CSS px (as high as Windows' buttons drawn in it)
+  const app = !!window.dtNative;
+  let win = null, doc = null, cv = null, cx = null, bar = null, name = null, theme = null;
+  let timer = 0, last = 0, cost = 0, title = null, tab = null, still = ''; // tab: the drawing's tab (tabs.js); still: what was drawn while it is not active
+
+  // fonts of the window: the drawing's (Arimo, the canvas text) and the interface font (the bar), from the app's own files
+  function fontFaces() {
+    const u = function (f) { return new URL('lib/' + f, document.baseURI).href; };
+    return '@font-face { font-family: "Arimo"; src: url("' + u('ArimoVariable.woff2') + '") format("woff2"); font-weight: 400 700; font-style: normal; font-display: block; }\n' +
+      '@font-face { font-family: "Arimo"; src: url("' + u('ArimoVariable-Italic.woff2') + '") format("woff2"); font-weight: 400 700; font-style: italic; font-display: block; }\n' +
+      '@font-face { font-family: "Inter"; src: url("' + u('InterVariable.woff2') + '") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }\n';
+  }
+  // the bar: the main window's tab row colours (--app, --text-2), the name 12 px from the left, grabbed to move the window
+  // (double-click maximises, as Windows does), ending where Windows' buttons start
+  const CSS = 'html, body { height: 100%; margin: 0; overflow: hidden; background: #ffffff; }\n' +
+    'canvas { position: fixed; left: 0; display: block; }\n' +
+    '#bar { position: fixed; left: 0; top: 0; display: flex; align-items: center; box-sizing: border-box; width: env(titlebar-area-width, 100vw); height: ' + BAR + 'px;' +
+    ' padding: 0 12px; background: var(--app); color: var(--text-2); font: 12px/16px "Inter", "Segoe UI", Arial, sans-serif; -webkit-app-region: drag; user-select: none; cursor: default; }\n' +
+    '#bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n' +
+    'html { background: var(--app); }\n';
+
+  function open() {
+    if (win && !win.closed) { // a second click: the open one to the front (the desktop app does it itself)
+      if (app && window.dtNative.present) window.dtNative.present.front(); else win.focus();
+      return;
+    }
+    // Edge: a window of most of the screen the main window is on, in the middle; the desktop app places it itself
+    // (electron/main.js: maximised on another screen when there are two, else like this)
+    const sw = screen.availWidth, sh = screen.availHeight, w = Math.round(sw * 0.8), h = Math.round(sh * 0.8);
+    const l = (screen.availLeft || 0) + Math.round((sw - w) / 2), t = (screen.availTop || 0) + Math.round((sh - h) / 2);
+    win = window.open('', NAME, app ? '' : 'popup,width=' + w + ',height=' + h + ',left=' + l + ',top=' + t);
+    if (!win) {
+      DT.toast(app ? 'This version of the app cannot open the presentation window yet. It comes with the next update.' : 'The browser did not open the presentation window. Allow pop-ups for this page.', 6000);
+      return;
+    }
+    build();
+    win.focus();
+  }
+
+  function build() {
+    doc = win.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>' + fontFaces() + CSS + '</style></head>' +
+      '<body>' + (app ? '<div id="bar"><span></span></div>' : '') + '<canvas></canvas></body></html>');
+    doc.close();
+    cv = doc.querySelector('canvas'); cx = cv.getContext('2d');
+    bar = doc.getElementById('bar'); name = bar && bar.firstChild;
+    title = null; theme = null; cost = 0; last = 0; still = '';
+    tab = DT.tabs.active();
+    win.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+    });
+    win.addEventListener('resize', draw);
+    win.addEventListener('pagehide', ended); // closed by the user (its close button, Alt+F4)
+    // the drawing's font must be there before the first picture (a canvas does not wait for it)
+    Promise.all(['', 'bold ', 'italic ', 'italic bold '].map(function (s) { return doc.fonts.load(s + '100px "Arimo"', 'HØ'); }))
+      .catch(function () {}).then(function () { if (win) draw(); });
+    DT.planSharper = 1;
+    btn.classList.add('active');
+    draw();
+  }
+
+  function close() {
+    const w = win;
+    ended();
+    if (w && !w.closed) w.close();
+  }
+  function ended() {
+    if (!win) return;
+    win = doc = cv = cx = bar = name = tab = null;
+    clearTimeout(timer); timer = 0;
+    DT.planSharper = 1;
+    DT.drawClean.free();
+    btn.classList.remove('active');
+  }
+
+  // The main view's part of the drawing, fitted into this window and centred: { zoom, ox, oy } in its CSS pixels.
+  function viewFor(W, H, v) {
+    const W0 = stage.clientWidth || 1, H0 = stage.clientHeight || 1;
+    const k = Math.min(W / W0, H / H0), z = v.zoom * k;
+    const mx = (W0 / 2 - v.ox) / v.zoom, my = (H0 / 2 - v.oy) / v.zoom; // the world point in the middle of the main view
+    return { zoom: z, ox: W / 2 - mx * z, oy: H / 2 - my * z, k: k };
+  }
+
+  function draw() {
+    if (!win) return;
+    if (win.closed) { ended(); return; }
+    clearTimeout(timer); timer = 0;
+    const top = bar ? BAR : 0, W = win.innerWidth, H = win.innerHeight - top, dpr = win.devicePixelRatio || 1;
+    if (W <= 0 || H <= 0) return;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    cv.style.width = pw / dpr + 'px'; cv.style.height = ph / dpr + 'px'; cv.style.top = top + 'px';
+    if (tab && !DT.tabs.has(tab)) { close(); return; } // its drawing's tab was closed: the presentation ends
+    const on = !tab || tab === DT.tabs.active(); // its drawing is the main window's (else: as its tab left it)
+    const v = viewFor(W, H, on ? DT.view : tab.view);
+    // the plans' sharp pictures (plan.js) as sharp as this window needs when it shows more pixels than the main one
+    const sharper = Math.max(1, v.k * dpr / (window.devicePixelRatio || 1));
+    if (Math.abs(sharper - (DT.planSharper || 1)) > 0.01) { DT.planSharper = sharper; if (DT.onViewChange) DT.onViewChange(); }
+    const t0 = performance.now();
+    const was = DT.doc;
+    if (!on) DT.doc = tab.doc; // drawn as the drawing it belongs to, for this one picture
+    let late;
+    try { late = DT.drawClean(cx, W, H, dpr, v); } finally { DT.doc = was; }
+    last = performance.now(); cost = last - t0;
+    still = on ? '' : [W, H, dpr].join();
+    const n = (on ? DT.fileName : tab.fileName) || 'Untitled';
+    if (n !== title) { title = n; doc.title = n; if (name) name.textContent = n; }
+    if (bar) colours();
+    if (late) later(16);
+  }
+  // the bar in the main window's light or dark colours (the window buttons follow through electron/main.js)
+  function colours() {
+    const t = document.documentElement.getAttribute('data-theme') || '';
+    if (t === theme) return;
+    theme = t;
+    const cs = getComputedStyle(document.documentElement);
+    ['--app', '--text-2'].forEach(function (k) { doc.documentElement.style.setProperty(k, cs.getPropertyValue(k).trim()); });
+  }
+  function later(ms) { if (!timer) timer = setTimeout(function () { timer = 0; frame(); }, ms); }
+
+  // after every frame of the main window (render.js)
+  function frame() {
+    if (!win) return;
+    if (win.closed) { ended(); return; }
+    // another tab is active: its drawing does not change (only its tab's closing or this window's size matter)
+    if (tab && DT.tabs.has(tab) && tab !== DT.tabs.active() && still === [win.innerWidth, win.innerHeight - (bar ? BAR : 0), win.devicePixelRatio || 1].join()) return;
+    // moving: it rests at least P.moveMs and three times as long as it drew (the graphics card's part is not in that time)
+    const wait = Math.max(P.moveMs, 3 * cost) - (performance.now() - last);
+    if (DT.moving() && wait > 0) { later(wait); return; }
+    draw();
+  }
+
+  btn.innerHTML = DT.uiShared.svg(DT.uiShared.ICON.present, 16);
+  btn.title = 'Present: only the drawing, in a window of its own';
+  btn.onclick = function () { open(); btn.blur(); };
+  // the main window closes or reloads: the presentation ends with it
+  window.addEventListener('pagehide', function () { if (win && !win.closed) win.close(); });
+  // the theme changed in the main window: the bar follows at once
+  new MutationObserver(function () { if (win) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const P = DT.present = { frame: frame, open: open, close: close, window: function () { return win; }, moveMs: 150 };
+})();

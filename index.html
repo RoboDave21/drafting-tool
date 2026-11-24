@@ -53,7 +53,6 @@
 
 <!-- Top bar: file actions, undo/redo, view, scale -->
 <header id="topbar">
-  <span class="brand">Drafting Tool</span>
   <button id="btnNew" class="ico" title="New drawing in a new tab" aria-label="New"></button>
   <button id="btnOpen" class="ico" title="Open a saved drawing in a new tab" aria-label="Open"></button>
   <button id="btnSave" class="ico" title="Save drawing" aria-label="Save"></button>
@@ -78,6 +77,8 @@
   <button id="btnOrigin" class="ico" title="Set the zero point: click the point that becomes X 0, Y 0" aria-label="Set zero point"></button>
   <!-- round 84: Measure moved here from the left toolbar (that bar only makes something; this one helps to look and measure) -->
   <button id="btnMeasure" class="ico" title="Drag from one point to another; not part of the drawing"></button>
+  <!-- round 136: the presentation window (js/present.js), his place: after Measure -->
+  <button id="btnPresent" class="ico" aria-label="Present"></button>
   <span class="grow"></span>
   <button id="btnSettings" class="ico" title="Settings" aria-label="Settings"></button>
   <button id="btnHelp" title="Keyboard shortcuts">?</button>
@@ -766,6 +767,7 @@
 <script src="js/settings.js"></script>
 <script src="js/array.js"></script>
 <script src="js/tabs.js"></script>
+<script src="js/present.js"></script>
 <script src="js/io.js"></script>
 <script src="js/recent.js"></script>
 <script src="js/backup.js"></script>
