@@ -1,7 +1,7 @@
 // The app's own colour picker (round 48, his wish: the browser's colour window did not fit the app's design).
 // One panel for every place that chose a colour with the browser's picker: the colour wheel after each colour row
 // (the row's own colour) and "Edit colour…" of a palette place. A large saturation / brightness field, a hue bar, the
-// eyedropper, the values as Hex, RGB or OKLCH (a switch, remembered in the browser), before / now and the last 7 colours.
+// eyedropper, the values as Hex, RGB or OKLCH (a switch, remembered in the browser), before / now and the last 8 colours.
 // The colour is always stored as a normal sRGB hex colour; OKLCH is only a way to type it, and a colour outside sRGB is
 // brought inside by lowering its chroma (lightness and hue stay), not by clipping the channels.
 // Changes are live (opts.live); a click outside or Enter keeps them (opts.done, which makes the one undo step), Esc goes
@@ -10,7 +10,7 @@
 // colours it would give, in the same space; the eyedropper and the hex code then sit under the switch.
 (function () {
   const DT = window.DT;
-  const FMT_KEY = 'dt.colourFormat', RECENT_KEY = 'dt.recentColours', RECENT_N = 7;
+  const FMT_KEY = 'dt.colourFormat', RECENT_KEY = 'dt.recentColours', RECENT_N = 8;
 
   // ---------- colour maths ----------
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -449,7 +449,7 @@
       if (r[i]) {
         b.dataset.v = r[i]; b.style.setProperty('--c', r[i]); b.title = r[i] + ': click to use it';
         b.onclick = function () { setHex(r[i]); };
-      } else { b.className = 'empty'; b.disabled = true; b.title = 'Colours you mix here are kept in this row (the last 7)'; }
+      } else { b.className = 'empty'; b.disabled = true; b.title = 'Colours you mix here are kept in this row (the last 8)'; }
       recentBox.appendChild(b);
     }
   }

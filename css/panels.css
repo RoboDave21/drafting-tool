@@ -4,7 +4,7 @@
    A menu like the others (white, 6 px corners, the soft shadow; dark in dark mode), 240 px inside: a title, the
    saturation / brightness field (5 px corners) with a round handle, the eyedropper tile (the grey tiles of round 46) and the
    hue bar with a round knob (like the app's slider knob), the switch Hex | RGB | OKLCH with before / now beside it, the
-   value fields (the app's soft fields), and the last 7 colours as colour squares. The handle and the knob sit on colours,
+   value fields (the app's soft fields), and the last 8 colours as colour squares, the row ending with the fields. The handle and the knob sit on colours,
    so their ring is white in both modes (--cp-ring), with a thin dark line so they also show on white. */
 :root { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .35); --cp-dot-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
 :root[data-theme="dark"] { --cp-ring: #ffffff; --cp-ring-line: rgba(0, 0, 0, .5); }
@@ -75,8 +75,9 @@
 .cpick .cpVals .fld:not(.cpHex) { width: 76px; }
 .cpick .fld input[type=text] { width: auto; flex: 1; min-width: 0; }
 .cpick .fld.cpHex input[type=text] { letter-spacing: .02em; }
-.cpRecent { gap: 12px; }
-.cpRecent .plbl { flex: none; width: 52px; font-size: 12px; color: var(--text-2); }
+.cpRecent { gap: 0; width: 240px; } /* round 143, his wish: the 8 squares end where the fields above end (240 px, not the 240.4 inside at 125 %) */
+.cpRecent .plbl { flex: none; font-size: 12px; color: var(--text-2); }
+.cpick .cpRecent .sw { margin-left: auto; grid-template-columns: repeat(8, 20px); }
 .cpRecent .sw button.empty, .cpRecent .sw button.empty:hover { background: var(--seg-track); border-color: transparent; cursor: default; }
 .cpRecent .sw button:disabled { opacity: 1; }
 #freePop { width: 174px; }

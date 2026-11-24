@@ -597,3 +597,10 @@ nothing else in this file.
 - Own choices: the taller size (33 / 41 / 49), as smaller ones would need an installer and keep the flip; `--text-strong`, the open tab's name colour; the base line measured in the bar.
 - Tested: the name measured in Edge at 100 / 125 / 150 %, light and dark, 5 names (12 / 15 / 18 on all three sides); the app at 150 %, maximised and not (bar, buttons, name). Not: a hovered window button maximised (needs the real mouse); the pixel, render, Text menu and icon tests (none of their screens changed).
 - Open: none.
+
+**Round 143, 2026-11-24: the colour picker's Recent row in line with the fields, 8 swatches.**
+- Agreed: his brief (the Recent squares moved right to end where the boxes above end, one more square, not crowded); then his words: every colour picker the same.
+- Changed: css/panels.css (`.cpRecent`: the row 240 px, the squares at its right, 8 columns), js/colorpick.js (`RECENT_N` 8).
+- Own choices: the word "Recent" stays at the left; the row fixed at 240 px so the last square ends on the fields at 125 % too (the inside is 240.4 px).
+- Tested: measured at 100 / 125 / 150 %, light and dark (before 12 px short, now on the fields' edge, 16 px after the word); pixel test pickHex, pickRgb, pickLch: no problems; mouse and keys file:// and test server, 100 / 125 / 150 % (72 checks: Line and Fill wheels, Edit colour..., the ninth drops the oldest, a click and its ring); the app from the project at 150 % (12). Not: render, Text menu, icon tests (no drawing, text or icon change).
+- Open: none.
