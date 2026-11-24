@@ -492,3 +492,10 @@ nothing else in this file.
 - Own choices: a window's field keeps its width and gets the room on the right, where its value stands; the key caps of the shortcuts window and of tips are labels, not buttons: not sized (measured, 1 px checks).
 - Tested: before: 66 room problems in the windows, Settings and the notice; now none (74 checks of 1 px in all screens); full pixel run (shared styling): only the 25 old problems (array, conveyor, pipe table, colour picker); icon test all the same; mouse test (a window's field, OK, a dropdown by its arrow, Settings) on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu tests (not theirs).
 - Open: none new (the switch pills: round 129b).
+
+**Round 129d, 2026-11-24: his answer on the switch pills.**
+- Agreed: "Leave pills": the pills of the switches in menus, panels and windows keep filling their grey track; the even room does not size them.
+- Changed: docs only: guidelines.md ("Not sized by it"), questions-for-david.md (the pills question gone; the Fill button question of round 128b gone too).
+- Own choices: the Fill button question counts as answered by his rule (the box is sized around its content, round 129), done by the master chat itself.
+- Tested: nothing (no code, nothing visible changed); `node tests/budgets.js`.
+- Open: none.

@@ -85,9 +85,9 @@ the icon itself ... So essentially you have the same border around all of the ic
   right-click menu, the lists, the Settings window's groups) keeps its width: its padding gives the rooms, the right one only where something stands
   at its right end (a shortcut, a submenu's arrow). The left toolbar's buttons are each as wide as their icon needs, in
   the middle of the bar.
-- **Not (yet) sized by it:** the pills of the switches in menus, panels and windows (text options, picture tiles, the
+- **Not sized by it:** the pills of the switches in menus, panels and windows (text options, picture tiles, the
   pipe sizes): they fill their grey track (row "Soft menus"); the rule would make each pill as wide as its content and
-  the tracks shorter than their rows: his question ([questions-for-david.md](../questions-for-david.md)). The style
+  the tracks shorter than their rows, ending at different places in a menu (his word, 2026-11-24: "Leave pills"). The style
   bar's switches follow it (their line samples, dashes and arrowheads are flat things in the middle; `A` a square). The pixel test measures it on every box of every screen ([testing.md](../testing.md)).
 
 ## Tooltips
