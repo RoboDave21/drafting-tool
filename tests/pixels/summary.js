@@ -9,6 +9,7 @@ const KNOWN = [
   [/#btnAxes/, 'coloured icon on the blue fill (dark mode): its green and red parts are partly not seen as ink'],
   [/(picture tile)/, 'icon over a word: the drawing is centred in its own square; a thin or small drawing moves the ink box'],
   [/#resizeBtns|#cropBtns/, 'menu rows with an icon and two lines of text'],
+  [/pipeTbl button "Remove DN4[05]0"/, 'the row of the pipe table under the mouse: its hover fill makes the measured box up to 2 px wider (the same rows as the old soft-edge points, round 129c)'],
   [/#recentList button/, 'menu rows with two lines of text: a long name over a short folder puts the measured base line on the first line (looked at zoomed, round 108: every row the same, at 100 / 125 / 150 %, light and dark)'],
   [/dlgExport/, 'the Export dialog\'s dropdowns (word and arrow), within 1.5 px'],
   [/#ctxSubBtns button "(Octagon|Hexagon|Pentagon|Diamond|Right-angled|Triangle)/, 'an icon and a word with g / p / y: the ink box mixes the icon top with the word base line (the word alone measured centred within 0.5 px, round 52b)'],
@@ -19,7 +20,7 @@ module.exports = function (R) {
   const items = {}; // category -> key -> { level, values: {scale theme: v} }
   const put = (cat, level, key, sc, v) => {
     const kn = KNOWN.find((k) => k[0].test(key));
-    if (kn && level === 'problem' && (cat.indexOf('not in the middle') >= 0 || (cat.indexOf('free room') === 0 && /widthBtns|recentList/.test(key)))) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
+    if (kn && level === 'problem' && (cat.indexOf('not in the middle') >= 0 || (cat.indexOf('free room') === 0 && /widthBtns|recentList|pipeTbl button "Remove DN4[05]0"/.test(key)))) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
     const c = (items[cat] = items[cat] || {}), it = (c[key] = c[key] || { level: 'check', v: {} });
     if (level === 'problem') it.level = 'problem';
     it.v[sc] = v;
@@ -95,8 +96,8 @@ module.exports = function (R) {
     const off = (cat, v) => { if (v == null || Math.abs(v) <= 0.5) return; put(cat, Math.abs(v) > (tile ? 1.5 : 1) ? 'problem' : 'check', who + (tile ? ' (picture tile)' : ''), sc, v); };
     // a tab: not here (round 126): the active tab's fill runs on into the top bar, so its painted box reached 2 px too low and
     // its name was pushed 2 px down; the tab row check above measures it against the tab's real edges
-    if (r.kind !== 'tab') off('text or icon not in the middle, up / down (+ = low)', r.vOff);
-    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && !r.room && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
+    if (r.kind !== 'tab' && r.kind !== 'input') off('text or icon not in the middle, up / down (+ = low)', r.vOff); // (a dialog's field: its value measured by the even room only)
+    if (r.kind !== 'label' && r.kind !== 'field' && r.kind !== 'input' && r.kind !== 'tab' && r.kind !== 'tip' && !/tabNew/.test(r.name) && !r.room && r.hOff != null && Math.abs(r.hOff) <= 4) off('text or icon not in the middle, left / right (+ = right)', r.hOff); // larger: left-aligned menu rows; a tooltip's text is left-aligned (round 83)
     off('value in a field not in the middle, up / down', r.vOffValue);
     if (r.kTxt && !/[gjpqy]/.test(r.kTxt)) off('letter in a field not in the middle, up / down (+ = low)', r.vOffKey); // round 52b (a word with g, p or y, like Angle: its ink reaches below the line, so it is not measured)
     if (r.uTxt && /[A-Z0-9%]/.test(r.uTxt)) off('unit in a field not in the middle, up / down (+ = low)', r.vOffUnit);

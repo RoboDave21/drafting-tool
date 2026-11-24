@@ -80,8 +80,9 @@ the icon itself ... So essentially you have the same border around all of the ic
 - **How:** js/ui-room.js works it out from what is drawn (an icon's squares; a word drawn on a canvas at its real size and
   fraction of a pixel, in the interface font with its letter forms) before `snapIcons` puts the boxes on whole pixels
   ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar, the style bar, the left toolbar, every open menu
-  and panel). A new box there follows the rule by itself. A row as wide as its menu (`ROWS`: the menus' entries, the
-  right-click menu, the lists) keeps its width: its padding gives the rooms, the right one only where something stands
+  and panel, the windows and the Settings window, the notice's button). A window's own field (`input.num`, its value at
+  the right end) gets the room on its right through its padding. A new box there follows the rule by itself. A row as wide as its menu (`ROWS`: the menus' entries, the
+  right-click menu, the lists, the Settings window's groups) keeps its width: its padding gives the rooms, the right one only where something stands
   at its right end (a shortcut, a submenu's arrow). The left toolbar's buttons are each as wide as their icon needs, in
   the middle of the bar.
 - **Not (yet) sized by it:** the pills of the switches in menus, panels and windows (text options, picture tiles, the

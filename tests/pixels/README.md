@@ -55,7 +55,7 @@ fill` (the Hatch menu shows its pattern tiles; its list `hatchList` of round 53 
     side's room. More than 1 screen px a PROBLEM, 1 px a check (a letter's soft edge counts in one mode and not the other).
     A square box (never narrower than high) may have more room evenly on both sides; a flat thing alone is checked by the
     left / right check instead; rows as wide as their menu only on the left (and on the right where a shortcut or a submenu's arrow stands at their
-    end); the pills of switches outside the style bar are not measured (his open question). It replaces the left / right "in the middle"
+    end); a window's own field (`input.num`, kind `input`) only on the right, where its value stands; the pills of switches outside the style bar are not measured (his open question). It replaces the left / right "in the middle"
     check for the boxes it measures. `room.pred` in the report: what ui-room.js worked out.
   - **blurry lines** (round 87b): every icon of the screen, from its drawing as written, drawn 1:1 on its grid: a straight
     1 px line (horizontal or vertical, stroked) on a whole number is a PROBLEM (it is smeared over two pixels);

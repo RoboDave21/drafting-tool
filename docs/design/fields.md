@@ -17,7 +17,7 @@ the clipboard in [features/ui-bars-keys.md](../features/ui-bars-keys.md).
 - **The unit is inside the field**, always on the right, never a word after the field (the bar, menus and panels). Lengths show the
   drawing's unit (`.unitLen`: m, cm or mm), line widths and text sizes `mm` (on paper), angles `°`, opacities `%`, factors `×`.
   Dialogs (scale, calibration, Resize, Export) keep their own row look (a label, the field `input.num`, a muted word after it): they
-  are forms, not tools; their fields step like the others where it makes sense (inventory).
+  are forms, not tools (their value at the right end as far from the edge as above and below it: the even room); their fields step like the others where it makes sense (inventory).
 - **A fixed width, a multiple of 4 px** (his wish: narrower). The value fills what the letter and the unit leave (`flex: 1 1 0`)
   and **scrolls inside** when it is longer: the field never grows, also not when the unit changes from m to mm. The width is
   chosen so the **longest standard value** fits without scrolling:

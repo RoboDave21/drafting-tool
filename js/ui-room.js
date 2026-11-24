@@ -13,9 +13,10 @@
   // the boxes that follow the rule; not: the tabs (their own rules, css/bars.css), the colour squares, the switch pills
   // (css/bars.css), the field's list button (it is the field's menu arrow). Rows as wide as their menu (ROWS) keep their
   // width: their padding gives the rooms (the right side only where something stands at the right end: a shortcut)
-  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld, #toolbar button, .pop.open button:not(.chev), .pop.open .fld';
+  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld, #toolbar button, .pop.open button:not(.chev), .pop.open .fld, ' +
+    'dialog[open] button:not(.chev), dialog[open] .fld, dialog[open] input.num, #toast button';
   const SKIP = '.sw, .seg, .cpStrip, .cpWas'; // (the colour picker's before / now strip: a colour, not a box with content)
-  const ROWS = '.menu button, .sizeList button';
+  const ROWS = '.menu button, .sizeList button, #setCats button';
   const INK = 0.4; // a pixel counts as ink from 40 % of the strongest, as tests/pixels measures (a half-covered edge does not)
 
   // an icon's ink: the squares of its drawing at this scaling with at least 40 % of the strongest opacity, [x0, y0, x1, y1]
@@ -164,6 +165,13 @@
         walk(c, arrow || c.classList.contains('chev') || (c.classList.contains('kb') && !!c.querySelector('draft-pixel-icon'))); // the field's list button, a submenu's arrow
       }
     };
+    if (box.localName === 'input') { // a dialog's field: the value stands at its right end
+      const cs = getComputedStyle(box), u = usedSize(cs), x1 = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+      cx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + u.size + 'px ' + u.fam;
+      word('0', x1 - cx.measureText('0').width, x1, r.top + (r.height - u.h) / 2, u.h, cs, 'text');
+      if (out.length) out[0].input = true;
+      return out;
+    }
     walk(box, false);
     if (box.classList.contains('menuBtn')) { // the menu arrow: a border triangle (8 x 4 CSS px) at the end of the content
       const cs = getComputedStyle(box), a = getComputedStyle(box, '::after'), w = parseFloat(a.borderLeftWidth) + parseFloat(a.borderRightWidth);
@@ -207,6 +215,12 @@
     let first = its[0]; const last = its[its.length - 1];
     if (first.txt != null) first = its.filter(function (q) { return q.txt != null && Math.abs(q.o - its[0].o) < 1.5 * d; }).reduce(function (a, b) { return a.y0 <= b.y0 ? a : b; }); // the top line of a stack
     if (first.t === 'arrow') return null;
+    if (first.input) { // a dialog's field keeps its width: only its right side, by its padding
+      const q = { box: box, cs: cs, d: d, W: W, H: H, gap: 0, field: true, shift: 0 };
+      const m = -clearest(function (s) { const a = at(first, s); return a ? a.mR : -1; });
+      q.dr = m + (Math.min(first.y0, H - first.y1) - (W - at(first, -m).x1));
+      return q;
+    }
     // a flat thing alone (a line sample, a dash pattern, an arrowhead: at most 0.6 as high as wide) takes, like the menu
     // arrow, the room of the opposite side: it stays centred
     if (its.length === 1 && first.t === 'icon' && first.y1 - first.y0 <= 0.6 * (first.x1 - first.x0)) return null;
@@ -240,7 +254,7 @@
     // a field keeps its width: the unit (and the list button) keep their place at the right end; the unit moves left by G
     // when the padding on the right (or the list button's space before it) grows by G
     const R = arrow ? L : room(last);
-    if (last.t === 'value') { p.dr = 0; return p; } // nothing at its right end (a count, a colour code): only its left side
+    if (last.t === 'value' || its.length === 1) { p.dr = 0; return p; } // nothing at its right end (a count, a colour code, a search): only its left side
     if (arrow) {
       p.dr = R - (W - last.x1); // the list button R from the edge
       const m = word(end) ? -clearest(function (s) { const q = at(end, s); return q ? q.mR : -1; }) : 0;

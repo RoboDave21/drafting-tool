@@ -266,6 +266,11 @@
     const sr = st.getBoundingClientRect(), r = t.getBoundingClientRect(); // whole screen pixels, so text and button stay sharp
     t.style.left = px(sr.left + (sr.width - r.width) / 2) - sr.left + 'px';
     t.style.top = px(sr.top + sr.height - 16 - r.height) - sr.top + 'px';
+    // round 129c: the button on whole screen pixels inside the notice and sized by the even room (ui-room.js; snapIcons does
+    // not watch the drawing area the notice lies in)
+    const off = b.getBoundingClientRect().left - t.getBoundingClientRect().left;
+    b.style.marginLeft = (Math.round(off * dpr) / dpr - off).toFixed(5) + 'px';
+    if (U.evenRoom) U.evenRoom(dpr);
     t.onmouseenter = function () { clearTimeout(toastTimer); };
     t.onmouseleave = function () { clearTimeout(toastTimer); toastTimer = setTimeout(toastHide, 4000); };
   };

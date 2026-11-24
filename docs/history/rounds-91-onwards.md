@@ -485,3 +485,10 @@ nothing else in this file.
 - Own choices: menu rows keep the menu's width and get the room by their padding (the right side only for a shortcut or a submenu's arrow); the toolbar's buttons each as wide as their icon needs (34 to 40 px at 100 %), the bar 4 px wider; the switch pills in menus stay as they are (his question).
 - Tested: before: the toolbar, menus, panels and right-click menus failed the check; now none there (1 px checks: letters' soft edges, the Recent list's second lines); full pixel run (shared styling): 66 room problems left, all in the windows (129c), the other 25 old ones (array, conveyor, pipe table, colour picker); icon test all the same; Text menu test (its tiles changed) from file:// and the test server; mouse test on both at 100 / 125 / 150 %. Not: render test.
 - Open: should the switch pills in menus and panels follow the rule too (questions-for-david.md)?
+
+**Round 129c, 2026-11-23: Even room in the windows and Settings.**
+- Agreed: the brief's third area: the windows (dialogs) and the Settings window, by the rule of round 129.
+- Changed: js/ui-room.js (`ROOM_SEL` adds open windows, their own fields `input.num` and the notice's button; the Settings groups are rows), ui-dialogs.js (the notice's button on whole pixels and sized at once), ui-pixels.js (the windows' icons back on whole pixels after); tests/pixels (kind `input`, a word with brackets measured on its base line).
+- Own choices: a window's field keeps its width and gets the room on the right, where its value stands; the key caps of the shortcuts window and of tips are labels, not buttons: not sized (measured, 1 px checks).
+- Tested: before: 66 room problems in the windows, Settings and the notice; now none (74 checks of 1 px in all screens); full pixel run (shared styling): only the 25 old problems (array, conveyor, pipe table, colour picker); icon test all the same; mouse test (a window's field, OK, a dropdown by its arrow, Settings) on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu tests (not theirs).
+- Open: none new (the switch pills: round 129b).
