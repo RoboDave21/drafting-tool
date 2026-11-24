@@ -23,7 +23,7 @@ every new icon here.
 | 3 | Snap (magnet) | `snap` (16) | `snap` | top bar |
 | 4 | Grid | `grid` (16) | `grid` | top bar |
 | 5 | Axes | `axes` (16) | `axes` | top bar |
-| 6 | Zero point | `zero-point` (16) | `origin` | top bar |
+| 6 | Zero point (round 144, his redrawn Astra drawing of 2026-11-24 20:50: a corner with a grey area and a red origin dot, in place of the ring with four arms) | `zero-point` (16) | `origin` | top bar |
 | 7 | Measure | `measure` (16) | `measure` | top bar |
 | 8 | Settings | `settings` (16) | `gear` | top bar |
 | 9 | No line | `no-line` (18); in the app `no-line-centred` (js/ui-icons.js, round 129): at 150 % her drawing moved half a screen pixel up and left (27 px in the 30 px square, so it sits in the middle), the same pixels at 100 / 125 % | `none` | style bar (2 places) |

@@ -82,7 +82,6 @@
   .rail-layout.single{grid-template-columns:1fr}
   .rail-layout.single .rails{grid-template-columns:46px 46px minmax(0,1fr)}
   .rail-layout.single .tool{align-self:center}
-  #atlas{margin-top:32px;padding-top:2px;border-top:1px solid var(--rule)}
   .controls{display:flex;gap:8px;flex-wrap:wrap}
   .atlas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(159px,1fr));gap:10px}
   .tile{min-width:0;border:1px solid #d4dbdc;border-radius:5px;overflow:hidden;background:#fff;scroll-margin:20px}
@@ -143,8 +142,8 @@
   .search draft-pixel-icon{color:var(--fg)}
   .help-line{font-size:12px;color:var(--secondary)}
   .help-line .sample{height:18px;min-width:16px;padding:0 2px}
-  #group-2-atlas,#group-3-atlas,#group-4-atlas,#group-5-atlas,#group-6-atlas,#group-7-atlas,#file-commands-atlas{margin-top:24px}
-  #group-2-atlas h3,#group-3-atlas h3,#group-4-atlas h3,#group-5-atlas h3,#group-6-atlas h3,#group-7-atlas h3,#file-commands-atlas h3{font-size:19px;letter-spacing:-.035em}
+  #atlas,#group-2-atlas,#group-3-atlas,#group-4-atlas,#group-5-atlas,#group-6-atlas,#group-7-atlas,#file-commands-atlas{margin-top:24px}
+  #atlas h3,#group-2-atlas h3,#group-3-atlas h3,#group-4-atlas h3,#group-5-atlas h3,#group-6-atlas h3,#group-7-atlas h3,#file-commands-atlas h3{font-size:19px;letter-spacing:-.035em}
   @media(max-width:500px){.scene{padding:10px}.app-strip{gap:8px}.side-tools{padding-right:4px}}
   #group-3 .field{min-width:66px;justify-content:space-between}
   .line-swatch{width:15px;height:15px;border:1px solid var(--minor);border-radius:3px}
@@ -175,7 +174,7 @@
 <header class="mast">
   <div class="wrap">
     <a class="wordmark" href="#top"><svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="#254ac4"/><g fill="none" stroke="white" stroke-width="1.3" stroke-linejoin="round"><path d="M5 22 13 7h4l8 15H5Z"/><path d="m11 19 4-7 4 7ZM7.2 18h3m-1.3-3.7h2.7"/></g></svg>Icon workshop</a>
-    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#group-4">Group 4</a><a href="#group-5">Group 5</a><a href="#group-6">Group 6</a><a href="#group-7">Group 7</a><a href="#file-commands">File and window commands</a><a href="#atlas">Group 1 atlas</a><a href="#guide">Drawing guide</a></nav>
+    <nav aria-label="On this page"><a href="#specimens">Group 1</a><a href="#group-2">Group 2</a><a href="#group-3">Group 3</a><a href="#group-4">Group 4</a><a href="#group-5">Group 5</a><a href="#group-6">Group 6</a><a href="#group-7">Group 7</a><a href="#file-commands">File and window commands</a><a href="#guide">Drawing guide</a></nav>
     <button type="button" class="download" id="download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Get icon code</button>
   </div>
 </header>
@@ -192,6 +191,14 @@
       <div class="switch" id="layout-switch" role="group" aria-label="Vertical toolbar layout"><button type="button" data-value="wrapped" aria-pressed="true">Grouped rails</button><button type="button" data-value="single" aria-pressed="false">Single rail</button></div>
     </div>
     <div class="panels" id="panels"></div>
+    <section id="atlas" aria-labelledby="atlas-title">
+      <div class="section-head"><div><h3 id="atlas-title">Group 1 pixel atlas</h3><p>6× magnification. Each label gives the width and height in screen pixels.</p></div>
+        <div class="controls">
+          <div class="switch" id="theme-switch" role="group" aria-label="Group 1 atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
+          <div class="switch" id="state-switch" role="group" aria-label="Group 1 atlas background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
+        </div>
+      </div><div class="atlas-grid" id="tiles" data-theme="light" data-state="normal"></div>
+    </section>
   </section>
   <section id="group-2" aria-labelledby="g2-title">
     <div class="section-head"><div><h2 id="g2-title">Group 2 · Style and arrangement</h2><p>Select any of the 18 tools to see its pixels enlarged on the same background.</p></div><a class="text-link" href="REPORT-group-2.html">Group 2 report ↗</a></div>
@@ -276,15 +283,6 @@
         </div>
       </div><div class="atlas-grid" id="files-tiles" data-theme="light" data-state="normal"></div>
     </section>
-  </section>
-  <section id="atlas" aria-labelledby="atlas-title">
-    <div class="section-head"><div><h2 id="atlas-title">Group 1 pixel atlas</h2><p>Each screen pixel is enlarged to a 6 × 6 block. Labels give the original screen-pixel dimensions.</p></div>
-      <div class="controls">
-        <div class="switch" id="theme-switch" role="group" aria-label="Atlas colour mode"><button type="button" data-value="light" aria-pressed="true">Light</button><button type="button" data-value="dark" aria-pressed="false">Dark</button></div>
-        <div class="switch" id="state-switch" role="group" aria-label="Atlas button background"><button type="button" data-value="normal" aria-pressed="true">Normal</button><button type="button" data-value="active" aria-pressed="false">Active</button></div>
-      </div>
-    </div>
-    <div class="atlas-grid" id="tiles" data-theme="light" data-state="normal"></div>
   </section>
   <section id="guide" aria-labelledby="guide-title">
     <div class="section-head"><div><h2 id="guide-title">Drawing guide</h2><p>How to add a tool to the family.</p></div></div>
@@ -631,12 +629,12 @@
       });
     }],
     "zero-point": ["Zero point", 16, p => {
-      const c = p.fit(8);
-      const r = Math.max(1, Math.round(3.5 * p.scale)) / p.scale;
-      const low = Math.round((c - 6.8) * p.scale) / p.scale;
-      const high = 2 * c - low;
-      p.stroke(`M ${c} ${low} V ${c-r} M ${c} ${c+r} V ${high} M ${low} ${c} H ${c-r} M ${c+r} ${c} H ${high}`);
-      p.strokeCircle(c, c, r, 1.04);
+      const x = p.fit(4.5), y = p.fit(11.5);
+      const top = p.fit(2.5) - p.baseWidth / 2;
+      const right = p.fit(14.5) + p.baseWidth / 2;
+      p.ink("tone", () => p.fill(`M ${x} ${top} H ${right} V ${y} H ${x} Z`));
+      p.stroke(`M ${x} ${top} V ${p.edge(15)} M ${p.edge(1)} ${y} H ${right}`);
+      p.ink("red", () => p.disc(x, y, 1.85));
     }],
     measure: ["Measure", 16, p => {
       p.stroke("M 1.25 10.75 L 10.75 1.25 L 14.75 5.25 L 5.25 14.75 Z", 1.05, "round");

@@ -412,7 +412,7 @@
   // Is world point p on shape s? tol is the click tolerance in world units.
   // Unfilled shapes without a label can only be clicked on their outline.
   DT.hit = function (s, p, tol) {
-    if (s.type === 'snap') return Math.hypot(p.x - s.x, p.y - s.y) <= DT.SNAP_R / DT.view.zoom + tol; // its mark, the same size at every zoom
+    if (s.type === 'snap') return Math.hypot(p.x - s.x, p.y - s.y) <= DT.snapLook().r / DT.view.zoom + tol; // within its drawn mark (round 144: sized in the drawing)
     const sw = (s.strokeWidth || 0) / 2;
     if (s.type === 'line') {
       const q = DT.linePts(s);
@@ -468,10 +468,29 @@
 
   // ---------- snap points (round 23) ----------
   // { id, type: 'snap', x, y, name } : a point of its own that everything snaps to, for example the entry of a
-  // tank grouped with the tank. Drawn on the screen only (render-marks.js), never exported; its mark is SNAP_R
-  // screen pixels at every zoom. name: optional, shown beside the mark and in the snap hint.
-  DT.SNAP_R = 6;
+  // tank grouped with the tank. Drawn on the screen only (render-marks.js), never exported. name: optional, shown beside
+  // the mark and in the snap hint.
+  // Round 144 (his wish: they belong to the drawing and never grow over it when zooming out): sized in the drawing. The
+  // mark (ring and cross, arms included) is SNAP_MARK_REAL mm across in the plant (the ring 3/4 of it), a little narrower
+  // than a DN250 pipe (273 mm, his wish: a pipe drawn from it is never smaller than the point); the name's capital is
+  // SNAP_NAME_K of the drawing's Auto text (DT.autoTextH, on paper), its letters at most SNAP_NAME_MAX CSS px (the bars'
+  // words: close in it stops growing, his wish). Far out the name hides (its letters under SNAP_NAME_MIN CSS px), and a
+  // mark under SNAP_RING_MIN px is a dot, at least SNAP_DOT CSS px across (never lost).
+  DT.SNAP_MARK_REAL = 200;
+  DT.SNAP_NAME_K = 0.5;
+  DT.SNAP_NAME_MIN = 9; // the name's font size in CSS px (9 / 11.25 / 13.5 screen px at 100 / 125 / 150 %)
+  DT.SNAP_NAME_MAX = 13;
+  DT.SNAP_RING_MIN = 10; // the mark's height in CSS px below which it is a dot
+  DT.SNAP_DOT = 2;
   DT.SNAP_COLOR = '#c026d3';
+  DT.UI_CAP = 0.727; // Inter's capital: this share of the font size (render-marks.js measures it once Inter has loaded)
+  // the sizes at a zoom, in CSS px: f = the name's font size, cap = its capital, h = the mark's height, r = the ring's (or the
+  // dot's) radius (the clickable mark), dot = drawn as a dot, name = the name is shown
+  DT.snapLook = function (zoom) {
+    const z = zoom || DT.view.zoom, f = Math.min(DT.SNAP_NAME_MAX, (DT.autoTextH() * DT.SNAP_NAME_K * z) / DT.UI_CAP);
+    const h = (DT.SNAP_MARK_REAL / (DT.doc.mmPerUnit || 1)) * z, dot = h < DT.SNAP_RING_MIN;
+    return { f: f, cap: f * DT.UI_CAP, h: h, dot: dot, r: dot ? Math.max(DT.SNAP_DOT, h * 0.75) / 2 : (h * 3) / 8, name: f >= DT.SNAP_NAME_MIN };
+  };
 
   // ---------- construction lines (round 19) ----------
   // Endless helper lines like AutoCAD's XLINE: { id, x, y, dx, dy } through the first clicked point

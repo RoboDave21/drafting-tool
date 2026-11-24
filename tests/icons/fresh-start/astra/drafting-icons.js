@@ -132,12 +132,12 @@
       });
     }],
     "zero-point": ["Zero point", 16, p => {
-      const c = p.fit(8);
-      const r = Math.max(1, Math.round(3.5 * p.scale)) / p.scale;
-      const low = Math.round((c - 6.8) * p.scale) / p.scale;
-      const high = 2 * c - low;
-      p.stroke(`M ${c} ${low} V ${c-r} M ${c} ${c+r} V ${high} M ${low} ${c} H ${c-r} M ${c+r} ${c} H ${high}`);
-      p.strokeCircle(c, c, r, 1.04);
+      const x = p.fit(4.5), y = p.fit(11.5);
+      const top = p.fit(2.5) - p.baseWidth / 2;
+      const right = p.fit(14.5) + p.baseWidth / 2;
+      p.ink("tone", () => p.fill(`M ${x} ${top} H ${right} V ${y} H ${x} Z`));
+      p.stroke(`M ${x} ${top} V ${p.edge(15)} M ${p.edge(1)} ${y} H ${right}`);
+      p.ink("red", () => p.disc(x, y, 1.85));
     }],
     measure: ["Measure", 16, p => {
       p.stroke("M 1.25 10.75 L 10.75 1.25 L 14.75 5.25 L 5.25 14.75 Z", 1.05, "round");

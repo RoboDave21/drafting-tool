@@ -604,3 +604,10 @@ nothing else in this file.
 - Own choices: the word "Recent" stays at the left; the row fixed at 240 px so the last square ends on the fields at 125 % too (the inside is 240.4 px).
 - Tested: measured at 100 / 125 / 150 %, light and dark (before 12 px short, now on the fields' edge, 16 px after the word); pixel test pickHex, pickRgb, pickLch: no problems; mouse and keys file:// and test server, 100 / 125 / 150 % (72 checks: Line and Fill wheels, Edit colour..., the ninth drops the oldest, a click and its ring); the app from the project at 150 % (12). Not: render, Text menu, icon tests (no drawing, text or icon change).
 - Open: none.
+
+**Round 144, 2026-11-24: Astra's Zero point; snap points sized in the drawing.**
+- Agreed: his brief (Astra's redrawn Zero point; snap points never grow over the drawing when zooming out); then on three pictures: the mark 150 to 200 mm across so a DN250 pipe drawn from it is wider, very small dots far out, names hidden below 9 px and (my suggestion, his yes) never above 13 px.
+- Changed: Astra's folder and js/drafting-icons.js (`zero-point`); js/core-geom.js (`DT.snapLook`, `SNAP_MARK_REAL`, `SNAP_NAME_*`, `SNAP_RING_MIN`, `SNAP_DOT`, `UI_CAP`; `SNAP_R` gone), js/render-marks.js (mark, dot, name, hint box); electron/ unchanged.
+- Own choices: 200 mm with the arms (the ring 150 mm); under 10 px a dot, at least 2 px, on whole screen pixels; the name's white edge 2 to 3 px.
+- Tested: icon test (all the same); pixel test `bars`, 100 / 125 / 150 %, light and dark (no problems); render test (exports unchanged); mouse and keys, file:// and test server, 100 / 125 / 150 % (174 checks); the app from the project at 150 % (29). Not: Text menu test (no text styling).
+- Open: none.

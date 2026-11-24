@@ -264,17 +264,31 @@
     }
   }
 
-  // Snap points (round 23): a cross in a small circle, the same size at every zoom, with a white edge so it shows
-  // on plans and shapes, and its name beside it; selected ones blue. Only on the screen, above the shapes.
-  function snapMark(c, p, col, r) {
-    c.lineWidth = 3.5; c.strokeStyle = 'rgba(255,255,255,.9)';
-    c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
-    c.lineWidth = 1.5; c.strokeStyle = col;
-    c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - r - 2, p.y); c.lineTo(p.x + r + 2, p.y); c.moveTo(p.x, p.y - r - 2); c.lineTo(p.x, p.y + r + 2); c.stroke();
+  // Snap points (round 23): a cross in a small circle with a white edge so it shows on plans and shapes, and its name
+  // beside it; selected ones blue. Only on the screen, above the shapes. Round 144: sized in the drawing (DT.snapLook,
+  // core-geom.js): the ring r, its arms a third of r beyond it, the lines 1.5 px at the old size (16 px tall) and in step
+  // with it, at least 1 px; a small mark is a dot at least DT.SNAP_DOT px across.
+  function snapMark(c, p, col, L) {
+    const r = L.r;
+    if (L.dot) { // a whole number of screen pixels across, centred on them (an even size on a pixel corner, an odd on a pixel's middle)
+      const d = window.devicePixelRatio || 1, D = Math.max(2, Math.round(2 * r * d)), k = D % 2 ? 0.5 : 0;
+      const x = (Math.round(p.x * d - k) + k) / d, y = (Math.round(p.y * d - k) + k) / d, rr = D / d / 2;
+      if (D <= 3) { // so small a round dot would only be pale pixels: whole pixels, full colour, a faint white pixel around
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x - rr - 1 / d, y - rr - 1 / d, 2 * rr + 2 / d, 2 * rr + 2 / d);
+        c.fillStyle = col; c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+        return;
+      }
+      c.beginPath(); c.arc(x, y, rr + 0.5, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); // a half-pixel white edge
+      c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fillStyle = col; c.fill();
+      return;
+    }
+    const a = (r * 4) / 3, lw = Math.max(1, (L.h * 1.5) / 16);
+    const path = function () { c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.moveTo(p.x - a, p.y); c.lineTo(p.x + a, p.y); c.moveTo(p.x, p.y - a); c.lineTo(p.x, p.y + a); };
+    c.lineWidth = (lw * 7) / 3; c.strokeStyle = 'rgba(255,255,255,.9)'; path(); c.stroke();
+    c.lineWidth = lw; c.strokeStyle = col; path(); c.stroke();
   }
-  // A snap point's name (round 132, his wish: legible): 13 px, the size of the interface's values and words (was 11), its size
-  // and its start and base line on whole screen pixels (13 / 16 / 20 screen px at 100 / 125 / 150 %), so it stays as crisp at
-  // every scaling and every position of the point
+  // A snap point's name: its capital L.cap px (round 144: half the Auto text in the drawing; it was 13 px on the screen),
+  // its font size, start and base line on whole screen pixels, so it stays as crisp as it can at every scaling
   const onPx = function (v) { const d = window.devicePixelRatio || 1; return Math.round(v * d) / d; };
   const SNAP_NAME_PX = 13;
   // round 134: the canvas draws text at its own size (css/menus.css, font-size-adjust none, so the drawing's text is as large
@@ -295,11 +309,22 @@
     }
     return n * uiK;
   };
-  const snapFont = function () { return uiPx(onPx(SNAP_NAME_PX)) + 'px ' + UI_FONT; };
-  function snapName(c, p, text, col) {
-    c.font = snapFont(); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-    const x = onPx(p.x + DT.SNAP_R + 4), y = onPx(p.y - 6); // the base line where the 11 px name's was, its descenders 3 px above the point
-    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineJoin = 'round';
+  const snapFont = function () { return uiPx(onPx(SNAP_NAME_PX)) + 'px ' + UI_FONT; }; // the snap hint's box: screen-sized
+  // Inter's capital as a share of the font size on this canvas, measured once Inter has loaded, into DT.UI_CAP (core-geom.js)
+  let capK = 0;
+  const interCap = function (c) {
+    if (capK || !(document.fonts && document.fonts.check && document.fonts.check('100px "Inter"'))) return;
+    c.save(); c.font = '100px ' + UI_FONT; const m = c.measureText('H'); c.restore();
+    const k = m.actualBoundingBoxAscent / 100;
+    if (k > 0.5 && k < 0.9) DT.UI_CAP = capK = k; else capK = DT.UI_CAP;
+  };
+  function snapName(c, p, text, col, L) {
+    const f = onPx(L.f);
+    c.font = f + 'px ' + UI_FONT; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    // beside the mark as before (4 px after the ring of the old 16 px mark, the base line a ring's radius above the point); by a
+    // small mark at least a third of the capital away, so the letters stay clear of the point
+    const g = Math.max(L.r, L.cap / 3), x = onPx(p.x + (L.dot ? L.r : (L.r * 4) / 3) + Math.max(L.r / 3, L.cap / 4)), y = onPx(p.y - g);
+    c.lineWidth = Math.min(3, Math.max(2, (f * 3) / 13)); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineJoin = 'round';
     c.strokeText(text, x, y);
     c.fillStyle = col;
     c.fillText(text, x, y);
@@ -307,13 +332,15 @@
   }
   function drawSnapPts(c, list, W, H) {
     c.setLineDash([]);
+    interCap(c);
+    const L = DT.snapLook(), m = L.h + 4, mx = m + (L.name ? L.f * 26 : 0); // the farthest a mark or a 40-letter name reaches
     for (const s of list) {
       if (s.type !== 'snap') continue;
       const p = DT.toScreen(s);
-      if (p.x < -60 || p.y < -30 || p.x > W + 20 || p.y > H + 30) continue;
+      if (p.x < -mx || p.y < -m || p.x > W + m || p.y > H + m + L.cap) continue;
       const col = DT.sel.has(s.id) && DT.tool !== 'array' ? '#2563eb' : DT.SNAP_COLOR;
-      snapMark(c, p, col, DT.SNAP_R);
-      if (s.name) snapName(c, p, s.name, col);
+      snapMark(c, p, col, L);
+      if (s.name && L.name) snapName(c, p, s.name, col, L);
     }
   }
 
@@ -349,10 +376,11 @@
     else if (k === 'mid') { c.moveTo(p.x, p.y - 6); c.lineTo(p.x + 6, p.y + 4); c.lineTo(p.x - 6, p.y + 4); c.closePath(); }
     else if (k === 'center') c.arc(p.x, p.y, 5, 0, Math.PI * 2);
     else if (k === 'snap') { // a snap point (round 23): a ring around its mark, and its name
-      c.lineWidth = 2; c.arc(p.x, p.y, DT.SNAP_R + 4, 0, Math.PI * 2); c.stroke();
+      const L = DT.snapLook();
+      c.lineWidth = 2; c.arc(p.x, p.y, L.r + 4, 0, Math.PI * 2); c.stroke();
       if (sn.mark.name) { // its name in a small dark box above, clear of the size label at the mouse
-        c.font = snapFont(); // the same size as the name beside the point (round 132), in a box 24 px high like a tooltip, on whole screen pixels
-        const w = onPx(c.measureText(sn.mark.name).width + 16), x = onPx(Math.min(p.x + 12, canvas.clientWidth - w - 4)), y = onPx(Math.max(2, p.y - 44)); // its bottom 6 px above the top of the name beside the point
+        c.font = snapFont(); // the bars' 13 px (the most a name beside the point grows to, round 144), in a box 24 px high like a tooltip, on whole screen pixels
+        const w = onPx(c.measureText(sn.mark.name).width + 16), x = onPx(Math.min(p.x + 12, canvas.clientWidth - w - 4)), y = onPx(Math.max(2, p.y - (L.name ? Math.max(L.r, L.cap / 3) + L.cap : L.r) - 30)); // its bottom 6 px above the top of the name beside the point (or the mark)
         c.fillStyle = 'rgba(31,41,55,.92)'; c.fillRect(x, y, w, 24);
         c.fillStyle = '#fff'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText(sn.mark.name, x + 8, y + 17);
       }

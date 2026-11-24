@@ -36,7 +36,7 @@ These weights were chosen by eye at working size, with 100% given the most weigh
 | Horizontal or vertical rail, square frame, node, grid, letter outline or crosshair arm | 1.00 | Rectangle, Grid, Text, Zero point |
 | Closed angular silhouette or closely spaced parallel walls. Keep one pen through a joined straight and bend, including tight inner radii | 1.00 | Select, Triangle, hand, six-tooth gear outline, Pipe, Snap, Undo return stroke |
 | Small ticks on the inside of a ruler | 1.02 | Measure graduations |
-| Short open arrowheads on coordinate axes, or a ring attached to four crosshair arms | 1.04 | Axes heads, Zero point ring |
+| Short open arrowheads on coordinate axes, or a ring attached to four crosshair arms | 1.04 | Axes heads, Snap point ring |
 | Thin, diagonal closed frame with interior graduations | 1.05 | Measure outline |
 | Ordinary circular ring, including a small isolated bore. Free smooth bend, scalloped outline, exposed polyline between nodes, or an open V on a return arrow | 1.06 | Circle, Callout, gear bore, Bent line, Edit points, Revision cloud, Polyline, Undo head, Redo sweep |
 | Exposed, reversing S-curve | 1.07 | Freehand line |
@@ -75,7 +75,7 @@ The numbers below are **centreline positions measured from the top or left of th
 | Drawing | Where the extrema land and why |
 |---|---|
 | Circle, Callout ring, gear bore | The left, right, top and bottom centreline positions fit the pen grid at all three scales. The 1.06 weight still gives the rim a little edge coverage. Callout’s leader and numeral have separate endpoints. |
-| Zero point | The ring centre uses `fit(8)` and its radius is a whole number of screen pixels. All four cardinal points stay on the rail phase. The ring uses 1.04. |
+| Zero point | The solid origin dot is centred on the lower-left corner of the grey part. Both guides follow the fitted edges through that corner. |
 | Bent line and Pipe | Bent line’s vertical and horizontal tangents fit their endpoint rails. Both pipe walls have fitted cardinal tangencies. The shorter middle arc ends at 18° and 72° along the quarter turn, giving deliberately oblique dash ends. |
 | Edit points | The monotone curve ends at raw coordinates (4,16) and (16,4). The cardinal tangent coordinates of 4 become 4, 5 and 6 physical pixels. The first two are off phase, and the ends lie inside the nodes. Preserve the smooth approach to the nodes. |
 | Freehand line | The top of its first wave is at y **7.5 / 9.375 / 11.25** and the trough at **12.5 / 15.625 / 18.75**. Both fit at 100%. Both are free at the other two scales to preserve the gesture. |
