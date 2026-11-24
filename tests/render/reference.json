@@ -3,22 +3,22 @@
   "ppu": 8,
   "drawings": {
     "1-100": {
-      "hash": "1a269b3f380e6fb9b7e48e05a3e666fd11b534dd340656dc18a364abf61e4fbe",
+      "hash": "332acf6104c58e0252e8fd512d2d40cb3252d29c0c921ef5e25636fadf5f1eb7",
       "W": 2825,
       "H": 1478,
-      "shapes": 66
+      "shapes": 68
     },
     "1-400": {
-      "hash": "8d5f6b3fda1e7a3a43c3125e902b223d6847a81cab69c0b25d5e03f816cc1184",
+      "hash": "dfce758fab9d63c1c34815ca531ec0b4f0cbedd8b435eeabc26b34a6964a2c82",
       "W": 2825,
       "H": 1478,
-      "shapes": 66
+      "shapes": 68
     },
     "auto-1-100-at-500": {
-      "hash": "1cc018cd2ff83ae3413287e0bf014793710ad828d9f0a30f7a603a1db8362d0c",
+      "hash": "07d6d9e863a5432c888ccad9d5892ee4f88cec6a2fa9b971c32891dde0ebbcbc",
       "W": 2881,
       "H": 1480,
-      "shapes": 66
+      "shapes": 68
     }
   }
 }

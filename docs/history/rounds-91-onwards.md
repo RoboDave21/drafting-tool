@@ -534,3 +534,10 @@ nothing else in this file.
 - Own choices: the line ends at the corner's drawn tip (0.87 line widths past its path corner); a cloud keeps its wider margin, now the same on all sides; a label too large to fit goes to the middle.
 - Tested: render test (new reference after the diff: the Silo label, the -1.20 mark's line), Text menu test (197 passed), mouse and keys 57 checks file:// and test server at 100 / 125 / 150 %, measurements and before / after sheets. Not: pixel test (no bar changed).
 - Open: none (the drawing's text is 5.7 % larger on the screen now, its paper size: his look).
+
+**Round 135, 2026-11-24: a zoom field; the number callouts' arrow, remembered per kind.**
+- Agreed: his two wishes and the master chat's list: the zoom a `%` field (Enter, Up / Down 1 %, wheel 10 %, around the middle, today's limits, follows the wheel and Fit); Filled / Open / Dot for the two numbers, each kind its own memory per drawing, dot as standard, old callouts unchanged.
+- Changed: index.html, css/bars.css, render.js (`DT.ZOOM`, `DT.zoomText`, `DT.zoomPct`), ui-fields.js, ui-refresh.js; callout.js (`DT.callArrow`, `DT.callArrowMemory`, `DT.setCallArrowMemory`, `DT.callArrowUpgrade`), core.js (file version 7, `toolChoices.call.circleHead` / `lineHead`), tools-style-keys.js, ui-panels.js, tools-edit-commands.js; tests/render.
+- Own choices: one decimal below 10 %, Shift 10 % / 100 %, the field 92 px for `10583`; a kind change takes the new kind's end; a number's stored end in a file before version 7 is dropped (it drew a dot).
+- Tested: full pixel run (the bars): the 22 old problems only, the zoom field one 1 px check at 150 % dark; render test (drawing and format; new reference after the diff: only the two new number callouts); mouse and keys from file:// and the test server at 100 / 125 / 150 % (49 checks each: typing, keys, wheel, scroll-zoom, F, wheel double-click, Fit, limits, Esc; both numbers' ends, memories, a selected one changed, save and open, an older drawing). Not: icon test (no icon moved), Text menu test (no text change).
+- Open: none.

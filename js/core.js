@@ -60,7 +60,7 @@
     // by the picture and plan shapes; origin is the zero point of the X and Y coordinates in world units;
     // xlines are the construction lines (round 19), endless helper lines that are never exported
     const a = fresh ? DT.autoStandard() : { text: DT.AUTO_TEXT, line: DT.AUTO_LINE };
-    return { app: 'drafting-tool', version: 6, mmPerUnit: 100, autoText: a.text, autoLine: a.line, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
+    return { app: 'drafting-tool', version: 7, mmPerUnit: 100, autoText: a.text, autoLine: a.line, unit: 'm', shapes: [], grid: { show: false, size: 1000 }, images: {}, plans: {}, origin: { x: 0, y: 0 }, xlines: [] };
   };
 
   DT.doc = DT.newDoc(true);
@@ -273,7 +273,7 @@
     return { version: CHOICE_VERSION,
       pipe: { dn: 'DN250', bend: '3D', label: false }, // the next pipe (pipe.js; the sizes come from the PC's pipe table)
       conv: { kind: 'belt', view: 'plan', belt: 800, screw: 400, arrows: 'one', motor: 'start', label: true, h: {} }, // the next conveyor (h: a side height per type typed with nothing selected; a new drawing: the motor at the start, round 101)
-      call: { kind: 'circle' }, // the next callout (callout.js)
+      call: { kind: 'circle', circleHead: 'dot', lineHead: 'dot' }, // the next callout (callout.js); round 135: the end the number in a circle and the number on a line remember (the note's: its tool style)
       ellipse: 'circle', // Circle or Oval (tools.js)
       xline: 'line', // the construction line kind: 'line' or 'cross' (tools.js)
       helper: 'xline', // round 84: the helper the Helpers button shows: 'xline' or 'snappt' (ui-panels.js)
@@ -302,6 +302,7 @@
     if (typeof c.label === 'boolean') m.conv.label = c.label;
     if (isObj(c.h)) for (const k of ['belt', 'screw']) { const v = posNum(c.h[k], 0, 5000); if (v) m.conv.h[k] = v; }
     m.call.kind = oneOf(isObj(o.call) ? o.call.kind : '', ['circle', 'line', 'note', 'hsec', 'htop'], 'circle'); // round 114: the height marks
+    for (const k of ['circleHead', 'lineHead']) m.call[k] = oneOf(isObj(o.call) ? o.call[k] : '', ['dot', 'filled', 'open'], 'dot'); // round 135
     m.ellipse = oneOf(o.ellipse, ['circle', 'oval'], 'circle');
     m.xline = oneOf(o.xline, ['line', 'cross'], 'line');
     m.helper = oneOf(o.helper, ['xline', 'snappt'], 'xline');
@@ -420,7 +421,8 @@
     // version 3 (round 53) had the hatch scale on paper, versions 4 (53b) and 5 (53c to 75) other standard sizes, version 5 the
     // Auto width of round 53d: converted so it looks the same (DT.hatchUpgrade)
     if (!(doc.version >= 6)) for (const s of doc.shapes) DT.hatchUpgrade(s, doc.version || 3, doc.mmPerUnit);
-    doc.version = 6;
+    for (const s of doc.shapes) DT.callArrowUpgrade(s, doc.version || 3); // round 135: a number before version 7 always drew a dot
+    doc.version = 7;
     // round 61: the tool memories saved in the drawing, laid over the defaults (a drawing saved before round 61 has none: the defaults)
     doc.toolStyles = DT.cleanToolStyles(doc.toolStyles);
     // round 62: the palettes saved in the drawing (a drawing saved before round 62 has none: the standard palettes)

@@ -2,12 +2,13 @@
 /*
  * callout.js - callouts (round 64): position numbers and notes with a leader, placed with two clicks.
  *   { id, type: 'call', kind: 'circle' | 'line' | 'note',
- *     x1, y1,     // the tip on the object: a dot (circle, line) or the arrowhead's tip (note)
+ *     x1, y1,     // the tip on the object: the leader's end (a dot or an arrowhead, arrowType)
  *     x2, y2,     // circle: the circle's centre; line, note: the landing, the end of the line under the text nearest the tip
  *     w,          // note: the wrap width in mm on paper (the text wraps at it; missing = DT.CALL_W)
  *     text, textH, textColor, bold, italic, underline,          // the number or the note and its text style
  *     stroke, strokeOpacity, strokeWidth,                        // the leader, the circle and the line under the text
- *     arrowType,  // note: 'filled' | 'open' | 'dot' (missing = filled); a number always has a dot
+ *     arrowType,  // the leader's end, 'filled' | 'open' | 'dot': a note's missing = filled; a number's missing = dot (round 135; a
+ *                 // number of a drawing before version 7 always had a dot: DT.callArrowUpgrade); a height mark has none
  *     fill, fillOpacity, shadow …, sizeRules }                    // fill: the inside of the circle, the background of the text
  * The text keeps its size and stays upright (moving, turning and resizing only move the two points). The line under the
  * text goes away from the tip: to the right when the landing is right of the tip, else to the left. A number in a circle
@@ -125,7 +126,7 @@
     G = G || DT.callGeom(s);
     if (!G.lead || G.height) return null;
     return { type: 'line', x1: G.lead[0].x, y1: G.lead[0].y, x2: G.lead[1].x, y2: G.lead[1].y, stroke: s.stroke, strokeOpacity: s.strokeOpacity,
-      strokeWidth: s.strokeWidth, dash: 'solid', arrowEnd: true, arrowType: s.kind === 'note' ? s.arrowType || 'filled' : 'dot', sizeRules: s.sizeRules };
+      strokeWidth: s.strokeWidth, dash: 'solid', arrowEnd: true, arrowType: DT.callArrow(s), sizeRules: s.sizeRules };
   };
   // the frame of the text part (the circle's square), for the selection and the text editor
   DT.callFrame = function (s) {
@@ -173,15 +174,39 @@
     const s = { type: 'call', kind: kind, x1: a.x, y1: a.y, x2: b.x, y2: b.y, text: kind === 'note' || DT.isHeightKind(kind) ? '' : DT.callNextNum(),
       stroke: st.stroke === 'none' ? '#111827' : st.stroke, strokeWidth: st.strokeWidth, fill: st.fill, fillOpacity: st.fillOpacity,
       textH: st.textH, textColor: st.textColor, bold: st.bold, italic: st.italic, underline: st.underline };
-    if (kind === 'note') { s.w = DT.CALL_W; s.arrowType = st.arrowType || 'filled'; }
+    if (kind === 'note') s.w = DT.CALL_W;
+    if (!DT.isHeightKind(kind)) s.arrowType = DT.callArrowMemory(kind, st);
     return s;
   };
-  // another kind for a callout (the panel with callouts selected): the text stays; a note gets its width and arrowhead
+  // round 135 (his wish): the end of a callout's leader. A note: its arrowType (missing = filled); the number in a circle and
+  // the number on a line: theirs (missing = dot); a height mark: none. Each of the three remembers its own last end, per
+  // drawing: the note in the callout tool's style (st.arrowType), the numbers in the tool choices (circleHead, lineHead).
+  DT.callArrow = function (s) {
+    if (DT.isHeight(s)) return undefined;
+    return s.kind === 'note' ? s.arrowType || 'filled' : s.arrowType || 'dot';
+  };
+  DT.callArrowMemory = function (kind, st) {
+    if (kind === 'note') return (st || DT.toolStyle('call')).arrowType || 'filled';
+    return kind === 'circle' || kind === 'line' ? DT.callStyle[kind + 'Head'] || 'dot' : undefined;
+  };
+  DT.setCallArrowMemory = function (kind, v) {
+    if (kind === 'note') DT.toolStyle('call').arrowType = v;
+    else if (kind === 'circle' || kind === 'line') DT.callStyle[kind + 'Head'] = v;
+  };
+  // a number in a drawing (or a clipboard) before version 7 drew a dot whatever arrowType it carried (a note's, kept when it
+  // was changed into a number): it keeps its dot
+  DT.callArrowUpgrade = function (s, v) {
+    if (v >= 7 || s.type !== 'call' || (s.kind !== 'circle' && s.kind !== 'line')) return;
+    delete s.arrowType;
+  };
+  // another kind for a callout (the panel with callouts selected): the text stays; a note gets its width; the end is the one
+  // the new kind remembers (round 135)
   DT.setCallKind = function (s, kind, st) {
     if (s.kind === kind) return;
     s.kind = kind;
-    if (kind === 'note') { if (!(s.w > 0)) s.w = DT.CALL_W; if (!s.arrowType) s.arrowType = (st && st.arrowType) || 'filled'; }
+    if (kind === 'note') { if (!(s.w > 0)) s.w = DT.CALL_W; }
     else s.text = numText(s);
+    if (DT.isHeightKind(kind)) delete s.arrowType; else s.arrowType = DT.callArrowMemory(kind, st); // round 135: the end the new kind remembers
     if (kind === 'hsec') s.y2 = s.y1; // round 114: a section mark sits on the level of its point
   };
   // the bottom bar

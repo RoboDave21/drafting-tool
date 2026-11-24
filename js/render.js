@@ -439,8 +439,10 @@
   };
 
   // ---------- view ----------
+  DT.ZOOM = [0.02, 400]; // the zoom limits, screen px per paper mm
+  const zoomIn = function (z) { return Math.max(DT.ZOOM[0], Math.min(DT.ZOOM[1], z)); };
   DT.zoomAt = function (sp, factor) {
-    const v = DT.view, z = Math.max(0.02, Math.min(400, v.zoom * factor)), k = z / v.zoom;
+    const v = DT.view, z = zoomIn(v.zoom * factor), k = z / v.zoom;
     v.ox = sp.x - (sp.x - v.ox) * k;
     v.oy = sp.y - (sp.y - v.oy) * k;
     v.zoom = z;
@@ -449,11 +451,24 @@
   DT.fit = function () {
     const b = DT.contentBounds(DT.doc.shapes, true) || { x: 0, y: 0, w: 420, h: 297 };
     const W = stage.clientWidth, H = stage.clientHeight, pad = 30;
-    const z = Math.max(0.02, Math.min(400, Math.min((W - 2 * pad) / b.w, (H - 2 * pad) / b.h)));
+    const z = zoomIn(Math.min((W - 2 * pad) / b.w, (H - 2 * pad) / b.h));
     DT.view.zoom = z;
     DT.view.ox = (W - b.w * z) / 2 - b.x * z;
     DT.view.oy = (H - b.h * z) / 2 - b.y * z;
     DT.refresh();
+  };
+
+  // round 135: the zoom in % of the paper size (100 % = the paper's real size at 96 px per inch), as the zoom field shows it:
+  // whole per cent, one decimal below 10 %; DT.zoomPct(p) zooms to p % around the middle of the view, within the limits
+  const PX_MM = 96 / 25.4;
+  DT.ZOOM_PCT = [DT.ZOOM[0] / PX_MM * 100, DT.ZOOM[1] / PX_MM * 100];
+  DT.zoomText = function () {
+    const p = (DT.view.zoom / PX_MM) * 100;
+    return String(p < 9.95 ? Math.round(p * 10) / 10 : Math.round(p));
+  };
+  DT.zoomPct = function (p) {
+    const r = DT.canvas.getBoundingClientRect(); // the middle of the view, as the canvas's mouse positions count
+    DT.zoomAt({ x: r.width / 2, y: r.height / 2 }, zoomIn((p / 100) * PX_MM) / DT.view.zoom);
   };
 
   new ResizeObserver(DT.requestRender).observe(stage);

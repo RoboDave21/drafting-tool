@@ -462,8 +462,8 @@
 
   // ---------- callouts (round 64): a number in a circle, a number on a line, a note with an arrow ----------
   // A hover panel (round 49 rules): one switch of five picture tiles, the three callouts and the two height marks (round 122b:
-  // one of five, his wish), then set apart Arrow (the arrowhead of a note; greyed for numbers, which
-  // have a dot). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
+  // one of five, his wish), then set apart Arrow (the end of the leader; round 135: for the numbers too, each kind remembering
+  // its own; greyed for height marks). With callouts selected it changes them (one undo step), otherwise the next ones (and takes the tool). The
   // style for the next one is kept in the drawing (round 77; DT.callStyle, core.js DT.toolChoices); the button shows it.
   const callPop = $('callPop'), callBtn = document.querySelector('#toolbar [data-tool=call]');
   let callHover = false, callShown = '';
@@ -481,12 +481,19 @@
   [['filled', 'Filled', 'A filled triangle', ICON.headFilled],
     ['open', 'Open', 'An open V, like a hand-drawn arrow', ICON.headOpen],
     ['dot', 'Dot', 'A round dot on the end point', ICON.headDot]].forEach(function (d) {
-    addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () {
-      const notes = selCalls().filter(function (x) { return x.kind === 'note'; });
-      panelTool('call', notes.length);
-      apply({ arrowType: d[0] });
-    });
+    addBtn($('callHeadBtns'), svg(d[3], 22) + '<span>' + d[1] + '</span>', '', d[0], function () { pickCallHead(d[0]); });
   });
+  // round 135 (his wish): the end of the selected callouts (each kind then remembers it), or the end the chosen kind remembers
+  function pickCallHead(v) {
+    if (selCalls().some(function (x) { return !DT.isHeight(x); })) return apply({ arrowType: v });
+    const kind = DT.callStyle.kind;
+    if (DT.isHeightKind(kind)) return;
+    if (DT.tool !== 'call') DT.setTool('call');
+    DT.setCallArrowMemory(kind, v);
+    const d = DT.draft;
+    if (d && d.type === 'call' && !DT.isHeight(d)) d.arrowType = v; // being placed: it changes at once
+    DT.refresh();
+  }
   function pickCall(kind) { // round 114: the height tiles change height marks, the others callouts
     const h = DT.isHeightKind(kind), cs = selCalls().filter(function (x) { return DT.isHeight(x) === h; }), free = cs.filter(function (x) { return !x.locked; });
     DT.callStyle.kind = kind; // the open drawing's choice (round 77)
@@ -518,11 +525,11 @@
     callPop.classList.toggle('open', callHover);
     if (!callHover) return;
     const cs = selCalls(), kind = cs.length ? cs[0].kind : DT.callStyle.kind;
-    const notes = cs.filter(function (x) { return x.kind === 'note'; }), headOn = cs.length ? notes.length > 0 : kind === 'note';
+    const calls = cs.filter(function (x) { return !DT.isHeight(x); }), headOn = cs.length ? calls.length > 0 : !DT.isHeightKind(kind);
     mark($('callKindBtns'), kind);
-    rowOff($('callHeadRow'), !headOn, 'Only for notes (a number has a dot, a height mark none).');
+    rowOff($('callHeadRow'), !headOn, 'Only for callouts (a height mark has no arrow).');
     $('callHeadBtns').querySelectorAll('button').forEach(function (b) { b.disabled = !headOn; });
-    mark($('callHeadBtns'), notes.length ? notes[0].arrowType || 'filled' : DT.toolStyle('call').arrowType || 'filled');
+    mark($('callHeadBtns'), calls.length ? DT.callArrow(calls[0]) : headOn ? DT.callArrowMemory(kind) : '');
     const hs = cs.filter(DT.isHeight).length, what = !hs ? 'callout' : hs === cs.length ? 'height mark' : 'object';
     $('callNote').textContent = cs.length ? 'Changes the selected ' + what + (cs.length > 1 ? 's' : '') + '. Double-click one to change its text.' : 'For the next callouts and height marks';
     placeSide(callPop, callBtn); // round 84: placed after its content is filled in

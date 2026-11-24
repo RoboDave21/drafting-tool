@@ -47,7 +47,7 @@
     if (!DT.accepts(s, k)) return undefined;
     if ((k === 'fill' || k === 'fillOpacity') && !DT.isClosed(s) && s.type !== 'text' && s.type !== 'dim' && !s.pipe && s.type !== 'conv' && s.type !== 'call') return undefined;
     if (k === 'bump' && s.kind !== 'cloud') return undefined;
-    if (k === 'arrowType' && s.type === 'call') return s.kind === 'note' ? s.arrowType || 'filled' : undefined; // round 64: only a note has an arrowhead (a number a dot)
+    if (k === 'arrowType' && s.type === 'call') return DT.callArrow(s); // round 135: a note's end (missing = filled), a number's (missing = dot); a height mark none
     if (k === 'arrowType' && s.type === 'dim') return s.arrowType || 'filled'; // round 66: a dimension always shows its two heads
     if (k === 'arrowType' && (!(s.arrowStart || s.arrowEnd) || s.closed)) return undefined; // no arrowheads shown (round 27)
     if ((k === 'shadowColor' || k === 'shadowDist') && !DT.shadowOf(s)) return undefined;
@@ -87,6 +87,7 @@
     const ok = acceptsOf(s);
     for (const k in p) {
       if (ok.indexOf(k) < 0) continue;
+      if (k === 'arrowType' && DT.isHeight(s)) continue; // round 135: a height mark has no end
       // no "no line" for shapes that consist only of their line
       if (k === 'stroke' && p[k] === 'none' && (s.type === 'line' || s.pipe || s.type === 'conv' || s.type === 'call' || s.type === 'dim' || ((s.type === 'free' || s.type === 'poly') && !s.closed))) continue;
       // a shadow switched on where there was none starts as the standard one (round 21b, his report: it kept the
@@ -154,7 +155,9 @@
       const s = sel[i], t = DT.styleToolOf(s);
       if (!t) continue;
       const m = DT.toolStyle(t);
+      if (s.type === 'call' && ks.indexOf('arrowType') >= 0 && DT.callArrow(s)) DT.setCallArrowMemory(s.kind, DT.callArrow(s)); // round 135: each callout kind its own end
       for (const k of ks) {
+        if (k === 'arrowType' && s.type === 'call') continue;
         if (!(k in m) || !DT.accepts(s, k)) continue;
         const v = k === 'arrowStart' || k === 'arrowEnd' ? !!s[k] : k === 'arrowType' ? s[k] || 'filled' : DT.drawnStyle(s, k);
         if (v !== undefined) m[k] = v;

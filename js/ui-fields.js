@@ -35,6 +35,15 @@
     if (!isNaN(v)) apply({ strokeOpacity: v }); else DT.refresh();
   };
 
+  // round 135 (his wish): the zoom typed or stepped, in % of the paper size, around the middle of the view; a value outside
+  // the zoom limits goes to the limit. Not part of the drawing: no undo step, the drawing is not changed.
+  $('zoomIn').onchange = function () {
+    const v = typed(this, DT.parseNum(this.dataset.now), pctOf);
+    if (isFinite(v)) DT.zoomPct(v); else DT.refresh(); // 0 or below: the smallest zoom
+    this.value = this.dataset.now = DT.zoomText(); // shows what counts (20000 shows the largest zoom)
+    delete this.dataset.orig; // taken: Esc no longer brings back the zoom from before
+  };
+
   function single() { const s = DT.selected(); return s.length === 1 ? s[0] : null; }
   function lineLen(s) { return Math.hypot(s.x2 - s.x1, s.y2 - s.y1); }
   // round 74 (his rule, the Einheitskreis): every angle he sees or types counts counter-clockwise, 0° to the right, 90° up.
@@ -52,7 +61,7 @@
   // hidden value: "-500" = -500 (also typed over the selected value), "38+3" = 41 with the cursor after the shown 38
   // (DT.parseEntry).
   ['geoW', 'geoH', 'geoR', 'geoX', 'geoY', 'geoA', 'convWIn', 'convHIn', 'widthIn', 'textHIn', 'gridSize', 'fillOpacity', 'lineOpacity', 'picOpacity',
-    'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn', 'hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth'].forEach(function (id) { // round 35, 35c; the hatch: round 53
+    'keyTol', 'inFillOpacity', 'bwLevelIn', 'planLineIn', 'inGapIn', 'hatchAngle', 'hatchScale', 'hatchOpacity', 'hatchWidth', 'zoomIn'].forEach(function (id) { // round 35, 35c; the hatch: round 53; the zoom: round 135
     const el = $(id);
     let focusing = false;
     el.addEventListener('mousedown', function () { focusing = document.activeElement !== el; });
@@ -311,6 +320,8 @@
   stepper($('hatchAngle'), ANGLE);
   stepper($('hatchScale'), { step: 0.1, wheel: 0.5, big: 1, min: DT.HATCH_SCALE[0], max: DT.HATCH_SCALE[1], grid: 0.01 });
   stepper($('hatchOpacity'), { step: 1, wheel: 5, big: 25, min: 10, max: 100 });
+  // round 135: the zoom, Up / Down 1 %, the wheel 10 % (to the next multiple of 10); Shift 10 % / 100 %; no undo step
+  stepper($('zoomIn'), { step: 1, wheel: 10, big: 10, wheelBig: 100, min: function () { return DT.ZOOM_PCT[0]; }, max: function () { return DT.ZOOM_PCT[1]; }, commit: false });
   stepper($('hatchWidth'), { step: 0.01, wheel: 0.1, big: 1, min: DT.HATCH_WIDTH[0], max: DT.HATCH_WIDTH[1], grid: 0.01 });
 
   // for the other ui files

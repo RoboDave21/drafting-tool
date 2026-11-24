@@ -190,7 +190,13 @@
 
     $('btnUndo').disabled = !DT.canUndo();
     $('btnRedo').disabled = !DT.canRedo();
-    $('zoomLabel').textContent = Math.round((DT.view.zoom / (96 / 25.4)) * 100) + '%';
+    const zi = $('zoomIn'), zt = DT.zoomText(); // round 135: the zoom field follows the wheel and Fit
+    if (document.activeElement !== zi) zi.value = zt;
+    else if (zi.dataset.orig == null && zi.value !== zt) { // it has the cursor but nothing typed: it follows too, still all selected
+      const all = zi.selectionStart === 0 && zi.selectionEnd === zi.value.length;
+      zi.value = zi.dataset.now = zt;
+      if (all) zi.select();
+    }
     $('btnScale').textContent = 'Scale 1:' + scaleText();
     const ub = $('btnUnit'); // round 129: every unit in one cell, only the drawing's shown, so the button keeps its width (like the dialogs' dropdowns)
     if (ub.dataset.u !== DT.doc.unit) { ub.dataset.u = DT.doc.unit; ub.innerHTML = '<span class="selLbls">' + ['mm', 'cm', 'm'].map(function (u) { return '<span' + (u === DT.doc.unit ? '' : ' class="off"') + '>' + u + '</span>'; }).join('') + '</span>'; }

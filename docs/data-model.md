@@ -9,8 +9,8 @@ uses). "undo" = part of the undo snapshot.
 
 ```
 {
-  app: "drafting-tool", version: 6, // set by DT.migrate; 2 textH, 3 plans, 3-5 older hatch scales, 5 hatches sized in
-    // reality, 6 hatches twice as large and Auto hatch 0.1 mm at 1:100
+  app: "drafting-tool", version: 7, // set by DT.migrate; 2 textH, 3 plans, 3-5 older hatch scales, 5 hatches sized in
+    // reality, 6 hatches twice as large and Auto hatch 0.1 mm at 1:100, 7 a number callout's arrowType counts (below 7 dropped)
   mmPerUnit: 100, // real mm per paper mm; 100 = scale 1:100
   autoText: 1400, // Auto text height IN THE PLANT, real mm (missing = 1400), set in the scale dialog; undo
   autoLine: 200, // Auto line width in the plant (missing = 200); undo; a new drawing: the PC standard (dt.autoSizes)
@@ -27,7 +27,8 @@ uses). "undo" = part of the undo snapshot.
   palettes: { version: 1, shape: { places: [12 × "#rrggbb"], own }, text: { places, own } }, // not undo; DT.cleanPalettes
   toolChoices: { version: 1, // what each tool offers next (missing = standard); not undo; DT.cleanToolChoices
     pipe: { dn, bend, label }, conv: { kind, view, belt, screw, arrows, motor, label, h: { belt?, screw? } },
-    call: { kind }, // kind: a callout's or a height mark's (round 114)
+    call: { kind, circleHead, lineHead }, // kind: a callout's or a height mark's (round 114); the end the number in a circle
+      // and the number on a line remember, 'dot'|'filled'|'open', missing = 'dot' (round 135; the note's: toolStyles.tools.call.arrowType)
     ellipse: 'circle'|'oval', xline: 'line'|'cross', helper: 'xline'|'snappt', crop: 'rect'|'free',
     shapes: { rect, poly }, offset, // Offset's last distance, real mm (0 = none)
     hatchColor, tint }, // the hatch's last own colour, a picture's last line colour ('' = none)
@@ -122,11 +123,12 @@ call:  { id, type:"call", kind: 'circle'|'line'|'note'|'hsec'|'htop', // a callo
     // or a top view (round 114): x1, y1 the point, x2, y2 the mark (hsec: y2 = y1), text the height as typed, no arrowType;
     // form (round 122, height marks only): 'click' one piece | 'line' two ends joined by a line; missing (older files): the
     // form it shows (DT.heightForm), stored by DT.migrateShape
-  x1, y1, // the tip on the object (a dot; a note: the arrowhead's tip)
+  x1, y1, // the tip on the object (the leader's end: a dot or an arrowhead's tip)
   x2, y2, // circle: its centre; line, note: the landing (the end of the line under the text)
   w, // note: wrap width, mm on paper (missing = DT.CALL_W 40)
   text, textH, textColor, bold, italic, underline, stroke, strokeOpacity, strokeWidth,
-  arrowType, // note: 'filled'|'open'|'dot' (a number always has a dot)
+  arrowType, // the leader's end, 'filled'|'open'|'dot': a note's missing = filled, a number's missing = dot (round 135; in a
+    // file before version 7 a number always drew a dot: DT.callArrowUpgrade drops its arrowType, also in an older clip)
   fill, fillOpacity } // + shadow, sizeRules; fill = the circle's inside or the text's background
 snap:  { id, type:"snap", x, y, name } // a snap point: screen only, never exported; no style, size or angle; name optional
 plan:  { id, type:"plan", src, // src = key in doc.plans: a PDF page or a picture file drawn through plan.js
@@ -146,7 +148,8 @@ crops without moving the image. Width and height may stretch differently (lock o
 pasted shapes (from a tab with an older version). It converts: text colour of text blocks stored in `stroke`; freehand
 without `raw` (`raw = pts`, `smooth = 0`); `fontSize` in points (`textH = fontSize x PT_MM x CAP`, the same look); an old `background`
 (a locked plan shape first in `shapes`); a `role` other than a PDF page's `'object'` (dropped); hatch scales of versions
-3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); ⌀ and ∅ in texts, snap point names and pipe sizes (Ø);
+3 to 5 and the Auto hatch widths of version 5 (`DT.hatchUpgrade`, the same look); a number callout's `arrowType` below version 7
+(dropped: it drew a dot; `DT.callArrowUpgrade`); ⌀ and ∅ in texts, snap point names and pipe sizes (Ø);
 the Auto sizes (`DT.syncAutoAll`; missing `autoText` / `autoLine` = 1400 / 200, an old `annoScale` deleted); missing
 `grid`, `images`, `toolStyles`, `palettes`, `toolChoices` (`Object.assign(DT.newDoc(), file)` in io.js and the clean
 functions). **A future format change must keep old files opening: its conversion goes into

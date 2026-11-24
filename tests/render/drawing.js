@@ -101,6 +101,8 @@
   call(265, 112, 280, 118, 'circle', { fill: '#fef9c3' });
   call(265, 125, 285, 125, 'line', {});
   call(265, 135, 285, 140, 'note', { text: 'Check the valve\nbefore the start', w: 30, arrowType: 'open', fill: '#ecfccb' });
+  call(265, 148, 278, 156, 'circle', { arrowType: 'filled' }); // round 135: the numbers take the note's ends too
+  call(288, 150, 304, 150, 'line', { arrowType: 'open' });
   // round 114: height marks, a section mark on its point and one dragged aside (the extension), a top view mark on its point
   // and one with a leader and a background; round 122: each with its form
   call(322, 112, 322, 112, 'hsec', { text: '+2.75', form: 'click' });
