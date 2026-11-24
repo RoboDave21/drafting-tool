@@ -506,3 +506,10 @@ nothing else in this file.
 - Own choices: the even sides for every button with an icon and a word (Snap, Grid, Axes, Measure, Crop, Cut out too), not just Lock (same 5 / 7 px at 100 %); Text style at least 6 px (6 / 8 / 9 at 100 / 125 / 150 %) at its sides and before its arrow; Astra's changed Cut out stays out.
 - Tested: icon test (the copy changed): all the same; full pixel run (shared sizing): only the old problems plus switch pills unsteady at 125 % light (a second run: none); mouse test (Lock by its icon and its word, Text style by its edge) on the test server and file:// at 100 / 125 / 150 %. Not: render and Text menu tests (no drawing or text change).
 - Open: none.
+
+**Round 131, 2026-11-24: the Helpers button shows the cross; every left-toolbar button one square.**
+- Agreed: his report (Cross picked, the button kept the line) and his wish: "the hover box should be the same size for all, like the size of the select and move button".
+- Changed: js/ui-panels.js (`showHelperBtn` follows Line / Cross / Snap point), js/ui-icons.js (`ownDrawings`: the No fill sign and `construction-cross-20`), css/menus.css (toolbar buttons square), js/ui-room.js (the toolbar out of `ROOM_SEL`); tests/app-icons; tests/pixels (a new check: the toolbar's buttons one square; fails on round 130).
+- Own choices: a 20 px cross in the app's own file (Astra's has only 16; js/drafting-icons.js untouched), its arms in the panel's proportion, its dot as the construction line's; the toolbar 6 px narrower (43 px at 100 %).
+- Tested: every tool form (36) at 100 / 125 / 150 %: one size, icon in the middle on whole pixels; mouse test (Cross, Line, Snap point, a cross placed) from file:// and the test server; icon test (new drawing): all the same; full pixel run (the bars): the old problems only, the Callout icon 1 px from the middle at 150 % (a check). Not: render, Text menu tests (not theirs).
+- Open: none.

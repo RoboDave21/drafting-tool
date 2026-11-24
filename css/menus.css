@@ -2,10 +2,10 @@
 /* ---------- main area ---------- */
 #main { flex: 1; display: flex; min-height: 0; }
 #toolbar {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; /* round 129: each button as wide as its icon and its even room (js/ui-room.js), in the middle of the bar */ /* round 52: whole screen pixels (were 3 and 6 / 5); the buttons' height: ui.js fitToolbar */
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; /* every button the same square (his wish: all as Select and Move view), its icon in the middle */ /* round 52: whole screen pixels (were 3 and 6 / 5); the buttons' height: ui.js fitToolbar */
   background: var(--bar); border-right: 1px solid var(--line);
 }
-#toolbar button { flex: none; width: 36px; height: var(--tbh, 36px); padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
+#toolbar button { flex: none; width: var(--tbh, 36px); height: var(--tbh, 36px); padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; }
 #toolbar button:hover:not(:disabled) { background: var(--btn); }
 #toolbar button.active { background: var(--sel-bg); }
 #toolbar hr { flex: none; align-self: stretch; width: auto; border: 0; border-top: 1px solid var(--line); margin: 4px; } /* round 19b: groups clearly apart (3 px between buttons, 19 px between groups) */

@@ -26,6 +26,14 @@ module.exports = function (R) {
     it.v[sc] = v;
   };
   const scaleName = (r) => r.scale * 100 + ' % ' + r.theme;
+  // round 131 (his wish: "the hover box should be the same size for all, like the size of the select and move button"):
+  // every button of the left toolbar the same square, its icon in the middle (the left / right check below)
+  const tb = {};
+  R.forEach((r) => { if (r.kind === 'button' && r.p && /^#toolbar /.test(r.name)) { const k = r.scene + ' ' + scaleName(r); (tb[k] = tb[k] || []).push([r.p[2] - r.p[0], r.p[3] - r.p[1]]); } });
+  Object.keys(tb).forEach((k) => {
+    const s = new Set(tb[k].map((q) => q[0] + ' x ' + q[1]));
+    if (s.size > 1 || tb[k].some((q) => q[0] !== q[1])) put('left toolbar buttons not all the same square (screen px)', 'problem', k.split(' ')[0] + ': #toolbar', k.split(' ').slice(1).join(' '), Array.from(s).join(', '));
+  });
   R.forEach((r) => {
     const sc = scaleName(r), who = r.scene + ': ' + r.name;
     if (r.kind === 'not tested') { put('menu, panel or dialog no screen of the test opens (add a screen in audit.js)', 'problem', r.name, sc, 'not tested'); return; }

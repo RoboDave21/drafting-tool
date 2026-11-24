@@ -30,7 +30,7 @@
   // pixels in a square of an even number (150 %: 27 in 30; its ink, 19 pixels wide, could not be in the middle), the same
   // pixels as hers everywhere else (100 / 125 %). Its drawing is moved, not changed: the pen gets the same strokes, the
   // centre and the fitted radius shifted. The icon test draws it the same way in Astra's own file (tests/app-icons/run.js).
-  const centredNone = function (D) {
+  const ownDrawings = function (D) {
     const draw = D.drawings['no-line'][2];
     D.drawings['no-line-centred'] = ['No line', D.drawings['no-line'][1], function (p) {
       const k = p.pixels % 2 && Math.round(20 * (window.devicePixelRatio || 1)) % 2 === 0 ? -0.5 / p.scale : 0; // css px (the squares are 20 px)
@@ -41,9 +41,16 @@
       q.strokeCircle = function (x, y) { return p.strokeCircle.apply(p, [x + k, y + k].concat(Array.prototype.slice.call(arguments, 2))); };
       return draw(q);
     }];
+    // the cross of the Helpers panel at the size of the left toolbar (20; Astra's has only the panel's 16): the same drawing,
+    // its arms as far from the edge in proportion, its dot as the construction line's of 20
+    D.drawings['construction-cross-20'] = ['Construction cross', 20, function (p) {
+      const c = p.fit(10), arm = c - p.edge(1.9);
+      p.ink('red', function () { p.stroke('M ' + (c - arm) + ' ' + c + ' H ' + (c + arm) + ' M ' + c + ' ' + (c - arm) + ' V ' + (c + arm)); });
+      p.disc(c, c, 1.8);
+    }];
   };
-  centredNone(D);
-  U.centredNone = centredNone; // (the icon test)
+  ownDrawings(D);
+  U.ownDrawings = ownDrawings; // (the icon test)
 
   // An icon in a box of 'size' CSS px (a menu's 20, a picture tile's 22): the drawing at its own size in the middle (a margin
   // round it). The same element as DraftIcons.create makes; its display comes from css/bars.css (draft-pixel-icon).
@@ -105,7 +112,7 @@
     pentagon: 'pentagon', hexagon: 'hexagon', octagon: 'octagon', cloud: 'revision-cloud', line: 'line', pline: 'polyline',
     arrow: 'arrow', arc: 'bent-line', free: 'freehand-line', pipe: 'pipe', conv: 'belt-conveyor', convScrew: 'screw-conveyor',
     text: 'text', call: 'callout', callLine: 'callout-on-line', callNote: 'callout-note', hsec: 'height-section',
-    htop: 'height-top-view', dim: 'dimension', xline: 'construction-line', snappt: 'snap-point'
+    htop: 'height-top-view', dim: 'dimension', xline: 'construction-line', xcross: 'construction-cross-20', snappt: 'snap-point'
   };
 
   // for the other ui files

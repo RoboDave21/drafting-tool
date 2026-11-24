@@ -84,12 +84,14 @@ the icon itself ... So essentially you have the same border around all of the ic
   dark.
 - **How:** js/ui-room.js works it out from what is drawn (an icon's squares; a word drawn on a canvas at its real size and
   fraction of a pixel, in the interface font with its letter forms) before `snapIcons` puts the boxes on whole pixels
-  ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar, the style bar, the left toolbar, every open menu
+  ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar, the style bar, every open menu
   and panel, the windows and the Settings window, the notice's button). A window's own field (`input.num`, its value at
   the right end) gets the room on its right through its padding. A new box there follows the rule by itself. A row as wide as its menu (`ROWS`: the menus' entries, the
   right-click menu, the lists, the Settings window's groups) keeps its width: its padding gives the rooms, the right one only where something stands
-  at its right end (a shortcut, a submenu's arrow). The left toolbar's buttons are each as wide as their icon needs, in
-  the middle of the bar.
+  at its right end (a shortcut, a submenu's arrow).
+- **The left toolbar** is not sized by it: every button there is the same square, as Select and Move view (his wish
+  2026-11-24: "the hover box should be the same size for all"), whatever form or helper it shows; the 20 px icon in its
+  middle.
 - **Not sized by it:** the pills of the switches in menus, panels and windows (text options, picture tiles, the
   pipe sizes): they fill their grey track (row "Soft menus"); the rule would make each pill as wide as its content and
   the tracks shorter than their rows, ending at different places in a menu (his word, 2026-11-24: "Leave pills"). The style

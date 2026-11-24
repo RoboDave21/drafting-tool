@@ -572,13 +572,14 @@
     placeSide(xlinePop, xlineBtn); // round 84: placed after its content is filled in
   }
   // the button shows the helper chosen last; its tool is that helper's (so it is blue while that one is in use)
+  // (Line and Cross are both the tool xline: the button shows the cross when that is the kind)
   function showHelperBtn() {
-    const t = helperChoice();
-    if (helperShown === t) return;
-    helperShown = t;
+    const t = helperChoice(), cross = t === 'xline' && DT.xlineKind === 'cross', shown = cross ? 'xcross' : t;
+    if (helperShown === shown) return;
+    helperShown = shown;
     xlineBtn.dataset.tool = t;
-    xlineBtn.innerHTML = svg(TOOL_ICON[t], 20);
-    xlineBtn.title = t === 'snappt' ? 'Snap point: everything snaps to it' : 'Construction line';
+    xlineBtn.innerHTML = svg(TOOL_ICON[shown], 20);
+    xlineBtn.title = t === 'snappt' ? 'Snap point: everything snaps to it' : cross ? 'Construction cross' : 'Construction line';
     if (xlineHover) refreshXlinePop();
   }
   // tools.js setTool (through DT.noteShapeChoice below): X, S, the panel or Space set the helper the button shows

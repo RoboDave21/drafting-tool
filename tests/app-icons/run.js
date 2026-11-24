@@ -35,7 +35,7 @@ const problems = [], log = (p) => { problems.push(p); };
 const PAGE = `window.__ai = (function () {
   const f = document.createElement('iframe'); f.style.display = 'none'; document.body.appendChild(f);
   f.contentWindow.eval(${JSON.stringify(SRC)});
-  f.contentWindow.eval('(' + DT.uiShared.centredNone + ')(window.DraftIcons)'); // round 129: the No fill sign, Astra's drawing moved half a pixel where it must be (js/ui-icons.js)
+  f.contentWindow.eval('(' + DT.uiShared.ownDrawings + ')(window.DraftIcons)'); // round 129: the No fill sign, Astra's drawing moved half a pixel where it must be; round 131: the cross at 20 (js/ui-icons.js)
   const cache = {};
   function ref(id, n) { // the squares Astra's file draws for this icon at n x n screen pixels
     const key = id + '-' + n; if (cache[key]) return cache[key];
@@ -126,7 +126,7 @@ const RESET = `(function(){ DT.setTool('rect'); DT.setTool('triangle'); DT.setEl
     try {
       await b.send('Page.navigate', { url: AU.URL }); await AU.ready(b);
       await b.send('Page.startScreencast', { format: 'jpeg', quality: 10, maxWidth: 200, maxHeight: 200, everyNthFrame: 1 }).catch(() => {});
-      await rb.send('Page.navigate', { url: 'about:blank' }); await sleep(300); await rb.evalJs(SRC + '; 1'); await rb.evalJs('(' + await b.evalJs('String(DT.uiShared.centredNone)') + ')(window.DraftIcons); 1'); all = JSON.parse(await rb.evalJs('JSON.stringify(Object.keys(DraftIcons.drawings))'));
+      await rb.send('Page.navigate', { url: 'about:blank' }); await sleep(300); await rb.evalJs(SRC + '; 1'); await rb.evalJs('(' + await b.evalJs('String(DT.uiShared.ownDrawings)') + ')(window.DraftIcons); 1'); all = JSON.parse(await rb.evalJs('JSON.stringify(Object.keys(DraftIcons.drawings))'));
       for (const th of themes) {
         await b.evalJs('localStorage.setItem("dt.theme", ' + JSON.stringify(th) + '); DT.tabs && DT.tabs.all().forEach(t => t.dirty = false); DT.dirty = false; location.reload(); 1').catch(() => {});
         await sleep(900); await AU.ready(b);

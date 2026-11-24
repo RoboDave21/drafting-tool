@@ -143,7 +143,7 @@ every new icon here.
 | 123 | Height mark: section | `height-section` (20) | `tool hsec` | Callout panel, left toolbar (2 places) |
 | 124 | Height mark: top view | `height-top-view` (20) | `tool htop` | Callout panel, left toolbar (2 places) |
 | 125 | Construction line (small) | `construction-line-16` (16) | `xline` | Helpers panel |
-| 126 | Construction cross | `construction-cross` (16) | `xcross` | Helpers panel |
+| 126 | Construction cross | `construction-cross` (16); in the left toolbar `construction-cross-20` (20, the app's own: the same drawing at the toolbar's size, js/ui-icons.js `ownDrawings`) | `xcross` | Helpers panel; the Helpers button when Cross was picked last |
 | 127 | Snap point (small) | `snap-point-16` (16) | `snappt` | Helpers panel |
 | 128 | Search | `search` (16) | `lens` | Keyboard shortcuts |
 | 129 | Oval | `oval` (20) | `tool oval` | left toolbar |

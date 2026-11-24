@@ -31,7 +31,7 @@ points`, `Move view` | Rectangle, Circle / Oval, polygons, cloud | Line, Polylin
 Conveyor** | Text, Callout, Dimension | **Helpers** (round 90, his wish: text, callouts and dimensions are one group; before,
 Dimension and Helpers were). Helpers is one button with a hover panel `Helpers`: the switch `Line`
 (X), `Cross`, `Snap point` (S), then `Delete all construction lines` and how many there are; the button shows the helper used
-last (by the panel, X, S or Space) and is blue while it is in use. Measure is in the top bar, Cut out of a plan in the Image /
+last (by the panel, X, S or Space; Cross with its own cross, `construction-cross-20`, the panel's drawing at the toolbar's size, js/ui-icons.js) and is blue while it is in use. Measure is in the top bar, Cut out of a plan in the Image /
 PDF group ([images-pdf.md](images-pdf.md)); Cut, Extend, Offset, Resize, Rotate by reference in the style bar's Modify.
 
 **Coordinates:** a zero point per drawing (the first plan or picture of an empty drawing puts it at its bottom-left corner),

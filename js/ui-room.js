@@ -10,10 +10,10 @@
  */
 (function () {
   const DT = window.DT, U = DT.uiShared;
-  // the boxes that follow the rule; not: the tabs (their own rules, css/bars.css), the colour squares, the switch pills
+  // the boxes that follow the rule; not: the left toolbar (every button one square, css/menus.css), the tabs (their own rules, css/bars.css), the colour squares, the switch pills
   // (css/bars.css), the field's list button (it is the field's menu arrow). Rows as wide as their menu (ROWS) keep their
   // width: their padding gives the rooms (the right side only where something stands at the right end: a shortcut)
-  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld, #toolbar button, .pop.open button:not(.chev), .pop.open .fld, ' +
+  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld, .pop.open button:not(.chev), .pop.open .fld, ' +
     'dialog[open] button:not(.chev), dialog[open] .fld, dialog[open] input.num, #toast button';
   const SKIP = '.sw, .seg, .cpStrip, .cpWas'; // (the colour picker's before / now strip: a colour, not a box with content)
   const ROWS = '.menu button, .sizeList button, #setCats button';
