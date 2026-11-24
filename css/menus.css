@@ -96,9 +96,15 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #dlgHelp .actions { align-items: center; margin-top: 12px; }
 #dlgHelp .hHint { margin-right: auto; color: var(--text-3); font-size: 12px; }
 /* the Settings window (settings.js): the categories on the left (the chosen one --sel-bg), the chosen one's rows on the
-   right (a label with a small note under it, its control at the right), Close. Width, padding and row heights are
-   multiples of 4, the pane as high as the tallest category, so the window never changes size. */
-#dlgSettings { width: 640px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; }
+   right (a label with a small note under it, its control at the right), Close. Padding and row heights are multiples of
+   4, the pane as high as the tallest category, so the window never changes size. Larger than the rest of the interface
+   (his wish: "in the settings there is no need" for the small text; about 750 px his number, 752 on his word "something
+   different than 750 if it helps": a multiple of 4, so its edges are whole screen pixels at 125 %): text 14 px (notes and section
+   names 13, the title 16), its switches and buttons 28 px high with 13 / 14 px words; every other window keeps 13 / 24. */
+#dlgSettings { width: 752px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 20px 20px 16px; font-size: 14px; }
+#dlgSettings button, #dlgSettings .fld, #dlgSettings select, #dlgSettings input[type=text] { height: 28px; }
+#dlgSettings button:not(.selBtn) { line-height: 26px; }
+#dlgSettings .seg > button { font-size: 13px; }
 #dlgSettings h3 { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
 #dlgSettings .sBody { display: flex; gap: 24px; }
 #setCats { flex: none; width: 136px; display: flex; flex-direction: column; gap: 4px; }
@@ -108,17 +114,17 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
 #setPane { flex: 1 1 auto; min-width: 0; overflow-y: auto; }
 #setPane .sRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 8px 0; border-top: var(--hair, 1px) solid var(--line-soft); }
 #setPane .sRow:first-child, #setPane .sSec + .sRow, #setPane .sBtns, #setPane .sWide + .sRow { border-top: 0; }
-#setPane .sBtns { min-height: 32px; padding-top: 0; }
+#setPane .sBtns { min-height: 36px; padding-top: 0; }
 #setPane .sWide .sCtl:empty { display: none; }
 #setPane .sWide { padding-bottom: 8px; }
 #setPane .sLbl { min-width: 0; line-height: 20px; }
-#setPane .sNote { color: var(--text-3); font-size: 12px; line-height: 16px; }
+#setPane .sNote { color: var(--text-3); font-size: 13px; line-height: 16px; }
 #setPane .sCtl { flex: none; display: flex; align-items: center; gap: 8px; }
 #setPane .sVal { color: var(--text-2); }
 #setPane .sErr { color: var(--danger); }
 #setPane .sRow.off > * { opacity: var(--off); } /* the browser: what only the app can do, greyed (one fade, like .prow.off), its tip says why */
 #setPane .sRow.off button:disabled { opacity: 1; }
-#setPane .sSec { padding: 16px 0 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-3); }
+#setPane .sSec { padding: 16px 0 0; font-size: 13px; line-height: 16px; font-weight: 600; color: var(--text-3); }
 #setPane .sRow:first-child.sSec, #setPane .sSec:first-child { padding-top: 4px; }
 #setPane .sAbout { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; line-height: 20px; }
 #setPane .sAbout .sName { font-size: 16px; line-height: 24px; font-weight: 600; }

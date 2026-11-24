@@ -555,3 +555,10 @@ nothing else in this file.
 - Own choices: the gaps 4 / 20 (whole at every scaling, the style bar's spacing); a toolbar button's tip level with it, past its open panel as before; START.md's release list replaced by a pointer to open-items.md (its hard limit).
 - Tested: mouse and keys from file:// and the test server at 100 / 125 / 150 % (45 checks each), the desktop app from the project (13), full pixel run (the 25 old problems only) and bars / tips again after the icons, icon test (all the same). Not: render and Text menu tests (no drawing or text change).
 - Open: none.
+
+**Round 138, 2026-11-24: labels keep a little more room to the edges; a larger Settings window.**
+- Agreed: his two wishes and the master chat's list: the label room 0.4 font sizes (was 0.3) on every form, the middle unchanged; Settings about 750 px with text and controls one size up (14 / 13 px, 28 px); then his words: "something different than 750 if it helps".
+- Changed: js/core-text.js (`DT.LABEL_ROOM`, `DT.labelPad`; `DT.labelMid` keeps 0.3 for a free shape's proportions); css/menus.css (`#dlgSettings`); tests/render/reference.json.
+- Own choices: 752 px (a multiple of 4: whole screen pixels at 125 %); the category list keeps its 136 px and 28 px rows; the cloud's margin grows by the same 0.1 font size.
+- Tested: rooms measured on 12 forms x 9 alignments (before 0.29 to 0.32, after 0.38 to 0.42, middles identical); render test (new reference after the diff: only the Silo's bottom label); Text menu test (197 passed); mouse and keys file:// and test server at 100 / 125 / 150 % (51 checks each, PNG and PDF export); Settings pixel test, 7 screens: no problems; the desktop app from the project (31 checks). Not: full pixel run (no bar changed).
+- Open: none.

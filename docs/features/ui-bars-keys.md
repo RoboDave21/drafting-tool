@@ -17,7 +17,7 @@ point"; in a group of its own `Measure` (M, round 84: icon and word, blue while 
 (Settings, Ctrl+comma) left of `?`.
 
 **Settings window** (the gear or Ctrl+comma; Esc, `Close` or a click outside closes it): the categories on the left, the
-chosen one's rows on the right (a label with a small note, its control at the right), always the same size. `General`:
+chosen one's rows on the right (a label with a small note, its control at the right), always the same size: 752 px wide (never wider than the window less 32 px), text 14 px, notes and section names 13 px, the title 16 px, switches and buttons 28 px high with 13 / 14 px words (round 138, his wish: "in the settings there is no need" for the small text; his number 750, 752 on his word "something different than 750 if it helps": a multiple of 4, whole screen pixels at 125 %). Every other bar, menu, panel and window keeps 13 px text and 24 px controls. `General`:
 `Theme` Light | Dark | System. `Files` (round 108): `Reopen last drawings` Off | On, `Clear recent files`, `Add to Greenshot`
 (the result of a click in place of the row's note; [windows-desktop.md](windows-desktop.md)). `Updates`: version, state in plain words, `Check now`, one button
 (`Restart now` / `Install and restart`, greyed while nothing is ready), the last check, `Check for updates automatically`

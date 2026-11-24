@@ -37,10 +37,12 @@
   DT.alignOf = function (s) { return s.align || (s.type === 'text' ? 'left' : 'center'); };
   // top, middle or bottom of a shape's label inside its box; text blocks fit their text, so always middle
   DT.valignOf = function (s) { return ((s.type === 'box' || s.type === 'poly') && s.valign) || 'middle'; }; // a free shape's label too (round 21b)
-  // Space between the frame of a box and its label. A cloud (round 19b, his report "the text reaches into
-  // the cloud") keeps its label inside the bumps, with a margin of its own; other forms as before.
+  // Space between the frame of a box and its label: DT.LABEL_ROOM font sizes (round 138, his report "slightly too close":
+  // 0.4, was 0.3). A cloud (round 19b, his report "the text reaches into the cloud") keeps its label inside the bumps,
+  // with a margin of its own on top of it.
+  DT.LABEL_ROOM = 0.4;
   DT.labelPad = function (s) {
-    const p = DT.fontMm(s) * 0.3;
+    const p = DT.fontMm(s) * DT.LABEL_ROOM;
     if (s.type !== 'box' || s.kind !== 'cloud') return p;
     const d = DT.cloudDepth(s);
     return p + d + Math.max((s.strokeWidth || 0) * 2, d * 0.5);
@@ -59,7 +61,7 @@
   // middle (x only when centred: a left or right label keeps its side), top and bottom as before (DT.labelOffset).
   DT.labelMid = function (s) {
     if (s.type === 'poly') {
-      const f = DT.polyFrame(s), z = DT.textExtent(s), pad = DT.labelPad(s);
+      const f = DT.polyFrame(s), z = DT.textExtent(s), pad = DT.fontMm(s) * 0.3; // the label's proportions as round 133 measured them: the middle stays (round 138)
       const m = DT.areaMiddle && DT.areaMiddle(s, f.rot || 0, (z.w + 2 * pad) / (z.h + 2 * pad));
       return m ? DT.rot(m.x - f.x, m.y - f.y, -(f.rot || 0)) : { x: 0, y: 0 };
     }
@@ -73,7 +75,7 @@
   };
   // Round 134 (his report: "align top and left: the padding on the left is larger than on the top"): a label aligned to an
   // edge keeps the same free room to it, measured from the letters' ink: the top of the capitals (the first line), the
-  // baseline (the last line), the first and the last letter (of the line reaching furthest). The room is DT.labelPad (0.3
+  // baseline (the last line), the first and the last letter (of the line reaching furthest). The room is DT.labelPad (DT.LABEL_ROOM
   // font sizes, a cloud its own). In a form that is not a rectangle the label then moves in, away from the edges it is
   // aligned to, until its letters have that room to the slanted or round outline too (the nearest such place; top and
   // bottom centred straight down or up, middle-left and middle-right straight sideways). The middle stays (round 133).

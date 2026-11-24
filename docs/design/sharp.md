@@ -14,7 +14,7 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
 
 **The rules** (every new tool, icon, field, menu, panel, dialog):
 1. **Heights of controls are multiples of 4 CSS px.** Fields, buttons, switch tracks, on / off tiles, size lists:
-   **24 px high** (his choice). **Widths:** a box that holds something is as wide as its content and its even room
+   **24 px high** (his choice); in the Settings window **28 px** (his wish, [ui-bars-keys.md](../features/ui-bars-keys.md), "Settings window"). **Widths:** a box that holds something is as wide as its content and its even room
    ([guidelines.md](guidelines.md), "Even room", his rule of round 129, which wins over the old "widths in multiples of
    4"), in whole screen pixels at each scaling (js/ui-room.js); fields keep their widths ([fields.md](fields.md)). Icon
    buttons at least **24 × 24** (`.btns button`, Lock: never narrower than high); picture tiles

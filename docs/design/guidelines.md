@@ -31,7 +31,7 @@ soft menus, hover panels, the bars; the rule "Sharp at every scaling" has its ow
   hatch's `Auto`): a `.togs` row of tiles, 28 × 24 px, `--seg-track` grey, 6 px corners, 4 px apart, `--btn-hover` under
   the mouse, `--sel-bg` when on, from the control column like the switches. Never several
   on / off settings in one switch track: it reads as "only one". **In the Settings window** an on / off row is an
-  `Off | On` switch, so every row of the list reads alike ([ui-bars-keys.md](../features/ui-bars-keys.md), "Settings window"). **Auto among sizes:** where Auto and fixed sizes exclude
+  `Off | On` switch, so every row of the list reads alike; its text and controls are one size up (14 px, 28 px high; his wish of round 138) ([ui-bars-keys.md](../features/ui-bars-keys.md), "Settings window"). **Auto among sizes:** where Auto and fixed sizes exclude
   each other, Auto is the first choice of the same switch (`Width`: a pill `A` before the samples, its tip says Auto) or
   the first entry of the list (`Auto · 3.5 mm`), and the field shows the size it gives greyed ([fields.md](fields.md)); a
   menu with no switch of sizes keeps an on / off tile (the hatch's `Auto`).
