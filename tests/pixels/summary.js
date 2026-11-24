@@ -19,7 +19,7 @@ module.exports = function (R) {
   const items = {}; // category -> key -> { level, values: {scale theme: v} }
   const put = (cat, level, key, sc, v) => {
     const kn = KNOWN.find((k) => k[0].test(key));
-    if (kn && level === 'problem' && (cat.indexOf('not in the middle') >= 0 || (cat.indexOf('free room') === 0 && /widthBtns/.test(key)))) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
+    if (kn && level === 'problem' && (cat.indexOf('not in the middle') >= 0 || (cat.indexOf('free room') === 0 && /widthBtns|recentList/.test(key)))) { level = 'check'; key += '  [known: ' + kn[1] + ']'; }
     const c = (items[cat] = items[cat] || {}), it = (c[key] = c[key] || { level: 'check', v: {} });
     if (level === 'problem') it.level = 'problem';
     it.v[sc] = v;

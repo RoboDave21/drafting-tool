@@ -478,3 +478,10 @@ nothing else in this file.
 - Own choices: a flat thing alone (line sample, dash, arrowhead) stays centred like the arrow; a field keeps its width, its value counts as a 0; a word is placed by under half a pixel where its edges are clear.
 - Tested: bars before: 57 PROBLEMs of the new check, now none in the top and style bar (1 px checks: a letter's soft edge, value fields); full pixel run (shared styling): the other 28 problems are the old ones, Settings' "On" did not repeat; icon test all the same; mouse test on the test server and file:// at 100 / 125 / 150 %. Not: render, Text menu tests (not theirs).
 - Open: none.
+
+**Round 129b, 2026-11-23: Even room in the tool buttons, menus and panels.**
+- Agreed: the brief's second area: the left tool buttons, the menus and panels that open from the bars, the right-click menus, by the rule of round 129.
+- Changed: js/ui-room.js (`ROOM_SEL` adds the toolbar and open menus and panels, `ROWS` keep their width; an icon first is moved onto whole pixels exactly), ui-pixels.js (the toolbar's buttons put on whole pixels), css/menus.css (the toolbar centres its buttons); tests/pixels (rows, a submenu's arrow, stacked lines, the pills outside the style bar not measured).
+- Own choices: menu rows keep the menu's width and get the room by their padding (the right side only for a shortcut or a submenu's arrow); the toolbar's buttons each as wide as their icon needs (34 to 40 px at 100 %), the bar 4 px wider; the switch pills in menus stay as they are (his question).
+- Tested: before: the toolbar, menus, panels and right-click menus failed the check; now none there (1 px checks: letters' soft edges, the Recent list's second lines); full pixel run (shared styling): 66 room problems left, all in the windows (129c), the other 25 old ones (array, conveyor, pipe table, colour picker); icon test all the same; Text menu test (its tiles changed) from file:// and the test server; mouse test on both at 100 / 125 / 150 %. Not: render test.
+- Open: should the switch pills in menus and panels follow the rule too (questions-for-david.md)?

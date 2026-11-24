@@ -79,8 +79,15 @@ the icon itself ... So essentially you have the same border around all of the ic
   dark.
 - **How:** js/ui-room.js works it out from what is drawn (an icon's squares; a word drawn on a canvas at its real size and
   fraction of a pixel, in the interface font with its letter forms) before `snapIcons` puts the boxes on whole pixels
-  ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar and the style bar). A new box there follows the rule
-  by itself. The pixel test measures it on every box of every screen ([testing.md](../testing.md)).
+  ([sharp.md](sharp.md), rule 4); the boxes: `ROOM_SEL` (the top bar, the style bar, the left toolbar, every open menu
+  and panel). A new box there follows the rule by itself. A row as wide as its menu (`ROWS`: the menus' entries, the
+  right-click menu, the lists) keeps its width: its padding gives the rooms, the right one only where something stands
+  at its right end (a shortcut, a submenu's arrow). The left toolbar's buttons are each as wide as their icon needs, in
+  the middle of the bar.
+- **Not (yet) sized by it:** the pills of the switches in menus, panels and windows (text options, picture tiles, the
+  pipe sizes): they fill their grey track (row "Soft menus"); the rule would make each pill as wide as its content and
+  the tracks shorter than their rows: his question ([questions-for-david.md](../questions-for-david.md)). The style
+  bar's switches follow it (their line samples, dashes and arrowheads are flat things in the middle; `A` a square). The pixel test measures it on every box of every screen ([testing.md](../testing.md)).
 
 ## Tooltips
 

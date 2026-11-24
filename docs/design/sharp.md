@@ -18,7 +18,8 @@ scalings (4 → 4 / 5 / 6); multiples of 2 only at 100 / 150 %; odd sizes only a
    ([guidelines.md](guidelines.md), "Even room", his rule of round 129, which wins over the old "widths in multiples of
    4"), in whole screen pixels at each scaling (js/ui-room.js); fields keep their widths ([fields.md](fields.md)). Icon
    buttons at least **24 × 24** (`.btns button`, Lock: never narrower than high); picture tiles
-   (icon over word) may be taller. The left toolbar's buttons 36 px wide and at most 36 px high (ui-pixels.js
+   (icon over word) may be taller. The left toolbar's buttons each as wide as its icon and its even room (34 to 40 px at 100 %, in the middle of the
+   bar; round 129b) and at most 36 px high (ui-pixels.js
    `fitToolbar` makes them lower on a short window, down to about 24 px, in whole screen pixels, with as many free pixels above the 20 px icon as
    below it). The tabs 32 px, the tab row 8 + 32.
 2. **Bars are a whole number of screen pixels high**, so everything below starts on whole pixels: padding and row gaps in

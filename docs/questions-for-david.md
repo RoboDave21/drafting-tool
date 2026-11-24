@@ -12,6 +12,12 @@ files ("Confirmed by David, 2026-11-07"), the changes he decided are rounds 73 t
 
 New questions go here.
 
+- **Round 129b, the switch pills in menus and panels:** the even room is in every button and field now, but not yet in
+  the pills of the switches inside menus, panels and windows (Left / Centre / Right, Off / On, the picture tiles, the
+  pipe sizes): they share their grey track evenly and fill it to the row's end (your look of round 37). With the rule
+  each pill would be only as wide as its word or picture plus the room, so the tracks would end at different places in
+  a menu. Should the pills follow the rule too, or stay filling their track?
+
 - **Round 128b, the Fill button of a picture or PDF:** in the style bar's Image / PDF row the `Fill` button's content sits
   half a screen pixel right of the middle at 100 %, 1 at 125 %, 1.5 at 150 % (measured). Move it into the middle, or leave it?
 - **Round 110, the Array panel's fields in mm:** in a drawing in mm, `Diameter` and the centre's `X` / `Y` do not fit 6

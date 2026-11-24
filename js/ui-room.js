@@ -11,18 +11,19 @@
 (function () {
   const DT = window.DT, U = DT.uiShared;
   // the boxes that follow the rule; not: the tabs (their own rules, css/bars.css), the colour squares, the switch pills
-  // (css/bars.css), the field's list button (it is the field's menu arrow)
-  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld';
-  const SKIP = '.sw, .seg';
+  // (css/bars.css), the field's list button (it is the field's menu arrow). Rows as wide as their menu (ROWS) keep their
+  // width: their padding gives the rooms (the right side only where something stands at the right end: a shortcut)
+  const ROOM_SEL = '#topbar > button, #topbar > .fld, #stylebar button:not(.chev), #stylebar .fld, #toolbar button, .pop.open button:not(.chev), .pop.open .fld';
+  const SKIP = '.sw, .seg, .cpStrip, .cpWas'; // (the colour picker's before / now strip: a colour, not a box with content)
+  const ROWS = '.menu button, .sizeList button';
   const INK = 0.4; // a pixel counts as ink from 40 % of the strongest, as tests/pixels measures (a half-covered edge does not)
 
   // an icon's ink: the squares of its drawing at this scaling with at least 40 % of the strongest opacity, [x0, y0, x1, y1]
   const iconInk = {};
   function inkOfIcon(svg) {
-    const use = svg && svg.firstElementChild, id = use && use.getAttribute('href');
-    if (!id) return null;
-    if (iconInk[id]) return iconInk[id];
-    const g = document.getElementById(id.slice(1));
+    const use = svg && svg.firstElementChild, id = use && use.localName === 'use' && use.getAttribute('href');
+    if (id && iconInk[id]) return iconInk[id];
+    const g = id ? document.getElementById(id.slice(1)) : use; // (the icon test puts the squares themselves in its place)
     if (!g) return null;
     const paths = Array.from(g.querySelectorAll('path')), op = function (p) { return +p.getAttribute('fill-opacity') || 0; };
     const max = Math.max.apply(null, paths.map(op).concat(0));
@@ -32,7 +33,9 @@
       const re = /M(\d+) (\d+)h(\d+)/g, s = p.getAttribute('d'); let m;
       while ((m = re.exec(s))) { const x = +m[1], y = +m[2]; x0 = Math.min(x0, x); x1 = Math.max(x1, x + +m[3]); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
     });
-    return (iconInk[id] = x1 < 0 ? null : [x0, y0, x1, y1]);
+    const ink = x1 < 0 ? null : [x0, y0, x1, y1];
+    if (id) iconInk[id] = ink;
+    return ink;
   }
 
   // a word drawn on a canvas at its real size in screen px, from the same fraction of a pixel: its ink [left, right] in
@@ -121,8 +124,9 @@
       const v = c.textContent, a = v.search(/\S/); if (a < 0) return null;
       const rg = document.createRange(); rg.setStart(c, a); rg.setEnd(c, v.replace(/\s+$/, '').length);
       const rs = Array.from(rg.getClientRects()).filter(function (q) { return q.width > 0; });
-      if (rs.length !== 1) return null; // a word over two lines is not a box of this rule
-      const n = out.length; word(v.trim(), rs[0].left, rs[0].right, rs[0].top, rs[0].height, cs, kind);
+      if (!rs.length || rs.some(function (q) { return Math.abs(q.top - rs[0].top) > 1; })) return null; // a word over two lines is not a box of this rule (a name cut with … is one line)
+      const right = Math.min(Math.max.apply(null, rs.map(function (q) { return q.right; })), c.parentElement.getBoundingClientRect().right);
+      const n = out.length; word(v.trim(), rs[0].left, right, rs[0].top, rs[0].height, cs, kind);
       return out.length > n ? out.pop() : null;
     };
     const walk = function (n, arrow) {
@@ -147,8 +151,8 @@
         }
         if (c.localName === 'draft-pixel-icon') {
           const svg = c.firstElementChild, ink = inkOfIcon(svg); if (!ink) continue;
-          const q = svg.getBoundingClientRect(), x = Math.round(relX(q.left)), y = Math.round(relY(q.top));
-          out.push({ t: arrow ? 'arrow' : 'icon', x0: x + ink[0], x1: x + ink[2], y0: y + ink[1], y1: y + ink[3] });
+          const q = svg.getBoundingClientRect(), xr = relX(q.left - (+c.dataset.ax || 0)), x = Math.round(xr), y = Math.round(relY(q.top)); // (where it is before ui-pixels.js moves it onto whole pixels)
+          out.push({ t: arrow ? 'arrow' : 'icon', x0: x + ink[0], x1: x + ink[2], y0: y + ink[1], y1: y + ink[3], xr: xr, ix: ink });
           continue;
         }
         if (c.localName === 'input') { // a field's value: its digits counted as a 0, so the room never changes with the value
@@ -157,7 +161,7 @@
           word('0', x0, x0 + cx.measureText('0').width, q.top + parseFloat(cs.paddingTop) + (lh - u.h) / 2, u.h, cs, 'value');
           continue;
         }
-        walk(c, arrow || c.classList.contains('chev'));
+        walk(c, arrow || c.classList.contains('chev') || (c.classList.contains('kb') && !!c.querySelector('draft-pixel-icon'))); // the field's list button, a submenu's arrow
       }
     };
     walk(box, false);
@@ -178,6 +182,7 @@
   // a thing moved right by s screen px: its ink edges, and for a word how clear they are (an icon's picture is put on the
   // nearest whole pixels, ui-pixels.js)
   function at(it, s) {
+    if (it.xr != null) { const x = Math.round(it.xr + s - 1e-3); return { x0: x + it.ix[0], x1: x + it.ix[2], mL: 1, mR: 1 }; } // an icon: on the nearest whole pixel
     if (it.txt == null) { const n = it.t === 'arrow' && it.after ? s : Math.round(s); return { x0: it.x0 + n, x1: it.x1 + n, mL: 1, mR: 1 }; }
     if (it.wide && it.wide !== it) { const a = at(Object.assign({}, it, { wide: null }), s), b = at(it.wide, s); return a && b && { x0: a.x0, x1: b.x1, mL: a.mL, mR: b.mR }; }
     let o = it.o + s, e = it.e + s;
@@ -199,19 +204,30 @@
     const pl = clip ? parseFloat(cs.borderLeftWidth) * d : 0, pt = clip ? parseFloat(cs.borderTopWidth) * d : 0;
     const W = Math.round(r.width * d - 2 * pl), H = Math.round(r.height * d - 2 * pt);
     const its = items(box, r, d, pl, pt); if (!its.length) return null;
-    const first = its[0], last = its[its.length - 1];
+    let first = its[0]; const last = its[its.length - 1];
+    if (first.txt != null) first = its.filter(function (q) { return q.txt != null && Math.abs(q.o - its[0].o) < 1.5 * d; }).reduce(function (a, b) { return a.y0 <= b.y0 ? a : b; }); // the top line of a stack
     if (first.t === 'arrow') return null;
     // a flat thing alone (a line sample, a dash pattern, an arrowhead: at most 0.6 as high as wide) takes, like the menu
     // arrow, the room of the opposite side: it stays centred
     if (its.length === 1 && first.t === 'icon' && first.y1 - first.y0 <= 0.6 * (first.x1 - first.x0)) return null;
     const room = function (it) { return Math.min(it.y0, H - it.y1); };
     const word = function (it) { return it && it.txt != null; };
-    const L = room(first), field = box.classList.contains('fld'), arrow = last.t === 'arrow' && its.length > 1;
+    // lines of text one over the other at the left edge (a name over its folder) are one thing: from the top of the first
+    // to the base line of the last
+    const stack = [first].concat(its.filter(function (q) { return q !== first && q.txt != null && first.txt != null && Math.abs(q.o - first.o) < 1.5 * d && q.y0 > first.y1 - 2; }));
+    const lastLine = stack[stack.length - 1];
+    const L = stack.length > 1 ? Math.min(first.y0, H - lastLine.y1) : room(first), field = box.classList.contains('fld') || box.matches(ROWS), arrow = last.t === 'arrow' && its.length > 1;
     const end = arrow ? its[its.length - 2] : last; // the thing that ends the content (before the arrow)
     const p = { box: box, cs: cs, d: d, W: W, H: H, gap: 0, field: field, arrow: arrow ? (last.after ? 'after' : 'chev') : null };
     // the left side: the first thing L from the edge, its edges clear
-    const dl = clearest(function (s) { const q = at(first, s); return Math.min(q ? (word(first) ? q.mL : 1) : -1, !field && word(end) ? ((at(end, s) || {}).mR || -1) : 1); });
-    p.shift = dl + (L - at(first, dl).x0);
+    const dl = clearest(function (s) {
+      const q = at(first, s);
+      if (its.some(function (it) { return it.xr != null && at(it, s).half; })) return -2; // an icon on a half pixel: not there
+      return Math.min(q ? (word(first) ? q.mL : 1) : -1, !field && word(end) ? ((at(end, s) || {}).mR || -1) : 1);
+    });
+    // an icon first: moved so that its picture starts on a whole pixel exactly (nothing left to round, so the same every time)
+    p.shift = first.xr != null ? L - first.ix[0] - first.xr : dl + (L - Math.min.apply(null, stack.map(function (q) { return at(q, dl).x0; })));
+    if (field && box.matches(ROWS) && !(cs.justifyContent === 'space-between' && its.length > 1 && last.x0 > W / 2)) { p.dr = 0; return p; } // a row: only its left side, unless a shortcut or an arrow stands at its right end
     if (!field) {
       const e = at(end, p.shift);
       if (arrow) {
@@ -224,10 +240,11 @@
     // a field keeps its width: the unit (and the list button) keep their place at the right end; the unit moves left by G
     // when the padding on the right (or the list button's space before it) grows by G
     const R = arrow ? L : room(last);
+    if (last.t === 'value') { p.dr = 0; return p; } // nothing at its right end (a count, a colour code): only its left side
     if (arrow) {
       p.dr = R - (W - last.x1); // the list button R from the edge
       const m = word(end) ? -clearest(function (s) { const q = at(end, s); return q ? q.mR : -1; }) : 0;
-      p.gap = m + (L - (last.x0 - at(end, -m).x1)); // and L after the unit
+      p.gap = box.matches(ROWS) ? 0 : m + (L - (last.x0 - at(end, -m).x1)); // and L after the unit (a row: the arrow at its end)
     } else {
       const m = word(last) ? -clearest(function (s) { const q = at(last, s); return q ? q.mR : -1; }) : 0;
       p.dr = m + (R - (W - at(last, -m).x1));
@@ -251,7 +268,7 @@
     if (p.field) { // a field keeps its width (docs/design/fields.md): its letter and its unit move instead
       if (Math.abs(p.shift) < 0.01 && Math.abs(p.dr) < 0.01 && Math.abs(p.gap) < 0.01) return false; // already so
       ch = set(b, { 'padding-left': px(parseFloat(cs.paddingLeft) + p.shift / d), 'padding-right': px(parseFloat(cs.paddingRight) + p.dr / d) });
-      if (p.gap) { const c = b.querySelector('.chev'); ch = set(c, { 'margin-left': px((parseFloat(getComputedStyle(c).marginLeft) || 0) + p.gap / d) }) || ch; }
+      if (p.gap) { const c = b.querySelector('.chev'); if (c) ch = set(c, { 'margin-left': px((parseFloat(getComputedStyle(c).marginLeft) || 0) + p.gap / d) }) || ch; }
     } else {
       let W = Math.round(p.right), extra = 0;
       if (W < p.H) { extra = p.H - W; W = p.H; } // never narrower than high: the rest on both sides, an odd pixel on the right
@@ -266,7 +283,7 @@
   }
   // a box whose content, classes and own sizes are as when it was last worked out is left alone (the bars are refreshed often)
   const seen = new WeakMap();
-  const sig = function (b, d) { return d + '|' + b.className + '|' + b.innerHTML + '|' + b.style.cssText.replace(/(^|;)\s*(position|left|top):[^;]*/g, ''); };
+  const sig = function (b, d) { return d + '|' + b.getClientRects().length + '|' + b.className + '|' + b.innerHTML + '|' + b.style.cssText.replace(/(^|;)\s*(position|left|top):[^;]*/g, ''); };
   U.evenRoom = function (d) {
     if (face && !face.ok) return; // until the canvas has the interface font (then body gets roomFont, which snaps again)
     const boxes = Array.from(document.querySelectorAll(ROOM_SEL)).filter(function (b) { return !b.closest(SKIP) && seen.get(b) !== sig(b, d); });

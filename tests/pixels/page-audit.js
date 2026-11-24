@@ -79,7 +79,7 @@
           if (out.length > n0) out[out.length - 1].extra = Math.max(0, Math.round((Math.max(...rr) - out[out.length - 1].x1 / d) * d));
           continue;
         }
-        walk(c, arrow || c.classList.contains('chev'));
+        walk(c, arrow || c.classList.contains('chev') || (c.classList.contains('kb') && !!c.querySelector('draft-pixel-icon')));
       }
     };
     walk(box, false);
@@ -123,7 +123,7 @@
         const ctl = c && (c.matches('.fld, button, .seg, .togs, .sw') ? c : c.querySelector('.fld, button, .seg, .togs, .sw'));
         rec.ctl = ctl ? box(ctl, ctl.matches('.seg') ? 0 : 0) : null; rec.ctlName = ctl ? name(ctl) : '';
       }
-      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile') && !e.matches('.chev, #tabbar *')) { rec.items = A.items(e); rec.row = e.matches(ROWS); try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
+      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile') && !e.matches('.chev, #tabbar *') && !(kind === 'option' && !e.closest('#stylebar')) && !e.closest('.cpStrip, .cpWas')) { rec.items = A.items(e); rec.row = e.matches(ROWS); rec.rowEnd = rec.row && getComputedStyle(e).justifyContent === 'space-between'; try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
       rec.parentKey = e.parentElement ? name(e.parentElement) + '@' + Math.round(e.parentElement.getBoundingClientRect().top) : '';
       LIST.push(rec); rec.el = e;
     };
@@ -246,12 +246,13 @@
           const inkOf = its.map((it, k) => {
             const a = Math.max(P.l + 1, Math.floor(k ? Math.max(it.x0 - 1, (its[k - 1].x1 + it.x0) / 2) : it.x0 - 2)), b = Math.min(P.r - 1, Math.ceil(k < its.length - 1 ? Math.min(it.x1 + 1, (it.x1 + its[k + 1].x0) / 2) : it.x1 + 2));
             if (b <= a) return null;
-            const t0 = thr; thr = own2(a, b); const v = ink(a, b, P.t + 1, P.b - 1); thr = t0; return v;
+            const y0 = it.t === 'text' ? Math.max(P.t + 1, Math.floor(it.y0) - 1) : P.t + 1, y1 = it.t === 'text' ? Math.min(P.b - 1, Math.ceil(it.y1) + 1) : P.b - 1; // a word: its own line (lines one over the other)
+            const t0 = thr; thr = own2(a, b); const v = ink(a, b, y0, y1); thr = t0; return v;
           });
           const vr = (k) => { // free room above and below the k-th item: an icon its ink; a word from the top of its capitals to its base line
             const it = its[k], v = inkOf[k]; if (!v) return null;
             if (it.t !== 'text' && it.t !== 'value') return [v.y0 - P.t, P.b - v.y1];
-            const s = it.txt || '', base = /[A-Za-z0-9]/.test(s) ? (/[gjpqy,;]/.test(s) ? v.base : v.y1) : Math.round(it.base || v.y1);
+            const s = it.txt || '', base = /[A-Za-z0-9]/.test(s) && !/[gjpqy,;]/.test(s) ? v.y1 : Math.round(it.base || v.y1); // a word with g, p, y: its base line from the font
             const top = it.capH ? base - it.capH : v.y0; // the top of the capitals of its size (rule 4: every word of one size counts the same)
             return [top - P.t, P.b - base];
           };
@@ -260,7 +261,8 @@
           // and below; like the menu arrow it takes the room of the opposite side: it is centred (the left / right check above)
           const flat = (k) => its[k].t === 'flat' || (its[k].t === 'icon' && inkOf[k] && (inkOf[k].y1 - inkOf[k].y0) <= 0.6 * (inkOf[k].x1 - inkOf[k].x0));
           if (its.length === 1 && flat(0)) its.length = 0;
-          const lead = !its.length || its[0].t === 'arrow' || its[0].t === 'flat' ? null : 0;
+          let lead = !its.length || its[0].t === 'arrow' || its[0].t === 'flat' || its.every((q) => q.t === 'pic') ? null : 0; // (a colour strip on a canvas: not content of this rule)
+          if (lead === 0 && its[0].t === 'text') its.forEach((q, k) => { if (q.t === 'text' && Math.abs(q.x0 - its[0].x0) < 1.5 * dpr && q.y0 < its[lead].y0) lead = k; }); // the top line of a stack
           // a field's value counts as a 0 (its digits are all as wide; ui-room.js places it so): another first digit is
           // measured where a 0 would start (the difference of their left edges, drawn on a canvas)
           let d0 = 0;
@@ -268,10 +270,17 @@
             const x = document.createElement('canvas').getContext('2d'); x.font = its[lead].font.replace(/Inter,/, 'AudT,');
             d0 = Math.round(x.measureText('0').actualBoundingBoxLeft - x.measureText(its[lead].txt[0]).actualBoundingBoxLeft);
           }
-          if (lead != null && inkOf[lead] && !(its[lead].lines > 1)) { const q = vr(lead); if (q) room.l = { room: inkOf[lead].x0 - P.l - d0, want: Math.min(q[0], q[1]), vr: q, what: its[lead].t + (d0 ? ' (as a 0: ' + d0 + ')' : '') }; }
+          // lines one over the other at the left edge (a name over its folder): one thing, from the first's top to the last's base line
+          const stk = lead == null ? [] : its.map((q, k) => k).filter((k) => k !== lead && its[k].t === 'text' && its[lead].t === 'text' && Math.abs(its[k].x0 - its[lead].x0) < 1.5 * dpr && its[k].y0 > its[lead].y0 + 2 && inkOf[k]);
+          if (lead != null && inkOf[lead] && stk.length) { const a = vr(lead), b = vr(stk[stk.length - 1]); if (a && b) room.l = { room: Math.min(inkOf[lead].x0, ...stk.map((k) => inkOf[k].x0)) - P.l, want: Math.min(a[0], b[1]), vr: [a[0], b[1]], what: 'lines' }; }
+          else if (lead != null && inkOf[lead] && !(its[lead].lines > 1)) { const q = vr(lead); if (q) room.l = { room: inkOf[lead].x0 - P.l - d0, want: Math.min(q[0], q[1]), vr: q, what: its[lead].t + (d0 ? ' (as a 0: ' + d0 + ')' : '') }; }
+          if (e.rowEnd && its.length > 1 && inkOf[l] && inkOf[l].x0 > (P.l + P.r) / 2) { // a row with a shortcut or a submenu's arrow at its right end
+            const q = its[l].t === 'arrow' ? null : vr(l), w = q ? Math.min(q[0], q[1]) : room.l ? room.l.want : null;
+            if (w != null) room.r = { room: P.r - inkOf[l].x1, want: w, vr: q, what: its[l].t };
+          }
           if (!e.row && its.length) {
             if (its[l].t === 'arrow' && l > 0 && inkOf[l] && inkOf[l - 1]) room.arrow = { gap: inkOf[l].x0 - inkOf[l - 1].x1 - (its[l - 1].extra || 0), right: P.r - inkOf[l].x1, want: room.l ? room.l.want : null };
-            else if (its[l].t !== 'flat' && its[l].t !== 'arrow' && inkOf[l] && !(its[l].lines > 1)) { const q = vr(l); if (q) room.r = { room: P.r - inkOf[l].x1, want: Math.min(q[0], q[1]), vr: q, what: its[l].t }; }
+            else if (its[l].t !== 'flat' && its[l].t !== 'arrow' && !(its[l].t === 'value' && l) && inkOf[l] && !(its[l].lines > 1)) { const q = vr(l); if (q) room.r = { room: P.r - inkOf[l].x1, want: Math.min(q[0], q[1]), vr: q, what: its[l].t }; }
           }
           if (room.l || room.r || room.arrow) { res.room = room; room.wh = [P.r - P.l, P.b - P.t]; room.its = its.map((it, k) => [it.t, +it.x0.toFixed(2), +it.x1.toFixed(2), inkOf[k] ? [inkOf[k].x0, inkOf[k].y0, inkOf[k].x1, inkOf[k].y1] : null]); room.P = [P.l, P.t, P.r, P.b]; room.pred = e.pred; }
         }

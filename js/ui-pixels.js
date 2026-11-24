@@ -24,7 +24,7 @@
   // inside them. Also the round 37g fix of the 1/64 px jitter: the move the browser really made is read back (data-ax /
   // data-ay), a box already within 0.02 screen px of a whole pixel is left alone, and the move is asked a little away from
   // zero (the browser places in 1/64 px steps and rounds towards zero).
-  const BOX_SEL = '#topbar > button, #topbar > .fld, #stylebar .seg, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open .seg, .pop.open button, .pop.open .fld, .pop.open .plbl, dialog[open] .seg, dialog[open] button, dialog[open] .fld'; // round 52: the switch tracks too (their options inside them come second)
+  const BOX_SEL = '#topbar > button, #topbar > .fld, #toolbar > button, #stylebar .seg, #stylebar button, #stylebar .fld, #stylebar .grp > label, .pop.open .seg, .pop.open button, .pop.open .fld, .pop.open .plbl, dialog[open] .seg, dialog[open] button, dialog[open] .fld'; // round 52: the switch tracks too (their options inside them come second)
   const SQUARE_SEL = '#stylebar .sw > *, .pop.open .sw > *', ICON_SEL = '#topbar draft-pixel-icon, #stylebar draft-pixel-icon, #toolbar draft-pixel-icon, .pop.open draft-pixel-icon';
   function placeOnPixels(list, dpr) {
     const plan = [];
