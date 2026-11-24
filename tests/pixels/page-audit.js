@@ -129,7 +129,7 @@
         const ctl = c && (c.matches('.fld, button, .seg, .togs, .sw') ? c : c.querySelector('.fld, button, .seg, .togs, .sw'));
         rec.ctl = ctl ? box(ctl, ctl.matches('.seg') ? 0 : 0) : null; rec.ctlName = ctl ? name(ctl) : '';
       }
-      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile' || kind === 'input') && !e.matches('.chev, #tabbar *') && !(kind === 'option' && !e.closest('#stylebar')) && !e.closest('.cpStrip, .cpWas, #toolbar')) { rec.items = A.items(e); rec.row = e.matches(ROWS); rec.rowEnd = rec.row && getComputedStyle(e).justifyContent === 'space-between'; rec.roomMin = +e.dataset.roomMin || 0; try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
+      if ((kind === 'button' || kind === 'field' || kind === 'option' || kind === 'tile' || kind === 'input') && !e.matches('.chev, #tabbar *') && !(kind === 'option' && !e.closest('#stylebar')) && !e.closest('.cpStrip, .cpWas, #toolbar')) { rec.items = A.items(e); rec.row = e.matches(ROWS); rec.rowEnd = rec.row && getComputedStyle(e).justifyContent === 'space-between'; rec.roomMin = +e.dataset.roomMin || 0; rec.roomGroup = e.dataset.roomGroup || ''; try { const U = DT.uiShared.evenRoom; if (U && U.items) { const r = e.getBoundingClientRect(); rec.pred = U.items(e, r, dpr, 0, 0).map((q) => [q.t, q.x0, q.x1, q.y0, q.y1]); } } catch (x) { rec.pred = String(x); } /* what ui-room.js works out for the box (report.json: room.pred) */ } // round 129: the even room
       rec.parentKey = e.parentElement ? name(e.parentElement) + '@' + Math.round(e.parentElement.getBoundingClientRect().top) : '';
       LIST.push(rec); rec.el = e;
     };
@@ -293,7 +293,7 @@
             if (e.kind === 'button' && room.l && room.r && l > 0 && ((its[0].t === 'icon' && its[l].t === 'text') || (its[0].t === 'text' && its[l].t === 'icon'))) room.l.want = room.r.want = Math.max(room.l.want, room.r.want);
             if (e.roomMin && room.l && room.r) room.r.want = Math.max(room.r.want, room.l.want);
           }
-          if (room.l || room.r || room.arrow) { res.room = room; room.wh = [P.r - P.l, P.b - P.t]; room.its = its.map((it, k) => [it.t, +it.x0.toFixed(2), +it.x1.toFixed(2), inkOf[k] ? [inkOf[k].x0, inkOf[k].y0, inkOf[k].x1, inkOf[k].y1] : null]); room.P = [P.l, P.t, P.r, P.b]; room.pred = e.pred; }
+          if (room.l || room.r || room.arrow) { res.room = room; room.wh = [P.r - P.l, P.b - P.t]; room.group = e.roomGroup || ''; /* round 144b: as wide as the widest of its group */ room.its = its.map((it, k) => [it.t, +it.x0.toFixed(2), +it.x1.toFixed(2), inkOf[k] ? [inkOf[k].x0, inkOf[k].y0, inkOf[k].x1, inkOf[k].y1] : null]); room.P = [P.l, P.t, P.r, P.b]; room.pred = e.pred; }
         }
         // where each icon's ink sits in its button (vOff / hOff, as for text); round 124: no measure of sharpness (Astra's drawings
         // decide their own soft pixels; tests/app-icons/run.js compares them with Astra's)

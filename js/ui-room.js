@@ -4,7 +4,8 @@
  * at its left edge as much free room to that edge as the thing has above and below itself, the thing at its right edge the
  * same; the small menu arrow takes the room of the left side before it and after it (three equal spaces). The box is
  * sized around its content (the content is not nudged), in whole screen pixels at every scaling, and never narrower than
- * high. Worked out in screen pixels from what is really drawn: an icon's squares (js/drafting-icons.js keeps each drawing
+ * high; boxes with the same data-room-group all as wide as the widest of them (round 144b: New, Open, Save, Save as).
+ * Worked out in screen pixels from what is really drawn: an icon's squares (js/drafting-icons.js keeps each drawing
  * as runs of screen pixels), a word's letters drawn once on a canvas at the same size and fraction of a pixel. Called by
  * ui-pixels.js snapNow before the boxes are put on whole pixels. The rule: docs/design/guidelines.md, "Even room".
  */
@@ -292,6 +293,7 @@
     } else {
       let W = Math.round(p.right), extra = 0;
       if (W < p.H) { extra = p.H - W; W = p.H; } // never narrower than high: the rest on both sides, an odd pixel on the right
+      if (W < (p.minW || 0)) { extra += p.minW - W; W = p.minW; } // a group: as wide as its widest, the rest on both sides too
       const pad = cs.backgroundClip === 'padding-box' ? parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) : 0;
       const props = { 'box-sizing': 'border-box', 'min-width': '0px', 'justify-content': 'flex-start', 'text-align': 'left', 'padding-right': '0px',
         'padding-left': px(parseFloat(cs.paddingLeft) + (p.shift + Math.floor(extra / 2)) / d), width: px(W / d + pad) };
@@ -306,8 +308,16 @@
   const sig = function (b, d) { return d + '|' + b.getClientRects().length + '|' + b.className + '|' + b.innerHTML + '|' + b.style.cssText.replace(/(^|;)\s*(position|left|top):[^;]*/g, ''); };
   U.evenRoom = function (d) {
     if (face && !face.ok) return; // until the canvas has the interface font (then body gets roomFont, which snaps again)
-    const boxes = Array.from(document.querySelectorAll(ROOM_SEL)).filter(function (b) { return !b.closest(SKIP) && seen.get(b) !== sig(b, d); });
+    const all = Array.from(document.querySelectorAll(ROOM_SEL)).filter(function (b) { return !b.closest(SKIP); });
+    let boxes = all.filter(function (b) { return seen.get(b) !== sig(b, d); });
+    const groups = new Set(boxes.map(function (b) { return b.dataset.roomGroup; }).filter(Boolean));
+    if (groups.size) boxes = all.filter(function (b) { return boxes.indexOf(b) >= 0 || groups.has(b.dataset.roomGroup); }); // a group is worked out together
     const plan = boxes.map(function (b) { return measure(b, d) || { box: b }; });
+    groups.forEach(function (g) { // the widest member's width (never narrower than high) for all
+      const ps = plan.filter(function (p) { return p.cs && !p.field && p.box.dataset.roomGroup === g; });
+      const w = Math.max.apply(null, ps.map(function (p) { return Math.max(Math.round(p.right), p.H); }));
+      ps.forEach(function (p) { p.minW = w; });
+    });
     plan.forEach(function (p) { if (!p.cs || !write(p)) seen.set(p.box, sig(p.box, d)); }); // a box that changed is looked at again next time
     if (plan.some(function (p) { return p.changed; })) requestAnimationFrame(function () { document.body.classList.toggle('roomAgain'); }); // (snaps again)
   };

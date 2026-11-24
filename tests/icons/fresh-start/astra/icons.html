@@ -752,19 +752,21 @@
       p.stroke(triangle(1), 1, "round");
     }],
     "rotate-by-reference": ["Rotate by reference", 16, p => {
-      const left = p.fit(2.5), right = p.fit(13.5), cx = (left+right)/2;
-      const r = cx-left, cy = p.fit(12.5)-r;
-      const turn = Math.PI/6;
-      const tipX = cx-r*Math.sin(turn), tipY = cy+r*Math.cos(turn);
-      p.stroke(`M ${left} ${cy} A ${r} ${r} 0 1 1 ${tipX} ${tipY}`, 1.06);
-      const arm = 3.7, halfAngle = 51*Math.PI/180;
-      const halfSpan = arm*Math.sin(halfAngle), depth = arm*Math.cos(halfAngle);
-      // Tilt the V so the endpoints lie equally far inside and outside the circle.
-      const chord = Math.sqrt(r*r-halfSpan*halfSpan);
-      const axis = turn-Math.asin(depth/(r+chord));
-      const wing = angle => `${tipX+arm*Math.cos(angle)} ${tipY+arm*Math.sin(angle)}`;
-      p.stroke(`M ${wing(axis-halfAngle)} L ${tipX} ${tipY} L ${wing(axis+halfAngle)}`, 1.04, "round");
-      p.block(cx-1, cy-1, cx+1, cy+1);
+      // Use a single grid pixel for the fine pen and the round pivot for heavier pens.
+      const singlePixel = p.pixels < 24;
+      const pixel = Math.floor(p.pixels/2);
+      const cx = singlePixel ? (pixel+0.5)/p.scale : 8, cy = cx, radius = 5.7;
+      const tipX = p.fit(10.5), tipY = p.fit(13.5);
+      // Redo's arc approaches its tip along a short diagonal, turned clockwise here.
+      const endX = cx+radius/Math.SQRT2, endY = cy+radius/Math.SQRT2;
+      p.stroke(`M ${cx-radius} ${cy} A ${radius} ${radius} 0 1 1 ${endX} ${endY} L ${tipX} ${tipY}`, 1.06);
+      const arm = Math.round(3.7*p.scale)/p.scale;
+      p.stroke(`M ${tipX} ${tipY-arm} V ${tipY} H ${tipX+arm}`);
+      if (singlePixel) {
+        p.block(pixel/p.scale, pixel/p.scale, (pixel+1)/p.scale, (pixel+1)/p.scale);
+      } else {
+        p.disc(cx, cy, 1.2);
+      }
     }],
     "screw-conveyor": ["Screw conveyor", 20, p => {
       const top = p.fit(7.5), r = (p.fit(12.5)-top)/2, cx = p.fit(1.5)+r;

@@ -59,7 +59,7 @@ every new icon here.
 | 39 | Extend | `extend` (16) | `extend` | style bar |
 | 40 | Offset | `offset` (16) | `offset` | style bar |
 | 41 | Resize | `resize` (16) | `realsize` | style bar, Resize menu (2 places) |
-| 42 | Rotate by reference (Astra's redraw of 2026-11-23: the arrowhead on the circle, turned along it) | `rotate-by-reference` (16) | `rotref` | style bar |
+| 42 | Rotate by reference (Astra's redraw of 2026-11-24 22:06, his wish in round 144b: Redo's arc round the pivot, ending in a short diagonal to a square-cornered arrowhead; the pivot one screen pixel at the fine pen (100 / 125 %), a round dot at 150 %; before: an open V on a near-full circle round a square point, round 127) | `rotate-by-reference` (16) | `rotref` | style bar |
 | 43 | Crop | `crop` (16) | `crop` | style bar, Crop panel (2 places) |
 | 44 | Cut out (round 137, his Astra file of 2026-11-24 15:02: the scissors' rings lower, the blades crossing on the middle line and reaching equally past the pivot; mirror-equal about the square's middle) | `cut-out` (16) | `bgcut` | style bar |
 | 45 | Background (see-through) | `background` (16) | `bg` | style bar |

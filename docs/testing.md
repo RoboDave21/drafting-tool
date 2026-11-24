@@ -33,7 +33,7 @@ through a stand-in for the app's bridge, an update ready; `setUpdatesWeb` as in 
 a run of all screens lists every `.pop` and `dialog` no screen opens as a PROBLEM; every opened menu, panel or dialog must lie
 inside the window (round 84). The `bars` screen also checks the tab row with the mouse on the open tab's `×` (round 126): its
 square as far from the tab's top as from its right edge (the bottom the same or 1 more), the name in the middle of the
-tab, the × sign on one line with the `+`. Details: `tests/pixels/README.md`.
+tab, the × sign on one line with the `+`. Boxes of one `data-room-group` (New, Open, Save, Save as) must be one width, their extra room evenly on both sides (round 144b). Details: `tests/pixels/README.md`.
 
 ## Sharp at every scaling: the test pattern
 

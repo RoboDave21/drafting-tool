@@ -61,10 +61,11 @@
 
 <!-- Top bar: file actions, undo/redo, view, scale -->
 <header id="topbar">
-  <button id="btnNew" class="ico" title="New drawing in a new tab" aria-label="New"></button>
-  <button id="btnOpen" class="ico" title="Open a saved drawing in a new tab" aria-label="Open"></button>
-  <button id="btnSave" class="ico" title="Save drawing" aria-label="Save"></button>
-  <button id="btnSaveAs" class="ico" title="Save under a new name" aria-label="Save as"></button>
+  <!-- round 144b (his wish: "they just look uniform"): data-room-group, the four file buttons as wide as the widest of them -->
+  <button id="btnNew" class="ico" data-room-group="files" title="New drawing in a new tab" aria-label="New"></button>
+  <button id="btnOpen" class="ico" data-room-group="files" title="Open a saved drawing in a new tab" aria-label="Open"></button>
+  <button id="btnSave" class="ico" data-room-group="files" title="Save drawing" aria-label="Save"></button>
+  <button id="btnSaveAs" class="ico" data-room-group="files" title="Save under a new name" aria-label="Save as"></button>
   <span class="sep"></span>
   <button id="btnImport" title="A PDF page or an image: in an empty drawing the plan to draw on, otherwise an object. Right-click it: Use as plan / Use as object.">Import</button>
   <button id="btnExport" class="primary" title="Export as PNG or PDF">Export</button>

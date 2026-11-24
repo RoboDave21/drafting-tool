@@ -611,3 +611,10 @@ nothing else in this file.
 - Own choices: 200 mm with the arms (the ring 150 mm); under 10 px a dot, at least 2 px, on whole screen pixels; the name's white edge 2 to 3 px.
 - Tested: icon test (all the same); pixel test `bars`, 100 / 125 / 150 %, light and dark (no problems); render test (exports unchanged); mouse and keys, file:// and test server, 100 / 125 / 150 % (174 checks); the app from the project at 150 % (29). Not: Text menu test (no text styling).
 - Open: none.
+
+**Round 144b, 2026-11-24: Astra's new Rotate by reference; New, Open, Save, Save as one width.**
+- Agreed: his words to this chat: Astra's redrawn Rotate by reference (her file of 22:06) into the app; every top-bar button at least as wide as high; New, Open, Save, Save as "the same width, so they just look uniform".
+- Changed: Astra's folder and js/drafting-icons.js (`rotate-by-reference`); index.html (`data-room-group="files"`), js/ui-room.js (`evenRoom`: a group as wide as its widest); tests/pixels page-audit.js, summary.js (the group: one width).
+- Own choices: the group's extra room split on both sides like the square rule (an odd pixel on the right); Undo and Redo measured, not changed.
+- Tested: every top-bar button measured at 100 / 125 / 150 % in Edge and the app (none narrower than high; Undo / Redo 24 / 30 / 36 square); the four 28 / 34 / 42 wide, light and dark; icon test (all the same); pixel test `bars` (no problems; a widened Open fails it). Not: render, Text menu (no drawing or text change).
+- Open: none.

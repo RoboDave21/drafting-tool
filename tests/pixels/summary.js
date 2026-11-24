@@ -30,6 +30,10 @@ module.exports = function (R) {
   // every button of the left toolbar the same square, its icon in the middle (the left / right check below)
   const tb = {};
   R.forEach((r) => { if (r.kind === 'button' && r.p && /^#toolbar /.test(r.name)) { const k = r.scene + ' ' + scaleName(r); (tb[k] = tb[k] || []).push([r.p[2] - r.p[0], r.p[3] - r.p[1]]); } });
+  // round 144b (his wish: New, Open, Save, Save as "just look uniform"): the boxes of one data-room-group all one width
+  const grp = {};
+  R.forEach((r) => { if (r.room && r.room.group && r.room.wh) { const k = r.scene + '|' + r.room.group + '|' + scaleName(r); (grp[k] = grp[k] || []).push(r.name + ' ' + r.room.wh[0]); } });
+  Object.keys(grp).forEach((k) => { const w = new Set(grp[k].map((s) => s.split(' ').pop())); if (w.size > 1) put('boxes of one group not all one width (screen px)', 'problem', k.split('|')[0] + ': ' + k.split('|')[1], k.split('|')[2], grp[k].join(', ')); });
   Object.keys(tb).forEach((k) => {
     const s = new Set(tb[k].map((q) => q[0] + ' x ' + q[1]));
     if (s.size > 1 || tb[k].some((q) => q[0] !== q[1])) put('left toolbar buttons not all the same square (screen px)', 'problem', k.split(' ')[0] + ': #toolbar', k.split(' ').slice(1).join(' '), Array.from(s).join(', '));
@@ -94,7 +98,8 @@ module.exports = function (R) {
       if (q.r) { txt.push('right ' + q.r.room + '/' + q.r.want); bad.push(q.r.room - q.r.want); }
       if (q.arrow && q.arrow.want != null) { txt.push('arrow ' + q.arrow.gap + '+' + q.arrow.right + '/' + q.arrow.want); bad.push(q.arrow.gap - q.arrow.want, q.arrow.right - q.arrow.want); }
       // never narrower than high (his rule 5): a square box whose content needs less keeps the rest evenly on both sides
-      const square = q.wh && q.wh[0] === q.wh[1] && q.l && q.r && q.l.room >= q.l.want && q.r.room >= q.r.want && Math.abs(q.l.room - q.r.room) <= 1;
+      // round 144b: a box of a group (data-room-group) as wide as the widest of the group: the same, its rest evenly on both sides
+      const square = q.wh && (q.wh[0] === q.wh[1] || q.group) && q.l && q.r && q.l.room >= q.l.want && q.r.room >= q.r.want && Math.abs(q.l.room - q.r.room) <= 1;
       const m = square ? 0 : Math.max(0, ...bad.map(Math.abs));
       if (m) put('free room at a side not the same as above / below the thing there (screen px: room / wanted; arrow: before + after / wanted)', m > 1 ? 'problem' : 'check', who, sc, txt.join(' '));
     }

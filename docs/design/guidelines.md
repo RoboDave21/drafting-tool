@@ -77,7 +77,9 @@ the icon itself ... So essentially you have the same border around all of the ic
   same, a lower-case unit like `m` too). A field's value counts as a `0` (its digits are all as wide), so its room never
   changes with the value.
 - **The box changes, the content is not nudged:** the box is as wide as its content and its rooms, in whole screen pixels;
-  never narrower than high (the rest evenly on both sides, an odd pixel on the right); it never changes its width with its
+  never narrower than high (the rest evenly on both sides, an odd pixel on the right); boxes with the same
+  `data-room-group` all as wide as the widest of them, the rest the same way (round 144b, his wish: New, Open, Save, Save as
+  "just look uniform": 28 / 34 / 42 screen px, Open's width); it never changes its width with its
   state (a dropdown holds all its choices in one cell, only the chosen one shown: the unit button, the dialogs'
   dropdowns). A field keeps its width ([fields.md](fields.md): it shows its longest value in full); its padding gives the
   rooms. A word is placed (by less than half a pixel) where its edges are clear, so the measure is the same in light and
