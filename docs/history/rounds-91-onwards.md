@@ -582,4 +582,4 @@ nothing else in this file.
 - Changed: Astra's folder (`present`, `presenting`, no `mirror-window`) and js/drafting-icons.js; js/tabs.js, css/bars.css (`presFade`), css/menus.css, js/ui-pixels.js, js/ui-icons.js; js/present.js (`placeName`); electron/ unchanged.
 - Own choices: the name 6 px after the icon (the tab's own gap); 2.4 s for there and back, in step with the clock; the bar's name 11 / 14 / 17 screen px from the left, as from the top.
 - Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (160 of 162 passed; 2 fail at 150 %, the window's picture after a tab switch, the same in the last commit); the app from the project at 150 % (13); full pixel run (the 28 old problems only); icon test (all the same); speed in the app (no slowdown); sheets measured. Not: render and Text menu tests (no drawing or text change).
-- Open: none.
+- Open: the bar's name in the middle of the bar's width instead of at its left? (questions-for-david.md)
