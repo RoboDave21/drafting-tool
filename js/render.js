@@ -332,7 +332,9 @@
     g.clearRect(0, 0, pw, ph);
     g.setTransform(ctx.getTransform());
     R.onScreen = true;
+    const was = DT.hatchIslands.swap(list); // round 133: the texts' gaps in the hatches among these shapes
     for (const s of list) { if (DT.isPlan(s)) continue; DT.drawShape(g, s, minW); }
+    DT.hatchIslands.begin(was);
     R.onScreen = false;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -394,6 +396,7 @@
       batch = []; under = [];
     };
     const shadows = list.some(DT.shadowOf);
+    DT.hatchIslands.begin(list); // round 133: the hatches keep out of the texts on them (text-islands.js), measured once per frame
     for (const s of list) {
       if (pv && s === pv.first) { flush(); drawGhosts(pv.ghosts, W, H, dpr, minW); } // the shapes as they are now, faint, behind the result
       if (!shadows) { batch.push(s); continue; }
@@ -410,6 +413,7 @@
       under.push([b.x - e, b.y - e, b.x + b.w + e, b.y + b.h + e]);
     }
     flush();
+    DT.hatchIslands.end();
     if (!pv) drawBrushHover(ctx, v.zoom);
     if (DT.picEdit) DT.picEdit.drawFill(ctx); // Pick areas (round 42): the area a click would fill or empty, faintly
     trimShadows(now);

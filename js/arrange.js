@@ -423,6 +423,82 @@
     areas.set(s, { key: key, a: a });
     return a;
   };
+  // Round 133: the middle of a free shape's area (its label's place, core-text.js DT.labelMid), in world units: the
+  // centre of gravity of its area (holes taken off). Where that lies outside the shape or close to its edge, the middle of
+  // its widest part instead: the place where a rectangle of the label's proportions (ratio = width / height, upright in
+  // the label's frame, turned by rot) fits largest, e.g. along the long arm of an L or the bar of a U. "Close": there the
+  // rectangle fits less than half as large as at that place. Kept per shape until its points, angle or ratio change.
+  const middles = new WeakMap();
+  // how large a label rectangle centred at (x, y) fits: half its height (in the squeezed frame, where it is a square: the
+  // distance to the outline measured as the larger of the two axes); negative outside (even-odd)
+  function boxRoom(x, y, rings) {
+    let inside = false, d = Infinity;
+    for (const r of rings) {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const a = r[i], b = r[j];
+        if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+        // the smallest of max(|ex|, |ey|) along the side (convex in t: its ends and where |ex| = |ey|)
+        const ax = a[0] - x, ay = a[1] - y, dx = b[0] - a[0], dy = b[1] - a[1], ts = [0, 1];
+        if (dx !== dy) ts.push((ay - ax) / (dx - dy));
+        if (dx !== -dy) ts.push(-(ax + ay) / (dx + dy));
+        for (const t of ts) if (t >= 0 && t <= 1) d = Math.min(d, Math.max(Math.abs(ax + t * dx), Math.abs(ay + t * dy)));
+      }
+    }
+    return inside ? d : -d;
+  }
+  // the place where that square is largest (Mapbox's polylabel, with this room instead of the round distance)
+  function widest(rings, x0, y0, w, h) {
+    const prec = Math.max(w, h) / 400, cells = [], size = Math.min(w, h);
+    const cell = function (x, y, half) { const d = boxRoom(x, y, rings); return { x: x, y: y, h: half, d: d, max: d + half }; };
+    if (!(size > 0)) return { x: x0 + w / 2, y: y0 + h / 2, d: 0 };
+    for (let x = x0; x < x0 + w; x += size) for (let y = y0; y < y0 + h; y += size) cells.push(cell(x + size / 2, y + size / 2, size / 2));
+    let best = cell(x0 + w / 2, y0 + h / 2, 0), n = 0;
+    while (cells.length && n++ < 4000) {
+      let k = 0;
+      for (let i = 1; i < cells.length; i++) if (cells[i].max > cells[k].max) k = i;
+      const c = cells.splice(k, 1)[0];
+      if (c.d > best.d) best = c;
+      if (c.max - best.d <= prec) continue;
+      const q = c.h / 2;
+      cells.push(cell(c.x - q, c.y - q, q), cell(c.x + q, c.y - q, q), cell(c.x - q, c.y + q, q), cell(c.x + q, c.y + q, q));
+    }
+    // where it fits as large along a stretch (an arm longer than the label), the middle of that stretch: across, then along
+    const lim = best.d - 2 * prec, mid = function (x, y, ux, uy) {
+      let a = 0, b = 0;
+      while (a < 2000 && boxRoom(x - ux * (a + 1) * prec, y - uy * (a + 1) * prec, rings) >= lim) a++;
+      while (b < 2000 && boxRoom(x + ux * (b + 1) * prec, y + uy * (b + 1) * prec, rings) >= lim) b++;
+      return { x: x + (ux * (b - a) * prec) / 2, y: y + (uy * (b - a) * prec) / 2 };
+    };
+    let p = mid(best.x, best.y, 1, 0);
+    p = mid(p.x, p.y, 0, 1);
+    p = mid(p.x, p.y, 1, 0);
+    return { x: p.x, y: p.y, d: best.d };
+  }
+  DT.areaMiddle = function (s, rot, ratio) {
+    if (s.type !== 'poly' || !s.closed) return null;
+    rot = rot || 0; ratio = ratio > 0 ? ratio : 1;
+    const key = JSON.stringify(s.contours) + '|' + rot + '|' + ratio.toFixed(3), c = middles.get(s);
+    if (c && c.key === key) return c.p;
+    const rings = fromClip(areaOf(s));
+    let a = 0, cx = 0, cy = 0;
+    for (const r of rings) {
+      for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length], k = p[0] * q[1] - q[0] * p[1]; a += k; cx += (p[0] + q[0]) * k; cy += (p[1] + q[1]) * k; }
+    }
+    let p = null;
+    if (a) {
+      p = { x: cx / (3 * a), y: cy / (3 * a) };
+      // the label's frame, squeezed so the label is a square: x turned back by rot and divided by the ratio
+      const fwd = function (x, y) { const q = DT.rot(x, y, -rot); return [q.x / ratio, q.y]; };
+      const sq = rings.map(function (r) { return r.map(function (q) { return fwd(q[0], q[1]); }); });
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const r of sq) for (const q of r) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+      const W = widest(sq, x0, y0, x1 - x0, y1 - y0), m = fwd(p.x, p.y);
+      if (boxRoom(m[0], m[1], sq) < W.d / 2) { const q = DT.rot(W.x * ratio, W.y, rot); p = { x: q.x, y: q.y, widest: true }; }
+    }
+    middles.set(s, { key: key, p: p });
+    return p;
+  };
+
   // Hard shadows in the PDF (round 18): a filled closed shape (or a text block with a background) as one
   // area, its outline grown by half its line width, in world units. null for shapes without a fill.
   DT.silhouetteRings = function (s) {

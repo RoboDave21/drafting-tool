@@ -52,6 +52,31 @@
     const room = Math.max(0, s.h / 2 - DT.labelPad(s) - DT.textExtent(s).h / 2);
     return v === 'top' ? -room : room;
   };
+  // Round 133 (his report: "the labels inside the triangle don't really sit centered"): a middle label sits in the middle
+  // of the shape's area, not of its frame. labelMid: that point in the label's frame (DT.labelBox): a box form's area
+  // middle (triangles, the right-angled triangle and the pentagon move; symmetrical forms give exactly 0), a free shape's
+  // DT.areaMiddle (arrange.js). labelAt: where the label's middle goes, { x, y } in that frame: middle alignment the area
+  // middle (x only when centred: a left or right label keeps its side), top and bottom as before (DT.labelOffset).
+  DT.labelMid = function (s) {
+    if (s.type === 'poly') {
+      const f = DT.polyFrame(s), z = DT.textExtent(s), pad = DT.labelPad(s);
+      const m = DT.areaMiddle && DT.areaMiddle(s, f.rot || 0, (z.w + 2 * pad) / (z.h + 2 * pad));
+      return m ? DT.rot(m.x - f.x, m.y - f.y, -(f.rot || 0)) : { x: 0, y: 0 };
+    }
+    if (s.type !== 'box' || !DT.POLY_KINDS.has(s.kind)) return { x: 0, y: 0 };
+    const P = DT.roundedPoly(s), n = P.length, e = 1e-9 * (s.w + s.h);
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n], c = p.x * q.y - q.x * p.y; a += c; cx += (p.x + q.x) * c; cy += (p.y + q.y) * c; }
+    if (!a) return { x: 0, y: 0 };
+    cx /= 3 * a; cy /= 3 * a;
+    return { x: Math.abs(cx) < e ? 0 : cx, y: Math.abs(cy) < e ? 0 : cy };
+  };
+  DT.labelAt = function (s) {
+    const lb = DT.labelBox(s);
+    if (DT.valignOf(s) !== 'middle') return { x: 0, y: DT.labelOffset(lb) };
+    const m = DT.labelMid(s);
+    return { x: DT.alignOf(s) === 'center' ? m.x : 0, y: m.y };
+  };
   // size of the bare text lines
   DT.textExtent = function (s) {
     const f = DT.fontMm(s);

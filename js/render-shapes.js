@@ -35,8 +35,9 @@
     c.save();
     trace();
     c.clip(rule || 'nonzero');
+    const cuts = DT.hatchIslands.cut(c, s, rot, R.onScreen ? R.hatchView : null); // round 133: the texts' rectangles left out (text-islands.js)
     DT.drawHatch(c, s, { minW: minW, local: rot != null, view: R.onScreen ? R.hatchView : null, zoom: R.hatchZoom });
-    if (c.endClip) c.endClip(); // the PDF ends its clip explicitly (pdfvector.js)
+    if (c.endClip) for (let i = 0; i <= cuts; i++) c.endClip(); // the PDF ends its clips explicitly (pdfvector.js)
     c.restore();
     trace();
   }
@@ -377,10 +378,11 @@
       c.globalAlpha = 1;
     }
     if (s.closed && s.text && s.id !== DT.editingId) {
-      const lb = DT.labelBox(s);
+      const lb = DT.labelBox(s), at = DT.labelAt(s); // round 133: in the middle of its area
       c.translate(lb.x, lb.y);
       c.rotate((lb.rot * Math.PI) / 180);
-      drawTextBlock(c, lb, Math.max(0, lb.w / 2 - DT.labelPad(lb)), DT.labelOffset(lb));
+      c.translate(at.x, 0);
+      drawTextBlock(c, lb, Math.max(0, lb.w / 2 - DT.labelPad(lb)), at.y);
     }
   }
 
@@ -702,8 +704,9 @@
         c.globalAlpha = 1;
       }
       if (s.text && s.id !== DT.editingId) { // text blocks align within the text, labels within the box
-        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.labelPad(s)),
-          s.type === 'box' ? DT.labelOffset(s) : 0);
+        const at = s.type === 'box' ? DT.labelAt(s) : { x: 0, y: 0 }; // round 133: a label in the middle of the box form's area
+        if (at.x) c.translate(at.x, 0);
+        drawTextBlock(c, s, s.type === 'text' ? DT.textExtent(s).w / 2 : Math.max(0, s.w / 2 - DT.labelPad(s)), at.y);
       }
     }
     c.restore();

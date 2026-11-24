@@ -30,6 +30,7 @@ The scripts load in the order of this table (`index.html`), after pdf.js, its wo
 | `js/callout.js` | Callouts: layout and wrap (`DT.callGeom`), hit test, snap points, numbering, making and styling them (`DT.callStyle`). |
 | `js/height.js` | Height marks, the callout's kinds `hsec` / `htop`: the typed height (`DT.heightText`), layout (`DT.heightGeom`), hit test, snap points, placing (`DT.heightTool`; [features/annotations.md](features/annotations.md)). |
 | `js/hatch.js` | Hatches: the patterns, `DT.canHatch`, `DT.drawHatch` (screen, PNG, PDF), the Hatch menu pictures. |
+| `js/text-islands.js` | The hatch keeps out of text (round 133): `DT.textIslands(s)` (the rectangles round an object's texts, kept until it changes), `DT.hatchIslands` (`begin` / `end` a drawing pass, `cut` in render-shapes.js `hatchIn`); [features/style.md](features/style.md), row "Hatch keeps out of text". |
 | `js/render.js` | The canvas, shadows, moving / still, plans on the screen, ghosts, `render()`, zoom, fit; `R` (below). |
 | `js/render-shapes.js` | `DT.drawShape` (screen and export) and all it draws. |
 | `js/render-marks.js` | Handles, selection, grid, axes, construction lines, snap marks, export frame, overlay. |

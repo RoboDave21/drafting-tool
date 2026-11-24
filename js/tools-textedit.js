@@ -57,7 +57,7 @@
     if (s.type === 'call') return placeCallEditor(s);
     const lb = DT.labelBox(s); // a free shape: the frame of its label (round 20)
     const at = s.type === 'dim' ? DT.dimLabel(s) : s.type === 'conv' ? DT.convGeom(s).label || { x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2 } // round 50
-      : (lb.type === 'box' ? DT.toWorld(lb, { x: 0, y: DT.labelOffset(lb) }) : s);
+      : (lb.type === 'box' ? DT.toWorld(lb, DT.labelAt(s)) : s); // round 133: where the label is drawn (its area's middle)
     const p = DT.toScreen(at), lines = ta.value.split('\n');
     ta.style.left = p.x + 'px';
     ta.style.top = p.y + 'px';
@@ -114,8 +114,10 @@
   ta.addEventListener('input', function () {
     const s = DT.byId(DT.editingId);
     if (s && s.type === 'call') { s.text = s.kind === 'note' ? ta.value : ta.value.replace(/\n/g, ' '); DT.refresh(); } // round 64: the callout follows the typing
+    else DT.requestRender(); // round 133: a hatch keeps out of the text being typed (text-islands.js)
     placeEditor();
   });
+  DT.editingText = function () { return ta.value; }; // round 133: the text being typed (the hatch's gap follows it)
   ta.addEventListener('keydown', function (e) {
     const s = DT.byId(DT.editingId), note = s && s.type === 'call' && s.kind === 'note';
     if (note && e.key === 'Enter') return; // round 64: in a note Enter starts a new line; Esc or a click outside finishes it

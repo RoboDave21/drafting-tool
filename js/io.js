@@ -330,11 +330,13 @@
     for (const s of DT.doc.shapes) if (DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, transparent, 80e6);
     if (planOnly) return c;
     await DT.imagesReady();
-    for (const s of DT.doc.shapes) {
-      if (p.dims === false && s.type === 'dim') continue; // exported without dimensions (round 24)
+    const list = DT.doc.shapes.filter(function (s) { return !(p.dims === false && s.type === 'dim'); }); // exported without dimensions (round 24)
+    for (const s of list) {
       if (s.type === 'plan') { if (!DT.isPlan(s)) await DT.drawPlanExport(cx, s, p.W, p.H, false, 80e6); continue; } // a PDF page as an Object (round 81): with its white page, at its place
+      DT.hatchIslands.begin(list); // round 133: the texts' gaps in the hatches (again after each await: the screen draws in between)
       DT.drawShadow(cx, s, 0, p.pxPerUnit, p.area); DT.drawShape(cx, s, 0);
     }
+    DT.hatchIslands.end();
     return c;
   }
 
@@ -355,11 +357,13 @@
     v.translate(p.ix, p.iy); v.scale(p.f, p.f); v.translate(-a.x, -a.y);
     v.beginPath(); v.rect(a.x, a.y, a.w, a.h); v.clip(); // nothing outside the exported area
     const px = new DOMMatrix([p.sx, 0, 0, p.sy, -a.x * p.sx, -a.y * p.sy]); // world -> pixels at the chosen resolution, as in renderExport
-    for (const s of DT.doc.shapes) {
-      if (p.dims === false && s.type === 'dim') continue;
+    const list = DT.doc.shapes.filter(function (s) { return !(p.dims === false && s.type === 'dim'); });
+    for (const s of list) {
       if (s.type === 'plan') { if (!DT.isPlan(s)) await DT.drawPlanExport(v, s, p.W, p.H, false, 80e6, px); continue; } // a PDF page as an Object (round 81): a picture at its place
+      DT.hatchIslands.begin(list); // round 133, as in renderExport
       DT.drawShadow(v, s, 0, p.pxPerUnit, a); DT.drawShape(v, s, 0);
     }
+    DT.hatchIslands.end();
     v.endClip();
     return doc;
   }

@@ -520,3 +520,10 @@ nothing else in this file.
 - Own choices: 13 px for the names (the bars' text size; 11 before, not 12 as the docs said), on whole screen pixels; the name while snapping the same size in a 24 px box, 6 px above the name; a drawing saved with 5 keeps 5 (a file cannot tell a chosen 5 from the old standard).
 - Tested: icon test (the copy changed): all the same, 150 drawings; full pixel run (brief): only the 22 old problems (pipe table, colour picker, Array), none in the top bar or tips; render test; mouse and keys on file:// (100 / 125 / 150 %, light and dark) and the test server: buttons, tips, New / Open / Save / Save as, a named snap point, freehand 2, save and open (70 + 43 checks). Text menu test not (no text change).
 - Open: none.
+
+**Round 133, 2026-11-24: the hatch keeps out of text; labels in the middle of their shape's area.**
+- Agreed: his two reports (hatch through text; triangle labels too high) and the list he agreed ("Yes, start it"): a gap round every text on a hatch, a quarter of the letter height, always on; a middle label at the area's middle, top and bottom unchanged.
+- Changed: new js/text-islands.js (`DT.textIslands`, `DT.hatchIslands`); render-shapes.js `hatchIn`, render.js, io.js (one pass each); core-text.js `DT.labelMid`, `DT.labelAt`; arrange.js `DT.areaMiddle`; tools-textedit.js `DT.editingText`; tests/render/reference.json.
+- Own choices: every text on top of a hatch cuts it, other shapes' labels too; the rectangle measured round the letters' ink (at least a capital's top); a free shape's widest part = where a rectangle of the label's proportions fits largest, centred along that arm (a circle put the U's label half outside).
+- Tested: render test (drawing and export changed; new reference after the diff: the hatched Tank, the pentagon's label, the Silo's bottom label), Text menu test (the editor's place moved; 197 passed), mouse and keys file:// 100 / 125 / 150 %, test server 100 / 150 % (19 checks each), before / after sheet, speed. Not: pixel test (no bar changed).
+- Open: none.
