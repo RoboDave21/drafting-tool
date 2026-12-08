@@ -3,10 +3,17 @@
 A drawing tool for rough, scaled layout sketches (for example biogas plants) on top of a PDF plan.
 It runs in the browser, or as a Windows program (next section). Your drawings are never sent to the internet.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**In short:** import a PDF plan, a screenshot or an image, set its scale, and sketch on it in real units:
+rectangles, polygons, circles, polylines, pipes and conveyors, dimensions, text, callouts and revision clouds,
+with AutoCAD-like snapping, trim / extend / offset, arrays and exact typed sizes. Export to PDF with real,
+searchable text. No installation and no account needed; the plain browser version is a folder of HTML and JavaScript files.
+
 ## The desktop app (Windows)
 
-The same tool as a Windows program; it updates itself. For colleagues:
-1. Get `Drafting-Tool-Setup-<version>.exe` from David (Teams or OneDrive) and double-click it. (David: every release on GitHub, in `drafting-tool-releases`, has it below its text. Take the newest release, the one at the top with the highest number, even when GitHub's green `Latest` label is on an older one: that label marks the last version that changed the program itself. The installer gives that version at once, with nothing to update afterwards.)
+The same tool as a Windows program; it updates itself.
+1. Download the newest `Drafting-Tool-Setup-<version>.exe` from [the releases](https://github.com/RoboDave21/drafting-tool-releases/releases) (take the release at the top, with the highest number) and double-click it.
 2. If Windows shows "Windows protected your PC": `More info`, then `Run anyway` (the installer is not signed yet).
 3. It installs into your own user folder, without administrator rights, and starts. `Drafting Tool` is then on the desktop and in the Start menu.
 
@@ -36,18 +43,16 @@ The same tool as a Windows program; it updates itself. For colleagues:
 Nothing has to be installed. The tool is a folder of files that your browser opens.
 
 **Get it onto a PC**
-1. Open the project page on GitHub (you have to be signed in; the project is private), click the green `Code` button and then `Download ZIP`.
+1. Open the project page on GitHub, click the green `Code` button and then `Download ZIP`.
 2. Right-click the downloaded ZIP file, choose `Extract all…`, and pick a fixed place, for example `C:\Users\<your name>\Programs\drafting-tool`. Do not start the tool from inside the ZIP file.
 3. Double-click `index.html` in that folder. It opens in Edge or Chrome (use one of these two; Firefox works but has no proper "Save" dialog).
 4. Handy: right-click `index.html` → `Send to` → `Desktop (create shortcut)`.
-
-On the development PC, `C:\Users\David Grbic\Coding\Programs\drafting-tool` is always the newest version.
 
 **Keep your drawings outside the tool folder**, for example in `Documents\Drawings`. Then updating the tool never touches them.
 
 **Update to a newer version:** download the ZIP again, delete the contents of the old tool folder and extract the new ZIP into it. Drawings, settings and the crash backup are not affected.
 
-**Share with colleagues:** copy the whole tool folder, for example to OneDrive.
+**Share it:** copy the whole tool folder, for example to OneDrive.
 
 **Opening files**
 - `Open` opens a saved drawing (`.dtool`) in a new tab. `Import` brings in a PDF page or an image (see "Plans and objects" below). A PDF with several pages first asks `Which page?`: type the page number (or Up / Down, the mouse wheel), then Enter.
@@ -106,3 +111,12 @@ automatically.
 
 **Icon editor** (a helper page, not part of the tool): you tune the icons' pixels at Windows 100 % and hand back one file;
 how it works: [`tools/icon-editor/README.md`](tools/icon-editor/README.md).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please open an issue first for larger changes.
+
+## License
+
+The Drafting Tool's own code is released under the [MIT License](LICENSE).
+Bundled libraries and fonts keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
