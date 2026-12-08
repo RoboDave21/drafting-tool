@@ -13,7 +13,7 @@ searchable text. No installation and no account needed; the plain browser versio
 ## The desktop app (Windows)
 
 The same tool as a Windows program; it updates itself.
-1. Download the newest `Drafting-Tool-Setup-<version>.exe` from [the releases](https://github.com/RoboDave21/drafting-tool-releases/releases) (take the release at the top, with the highest number) and double-click it.
+1. Build the installer: in the `electron` folder run `npm install` and then `npm run dist` (needs [Node.js](https://nodejs.org)). It creates `electron/dist/Drafting-Tool-Setup-<version>.exe`; double-click it.
 2. If Windows shows "Windows protected your PC": `More info`, then `Run anyway` (the installer is not signed yet).
 3. It installs into your own user folder, without administrator rights, and starts. `Drafting Tool` is then on the desktop and in the Start menu.
 
