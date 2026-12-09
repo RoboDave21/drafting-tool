@@ -111,7 +111,7 @@ without admin rights ([features/windows-desktop.md](features/windows-desktop.md)
   (1.0.11 still opens it, a number callout's end shows as a dot there). His try of the update on his work PC is open: start
   the installed app, it offers the installer. **1.0.13 (2026-11-24):** rounds 141 and 142 (Astra's Present icons and the
   fading red icon on the presented tab; the calmer Settings window; Windows' buttons as high as the bars), tool files only. **1.0.14 (2026-11-24):** round 142b (the presentation
-  bar's name black / white and evenly placed, one bar height at every scaling), tool files only. **1.0.15 (2026-11-24):** rounds 143, 144 and 144b (the colour picker's Recent row of 8; Astra's Zero point and Rotate by reference; snap points sized in the drawing; New, Open, Save, Save as one width), tool files only. **1.0.16 (2026-12-09):** round 145 (a click on the blue Present button ends the presentation), tool files only.
+  bar's name black / white and evenly placed, one bar height at every scaling), tool files only. **1.0.15 (2026-11-24):** rounds 143, 144 and 144b (the colour picker's Recent row of 8; Astra's Zero point and Rotate by reference; snap points sized in the drawing; New, Open, Save, Save as one width), tool files only. **1.0.16 (2026-12-09):** round 145 (a click on the blue Present button ends the presentation), an app release (the licence line in `electron/package.json` had changed to MIT, so the workflow built it as one): the full installer once for every installed copy.
 
 ## Under discussion: PDF plans as vectors (asked by him on 2026-10-30, postponed: "tackle it another time")
 
