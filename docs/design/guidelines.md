@@ -107,7 +107,7 @@ ui-tips.js ([architecture.md](../architecture.md), row "Tooltips"); the text in 
 - **Shortcut:** the control's first key in `help.js` `CATS` as key caps 8 px after the text (16 px high, 4 px corners,
   `--btn`, 11 px weight 550, a `+` in `--text-3` between); never the key in brackets in the text.
 - **Timing:** after 0.5 s of rest; while one is visible (or 0.3 s after) the next at once; hidden on leaving, a mouse
-  button, a key, the wheel, or a menu, panel or picker opening (then none until left); none on touch or while dragging.
+  button, a key, the wheel, or a menu, panel or picker opening (then none until left, or until another window took the focus); none on touch or while dragging.
   A button with a hover panel: the panel first (0.15 s), its tip after 0.5 s; entering the panel ends it.
 - **Which controls** (David, 2026-11-08: tips repeated the control and covered the panels): a tip says only what the
   control does not show. Icon buttons: the name (a how-to where not obvious) and the keys; word buttons with a shortcut:

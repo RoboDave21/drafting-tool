@@ -14,8 +14,8 @@
  * A normal window he moves and sizes himself (his answer: "a top bar with the windows window controls so I can move it
  * wherever I want ... name the file name"): in the desktop app a slim bar of 32 px (the drawing's name, Windows' own
  * buttons, grabbed like the main window's tab row; electron/main.js, the window name 'dt-present'); in Edge Edge's own
- * window frame with the drawing's name. Esc in it or closing it ends it; the button again brings the open one to the front
- * (on another tab: with that tab's drawing).
+ * window frame with the drawing's name. Esc in it or closing it ends it, and so does the blue button
+ * again (round 145); on another tab the button switches it to that tab's drawing and brings it to the front.
  * How: an empty page (about:blank) this page opens and draws into itself, so the same code, fonts, pictures and plans
  * serve both windows; nothing is copied or sent.
  * Speed: while the main window moves (pan, zoom, drag) it draws again at most every P.moveMs (150 ms) and rests three
@@ -56,12 +56,14 @@
     'html { background: var(--app); }\n';
 
   function open() {
-    if (win && !win.closed) { // a second click: the open one to the front (the desktop app does it itself)
+    if (win && !win.closed) {
       const a = DT.tabs.active();
-      if (tab !== a) { // round 140: on another tab, the same window shows this tab's drawing from now on
-        tab = a; title = null; still = ''; cost = 0;
-        draw(); mark();
-      }
+      // round 145 (his words: "end it from the app by simply clicking the button"): on its drawing's tab (the button
+      // blue) a second click ends the presentation, as Esc or its close button do
+      if (tab === a) { close(); return; }
+      // round 140: on another tab, the same window shows this tab's drawing from now on, then comes to the front
+      tab = a; title = null; still = ''; cost = 0;
+      draw(); mark();
       if (app && window.dtNative.present) window.dtNative.present.front(); else win.focus();
       return;
     }
@@ -115,8 +117,13 @@
     mark();
   }
   // round 140: the button blue only on the presented drawing's tab; that tab marked (round 141: the red Presenting icon, tabs.js)
+  // round 145: the blue button's tip says what its click does now
+  const TIP = 'Present: only the drawing, in a window of its own', TIP_STOP = 'Stop presenting';
   function mark() {
-    btn.classList.toggle('active', !!win && tab === DT.tabs.active());
+    const on = !!win && tab === DT.tabs.active();
+    btn.classList.toggle('active', on);
+    btn.title = on ? TIP_STOP : TIP;
+    btn.setAttribute('aria-label', on ? TIP_STOP : 'Present');
     DT.tabs.render();
   }
 
@@ -233,7 +240,7 @@
   }
 
   btn.innerHTML = DT.uiShared.svg(DT.uiShared.ICON.present, 16);
-  btn.title = 'Present: only the drawing, in a window of its own';
+  btn.title = TIP;
   btn.onclick = function () { open(); btn.blur(); };
   // the main window closes or reloads: the presentation ends with it
   window.addEventListener('pagehide', function () { if (win && !win.closed) win.close(); });

@@ -189,7 +189,9 @@
   window.addEventListener('keydown', function () { hide(true); }, true);
   window.addEventListener('wheel', function () { hide(true); }, { capture: true, passive: true });
   window.addEventListener('scroll', function () { hide(false); }, true);
-  window.addEventListener('blur', function () { hide(false); cur = null; }); // (not on resize: headless Edge sends those by itself)
+  // (not on resize: headless Edge sends those by itself); round 145: the clicked control's tip comes back too (another
+  // window took the focus, e.g. the presentation window opened by the click: its blue button's tip shows on the next rest)
+  window.addEventListener('blur', function () { hide(false); cur = null; done = null; });
 
   DT.tips = {
     hide: function (keep) { hide(true, keep); }, // a hover panel or menu opens (keep: the button of that panel, round 83b)

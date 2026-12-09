@@ -618,3 +618,10 @@ nothing else in this file.
 - Own choices: the group's extra room split on both sides like the square rule (an odd pixel on the right); Undo and Redo measured, not changed.
 - Tested: every top-bar button measured at 100 / 125 / 150 % in Edge and the app (none narrower than high; Undo / Redo 24 / 30 / 36 square); the four 28 / 34 / 42 wide, light and dark; icon test (all the same); pixel test `bars` (no problems; a widened Open fails it). Not: render, Text menu (no drawing or text change).
 - Open: none.
+
+**Round 145, 2026-12-09: a click on the blue Present button ends the presentation.**
+- Agreed: his brief ("end it from the app by simply clicking the button"): on the presented tab the click closes the window as Esc does; elsewhere it still switches; the blue button's tip "Stop presenting".
+- Changed: js/present.js (`open`, `mark`: the tip and label), js/ui-tips.js (focus lost: the clicked control's tip comes back); electron/ unchanged.
+- Own choices: the tip fix in ui-tips.js (in the app the opened window took the focus and the blue button showed no tip); the window opens again where it starts, as before (its place was never kept).
+- Tested: mouse and keys in Edge, file:// and test server, 100 / 125 / 150 % (184 of 186; 2 fail at 150 %, the window's picture after a tab switch, known since round 141); the app from the project at 150 % (21 of 21). Not: pixel, render, Text menu, icon tests (only a tip's text changed).
+- Open: none.
